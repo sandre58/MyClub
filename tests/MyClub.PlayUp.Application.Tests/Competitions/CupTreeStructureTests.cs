@@ -64,7 +64,8 @@ public sealed class CupTreeStructureTests
             competition,
             primaryStage: null,
             StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
-            _clock, []);
+            _clock,
+            []);
 
         var act = () => ConfigureStructure.Execute(competition, born.Stage, StructureIntent.Cup(8), _clock, [born.Stage]);
 
@@ -80,7 +81,8 @@ public sealed class CupTreeStructureTests
             competition,
             primaryStage: null,
             StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
-            _clock, []);
+            _clock,
+            []);
         var stage = born.Stage;
 
         var act = () => RebuildStageStructure.Execute(competition, stage, StructureIntent.Cup(8), _clock, [stage]);

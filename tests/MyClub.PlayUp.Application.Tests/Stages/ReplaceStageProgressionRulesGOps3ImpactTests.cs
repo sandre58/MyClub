@@ -304,7 +304,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id)),
                 new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id))
             ]),
-            _clock, [quarter]);
+            _clock,
+            [quarter]);
         return (quarter, final, stages);
     }
 
@@ -382,7 +383,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var upstreamFixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -432,7 +434,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
 
         var pool = new[] { EntryId.New(), EntryId.New(), EntryId.New(), EntryId.New() };
         source.ReplaceAffectationAuthoring(pool, _clock);
@@ -462,7 +465,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "SF1-A"))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");

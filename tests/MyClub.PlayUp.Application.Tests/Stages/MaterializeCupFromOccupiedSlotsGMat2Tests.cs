@@ -151,7 +151,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
         stage.Prepare(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(

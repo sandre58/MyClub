@@ -132,7 +132,8 @@ public sealed class StartStageReadinessTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         var entries = competition.Entries.OrderBy(entry => entry.Id.Value).ToArray();
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0].Id);
@@ -167,7 +168,8 @@ public sealed class StartStageReadinessTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, competition.Entries[0].Id);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);

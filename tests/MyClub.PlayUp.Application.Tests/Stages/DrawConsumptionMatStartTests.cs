@@ -139,7 +139,8 @@ public sealed class DrawConsumptionMatStartTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

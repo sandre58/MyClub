@@ -136,7 +136,8 @@ public sealed class SetGroupEntriesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         var draft = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
         draft.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
 

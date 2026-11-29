@@ -67,7 +67,8 @@ public sealed class ThinAuthoringTests
                     sf.Id,
                     DestinationSlotKey: null)
             ],
-            _clock, [qf]);
+            _clock,
+            [qf]);
 
         competition.StageIds.Should().HaveCount(2);
         competition.StageIds.Should().Contain([qf.Id, sf.Id]);
@@ -251,7 +252,8 @@ public sealed class ThinAuthoringTests
                     stage.Id,
                     "A")
             ],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);

@@ -219,7 +219,8 @@ public sealed class CompletionAnalyzerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         return (competition, stage, downstream, match);
     }

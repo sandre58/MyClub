@@ -141,7 +141,8 @@ public sealed class StageDrawBracketLaunchClassifierTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,

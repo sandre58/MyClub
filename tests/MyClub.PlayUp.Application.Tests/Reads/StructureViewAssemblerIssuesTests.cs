@@ -175,7 +175,8 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var view = StructureViewAssembler.Assemble(competition, [stage, downstream]);
         var hub = view.Stages.Single(h => h.StageId == stage.Id.Value);
@@ -268,7 +269,8 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
 
         var pathListHub = StructureViewAssembler.Assemble(competition, [source, destination])
             .Stages.Single(stage => stage.StageId == source.Id.Value);

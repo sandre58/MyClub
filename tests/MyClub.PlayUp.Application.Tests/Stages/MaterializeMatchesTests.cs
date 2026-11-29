@@ -154,7 +154,8 @@ public sealed class MaterializeMatchesTests
             competition,
             null,
             StructureIntent.Groups(2, 2, matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -181,7 +182,8 @@ public sealed class MaterializeMatchesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);

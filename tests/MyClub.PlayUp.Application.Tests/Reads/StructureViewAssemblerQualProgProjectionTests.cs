@@ -110,7 +110,8 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     Outcome: ProgressionOutcome.Winner,
                     DestinationStageId: destination.Id)
             ],
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
 
         var hub = StructureViewAssembler.Assemble(competition, [source, destination])
             .Stages.Single(s => s.StageId == source.Id.Value);

@@ -31,6 +31,7 @@ public sealed class Stage : AggregateRoot<StageId>
     private readonly List<Penalty> _penalties = [];
     private readonly List<MatchPlacement> _matchPlacements = [];
     private readonly List<SwissBye> _swissByeHistory = [];
+    private readonly Dictionary<string, HashSet<StageId>> _inboundProgressionSourceStageIds = new(StringComparer.Ordinal);
 
     private Stage(
         StageId id,
@@ -814,6 +815,8 @@ public sealed class Stage : AggregateRoot<StageId>
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
+
+        SyncCrossPhaseProgressionRegistrations(progressionRules, competitionStages);
 
         if (progressionRules is not null)
         {
@@ -1862,6 +1865,7 @@ public sealed class Stage : AggregateRoot<StageId>
         EnsureStructureMutable();
 
         var key = Slot.NormalizeKey(slotKey);
+        EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
 
@@ -1883,6 +1887,7 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         _slots.Remove(slot);
+        _inboundProgressionSourceStageIds.Remove(key);
     }
 
     /// <summary>
@@ -1891,7 +1896,7 @@ public sealed class Stage : AggregateRoot<StageId>
     /// <param name="slotKey">The slot key to remove.</param>
     /// <param name="competitionStages">All competition stages loaded for the rebuild.</param>
     /// <param name="clock">Clock for domain events.</param>
-    public void RemoveSlotForStructureRebuild(
+    internal void RemoveSlotForStructureRebuild(
         string slotKey,
         IReadOnlyList<Stage> competitionStages,
         IClock clock)
@@ -2493,6 +2498,7 @@ public sealed class Stage : AggregateRoot<StageId>
         EnsureOperationalExitRulesMutable();
 
         var key = Slot.NormalizeKey(slotKey);
+        EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
         EnsureCupEntryRoundSlotAssignable(key);
@@ -4305,6 +4311,19 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
+        if (CupShape is not null)
+        {
+            var pair = FindBracketPair(path.SourcePairKey);
+            if (pair is not null && !pair.IsThirdPlace && pair.RoundNumber != CupShape.RoundCount)
+            {
+                throw new DomainException(
+                    "Progression Winner path must use a source on the championship-path terminal round.",
+                    RulesErrorCodes.ProgressionRulesInvalid);
+            }
+
+            return;
+        }
+
         if (ProgressionChampionshipPath.TerminalRound(Rounds, CupShape, _bracketPairs) is null)
         {
             throw new DomainException(
@@ -4631,7 +4650,7 @@ public sealed class Stage : AggregateRoot<StageId>
     private Round? ResolveRoundForCupConfrontation(BracketPair pair) =>
         CupShape is null
             ? null
-            : CupBracketRoundMapping.ResolveRoundOwningPair(_rounds, _bracketPairs, pair);
+            : CupBracketRoundMapping.ResolveRoundOwningPair(_rounds, CupShape, _bracketPairs, pair);
 
     private void EnsureProgressionThirdPlaceExitForbidden(string sourcePairKey)
     {
@@ -4641,6 +4660,94 @@ public sealed class Stage : AggregateRoot<StageId>
             throw new DomainException(
                 "Progression cannot exit from the third-place confrontation.",
                 RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
+        }
+    }
+
+    private void SyncCrossPhaseProgressionRegistrations(
+        ProgressionRules? nextRules,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        var previous = Regulation.ProgressionRules;
+        if (previous is not null)
+        {
+            foreach (var path in previous.Paths)
+            {
+                if (path.Destination.StageId.Equals(Id) || path.Destination.SlotKey is null)
+                {
+                    continue;
+                }
+
+                var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(path.Destination.StageId));
+                destination?.UnregisterInboundProgressionSource(Id, path.Destination.SlotKey);
+            }
+        }
+
+        if (nextRules is null)
+        {
+            return;
+        }
+
+        foreach (var path in nextRules.Paths)
+        {
+            if (path.Destination.StageId.Equals(Id) || path.Destination.SlotKey is null)
+            {
+                continue;
+            }
+
+            var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(path.Destination.StageId));
+            destination?.RegisterInboundProgressionSource(Id, path.Destination.SlotKey);
+        }
+    }
+
+    internal void RegisterInboundProgressionSource(StageId sourceStageId, string slotKey)
+    {
+        var key = Slot.NormalizeKey(slotKey);
+        if (!_inboundProgressionSourceStageIds.TryGetValue(key, out var sources))
+        {
+            sources = [];
+            _inboundProgressionSourceStageIds[key] = sources;
+        }
+
+        sources.Add(sourceStageId);
+    }
+
+    internal void UnregisterInboundProgressionSource(StageId sourceStageId, string? slotKey)
+    {
+        if (slotKey is null)
+        {
+            return;
+        }
+
+        var key = Slot.NormalizeKey(slotKey);
+        if (!_inboundProgressionSourceStageIds.TryGetValue(key, out var sources))
+        {
+            return;
+        }
+
+        sources.Remove(sourceStageId);
+        if (sources.Count == 0)
+        {
+            _inboundProgressionSourceStageIds.Remove(key);
+        }
+    }
+
+    private void EnsureInboundProgressionContextComplete(string slotKey, IReadOnlyList<Stage> competitionStages)
+    {
+        if (!_inboundProgressionSourceStageIds.TryGetValue(slotKey, out var sourceIds))
+        {
+            return;
+        }
+
+        foreach (var sourceId in sourceIds)
+        {
+            if (competitionStages.Any(stage => stage.Id.Equals(sourceId)))
+            {
+                continue;
+            }
+
+            throw new DomainException(
+                "Competition stage context is incomplete.",
+                StageErrorCodes.InvalidConfiguration);
         }
     }
 

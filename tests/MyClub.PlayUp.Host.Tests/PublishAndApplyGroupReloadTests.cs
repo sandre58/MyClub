@@ -84,7 +84,8 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,

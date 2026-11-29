@@ -663,7 +663,8 @@ public sealed class CascadeReplaceTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(destination.Id, slot))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         ApplyProgressionOutcome.Execute(source, fixture.Id, [match], stages, _clock);
     }
 

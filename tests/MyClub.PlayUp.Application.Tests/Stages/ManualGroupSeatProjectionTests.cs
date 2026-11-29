@@ -221,7 +221,8 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         stage.SetPlacesPerGroup(null);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         foreach (var id in ids)
@@ -268,7 +269,8 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -389,7 +391,8 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, places),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         return (competition, stage, ids[0]);
     }
@@ -429,7 +432,8 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

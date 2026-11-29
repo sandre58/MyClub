@@ -734,8 +734,8 @@ public sealed partial class UseCaseExecutor
                     slotKey,
                     entryId,
                     expectedEntryId,
-                    stageMatches,
-                    competitionStages);
+                    competitionStages,
+                    stageMatches);
                 if (mutated)
                 {
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);

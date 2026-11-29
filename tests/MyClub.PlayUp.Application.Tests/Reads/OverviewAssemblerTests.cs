@@ -745,7 +745,8 @@ public sealed class OverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         ReplaceStageDrawRules.Execute(
             configured.Stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -1954,7 +1955,8 @@ public sealed class OverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -2137,7 +2139,8 @@ public sealed class OverviewAssemblerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         return (competition, stage, downstream, match);
     }

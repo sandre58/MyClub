@@ -36,7 +36,8 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, competition, stage);
 

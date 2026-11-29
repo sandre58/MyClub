@@ -135,7 +135,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
         var match = Match.Create(stage.CompetitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
 
         var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
@@ -175,7 +176,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var results = ApplyProgressionOutcome.Execute(
             stage,
@@ -209,7 +211,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
         Finish(first, homeGoals: 2, awayGoals: 1);
         Finish(second, homeGoals: 0, awayGoals: 1);
 
@@ -420,7 +423,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
@@ -494,7 +498,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
@@ -522,7 +527,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
@@ -687,7 +693,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var instructions = ApplyProgressionOutcome.Execute(stage, fixtureId, [match], [stage, downstream], _clock);
 
@@ -723,7 +730,8 @@ public sealed class ApplyProgressionOutcomeTests
                     ProgressionOutcome.Loser,
                     ProgressionDestination.ForSlot(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 

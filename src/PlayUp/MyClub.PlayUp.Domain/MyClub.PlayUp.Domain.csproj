@@ -50,7 +50,9 @@
 
   <!-- Domain IVT is closed to Application/tests; this sole exception lets Infrastructure call MatchResult.Rehydrate for JSONB only. -->
   <ItemGroup>
+    <InternalsVisibleTo Include="MyClub.PlayUp.Application" />
     <InternalsVisibleTo Include="MyClub.PlayUp.Infrastructure" />
+    <InternalsVisibleTo Include="MyClub.PlayUp.Domain.Tests" />
   </ItemGroup>
 
 </Project>

@@ -303,7 +303,8 @@ public sealed class NeedsAttentionAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForGroup(groups.Id, groupA.Id))
             ]),
-            _clock, [cup]);
+            _clock,
+            [cup]);
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
@@ -357,7 +358,8 @@ public sealed class NeedsAttentionAssemblerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         return (competition, stage, downstream, match);
     }

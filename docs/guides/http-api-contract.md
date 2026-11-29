@@ -620,6 +620,8 @@ Removes a Draft/Ready stage (not the last stage; not when matches are attached).
 
 #### `POST /stages/{stageId}/rounds` → 201 `AddStageRoundResponse`
 
+**A5 (residual):** `POST …/rounds` is refused when the stage has a materialized cup tree (`Application.CupTreeManualRoundForbidden`, **409**) — round topology comes from `cupShape`, not organiser `AddRound`. Mono-round cup phases **without** a persisted `cupShape` keep the legacy `AddRound` behaviour unchanged (manual round authoring remains available there).
+
 ```json
 { "name": "SF", "numberOfLegs": 2, "aggregateScoring": true }
 ```

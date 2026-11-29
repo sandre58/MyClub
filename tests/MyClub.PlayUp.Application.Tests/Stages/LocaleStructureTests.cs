@@ -76,7 +76,8 @@ public sealed class LocaleStructureTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
 
         AddStageGroup.Execute(configured.Stage, competition, name: null, _clock);
         configured.Stage.Groups.Should().HaveCount(3);

@@ -305,7 +305,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         if (applyDraw)
         {
             ReplaceStageDrawRules.Execute(
@@ -366,7 +367,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -492,7 +494,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,

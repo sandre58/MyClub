@@ -350,7 +350,8 @@ public sealed class StageSchematicAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(target.Id))
             ]),
-            _clock, [source, target]);
+            _clock,
+            [source, target]);
 
         var schematic = StageSchematicAssembler.Assemble(target, competition, [source, target]);
         var sourceSchematic = StageSchematicAssembler.Assemble(source, competition, [source, target]);
@@ -548,7 +549,8 @@ public sealed class StageSchematicAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(target.Id))
             ]),
-            _clock, [source, target]);
+            _clock,
+            [source, target]);
 
         var allStages = new[] { source, target };
         var reference = StageSchematicAssembler.Assemble(target, competition, allStages);

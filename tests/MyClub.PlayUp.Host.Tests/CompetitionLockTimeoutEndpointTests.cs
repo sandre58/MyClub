@@ -124,7 +124,8 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring(entries, _clock);
 
         using var scope = factory.Services.CreateScope();

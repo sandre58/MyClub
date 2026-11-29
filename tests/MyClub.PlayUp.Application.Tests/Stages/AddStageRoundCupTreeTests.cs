@@ -26,7 +26,8 @@ public sealed class AddStageRoundCupTreeTests
             competition,
             primaryStage: null,
             StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
 
         var act = () => AddStageRound.Execute(stage, competition, "Extra", null, _clock);
 

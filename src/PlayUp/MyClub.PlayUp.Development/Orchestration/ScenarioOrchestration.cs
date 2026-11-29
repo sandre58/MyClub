@@ -1028,7 +1028,8 @@ internal static partial class ScenarioOrchestration
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForGroup(groups.Id, orderedGroups[1].Id))
             ]),
-            context.Clock, [semi]);
+            context.Clock,
+            [semi, groups]);
         EnsureDecisiveRoundTieFormats(semi, context.Clock);
 
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -1407,7 +1408,8 @@ internal static partial class ScenarioOrchestration
                     ProgressionOutcome.Loser,
                     ProgressionDestination.ForPopulation(bronze.Id))
             ]),
-            context.Clock, [barrages]);
+            context.Clock,
+            [barrages, finale, bronze]);
         EnsureDecisiveRoundTieFormats(barrages, context.Clock);
 
         SeedMaterialization.AssignGroupsRoundRobin(groups, entries);
@@ -2946,7 +2948,8 @@ internal static partial class ScenarioOrchestration
                 ],
                 source.Rounds,
                 source.BracketPairs),
-            clock, [source]);
+            clock,
+            [source, destination]);
         EnsureDecisiveRoundTieFormats(source, clock);
     }
 
@@ -2986,7 +2989,8 @@ internal static partial class ScenarioOrchestration
                 ],
                 source.Rounds,
                 source.BracketPairs),
-            clock, [source]);
+            clock,
+            [source, destination]);
         EnsureDecisiveRoundTieFormats(source, clock);
     }
 
@@ -3046,7 +3050,8 @@ internal static partial class ScenarioOrchestration
                 ],
                 source.Rounds,
                 source.BracketPairs),
-            clock, [source]);
+            clock,
+            [source, destination]);
         EnsureDecisiveRoundTieFormats(source, clock);
     }
 
@@ -3085,7 +3090,7 @@ internal static partial class ScenarioOrchestration
             new(pairKeys[0], ProgressionOutcome.Loser, ProgressionDestination.ForSlot(bronze.Id, bronzeSlotKeys[0])),
             new(pairKeys[1], ProgressionOutcome.Loser, ProgressionDestination.ForSlot(bronze.Id, bronzeSlotKeys[1]))
         };
-        semi.ReplaceProgressionRules(new ProgressionRules(paths), clock, [semi]);
+        semi.ReplaceProgressionRules(new ProgressionRules(paths), clock, [semi, final, bronze]);
         EnsureDecisiveRoundTieFormats(semi, clock);
     }
 
@@ -3120,7 +3125,7 @@ internal static partial class ScenarioOrchestration
             new(ToSourcePairKey(sfFixtures[0]), ProgressionOutcome.Loser, ProgressionDestination.ForSlot(bronze.Id, bronzeSlotKeys[0])),
             new(ToSourcePairKey(sfFixtures[1]), ProgressionOutcome.Loser, ProgressionDestination.ForSlot(bronze.Id, bronzeSlotKeys[1]))
         };
-        semi.ReplaceProgressionRules(new ProgressionRules(paths), clock, [semi]);
+        semi.ReplaceProgressionRules(new ProgressionRules(paths), clock, [semi, final, bronze]);
         EnsureDecisiveRoundTieFormats(semi, clock);
     }
 

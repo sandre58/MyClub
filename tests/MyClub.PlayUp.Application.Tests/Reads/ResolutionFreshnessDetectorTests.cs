@@ -383,7 +383,8 @@ public sealed class ResolutionFreshnessDetectorTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(ranking.Id, "R1"))
             ]),
-            _clock, [groups, cup, ranking]);
+            _clock,
+            [groups, cup, ranking]);
         ApplyProgressionOutcome.Execute(cup, fixture.Id, [cupMatch], [groups, cup, ranking], _clock);
 
         groupMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), _clock);

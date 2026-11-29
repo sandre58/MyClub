@@ -86,8 +86,8 @@ public sealed class ProgressionChampionshipPathTests
                 "Rename",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .Invoke(finale, ["Finale"]);
-        stage.AddFixture(finale.Id, _clock, terminalPair.SlotAKey, terminalPair.SlotBKey, terminalPair.PairKey);
-        var roundsInReverseStorageOrder = stage.Rounds.Reverse().ToList();
+        stage.ArrangeRounds(stage.Rounds.Select(r => r.Id).Reverse().ToList());
+        var roundsInReverseStorageOrder = stage.Rounds.ToList();
 
         ProgressionChampionshipPath.TerminalRound(roundsInReverseStorageOrder, shape, stage.BracketPairs)
             .Should().Be(finale);
@@ -206,7 +206,8 @@ public sealed class ProgressionChampionshipPathTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(peer))
             ]),
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);

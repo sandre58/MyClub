@@ -77,7 +77,28 @@ public sealed class CupShapeRegulationTests
     }
 
     [Fact]
-    public void ReplaceProgressionRules_rejects_winner_exit_from_round_two_pair_T2_P1()
+    public void ReplaceProgressionRules_rejects_winner_exit_from_intermediate_round_two_pair_on_four_by_four_tree()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlaceEnabled: false), _clock, [stage]);
+        var peer = StageId.New();
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("T2-P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(peer))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_accepts_winner_exit_from_terminal_round_two_pair_on_four_by_two_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock, [stage]);
@@ -93,8 +114,29 @@ public sealed class CupShapeRegulationTests
             _clock,
             [stage]);
 
-        act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_accepts_winner_exit_from_terminal_round_three_pair_on_four_by_three_tree()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlaceEnabled: false), _clock, [stage]);
+        var peer = StageId.New();
+        var terminalPair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == 3);
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    terminalPair.PairKey,
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(peer))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().NotThrow();
     }
 
     [Fact]

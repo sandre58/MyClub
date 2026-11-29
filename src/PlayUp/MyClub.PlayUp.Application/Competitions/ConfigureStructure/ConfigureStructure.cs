@@ -30,6 +30,7 @@ public static class ConfigureStructure
     /// <param name="primaryStage">Existing first stage when present; otherwise null.</param>
     /// <param name="intent">Typed format intent.</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">All competition stages (cross-phase progression context).</param>
     /// <returns>Stage (possibly new) ready for persistence.</returns>
     public static ConfigureStructureResult Execute(
         Competition competition,

@@ -87,6 +87,54 @@ public sealed class StageCrossPhaseGuardTests
     }
 
     [Fact]
+    public void AssignEntryToSlot_throws_when_inbound_source_peer_missing_from_context()
+    {
+        var competitionId = CompetitionId.New();
+        var source = CreateSingleRoundCup(competitionId);
+        var downstream = CreateSingleRoundCup(competitionId);
+        downstream.AddSlot("SF1-A");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock,
+            [source, downstream]);
+        var entry = EntryId.New();
+        downstream.ReplaceAffectationAuthoring([entry], _clock);
+
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, [downstream]);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+    }
+
+    [Fact]
+    public void RemoveSlot_throws_when_inbound_source_peer_missing_from_context()
+    {
+        var competitionId = CompetitionId.New();
+        var source = CreateSingleRoundCup(competitionId);
+        var downstream = CreateSingleRoundCup(competitionId);
+        downstream.AddSlot("SF1-A");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock,
+            [source, downstream]);
+
+        var act = () => downstream.RemoveSlot("SF1-A", [downstream]);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+    }
+
+    [Fact]
     public void ReplaceProgressionRules_rejects_missing_destination_slot_in_context()
     {
         var source = CreateSingleRoundCup(CompetitionId.New());

@@ -95,6 +95,38 @@ public sealed class ProgressionPathExpanderTests
     }
 
     [Fact]
+    public void Materialize_cup_tree_winner_intent_expands_pairs_for_that_round_only()
+    {
+        var stage = Stage.Create(
+            CompetitionId.New(),
+            new StageName("Cup"),
+            SampleRegulations.Standard(),
+            _clock);
+        var shape = CupShape.Create(4, 2, thirdPlaceEnabled: false);
+        stage.MaterializeCupTree(shape, _clock, [stage]);
+        var terminalRound = CupBracketRoundMapping.ChampionshipTerminalRound(
+            stage.Rounds,
+            shape,
+            stage.BracketPairs)!;
+        var peer = StageId.New();
+        var intent = new ProgressionIntent(
+            IntentId.New(),
+            order: 1,
+            terminalRound.Id,
+            ProgressionOutcome.Winner,
+            peer);
+
+        var paths = ProgressionPathExpander.Materialize(
+            [intent],
+            stage.Rounds,
+            stage.BracketPairs,
+            shape);
+
+        paths.Should().ContainSingle();
+        paths[0].SourcePairKey.Should().Be("T2-P1");
+    }
+
+    [Fact]
     public void FromIntents_stores_intents_and_derived_paths()
     {
         var stage = CreateCupWithFixtures(2);

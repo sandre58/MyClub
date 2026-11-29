@@ -255,7 +255,8 @@ public sealed class StructureUseCaseTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         ReplaceStageDrawRules.Execute(
             configured.Stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -280,7 +281,8 @@ public sealed class StructureUseCaseTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
@@ -396,7 +398,8 @@ public sealed class StructureUseCaseTests
             groupsCompetition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []);
+            _clock,
+            []);
         groups.Stage.PlacesPerGroup.Should().Be(4);
         var groupsHub = StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage]).Stages.Single();
         groupsHub.CompositionCapacity.Should().Be(8);
@@ -422,7 +425,8 @@ public sealed class StructureUseCaseTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []);
+            _clock,
+            []);
         ReplaceStageDrawRules.Execute(
             groups.Stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

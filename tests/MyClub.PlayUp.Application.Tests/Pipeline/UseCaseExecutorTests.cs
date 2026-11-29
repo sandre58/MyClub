@@ -362,7 +362,8 @@ public sealed class UseCaseExecutorTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(semi.Id))
             ]),
-            _clock, [quarter]);
+            _clock,
+            [quarter]);
 
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);

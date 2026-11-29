@@ -86,10 +86,44 @@ public static class ProgressionPathExpander
                     RulesErrorCodes.ProgressionRulesInvalid);
             }
 
-            paths.AddRange(ExpandZip(intent, [.. orderedPairs.Select(p => p.PairKey)]));
+            var sourceKeys = SourcePairKeysForIntent(
+                intent,
+                rounds,
+                orderedPairs,
+                cupShape,
+                bracketPairs);
+            paths.AddRange(ExpandZip(intent, sourceKeys));
         }
 
         return paths;
+    }
+
+    private static string[] SourcePairKeysForIntent(
+        ProgressionIntent intent,
+        IReadOnlyList<Round> rounds,
+        BracketPair[] orderedPairs,
+        CupShape? cupShape,
+        IReadOnlyList<BracketPair> bracketPairs)
+    {
+        if (cupShape is null)
+        {
+            return [.. orderedPairs.Select(p => p.PairKey)];
+        }
+
+        return
+        [
+            .. orderedPairs
+                .Where(p =>
+                {
+                    var owning = CupBracketRoundMapping.ResolveRoundOwningPair(
+                        rounds,
+                        cupShape,
+                        bracketPairs,
+                        p);
+                    return owning?.Id.Equals(intent.RoundId) == true;
+                })
+                .Select(p => p.PairKey)
+        ];
     }
 
     private static IEnumerable<ProgressionPath> ExpandZip(

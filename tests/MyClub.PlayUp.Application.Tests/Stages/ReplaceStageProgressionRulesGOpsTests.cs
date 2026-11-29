@@ -180,7 +180,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
                 new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id)),
                 new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id))
             ]),
-            _clock, [quarter]);
+            _clock,
+            [quarter]);
 
         return (quarter, final, [quarter, final]);
     }

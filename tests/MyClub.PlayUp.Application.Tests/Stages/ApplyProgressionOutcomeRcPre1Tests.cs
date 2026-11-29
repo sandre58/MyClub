@@ -50,7 +50,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     Outcome: ProgressionOutcome.Winner,
                     DestinationStageId: destination.Id)
             ],
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
 
         var snapshotPaths = source.Regulation.ProgressionRules!.Paths.Select(p => p.Copy()).ToArray();
         var snapshotIntents = source.Regulation.ProgressionRules.Intents.Select(i => i.Copy()).ToArray();
@@ -117,7 +118,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     Outcome: ProgressionOutcome.Winner,
                     DestinationStageId: destination.Id)
             ],
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
 
         var match = Match.Create(competition.Id, source.Id, EntryId.New(), EntryId.New(), _clock);
         source.AttachMatch(orphan.Id, match.Id, legIndex: 1, _clock);
@@ -159,7 +161,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
 
         var home = EntryId.New();
         var away = EntryId.New();

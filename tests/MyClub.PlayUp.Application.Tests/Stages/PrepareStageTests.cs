@@ -129,7 +129,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         var act = () => PrepareStage.Execute(stage, [stage, downstream], _clock);
 
@@ -173,7 +174,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         PrepareStage.Execute(stage, [stage, downstream], _clock);
 
@@ -278,7 +280,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage, downstream]);
+            _clock,
+            [stage, downstream]);
 
         PrepareStage.Execute(stage, [stage, downstream], _clock);
 
@@ -327,7 +330,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(semi.Id, "SF1-B"))
             ]),
-            _clock, [source, semi]);
+            _clock,
+            [source, semi]);
 
         act.Should().NotThrow();
         source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
@@ -437,7 +441,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(superFinalId))
             ]),
-            _clock, [final]);
+            _clock,
+            [final]);
 
         var act = () => PrepareStage.Execute(final, [groupStage, semi, final], _clock);
 
@@ -506,7 +511,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(semi.Id))
             ]),
-            _clock, [source, semi]);
+            _clock,
+            [source, semi]);
 
         PrepareStage.Execute(source, [source, semi], _clock);
 
@@ -566,5 +572,35 @@ public sealed class PrepareStageTests
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
+    }
+
+    [Fact]
+    public void Execute_rejects_dangling_progression_group_target_at_prepare()
+    {
+        var competitionId = CompetitionId.New();
+        var source = Stage.Create(competitionId, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("Groups"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("QuarterFinal", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        _ = downstream.AddGroup("A", _clock);
+        var ghostGroup = GroupId.New();
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForGroup(downstream.Id, ghostGroup))
+            ]),
+            _clock,
+            [source, downstream]);
+
+        var act = () => PrepareStage.Execute(source, [source, downstream], _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.DanglingFeedTarget);
     }
 }

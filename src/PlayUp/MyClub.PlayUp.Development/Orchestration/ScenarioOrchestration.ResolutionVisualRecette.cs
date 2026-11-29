@@ -201,7 +201,8 @@ internal static partial class ScenarioOrchestration
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(phaseC.Id, "Finale"))
             ]),
-            context.Clock, [phaseB]);
+            context.Clock,
+            [phaseA, phaseB, phaseC]);
         ApplyProgressionOutcome.Execute(
             phaseB,
             fixture.Id,

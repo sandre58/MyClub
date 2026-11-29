@@ -1122,7 +1122,8 @@ public sealed class ReleaseResolutionTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(destination.Id, "Jouer"))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         return (competition, source, destination, match, fixture, winner);
     }
 

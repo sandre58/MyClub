@@ -343,7 +343,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, places),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var group = stage.Groups[0];
         foreach (var index in members)
@@ -374,7 +375,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -403,7 +405,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,

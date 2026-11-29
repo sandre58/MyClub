@@ -218,7 +218,8 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage]);
+            _clock,
+            [stage, downstream]);
 
         stages.Add(stage);
         stages.Add(downstream);
@@ -267,7 +268,8 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock, [stage]);
+            _clock,
+            [stage, downstream]);
         downstream.ApplyResolvedEntry("SF1-A", foreign.Id, _clock);
 
         stages.Add(stage);

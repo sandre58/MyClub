@@ -23,6 +23,7 @@ public static class RebuildStageStructure
     /// <param name="stage">Target stage (must belong to the competition).</param>
     /// <param name="intent">Same-kind skeleton intent.</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">All competition stages (cross-phase progression context).</param>
     /// <returns>Cleared topology impact.</returns>
     public static StructureRebuildImpact Execute(
         Competition competition,

@@ -168,7 +168,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         var entry = competition.Entries[0].Id;
         stage.AssignEntryToGroup(stage.Groups[0].Id, entry);
@@ -196,7 +197,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -286,7 +288,8 @@ public sealed class StructureMaterializeAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         destination.Prepare(_clock);
 
         var materialize = StructureMaterializeAssembler.Assemble(
@@ -372,7 +375,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -411,7 +415,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []);
+            _clock,
+            []);
         var stage = configured.Stage;
 
         var view = StructureViewAssembler.Assemble(competition, [stage]);
@@ -499,7 +504,8 @@ public sealed class StructureMaterializeAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "S2"))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         destination.Prepare(_clock);
 
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
@@ -583,7 +589,8 @@ public sealed class StructureMaterializeAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "S2"))
             ]),
-            _clock, [source, destination]);
+            _clock,
+            [source, destination]);
         destination.Prepare(_clock);
         destination.ApplyResolvedEntry("S1", hyeres.Id, _clock);
         destination.ApplyResolvedEntry("S2", menton.Id, _clock);

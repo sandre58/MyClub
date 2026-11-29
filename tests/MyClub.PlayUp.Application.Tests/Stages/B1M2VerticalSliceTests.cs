@@ -51,7 +51,8 @@ public sealed class B1M2VerticalSliceTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(phaseB.Id))
             ]),
-            _clock, [phaseA]);
+            _clock,
+            [phaseA]);
 
         ApplyProgressionOutcome.Execute(phaseA, fixture1, [match1], [phaseA, phaseB], _clock);
         ApplyProgressionOutcome.Execute(phaseA, fixture2, [match2], [phaseA, phaseB], _clock);

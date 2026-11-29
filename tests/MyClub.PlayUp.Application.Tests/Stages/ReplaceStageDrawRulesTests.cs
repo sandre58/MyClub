@@ -27,7 +27,8 @@ public sealed class ReplaceStageDrawRulesTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
 
         var constrained = new DrawRules(
             DrawMode.Random,

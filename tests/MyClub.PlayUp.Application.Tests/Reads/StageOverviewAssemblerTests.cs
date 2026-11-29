@@ -191,7 +191,8 @@ public sealed class StageOverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -235,7 +236,8 @@ public sealed class StageOverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock, []).Stage;
+            _clock,
+            []).Stage;
         var groupA = stage.Groups[0].Id;
         var groupB = stage.Groups[1].Id;
         stage.ReplaceAffectationAuthoring(
