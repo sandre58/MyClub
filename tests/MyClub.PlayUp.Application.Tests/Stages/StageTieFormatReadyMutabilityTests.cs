@@ -47,7 +47,7 @@ public sealed class StageTieFormatReadyMutabilityTests
     }
 
     [Fact]
-    public void Ready_without_matches_default_route_clears_matching_override_and_stays_Ready()
+    public void Ready_without_matches_round_route_clears_matching_override_and_stays_Ready()
     {
         var (competition, stage, round) = CreateReadyCupWithOverride();
         var effectiveBefore = Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
@@ -104,33 +104,42 @@ public sealed class StageTieFormatReadyMutabilityTests
         var (competitionA, stageA, _) = CreateReadyCup(
             new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
             roundTie: null);
-        var actGrouped = () => ApplyStageTieFormatEdits.Execute(
+        AssertStructureLockedReject(
             stageA,
-            competitionA,
-            change,
-            replaceDefault: true,
-            [],
-            [],
-            _clock);
-        actGrouped.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+            stageA.Regulation.TieFormat,
+            null,
+            () => ApplyStageTieFormatEdits.Execute(
+                stageA,
+                competitionA,
+                change,
+                replaceDefault: true,
+                [],
+                [],
+                _clock));
 
-        var (competitionB, stageB, _) = CreateReadyCup(
+        var (competitionB, stageB, roundB) = CreateReadyCup(
             new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
             roundTie: null);
-        var actDefault = () => ReplaceStageDefaultTieFormat.Execute(stageB, competitionB, change, [], _clock);
-        actDefault.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        AssertStructureLockedReject(
+            stageB,
+            stageB.Regulation.TieFormat,
+            roundB.TieFormat,
+            () => ReplaceStageDefaultTieFormat.Execute(stageB, competitionB, change, [], _clock));
 
         var (competitionC, stageC, roundC) = CreateReadyCup(
             new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
             roundTie: null);
-        var actRound = () => ReplaceRoundTieFormat.Execute(
+        AssertStructureLockedReject(
             stageC,
-            competitionC,
-            roundC.Id,
-            change,
-            [],
-            _clock);
-        actRound.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+            stageC.Regulation.TieFormat,
+            roundC.TieFormat,
+            () => ReplaceRoundTieFormat.Execute(
+                stageC,
+                competitionC,
+                roundC.Id,
+                change,
+                [],
+                _clock));
     }
 
     [Fact]
@@ -139,8 +148,13 @@ public sealed class StageTieFormatReadyMutabilityTests
         var (competition, stage, round, stageMatches) = CreateReadyCupWithMatches();
         var noEffect = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false);
         var realChange = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var defaultBefore = stage.Regulation.TieFormat?.Copy();
+        var roundTieBefore = round.TieFormat;
 
         AssertFrozen(
+            stage,
+            defaultBefore,
+            roundTieBefore,
             () => ApplyStageTieFormatEdits.Execute(
                 stage,
                 competition,
@@ -151,6 +165,9 @@ public sealed class StageTieFormatReadyMutabilityTests
                 _clock));
 
         AssertFrozen(
+            stage,
+            defaultBefore,
+            roundTieBefore,
             () => ReplaceStageDefaultTieFormat.Execute(
                 stage,
                 competition,
@@ -159,6 +176,9 @@ public sealed class StageTieFormatReadyMutabilityTests
                 _clock));
 
         AssertFrozen(
+            stage,
+            defaultBefore,
+            roundTieBefore,
             () => ReplaceRoundTieFormat.Execute(
                 stage,
                 competition,
@@ -168,6 +188,9 @@ public sealed class StageTieFormatReadyMutabilityTests
                 _clock));
 
         AssertFrozen(
+            stage,
+            defaultBefore,
+            roundTieBefore,
             () => ReplaceStageDefaultTieFormat.Execute(
                 stage,
                 competition,
@@ -205,10 +228,43 @@ public sealed class StageTieFormatReadyMutabilityTests
         stage.Status.Should().Be(StageStatus.Draft);
     }
 
-    private static void AssertFrozen(Action act)
+    private static void AssertFrozen(
+        Stage stage,
+        TieFormat? defaultBefore,
+        TieFormat? roundTieBefore,
+        Action act)
     {
+        var statusBefore = stage.Status;
+        var eventCountBefore = stage.DomainEvents.Count;
+
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.TieFormatFrozenByMatches);
+
+        stage.Status.Should().Be(statusBefore);
+        stage.Regulation.TieFormat.Should().Be(defaultBefore);
+        stage.Rounds[0].TieFormat.Should().Be(roundTieBefore);
+        stage.DomainEvents.Count.Should().Be(eventCountBefore);
+    }
+
+    private static void AssertStructureLockedReject(
+        Stage stage,
+        TieFormat? defaultBefore,
+        TieFormat? roundTieBefore,
+        Action act)
+    {
+        var statusBefore = stage.Status;
+        var eventCountBefore = stage.DomainEvents.Count;
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+
+        stage.Status.Should().Be(statusBefore);
+        stage.Regulation.TieFormat.Should().Be(defaultBefore);
+        if (roundTieBefore is not null || stage.Rounds.Count > 0)
+        {
+            stage.Rounds[0].TieFormat.Should().Be(roundTieBefore);
+        }
+
+        stage.DomainEvents.Count.Should().Be(eventCountBefore);
     }
 
     private (Competition Competition, Stage Stage, Round Round) CreateReadyCupWithOverride()

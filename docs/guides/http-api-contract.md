@@ -601,6 +601,16 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 }
 ```
 
+**Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+
+| Phase | Edit | HTTP | Effect |
+|---|---|---|---|
+| Draft | any | **204** | persisted; stays Draft |
+| Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
+| Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
+| Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
+| Running / Completed | any | **409** `Stage.StructureLocked` | unchanged |
+
 #### `PUT /stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
 Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).

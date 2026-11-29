@@ -242,7 +242,7 @@ export function TieFormatDialog({
     [roundIds, sessionFlags, phaseForm, roundForms, baselineRounds],
   );
   const roundUpdateIds = Object.keys(roundUpdates);
-  const isDirty = phaseDirty || (canEditRounds && roundUpdateIds.length > 0);
+  const isDirty = phaseDirty || roundUpdateIds.length > 0;
   const editingPermitted = canEditDefault || canEditRounds;
   const actionsLostWhileDirty = isDirty && !editingPermitted;
   const readOnly =
@@ -309,11 +309,18 @@ export function TieFormatDialog({
         stageId: stage.stageId,
       });
     },
-    onError: () => {
-      setSaveBlockedAfterConflict(true);
-      scheduleStructureRefresh(queryClient, competitionId, ['hubStage'], {
-        stageId: stage.stageId,
-      });
+    onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        error.status === 409 &&
+        (error.code === 'Stage.StructureLocked' ||
+          error.code === 'Application.TieFormatFrozenByMatches')
+      ) {
+        setSaveBlockedAfterConflict(true);
+        scheduleStructureRefresh(queryClient, competitionId, ['hubStage'], {
+          stageId: stage.stageId,
+        });
+      }
     },
   });
 

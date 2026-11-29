@@ -293,6 +293,15 @@ public sealed class Stage : AggregateRoot<StageId>
         TieFormat.ResolveEffective(round.TieFormat, regulation.TieFormat);
 
     /// <summary>
+    /// Resolves the effective TieFormat for a round when its stored value is replaced for validation or simulation.
+    /// </summary>
+    public static TieFormat ResolveEffectiveTieFormat(
+        Round round,
+        StageRegulation regulation,
+        TieFormat? proposedRoundStored) =>
+        TieFormat.ResolveEffective(proposedRoundStored, regulation.TieFormat);
+
+    /// <summary>
     /// Resolves the effective TieFormat when no round is available (stage default, else <see cref="TieFormat.DefaultOneLeg"/>).
     /// </summary>
     public static TieFormat ResolveEffectiveDefault(StageRegulation regulation) =>
@@ -2750,10 +2759,9 @@ public sealed class Stage : AggregateRoot<StageId>
         foreach (var round in _rounds)
         {
             var before = ResolveEffectiveTieFormat(round, Regulation);
-            var storedAfter = roundEdits.TryGetValue(round.Id, out var edited)
-                ? edited
-                : round.TieFormat;
-            var after = TieFormat.ResolveEffective(storedAfter, regulationAfter.TieFormat);
+            var after = roundEdits.TryGetValue(round.Id, out var edited)
+                ? ResolveEffectiveTieFormat(round, regulationAfter, edited)
+                : ResolveEffectiveTieFormat(round, regulationAfter);
             if (!Equals(before, after))
             {
                 return false;

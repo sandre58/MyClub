@@ -366,13 +366,15 @@ describe.each(['fr', 'en'] as const)(
 
       await waitFor(() => {
         expect(
-          screen.getAllByRole('alert').some((el) =>
-            el.textContent?.includes(
-              lng === 'fr'
-                ? 'matchs sont déjà générés'
-                : 'already been generated',
+          screen
+            .getAllByRole('alert')
+            .some((el) =>
+              el.textContent?.includes(
+                lng === 'fr'
+                  ? 'matchs sont déjà générés'
+                  : 'already been generated',
+              ),
             ),
-          ),
         ).toBe(true);
       });
     });
@@ -407,6 +409,63 @@ describe.each(['fr', 'en'] as const)(
             competitionId={competitionId}
             stage={cupStage({ actions: [] })}
             structureStages={[cupStage({ actions: [] })]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
+      expect(
+        screen.getByText(copy.regulation.tieFormatActionsLost),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: saveLabel(lng) }),
+      ).toBeDisabled();
+    });
+
+    it('affiche le bandeau si les actions disparaissent pendant une édition dirty sur un tour seul', async () => {
+      const user = userEvent.setup();
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      });
+      const readyRoundOnlyActions = cupStage({
+        status: 'Ready',
+        actions: ['ReplaceRoundTieFormat'],
+      });
+      let view: RenderResult;
+      const onCloseSpy = vi.fn();
+      view = render(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={readyRoundOnlyActions}
+            structureStages={[readyRoundOnlyActions]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
+      const switchControl = await openRoundOverrideTab(user, 'Quarts', lng);
+      await user.click(switchControl);
+      await user.click(
+        screen.getByRole('radio', { name: copy.regulation.legsOne }),
+      );
+      view.rerender(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={cupStage({
+              status: 'Ready',
+              actions: [],
+            })}
+            structureStages={[
+              cupStage({
+                status: 'Ready',
+                actions: [],
+              }),
+            ]}
             open
             onClose={onCloseSpy}
           />
