@@ -80,11 +80,11 @@ public static class CupTreeMaterializer
         return new CupTreeTopology(roundLabels, slotKeys, pairs, shape);
     }
 
-    private static (string PairKey, string SlotA, string SlotB, BracketPairSlotFeed?, BracketPairSlotFeed?)
+    private static (string PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB)
         BuildEntryRoundPair(int confrontationIndex) =>
         ($"P{confrontationIndex}", $"S{(confrontationIndex * 2) - 1}", $"S{confrontationIndex * 2}", null, null);
 
-    private static (string PairKey, string SlotA, string SlotB, BracketPairSlotFeed?, BracketPairSlotFeed?)
+    private static (string PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB)
         BuildLinkedRoundPair(int roundNumber, int confrontationIndex, IReadOnlyList<BracketPair> existingPairs)
     {
         var prefix = $"T{roundNumber}";

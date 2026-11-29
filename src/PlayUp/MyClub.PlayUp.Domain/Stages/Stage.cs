@@ -90,7 +90,7 @@ public sealed class Stage : AggregateRoot<StageId>
     public CupShape? CupShape { get; private set; }
 
     /// <summary>
-    /// Gets whether this cup phase carries a persisted multi-round tree shape.
+    /// Gets a value indicating whether this cup phase carries a persisted multi-round tree shape.
     /// </summary>
     public bool HasCupShape => CupShape is not null;
 
@@ -1917,6 +1917,8 @@ public sealed class Stage : AggregateRoot<StageId>
             RemoveRound(round.Id, clock);
         }
 
+        ClearBracketPairs();
+
         foreach (var slot in _slots.ToList())
         {
             if (_directAssignments.Any(a => string.Equals(a.SlotKey, slot.SlotKey, StringComparison.Ordinal)))
@@ -1926,8 +1928,6 @@ public sealed class Stage : AggregateRoot<StageId>
 
             RemoveSlot(slot.SlotKey);
         }
-
-        ClearBracketPairs();
 
         foreach (var (_, roundName) in plan.Rounds)
         {
@@ -1970,7 +1970,7 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         var preservedAssignments = _directAssignments
-            .Where(a => IsCanonicalEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
+            .Where(a => CupShape.IsEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
             .ToList();
 
         MaterializeCupTree(shape, clock);
@@ -4223,7 +4223,7 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     public bool IsCupEntryRoundSlot(string slotKey) =>
         CupShape is not null
-        && IsCanonicalEntryRoundSlotKey(Slot.NormalizeKey(slotKey), CupShape.EntrySlotCount);
+        && CupShape.IsEntryRoundSlotKey(Slot.NormalizeKey(slotKey), CupShape.EntrySlotCount);
 
     /// <summary>
     /// Resolves the effective TieFormat for a confrontation key on this stage.
@@ -4528,7 +4528,7 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        if (!IsCanonicalEntryRoundSlotKey(slotKey, CupShape.EntrySlotCount))
+        if (!CupShape.IsEntryRoundSlotKey(slotKey, CupShape.EntrySlotCount))
         {
             throw new DomainException(
                 $"Slot '{slotKey}' is not on the cup entry round.",
@@ -4544,18 +4544,5 @@ public sealed class Stage : AggregateRoot<StageId>
                 "Cup tree shape cannot change while matches exist on the stage.",
                 StageErrorCodes.StructureLocked);
         }
-    }
-
-    private static bool IsCanonicalEntryRoundSlotKey(string slotKey, int entrySlotCount)
-    {
-        if (!slotKey.StartsWith('S', StringComparison.Ordinal)
-            || slotKey.Contains('-', StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return int.TryParse(slotKey.AsSpan(1), out var index)
-               && index >= 1
-               && index <= entrySlotCount;
     }
 }

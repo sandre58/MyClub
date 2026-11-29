@@ -31,6 +31,11 @@ public partial class _20261129203500_AddCupTreeShape : Migration
             nullable: false,
             defaultValue: 1);
 
+        migrationBuilder.Sql(
+            """
+            ALTER TABLE stage_bracket_pairs ALTER COLUMN round_number DROP DEFAULT;
+            """);
+
         migrationBuilder.AddColumn<string>(
             name: "slot_a_feed",
             table: "stage_bracket_pairs",

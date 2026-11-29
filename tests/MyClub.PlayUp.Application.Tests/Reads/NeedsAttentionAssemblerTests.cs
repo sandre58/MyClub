@@ -65,7 +65,7 @@ public sealed class NeedsAttentionAssemblerTests
 
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
-            [ctx.Stage],
+            [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
 
         attention.Items.Should().ContainSingle(item =>
@@ -76,11 +76,11 @@ public sealed class NeedsAttentionAssemblerTests
     public void Assemble_detects_progression_conflict_when_slot_has_other_entry()
     {
         var ctx = CreateFinishedKnockoutWithProgression();
-        ctx.Stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
+        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
 
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
-            [ctx.Stage],
+            [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
 
         attention.Items.Should().ContainSingle(item =>
@@ -327,18 +327,21 @@ public sealed class NeedsAttentionAssemblerTests
             item.Source == NeedsAttentionAssembler.SourceProgressionPending);
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateFinishedKnockoutWithProgression()
+    private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgression()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
         stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        downstream.AddRound("SF", _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
+        downstream.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         competition.AddStage(stage.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
 
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
         stage.ApplyResolvedEntry("KO-A", home.Id, _clock);
@@ -352,11 +355,11 @@ public sealed class NeedsAttentionAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        return (competition, stage, match);
+        return (competition, stage, downstream, match);
     }
 
     private (Stage Source, Group GroupA, Group GroupB, EntryId[] Tops, Stage Champ)

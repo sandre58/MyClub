@@ -1,0 +1,99 @@
+// -----------------------------------------------------------------------
+// <copyright file="CupTreeStructureTests.cs" company="Stéphane ANDRE">
+// Copyright (c) Stéphane ANDRE. All rights reserved.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using FluentAssertions;
+using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Stages;
+using Xunit;
+
+namespace MyClub.PlayUp.Application.Tests.Competitions;
+
+public sealed class CupTreeStructureTests
+{
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 29, 20, 0, 0, TimeSpan.Zero));
+
+    [Theory]
+    [InlineData(8, 4, true)]
+    [InlineData(12, 3, false)]
+    public void ConfigureStructure_cup_tree_materializes_shape(int firstRound, int roundCount, bool thirdPlace)
+    {
+        var expectedRounds = roundCount
+            + (thirdPlace && CupShape.ThirdPlaceIsAvailable(firstRound, roundCount) ? 1 : 0);
+        var expectedPairs = CupTreeMaterializer
+            .Plan(CupShape.Create(firstRound, roundCount, thirdPlace)).BracketPairs.Count;
+        var expectedEntrySlots = firstRound * 2;
+
+        var competition = CreateCompetition.Execute("Tree", _clock);
+        var intent = StructureIntent.CupTree(firstRound, roundCount, thirdPlace, "Arbre");
+
+        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock).Stage;
+
+        stage.HasCupShape.Should().BeTrue();
+        stage.CupShape!.FirstRoundConfrontations.Should().Be(firstRound);
+        stage.CupShape.RoundCount.Should().Be(roundCount);
+        stage.CupShape.ThirdPlaceEnabled.Should().Be(thirdPlace);
+        stage.Rounds.Should().HaveCount(expectedRounds);
+        stage.BracketPairs.Should().HaveCount(expectedPairs);
+        stage.Slots.Count(s => s.SlotKey.StartsWith('S', StringComparison.Ordinal)).Should().Be(expectedEntrySlots);
+    }
+
+    [Fact]
+    public void StructureIntent_Cup_bracketSize_alone_remains_mono_round_without_shape()
+    {
+        var competition = CreateCompetition.Execute("Mono", _clock);
+        var intent = StructureIntent.Cup(8);
+
+        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock).Stage;
+
+        stage.HasCupShape.Should().BeFalse();
+        stage.Rounds.Should().ContainSingle();
+        stage.BracketPairs.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public void ConfigureStructure_rejects_bracket_size_only_rebuild_on_cup_tree()
+    {
+        var competition = CreateCompetition.Execute("Tree", _clock);
+        var born = ConfigureStructure.Execute(
+            competition,
+            primaryStage: null,
+            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            _clock);
+
+        var act = () => ConfigureStructure.Execute(
+            competition,
+            born.Stage,
+            StructureIntent.Cup(8),
+            _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
+    }
+
+    [Fact]
+    public void RebuildStageStructure_rejects_bracket_size_only_on_cup_tree()
+    {
+        var competition = CreateCompetition.Execute("Tree", _clock);
+        var born = ConfigureStructure.Execute(
+            competition,
+            primaryStage: null,
+            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            _clock);
+        var stage = born.Stage;
+
+        var act = () => RebuildStageStructure.Execute(
+            competition,
+            stage,
+            StructureIntent.Cup(8),
+            _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
+    }
+}

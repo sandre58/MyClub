@@ -20,23 +20,26 @@ public sealed class StageSlotLifecycleTests
     [Fact]
     public void Prepare_allows_slot_with_progression_feed_and_null_entry()
     {
-        var stage = CreatePositionalKnockout();
+        var competitionId = CompetitionId.New();
+        var stage = CreatePositionalKnockout(competitionId);
+        var downstream = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
         var qf = stage.Rounds[0];
         stage.AddFixture(qf.Id, _clock, "QF1-A", "QF1-B", "P1");
-        stage.AddSlot("SF1-A");
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
         stage.Prepare(_clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -122,10 +125,10 @@ public sealed class StageSlotLifecycleTests
         stage.Status.Should().Be(StageStatus.Running);
     }
 
-    private Stage CreatePositionalKnockout()
+    private Stage CreatePositionalKnockout(CompetitionId? competitionId = null)
     {
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId ?? CompetitionId.New(),
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);

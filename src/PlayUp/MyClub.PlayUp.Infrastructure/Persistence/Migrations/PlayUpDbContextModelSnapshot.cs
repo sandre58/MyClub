@@ -824,9 +824,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                             .HasColumnName("is_third_place");
 
                         b1.Property<int>("RoundNumber")
-                            .ValueGeneratedOnAdd()
                             .HasColumnType("integer")
-                            .HasDefaultValue(1)
                             .HasColumnName("round_number");
 
                         b1.Property<string>("SlotAFeed")

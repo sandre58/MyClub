@@ -32,11 +32,13 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
@@ -49,7 +51,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
@@ -145,6 +147,9 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var tie = new TieFormat(
             TieFormat.SingleLeg,
             aggregateScoring: false,
@@ -153,7 +158,6 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
@@ -166,11 +170,11 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, [stage, downstream], _clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,

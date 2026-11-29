@@ -467,7 +467,7 @@ public sealed class OverviewAssemblerTests
 
         var view = OverviewAssembler.Assemble(
             ctx.Competition,
-            [ctx.Stage],
+            [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
 
         var progression = view.Situations.Should().ContainSingle(item =>
@@ -489,11 +489,11 @@ public sealed class OverviewAssemblerTests
     public void Assemble_progression_conflict_is_blocking_and_actionable()
     {
         var ctx = CreateFinishedKnockoutWithProgression();
-        ctx.Stage.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
+        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
 
         var view = OverviewAssembler.Assemble(
             ctx.Competition,
-            [ctx.Stage],
+            [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
 
         var conflict = view.Situations.Should().ContainSingle(item =>
@@ -1713,7 +1713,7 @@ public sealed class OverviewAssemblerTests
     [Fact]
     public void Assemble_cup_omits_standing_compact()
     {
-        var (competition, stage, match) = CreateFinishedKnockoutWithProgression();
+        var (competition, stage, downstream, match) = CreateFinishedKnockoutWithProgression();
         competition.Prepare(_clock);
         competition.Start(_clock);
         stage.Prepare(_clock);
@@ -1721,7 +1721,7 @@ public sealed class OverviewAssemblerTests
 
         var view = OverviewAssembler.Assemble(
             competition,
-            [stage],
+            [stage, downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] });
 
         view.OperationalFocus.StandingCompact.Should().BeNull();
@@ -2155,18 +2155,21 @@ public sealed class OverviewAssemblerTests
         return match;
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateFinishedKnockoutWithProgression()
+    private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgression()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
         stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        downstream.AddRound("SF", _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
+        downstream.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         competition.AddStage(stage.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
 
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
         stage.ApplyResolvedEntry("KO-A", home.Id, _clock);
@@ -2180,10 +2183,10 @@ public sealed class OverviewAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        return (competition, stage, match);
+        return (competition, stage, downstream, match);
     }
 }

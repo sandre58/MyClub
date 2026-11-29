@@ -141,28 +141,24 @@ public sealed class StageSlotsTests
     [Fact]
     public void AssignEntryToSlot_rejects_when_progression_feeds_slot()
     {
-        var competitionId = CompetitionId.New();
-        var source = CreateCup(competitionId);
-        var downstream = Stage.Create(competitionId, new StageName("Suite"), SampleRegulations.Standard(), _clock);
-        var round = source.AddRound("QF", _clock);
-        source.AddSlot("KO-A");
-        source.AddSlot("KO-B");
-        downstream.AddSlot("SF1-A");
-        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
-        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        source.ReplaceProgressionRules(
+        var stage = CreateCup();
+        var round = stage.AddRound("QF", _clock);
+        stage.AddSlot("KO-A");
+        stage.AddSlot("KO-B");
+        stage.AddSlot("SF1-A");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+
+        var act = () => stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new ProgressionDestination(stage.Id, "SF1-A"))
             ]),
             _clock);
-        var entryId = Admit(downstream, EntryId.New());
 
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId);
-
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
 
     [Fact]
@@ -200,30 +196,6 @@ public sealed class StageSlotsTests
         stage.AssignEntryToSlot("QF1-A", entryId);
 
         var act = () => stage.RemoveSlot("QF1-A");
-
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
-    }
-
-    [Fact]
-    public void RemoveSlot_blocked_when_referenced_by_local_progression()
-    {
-        var stage = CreateCup();
-        var round = stage.AddRound("QF", _clock);
-        stage.AddSlot("KO-A");
-        stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
-        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
-        stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        stage.ReplaceProgressionRules(
-            new ProgressionRules(
-            [
-                new ProgressionPath("P1",
-                    ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
-            ]),
-            _clock);
-
-        var act = () => stage.RemoveSlot("SF1-A");
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }

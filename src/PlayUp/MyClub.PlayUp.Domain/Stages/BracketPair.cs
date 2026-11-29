@@ -84,7 +84,7 @@ public sealed record BracketPair
     /// </summary>
     public int RoundNumber { get; }
 
-    /// <summary>Gets whether this confrontation is the optional third-place match.</summary>
+    /// <summary>Gets a value indicating whether this confrontation is the optional third-place match.</summary>
     public bool IsThirdPlace { get; }
 
     /// <summary>Gets the optional structural feed into place A.</summary>

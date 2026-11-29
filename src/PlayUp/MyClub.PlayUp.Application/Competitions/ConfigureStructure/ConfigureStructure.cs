@@ -91,6 +91,15 @@ public static class ConfigureStructure
 
             StructureSkeleton.EnsureSameKind(primaryStage, intent.Format);
 
+            if (primaryStage.HasCupShape
+                && intent.Format is StructureFormatKind.Cup
+                && !intent.IsCupTree)
+            {
+                throw new ApplicationFailureException(
+                    "Cup tree stages require firstRoundConfrontations, roundCount, and thirdPlace on rebuild — bracketSize alone is not allowed.",
+                    ApplicationErrorCodes.CupTreeRebuildRequiresShape);
+            }
+
             stage = primaryStage;
             if (!string.Equals(stage.Name.Value, intent.StageName, StringComparison.Ordinal))
             {

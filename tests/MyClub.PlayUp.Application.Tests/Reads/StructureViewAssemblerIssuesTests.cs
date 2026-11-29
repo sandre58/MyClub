@@ -151,9 +151,16 @@ public sealed class StructureViewAssemblerIssuesTests
         competition.AddStage(stage.Id, _clock);
         var round = stage.AddRound("QF", tieFormat: null, _clock);
         stage.AddFixture(round.Id, _clock);
+        var downstream = Stage.Create(
+            competition.Id,
+            new StageName("SF"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            _clock);
+        competition.AddStage(downstream.Id, _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = competition.Entries[0].Id;
         var b = competition.Entries[1].Id;
@@ -166,12 +173,12 @@ public sealed class StructureViewAssemblerIssuesTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
-        var hub = view.Stages.Should().ContainSingle().Subject;
+        var view = StructureViewAssembler.Assemble(competition, [stage, downstream]);
+        var hub = view.Stages.Single(h => h.StageId == stage.Id.Value);
 
         hub.StructureIssues.Should().Contain(StructureViewAssembler.IssueConfrontationUndecidable);
         view.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerConfrontationUndecidable);

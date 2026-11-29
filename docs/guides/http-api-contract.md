@@ -406,8 +406,51 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | Field | Notes |
 | :--- | :--- |
 | `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
+| `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
+| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–32). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
+| `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |
+| `thirdPlace` | Cup tree: include the petite finale when structurally valid (final round has one confrontation and the previous round has two). Omitted or false otherwise. |
 | `matchGenerationFormat` | Optional. `SingleRoundRobin` (default) \| `DoubleRoundRobin`. Applies to **Championship / Groups** only. Ignored for Cup / Swiss. |
 | `swissRoundCount` | Required when `format` is `Swiss` (≥ 1). Persists `SwissSettings.RoundCount`. Matchdays are created later by `GenerateNextRound`, **not** by `MaterializeMatches`. |
+
+**Cup tree create / rebuild**
+
+```json
+{
+  "format": "Cup",
+  "firstRoundConfrontations": 8,
+  "roundCount": 4,
+  "thirdPlace": true
+}
+```
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Skeleton created or rebuilt |
+| **400** | Invalid cup tree parameters (`Application.InvalidStructureIntent`) |
+| **400** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
+| **409** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
+
+Mono-round cups keep `{ "format": "Cup", "bracketSize": 8 }` with **one** round and **no** persisted `cup_shape`.
+
+### `PUT /stages/{stageId}/cup-shape` → 204 No Content
+
+Edit competitive `roundCount` and `thirdPlace` on a cup tree stage in **Draft** without matches. First-round confrontation count is fixed at birth.
+
+```json
+{ "roundCount": 4, "thirdPlace": true }
+```
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Shape replaced; topology rebuilt from retained first-round confrontations |
+| **404** | Stage not found |
+| **400** | Invalid shape (`Application.InvalidStructureIntent` or Domain cup shape codes) |
+| **409** | Not a cup tree, not Draft, or matches attached |
+
+### Cup tree manual round guard
+
+`POST /stages/{stageId}/rounds` is refused when the stage has a materialized cup tree (`Application.CupTreeManualRoundForbidden`, **409**). Rounds come from `CupShape`, not organiser AddRound.
 
 **Materialization principle:** `POST …/matches/materialize` does **not** accept a generation-mode body. `MaterializeMatches` reads `Stage.MatchGenerationFormat` persisted by ConfigureStructure (or Domain defaults). **Swiss** stages reject materialize — use `GenerateNextRound` instead.
 

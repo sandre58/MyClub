@@ -81,6 +81,20 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     }
 
     /// <summary>
+    /// Returns whether the petite finale option is structurally allowed for this shape.
+    /// </summary>
+    public static bool ThirdPlaceIsAvailable(int firstRoundConfrontations, int roundCount)
+    {
+        if (roundCount < 2)
+        {
+            return false;
+        }
+
+        return ConfrontationsAtCompetitiveRoundStatic(firstRoundConfrontations, roundCount) == 1
+               && ConfrontationsAtCompetitiveRoundStatic(firstRoundConfrontations, roundCount - 1) == 2;
+    }
+
+    /// <summary>
     /// Returns confrontations count at competitive round <paramref name="roundNumber"/> (1-based).
     /// </summary>
     public int ConfrontationsAtCompetitiveRound(int roundNumber)
@@ -101,21 +115,33 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
         return confrontations;
     }
 
+    /// <summary>Gets entry-round slot count (two places per first-round confrontation).</summary>
+    public int EntrySlotCount => FirstRoundConfrontations * 2;
+
     /// <summary>
-    /// Returns whether the petite finale option is structurally allowed for this shape.
+    /// Returns whether <paramref name="slotKey"/> is a canonical entry-round place (S1…SN).
     /// </summary>
-    public static bool ThirdPlaceIsAvailable(int firstRoundConfrontations, int roundCount)
+    public static bool IsEntryRoundSlotKey(string slotKey, int entrySlotCount)
     {
-        if (roundCount < 2)
+        if (!slotKey.StartsWith('S', StringComparison.Ordinal)
+            || slotKey.Contains('-', StringComparison.Ordinal))
         {
             return false;
         }
 
-        var shape = new CupShape(firstRoundConfrontations, roundCount, false);
-        return shape.ConfrontationsAtCompetitiveRound(roundCount) == 1
-               && shape.ConfrontationsAtCompetitiveRound(roundCount - 1) == 2;
+        return int.TryParse(slotKey.AsSpan(1), out var index)
+               && index >= 1
+               && index <= entrySlotCount;
     }
 
-    /// <summary>Gets entry-round slot count (two places per first-round confrontation).</summary>
-    public int EntrySlotCount => FirstRoundConfrontations * 2;
+    private static int ConfrontationsAtCompetitiveRoundStatic(int firstRoundConfrontations, int roundNumber)
+    {
+        var confrontations = firstRoundConfrontations;
+        for (var index = 2; index <= roundNumber; index++)
+        {
+            confrontations /= 2;
+        }
+
+        return confrontations;
+    }
 }

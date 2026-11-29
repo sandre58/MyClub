@@ -13,6 +13,32 @@ namespace MyClub.PlayUp.Domain.Tests.Stages;
 public sealed class CupTreeMaterializerTests
 {
     [Theory]
+    [InlineData(1, 1, 1, false)]
+    [InlineData(2, 2, 3, true)]
+    [InlineData(3, 1, 3, false)]
+    [InlineData(5, 1, 5, false)]
+    [InlineData(6, 2, 9, false)]
+    [InlineData(8, 4, 15, true)]
+    [InlineData(12, 3, 21, false)]
+    [InlineData(16, 5, 31, true)]
+    [InlineData(32, 6, 63, true)]
+    public void Plan_table_matches_generation_contract(
+        int firstRoundConfrontations,
+        int maxRounds,
+        int expectedPairCountAtMaxRounds,
+        bool thirdPlaceAvailable)
+    {
+        CupShape.ComputeMaxCompetitiveRoundCount(firstRoundConfrontations).Should().Be(maxRounds);
+        CupShape.ThirdPlaceIsAvailable(firstRoundConfrontations, maxRounds).Should().Be(thirdPlaceAvailable);
+
+        var plan = CupTreeMaterializer.Plan(
+            CupShape.Create(firstRoundConfrontations, maxRounds, thirdPlaceEnabled: false));
+        plan.BracketPairs.Should().HaveCount(expectedPairCountAtMaxRounds);
+        plan.SlotKeys.Should().OnlyHaveUniqueItems();
+        plan.BracketPairs.Select(p => p.PairKey).Should().OnlyHaveUniqueItems();
+    }
+
+    [Theory]
     [InlineData(1, 1)]
     [InlineData(2, 2)]
     [InlineData(3, 1)]

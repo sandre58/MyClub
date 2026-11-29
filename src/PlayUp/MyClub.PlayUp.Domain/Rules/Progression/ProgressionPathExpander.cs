@@ -21,6 +21,7 @@ public static class ProgressionPathExpander
     /// <param name="intents">Authoring intents.</param>
     /// <param name="rounds">Rounds of the rules-owning stage.</param>
     /// <param name="bracketPairs">Cup structural pairs (required — PairKey identity).</param>
+    /// <param name="cupShape">Optional cup tree shape for championship terminal resolution.</param>
     /// <returns>Derived paths (non-empty when intents non-empty).</returns>
     public static IReadOnlyList<ProgressionPath> Materialize(
         IReadOnlyList<ProgressionIntent> intents,

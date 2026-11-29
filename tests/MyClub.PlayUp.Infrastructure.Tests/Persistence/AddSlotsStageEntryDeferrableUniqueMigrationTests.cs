@@ -29,6 +29,8 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
 
     private const string SlotsEntryUniqueMigration = "20261123220016_AddSlotsStageEntryDeferrableUnique";
 
+    private const string CurrentEfModelMigration = "20261129203500_AddCupTreeShape";
+
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
 
@@ -254,6 +256,10 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
         var migrator = context.Database.GetService<IMigrator>();
         await migrator.MigrateAsync(migrationId).ConfigureAwait(false);
+        if (string.CompareOrdinal(migrationId, CurrentEfModelMigration) < 0)
+        {
+            await migrator.MigrateAsync(CurrentEfModelMigration).ConfigureAwait(false);
+        }
     }
 
     private IServiceScope CreateScope()

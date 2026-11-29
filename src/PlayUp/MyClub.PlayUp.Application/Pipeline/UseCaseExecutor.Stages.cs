@@ -655,6 +655,28 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
+    /// Updates cup tree shape (round count and third-place) while the stage is editable.
+    /// </summary>
+    public async Task ReplaceCupShapeAsync(
+        StageId stageId,
+        int roundCount,
+        bool thirdPlaceEnabled,
+        CancellationToken cancellationToken = default)
+    {
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
+            async innerToken =>
+            {
+                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                ReplaceCupShape.Execute(competition, stage, roundCount, thirdPlaceEnabled, clock);
+                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Adds a positional slot to a stage.
     /// </summary>
     public async Task<Slot> AddStageSlotAsync(

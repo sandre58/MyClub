@@ -37,6 +37,13 @@ public static class AddStageRound
         ArgumentNullException.ThrowIfNull(clock);
 
         EnsureStageMutable(stage, competition);
+        if (stage.HasCupShape)
+        {
+            throw new ApplicationFailureException(
+                "Manual round addition is not allowed on a multi-round cup tree.",
+                ApplicationErrorCodes.CupTreeManualRoundForbidden);
+        }
+
         return tieFormat is null
             ? stage.AddRound(name, clock)
             : stage.AddRound(name, tieFormat, clock);

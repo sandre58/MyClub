@@ -212,7 +212,6 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
 
         pairs.Property(pair => pair.RoundNumber)
             .HasColumnName("round_number")
-            .HasDefaultValue(1)
             .IsRequired();
 
         pairs.Property(pair => pair.IsThirdPlace)

@@ -209,12 +209,40 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "Missing"))
+                    new ProgressionDestination(stage.Id, "SF1-A"))
             ]),
             _clock);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.SlotNotFound);
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_dangling_cross_stage_progression_slot_target()
+    {
+        var competitionId = CompetitionId.New();
+        var source = Stage.Create(competitionId, new StageName("KO"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("R1", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        downstream.AddRound("SF", _clock);
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        _ = source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "Missing"))
+            ]),
+            _clock);
+
+        var act = () => PrepareStage.Execute(source, [source, downstream], _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.DanglingFeedTarget);
     }
 
     [Fact]

@@ -29,13 +29,13 @@ public sealed class ApplyProgressionOutcomeTests
             ctx.Source,
             ctx.FixtureId,
             [ctx.Match],
-            [ctx.Source],
+            [ctx.Source, ctx.Downstream],
             _clock);
 
         results.Should().ContainSingle();
         results[0].EntryId.Should().Be(ctx.Home);
-        ctx.Source.FindSlot("SF1-A")!.EntryId.Should().Be(ctx.Home);
-        ctx.Source.CompositionEntries.Select(e => e.EntryId).Should().Contain(ctx.Home);
+        ctx.Downstream.FindSlot("SF1-A")!.EntryId.Should().Be(ctx.Home);
+        ctx.Downstream.CompositionEntries.Select(e => e.EntryId).Should().Contain(ctx.Home);
     }
 
     [Fact]
@@ -111,48 +111,51 @@ public sealed class ApplyProgressionOutcomeTests
             ctx.Source,
             ctx.FixtureId,
             [ctx.Match],
-            [ctx.Source],
+            [ctx.Source, ctx.Downstream],
             _clock);
 
         results.Should().HaveCount(2);
-        ctx.Source.FindSlot("SF1-A")!.EntryId.Should().Be(ctx.Home);
-        ctx.Source.FindSlot("Consolante-1")!.EntryId.Should().Be(ctx.Away);
+        ctx.Downstream.FindSlot("SF1-A")!.EntryId.Should().Be(ctx.Home);
+        ctx.Downstream.FindSlot("Consolante-1")!.EntryId.Should().Be(ctx.Away);
     }
 
     [Fact]
     public void Execute_rejects_fixture_without_match()
     {
-        var stage = CreateKnockoutStage(CompetitionId.New(), "QF", ["SF1-A", "SF1-B"]);
+        var competitionId = CompetitionId.New();
+        var stage = CreateKnockoutStage(competitionId, "QF", ["SF1-A", "SF1-B"]);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var fixture = AddBoundFixture(stage);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
         var match = Match.Create(stage.CompetitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
 
-        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
+        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.FixtureInvalid);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
     public void Execute_two_leg_fixture_resolves_aggregate_winner()
     {
+        var competitionId = CompetitionId.New();
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("QF"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A");
         stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
         var home = EntryId.New();
@@ -168,7 +171,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
@@ -176,18 +179,20 @@ public sealed class ApplyProgressionOutcomeTests
             stage,
             fixture.Id,
             [first, second],
-            [stage],
+            [stage, downstream],
             _clock);
 
         results.Should().ContainSingle();
         results[0].EntryId.Should().Be(home);
-        stage.FindSlot("SF1-A")!.EntryId.Should().Be(home);
+        downstream.FindSlot("SF1-A")!.EntryId.Should().Be(home);
     }
 
     [Fact]
     public void Execute_rejects_attachments_count_mismatch_vs_tie_format()
     {
-        var stage = CreateKnockoutStage(CompetitionId.New(), "QF", ["SF1-A", "SF1-B"]);
+        var competitionId = CompetitionId.New();
+        var stage = CreateKnockoutStage(competitionId, "QF", ["SF1-A", "SF1-B"]);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var fixture = AddBoundFixture(stage);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -200,7 +205,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
         Finish(first, homeGoals: 2, awayGoals: 1);
@@ -210,12 +215,12 @@ public sealed class ApplyProgressionOutcomeTests
             stage,
             fixture.Id,
             [first, second],
-            [stage],
+            [stage, downstream],
             _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.FixtureInvalid);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -229,12 +234,12 @@ public sealed class ApplyProgressionOutcomeTests
             ctx.Source,
             ctx.FixtureId,
             [other],
-            [ctx.Source],
+            [ctx.Source, ctx.Downstream],
             _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.FixtureInvalid);
-        ctx.Source.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        ctx.Downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -246,12 +251,12 @@ public sealed class ApplyProgressionOutcomeTests
             ctx.Source,
             ctx.FixtureId,
             [ctx.Match],
-            [ctx.Source],
+            [ctx.Source, ctx.Downstream],
             _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FixtureOutcomeUndecided);
-        ctx.Source.FindSlot("SF1-A")!.EntryId.Should().BeNull();
-        ctx.Source.FindSlot("Consolante-1")!.EntryId.Should().BeNull();
+        ctx.Downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        ctx.Downstream.FindSlot("Consolante-1")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -267,9 +272,9 @@ public sealed class ApplyProgressionOutcomeTests
             "R1",
             new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
             _clock);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A");
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
-        source.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -289,15 +294,15 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(source.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var results = ApplyProgressionOutcome.Execute(source, fixture.Id, [match], [source], _clock);
+        var results = ApplyProgressionOutcome.Execute(source, fixture.Id, [match], [source, downstream], _clock);
 
         results.Should().ContainSingle();
         results[0].EntryId.Should().Be(home);
-        source.FindSlot("SF1-A")!.EntryId.Should().Be(home);
+        downstream.FindSlot("SF1-A")!.EntryId.Should().Be(home);
     }
 
     [Fact]
@@ -396,10 +401,8 @@ public sealed class ApplyProgressionOutcomeTests
     public void Execute_rejects_when_match_not_finished()
     {
         var competitionId = CompetitionId.New();
-        var stage = CreateKnockoutStage(competitionId, "QF", ["KO-A", "KO-B", "SF1-A", "Consolante-1"]);
-
-        // Keep only confrontation pair — destinations must stay unpaired.
-        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        var stage = CreateKnockoutStage(competitionId, "QF", ["KO-A", "KO-B"]);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "Consolante-1");
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = AddBoundFixture(stage);
@@ -410,14 +413,14 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
+        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FixtureOutcomeNotFinished);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -470,7 +473,9 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_rejects_match_stage_id_mismatch()
     {
-        var stage = CreateKnockoutStage(CompetitionId.New(), "QF", ["SF1-A", "SF1-B"]);
+        var competitionId = CompetitionId.New();
+        var stage = CreateKnockoutStage(competitionId, "QF", ["SF1-A", "SF1-B"]);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var fixture = AddBoundFixture(stage);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -482,21 +487,23 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
+        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.FixtureInvalid);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
     public void Execute_rejects_match_competition_id_mismatch()
     {
-        var stage = CreateKnockoutStage(CompetitionId.New(), "QF", ["SF1-A", "SF1-B"]);
+        var competitionId = CompetitionId.New();
+        var stage = CreateKnockoutStage(competitionId, "QF", ["SF1-A", "SF1-B"]);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var fixture = AddBoundFixture(stage);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -508,15 +515,15 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
+        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.FixtureInvalid);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -586,13 +593,13 @@ public sealed class ApplyProgressionOutcomeTests
     public void Execute_idempotent_second_call_is_noop_for_events()
     {
         var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 1, withLoserPath: false);
-        ApplyProgressionOutcome.Execute(ctx.Source, ctx.FixtureId, [ctx.Match], [ctx.Source], _clock);
-        ctx.Source.ClearDomainEvents();
+        ApplyProgressionOutcome.Execute(ctx.Source, ctx.FixtureId, [ctx.Match], [ctx.Source, ctx.Downstream], _clock);
+        ctx.Downstream.ClearDomainEvents();
 
-        ApplyProgressionOutcome.Execute(ctx.Source, ctx.FixtureId, [ctx.Match], [ctx.Source], _clock);
+        ApplyProgressionOutcome.Execute(ctx.Source, ctx.FixtureId, [ctx.Match], [ctx.Source, ctx.Downstream], _clock);
 
-        ctx.Source.FindSlot("SF1-A")!.EntryId.Should().Be(ctx.Home);
-        ctx.Source.DomainEvents.Should().NotContain(e => e is StageSlotOccupantChanged);
+        ctx.Downstream.FindSlot("SF1-A")!.EntryId.Should().Be(ctx.Home);
+        ctx.Downstream.DomainEvents.Should().NotContain(e => e is StageSlotOccupantChanged);
     }
 
     [Fact]
@@ -600,20 +607,20 @@ public sealed class ApplyProgressionOutcomeTests
     {
         var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 1, withLoserPath: false);
         var previous = EntryId.New();
-        ctx.Source.ApplyResolvedEntry("SF1-A", previous, _clock);
-        ctx.Source.ClearDomainEvents();
+        ctx.Downstream.ApplyResolvedEntry("SF1-A", previous, _clock);
+        ctx.Downstream.ClearDomainEvents();
 
         var act = () => ApplyProgressionOutcome.Execute(
             ctx.Source,
             ctx.FixtureId,
             [ctx.Match],
-            [ctx.Source],
+            [ctx.Source, ctx.Downstream],
             _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SlotOccupancyConflict);
-        ctx.Source.FindSlot("SF1-A")!.EntryId.Should().Be(previous);
-        ctx.Source.DomainEvents.Should().NotContain(e => e is StageSlotOccupantChanged);
+        ctx.Downstream.FindSlot("SF1-A")!.EntryId.Should().Be(previous);
+        ctx.Downstream.DomainEvents.Should().NotContain(e => e is StageSlotOccupantChanged);
     }
 
     [Fact]
@@ -652,15 +659,16 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_applies_one_leg_when_round_has_no_tie_format()
     {
+        var competitionId = CompetitionId.New();
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("QF"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A");
         stage.AddRound("R1", tieFormat: null, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -670,29 +678,30 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var instructions = ApplyProgressionOutcome.Execute(stage, fixtureId, [match], [stage], _clock);
+        var instructions = ApplyProgressionOutcome.Execute(stage, fixtureId, [match], [stage, downstream], _clock);
 
         instructions.Should().ContainSingle();
         instructions[0].EntryId.Should().Be(home);
-        stage.FindSlot("SF1-A")!.EntryId.Should().Be(home);
+        downstream.FindSlot("SF1-A")!.EntryId.Should().Be(home);
     }
 
     [Fact]
     public void Execute_rejects_when_fixture_is_under_matchday()
     {
+        var competitionId = CompetitionId.New();
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("League"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A");
         var matchday = stage.AddMatchday(1, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var fixture = stage.AddFixture(matchday.Id, _clock, "KO-A", "KO-B", "P1");
         var home = EntryId.New();
@@ -705,15 +714,34 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Loser,
-                    ProgressionDestination.ForSlot(stage.Id, "SF1-A"))
+                    ProgressionDestination.ForSlot(downstream.Id, "SF1-A"))
             ]),
             _clock);
 
-        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
+        var act = () => ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.TieFormatRequired);
-        stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+        downstream.FindSlot("SF1-A")!.EntryId.Should().BeNull();
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_place_destination_on_source_stage()
+    {
+        var stage = CreateKnockoutStage(CompetitionId.New(), "QF", ["KO-A", "KO-B", "SF1-A"]);
+        var fixture = AddBoundFixture(stage);
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(PathKey(fixture),
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(stage.Id, "SF1-A"))
+            ]),
+            _clock);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
 
     [Fact]
@@ -749,13 +777,15 @@ public sealed class ApplyProgressionOutcomeTests
     {
         var competitionId = CompetitionId.New();
         var source = Stage.Create(competitionId, new StageName("Knockout"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
         source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        downstream.AddRound("SF", _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
-        source.AddSlot("SF1-A");
+        downstream.AddSlot("SF1-A");
         if (withLoserPath)
         {
-            source.AddSlot("Consolante-1");
+            downstream.AddSlot("Consolante-1");
         }
 
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
@@ -765,18 +795,33 @@ public sealed class ApplyProgressionOutcomeTests
 
         var paths = new List<ProgressionPath>
         {
-            new("P1", ProgressionOutcome.Winner, new ProgressionDestination(source.Id, "SF1-A"))
+            new("P1", ProgressionOutcome.Winner, new ProgressionDestination(downstream.Id, "SF1-A"))
         };
         if (withLoserPath)
         {
             paths.Add(
                 new ProgressionPath("P1",
                     ProgressionOutcome.Loser,
-                    new ProgressionDestination(source.Id, "Consolante-1")));
+                    new ProgressionDestination(downstream.Id, "Consolante-1")));
         }
 
         source.ReplaceProgressionRules(new ProgressionRules(paths), _clock);
-        return new SelfStageContext(source, fixtureId, match, home, away);
+        return new SelfStageContext(source, downstream, fixtureId, match, home, away);
+    }
+
+    private Stage CreateDownstreamKnockout(
+        CompetitionId competitionId,
+        string name,
+        params string[] destinationSlotKeys)
+    {
+        var downstream = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("Next", _clock);
+        foreach (var key in destinationSlotKeys)
+        {
+            downstream.AddSlot(key);
+        }
+
+        return downstream;
     }
 
     private Stage CreateKnockoutStage(CompetitionId competitionId, string name, string[] slotKeys)
@@ -848,6 +893,7 @@ public sealed class ApplyProgressionOutcomeTests
 
     private sealed record SelfStageContext(
         Stage Source,
+        Stage Downstream,
         FixtureId FixtureId,
         Match Match,
         EntryId Home,

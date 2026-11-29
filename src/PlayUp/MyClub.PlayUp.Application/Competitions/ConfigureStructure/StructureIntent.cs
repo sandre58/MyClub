@@ -64,10 +64,10 @@ public sealed class StructureIntent
     /// <summary>Gets competitive round count for cup tree birth (Cup tree only).</summary>
     public int? CupRoundCount { get; }
 
-    /// <summary>Gets whether the cup tree includes a third-place match.</summary>
+    /// <summary>Gets a value indicating whether the cup tree includes a third-place match.</summary>
     public bool ThirdPlaceEnabled { get; }
 
-    /// <summary>Gets whether the cup intent materializes a multi-round tree.</summary>
+    /// <summary>Gets a value indicating whether the cup intent materializes a multi-round tree.</summary>
     public bool IsCupTree => FirstRoundConfrontations is not null;
 
     /// <summary>
