@@ -227,7 +227,7 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"P{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pot1 = GroupDrawPots.TryRead(stage)!.Where(row => row.Value == 1).Select(row => row.Key).ToArray();
@@ -250,7 +250,7 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"S{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         var first = PublishAndApplySlot(stage);
@@ -285,7 +285,7 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var draw = PublishAndApply(stage, intent);
@@ -298,7 +298,7 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"F{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
@@ -316,7 +316,7 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"W{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;

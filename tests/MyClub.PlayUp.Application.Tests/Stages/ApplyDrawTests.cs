@@ -265,7 +265,7 @@ public sealed class ApplyDrawTests
         var (draw, entry) = PublishSlotDraw(stage, "A");
         var direct = EntryId.New();
         stage.ReplaceAffectationAuthoring([direct], _clock);
-        stage.AssignEntryToSlot("A", direct);
+stage.AssignEntryToSlot("A", direct, [stage]);
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -563,7 +563,7 @@ public sealed class ApplyDrawTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

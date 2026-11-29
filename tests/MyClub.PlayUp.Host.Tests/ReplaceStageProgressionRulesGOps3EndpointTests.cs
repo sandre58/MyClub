@@ -184,7 +184,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock, [source]);
 
         var home = situation.Competition.Entries[0].Id;
         var away = situation.Competition.Entries[1].Id;
@@ -222,7 +222,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock, [source]);
 
         var home = situation.Competition.Entries[0].Id;
         var away = situation.Competition.Entries[1].Id;

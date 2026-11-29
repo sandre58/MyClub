@@ -25,21 +25,13 @@ public sealed class LocaleStructureTests
     public void Rebuild_reports_impact_and_replaces_skeleton_same_kind()
     {
         var competition = CreateCompetition.Execute("Rebuild", _clock);
-        var first = ConfigureStructure.Execute(
-            competition,
-            primaryStage: null,
-            StructureIntent.Championship(),
-            _clock);
+        var first = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Championship(), _clock, []);
         first.StageCreated.Should().BeTrue();
 
         // Pre-Materialize seed.
         first.Stage.Matchdays.Should().HaveCount(1);
 
-        var rebuilt = ConfigureStructure.Execute(
-            competition,
-            first.Stage,
-            StructureIntent.Championship(stageName: "Saison"),
-            _clock);
+        var rebuilt = ConfigureStructure.Execute(competition, first.Stage, StructureIntent.Championship(stageName: "Saison"), _clock, [first.Stage]);
 
         rebuilt.StageCreated.Should().BeFalse();
         rebuilt.RebuildImpact.Should().NotBeNull();
@@ -52,11 +44,7 @@ public sealed class LocaleStructureTests
     public void AddMatchday_and_Rename_are_locale()
     {
         var competition = CreateCompetition.Execute("Locale", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
 
         RenameStage.Execute(configured.Stage, "Saison");
         configured.Stage.Name.Value.Should().Be("Saison");
@@ -88,7 +76,7 @@ public sealed class LocaleStructureTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
 
         AddStageGroup.Execute(configured.Stage, competition, name: null, _clock);
         configured.Stage.Groups.Should().HaveCount(3);
@@ -104,11 +92,7 @@ public sealed class LocaleStructureTests
     public void ReplaceSwissSettings_updates_K()
     {
         var competition = CreateCompetition.Execute("SwissLocale", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
 
         ReplaceStageSwissSettings.Execute(configured.Stage, competition, 5);
         configured.Stage.SwissSettings!.RoundCount.Should().Be(5);

@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -197,6 +198,76 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                 _ => raw.ToString()
             };
 
+    [IntegrationFact]
+    public async Task Put_progression_Q7_refuses_loser_exit_from_third_place_confrontation_Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedCupTreeWithThirdPlaceAsync(factory);
+
+        var body = $$"""
+            {
+              "paths": [
+                {
+                  "sourcePairKey": "PF-P1",
+                  "outcome": "Loser",
+                  "destinationStageId": "{{Guid.NewGuid()}}"
+                }
+              ]
+            }
+            """;
+
+        using var response = await PutJsonAsync(client, RulesUri(stageId, "progression-rules"), body);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
+    }
+
+    [IntegrationFact]
+    public async Task Put_progression_refuses_winner_exit_from_round_two_pair_T2_P1_on_tree_Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedCupTreeTwoRoundsAsync(factory);
+
+        var body = $$"""
+            {
+              "paths": [
+                {
+                  "sourcePairKey": "T2-P1",
+                  "outcome": "Winner",
+                  "destinationStageId": "{{Guid.NewGuid()}}"
+                }
+              ]
+            }
+            """;
+
+        using var response = await PutJsonAsync(client, RulesUri(stageId, "progression-rules"), body);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
+    }
+
+    private async Task<StageId> SeedCupTreeWithThirdPlaceAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Cup third", _clock).WithTeams(8);
+        situation.WithStructure(
+            StructureIntent.CupTree(firstRoundConfrontations: 8, roundCount: 4, thirdPlaceEnabled: true));
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return situation.PrimaryStage!.Id;
+    }
+
+    private async Task<StageId> SeedCupTreeTwoRoundsAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Cup two rounds", _clock).WithTeams(4);
+        situation.WithStructure(
+            StructureIntent.CupTree(firstRoundConfrontations: 4, roundCount: 2, thirdPlaceEnabled: false));
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return situation.PrimaryStage!.Id;
+    }
+
     private async Task<StageId> SeedStageWithRulesAsync(PlayUpWebApplicationFactory factory)
     {
         using var scope = factory.Services.CreateScope();
@@ -212,7 +283,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [

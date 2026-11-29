@@ -224,7 +224,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
             AddEntry.Execute(competition, $"E{index}", _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         competitions.Add(competition);
         stages.Add(stage);
         await unitOfWork.SaveChangesAsync();

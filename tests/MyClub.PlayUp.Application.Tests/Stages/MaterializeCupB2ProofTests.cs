@@ -249,7 +249,7 @@ public sealed class MaterializeCupB2ProofTests
             [
                 new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(sf.Id))
             ]),
-            _clock);
+            _clock, [qf]);
         ApplyProgressionOutcome.Execute(qf, fixture.Id, [match], [qf, sf], _clock);
         sf.ApplyResolvedEntry("S1", home, _clock);
         sf.ApplyResolvedEntry("S2", away, _clock);
@@ -314,7 +314,7 @@ public sealed class MaterializeCupB2ProofTests
                 new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForSlot(destination.Id, "S1")),
                 new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForSlot(destination.Id, "S2"))
             ]),
-            _clock);
+            _clock, [source, destination]);
         destination.Prepare(_clock);
 
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>

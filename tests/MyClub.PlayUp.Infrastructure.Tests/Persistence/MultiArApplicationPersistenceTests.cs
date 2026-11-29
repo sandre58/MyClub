@@ -215,7 +215,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
                         ProgressionOutcome.Winner,
                         ProgressionDestination.ForPopulation(destination.Id))
                 ]),
-                _clock);
+                _clock, [source]);
 
             sourceId = source.Id;
             destinationId = destination.Id;

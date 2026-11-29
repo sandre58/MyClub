@@ -45,7 +45,7 @@ public sealed class ManualGroupSeatProjectionTests
     public void Cup_and_roster_cases_omit_group_seat_fields()
     {
         var cupCompetition = CreateCompetition.Execute("Cup", _clock);
-        var cup = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(4), _clock).Stage;
+        var cup = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var cupSchematic = StageSchematicAssembler.Assemble(cup, cupCompetition, [cup]);
         cupSchematic.Cases.Should().NotBeEmpty();
         cupSchematic.Cases.Should().OnlyContain(item =>
@@ -57,11 +57,7 @@ public sealed class ManualGroupSeatProjectionTests
         var rosterCompetition = CreateCompetition.Execute("Roster", _clock);
         AddEntry.Execute(rosterCompetition, "A", _clock);
         AddEntry.Execute(rosterCompetition, "B", _clock);
-        var roster = ConfigureStructure.Execute(
-            rosterCompetition,
-            null,
-            StructureIntent.Championship(),
-            _clock).Stage;
+        var roster = ConfigureStructure.Execute(rosterCompetition, null, StructureIntent.Championship(), _clock, []).Stage;
         roster.ReplaceAffectationAuthoring(
             [.. rosterCompetition.Entries.Select(entry => entry.Id)],
             _clock);
@@ -225,7 +221,7 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.SetPlacesPerGroup(null);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         foreach (var id in ids)
@@ -272,7 +268,7 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -393,7 +389,7 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, places),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         return (competition, stage, ids[0]);
     }
@@ -433,7 +429,7 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

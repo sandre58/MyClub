@@ -109,7 +109,7 @@ public sealed class GroupDrawPotsTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         if (compositionCount > 0)
         {
             stage.ReplaceAffectationAuthoring([.. ids.Take(compositionCount)], _clock);

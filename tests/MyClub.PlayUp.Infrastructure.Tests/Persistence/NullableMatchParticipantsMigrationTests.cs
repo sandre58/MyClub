@@ -28,10 +28,6 @@ public sealed class NullableMatchParticipantsMigrationTests : IAsyncLifetime
 {
     private const string MigrationBeforeNullableParticipants = "20261030200141_AddResolutionProvenance";
 
-    private const string MigrationThroughPreNullableModel = "20261127212737_BackfillMaterializedRoundTieFormat";
-
-    private const string MigrationForEfCompositionPreInsert = "20261129203500_AddCupTreeShape";
-
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
 
@@ -58,8 +54,6 @@ public sealed class NullableMatchParticipantsMigrationTests : IAsyncLifetime
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
             var migrator = context.Database.GetService<IMigrator>();
             await migrator.MigrateAsync(MigrationBeforeNullableParticipants).ConfigureAwait(false);
-            await migrator.MigrateAsync(MigrationThroughPreNullableModel).ConfigureAwait(false);
-            await migrator.MigrateAsync(MigrationForEfCompositionPreInsert).ConfigureAwait(false);
 
             var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();

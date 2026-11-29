@@ -421,7 +421,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
                     ProgressionOutcome.Loser,
                     ProgressionDestination.ForPopulation(sf.Id))
             ]),
-            _clock);
+            _clock, [qf]);
 
         ApplyProgressionOutcome.Execute(qf, qfFixture.Id, [qfMatch], [qf, sf], _clock);
         sf.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo([home, away]);

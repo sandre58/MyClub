@@ -32,7 +32,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var intent = StructureIntent.CupTree(firstRound, roundCount, thirdPlace, "Arbre");
 
-        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []).Stage;
 
         stage.HasCupShape.Should().BeTrue();
         stage.CupShape!.FirstRoundConfrontations.Should().Be(firstRound);
@@ -49,7 +49,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Mono", _clock);
         var intent = StructureIntent.Cup(8);
 
-        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []).Stage;
 
         stage.HasCupShape.Should().BeFalse();
         stage.Rounds.Should().ContainSingle();
@@ -64,13 +64,9 @@ public sealed class CupTreeStructureTests
             competition,
             primaryStage: null,
             StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
-            _clock);
+            _clock, []);
 
-        var act = () => ConfigureStructure.Execute(
-            competition,
-            born.Stage,
-            StructureIntent.Cup(8),
-            _clock);
+        var act = () => ConfigureStructure.Execute(competition, born.Stage, StructureIntent.Cup(8), _clock, [born.Stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
@@ -84,14 +80,10 @@ public sealed class CupTreeStructureTests
             competition,
             primaryStage: null,
             StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
-            _clock);
+            _clock, []);
         var stage = born.Stage;
 
-        var act = () => RebuildStageStructure.Execute(
-            competition,
-            stage,
-            StructureIntent.Cup(8),
-            _clock);
+        var act = () => RebuildStageStructure.Execute(competition, stage, StructureIntent.Cup(8), _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);

@@ -131,7 +131,8 @@ public sealed class ProgressionPathExpanderTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(peer.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [source, peer]);
 
         act.Should().NotThrow();
         source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()

@@ -68,7 +68,7 @@ public sealed class MechanismBoundaryTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock, [source, destination]);
 
         ApplyProgressionOutcome.Execute(source, fixtureId, [match], [source, destination], _clock);
 

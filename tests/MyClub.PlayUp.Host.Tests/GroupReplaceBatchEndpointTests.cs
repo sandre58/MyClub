@@ -413,7 +413,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var ids = Enumerable.Range(0, entryCount)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         foreach (var index in members)
         {
@@ -436,7 +436,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"M{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
@@ -457,7 +457,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"D{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,

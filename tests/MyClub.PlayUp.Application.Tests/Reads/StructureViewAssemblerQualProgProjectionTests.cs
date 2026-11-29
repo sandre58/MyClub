@@ -110,7 +110,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     Outcome: ProgressionOutcome.Winner,
                     DestinationStageId: destination.Id)
             ],
-            _clock);
+            _clock, [source, destination]);
 
         var hub = StructureViewAssembler.Assemble(competition, [source, destination])
             .Stages.Single(s => s.StageId == source.Id.Value);
@@ -158,7 +158,8 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForGroup(groups.Id, groupA.Id))
             ]),
-            _clock);
+            _clock,
+            [source, groups]);
 
         var schematic = StageSchematicAssembler.Assemble(source, competition, [source, groups]);
         var matchByPair = schematic.Connections.ToDictionary(connection => connection.PairKey!);
@@ -215,7 +216,8 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(final.Id, "F-A"))
             ]),
-            _clock);
+            _clock,
+            [source, final]);
 
         var hub = StructureViewAssembler.Assemble(competition, [source, final])
             .Stages.Single(stage => stage.StageId == source.Id.Value);

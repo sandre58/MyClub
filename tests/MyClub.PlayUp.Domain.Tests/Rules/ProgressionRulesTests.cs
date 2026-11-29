@@ -109,7 +109,7 @@ public sealed class ProgressionRulesTests
                 new ProgressionDestination(stage.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock);
+        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
@@ -128,7 +128,7 @@ public sealed class ProgressionRulesTests
         stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        stage.AssignEntryToSlot("SF1-A", Admit(stage, EntryId.New()));
+stage.AssignEntryToSlot("SF1-A", Admit(stage, EntryId.New()), [stage]);
 
         var rules = new ProgressionRules(
         [
@@ -137,7 +137,7 @@ public sealed class ProgressionRulesTests
                 new ProgressionDestination(stage.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock);
+        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
@@ -154,7 +154,7 @@ public sealed class ProgressionRulesTests
         downstream.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        downstream.AssignEntryToSlot("SF1-A", Admit(downstream, EntryId.New()));
+downstream.AssignEntryToSlot("SF1-A", Admit(downstream, EntryId.New()), [downstream]);
 
         var rules = new ProgressionRules(
         [
@@ -244,7 +244,7 @@ public sealed class ProgressionRulesTests
                 new ProgressionDestination(stage.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock);
+        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -263,16 +263,18 @@ public sealed class ProgressionRulesTests
         stage.AddSlot("KO-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        var peerId = StageId.New();
+        var downstream = Stage.Create(stage.CompetitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        downstream.AddSlot("SF1-A");
 
         var act = () => stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(peerId, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
         act.Should().NotThrow();
         stage.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
@@ -298,7 +300,7 @@ public sealed class ProgressionRulesTests
         ]);
 
         // Act
-        var act = () => stage.ReplaceProgressionRules(rules, _clock);
+        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);

@@ -84,7 +84,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -142,7 +142,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -211,7 +211,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         var draft = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
         draft.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToGroup);
         draft.Actions.Should().Contain(StructureViewAssembler.ActionClearEntryFromGroup);
@@ -237,7 +237,7 @@ public sealed class ManualGroupPlacementTests
             producingCompetition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         producing.ReplaceAffectationAuthoring(producingIds, _clock);
         var producingDay = producing.Matchdays.Count == 0
             ? producing.AddMatchday(1, _clock)
@@ -260,11 +260,7 @@ public sealed class ManualGroupPlacementTests
         running.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntriesToGroup);
 
         var championship = CreateCompetition.Execute("Champ", _clock);
-        var champStage = ConfigureStructure.Execute(
-            championship,
-            null,
-            StructureIntent.Championship(),
-            _clock).Stage;
+        var champStage = ConfigureStructure.Execute(championship, null, StructureIntent.Championship(), _clock, []).Stage;
         var champ = StructureViewAssembler.Assemble(championship, [champStage]).Stages.Single();
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);
@@ -272,11 +268,7 @@ public sealed class ManualGroupPlacementTests
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntriesToGroup);
 
         var cupCompetition = CreateCompetition.Execute("Cup", _clock);
-        var cupStage = ConfigureStructure.Execute(
-            cupCompetition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var cupStage = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var cup = StructureViewAssembler.Assemble(cupCompetition, [cupStage]).Stages.Single();
         cup.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         cup.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);
@@ -294,7 +286,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.Prepare(_clock);
         return (competition, stage, ids[0]);
@@ -311,7 +303,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(counts.Length, 4),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.SetPlacesPerGroup(null);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var cursor = 0;
@@ -339,7 +331,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -371,7 +363,7 @@ public sealed class ManualGroupPlacementTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring([entryId], _clock);
         var groupA = stage.Groups[0];
         AssignEntryToGroup.Execute(stage, competition, groupA.Id, entryId);

@@ -63,8 +63,8 @@ public static class AssignEntryToSlot
         stage.AssignEntryToSlot(
             slotKey,
             entryId,
-            MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []),
-            competitionStages);
+            competitionStages ?? [stage],
+            MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
         return true;
     }
 }

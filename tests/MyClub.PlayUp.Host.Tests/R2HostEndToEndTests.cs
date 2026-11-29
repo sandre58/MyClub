@@ -66,6 +66,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var quarter = await stages.GetByIdForUpdateAsync(seed.QuarterStageId);
+            var semi = await stages.GetByIdForUpdateAsync(seed.SemiStageId);
             quarter!.ReplaceProgressionRules(
                 new ProgressionRules(
                 [
@@ -74,7 +75,8 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
                         ProgressionOutcome.Winner,
                         ProgressionDestination.ForPopulation(seed.SemiStageId))
                 ]),
-                _clock);
+                _clock,
+                [quarter, semi!]);
             await unitOfWork.SaveChangesAsync();
         }
 

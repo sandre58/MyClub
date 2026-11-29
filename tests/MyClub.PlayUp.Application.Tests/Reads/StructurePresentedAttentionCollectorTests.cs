@@ -330,7 +330,7 @@ public sealed class StructurePresentedAttentionCollectorTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         var entries = competition.Entries.OrderBy(entry => entry.Id.Value).ToArray();
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0].Id);

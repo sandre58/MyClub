@@ -59,8 +59,8 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         var a = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var b = competition.AddEntry(TeamId.New(), "B", _clock).Id;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(

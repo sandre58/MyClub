@@ -108,11 +108,7 @@ public sealed class GenerateNextRoundTests
         var competition = CreateCompetition.Execute("Champ", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
         competition.Prepare(_clock);

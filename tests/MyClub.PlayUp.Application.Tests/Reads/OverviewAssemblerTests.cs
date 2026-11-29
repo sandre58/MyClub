@@ -713,11 +713,7 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Champ reg", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -749,7 +745,7 @@ public sealed class OverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         ReplaceStageDrawRules.Execute(
             configured.Stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -826,11 +822,7 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Cup-D2-SF", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var qf = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var qf = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var sf = Stage.Create(competition.Id, new StageName("Semi-Finals"), SampleRegulations.Standard(), _clock);
         sf.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
         sf.AddSlot("SF1-A");
@@ -874,11 +866,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
 
@@ -902,11 +890,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
 
         var structureView = StructureViewAssembler.Assemble(competition, [configured.Stage]);
         structureView.Readiness.ReadyForDraw.Should().BeTrue();
@@ -999,11 +983,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1036,11 +1016,7 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(2),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(2), _clock, []);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
@@ -1872,11 +1848,7 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
@@ -1910,11 +1882,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             configured.Stage,
@@ -1954,11 +1922,7 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Champ-Create", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         var stage = configured.Stage;
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
@@ -1990,7 +1954,7 @@ public sealed class OverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -2029,11 +1993,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             configured.Stage,
@@ -2062,11 +2022,7 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Champ-Ready-Empty", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         competition.Prepare(_clock);
 
         var view = OverviewAssembler.Assemble(
@@ -2087,11 +2043,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         competition.Prepare(_clock);
 
         var view = OverviewAssembler.Assemble(
@@ -2185,7 +2137,7 @@ public sealed class OverviewAssemblerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         return (competition, stage, downstream, match);
     }

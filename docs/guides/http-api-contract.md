@@ -731,7 +731,7 @@ Progression replace refusals (stable Domain codes on **409** unless noted):
 | Refusal | When |
 | :--- | :--- |
 | **Q2** — `Rules.ProgressionSameStageDestination` | Any intent or path targets the source phase (slot, group, form, or population on the same `stageId`) |
-| **Q7** — `Rules.ProgressionThirdPlaceExitForbidden` | Winner exit from the third-place confrontation (`PF-P1` on a cup tree with third place) |
+| **Q7** — `Rules.ProgressionThirdPlaceExitForbidden` | Any progression exit (Winner or Loser) from the third-place confrontation (`PF-P1` on a cup tree with third place) |
 | `Stage.SlotNotFound` | Cross-phase slot destination names a place that does not exist on the target phase (competition stages loaded) |
 | `Stage.SlotFeedConflict` | Cross-phase slot destination already has a direct assignment on the target phase |
 

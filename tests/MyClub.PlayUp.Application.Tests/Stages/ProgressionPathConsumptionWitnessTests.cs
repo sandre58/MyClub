@@ -70,7 +70,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             ProgressionDestination.ForPopulation(sf.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([pathBefore]), _clock);
+        source.ReplaceProgressionRules(new ProgressionRules([pathBefore]), _clock, [source, sf]);
 
         var home = EntryId.New();
         var away = EntryId.New();
@@ -108,7 +108,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var destination = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
         var pathP1 = new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
         var pathP2 = new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock);
+source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var (fixtureP1, matchP1) = AttachFinishedMatch(source, "P1", "P1-A", "P1-B", EntryId.New(), EntryId.New());
         ApplyProgressionOutcome.Execute(source, fixtureP1, [matchP1], [source, destination], _clock);
@@ -196,7 +196,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             ProgressionDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock);
+source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, "P1", "QF-A", "QF-B", home, away);

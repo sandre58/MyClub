@@ -299,7 +299,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             terminal.ReplaceBracketPairs([new BracketPair("P1", "Champ", "Finalist")]);
             var addFixture = terminal.AddFixture(round.Id, _clock, "Champ", "Finalist", "P1");
             terminal.AddResolvedPopulationEntry(gamma.Id, _clock);
-            terminal.AssignEntryToSlot("Finalist", gamma.Id);
+terminal.AssignEntryToSlot("Finalist", gamma.Id, [terminal]);
             final = Match.Create(competition.Id, terminal.Id, home.Id, gamma.Id, _clock);
             terminal.AttachMatch(addFixture.Id, final.Id, legIndex: 1, _clock);
             if (downstream == DownstreamMatch.Live)

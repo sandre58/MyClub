@@ -84,7 +84,7 @@ public sealed class StageDrawDisplayGoldenTests
     private object BuildPartialCupProjection()
     {
         var (competition, stage, entries) = Cup(2);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0]);
+stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], [stage]);
         var draw = ResolvePartial(stage);
         var overview = StageOverviewAssembler.Assemble(stage, competition);
         var active = overview.Draws.Single(item => item.Id == draw.Id.Value);
@@ -130,7 +130,7 @@ public sealed class StageDrawDisplayGoldenTests
         var entries = Enumerable.Range(0, slots)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
         return (competition, stage, entries);

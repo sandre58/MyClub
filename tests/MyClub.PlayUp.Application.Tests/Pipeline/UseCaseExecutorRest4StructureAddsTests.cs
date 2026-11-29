@@ -155,7 +155,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     public async Task AddStageGroupAsync_saves_once_under_stage_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Groups", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
         var scenario = new StageScenario(competition, stage);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
@@ -423,14 +423,14 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     private StageScenario CreateDraftCupStage()
     {
         var competition = CreateCompetition.Execute("Cup add", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         return new StageScenario(competition, stage);
     }
 
     private StageScenario CreateDraftChampionship()
     {
         var competition = CreateCompetition.Execute("Champ add", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, []).Stage;
         return new StageScenario(competition, stage);
     }
 

@@ -19,11 +19,11 @@ public sealed class CupShapeRegulationTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 29, 21, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void ReplaceProgressionRules_rejects_exit_from_third_place_confrontation()
+    public void ReplaceProgressionRules_rejects_winner_exit_from_third_place_confrontation()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         var shape = CupShape.Create(8, 4, thirdPlaceEnabled: true);
-        stage.MaterializeCupTree(shape, _clock);
+        stage.MaterializeCupTree(shape, _clock, [stage]);
 
         var act = () => stage.ReplaceProgressionRules(
             new ProgressionRules(
@@ -32,7 +32,8 @@ public sealed class CupShapeRegulationTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(StageId.New()))
             ]),
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
@@ -49,20 +50,62 @@ public sealed class CupShapeRegulationTests
         var fixture = stage.AddFixture(round.Id, _clock, "A", "B", "P1");
         stage.AttachMatch(fixture.Id, MatchId.New(), legIndex: 1, _clock);
 
-        var act = () => stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock);
+        var act = () => stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_loser_exit_from_third_place_confrontation()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        var shape = CupShape.Create(8, 4, thirdPlaceEnabled: true);
+        stage.MaterializeCupTree(shape, _clock, [stage]);
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("PF-P1",
+                    ProgressionOutcome.Loser,
+                    ProgressionDestination.ForPopulation(StageId.New()))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_winner_exit_from_round_two_pair_T2_P1()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock, [stage]);
+        var peer = StageId.New();
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("T2-P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(peer))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
     }
 
     [Fact]
     public void AssignEntryToSlot_rejects_non_entry_round_on_cup_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock);
+        stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock, [stage]);
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
 
-        var act = () => stage.AssignEntryToSlot("T2-S1", entry);
+var act = () => stage.AssignEntryToSlot("T2-S1", entry, [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);

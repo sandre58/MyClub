@@ -34,7 +34,8 @@ public sealed class StageSlotLifecycleTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
         stage.Prepare(_clock);
 
@@ -74,8 +75,8 @@ public sealed class StageSlotLifecycleTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("QF1-A", a);
-        stage.AssignEntryToSlot("QF1-B", b);
+stage.AssignEntryToSlot("QF1-A", a, [stage]);
+stage.AssignEntryToSlot("QF1-B", b, [stage]);
         stage.Prepare(_clock);
 
         stage.Start(_clock);
@@ -100,8 +101,8 @@ public sealed class StageSlotLifecycleTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("SF1-A", a);
-        stage.AssignEntryToSlot("SF1-B", b);
+stage.AssignEntryToSlot("SF1-A", a, [stage]);
+stage.AssignEntryToSlot("SF1-B", b, [stage]);
         stage.Prepare(_clock);
 
         var act = () => stage.Start(_clock);

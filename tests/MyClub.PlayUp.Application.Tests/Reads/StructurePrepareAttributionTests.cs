@@ -209,7 +209,7 @@ public sealed class StructurePrepareAttributionTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot(slotA, a);
-        stage.AssignEntryToSlot(slotB, b);
+stage.AssignEntryToSlot(slotA, a, [stage]);
+stage.AssignEntryToSlot(slotB, b, [stage]);
     }
 }

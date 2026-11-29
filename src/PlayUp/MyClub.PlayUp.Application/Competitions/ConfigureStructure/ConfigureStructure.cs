@@ -35,11 +35,13 @@ public static class ConfigureStructure
         Competition competition,
         Stage? primaryStage,
         StructureIntent intent,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (competition.Status is CompetitionStatus.Running
             or CompetitionStatus.Suspended
@@ -107,10 +109,11 @@ public static class ConfigureStructure
             }
 
             StageStructureEditGuard.EnsureEditable(stage, competition);
-            rebuildImpact = StructureSkeleton.Clear(stage, clock);
+            rebuildImpact = StructureSkeleton.Clear(stage, clock, competitionStages);
         }
 
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock);
+        var applyContext = stageCreated ? [stage] : competitionStages;
+        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, applyContext);
         return new ConfigureStructureResult(stage, stageCreated, rebuildImpact);
     }
 }

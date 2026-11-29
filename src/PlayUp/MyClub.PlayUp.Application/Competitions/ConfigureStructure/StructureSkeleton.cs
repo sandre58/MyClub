@@ -50,7 +50,7 @@ internal static class StructureSkeleton
     /// <summary>
     /// Clears topology (including DrawRules) and returns an impact snapshot.
     /// </summary>
-    public static StructureRebuildImpact Clear(Stage stage, IClock clock)
+    public static StructureRebuildImpact Clear(Stage stage, IClock clock, IReadOnlyList<Stage> competitionStages)
     {
         var impact = new StructureRebuildImpact(
             ClearedMatchdays: stage.Matchdays.Count,
@@ -90,7 +90,7 @@ internal static class StructureSkeleton
                 stage.ClearSlotAssignment(slot.SlotKey);
             }
 
-            stage.RemoveSlot(slot.SlotKey);
+            stage.RemoveSlotForStructureRebuild(slot.SlotKey, competitionStages, clock);
         }
 
         stage.ClearCompositionEntries(clock);
@@ -107,7 +107,8 @@ internal static class StructureSkeleton
         Stage stage,
         StructureIntent intent,
         StandingRules standingDefaults,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         switch (intent.Format)
         {
@@ -120,7 +121,7 @@ internal static class StructureSkeleton
             case StructureFormatKind.Cup:
                 if (intent.IsCupTree)
                 {
-                    BuildCupTree(stage, intent, clock);
+                    BuildCupTree(stage, intent, clock, competitionStages);
                 }
                 else
                 {
@@ -220,14 +221,18 @@ internal static class StructureSkeleton
         stage.ReplaceDrawRules(null, clock);
     }
 
-    private static void BuildCupTree(Stage stage, StructureIntent intent, IClock clock)
+    private static void BuildCupTree(
+        Stage stage,
+        StructureIntent intent,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         stage.ClearStandingRules(clock);
         var shape = CupShape.Create(
             intent.FirstRoundConfrontations!.Value,
             intent.CupRoundCount!.Value,
             intent.ThirdPlaceEnabled);
-        stage.MaterializeCupTree(shape, clock);
+        stage.MaterializeCupTree(shape, clock, competitionStages);
         stage.ReplaceDrawRules(null, clock);
     }
 

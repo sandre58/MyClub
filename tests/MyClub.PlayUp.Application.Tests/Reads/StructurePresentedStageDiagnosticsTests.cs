@@ -137,7 +137,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForGroup(groups.Id, orderedGroups[1].Id))
             ]),
-            _clock);
+            _clock, [semi]);
 
         PrepareStage.Execute(groups, situation.Stages, _clock);
 
@@ -232,7 +232,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock);
+            _clock, []);
         configured.Stage.ReplaceDrawRules(
             new DrawRules(DrawMode.Random, potRules: null),
             _clock);

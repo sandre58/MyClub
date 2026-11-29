@@ -82,7 +82,7 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
-        stage.AssignEntryToSlot("SF1-A", home.Id);
+stage.AssignEntryToSlot("SF1-A", home.Id, [stage]);
 
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([home.Id, away.Id]));
@@ -191,7 +191,7 @@ public sealed class StageOverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -235,7 +235,7 @@ public sealed class StageOverviewAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         var groupA = stage.Groups[0].Id;
         var groupB = stage.Groups[1].Id;
         stage.ReplaceAffectationAuthoring(

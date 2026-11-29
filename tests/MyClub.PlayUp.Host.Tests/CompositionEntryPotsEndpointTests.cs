@@ -62,7 +62,7 @@ public sealed class CompositionEntryPotsEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         if (pots)
         {

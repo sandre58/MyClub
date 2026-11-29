@@ -57,7 +57,7 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         PrepareStage.Execute(stage, [stage, downstream], _clock);
 

@@ -41,11 +41,7 @@ public sealed class DematerializeCupPersistenceTests
             competitionId = competition.Id;
             competitions.Add(competition);
 
-            var (stage, _, _) = ConfigureStructure.Execute(
-                competition,
-                null,
-                StructureIntent.Cup(2),
-                _clock);
+            var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
             stageId = stage.Id;
             stages.Add(stage);
             var entries = competition.Entries.Select(entry => entry.Id).ToArray();

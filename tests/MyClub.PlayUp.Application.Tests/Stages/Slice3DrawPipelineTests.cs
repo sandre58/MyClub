@@ -31,7 +31,7 @@ public sealed class Slice3DrawPipelineTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
@@ -69,11 +69,7 @@ public sealed class Slice3DrawPipelineTests
             AddEntry.Execute(competition, $"S{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = configured.Stage;
         stage.Slots.Should().HaveCount(4);
 
@@ -102,11 +98,7 @@ public sealed class Slice3DrawPipelineTests
         var competition = CreateCompetition.Execute("Pub", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(2),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);

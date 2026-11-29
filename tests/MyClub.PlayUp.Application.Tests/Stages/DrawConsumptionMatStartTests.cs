@@ -75,11 +75,7 @@ public sealed class DrawConsumptionMatStartTests
     public void MaterializeCupFromOccupiedSlots_denies_when_draw_obsolete_on_stage()
     {
         var competition = CreateCompetition.Execute("cup-mat-start", _clock);
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
@@ -143,7 +139,7 @@ public sealed class DrawConsumptionMatStartTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

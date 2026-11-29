@@ -164,7 +164,7 @@ public sealed class SetCompetitionStageOrderTests
                     destination.Id,
                     DestinationSlotKey: "QF1")
             ],
-            _clock);
+            _clock, [source, destination]);
 
         var qualification = source.Regulation.QualificationRules;
         var progression = source.Regulation.ProgressionRules;

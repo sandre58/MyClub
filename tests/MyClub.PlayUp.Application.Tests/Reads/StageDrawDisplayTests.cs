@@ -32,7 +32,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(4);
         var preserved = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(preserved, entries[0]);
+stage.AssignEntryToSlot(preserved, entries[0], [stage]);
         var draw = ResolvePartial(stage);
 
         var overview = StageOverviewAssembler.Assemble(stage, competition);
@@ -59,7 +59,7 @@ public sealed class StageDrawDisplayTests
         var competition = CreateCompetition.Execute("Qual origin", _clock);
         var home = AddEntry.Execute(competition, "A", _clock).Id;
         var away = AddEntry.Execute(competition, "B", _clock).Id;
-        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock).Stage;
+        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
         cup.ReplaceAffectationAuthoring([home, away], _clock);
         var fed = cup.Slots[0].SlotKey;
@@ -93,7 +93,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(key, entries[0]);
+stage.AssignEntryToSlot(key, entries[0], [stage]);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
 
         var cell = StageOverviewAssembler.Assemble(stage, competition)
@@ -111,7 +111,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(key, entries[0]);
+stage.AssignEntryToSlot(key, entries[0], [stage]);
 
         // AssignEntryToSlot writes the assignment and the occupant together.
         // ClearResolvedEntry refuses a direct assignment, and ClearSlotAssignment removes both.
@@ -252,8 +252,8 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(4);
         var daKeys = stage.Slots.Take(2).Select(slot => slot.SlotKey).ToArray();
-        stage.AssignEntryToSlot(daKeys[0], entries[0]);
-        stage.AssignEntryToSlot(daKeys[1], entries[1]);
+stage.AssignEntryToSlot(daKeys[0], entries[0], [stage]);
+stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
         var draw = ResolvePartial(stage);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -275,8 +275,8 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(4);
         var daKeys = stage.Slots.Take(2).Select(slot => slot.SlotKey).ToArray();
-        stage.AssignEntryToSlot(daKeys[0], entries[0]);
-        stage.AssignEntryToSlot(daKeys[1], entries[1]);
+stage.AssignEntryToSlot(daKeys[0], entries[0], [stage]);
+stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
         var draw = ResolvePartial(stage);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -297,7 +297,7 @@ public sealed class StageDrawDisplayTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"G{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
@@ -361,7 +361,7 @@ public sealed class StageDrawDisplayTests
         var entries = Enumerable.Range(0, slots)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
         return (competition, stage, entries);

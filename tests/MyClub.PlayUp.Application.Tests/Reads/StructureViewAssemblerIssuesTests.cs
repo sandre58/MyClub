@@ -118,7 +118,7 @@ public sealed class StructureViewAssemblerIssuesTests
 
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry);
+target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -165,8 +165,8 @@ public sealed class StructureViewAssemblerIssuesTests
         var a = competition.Entries[0].Id;
         var b = competition.Entries[1].Id;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -175,7 +175,7 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         var view = StructureViewAssembler.Assemble(competition, [stage, downstream]);
         var hub = view.Stages.Single(h => h.StageId == stage.Id.Value);
@@ -250,7 +250,7 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]);
-        source.ReplaceProgressionRules(duplicated, _clock);
+source.ReplaceProgressionRules(duplicated, _clock, [source, destination]);
 
         var view = StructureViewAssembler.Assemble(competition, [source, destination]);
         var hub = view.Stages.Single(stage => stage.StageId == source.Id.Value);
@@ -268,7 +268,7 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock, [source, destination]);
 
         var pathListHub = StructureViewAssembler.Assemble(competition, [source, destination])
             .Stages.Single(stage => stage.StageId == source.Id.Value);

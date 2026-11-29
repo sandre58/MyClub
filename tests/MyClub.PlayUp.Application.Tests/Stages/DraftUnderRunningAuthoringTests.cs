@@ -85,7 +85,7 @@ public sealed class DraftUnderRunningAuthoringTests
         replaceDraw.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
-        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock);
+        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, [semi]);
         semi.Status.Should().Be(StageStatus.Draft);
         semi.Rounds.Should().ContainSingle();
     }
@@ -300,7 +300,7 @@ public sealed class DraftUnderRunningAuthoringTests
             () => AddStageRound.Execute(draft, competition, "Extra", null, _clock),
             () => AddStageGroup.Execute(draft, competition, "C", _clock),
             () => AddStageMatchday.Execute(draft, competition, number: null, _clock),
-            () => RebuildStageStructure.Execute(competition, draft, StructureIntent.Championship("Rebuild"), _clock),
+            () => RebuildStageStructure.Execute(competition, draft, StructureIntent.Championship("Rebuild"), _clock, [draft]),
             () => RemoveCompetitionStage.Execute(competition, draft, peers, _clock),
             () => ReplaceStageMatchRules.Execute(draft, competition, draft.Regulation.MatchRules, _clock),
             () => BindStageRegulation.Execute(draft, competition, BindStageRegulation.ScopeMatch, _clock),
@@ -312,7 +312,7 @@ public sealed class DraftUnderRunningAuthoringTests
                 competition,
                 MatchGenerationFormat.DoubleRoundRobin),
             () => ReplaceStageSwissSettings.Execute(draft, competition, 3),
-            () => ConfigureStructure.Execute(competition, draft, StructureIntent.Championship("Configure"), _clock)
+            () => ConfigureStructure.Execute(competition, draft, StructureIntent.Championship("Configure"), _clock, [draft])
         ];
 
         foreach (var act in denied)

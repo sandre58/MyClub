@@ -43,11 +43,7 @@ public sealed class DematerializeChampionshipPostgresPersistenceTests(PostgresFi
             competitionId = competition.Id;
             competitions.Add(competition);
 
-            var configured = ConfigureStructure.Execute(
-                competition,
-                null,
-                StructureIntent.Championship(),
-                _clock);
+            var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
             stageId = configured.Stage.Id;
             stages.Add(configured.Stage);
             await unitOfWork.SaveChangesAsync();

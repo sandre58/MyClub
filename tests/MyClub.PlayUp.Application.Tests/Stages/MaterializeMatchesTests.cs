@@ -70,11 +70,7 @@ public sealed class MaterializeMatchesTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin), _clock, []);
 
         configured.Stage.MatchGenerationFormat.Should().Be(MatchGenerationFormat.DoubleRoundRobin);
 
@@ -120,11 +116,7 @@ public sealed class MaterializeMatchesTests
         var competition = CreateCompetition.Execute("Partial", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin), _clock, []);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
@@ -162,7 +154,7 @@ public sealed class MaterializeMatchesTests
             competition,
             null,
             StructureIntent.Groups(2, 2, matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -189,7 +181,7 @@ public sealed class MaterializeMatchesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -209,11 +201,7 @@ public sealed class MaterializeMatchesTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
 
         var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
         act.Should().Throw<ApplicationFailureException>()
@@ -231,11 +219,7 @@ public sealed class MaterializeMatchesTests
         var competition = CreateCompetition.Execute("Swiss", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
 
         var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
         act.Should().Throw<ApplicationFailureException>()

@@ -40,11 +40,7 @@ public sealed class DrawConsumptionConformanceTests
         var ids = Enumerable.Range(0, 2)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(2),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
         stage.AddSlot("A");
         stage.AddSlot("B");
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
@@ -82,11 +78,7 @@ public sealed class DrawConsumptionConformanceTests
         var competition = CreateCompetition.Execute("fixed-slot", _clock);
         var home = AddEntry.Execute(competition, "H", _clock).Id;
         var away = AddEntry.Execute(competition, "A", _clock).Id;
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
@@ -109,7 +101,7 @@ public sealed class DrawConsumptionConformanceTests
             _clock);
         PublishDraw.Execute(stage, draw.Id, _clock);
 
-        stage.RemoveSlot("SF1-A");
+stage.RemoveSlot("SF1-A", [stage]);
 
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
     }
@@ -125,7 +117,7 @@ public sealed class DrawConsumptionConformanceTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -280,7 +272,7 @@ public sealed class DrawConsumptionConformanceTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -299,7 +291,7 @@ public sealed class DrawConsumptionConformanceTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

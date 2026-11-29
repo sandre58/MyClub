@@ -185,11 +185,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = configured.Stage;
         var entryIds = competition.Entries.Select(e => e.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entryIds, _clock);

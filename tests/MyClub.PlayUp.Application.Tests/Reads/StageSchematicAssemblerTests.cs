@@ -78,7 +78,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("SF1-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
         stage.ReplaceAffectationAuthoring([alpha.Id], _clock);
-        stage.AssignEntryToSlot("SF1-A", alpha.Id);
+stage.AssignEntryToSlot("SF1-A", alpha.Id, [stage]);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
@@ -350,7 +350,7 @@ public sealed class StageSchematicAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(target.Id))
             ]),
-            _clock);
+            _clock, [source, target]);
 
         var schematic = StageSchematicAssembler.Assemble(target, competition, [source, target]);
         var sourceSchematic = StageSchematicAssembler.Assemble(source, competition, [source, target]);
@@ -548,7 +548,7 @@ public sealed class StageSchematicAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(target.Id))
             ]),
-            _clock);
+            _clock, [source, target]);
 
         var allStages = new[] { source, target };
         var reference = StageSchematicAssembler.Assemble(target, competition, allStages);
@@ -592,7 +592,8 @@ public sealed class StageSchematicAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
 
         destination.Prepare(_clock);
 

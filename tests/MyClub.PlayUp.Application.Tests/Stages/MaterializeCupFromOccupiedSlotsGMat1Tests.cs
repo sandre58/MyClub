@@ -43,8 +43,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -53,7 +53,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         stage.Prepare(_clock);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -89,8 +89,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
 
         PrepareStage.Execute(stage, [stage], _clock);
 
@@ -162,8 +162,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -172,7 +172,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         PrepareStage.Execute(stage, [stage, downstream], _clock);
 

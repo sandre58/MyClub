@@ -305,7 +305,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         if (applyDraw)
         {
             ReplaceStageDrawRules.Execute(
@@ -366,7 +366,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -492,7 +492,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -591,7 +591,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
     private async Task<StageId> SeedCupAsync(PlayUpWebApplicationFactory factory)
     {
         var competition = CreateCompetition.Execute("Cup-http-schematic", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
 
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

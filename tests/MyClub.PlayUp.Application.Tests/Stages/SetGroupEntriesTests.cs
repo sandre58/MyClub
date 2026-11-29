@@ -136,7 +136,7 @@ public sealed class SetGroupEntriesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock, []).Stage;
         var draft = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
         draft.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
 
@@ -333,7 +333,7 @@ public sealed class SetGroupEntriesTests
     }
 
     private Stage Skeleton(Competition competition, int places) =>
-        ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock).Stage;
+        ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, []).Stage;
 
     private EntryId[] Entries(Competition competition, int count) =>
         [.. Enumerable.Range(0, count).Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)];

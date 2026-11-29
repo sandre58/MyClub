@@ -127,7 +127,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
@@ -158,7 +158,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, competition.Entries[0].Id);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
@@ -195,7 +195,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -714,7 +714,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -769,7 +769,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock, []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);

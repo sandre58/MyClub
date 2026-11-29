@@ -780,11 +780,11 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="progressionRules">The new progression rules, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    /// <param name="competitionStages">Optional sibling stages for cross-phase slot validation.</param>
+    /// <param name="competitionStages">Sibling stages for cross-phase slot validation.</param>
     public void ReplaceProgressionRules(
         ProgressionRules? progressionRules,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureStructureMutable();
@@ -797,11 +797,11 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="progressionRules">The new progression rules, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    /// <param name="competitionStages">Optional sibling stages for cross-phase slot validation.</param>
+    /// <param name="competitionStages">Sibling stages for cross-phase slot validation.</param>
     public void ReplaceProgressionRulesOperationally(
         ProgressionRules? progressionRules,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureOperationalExitRulesMutable();
@@ -811,8 +811,10 @@ public sealed class Stage : AggregateRoot<StageId>
     private void ApplyProgressionRulesReplacement(
         ProgressionRules? progressionRules,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages)
+        IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
         if (progressionRules is not null)
         {
             foreach (var path in progressionRules.Paths)
@@ -832,13 +834,8 @@ public sealed class Stage : AggregateRoot<StageId>
             ValidateCrossStageSlotDestinations(progressionRules, competitionStages);
         }
 
-        void ValidateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage>? stages)
+        void ValidateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage> stages)
         {
-            if (stages is null)
-            {
-                return;
-            }
-
             foreach (var path in rules.Paths)
             {
                 var destination = path.Destination;
@@ -850,7 +847,9 @@ public sealed class Stage : AggregateRoot<StageId>
                 var destinationStage = stages.FirstOrDefault(s => s.Id.Equals(destination.StageId));
                 if (destinationStage is null)
                 {
-                    continue;
+                    throw new DomainException(
+                        $"Stage '{destination.StageId}' was not found in the competition context.",
+                        StageErrorCodes.InvalidConfiguration);
                 }
 
                 var slotKey = Slot.NormalizeKey(destination.SlotKey);
@@ -1856,9 +1855,10 @@ public sealed class Stage : AggregateRoot<StageId>
     /// local qualification, fixture slots, or a bracket pair.
     /// </summary>
     /// <param name="slotKey">The slot key to remove.</param>
-    /// <param name="progressionSourceStages">Sibling stages whose outbound progression may reference this slot.</param>
-    public void RemoveSlot(string slotKey, IReadOnlyList<Stage>? progressionSourceStages = null)
+    /// <param name="competitionStages">Sibling stages whose outbound progression may reference this slot.</param>
+    public void RemoveSlot(string slotKey, IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureStructureMutable();
 
         var key = Slot.NormalizeKey(slotKey);
@@ -1875,7 +1875,7 @@ public sealed class Stage : AggregateRoot<StageId>
         if (IsSlotReferencedByLocalProgression(key)
             || IsSlotReferencedByFixture(key)
             || IsSlotReferencedByBracketPair(key)
-            || IsSlotReferencedByInboundProgression(key, progressionSourceStages))
+            || IsSlotReferencedByInboundProgression(key, competitionStages))
         {
             throw new DomainException(
                 $"Slot '{key}' is still referenced.",
@@ -1883,6 +1883,61 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         _slots.Remove(slot);
+    }
+
+    /// <summary>
+    /// Removes a slot during a structure rebuild after clearing inbound progression targets.
+    /// </summary>
+    /// <param name="slotKey">The slot key to remove.</param>
+    /// <param name="competitionStages">All competition stages loaded for the rebuild.</param>
+    /// <param name="clock">Clock for domain events.</param>
+    public void RemoveSlotForStructureRebuild(
+        string slotKey,
+        IReadOnlyList<Stage> competitionStages,
+        IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        ArgumentNullException.ThrowIfNull(clock);
+        ClearInboundProgressionSlotTargets(slotKey, competitionStages, clock);
+        RemoveSlot(slotKey, competitionStages);
+    }
+
+    /// <summary>
+    /// Clears progression paths on peer stages that target <paramref name="slotKey"/> on this stage.
+    /// </summary>
+    public void ClearInboundProgressionSlotTargets(
+        string slotKey,
+        IReadOnlyList<Stage> competitionStages,
+        IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        ArgumentNullException.ThrowIfNull(clock);
+
+        var key = Slot.NormalizeKey(slotKey);
+        foreach (var peer in competitionStages)
+        {
+            if (peer.Regulation.ProgressionRules is not { } rules)
+            {
+                continue;
+            }
+
+            var kept = rules.Paths
+                .Where(path =>
+                    !(path.Destination.StageId.Equals(Id)
+                      && path.Destination.SlotKey is not null
+                      && string.Equals(path.Destination.SlotKey, key, StringComparison.Ordinal)))
+                .Select(static path => path.Copy())
+                .ToArray();
+            if (kept.Length == rules.Paths.Count)
+            {
+                continue;
+            }
+
+            peer.ReplaceProgressionRules(
+                kept.Length == 0 ? null : new ProgressionRules(kept),
+                clock,
+                competitionStages);
+        }
     }
 
     /// <summary>
@@ -1957,10 +2012,12 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="shape">Validated tree definition.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void MaterializeCupTree(CupShape shape, IClock clock)
+    /// <param name="competitionStages">Competition stages for cross-phase slot removal guards.</param>
+    public void MaterializeCupTree(CupShape shape, IClock clock, IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureStructureMutable();
         EnsureNoAttachedMatchesForCupShapeEdit();
         CupShape = null;
@@ -1980,7 +2037,7 @@ public sealed class Stage : AggregateRoot<StageId>
                 ClearSlotAssignment(slot.SlotKey);
             }
 
-            RemoveSlot(slot.SlotKey);
+            RemoveSlotForStructureRebuild(slot.SlotKey, competitionStages, clock);
         }
 
         foreach (var (_, roundName) in plan.Rounds)
@@ -2027,11 +2084,11 @@ public sealed class Stage : AggregateRoot<StageId>
             .Where(a => CupShape.IsEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
             .ToList();
 
-        MaterializeCupTree(shape, clock);
+        MaterializeCupTree(shape, clock, competitionStages: [this]);
 
         foreach (var assignment in preservedAssignments)
         {
-            AssignEntryToSlot(assignment.SlotKey, assignment.EntryId);
+            AssignEntryToSlot(assignment.SlotKey, assignment.EntryId, [this]);
         }
     }
 
@@ -2422,16 +2479,17 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="slotKey">Target slot key.</param>
     /// <param name="entryId">Entry identity.</param>
+    /// <param name="competitionStages">Sibling stages for inbound progression feed checks.</param>
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
-    /// <param name="competitionStages">Optional sibling stages for inbound progression feed checks.</param>
     public void AssignEntryToSlot(
         string slotKey,
         EntryId entryId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureOperationalExitRulesMutable();
 
         var key = Slot.NormalizeKey(slotKey);
@@ -4168,19 +4226,16 @@ public sealed class Stage : AggregateRoot<StageId>
     private bool IsSlotReferencedByLocalProgression(string slotKey) =>
         IsSlotFedByLocalProgression(slotKey);
 
-    private bool IsSlotFedByInboundProgression(string slotKey, IReadOnlyList<Stage>? competitionStages) =>
+    private bool IsSlotFedByInboundProgression(string slotKey, IReadOnlyList<Stage> competitionStages) =>
         IsSlotReferencedByInboundProgression(slotKey, competitionStages);
 
     private bool IsSlotReferencedByInboundProgression(
         string slotKey,
-        IReadOnlyList<Stage>? progressionSourceStages)
+        IReadOnlyList<Stage> competitionStages)
     {
-        if (progressionSourceStages is null || progressionSourceStages.Count == 0)
-        {
-            return false;
-        }
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
-        return progressionSourceStages.Any(source =>
+        return competitionStages.Any(source =>
             !source.Id.Equals(Id)
             && source.Regulation.ProgressionRules?.Paths.Any(path =>
                 path.Destination.StageId.Equals(Id)
@@ -4250,7 +4305,7 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        if (ProgressionChampionshipPath.TerminalRound(Rounds, CupShape) is null)
+        if (ProgressionChampionshipPath.TerminalRound(Rounds, CupShape, _bracketPairs) is null)
         {
             throw new DomainException(
                 "Progression Winner path requires a championship-path terminal round.",
@@ -4259,7 +4314,11 @@ public sealed class Stage : AggregateRoot<StageId>
 
         var owningRound = FindRoundForProgressionSource(path.SourcePairKey);
         if (owningRound is not null
-            && !ProgressionChampionshipPath.IsChampionshipTerminal(Rounds, owningRound.Id, CupShape))
+            && !ProgressionChampionshipPath.IsChampionshipTerminal(
+                Rounds,
+                owningRound.Id,
+                CupShape,
+                _bracketPairs))
         {
             throw new DomainException(
                 "Progression Winner path must use a source on the championship-path terminal round.",
@@ -4569,23 +4628,10 @@ public sealed class Stage : AggregateRoot<StageId>
         return slotA?.EntryId is not null && slotB?.EntryId is not null;
     }
 
-    private Round? ResolveRoundForCupConfrontation(BracketPair pair)
-    {
-        if (CupShape is null)
-        {
-            return null;
-        }
-
-        if (pair.IsThirdPlace)
-        {
-            return _rounds.Count > CupShape.RoundCount
-                ? _rounds[CupShape.RoundCount]
-                : null;
-        }
-
-        var index = pair.RoundNumber - 1;
-        return index >= 0 && index < _rounds.Count ? _rounds[index] : null;
-    }
+    private Round? ResolveRoundForCupConfrontation(BracketPair pair) =>
+        CupShape is null
+            ? null
+            : CupBracketRoundMapping.ResolveRoundOwningPair(_rounds, _bracketPairs, pair);
 
     private void EnsureProgressionThirdPlaceExitForbidden(string sourcePairKey)
     {

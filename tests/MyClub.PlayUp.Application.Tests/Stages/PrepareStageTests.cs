@@ -46,8 +46,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         target.ReplaceAffectationAuthoring([a, b], _clock);
-        target.AssignEntryToSlot("SF1-A", a);
-        target.AssignEntryToSlot("SF1-B", b);
+target.AssignEntryToSlot("SF1-A", a, [target]);
+target.AssignEntryToSlot("SF1-B", b, [target]);
 
         var resolutions = PrepareStage.Execute(target, [target], _clock);
 
@@ -82,7 +82,7 @@ public sealed class PrepareStageTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry);
+target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         var drawEntry = EntryId.New();
         var draw = target.CreateDraw(DrawResolutionKind.Slot, _clock);
         target.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
@@ -119,8 +119,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -129,7 +129,7 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         var act = () => PrepareStage.Execute(stage, [stage, downstream], _clock);
 
@@ -163,8 +163,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -173,7 +173,7 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         PrepareStage.Execute(stage, [stage, downstream], _clock);
 
@@ -202,8 +202,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a);
-        stage.AssignEntryToSlot("F-B", b);
+stage.AssignEntryToSlot("F-A", a, [stage]);
+stage.AssignEntryToSlot("F-B", b, [stage]);
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
@@ -233,8 +233,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
@@ -269,8 +269,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -278,7 +278,7 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         PrepareStage.Execute(stage, [stage, downstream], _clock);
 
@@ -327,7 +327,7 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(semi.Id, "SF1-B"))
             ]),
-            _clock);
+            _clock, [source, semi]);
 
         act.Should().NotThrow();
         source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
@@ -352,7 +352,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(stage.Id))
             ]),
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
@@ -377,7 +378,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForGroup(stage.Id, GroupId.New()))
             ]),
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
@@ -426,8 +428,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         final.ReplaceAffectationAuthoring([a, b], _clock);
-        final.AssignEntryToSlot("KO-A", a);
-        final.AssignEntryToSlot("KO-B", b);
+final.AssignEntryToSlot("KO-A", a, [final]);
+final.AssignEntryToSlot("KO-B", b, [final]);
         final.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -435,7 +437,7 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(superFinalId))
             ]),
-            _clock);
+            _clock, [final]);
 
         var act = () => PrepareStage.Execute(final, [groupStage, semi, final], _clock);
 
@@ -493,8 +495,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         source.ReplaceAffectationAuthoring([a, b], _clock);
-        source.AssignEntryToSlot("KO-A", a);
-        source.AssignEntryToSlot("KO-B", b);
+source.AssignEntryToSlot("KO-A", a, [source]);
+source.AssignEntryToSlot("KO-B", b, [source]);
         semi.AddRound("SF", _clock);
         semi.AddSlot("SF1-A");
         source.ReplaceProgressionRules(
@@ -504,7 +506,7 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(semi.Id))
             ]),
-            _clock);
+            _clock, [source, semi]);
 
         PrepareStage.Execute(source, [source, semi], _clock);
 
@@ -558,12 +560,11 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
-        downstream.RemoveSlot("SF1-A");
+            _clock,
+            [source, downstream]);
+        var act = () => downstream.RemoveSlot("SF1-A", [source, downstream]);
 
-        var act = () => PrepareStage.Execute(source, [source, downstream], _clock);
-
-        act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.DanglingFeedTarget);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }
 }

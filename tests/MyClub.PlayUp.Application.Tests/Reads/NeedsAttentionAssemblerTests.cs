@@ -229,7 +229,7 @@ public sealed class NeedsAttentionAssemblerTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
-        terminal.AssignEntryToSlot("Champ", entries[1]);
+terminal.AssignEntryToSlot("Champ", entries[1], [terminal]);
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
@@ -303,7 +303,7 @@ public sealed class NeedsAttentionAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForGroup(groups.Id, groupA.Id))
             ]),
-            _clock);
+            _clock, [cup]);
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
@@ -357,7 +357,7 @@ public sealed class NeedsAttentionAssemblerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
 
         return (competition, stage, downstream, match);
     }

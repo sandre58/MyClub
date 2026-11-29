@@ -125,6 +125,7 @@ public sealed class AssignEntryToSlotTests
         stage.AssignEntryToSlot(
             "S1",
             entryA,
+            [stage],
             MaterializedParticipantSnapshots.FromMatches([match]));
 
         var act = () => ClearSlotAssignment.Execute(stage, "S1", entryA, [match]);
@@ -243,7 +244,7 @@ public sealed class AssignEntryToSlotTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var entryIds = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);

@@ -114,11 +114,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         try
         {
             var competition = CreateCompetition.Execute("recette-r6-cup", _clock);
-            var stage = ConfigureStructure.Execute(
-                competition,
-                null,
-                StructureIntent.Cup(4),
-                _clock).Stage;
+            var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
             stage.AddSlot("SF1-A");
             stage.AddSlot("SF1-B");
             ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
@@ -269,8 +265,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a);
-        stage.AssignEntryToSlot("F-B", b);
+stage.AssignEntryToSlot("F-A", a, [stage]);
+stage.AssignEntryToSlot("F-B", b, [stage]);
         stage.Prepare(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock);

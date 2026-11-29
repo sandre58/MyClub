@@ -56,7 +56,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry);
+target.AssignEntryToSlot("SF1-A", directEntry, [target]);
 
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -153,7 +153,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     DestinationStageId: target.Id,
                     DestinationSlotKeys: ["SF1-A", "SF1-B"])
             ],
-            _clock);
+            _clock,
+            [source, target]);
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
 
@@ -184,7 +185,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(target.Id))
             ]),
-            _clock);
+            _clock,
+            [source, target]);
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
 
@@ -211,7 +213,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(stage.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
@@ -277,7 +280,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(source.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [source, downstream]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
@@ -330,7 +334,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         stage.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         stage.ReplaceAffectationAuthoring([directEntry], _clock);
-        stage.AssignEntryToSlot("SF1-A", directEntry);
+stage.AssignEntryToSlot("SF1-A", directEntry, [stage]);
         var drawEntry = EntryId.New();
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));

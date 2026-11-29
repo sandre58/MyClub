@@ -71,7 +71,7 @@ public sealed class ProgressionChampionshipPathTests
     }
 
     [Fact]
-    public void TerminalRound_cup_shape_resolves_terminal_by_round_label_not_list_order()
+    public void TerminalRound_cup_shape_resolves_terminal_from_bracket_metadata_not_list_order()
     {
         var stage = Stage.Create(
             CompetitionId.New(),
@@ -79,14 +79,38 @@ public sealed class ProgressionChampionshipPathTests
             SampleRegulations.Standard(),
             _clock);
         var shape = CupShape.Create(4, 3, thirdPlaceEnabled: true);
-        stage.MaterializeCupTree(shape, _clock);
+        stage.MaterializeCupTree(shape, _clock, [stage]);
+        var terminalPair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == shape.RoundCount);
+        var finale = stage.Rounds[shape.RoundCount - 1];
+        typeof(Round).GetMethod(
+                "Rename",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(finale, ["Finale"]);
+        stage.AddFixture(finale.Id, _clock, terminalPair.SlotAKey, terminalPair.SlotBKey, terminalPair.PairKey);
         var roundsInReverseStorageOrder = stage.Rounds.Reverse().ToList();
-        var expectedFinal = stage.Rounds.First(r => string.Equals(r.Name, "Tour 3", StringComparison.Ordinal));
 
-        ProgressionChampionshipPath.TerminalRound(roundsInReverseStorageOrder, shape)
-            .Should().Be(expectedFinal);
-        ProgressionChampionshipPath.IsChampionshipTerminal(roundsInReverseStorageOrder, expectedFinal.Id, shape)
+        ProgressionChampionshipPath.TerminalRound(roundsInReverseStorageOrder, shape, stage.BracketPairs)
+            .Should().Be(finale);
+        ProgressionChampionshipPath.IsChampionshipTerminal(
+                roundsInReverseStorageOrder,
+                finale.Id,
+                shape,
+                stage.BracketPairs)
             .Should().BeTrue();
+
+        var peer = StageId.New();
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    terminalPair.PairKey,
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(peer))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().NotThrow();
     }
 
     [Fact]
@@ -182,7 +206,7 @@ public sealed class ProgressionChampionshipPathTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(peer))
             ]),
-            _clock);
+            _clock, [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);

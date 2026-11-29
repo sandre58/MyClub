@@ -532,7 +532,7 @@ public sealed class GroupReplaceBatchTests
     }
 
     private Stage Skeleton(Competition competition, int places) =>
-        ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock).Stage;
+        ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, []).Stage;
 
     private EntryId[] Entries(Competition competition, int count) =>
         [.. Enumerable.Range(0, count).Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)];

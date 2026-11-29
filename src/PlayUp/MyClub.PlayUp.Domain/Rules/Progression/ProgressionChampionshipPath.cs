@@ -30,32 +30,18 @@ public static class ProgressionChampionshipPath
     /// </summary>
     /// <param name="rounds">Stage rounds in Structure / storage order.</param>
     /// <param name="cupShape">Optional persisted cup tree; competitive terminal is round <see cref="CupShape.RoundCount"/>.</param>
-    public static Round? TerminalRound(IReadOnlyList<Round> rounds, CupShape? cupShape = null)
+    /// <param name="bracketPairs">Required when <paramref name="cupShape"/> is set — structural cup identity.</param>
+    public static Round? TerminalRound(
+        IReadOnlyList<Round> rounds,
+        CupShape? cupShape = null,
+        IReadOnlyList<BracketPair>? bracketPairs = null)
     {
         ArgumentNullException.ThrowIfNull(rounds);
 
         if (cupShape is not null)
         {
-            if (rounds.Count == 0)
-            {
-                return null;
-            }
-
-            Round? terminal = null;
-            foreach (var round in rounds)
-            {
-                if (!TryGetCupCompetitiveRoundOrder(round, out var order))
-                {
-                    continue;
-                }
-
-                if (order == cupShape.RoundCount)
-                {
-                    terminal = round;
-                }
-            }
-
-            return terminal;
+            ArgumentNullException.ThrowIfNull(bracketPairs);
+            return CupBracketRoundMapping.ChampionshipTerminalRound(rounds, cupShape, bracketPairs);
         }
 
         switch (rounds.Count)
@@ -101,39 +87,16 @@ public static class ProgressionChampionshipPath
         return prefix[^1];
     }
 
-    private static bool TryGetCupCompetitiveRoundOrder(Round round, out int order)
-    {
-        order = 0;
-        var roundName = round.Name;
-        if (string.Equals(roundName, "Petite finale", StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        if (string.Equals(roundName, "Tour 1", StringComparison.Ordinal))
-        {
-            order = 1;
-            return true;
-        }
-
-        const string prefix = "Tour ";
-        if (!roundName.StartsWith(prefix, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return int.TryParse(roundName[prefix.Length..], out order) && order > 0;
-    }
-
     /// <summary>
     /// Returns whether <paramref name="roundId"/> is the championship-path terminal.
     /// </summary>
     public static bool IsChampionshipTerminal(
         IReadOnlyList<Round> rounds,
         RoundId roundId,
-        CupShape? cupShape = null)
+        CupShape? cupShape = null,
+        IReadOnlyList<BracketPair>? bracketPairs = null)
     {
-        var terminal = TerminalRound(rounds, cupShape);
+        var terminal = TerminalRound(rounds, cupShape, bracketPairs);
         return terminal?.Id.Equals(roundId) == true;
     }
 }

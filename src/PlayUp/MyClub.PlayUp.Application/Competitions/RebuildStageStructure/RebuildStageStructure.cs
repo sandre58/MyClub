@@ -28,12 +28,14 @@ public static class RebuildStageStructure
         Competition competition,
         Stage stage,
         StructureIntent intent,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (competition.Status is CompetitionStatus.Running
             or CompetitionStatus.Suspended
@@ -75,8 +77,8 @@ public static class RebuildStageStructure
             stage.Rename(new StageName(intent.StageName));
         }
 
-        var impact = StructureSkeleton.Clear(stage, clock);
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock);
+        var impact = StructureSkeleton.Clear(stage, clock, competitionStages);
+        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, competitionStages);
         return impact;
     }
 }

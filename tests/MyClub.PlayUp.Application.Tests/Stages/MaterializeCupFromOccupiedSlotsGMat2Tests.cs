@@ -141,8 +141,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+stage.AssignEntryToSlot("KO-A", a, [stage]);
+stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -151,7 +151,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock, [stage, downstream]);
         stage.Prepare(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -194,8 +194,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a);
-        stage.AssignEntryToSlot("F-B", b);
+stage.AssignEntryToSlot("F-A", a, [stage]);
+stage.AssignEntryToSlot("F-B", b, [stage]);
         return (competition, stage);
     }
 

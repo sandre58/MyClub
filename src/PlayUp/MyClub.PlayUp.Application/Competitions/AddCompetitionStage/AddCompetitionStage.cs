@@ -51,7 +51,7 @@ public static class AddCompetitionStage
             DefaultsBinding.AllBound(isClassifying),
             clock);
         competition.AddStage(stage.Id, clock);
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock);
+        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, [stage]);
         return stage;
     }
 }

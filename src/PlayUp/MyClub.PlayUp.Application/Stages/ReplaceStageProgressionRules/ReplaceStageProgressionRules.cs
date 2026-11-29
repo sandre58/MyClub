@@ -24,7 +24,7 @@ public static class ReplaceStageProgressionRules
         Stage stage,
         IReadOnlyList<ProgressionIntentSpec>? intents,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage = null)
     {
@@ -58,7 +58,7 @@ public static class ReplaceStageProgressionRules
         Stage stage,
         IReadOnlyList<ProgressionPathSpec>? paths,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage = null)
     {
@@ -73,21 +73,19 @@ public static class ReplaceStageProgressionRules
         Stage stage,
         ProgressionRules? afterRules,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches, "Progression rules");
-        if (competitionStages is not null)
-        {
-            StructureReadyConsumerFeedGate.EnsureProgressionReplaceAllowed(stage, afterRules, competitionStages);
-            StructureProgressionImpactGate.EnsureReplaceAllowed(
-                stage,
-                afterRules,
-                competitionStages,
-                upstreamMatches,
-                destinationMatchesByStage);
-        }
+        StructureReadyConsumerFeedGate.EnsureProgressionReplaceAllowed(stage, afterRules, competitionStages);
+        StructureProgressionImpactGate.EnsureReplaceAllowed(
+            stage,
+            afterRules,
+            competitionStages,
+            upstreamMatches,
+            destinationMatchesByStage);
 
         stage.ReplaceProgressionRulesOperationally(afterRules, clock, competitionStages);
     }

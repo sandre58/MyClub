@@ -73,11 +73,7 @@ public sealed class ReplaceStageQualificationRulesGOps3EndpointTests(HostPostgre
         var ids = Enumerable.Range(0, 4)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        var downstream = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock).Stage;
+        var downstream = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []).Stage;
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         ReplaceStageDrawRules.Execute(
             stage,

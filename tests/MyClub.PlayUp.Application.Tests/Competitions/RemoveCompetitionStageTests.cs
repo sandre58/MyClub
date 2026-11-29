@@ -39,7 +39,7 @@ public sealed class RemoveCompetitionStageTests
                     sf.Id,
                     DestinationSlotKey: null)
             ],
-            _clock);
+            _clock, [qf]);
 
         var impact = RemoveCompetitionStage.Execute(competition, sf, [qf, sf], _clock);
 

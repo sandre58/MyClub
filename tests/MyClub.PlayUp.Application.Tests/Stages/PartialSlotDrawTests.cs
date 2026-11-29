@@ -48,7 +48,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(4);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0]);
+stage.AssignEntryToSlot(occupiedKey, entries[0], [stage]);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
@@ -100,7 +100,7 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(4);
         var manualKey = stage.Slots[0].SlotKey;
         var previousKey = stage.Slots[1].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[0]);
+stage.AssignEntryToSlot(manualKey, entries[0], [stage]);
         stage.ApplyResolvedEntry(previousKey, entries[1], _clock);
 
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
@@ -143,7 +143,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0]);
+stage.AssignEntryToSlot(occupiedKey, entries[0], [stage]);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
@@ -222,7 +222,7 @@ public sealed class PartialSlotDrawTests
         var competition = CreateCompetition.Execute("Qual partial", _clock);
         var home = AddEntry.Execute(competition, "A", _clock).Id;
         var away = AddEntry.Execute(competition, "B", _clock).Id;
-        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock).Stage;
+        var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
         cup.ReplaceAffectationAuthoring([home, away], _clock);
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
@@ -307,7 +307,7 @@ public sealed class PartialSlotDrawTests
             entries[index] = AddEntry.Execute(competition, $"T{index}", _clock).Id;
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
         return (stage, entries);

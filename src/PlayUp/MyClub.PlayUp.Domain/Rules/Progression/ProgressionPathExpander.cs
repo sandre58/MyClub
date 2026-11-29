@@ -75,7 +75,11 @@ public static class ProgressionPathExpander
             }
 
             if (intent.Outcome == ProgressionOutcome.Winner
-                && !ProgressionChampionshipPath.IsChampionshipTerminal(rounds, intent.RoundId, cupShape))
+                && !ProgressionChampionshipPath.IsChampionshipTerminal(
+                    rounds,
+                    intent.RoundId,
+                    cupShape,
+                    bracketPairs))
             {
                 throw new DomainException(
                     "Progression Winner intent must use the championship-path terminal round.",
