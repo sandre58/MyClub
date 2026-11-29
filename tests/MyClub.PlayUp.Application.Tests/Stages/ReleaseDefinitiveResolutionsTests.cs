@@ -160,6 +160,38 @@ public sealed class ReleaseDefinitiveResolutionsTests
     }
 
     [Fact]
+    public void A_shootout_inversion_with_unchanged_play_and_extra_time_conflicts_on_release()
+    {
+        var (competition, league, terminal, entries, match) = OpenSelection();
+        var stages = new List<Stage> { league, terminal };
+        var matches = new List<Match> { match };
+        match.CorrectMatchResult(
+            new MatchResult(
+                ResultType.Played,
+                new Score(1, 1),
+                extraTimePlayed: true,
+                new PenaltyShootoutScore(5, 4)),
+            _clock);
+
+        var planned = ReleaseDefinitiveResolutions.Plan(
+            competition, league.Id, null, stages, matches, _clock);
+        match.CorrectMatchResult(
+            new MatchResult(
+                ResultType.Played,
+                new Score(1, 1),
+                extraTimePlayed: true,
+                new PenaltyShootoutScore(4, 5)),
+            _clock);
+
+        var act = () => ReleaseDefinitiveResolutions.Execute(
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseConflict);
+        terminal.FindSlot("Champ")!.EntryId.Should().Be(entries[0]);
+    }
+
+    [Fact]
     public void Withdrawing_every_active_entry_is_no_longer_definitive()
     {
         var (competition, league, terminal, entries, match) = OpenSelection();

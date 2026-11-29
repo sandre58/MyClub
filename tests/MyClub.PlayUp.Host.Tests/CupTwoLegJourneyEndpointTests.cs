@@ -9,8 +9,11 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
@@ -210,6 +213,110 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
         var final = await finalOverview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
         final!.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().Be(teamAEntryId);
         final.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().NotBe(teamBEntryId);
+    }
+
+    [IntegrationFact]
+    public async Task Aggregate_tie_TAB_overview_consultation_read_path_exposes_leg_scores_only_and_progression_promotes_BAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var seed = await CupTwoLegHttpSeed.CreateSemiAndFinalAsync(client);
+        using (var tie = await client.PutAsJsonAsync(
+                   $"/stages/{seed.SemiStageId}/tie-format",
+                   new ReplaceStageDefaultTieFormatRequest(
+                       Clear: false,
+                       NumberOfLegs: 2,
+                       HasAwayGoalsRule: false,
+                       HasExtraTimeRule: true,
+                       HasPenaltyShootoutRule: true)))
+        {
+            tie.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        await CupTwoLegHttpSeed.WireSemiWinnerToFinalSlotAsync(client, seed);
+        await CupTwoLegHttpSeed.RunSlotDrawAndMaterializeP1Async(client, seed.SemiStageId);
+        await CupTwoLegHttpSeed.StartExploitationAsync(client, seed.CompetitionId, seed.SemiStageId);
+
+        var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
+        var teamBEntryId = legs.Leg1AwayEntryId;
+
+        await StartAndFinishAsync(client, legs.Leg1MatchId, homeGoals: 1, awayGoals: 0);
+        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        using (var finishLeg2 = await client.PostAsJsonAsync(
+                   $"/matches/{legs.Leg2MatchId}/finish",
+                   new FinishMatchRequest(
+                       ResultType.Played,
+                       HomeGoals: 1,
+                       AwayGoals: 0,
+                       ExtraTimePlayed: true,
+                       PenaltyShootoutHomeGoals: 5,
+                       PenaltyShootoutAwayGoals: 4)))
+        {
+            finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using (var overviewResponse = await client.GetAsync($"/competitions/{seed.CompetitionId}/overview"))
+        {
+            overviewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var overview = await overviewResponse.Content.ReadFromJsonAsync<OverviewViewDto>(HostJson.Options);
+            overview!.CompetitionOutcome.Should().BeNull();
+
+            var matchLines = new[] { overview.OperationalFocus.RecentUnit, overview.OperationalFocus.NextUnit }
+                .Where(unit => unit is not null)
+                .SelectMany(unit => unit!.Matches)
+                .Where(line => line.MatchId == legs.Leg1MatchId || line.MatchId == legs.Leg2MatchId)
+                .ToArray();
+            matchLines.Should().HaveCount(2);
+            matchLines.Select(line => line.Score).Should().AllSatisfy(score =>
+            {
+                score.Should().NotBeNull();
+                score!.HomeGoals.Should().Be(1);
+                score.AwayGoals.Should().Be(0);
+            });
+        }
+
+        using (var consultationResponse = await client.GetAsync($"/competitions/{seed.CompetitionId}/consultation"))
+        {
+            consultationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            var consultation = await consultationResponse.Content.ReadFromJsonAsync<ConsultationViewDto>(HostJson.Options);
+            consultation!.Standings.Applicable.Should().BeFalse();
+            consultation.Standings.NotApplicableReason.Should().Be(ConsultationAssembler.NotApplicableCupFormat);
+
+            var legResults = consultation.Results
+                .Where(row => row.MatchId == legs.Leg1MatchId || row.MatchId == legs.Leg2MatchId)
+                .ToArray();
+            legResults.Should().HaveCount(2);
+            legResults.Select(row => row.Score).Should().AllSatisfy(score =>
+            {
+                score.Should().NotBeNull();
+                score!.HomeGoals.Should().Be(1);
+                score.AwayGoals.Should().Be(0);
+            });
+        }
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var executor = scope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            var overview = await executor.GetOverviewViewAsync(new CompetitionId(seed.CompetitionId));
+            overview.CompetitionOutcome.Should().BeNull();
+
+            var repository = scope.ServiceProvider.GetRequiredService<MyClub.PlayUp.Application.Abstractions.IMatchRepository>();
+            var leg1 = await repository.GetByIdReadOnlyAsync(new MatchId(legs.Leg1MatchId));
+            var leg2 = await repository.GetByIdReadOnlyAsync(new MatchId(legs.Leg2MatchId));
+            var snapshots = StandingMatchAssembler.Assemble([leg1!, leg2!]);
+            snapshots.Should().HaveCount(2);
+            snapshots.Should().OnlyContain(s => s.HomeGoals == 1 && s.AwayGoals == 0);
+        }
+
+        using var progression = await client.PostAsync(
+            $"/stages/{seed.SemiStageId}/fixtures/{legs.FixtureId}/apply-progression",
+            null);
+        progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var finalOverview = await client.GetAsync($"/stages/{seed.FinalStageId}");
+        var final = await finalOverview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
+        final!.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().Be(teamBEntryId);
     }
 
     [IntegrationFact]
