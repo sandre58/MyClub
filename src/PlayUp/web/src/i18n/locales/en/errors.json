@@ -105,6 +105,7 @@
     "ResolutionReleaseNotReleasable": "This place cannot be released.",
     "ResolutionReleaseOccupantNotFound": "There is nothing to release.",
     "RevertToDraftBlocked": "Remove attached matches before reverting to draft.",
+    "TieFormatFrozenByMatches": "Matches have already been generated: this phase's tie format is frozen.",
     "RevertToReadyBlocked": "Finish or cancel engaged matches before pausing the phase.",
     "RoutingNondeterminism": "Phase routing is ambiguous.",
     "RulesReplaceRequiresListOrClear": "Incomplete rules request: send the rules to save, or explicitly request clearing them.",

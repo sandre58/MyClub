@@ -19,7 +19,6 @@ public static class ApplyStageTieFormatEdits
 {
     /// <summary>
     /// Applies default and round tie-format changes in one transaction.
-    /// Reverts Ready to Draft at most once before structural edits.
     /// </summary>
     public static void Execute(
         Stage stage,
@@ -37,6 +36,7 @@ public static class ApplyStageTieFormatEdits
         ArgumentNullException.ThrowIfNull(clock);
 
         StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
+        StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
 
         foreach (var edit in roundEdits)
         {
@@ -48,10 +48,13 @@ public static class ApplyStageTieFormatEdits
             }
         }
 
-        if ((replaceDefault || roundEdits.Count > 0) && stage.Status is StageStatus.Ready)
+        var roundEditMap = new Dictionary<RoundId, TieFormat?>(roundEdits.Count);
+        foreach (var edit in roundEdits)
         {
-            RevertToDraft.Execute(stage, stageMatches, clock);
+            roundEditMap[edit.RoundId] = edit.TieFormat;
         }
+
+        stage.EnsureTieFormatMutationAllowed(replaceDefault, defaultTieFormat, roundEditMap);
 
         if (replaceDefault)
         {

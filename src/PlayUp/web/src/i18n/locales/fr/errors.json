@@ -105,6 +105,7 @@
     "ResolutionReleaseNotReleasable": "Cette place ne peut pas être libérée.",
     "ResolutionReleaseOccupantNotFound": "Il n’y a rien à libérer.",
     "RevertToDraftBlocked": "Retirez les matchs attachés avant de revenir en brouillon.",
+    "TieFormatFrozenByMatches": "Des matchs sont déjà générés : le format de cette phase est figé.",
     "RevertToReadyBlocked": "Terminez ou annulez les matchs engagés avant de mettre la phase en pause.",
     "RoutingNondeterminism": "Le routage entre phases est ambigu.",
     "RulesReplaceRequiresListOrClear": "Requête de règles incomplète : envoyez les règles à enregistrer, ou demandez explicitement leur suppression.",

@@ -21,7 +21,7 @@ public sealed class ApplyStageTieFormatEditsTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 27, 20, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void Execute_from_Ready_reverts_once_then_applies_default_and_round_edits()
+    public void Execute_from_Ready_applies_no_effect_edits_without_RevertToDraft()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stageRegulation = new StageRegulation(
@@ -34,22 +34,21 @@ public sealed class ApplyStageTieFormatEditsTests
         stage.Prepare(_clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
-        var newDefault = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
-        var roundEdit = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false, extraTimeRule: new ExtraTimeRule());
+        var sameDefault = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false);
 
         ApplyStageTieFormatEdits.Execute(
             stage,
             competition,
-            newDefault,
+            sameDefault,
             replaceDefault: true,
-            [new StageTieFormatRoundEdit(round.Id, roundEdit)],
+            [],
             stageMatches: [],
             _clock);
 
-        stage.Status.Should().Be(StageStatus.Draft);
-        stage.Regulation.TieFormat.Should().Be(newDefault);
-        round.TieFormat.Should().Be(roundEdit);
-        stage.DomainEvents.Count(e => e is StageRevertedToDraft).Should().Be(1);
+        stage.Status.Should().Be(StageStatus.Ready);
+        stage.Regulation.TieFormat.Should().Be(sameDefault);
+        round.TieFormat.Should().BeNull();
+        stage.DomainEvents.OfType<StageRevertedToDraft>().Should().BeEmpty();
     }
 
     [Fact]
