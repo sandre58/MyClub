@@ -338,4 +338,14 @@ public static class StageErrorCodes
     /// Gets the code when standing rules presence violates topology (classifying vs non-classifying).
     /// </summary>
     public const string StandingRulesInvariant = "Stage.StandingRulesInvariant";
+
+    /// <summary>
+    /// Gets the code when a manual round is added to a multi-round cup tree phase.
+    /// </summary>
+    public const string CupTreeRoundAdditionForbidden = "Stage.CupTreeRoundAdditionForbidden";
+
+    /// <summary>
+    /// Gets the code when placement targets a cup slot beyond the entry round.
+    /// </summary>
+    public const string CupBeyondEntryRoundSlot = "Stage.CupBeyondEntryRoundSlot";
 }

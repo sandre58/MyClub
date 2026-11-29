@@ -29,9 +29,17 @@ public static class ProgressionChampionshipPath
     /// when the form cannot resolve a terminal.
     /// </summary>
     /// <param name="rounds">Stage rounds in Structure / storage order.</param>
-    public static Round? TerminalRound(IReadOnlyList<Round> rounds)
+    /// <param name="cupShape">Optional persisted cup tree; competitive terminal is round <see cref="CupShape.RoundCount"/>.</param>
+    public static Round? TerminalRound(IReadOnlyList<Round> rounds, CupShape? cupShape = null)
     {
         ArgumentNullException.ThrowIfNull(rounds);
+
+        if (cupShape is not null)
+        {
+            return rounds.Count >= cupShape.RoundCount
+                ? rounds[cupShape.RoundCount - 1]
+                : null;
+        }
 
         switch (rounds.Count)
         {
@@ -81,9 +89,10 @@ public static class ProgressionChampionshipPath
     /// </summary>
     public static bool IsChampionshipTerminal(
         IReadOnlyList<Round> rounds,
-        RoundId roundId)
+        RoundId roundId,
+        CupShape? cupShape = null)
     {
-        var terminal = TerminalRound(rounds);
+        var terminal = TerminalRound(rounds, cupShape);
         return terminal?.Id.Equals(roundId) == true;
     }
 }

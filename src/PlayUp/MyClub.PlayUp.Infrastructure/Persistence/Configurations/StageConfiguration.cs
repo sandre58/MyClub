@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence.Converters;
 
@@ -60,6 +61,15 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .HasConversion(
                 settings => settings == null ? (int?)null : settings.RoundCount,
                 value => value == null ? null : new SwissSettings(value.Value))
+            .IsRequired(false)
+            .UsePropertyAccessMode(PropertyAccessMode.Property);
+
+        builder.Property(stage => stage.CupShape)
+            .HasColumnName("cup_shape")
+            .HasConversion(
+                shape => shape == null ? null : $"{shape.FirstRoundConfrontations}:{shape.RoundCount}:{shape.ThirdPlaceEnabled}",
+                value => ParseCupShape(value))
+            .HasMaxLength(32)
             .IsRequired(false)
             .UsePropertyAccessMode(PropertyAccessMode.Property);
 
@@ -199,6 +209,69 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .HasColumnName("slot_b_key")
             .HasMaxLength(Slot.SlotKeyMaxLength)
             .IsRequired();
+
+        pairs.Property(pair => pair.RoundNumber)
+            .HasColumnName("round_number")
+            .HasDefaultValue(1)
+            .IsRequired();
+
+        pairs.Property(pair => pair.IsThirdPlace)
+            .HasColumnName("is_third_place")
+            .HasDefaultValue(false)
+            .IsRequired();
+
+        pairs.Property(pair => pair.SlotAFeed)
+            .HasColumnName("slot_a_feed")
+            .HasConversion(
+                feed => feed == null ? null : $"{feed.SourcePairKey}|{(int)feed.Outcome}",
+                value => ParseBracketPairSlotFeed(value))
+            .HasMaxLength(64)
+            .IsRequired(false);
+
+        pairs.Property(pair => pair.SlotBFeed)
+            .HasColumnName("slot_b_feed")
+            .HasConversion(
+                feed => feed == null ? null : $"{feed.SourcePairKey}|{(int)feed.Outcome}",
+                value => ParseBracketPairSlotFeed(value))
+            .HasMaxLength(64)
+            .IsRequired(false);
+    }
+
+    private static CupShape? ParseCupShape(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var parts = value.Split(':');
+        if (parts.Length != 3
+            || !int.TryParse(parts[0], out var firstRound)
+            || !int.TryParse(parts[1], out var roundCount)
+            || !bool.TryParse(parts[2], out var thirdPlace))
+        {
+            return null;
+        }
+
+        return new CupShape(firstRound, roundCount, thirdPlace);
+    }
+
+    private static BracketPairSlotFeed? ParseBracketPairSlotFeed(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return null;
+        }
+
+        var parts = value.Split('|');
+        if (parts.Length != 2
+            || !int.TryParse(parts[1], out var outcomeValue)
+            || !Enum.IsDefined(typeof(ProgressionOutcome), outcomeValue))
+        {
+            return null;
+        }
+
+        return BracketPairSlotFeed.FromConfrontation(parts[0], (ProgressionOutcome)outcomeValue);
     }
 
     private static void ConfigureDirectAssignments(OwnedNavigationBuilder<Stage, DirectAssignment> assignments)

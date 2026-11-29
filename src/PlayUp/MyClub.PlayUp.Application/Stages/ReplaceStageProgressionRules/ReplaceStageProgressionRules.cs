@@ -45,7 +45,7 @@ public static class ReplaceStageProgressionRules
                 domainIntents.Add(ToDomainIntent(stage, spec));
             }
 
-            afterRules = ProgressionRules.FromIntents(domainIntents, stage.Rounds, stage.BracketPairs);
+            afterRules = ProgressionRules.FromIntents(domainIntents, stage.Rounds, stage.BracketPairs, stage.CupShape);
         }
 
         EnsureAndApply(stage, afterRules, clock, competitionStages, upstreamMatches, destinationMatchesByStage);

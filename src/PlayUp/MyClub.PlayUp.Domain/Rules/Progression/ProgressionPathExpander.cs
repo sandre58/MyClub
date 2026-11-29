@@ -25,13 +25,14 @@ public static class ProgressionPathExpander
     public static IReadOnlyList<ProgressionPath> Materialize(
         IReadOnlyList<ProgressionIntent> intents,
         IReadOnlyList<Round> rounds,
-        IReadOnlyList<BracketPair> bracketPairs)
+        IReadOnlyList<BracketPair> bracketPairs,
+        CupShape? cupShape = null)
     {
         ArgumentNullException.ThrowIfNull(intents);
         ArgumentNullException.ThrowIfNull(rounds);
         ArgumentNullException.ThrowIfNull(bracketPairs);
 
-        return intents.Count == 0 ? throw new DomainException("Progression intents require at least one intent.", RulesErrorCodes.ProgressionRulesInvalid) : intents.Select(i => i.Order).Distinct().Count() != intents.Count ? throw new DomainException("Progression intent orders must be unique.", RulesErrorCodes.ProgressionRulesInvalid) : bracketPairs.Count == 0 ? throw new DomainException("Progression Expand requires BracketPairs (Cup V1 PairKey identity).", RulesErrorCodes.ProgressionRulesInvalid) : (IReadOnlyList<ProgressionPath>)MaterializeFromPairs(intents, rounds, bracketPairs);
+        return intents.Count == 0 ? throw new DomainException("Progression intents require at least one intent.", RulesErrorCodes.ProgressionRulesInvalid) : intents.Select(i => i.Order).Distinct().Count() != intents.Count ? throw new DomainException("Progression intent orders must be unique.", RulesErrorCodes.ProgressionRulesInvalid) : bracketPairs.Count == 0 ? throw new DomainException("Progression Expand requires BracketPairs (Cup V1 PairKey identity).", RulesErrorCodes.ProgressionRulesInvalid) : (IReadOnlyList<ProgressionPath>)MaterializeFromPairs(intents, rounds, bracketPairs, cupShape);
     }
 
     /// <summary>
@@ -54,7 +55,8 @@ public static class ProgressionPathExpander
     private static List<ProgressionPath> MaterializeFromPairs(
         IReadOnlyList<ProgressionIntent> intents,
         IReadOnlyList<Round> rounds,
-        IReadOnlyList<BracketPair> bracketPairs)
+        IReadOnlyList<BracketPair> bracketPairs,
+        CupShape? cupShape)
     {
         var roundById = rounds.ToDictionary(r => r.Id);
         var orderedPairs = bracketPairs
@@ -72,7 +74,7 @@ public static class ProgressionPathExpander
             }
 
             if (intent.Outcome == ProgressionOutcome.Winner
-                && !ProgressionChampionshipPath.IsChampionshipTerminal(rounds, intent.RoundId))
+                && !ProgressionChampionshipPath.IsChampionshipTerminal(rounds, intent.RoundId, cupShape))
             {
                 throw new DomainException(
                     "Progression Winner intent must use the championship-path terminal round.",

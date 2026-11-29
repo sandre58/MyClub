@@ -85,6 +85,16 @@ public sealed class Stage : AggregateRoot<StageId>
     public SwissSettings? SwissSettings { get; private set; }
 
     /// <summary>
+    /// Gets the persisted multi-round cup tree definition when this cup phase was born as a tree; otherwise <see langword="null"/>.
+    /// </summary>
+    public CupShape? CupShape { get; private set; }
+
+    /// <summary>
+    /// Gets whether this cup phase carries a persisted multi-round tree shape.
+    /// </summary>
+    public bool HasCupShape => CupShape is not null;
+
+    /// <summary>
     /// Gets structural places per group for Groups form capacity (Places N = groupCount × this).
     /// Independent of DrawRules — Clear Draw must not clear this.
     /// </summary>
@@ -797,30 +807,14 @@ public sealed class Stage : AggregateRoot<StageId>
             foreach (var path in progressionRules.Paths)
             {
                 EnsureStructuralConfrontationSource(path.SourcePairKey);
+                EnsureProgressionThirdPlaceExitForbidden(path.SourcePairKey);
                 EnsureWinnerPathOnChampionshipTerminal(path);
 
-                if (path.Destination.TargetsPopulation)
+                if (path.Destination.StageId.Equals(Id))
                 {
-                    if (path.Destination.StageId.Equals(Id))
-                    {
-                        throw new DomainException(
-                            "Progression population destination cannot target the source stage.",
-                            RulesErrorCodes.ProgressionRulesInvalid);
-                    }
-
-                    continue;
-                }
-
-                // Place on this stage: slot or group must exist (slot must not conflict with Direct).
-                // Cross-stage Place: destination form ownership is validated at Prepare/Apply.
-                if (!path.Destination.StageId.Equals(Id)) continue;
-                if (path.Destination.TargetsGroup)
-                {
-                    EnsureLocalGroupDestination(path.Destination.GroupId!.Value);
-                }
-                else
-                {
-                    EnsureLocalPathDestination(path.Destination.SlotKey!);
+                    throw new DomainException(
+                        "Progression destination cannot target the source stage.",
+                        RulesErrorCodes.ProgressionSameStageDestination);
                 }
             }
         }
@@ -1905,6 +1899,94 @@ public sealed class Stage : AggregateRoot<StageId>
         ReplaceBracketPairs(BracketPair.CreateEntryRoundPairs([.. _slots.Select(s => s.SlotKey)]));
 
     /// <summary>
+    /// Rebuilds a multi-round cup tree in Draft (no attached matches).
+    /// </summary>
+    /// <param name="shape">Validated tree definition.</param>
+    /// <param name="clock">The clock used for domain events.</param>
+    public void MaterializeCupTree(CupShape shape, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(shape);
+        EnsureStructureMutable();
+        EnsureNoAttachedMatchesForCupShapeEdit();
+        CupShape = null;
+
+        var plan = CupTreeMaterializer.Plan(shape);
+        foreach (var round in _rounds.ToList())
+        {
+            RemoveRound(round.Id, clock);
+        }
+
+        foreach (var slot in _slots.ToList())
+        {
+            if (_directAssignments.Any(a => string.Equals(a.SlotKey, slot.SlotKey, StringComparison.Ordinal)))
+            {
+                ClearSlotAssignment(slot.SlotKey);
+            }
+
+            RemoveSlot(slot.SlotKey);
+        }
+
+        ClearBracketPairs();
+
+        foreach (var (_, roundName) in plan.Rounds)
+        {
+            AddRound(roundName, clock);
+        }
+
+        foreach (var slotKey in plan.SlotKeys)
+        {
+            AddSlot(slotKey);
+        }
+
+        ReplaceBracketPairs(plan.BracketPairs);
+        CupShape = shape;
+    }
+
+    /// <summary>
+    /// Updates round count or third-place on an existing tree while preserving entry-round places.
+    /// </summary>
+    /// <param name="shape">New shape; first-round confrontation count must match the current tree.</param>
+    /// <param name="clock">The clock used for domain events.</param>
+    public void ReplaceCupTreeShape(CupShape shape, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(shape);
+        EnsureStructureMutable();
+        EnsureNoAttachedMatchesForCupShapeEdit();
+
+        if (CupShape is null)
+        {
+            throw new DomainException(
+                "Cup shape edit requires a persisted cup tree.",
+                StageErrorCodes.InvalidConfiguration);
+        }
+
+        if (CupShape.FirstRoundConfrontations != shape.FirstRoundConfrontations)
+        {
+            throw new DomainException(
+                "Changing first-round confrontations requires a structure rebuild.",
+                StageErrorCodes.StructureLocked);
+        }
+
+        var preservedAssignments = _directAssignments
+            .Where(a => IsCanonicalEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
+            .ToList();
+
+        MaterializeCupTree(shape, clock);
+
+        foreach (var assignment in preservedAssignments)
+        {
+            AssignEntryToSlot(assignment.SlotKey, assignment.EntryId);
+        }
+    }
+
+    /// <summary>
+    /// Clears persisted cup shape metadata (structure rebuild).
+    /// </summary>
+    public void ClearCupShape() => CupShape = null;
+
+    /// <summary>
     /// Appends canonical bracket pairs without structure mutability (Ready-safe add-only repair).
     /// Caller must supply pairs validated by <see cref="CupCanonicalBracketPairEnsurer"/>.
     /// </summary>
@@ -2299,6 +2381,7 @@ public sealed class Stage : AggregateRoot<StageId>
         var key = Slot.NormalizeKey(slotKey);
         var slot = FindSlot(key)
                    ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+        EnsureCupEntryRoundSlotAssignable(key);
 
         if (_compositionEntries.All(entry => !entry.EntryId.Equals(entryId)))
         {
@@ -3878,6 +3961,13 @@ public sealed class Stage : AggregateRoot<StageId>
 
     private void EnsureCanAddRound()
     {
+        if (CupShape is not null)
+        {
+            throw new DomainException(
+                "Manual round addition is not allowed on a multi-round cup tree.",
+                StageErrorCodes.CupTreeRoundAdditionForbidden);
+        }
+
         EnsureNotSwiss("Rounds");
         if (_groups.Count > 0)
         {
@@ -4083,7 +4173,7 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        if (ProgressionChampionshipPath.TerminalRound(Rounds) is null)
+        if (ProgressionChampionshipPath.TerminalRound(Rounds, CupShape) is null)
         {
             throw new DomainException(
                 "Progression Winner path requires a championship-path terminal round.",
@@ -4092,7 +4182,7 @@ public sealed class Stage : AggregateRoot<StageId>
 
         var owningRound = FindRoundForProgressionSource(path.SourcePairKey);
         if (owningRound is not null
-            && !ProgressionChampionshipPath.IsChampionshipTerminal(Rounds, owningRound.Id))
+            && !ProgressionChampionshipPath.IsChampionshipTerminal(Rounds, owningRound.Id, CupShape))
         {
             throw new DomainException(
                 "Progression Winner path must use a source on the championship-path terminal round.",
@@ -4114,10 +4204,26 @@ public sealed class Stage : AggregateRoot<StageId>
             return byPairKey;
         }
 
-        return FindBracketPair(sourcePairKey) is not null && _rounds.Count > 0
-            ? _rounds[0]
-            : null;
+        var structural = FindBracketPair(sourcePairKey);
+        if (structural is null || _rounds.Count == 0)
+        {
+            return null;
+        }
+
+        if (CupShape is not null)
+        {
+            return ResolveRoundForCupConfrontation(structural);
+        }
+
+        return _rounds[0];
     }
+
+    /// <summary>
+    /// Returns whether <paramref name="slotKey"/> belongs to the cup entry round (assignable / drawable).
+    /// </summary>
+    public bool IsCupEntryRoundSlot(string slotKey) =>
+        CupShape is not null
+        && IsCanonicalEntryRoundSlotKey(Slot.NormalizeKey(slotKey), CupShape.EntrySlotCount);
 
     /// <summary>
     /// Resolves the effective TieFormat for a confrontation key on this stage.
@@ -4384,5 +4490,72 @@ public sealed class Stage : AggregateRoot<StageId>
         var slotA = FindSlot(fixture.SlotAKey);
         var slotB = FindSlot(fixture.SlotBKey);
         return slotA?.EntryId is not null && slotB?.EntryId is not null;
+    }
+
+    private Round? ResolveRoundForCupConfrontation(BracketPair pair)
+    {
+        if (CupShape is null)
+        {
+            return null;
+        }
+
+        if (pair.IsThirdPlace)
+        {
+            return _rounds.Count > CupShape.RoundCount
+                ? _rounds[CupShape.RoundCount]
+                : null;
+        }
+
+        var index = pair.RoundNumber - 1;
+        return index >= 0 && index < _rounds.Count ? _rounds[index] : null;
+    }
+
+    private void EnsureProgressionThirdPlaceExitForbidden(string sourcePairKey)
+    {
+        var pair = FindBracketPair(sourcePairKey);
+        if (pair?.IsThirdPlace == true)
+        {
+            throw new DomainException(
+                "Progression cannot exit from the third-place confrontation.",
+                RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
+        }
+    }
+
+    private void EnsureCupEntryRoundSlotAssignable(string slotKey)
+    {
+        if (CupShape is null)
+        {
+            return;
+        }
+
+        if (!IsCanonicalEntryRoundSlotKey(slotKey, CupShape.EntrySlotCount))
+        {
+            throw new DomainException(
+                $"Slot '{slotKey}' is not on the cup entry round.",
+                StageErrorCodes.CupBeyondEntryRoundSlot);
+        }
+    }
+
+    private void EnsureNoAttachedMatchesForCupShapeEdit()
+    {
+        if (EnumerateFixtures().Any(fixture => fixture.MatchIds.Count > 0))
+        {
+            throw new DomainException(
+                "Cup tree shape cannot change while matches exist on the stage.",
+                StageErrorCodes.StructureLocked);
+        }
+    }
+
+    private static bool IsCanonicalEntryRoundSlotKey(string slotKey, int entrySlotCount)
+    {
+        if (!slotKey.StartsWith('S', StringComparison.Ordinal)
+            || slotKey.Contains('-', StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return int.TryParse(slotKey.AsSpan(1), out var index)
+               && index >= 1
+               && index <= entrySlotCount;
     }
 }

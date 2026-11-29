@@ -116,7 +116,7 @@ public sealed class StageSlotsTests
     }
 
     [Fact]
-    public void AssignEntryToSlot_rejects_when_progression_feeds_slot()
+    public void ReplaceProgressionRules_rejects_when_progression_targets_same_stage_slot()
     {
         var stage = CreateCup();
         var round = stage.AddRound("QF", _clock);
@@ -125,7 +125,8 @@ public sealed class StageSlotsTests
         stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        stage.ReplaceProgressionRules(
+
+        var act = () => stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -133,9 +134,33 @@ public sealed class StageSlotsTests
                     new ProgressionDestination(stage.Id, "SF1-A"))
             ]),
             _clock);
-        var entryId = Admit(stage, EntryId.New());
 
-        var act = () => stage.AssignEntryToSlot("SF1-A", entryId);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
+    }
+
+    [Fact]
+    public void AssignEntryToSlot_rejects_when_progression_feeds_slot()
+    {
+        var competitionId = CompetitionId.New();
+        var source = CreateCup(competitionId);
+        var downstream = Stage.Create(competitionId, new StageName("Suite"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("QF", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        downstream.AddSlot("SF1-A");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock);
+        var entryId = Admit(downstream, EntryId.New());
+
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
@@ -238,9 +263,11 @@ public sealed class StageSlotsTests
         return entryId;
     }
 
-    private Stage CreateCup() =>
+    private Stage CreateCup() => CreateCup(CompetitionId.New());
+
+    private Stage CreateCup(CompetitionId competitionId) =>
         Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);

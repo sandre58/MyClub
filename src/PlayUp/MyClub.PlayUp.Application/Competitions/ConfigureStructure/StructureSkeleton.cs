@@ -96,6 +96,7 @@ internal static class StructureSkeleton
         stage.ClearCompositionEntries(clock);
         stage.ReplaceDrawRules(null, clock);
         stage.SetPlacesPerGroup(null);
+        stage.ClearCupShape();
         return impact;
     }
 
@@ -117,7 +118,15 @@ internal static class StructureSkeleton
                 BuildGroups(stage, intent.GroupCount, intent.ParticipantsPerGroup, clock);
                 break;
             case StructureFormatKind.Cup:
-                BuildCup(stage, intent.BracketSize, clock);
+                if (intent.IsCupTree)
+                {
+                    BuildCupTree(stage, intent, clock);
+                }
+                else
+                {
+                    BuildCup(stage, intent.BracketSize, clock);
+                }
+
                 break;
             case StructureFormatKind.Swiss:
                 BuildSwiss(stage, intent.SwissRoundCount, clock);
@@ -208,6 +217,17 @@ internal static class StructureSkeleton
         }
 
         stage.SeedEntryRoundBracketPairs();
+        stage.ReplaceDrawRules(null, clock);
+    }
+
+    private static void BuildCupTree(Stage stage, StructureIntent intent, IClock clock)
+    {
+        stage.ClearStandingRules(clock);
+        var shape = CupShape.Create(
+            intent.FirstRoundConfrontations!.Value,
+            intent.CupRoundCount!.Value,
+            intent.ThirdPlaceEnabled);
+        stage.MaterializeCupTree(shape, clock);
         stage.ReplaceDrawRules(null, clock);
     }
 
