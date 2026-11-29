@@ -6,6 +6,7 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Tests.Common;
@@ -35,6 +36,22 @@ public sealed class CupShapeRegulationTests
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
+    }
+
+    [Fact]
+    public void MaterializeCupTree_rejects_when_matches_attached()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        var round = stage.AddRound("QF", _clock);
+        stage.AddSlot("A");
+        stage.AddSlot("B");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
+        var fixture = stage.AddFixture(round.Id, _clock, "A", "B", "P1");
+        stage.AttachMatch(fixture.Id, MatchId.New(), legIndex: 1, _clock);
+
+        var act = () => stage.MaterializeCupTree(CupShape.Create(4, 2, thirdPlaceEnabled: false), _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
     }
 
     [Fact]

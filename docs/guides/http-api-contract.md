@@ -452,6 +452,8 @@ Edit competitive `roundCount` and `thirdPlace` on a cup tree stage in **Draft** 
 
 `POST /stages/{stageId}/rounds` is refused when the stage has a materialized cup tree (`Application.CupTreeManualRoundForbidden`, **409**). Rounds come from `CupShape`, not organiser AddRound.
 
+**A5 (residual):** on a cup tree stage, round topology is owned by `cupShape` / materialization — manual `POST …/rounds` remains unavailable even when competitive rounds are edited through `PUT …/cup-shape`; organizers reshape the tree, not append rounds ad hoc.
+
 **Materialization principle:** `POST …/matches/materialize` does **not** accept a generation-mode body. `MaterializeMatches` reads `Stage.MatchGenerationFormat` persisted by ConfigureStructure (or Domain defaults). **Swiss** stages reject materialize — use `GenerateNextRound` instead.
 
 Structure Read already exposes `structure.matchGenerationFormat` and `structure.swissRoundCount` on `StructureTopologySummaryDto` (same enum / nullable int on wire).
@@ -723,6 +725,15 @@ Authoring body is `intents` (Round × outcome → destination). Send `clear: tru
 ```
 
 Exactly one destination among slot (`destinationSlotKeys`), group (`destinationGroupIds`), form (`destinationForm: true`), or population (none of those three). More than one → **400** `Application.InvalidStructureIntent`.
+
+Progression replace refusals (stable Domain codes on **409** unless noted):
+
+| Refusal | When |
+| :--- | :--- |
+| **Q2** — `Rules.ProgressionSameStageDestination` | Any intent or path targets the source phase (slot, group, form, or population on the same `stageId`) |
+| **Q7** — `Rules.ProgressionThirdPlaceExitForbidden` | Winner exit from the third-place confrontation (`PF-P1` on a cup tree with third place) |
+| `Stage.SlotNotFound` | Cross-phase slot destination names a place that does not exist on the target phase (competition stages loaded) |
+| `Stage.SlotFeedConflict` | Cross-phase slot destination already has a direct assignment on the target phase |
 
 #### `PUT /stages/{stageId}/qualification-rules` → 204 No Content
 

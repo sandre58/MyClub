@@ -71,6 +71,25 @@ public sealed class ProgressionChampionshipPathTests
     }
 
     [Fact]
+    public void TerminalRound_cup_shape_resolves_terminal_by_round_label_not_list_order()
+    {
+        var stage = Stage.Create(
+            CompetitionId.New(),
+            new StageName("Cup"),
+            SampleRegulations.Standard(),
+            _clock);
+        var shape = CupShape.Create(4, 3, thirdPlaceEnabled: true);
+        stage.MaterializeCupTree(shape, _clock);
+        var roundsInReverseStorageOrder = stage.Rounds.Reverse().ToList();
+        var expectedFinal = stage.Rounds.First(r => string.Equals(r.Name, "Tour 3", StringComparison.Ordinal));
+
+        ProgressionChampionshipPath.TerminalRound(roundsInReverseStorageOrder, shape)
+            .Should().Be(expectedFinal);
+        ProgressionChampionshipPath.IsChampionshipTerminal(roundsInReverseStorageOrder, expectedFinal.Id, shape)
+            .Should().BeTrue();
+    }
+
+    [Fact]
     public void TerminalRound_halving_chain_without_side_bracket()
     {
         var stage = CreateCupWithRoundFixtures([8, 4, 2, 1]);

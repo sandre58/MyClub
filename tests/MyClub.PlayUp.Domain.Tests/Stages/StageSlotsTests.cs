@@ -162,6 +162,59 @@ public sealed class StageSlotsTests
     }
 
     [Fact]
+    public void AssignEntryToSlot_rejects_when_cross_stage_progression_feeds_slot()
+    {
+        var competitionId = CompetitionId.New();
+        var source = CreateCup(competitionId);
+        var downstream = CreateCup(competitionId);
+        var round = source.AddRound("QF", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        downstream.AddSlot("SF1-A");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock);
+        var entryId = Admit(downstream, EntryId.New());
+
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entryId, competitionStages: [source, downstream]);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
+    }
+
+    [Fact]
+    public void RemoveSlot_blocked_when_referenced_by_cross_stage_progression()
+    {
+        var competitionId = CompetitionId.New();
+        var source = CreateCup(competitionId);
+        var downstream = CreateCup(competitionId);
+        var round = source.AddRound("QF", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        downstream.AddSlot("SF1-A");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock);
+
+        var act = () => downstream.RemoveSlot("SF1-A", [source, downstream]);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
+    }
+
+    [Fact]
     public void ClearSlotAssignment_clears_direct_and_entry()
     {
         var stage = CreateCup();

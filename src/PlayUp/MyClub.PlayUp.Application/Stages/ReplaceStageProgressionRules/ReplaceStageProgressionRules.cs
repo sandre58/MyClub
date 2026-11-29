@@ -89,7 +89,7 @@ public static class ReplaceStageProgressionRules
                 destinationMatchesByStage);
         }
 
-        stage.ReplaceProgressionRulesOperationally(afterRules, clock);
+        stage.ReplaceProgressionRulesOperationally(afterRules, clock, competitionStages);
     }
 
     private static ProgressionRules BuildRulesFromPaths(IReadOnlyList<ProgressionPathSpec> paths)

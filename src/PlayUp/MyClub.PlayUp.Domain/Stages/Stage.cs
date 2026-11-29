@@ -780,11 +780,15 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="progressionRules">The new progression rules, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void ReplaceProgressionRules(ProgressionRules? progressionRules, IClock clock)
+    /// <param name="competitionStages">Optional sibling stages for cross-phase slot validation.</param>
+    public void ReplaceProgressionRules(
+        ProgressionRules? progressionRules,
+        IClock clock,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureStructureMutable();
-        ApplyProgressionRulesReplacement(progressionRules, clock);
+        ApplyProgressionRulesReplacement(progressionRules, clock, competitionStages);
     }
 
     /// <summary>
@@ -793,14 +797,21 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="progressionRules">The new progression rules, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void ReplaceProgressionRulesOperationally(ProgressionRules? progressionRules, IClock clock)
+    /// <param name="competitionStages">Optional sibling stages for cross-phase slot validation.</param>
+    public void ReplaceProgressionRulesOperationally(
+        ProgressionRules? progressionRules,
+        IClock clock,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureOperationalExitRulesMutable();
-        ApplyProgressionRulesReplacement(progressionRules, clock);
+        ApplyProgressionRulesReplacement(progressionRules, clock, competitionStages);
     }
 
-    private void ApplyProgressionRulesReplacement(ProgressionRules? progressionRules, IClock clock)
+    private void ApplyProgressionRulesReplacement(
+        ProgressionRules? progressionRules,
+        IClock clock,
+        IReadOnlyList<Stage>? competitionStages)
     {
         if (progressionRules is not null)
         {
@@ -815,6 +826,47 @@ public sealed class Stage : AggregateRoot<StageId>
                     throw new DomainException(
                         "Progression destination cannot target the source stage.",
                         RulesErrorCodes.ProgressionSameStageDestination);
+                }
+            }
+
+            ValidateCrossStageSlotDestinations(progressionRules, competitionStages);
+        }
+
+        void ValidateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage>? stages)
+        {
+            if (stages is null)
+            {
+                return;
+            }
+
+            foreach (var path in rules.Paths)
+            {
+                var destination = path.Destination;
+                if (destination.SlotKey is null)
+                {
+                    continue;
+                }
+
+                var destinationStage = stages.FirstOrDefault(s => s.Id.Equals(destination.StageId));
+                if (destinationStage is null)
+                {
+                    continue;
+                }
+
+                var slotKey = Slot.NormalizeKey(destination.SlotKey);
+                if (destinationStage.FindSlot(slotKey) is null)
+                {
+                    throw new DomainException(
+                        $"Slot '{slotKey}' was not found.",
+                        StageErrorCodes.SlotNotFound);
+                }
+
+                if (destinationStage.DirectAssignments.Any(
+                        a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
+                {
+                    throw new DomainException(
+                        $"Slot '{slotKey}' already has a direct assignment.",
+                        StageErrorCodes.SlotFeedConflict);
                 }
             }
         }
@@ -1804,7 +1856,8 @@ public sealed class Stage : AggregateRoot<StageId>
     /// local qualification, fixture slots, or a bracket pair.
     /// </summary>
     /// <param name="slotKey">The slot key to remove.</param>
-    public void RemoveSlot(string slotKey)
+    /// <param name="progressionSourceStages">Sibling stages whose outbound progression may reference this slot.</param>
+    public void RemoveSlot(string slotKey, IReadOnlyList<Stage>? progressionSourceStages = null)
     {
         EnsureStructureMutable();
 
@@ -1821,7 +1874,8 @@ public sealed class Stage : AggregateRoot<StageId>
 
         if (IsSlotReferencedByLocalProgression(key)
             || IsSlotReferencedByFixture(key)
-            || IsSlotReferencedByBracketPair(key))
+            || IsSlotReferencedByBracketPair(key)
+            || IsSlotReferencedByInboundProgression(key, progressionSourceStages))
         {
             throw new DomainException(
                 $"Slot '{key}' is still referenced.",
@@ -2371,10 +2425,12 @@ public sealed class Stage : AggregateRoot<StageId>
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
+    /// <param name="competitionStages">Optional sibling stages for inbound progression feed checks.</param>
     public void AssignEntryToSlot(
         string slotKey,
         EntryId entryId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         EnsureOperationalExitRulesMutable();
 
@@ -2390,7 +2446,7 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.EntryNotInPopulation);
         }
 
-        if (IsSlotFedByLocalProgression(key))
+        if (IsSlotFedByLocalProgression(key) || IsSlotFedByInboundProgression(key, competitionStages))
         {
             throw new DomainException(
                 $"Slot '{key}' already has a declarative progression feed.",
@@ -4111,6 +4167,27 @@ public sealed class Stage : AggregateRoot<StageId>
 
     private bool IsSlotReferencedByLocalProgression(string slotKey) =>
         IsSlotFedByLocalProgression(slotKey);
+
+    private bool IsSlotFedByInboundProgression(string slotKey, IReadOnlyList<Stage>? competitionStages) =>
+        IsSlotReferencedByInboundProgression(slotKey, competitionStages);
+
+    private bool IsSlotReferencedByInboundProgression(
+        string slotKey,
+        IReadOnlyList<Stage>? progressionSourceStages)
+    {
+        if (progressionSourceStages is null || progressionSourceStages.Count == 0)
+        {
+            return false;
+        }
+
+        return progressionSourceStages.Any(source =>
+            !source.Id.Equals(Id)
+            && source.Regulation.ProgressionRules?.Paths.Any(path =>
+                path.Destination.StageId.Equals(Id)
+                && path.Destination.SlotKey is not null
+                && string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal))
+            == true);
+    }
 
     private bool IsSlotReferencedByFixture(string slotKey) =>
         EnumerateFixtures().Any(f =>

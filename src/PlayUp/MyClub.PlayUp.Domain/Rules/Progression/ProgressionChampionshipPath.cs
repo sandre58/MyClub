@@ -36,9 +36,26 @@ public static class ProgressionChampionshipPath
 
         if (cupShape is not null)
         {
-            return rounds.Count >= cupShape.RoundCount
-                ? rounds[cupShape.RoundCount - 1]
-                : null;
+            if (rounds.Count == 0)
+            {
+                return null;
+            }
+
+            Round? terminal = null;
+            foreach (var round in rounds)
+            {
+                if (!TryGetCupCompetitiveRoundOrder(round, out var order))
+                {
+                    continue;
+                }
+
+                if (order == cupShape.RoundCount)
+                {
+                    terminal = round;
+                }
+            }
+
+            return terminal;
         }
 
         switch (rounds.Count)
@@ -82,6 +99,30 @@ public static class ProgressionChampionshipPath
         }
 
         return prefix[^1];
+    }
+
+    private static bool TryGetCupCompetitiveRoundOrder(Round round, out int order)
+    {
+        order = 0;
+        var roundName = round.Name;
+        if (string.Equals(roundName, "Petite finale", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        if (string.Equals(roundName, "Tour 1", StringComparison.Ordinal))
+        {
+            order = 1;
+            return true;
+        }
+
+        const string prefix = "Tour ";
+        if (!roundName.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        return int.TryParse(roundName[prefix.Length..], out order) && order > 0;
     }
 
     /// <summary>

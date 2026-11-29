@@ -23,6 +23,8 @@
     "CupBracketNotPowerOfTwo": "The cup bracket size must be a power of 2.",
     "CupCanonicalTopologyInvalid": "The cup bracket shape is not valid — correct the bracket before preparing the phase or producing matches.",
     "CupRoundPlanSelectionRequired": "Choose the confrontations to plan, or confirm planning the whole round.",
+    "CupTreeManualRoundForbidden": "Manual round creation is not allowed on a materialized cup tree.",
+    "CupTreeRebuildRequiresShape": "Rebuild requires first-round confrontations, round count, and third-place — bracket size alone is not enough.",
     "DanglingFeedTarget": "The feed target was not found.",
     "DeclaredMemberNotFound": "This person is no longer in the squad.",
     "DeclaredMemberReferencedByMatchSheet": "This player is still on a team sheet. Remove them from the sheet before removing them from the team.",
@@ -210,6 +212,8 @@
     "PenaltyShootoutPolicyInvalid": "The penalty shootout rule is invalid.",
     "PlacementAwardRulesInvalid": "The placement award rules are invalid.",
     "ProgressionRulesInvalid": "The progression rules are invalid.",
+    "ProgressionSameStageDestination": "Progression cannot target the same phase.",
+    "ProgressionThirdPlaceExitForbidden": "Progression cannot leave from the third-place confrontation.",
     "QualificationRulesInvalid": "The qualification rules are invalid.",
     "RankingCriteriaInvalid": "The ranking criteria are invalid.",
     "TieFormatInvalid": "The home-and-away settings are invalid."
@@ -227,6 +231,8 @@
   },
   "Stage": {
     "CompositionWithdrawalGroupMembershipBlocked": "Cannot remove this team from the composition: it is already on a produced match, or its group placement comes from qualification or progression.",
+    "CupBeyondEntryRoundSlot": "This slot is outside the cup entry round — assign entry-round places only.",
+    "CupTreeRoundAdditionForbidden": "Rounds on a cup tree come from the tree shape, not manual add-round.",
     "DisplayNameLocked": "The phase name can no longer be changed.",
     "DrawFixedExceedsCapacity": "The fixed teams exceed a group's capacity. Remove some before drawing.",
     "DrawFixedPlacementViolation": "The draw result does not include the required fixed placements.",

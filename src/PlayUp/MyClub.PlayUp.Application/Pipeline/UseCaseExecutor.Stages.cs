@@ -722,6 +722,11 @@ public sealed partial class UseCaseExecutor
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
+                var competitionStages = await LoadSiblingStagesForManualAssignAsync(
+                        competition,
+                        stage,
+                        innerToken)
+                    .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 var mutated = AssignEntryToSlot.Execute(
@@ -729,7 +734,8 @@ public sealed partial class UseCaseExecutor
                     slotKey,
                     entryId,
                     expectedEntryId,
-                    stageMatches);
+                    stageMatches,
+                    competitionStages);
                 if (mutated)
                 {
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);

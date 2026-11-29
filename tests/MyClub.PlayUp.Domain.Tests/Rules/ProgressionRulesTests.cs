@@ -143,7 +143,7 @@ public sealed class ProgressionRulesTests
     }
 
     [Fact]
-    public void ReplaceProgressionRules_allows_cross_stage_destination_when_downstream_slot_has_direct_assignment()
+    public void ReplaceProgressionRules_rejects_cross_stage_destination_when_downstream_slot_has_direct_assignment()
     {
         var competitionId = CompetitionId.New();
         var source = Stage.Create(competitionId, new StageName("Cup"), SampleRegulations.Standard(), _clock);
@@ -163,11 +163,9 @@ public sealed class ProgressionRulesTests
                 new ProgressionDestination(downstream.Id, "SF1-A"))
         ]);
 
-        var act = () => source.ReplaceProgressionRules(rules, _clock);
+        var act = () => source.ReplaceProgressionRules(rules, _clock, [source, downstream]);
 
-        act.Should().NotThrow();
-        source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
-            .Which.Destination.StageId.Should().Be(downstream.Id);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
 
     [Fact]

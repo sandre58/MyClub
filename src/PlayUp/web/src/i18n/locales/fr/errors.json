@@ -23,6 +23,8 @@
     "CupBracketNotPowerOfTwo": "Le tableau de coupe doit avoir une taille puissance de 2.",
     "CupCanonicalTopologyInvalid": "La forme du tableau de coupe n’est pas valide — corrigez la structure du tableau avant de préparer la phase ou de produire les matchs.",
     "CupRoundPlanSelectionRequired": "Indiquez les confrontations à planifier, ou confirmez la planification de tout le tour.",
+    "CupTreeManualRoundForbidden": "L’ajout manuel de tours est interdit sur un arbre à élimination déjà matérialisé.",
+    "CupTreeRebuildRequiresShape": "La reconstruction exige le nombre de confrontations au 1er tour, le nombre de tours et la petite finale — la seule taille de tableau ne suffit pas.",
     "DanglingFeedTarget": "La cible d’alimentation est introuvable.",
     "DeclaredMemberNotFound": "Cette personne n’est plus dans l’effectif.",
     "DeclaredMemberReferencedByMatchSheet": "Ce joueur figure encore sur une feuille de match. Retirez-le de la feuille avant de le retirer de l’équipe.",
@@ -210,6 +212,8 @@
     "PenaltyShootoutPolicyInvalid": "La règle des tirs au but est invalide.",
     "PlacementAwardRulesInvalid": "Les règles d’attribution de place sont invalides.",
     "ProgressionRulesInvalid": "Les règles de progression sont invalides.",
+    "ProgressionSameStageDestination": "Une progression ne peut pas viser la même phase.",
+    "ProgressionThirdPlaceExitForbidden": "Une sortie de progression depuis la petite finale est interdite.",
     "QualificationRulesInvalid": "Les règles de qualification sont invalides.",
     "RankingCriteriaInvalid": "Les critères de classement sont invalides.",
     "TieFormatInvalid": "Les paramètres aller-retour sont invalides."
@@ -227,6 +231,8 @@
   },
   "Stage": {
     "CompositionWithdrawalGroupMembershipBlocked": "Impossible de retirer cette équipe de la composition : elle figure déjà sur un match produit, ou son placement de groupe provient d’une qualification ou d’une progression.",
+    "CupBeyondEntryRoundSlot": "Cette place est en dehors du 1er tour de l’arbre — affectez uniquement les places d’entrée.",
+    "CupTreeRoundAdditionForbidden": "Les tours d’un arbre viennent de sa forme, pas d’un ajout manuel de tour.",
     "DisplayNameLocked": "Le nom de la phase ne peut plus être modifié.",
     "DrawFixedExceedsCapacity": "Les équipes déjà fixées dépassent la capacité d’un groupe. Retirez-en avant de tirer.",
     "DrawFixedPlacementViolation": "Le résultat du tirage n’inclut pas les placements fixes requis.",

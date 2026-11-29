@@ -28,7 +28,8 @@ public static class AssignEntryToSlot
         string slotKey,
         EntryId entryId,
         EntryId? expectedEntryId,
-        IReadOnlyList<Match>? stageMatches = null)
+        IReadOnlyList<Match>? stageMatches = null,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -62,7 +63,8 @@ public static class AssignEntryToSlot
         stage.AssignEntryToSlot(
             slotKey,
             entryId,
-            MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
+            MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []),
+            competitionStages);
         return true;
     }
 }

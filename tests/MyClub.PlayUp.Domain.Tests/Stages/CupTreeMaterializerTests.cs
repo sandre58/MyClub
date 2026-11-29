@@ -64,6 +64,20 @@ public sealed class CupTreeMaterializerTests
     }
 
     [Fact]
+    public void Plan_materializes_contract_pair_keys_and_third_place_round_number()
+    {
+        var shape = CupShape.Create(8, 4, thirdPlaceEnabled: true);
+        var plan = CupTreeMaterializer.Plan(shape);
+
+        plan.BracketPairs.Should().Contain(p => p.PairKey == "P1" && p.RoundNumber == 1);
+        plan.BracketPairs.Should().Contain(p => p.PairKey == "T2-P1" && p.RoundNumber == 2);
+        plan.BracketPairs.Should().Contain(p => p.PairKey == "T4-P1" && p.RoundNumber == 4);
+        plan.BracketPairs.Should().Contain(
+            p => p.PairKey == "PF-P1" && p.RoundNumber == CupShape.ThirdPlaceRoundNumber && p.IsThirdPlace);
+        plan.Rounds.Should().Contain(r => r.RoundNumber == CupShape.ThirdPlaceRoundNumber);
+    }
+
+    [Fact]
     public void Plan_four_first_round_confrontations_three_competitive_rounds_yields_seven_distinct_pair_keys()
     {
         var shape = CupShape.Create(4, 3, thirdPlaceEnabled: false);
