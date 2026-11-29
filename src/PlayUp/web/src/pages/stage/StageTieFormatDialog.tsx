@@ -229,7 +229,7 @@ export function TieFormatDialog({
     [inheritsAtLoad, overrideEditing, sessionRealigned],
   );
 
-  const phaseDirty = canEditDefault && !sameTie(phaseForm, baselinePhase);
+  const phaseDirty = !sameTie(phaseForm, baselinePhase);
   const roundUpdates = useMemo(
     () =>
       roundPersistenceUpdates(

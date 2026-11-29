@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -363,9 +364,60 @@ describe.each(['fr', 'en'] as const)(
       );
       await user.click(screen.getByRole('button', { name: saveLabel(lng) }));
 
+      await waitFor(() => {
+        expect(
+          screen.getAllByRole('alert').some((el) =>
+            el.textContent?.includes(
+              lng === 'fr'
+                ? 'matchs sont déjà générés'
+                : 'already been generated',
+            ),
+          ),
+        ).toBe(true);
+      });
+    });
+
+    it('affiche le bandeau si les actions disparaissent pendant une édition dirty', async () => {
+      const user = userEvent.setup();
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      });
+      let view: RenderResult;
+      const onCloseSpy = vi.fn();
+      view = render(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={cupStage()}
+            structureStages={[cupStage()]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
+      await user.click(
+        screen.getByRole('radio', { name: copy.regulation.legsOne }),
+      );
+      view.rerender(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={cupStage({ actions: [] })}
+            structureStages={[cupStage({ actions: [] })]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
       expect(
-        await screen.findByText(copy.regulation.tieFormatFrozenByMatches),
+        screen.getByText(copy.regulation.tieFormatActionsLost),
       ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: saveLabel(lng) }),
+      ).toBeDisabled();
     });
 
     it('ferme la boîte sur 204', async () => {
