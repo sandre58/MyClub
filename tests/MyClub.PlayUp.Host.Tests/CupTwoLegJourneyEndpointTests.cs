@@ -103,6 +103,79 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
 
         var seed = await CupTwoLegHttpSeed.CreateSemiAndFinalAsync(client);
+        using (var tie = await client.PutAsJsonAsync(
+                   $"/stages/{seed.SemiStageId}/tie-format",
+                   new ReplaceStageDefaultTieFormatRequest(
+                       Clear: false,
+                       NumberOfLegs: 2,
+                       HasAwayGoalsRule: false,
+                       HasExtraTimeRule: true,
+                       HasPenaltyShootoutRule: true)))
+        {
+            tie.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        await CupTwoLegHttpSeed.WireSemiWinnerToFinalSlotAsync(client, seed);
+        await CupTwoLegHttpSeed.RunSlotDrawAndMaterializeP1Async(client, seed.SemiStageId);
+        await CupTwoLegHttpSeed.StartExploitationAsync(client, seed.CompetitionId, seed.SemiStageId);
+
+        var legs = await CupTwoLegHttpSeed.ReadTwoLegAttachmentsAsync(client, seed.SemiStageId);
+        var teamAEntryId = legs.Leg1HomeEntryId;
+        var teamBEntryId = legs.Leg1AwayEntryId;
+
+        // Aller A 1-0 B, retour B 1-0 A (agrégat 1-1) ; prolongation sans but, TAB décisif pour B (buts à l'extérieur off).
+        await StartAndFinishAsync(client, legs.Leg1MatchId, homeGoals: 1, awayGoals: 0);
+        await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null);
+        using (var finishLeg2 = await client.PostAsJsonAsync(
+                   $"/matches/{legs.Leg2MatchId}/finish",
+                   new FinishMatchRequest(
+                       ResultType.Played,
+                       HomeGoals: 1,
+                       AwayGoals: 0,
+                       ExtraTimePlayed: true,
+                       PenaltyShootoutHomeGoals: 5,
+                       PenaltyShootoutAwayGoals: 4)))
+        {
+            finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using (var leg1Detail = await client.GetAsync($"/matches/{legs.Leg1MatchId}"))
+        {
+            leg1Detail.StatusCode.Should().Be(HttpStatusCode.OK);
+            var leg1 = await leg1Detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
+            leg1!.Result!.HomeGoals.Should().Be(1);
+            leg1.Result.AwayGoals.Should().Be(0);
+            leg1.Result.Shootout.Should().BeNull();
+        }
+
+        using (var leg2Detail = await client.GetAsync($"/matches/{legs.Leg2MatchId}"))
+        {
+            leg2Detail.StatusCode.Should().Be(HttpStatusCode.OK);
+            var leg2 = await leg2Detail.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
+            leg2!.Result!.HomeGoals.Should().Be(1);
+            leg2.Result.AwayGoals.Should().Be(0);
+            leg2.Result.ExtraTimePlayed.Should().BeTrue();
+            leg2.Result.Shootout.Should().Be(new MatchScoreDto(5, 4));
+        }
+
+        using var progression = await client.PostAsync(
+            $"/stages/{seed.SemiStageId}/fixtures/{legs.FixtureId}/apply-progression",
+            null);
+        progression.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var finalOverview = await client.GetAsync($"/stages/{seed.FinalStageId}");
+        var final = await finalOverview.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options);
+        final!.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().Be(teamBEntryId);
+        final.Slots.Single(s => s.SlotKey == "S1").EntryId.Should().NotBe(teamAEntryId);
+    }
+
+    [IntegrationFact]
+    public async Task Two_leg_aggregate_tie_draw_at_0_0_ET_TAB_on_return_promotes_shootout_winnerAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var seed = await CupTwoLegHttpSeed.CreateSemiAndFinalAsync(client);
         await CupTwoLegHttpSeed.SetDefaultTwoLegsAsync(client, seed.SemiStageId);
         await CupTwoLegHttpSeed.WireSemiWinnerToFinalSlotAsync(client, seed);
         await CupTwoLegHttpSeed.RunSlotDrawAndMaterializeP1Async(client, seed.SemiStageId);
