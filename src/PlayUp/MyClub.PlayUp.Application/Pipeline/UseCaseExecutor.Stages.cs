@@ -1354,7 +1354,9 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                ReplaceStageDefaultTieFormat.Execute(stage, competition, tieFormat, clock);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                ReplaceStageDefaultTieFormat.Execute(stage, competition, tieFormat, stageMatches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -1374,13 +1376,15 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                ReplaceRoundTieFormat.Execute(stage, competition, roundId, tieFormat, clock);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                ReplaceRoundTieFormat.Execute(stage, competition, roundId, tieFormat, stageMatches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
 
     /// <summary>
-    /// Atomically applies default and per-round TieFormat edits (single Ready → Draft when needed).
+    /// Atomically applies default and per-round TieFormat edits.
     /// </summary>
     public async Task ApplyStageTieFormatEditsAsync(
         StageId stageId,

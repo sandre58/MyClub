@@ -603,7 +603,36 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 
 #### `PUT /stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
-Replaces or clears a **Round** TieFormat (same body shape as stage default). Draft/Ready only; Ready is demoted to Draft.
+Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+
+#### `PUT /stages/{stageId}/tie-format-edits` → 204 No Content
+
+Atomically applies an optional stage-default replace plus zero or more round edits (SPA Confrontation dialog). Body:
+
+```json
+{
+  "replaceDefault": false,
+  "default": null,
+  "roundEdits": [
+    {
+      "roundId": "<guid>",
+      "clear": true
+    }
+  ]
+}
+```
+
+When `replaceDefault` is `true`, `default` is required (otherwise **400** `Application.TieFormatRequired`). Unknown `roundId` → **409** `Stage.RoundNotFound`. Mutability matches the two unit routes above (same status / code matrix). Does **not** call `RevertToDraft`.
+
+| Phase | Edit | HTTP | Effect |
+|---|---|---|---|
+| Draft | any | **204** | persisted; stays Draft |
+| Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
+| Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
+| Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
+| Running / Completed | any | **409** `Stage.StructureLocked` | unchanged |
+
+A **no-effect** edit leaves the effective stage default and each round's effective TieFormat (per `Stage.ResolveEffectiveTieFormat`) unchanged — e.g. clearing a round override that matches the default, or replacing the default with an equivalent value.
 
 #### `POST /stages/{stageId}/slots` → 201 `AddStageSlotResponse`
 

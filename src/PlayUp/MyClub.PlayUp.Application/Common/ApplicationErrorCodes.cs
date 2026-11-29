@@ -519,6 +519,11 @@ public static class ApplicationErrorCodes
     public const string RevertToDraftBlocked = "Application.RevertToDraftBlocked";
 
     /// <summary>
+    /// Gets the code when TieFormat edits are refused because matches are attached while the stage is Ready.
+    /// </summary>
+    public const string TieFormatFrozenByMatches = "Application.TieFormatFrozenByMatches";
+
+    /// <summary>
     /// Gets the code when RevertToReady is refused because a match was sportively engaged.
     /// </summary>
     public const string RevertToReadyBlocked = "Application.RevertToReadyBlocked";

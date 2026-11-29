@@ -879,9 +879,44 @@ public sealed class Stage : AggregateRoot<StageId>
     public void ReplaceDefaultTieFormat(TieFormat? tieFormat, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStructureMutable();
+        EnsureTieFormatMutationAllowed(
+            replaceDefault: true,
+            defaultTieFormat: tieFormat,
+            roundEdits: EmptyRoundTieEdits);
         Regulation = Regulation.WithTieFormat(tieFormat);
         Raise(new StageRegulationReplaced(Id, clock));
+    }
+
+    /// <summary>
+    /// Ensures a combined TieFormat edit is allowed: Draft always (structure mutable);
+    /// Ready only when every effective default and round format stays unchanged; otherwise StructureLocked.
+    /// </summary>
+    public void EnsureTieFormatMutationAllowed(
+        bool replaceDefault,
+        TieFormat? defaultTieFormat,
+        IReadOnlyDictionary<RoundId, TieFormat?> roundEdits)
+    {
+        ArgumentNullException.ThrowIfNull(roundEdits);
+
+        if (Status is StageStatus.Draft)
+        {
+            EnsureStructureMutable();
+            return;
+        }
+
+        if (Status is StageStatus.Ready)
+        {
+            if (AllEffectiveTieFormatsUnchanged(replaceDefault, defaultTieFormat, roundEdits))
+            {
+                return;
+            }
+
+            throw new DomainException(
+                $"Structure cannot be modified when status is '{Status}'.",
+                StageErrorCodes.StructureLocked);
+        }
+
+        EnsureStructureMutable();
     }
 
     /// <summary>
@@ -2682,13 +2717,50 @@ public sealed class Stage : AggregateRoot<StageId>
     public void ReplaceRoundTieFormat(RoundId roundId, TieFormat? tieFormat, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStructureMutable();
 
         var round = _rounds.FirstOrDefault(r => r.Id.Equals(roundId))
                     ?? throw new DomainException($"Round '{roundId}' was not found.", StageErrorCodes.RoundNotFound);
 
+        EnsureTieFormatMutationAllowed(
+            replaceDefault: false,
+            defaultTieFormat: null,
+            roundEdits: new Dictionary<RoundId, TieFormat?> { [roundId] = tieFormat });
+
         round.ReplaceTieFormat(tieFormat?.Copy());
         Raise(new StageRoundTieFormatReplaced(Id, roundId, clock));
+    }
+
+    private static readonly IReadOnlyDictionary<RoundId, TieFormat?> EmptyRoundTieEdits =
+        new Dictionary<RoundId, TieFormat?>();
+
+    private bool AllEffectiveTieFormatsUnchanged(
+        bool replaceDefault,
+        TieFormat? replacementDefault,
+        IReadOnlyDictionary<RoundId, TieFormat?> roundEdits)
+    {
+        var regulationAfter = replaceDefault
+            ? Regulation.WithTieFormat(replacementDefault)
+            : Regulation;
+
+        if (!Equals(ResolveEffectiveDefault(Regulation), ResolveEffectiveDefault(regulationAfter)))
+        {
+            return false;
+        }
+
+        foreach (var round in _rounds)
+        {
+            var before = ResolveEffectiveTieFormat(round, Regulation);
+            var storedAfter = roundEdits.TryGetValue(round.Id, out var edited)
+                ? edited
+                : round.TieFormat;
+            var after = TieFormat.ResolveEffective(storedAfter, regulationAfter.TieFormat);
+            if (!Equals(before, after))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

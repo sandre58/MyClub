@@ -212,6 +212,8 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "In-progress phase blocks the release", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseBlockedByDraw } application =>
                 (StatusCodes.Status409Conflict, "Draw blocks the release", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.TieFormatFrozenByMatches } application =>
+                (StatusCodes.Status409Conflict, "Tie format frozen by matches", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.MediaNotFound } application =>
                 (StatusCodes.Status400BadRequest, "Media not found", application.Code),
             ApplicationFailureException application =>

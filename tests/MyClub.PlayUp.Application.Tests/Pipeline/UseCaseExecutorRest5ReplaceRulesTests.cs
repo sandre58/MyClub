@@ -322,21 +322,23 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     public async Task ApplyStageTieFormatEditsAsync_saves_once_under_stage_competition_lockAsync()
     {
         var scenario = CreateDraftCupStage();
+        var defaultTie = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        scenario.Stage.ReplaceDefaultTieFormat(defaultTie, _clock);
+        var roundId = scenario.Stage.Rounds[0].Id;
+        scenario.Stage.ReplaceRoundTieFormat(roundId, defaultTie, _clock);
         scenario.Stage.Prepare(_clock);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
-        var roundId = scenario.Stage.Rounds[0].Id;
-        var tieFormat = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         await executor.ApplyStageTieFormatEditsAsync(
             scenario.Stage.Id,
-            tieFormat,
+            defaultTie,
             replaceDefault: true,
             [new StageTieFormatRoundEdit(roundId, null)]);
 
-        scenario.Stage.Status.Should().Be(StageStatus.Draft);
-        scenario.Stage.Regulation.TieFormat.Should().Be(tieFormat);
+        scenario.Stage.Status.Should().Be(StageStatus.Ready);
+        scenario.Stage.Regulation.TieFormat.Should().Be(defaultTie);
         scenario.Stage.Rounds[0].TieFormat.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }

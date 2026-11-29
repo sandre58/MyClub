@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { applyStageTieFormatEdits } from '../../api';
+import { ApiError, applyStageTieFormatEdits } from '../../api';
 import { Alert } from '../../design-system/components/Alert';
 import { ConfirmDialog } from '../../design-system/components/ConfirmDialog';
 import { Dialog } from '../../design-system/components/Dialog';
@@ -18,7 +18,6 @@ import {
   CloseIcon,
   RegulationNavIcon,
 } from '../../design-system/icons/shellIcons';
-import { notify } from '../../design-system/toastStore';
 import { useClearMutationsOnOpen } from '../../design-system/useClearMutationsOnOpen';
 import { useSyncWhen } from '../../design-system/useRenderSync';
 import { useDiscardConfirm } from '../../design-system/useDiscardConfirm';
@@ -218,6 +217,8 @@ export function TieFormatDialog({
     Record<string, true>
   >({});
   const [nav, setNav] = useState<NavTarget>('phase');
+  const [saveBlockedAfterConflict, setSaveBlockedAfterConflict] =
+    useState(false);
 
   const sessionFlags = useMemo(
     (): TieFormatSessionFlags => ({
@@ -242,7 +243,11 @@ export function TieFormatDialog({
   );
   const roundUpdateIds = Object.keys(roundUpdates);
   const isDirty = phaseDirty || (canEditRounds && roundUpdateIds.length > 0);
-  const canSave = isDirty && (canEditDefault || canEditRounds);
+  const editingPermitted = canEditDefault || canEditRounds;
+  const actionsLostWhileDirty = isDirty && !editingPermitted;
+  const readOnly =
+    saveBlockedAfterConflict || actionsLostWhileDirty || !editingPermitted;
+  const canSave = isDirty && editingPermitted && !saveBlockedAfterConflict;
 
   const {
     discardOpen,
@@ -275,6 +280,7 @@ export function TieFormatDialog({
       'ReplaceDefaultTieFormat',
     );
     setNav(canDefault ? 'phase' : (nextRoundIds[0] ?? 'phase'));
+    setSaveBlockedAfterConflict(false);
     resetDiscard();
   });
 
@@ -289,28 +295,42 @@ export function TieFormatDialog({
         toRoundRequest,
       );
       if (!phaseDirty && roundEdits.length === 0) {
-        return { demoted: false };
+        return;
       }
       await applyStageTieFormatEdits(stage.stageId, {
         replaceDefault: phaseDirty,
         default: phaseDirty ? toRequest(phaseForm) : undefined,
         roundEdits,
       });
-      return {
-        demoted: stage.status === 'Ready',
-      };
     },
-    onSuccess: (result) => {
+    onSuccess: () => {
       onClose();
-      // Saved format shows on the phase. Toast only when the phase drops to Draft.
-      if (result.demoted) {
-        notify.attention(t('regulation.tieSavedDemotedToast'));
-      }
+      scheduleStructureRefresh(queryClient, competitionId, ['hubStage'], {
+        stageId: stage.stageId,
+      });
+    },
+    onError: () => {
+      setSaveBlockedAfterConflict(true);
       scheduleStructureRefresh(queryClient, competitionId, ['hubStage'], {
         stageId: stage.stageId,
       });
     },
   });
+
+  const conflictBannerMessage = useMemo(() => {
+    if (saveBlockedAfterConflict && mutation.error instanceof ApiError) {
+      if (mutation.error.code === 'Application.TieFormatFrozenByMatches') {
+        return t('regulation.tieFormatFrozenByMatches');
+      }
+      if (mutation.error.code === 'Stage.StructureLocked') {
+        return t('regulation.tieFormatReadyLocked');
+      }
+    }
+    if (actionsLostWhileDirty) {
+      return t('regulation.tieFormatActionsLost');
+    }
+    return null;
+  }, [actionsLostWhileDirty, mutation.error, saveBlockedAfterConflict, t]);
 
   useClearMutationsOnOpen(open, mutation);
 
@@ -451,6 +471,9 @@ export function TieFormatDialog({
             requestSave();
           }}
         >
+          {conflictBannerMessage ? (
+            <Alert tone="warning">{conflictBannerMessage}</Alert>
+          ) : null}
           <div
             className={
               showSplit
@@ -551,6 +574,7 @@ export function TieFormatDialog({
                       <TieFormatFields
                         form={phaseForm}
                         onChange={updatePhaseForm}
+                        disabled={readOnly || mutation.isPending}
                       />
                     </div>
                   </>
@@ -586,8 +610,11 @@ export function TieFormatDialog({
                             : t('regulation.tieOverrideOffHint')
                         }
                         checked={selectedIsCustom}
-                        disabled={mutation.isPending}
+                        disabled={readOnly || mutation.isPending}
                         onChange={(checked) => {
+                          if (readOnly || mutation.isPending) {
+                            return;
+                          }
                           if (checked) {
                             startRoundOverride(selectedRound.roundId);
                           } else {
@@ -599,7 +626,9 @@ export function TieFormatDialog({
                     </div>
                     <TieFormatFields
                       form={selectedIsCustom ? selectedRoundForm : phaseForm}
-                      disabled={!selectedIsCustom}
+                      disabled={
+                        readOnly || mutation.isPending || !selectedIsCustom
+                      }
                       onChange={(next) =>
                         setRoundForms((current) => ({
                           ...current,

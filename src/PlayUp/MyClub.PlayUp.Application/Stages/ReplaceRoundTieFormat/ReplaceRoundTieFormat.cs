@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -24,13 +25,16 @@ public static class ReplaceRoundTieFormat
         Competition competition,
         RoundId roundId,
         TieFormat? tieFormat,
+        IReadOnlyList<Match> stageMatches,
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(stageMatches);
         ArgumentNullException.ThrowIfNull(clock);
 
         StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
+        StageTieFormatMatchGuard.EnsureReadyWithoutAttachedMatches(stage, stageMatches);
         stage.ReplaceRoundTieFormat(roundId, tieFormat, clock);
     }
 }

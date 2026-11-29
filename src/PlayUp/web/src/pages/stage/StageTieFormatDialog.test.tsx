@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { applyStageTieFormatEdits } from '../../api';
+import { ApiError, applyStageTieFormatEdits } from '../../api';
+import { notify } from '../../design-system/toastStore';
 import i18n from '../../i18n';
 import enRegulation from '../../i18n/locales/en/regulation.json';
 import enStructure from '../../i18n/locales/en/structure.json';
@@ -19,6 +20,14 @@ vi.mock('../../api', async (importOriginal) => {
     applyStageTieFormatEdits: vi.fn().mockResolvedValue(undefined),
   };
 });
+
+vi.mock('../../design-system/toastStore', () => ({
+  notify: {
+    success: vi.fn(),
+    attention: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 
 const competitionId = 'comp-tie-dialog';
 
@@ -260,6 +269,133 @@ describe.each(['fr', 'en'] as const)(
         name: copy.regulation.legsOne,
       });
       expect(legsOne).toBeChecked();
+    });
+  },
+);
+
+describe.each(['fr', 'en'] as const)(
+  'TieFormatDialog save conflicts (%s)',
+  (lng) => {
+    const copy = lng === 'fr' ? frStructure : enStructure;
+
+    beforeEach(async () => {
+      await i18n.changeLanguage(lng);
+      vi.mocked(applyStageTieFormatEdits).mockReset();
+      vi.mocked(notify.attention).mockClear();
+      vi.mocked(notify.success).mockClear();
+    });
+
+    afterEach(async () => {
+      await i18n.changeLanguage('fr');
+    });
+
+    it('affiche le refus Ready et garde la boîte ouverte sans toast', async () => {
+      vi.mocked(applyStageTieFormatEdits).mockRejectedValue(
+        new ApiError(409, 'Conflict', 'locked', 'Stage.StructureLocked'),
+      );
+      const user = userEvent.setup();
+      const onCloseSpy = vi.fn();
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      });
+      render(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={cupStage()}
+            structureStages={[cupStage()]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
+
+      await user.click(
+        screen.getByRole('radio', { name: copy.regulation.legsOne }),
+      );
+      await user.click(screen.getByRole('button', { name: saveLabel(lng) }));
+
+      expect(
+        await screen.findByText(copy.regulation.tieFormatReadyLocked),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: saveLabel(lng) }),
+      ).toBeDisabled();
+      expect(onCloseSpy).not.toHaveBeenCalled();
+      expect(notify.attention).not.toHaveBeenCalled();
+      expect(notify.success).not.toHaveBeenCalled();
+    });
+
+    it('affiche le refus matchs générés', async () => {
+      vi.mocked(applyStageTieFormatEdits).mockRejectedValue(
+        new ApiError(
+          409,
+          'Conflict',
+          'frozen',
+          'Application.TieFormatFrozenByMatches',
+        ),
+      );
+      const user = userEvent.setup();
+      const onCloseSpy = vi.fn();
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      });
+      render(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={cupStage()}
+            structureStages={[cupStage()]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
+
+      await user.click(
+        screen.getByRole('radio', { name: copy.regulation.legsOne }),
+      );
+      await user.click(screen.getByRole('button', { name: saveLabel(lng) }));
+
+      expect(
+        await screen.findByText(copy.regulation.tieFormatFrozenByMatches),
+      ).toBeInTheDocument();
+    });
+
+    it('ferme la boîte sur 204', async () => {
+      vi.mocked(applyStageTieFormatEdits).mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      const onCloseSpy = vi.fn();
+      const queryClient = new QueryClient({
+        defaultOptions: {
+          queries: { retry: false },
+          mutations: { retry: false },
+        },
+      });
+      render(
+        <QueryClientProvider client={queryClient}>
+          <TieFormatDialog
+            competitionId={competitionId}
+            stage={cupStage()}
+            structureStages={[cupStage()]}
+            open
+            onClose={onCloseSpy}
+          />
+        </QueryClientProvider>,
+      );
+
+      await user.click(
+        screen.getByRole('radio', { name: copy.regulation.legsOne }),
+      );
+      await user.click(screen.getByRole('button', { name: saveLabel(lng) }));
+
+      await vi.waitFor(() => expect(onCloseSpy).toHaveBeenCalled());
     });
   },
 );
