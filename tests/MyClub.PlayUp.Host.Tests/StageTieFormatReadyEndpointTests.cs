@@ -83,6 +83,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
             defaultLegs: TieFormat.SingleLeg);
 
         using var client = factory.CreateClient();
+        var before = await LoadTieFormatSnapshotAsync(factory, stageId);
 
         using var grouped = await client.PutAsJsonAsync(
             TieFormatEditsUri(stageId),
@@ -94,6 +95,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         grouped.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await grouped.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(StageErrorCodes.StructureLocked);
+        AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var defaultRoute = await client.PutAsJsonAsync(
             new Uri($"/stages/{stageId.Value}/tie-format", UriKind.Relative),
@@ -102,6 +104,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         defaultRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await defaultRoute.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(StageErrorCodes.StructureLocked);
+        AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var roundRoute = await client.PutAsJsonAsync(
             new Uri($"/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
@@ -110,6 +113,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         roundRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await roundRoute.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(StageErrorCodes.StructureLocked);
+        AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
     }
 
     [IntegrationFact]
@@ -119,6 +123,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         var (stageId, roundId) = await SeedReadyCupWithMatchesAsync(factory);
 
         using var client = factory.CreateClient();
+        var before = await LoadTieFormatSnapshotAsync(factory, stageId);
         var noEffectDefault = new ReplaceStageDefaultTieFormatRequest(
             Clear: false,
             NumberOfLegs: TieFormat.SingleLeg,
@@ -134,6 +139,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         grouped.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await grouped.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(ApplicationErrorCodes.TieFormatFrozenByMatches);
+        AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var defaultRoute = await client.PutAsJsonAsync(
             new Uri($"/stages/{stageId.Value}/tie-format", UriKind.Relative),
@@ -142,6 +148,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         defaultRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await defaultRoute.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(ApplicationErrorCodes.TieFormatFrozenByMatches);
+        AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
 
         using var roundRoute = await client.PutAsJsonAsync(
             new Uri($"/stages/{stageId.Value}/rounds/{roundId.Value}/tie-format", UriKind.Relative),
@@ -150,6 +157,39 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         roundRoute.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await roundRoute.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
             .Should().Be(ApplicationErrorCodes.TieFormatFrozenByMatches);
+        AssertTieFormatSnapshotUnchanged(before, await LoadTieFormatSnapshotAsync(factory, stageId));
+    }
+
+    private sealed record TieFormatSnapshot(
+        StageStatus Status,
+        TieFormat? DefaultTieFormat,
+        IReadOnlyList<TieFormat?> RoundTieFormats);
+
+    private static async Task<TieFormatSnapshot> LoadTieFormatSnapshotAsync(
+        PlayUpWebApplicationFactory factory,
+        StageId stageId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var stage = await stages.GetByIdForUpdateAsync(stageId);
+        stage.Should().NotBeNull();
+        return new TieFormatSnapshot(
+            stage!.Status,
+            stage.Regulation.TieFormat?.Copy(),
+            stage.Rounds.Select(round => round.TieFormat?.Copy()).ToArray());
+    }
+
+    private static void AssertTieFormatSnapshotUnchanged(
+        TieFormatSnapshot before,
+        TieFormatSnapshot after)
+    {
+        after.Status.Should().Be(before.Status);
+        after.DefaultTieFormat.Should().Be(before.DefaultTieFormat);
+        after.RoundTieFormats.Should().HaveCount(before.RoundTieFormats.Count);
+        for (var i = 0; i < before.RoundTieFormats.Count; i++)
+        {
+            after.RoundTieFormats[i].Should().Be(before.RoundTieFormats[i]);
+        }
     }
 
     private static Uri TieFormatEditsUri(StageId stageId) =>
