@@ -186,7 +186,7 @@ public sealed class CascadeReplaceTests
         cup.ReplaceBracketPairs([new BracketPair("P1", "Champ", "Finalist")]);
         var fixture = cup.AddFixture(round.Id, _clock, "Champ", "Finalist", "P1");
         cup.AddResolvedPopulationEntry(opponent, _clock);
-cup.AssignEntryToSlot("Finalist", opponent, [cup]);
+        cup.AssignEntryToSlot("Finalist", opponent, [cup]);
         var leg1 = Match.Create(competition.Id, cup.Id, applied, opponent, _clock);
         var leg2 = Match.Create(competition.Id, cup.Id, opponent, applied, _clock);
         cup.AttachMatch(fixture.Id, leg1.Id, legIndex: 1, _clock);
@@ -522,7 +522,7 @@ cup.AssignEntryToSlot("Finalist", opponent, [cup]);
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         terminal.AddSlot("Direct");
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
-terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
+        terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
 
         var act = () => CascadeReplace.Execute(
             competition,
@@ -685,7 +685,7 @@ terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
     private void Direct(Stage stage, string slot, EntryId entry)
     {
         stage.AddResolvedPopulationEntry(entry, _clock);
-stage.AssignEntryToSlot(slot, entry, [stage]);
+        stage.AssignEntryToSlot(slot, entry, [stage]);
     }
 
     private Fixture CupRound(Stage stage, string slotA, string slotB)

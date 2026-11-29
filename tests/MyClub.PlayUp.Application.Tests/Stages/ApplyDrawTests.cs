@@ -265,7 +265,7 @@ public sealed class ApplyDrawTests
         var (draw, entry) = PublishSlotDraw(stage, "A");
         var direct = EntryId.New();
         stage.ReplaceAffectationAuthoring([direct], _clock);
-stage.AssignEntryToSlot("A", direct, [stage]);
+        stage.AssignEntryToSlot("A", direct, [stage]);
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);

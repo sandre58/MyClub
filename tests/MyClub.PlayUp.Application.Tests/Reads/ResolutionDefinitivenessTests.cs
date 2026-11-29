@@ -610,8 +610,8 @@ public sealed class ResolutionDefinitivenessTests
         competition.AddStage(source.Id, Clock);
         source.AddResolvedPopulationEntry(home, Clock);
         source.AddResolvedPopulationEntry(away, Clock);
-source.AssignEntryToSlot("A", home, [source]);
-source.AssignEntryToSlot("B", away, [source]);
+        source.AssignEntryToSlot("A", home, [source]);
+        source.AssignEntryToSlot("B", away, [source]);
         var fixture = source.AddFixture(source.Rounds[0].Id, Clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, Clock);
         if (attach)
@@ -629,7 +629,7 @@ source.AssignEntryToSlot("B", away, [source]);
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, Clock);
         var path = new ProgressionPath("P1", ProgressionOutcome.Winner, new ProgressionDestination(destination.Id, "Jouer"));
-source.ReplaceProgressionRules(new ProgressionRules([path]), Clock, [source, destination]);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), Clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),

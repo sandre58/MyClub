@@ -32,7 +32,7 @@ public sealed class StageDrawDisplayTests
     {
         var (competition, stage, entries) = Cup(4);
         var preserved = stage.Slots[0].SlotKey;
-stage.AssignEntryToSlot(preserved, entries[0], [stage]);
+        stage.AssignEntryToSlot(preserved, entries[0], [stage]);
         var draw = ResolvePartial(stage);
 
         var overview = StageOverviewAssembler.Assemble(stage, competition);
@@ -93,7 +93,7 @@ stage.AssignEntryToSlot(preserved, entries[0], [stage]);
     {
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
-stage.AssignEntryToSlot(key, entries[0], [stage]);
+        stage.AssignEntryToSlot(key, entries[0], [stage]);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
 
         var cell = StageOverviewAssembler.Assemble(stage, competition)
@@ -111,7 +111,7 @@ stage.AssignEntryToSlot(key, entries[0], [stage]);
     {
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
-stage.AssignEntryToSlot(key, entries[0], [stage]);
+        stage.AssignEntryToSlot(key, entries[0], [stage]);
 
         // AssignEntryToSlot writes the assignment and the occupant together.
         // ClearResolvedEntry refuses a direct assignment, and ClearSlotAssignment removes both.
@@ -252,8 +252,8 @@ stage.AssignEntryToSlot(key, entries[0], [stage]);
     {
         var (competition, stage, entries) = Cup(4);
         var daKeys = stage.Slots.Take(2).Select(slot => slot.SlotKey).ToArray();
-stage.AssignEntryToSlot(daKeys[0], entries[0], [stage]);
-stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
+        stage.AssignEntryToSlot(daKeys[0], entries[0], [stage]);
+        stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
         var draw = ResolvePartial(stage);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -275,8 +275,8 @@ stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
     {
         var (competition, stage, entries) = Cup(4);
         var daKeys = stage.Slots.Take(2).Select(slot => slot.SlotKey).ToArray();
-stage.AssignEntryToSlot(daKeys[0], entries[0], [stage]);
-stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
+        stage.AssignEntryToSlot(daKeys[0], entries[0], [stage]);
+        stage.AssignEntryToSlot(daKeys[1], entries[1], [stage]);
         var draw = ResolvePartial(stage);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

@@ -51,7 +51,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
     public async Task AssignEntryToSlotAsync_noop_does_not_saveAsync()
     {
         var (competition, stage, entryId) = SeedCupPopulation();
-stage.AssignEntryToSlot("S1", entryId, [stage]);
+        stage.AssignEntryToSlot("S1", entryId, [stage]);
         var harness = new Harness(competition, stage);
         harness.ArmExclusive();
 
@@ -64,7 +64,7 @@ stage.AssignEntryToSlot("S1", entryId, [stage]);
     public async Task ClearSlotAssignmentAsync_locks_loads_inside_and_saves_onceAsync()
     {
         var (competition, stage, entryId) = SeedCupPopulation();
-stage.AssignEntryToSlot("S1", entryId, [stage]);
+        stage.AssignEntryToSlot("S1", entryId, [stage]);
         var harness = new Harness(competition, stage);
         harness.ArmExclusive();
 
@@ -298,7 +298,7 @@ stage.AssignEntryToSlot("S1", entryId, [stage]);
 
             try
             {
-stage.AssignEntryToSlot(slot.SlotKey, ids[assigned], [stage]);
+                stage.AssignEntryToSlot(slot.SlotKey, ids[assigned], [stage]);
                 assigned++;
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)

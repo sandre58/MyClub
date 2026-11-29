@@ -90,7 +90,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
-terminal.AssignEntryToSlot("Champ", entries[0], [terminal]);
+        terminal.AssignEntryToSlot("Champ", entries[0], [terminal]);
         var path = league.Regulation.QualificationRules!.Paths.Single();
         terminal.WriteSlotResolutionProvenance(
             "Champ",
@@ -244,7 +244,7 @@ terminal.AssignEntryToSlot("Champ", entries[0], [terminal]);
         ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
         terminal.AddSlot("Direct");
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
-terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
+        terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
         league.ReplaceQualificationRules(
             new QualificationRules([OverallPath(2, terminal.Id, "Champ")]),
             _clock);
@@ -369,7 +369,7 @@ terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
         var qualifier = cup.FindSlot("QF-A")!.EntryId!.Value;
 
         cup.AddResolvedPopulationEntry(entries[2], _clock);
-cup.AssignEntryToSlot("QF-B", entries[2], [cup]);
+        cup.AssignEntryToSlot("QF-B", entries[2], [cup]);
         var fixture = cup.AddFixture(cup.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var cupMatch = Match.Create(competition.Id, cup.Id, qualifier, entries[2], _clock);
         cup.AttachMatch(fixture.Id, cupMatch.Id, legIndex: 1, _clock);
@@ -606,7 +606,7 @@ cup.AssignEntryToSlot("QF-B", entries[2], [cup]);
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
         cup.AddResolvedPopulationEntry(entry, _clock);
-cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, [cup]);
+        cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, [cup]);
         var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock);
         cup.WriteSlotResolutionProvenance(
             cup.Slots[0].SlotKey,
@@ -671,8 +671,8 @@ cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, [cup]);
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(home, _clock);
         source.AddResolvedPopulationEntry(away, _clock);
-source.AssignEntryToSlot("A", home, [source]);
-source.AssignEntryToSlot("B", away, [source]);
+        source.AssignEntryToSlot("A", home, [source]);
+        source.AssignEntryToSlot("B", away, [source]);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var firstLeg = Match.Create(competition.Id, source.Id, home, away, _clock);
         var returnLeg = Match.Create(competition.Id, source.Id, away, home, _clock);
@@ -689,7 +689,7 @@ source.AssignEntryToSlot("B", away, [source]);
             "P1",
             ProgressionOutcome.Winner,
             new ProgressionDestination(destination.Id, "Jouer"));
-source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),
@@ -720,8 +720,8 @@ source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, de
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(home, _clock);
         source.AddResolvedPopulationEntry(away, _clock);
-source.AssignEntryToSlot("A", home, [source]);
-source.AssignEntryToSlot("B", away, [source]);
+        source.AssignEntryToSlot("A", home, [source]);
+        source.AssignEntryToSlot("B", away, [source]);
         source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
 
         var destination = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
@@ -731,7 +731,7 @@ source.AssignEntryToSlot("B", away, [source]);
             "P1",
             ProgressionOutcome.Winner,
             new ProgressionDestination(destination.Id, "Jouer"));
-source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),
@@ -810,8 +810,8 @@ source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, de
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(home, _clock);
         source.AddResolvedPopulationEntry(away, _clock);
-source.AssignEntryToSlot("A", home, [source]);
-source.AssignEntryToSlot("B", away, [source]);
+        source.AssignEntryToSlot("A", home, [source]);
+        source.AssignEntryToSlot("B", away, [source]);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, _clock);
         source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
@@ -829,7 +829,7 @@ source.AssignEntryToSlot("B", away, [source]);
             "P1",
             ProgressionOutcome.Winner,
             new ProgressionDestination(destination.Id, "Jouer"));
-source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),

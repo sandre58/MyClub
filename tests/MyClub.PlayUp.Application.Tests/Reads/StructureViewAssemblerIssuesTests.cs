@@ -118,7 +118,7 @@ public sealed class StructureViewAssemblerIssuesTests
 
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-target.AssignEntryToSlot("SF1-A", directEntry, [target]);
+        target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -165,8 +165,8 @@ target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         var a = competition.Entries[0].Id;
         var b = competition.Entries[1].Id;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -250,7 +250,7 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]);
-source.ReplaceProgressionRules(duplicated, _clock, [source, destination]);
+        source.ReplaceProgressionRules(duplicated, _clock, [source, destination]);
 
         var view = StructureViewAssembler.Assemble(competition, [source, destination]);
         var hub = view.Stages.Single(stage => stage.StageId == source.Id.Value);

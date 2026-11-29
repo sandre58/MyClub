@@ -141,8 +141,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -194,8 +194,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("F-A", a, [stage]);
-stage.AssignEntryToSlot("F-B", b, [stage]);
+        stage.AssignEntryToSlot("F-A", a, [stage]);
+        stage.AssignEntryToSlot("F-B", b, [stage]);
         return (competition, stage);
     }
 

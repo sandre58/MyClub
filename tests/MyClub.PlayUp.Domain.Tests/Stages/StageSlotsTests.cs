@@ -68,7 +68,7 @@ public sealed class StageSlotsTests
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
 
-stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
+        stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
 
         stage.DirectAssignments.Should().ContainSingle()
             .Which.Should().Be(new DirectAssignment("QF1-A", entryId));
@@ -82,9 +82,9 @@ stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
         stage.AddSlot("QF1-A");
         var first = Admit(stage, EntryId.New());
         var second = Admit(stage, EntryId.New());
-stage.AssignEntryToSlot("QF1-A", first, [stage]);
+        stage.AssignEntryToSlot("QF1-A", first, [stage]);
 
-stage.AssignEntryToSlot("QF1-A", second, [stage]);
+        stage.AssignEntryToSlot("QF1-A", second, [stage]);
 
         stage.DirectAssignments.Should().ContainSingle().Which.EntryId.Should().Be(second);
         stage.FindSlot("QF1-A")!.EntryId.Should().Be(second);
@@ -96,7 +96,7 @@ stage.AssignEntryToSlot("QF1-A", second, [stage]);
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
 
-var act = () => stage.AssignEntryToSlot("QF1-A", EntryId.New(), [stage]);
+        var act = () => stage.AssignEntryToSlot("QF1-A", EntryId.New(), [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.EntryNotInPopulation);
     }
@@ -108,9 +108,9 @@ var act = () => stage.AssignEntryToSlot("QF1-A", EntryId.New(), [stage]);
         stage.AddSlot("A");
         stage.AddSlot("B");
         var entryId = Admit(stage, EntryId.New());
-stage.AssignEntryToSlot("A", entryId, [stage]);
+        stage.AssignEntryToSlot("A", entryId, [stage]);
 
-var act = () => stage.AssignEntryToSlot("B", entryId, [stage]);
+        var act = () => stage.AssignEntryToSlot("B", entryId, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
@@ -224,7 +224,7 @@ var act = () => stage.AssignEntryToSlot("B", entryId, [stage]);
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
-stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
+        stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
 
         stage.ClearSlotAssignment("QF1-A");
 
@@ -250,9 +250,9 @@ stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
         var stage = CreateCup();
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
-stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
+        stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
 
-var act = () => stage.RemoveSlot("QF1-A", [stage]);
+        var act = () => stage.RemoveSlot("QF1-A", [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }

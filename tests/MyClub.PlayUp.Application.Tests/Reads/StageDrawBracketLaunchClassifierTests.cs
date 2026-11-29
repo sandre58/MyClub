@@ -74,7 +74,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
-stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, [stage]);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, [stage]);
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,

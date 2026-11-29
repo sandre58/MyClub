@@ -277,7 +277,7 @@ public sealed class StructureMaterializeAssemblerTests
         destination.AddFixture(destinationRound.Id, _clock, "SF1-A", "SF1-B", "P1");
         var direct = EntryId.New();
         destination.ReplaceAffectationAuthoring([direct], _clock);
-destination.AssignEntryToSlot("SF1-A", direct, [destination]);
+        destination.AssignEntryToSlot("SF1-A", direct, [destination]);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [

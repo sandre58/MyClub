@@ -394,7 +394,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var libre = AddEntry.Execute(competition, "Libre", _clock).Id;
         terminal.AddResolvedPopulationEntry(libre, _clock);
 
-terminal.AssignEntryToSlot("Champ", libre, [terminal]);
+        terminal.AssignEntryToSlot("Champ", libre, [terminal]);
 
         terminal.FindSlot("Champ")!.EntryId.Should().Be(libre);
     }
@@ -570,7 +570,7 @@ terminal.AssignEntryToSlot("Champ", libre, [terminal]);
         var provenance = Provenance(league, path);
         terminal.AddSlot("Fixe");
         terminal.AddResolvedPopulationEntry(entries[0], _clock, provenance);
-terminal.AssignEntryToSlot("Fixe", entries[0], [terminal]);
+        terminal.AssignEntryToSlot("Fixe", entries[0], [terminal]);
         Complete(league);
         return (ReleaseDefinitiveResolutions.Plan(
             competition, league.Id, null, [league, terminal], [match], _clock), terminal);

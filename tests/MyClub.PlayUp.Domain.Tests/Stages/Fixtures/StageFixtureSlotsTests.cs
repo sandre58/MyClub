@@ -81,7 +81,7 @@ public sealed class StageFixtureSlotsTests
         var stage = CreateCupWithSlots();
         stage.AddFixture(stage.Rounds[0].Id, _clock, "QF1-A", "QF1-B");
 
-var act = () => stage.RemoveSlot("QF1-A", [stage]);
+        var act = () => stage.RemoveSlot("QF1-A", [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }

@@ -78,7 +78,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("SF1-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
         stage.ReplaceAffectationAuthoring([alpha.Id], _clock);
-stage.AssignEntryToSlot("SF1-A", alpha.Id, [stage]);
+        stage.AssignEntryToSlot("SF1-A", alpha.Id, [stage]);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);

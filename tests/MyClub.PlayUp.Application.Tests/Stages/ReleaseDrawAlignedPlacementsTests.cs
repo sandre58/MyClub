@@ -65,7 +65,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
 
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-stage.AssignEntryToSlot("S1", entryB, [stage]);
+        stage.AssignEntryToSlot("S1", entryB, [stage]);
         var directs = stage.DirectAssignments.ToArray();
         stage.ClearDomainEvents();
 

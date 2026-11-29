@@ -435,14 +435,14 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
                 else
                 {
                     switch (c)
-                {
-                    case '\\':
-                        escape = true;
-                        break;
-                    case '"':
-                        inString = false;
-                        break;
-                }
+                    {
+                        case '\\':
+                            escape = true;
+                            break;
+                        case '"':
+                            inString = false;
+                            break;
+                    }
                 }
 
                 continue;

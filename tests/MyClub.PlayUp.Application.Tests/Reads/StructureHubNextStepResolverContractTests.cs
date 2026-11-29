@@ -293,7 +293,7 @@ public sealed class StructureHubNextStepResolverContractTests
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         var entry = situation.Competition.Entries[0];
         stage.ReplaceAffectationAuthoring([entry.Id], _clock);
-stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, [stage]);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, [stage]);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);

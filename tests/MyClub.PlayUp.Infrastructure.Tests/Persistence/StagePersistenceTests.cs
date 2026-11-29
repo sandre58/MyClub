@@ -272,7 +272,7 @@ public sealed class StagePersistenceTests
 
             stage.AddSlot("W1");
             stage.ReplaceAffectationAuthoring([entryA], _clock);
-stage.AssignEntryToSlot("W1", entryA, [stage]);
+            stage.AssignEntryToSlot("W1", entryA, [stage]);
 
             stageId = stage.Id;
             groupId = group.Id;

@@ -539,7 +539,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
         var directEntry = EntryId.New();
         destination.ReplaceAffectationAuthoring([directEntry], _clock);
-destination.AssignEntryToSlot("SF1-A", directEntry, [destination]);
+        destination.AssignEntryToSlot("SF1-A", directEntry, [destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 2, 1);
@@ -813,7 +813,7 @@ destination.AssignEntryToSlot("SF1-A", directEntry, [destination]);
                     new ProgressionDestination(downstream.Id, "Consolante-1")));
         }
 
-source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, downstream]);
+        source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, downstream]);
         return new SelfStageContext(source, downstream, fixtureId, match, home, away);
     }
 

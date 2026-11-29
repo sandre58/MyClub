@@ -39,8 +39,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(

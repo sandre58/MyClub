@@ -475,7 +475,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         {
             try
             {
-stage.AssignEntryToSlot(slot.SlotKey, entryId, [stage]);
+                stage.AssignEntryToSlot(slot.SlotKey, entryId, [stage]);
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {
@@ -501,7 +501,7 @@ stage.AssignEntryToSlot(slot.SlotKey, entryId, [stage]);
 
             try
             {
-stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), [stage]);
+                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), [stage]);
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {

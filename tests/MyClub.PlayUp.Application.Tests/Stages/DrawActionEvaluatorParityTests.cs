@@ -38,7 +38,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
-stage.AssignEntryToSlot("S1", kept, [stage]);
+        stage.AssignEntryToSlot("S1", kept, [stage]);
 
         var release = Evaluate(stage, draw).Release;
         release.State.Should().Be(StageDrawActionState.Available);

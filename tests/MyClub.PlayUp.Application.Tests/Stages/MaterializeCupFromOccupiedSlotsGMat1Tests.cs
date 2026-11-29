@@ -43,8 +43,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -89,8 +89,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
 
         PrepareStage.Execute(stage, [stage], _clock);
 
@@ -162,8 +162,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [

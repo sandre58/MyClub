@@ -221,7 +221,7 @@ internal static partial class ScenarioOrchestration
         for (var index = 0; index < slots.Length; index++)
         {
             cup.AddResolvedPopulationEntry(quarterTeams[index], clock);
-cup.AssignEntryToSlot(slots[index], quarterTeams[index], [cup]);
+            cup.AssignEntryToSlot(slots[index], quarterTeams[index], [cup]);
         }
     }
 

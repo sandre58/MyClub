@@ -239,8 +239,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
-quarter.AssignEntryToSlot("KO-A", a, [quarter]);
-quarter.AssignEntryToSlot("KO-B", b, [quarter]);
+        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
+        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock);
@@ -343,7 +343,7 @@ quarter.AssignEntryToSlot("KO-B", b, [quarter]);
             "P1",
             ProgressionOutcome.Winner,
             ProgressionDestination.ForPopulation(destination.Id));
-source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -421,7 +421,7 @@ source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, de
         destination.AddSlot("SF1-B");
         var direct = EntryId.New();
         destination.ReplaceAffectationAuthoring([direct], _clock);
-destination.AssignEntryToSlot("SF1-A", direct, [destination]);
+        destination.AssignEntryToSlot("SF1-A", direct, [destination]);
 
         var final = Stage.Create(competition.Id, new StageName("Finale"), SampleRegulations.Standard(), _clock);
         source.ReplaceProgressionRules(

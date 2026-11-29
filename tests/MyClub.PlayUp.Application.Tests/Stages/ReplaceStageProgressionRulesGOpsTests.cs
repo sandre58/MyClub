@@ -40,8 +40,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
-quarter.AssignEntryToSlot("KO-A", a, [quarter]);
-quarter.AssignEntryToSlot("KO-B", b, [quarter]);
+        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
+        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -162,10 +162,10 @@ quarter.AssignEntryToSlot("KO-B", b, [quarter]);
         var c = EntryId.New();
         var d = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b, c, d], _clock);
-quarter.AssignEntryToSlot("KO-A", a, [quarter]);
-quarter.AssignEntryToSlot("KO-B", b, [quarter]);
-quarter.AssignEntryToSlot("KO-C", c, [quarter]);
-quarter.AssignEntryToSlot("KO-D", d, [quarter]);
+        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
+        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
+        quarter.AssignEntryToSlot("KO-C", c, [quarter]);
+        quarter.AssignEntryToSlot("KO-D", d, [quarter]);
 
         var final = Stage.Create(
             competition.Id,

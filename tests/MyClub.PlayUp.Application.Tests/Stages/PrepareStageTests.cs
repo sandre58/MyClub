@@ -46,8 +46,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         target.ReplaceAffectationAuthoring([a, b], _clock);
-target.AssignEntryToSlot("SF1-A", a, [target]);
-target.AssignEntryToSlot("SF1-B", b, [target]);
+        target.AssignEntryToSlot("SF1-A", a, [target]);
+        target.AssignEntryToSlot("SF1-B", b, [target]);
 
         var resolutions = PrepareStage.Execute(target, [target], _clock);
 
@@ -82,7 +82,7 @@ target.AssignEntryToSlot("SF1-B", b, [target]);
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-target.AssignEntryToSlot("SF1-A", directEntry, [target]);
+        target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         var drawEntry = EntryId.New();
         var draw = target.CreateDraw(DrawResolutionKind.Slot, _clock);
         target.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
@@ -119,8 +119,8 @@ target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -163,8 +163,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -202,8 +202,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("F-A", a, [stage]);
-stage.AssignEntryToSlot("F-B", b, [stage]);
+        stage.AssignEntryToSlot("F-A", a, [stage]);
+        stage.AssignEntryToSlot("F-B", b, [stage]);
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
@@ -233,8 +233,8 @@ stage.AssignEntryToSlot("F-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
@@ -269,8 +269,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-stage.AssignEntryToSlot("KO-A", a, [stage]);
-stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -428,8 +428,8 @@ stage.AssignEntryToSlot("KO-B", b, [stage]);
         var a = EntryId.New();
         var b = EntryId.New();
         final.ReplaceAffectationAuthoring([a, b], _clock);
-final.AssignEntryToSlot("KO-A", a, [final]);
-final.AssignEntryToSlot("KO-B", b, [final]);
+        final.AssignEntryToSlot("KO-A", a, [final]);
+        final.AssignEntryToSlot("KO-B", b, [final]);
         final.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -495,8 +495,8 @@ final.AssignEntryToSlot("KO-B", b, [final]);
         var a = EntryId.New();
         var b = EntryId.New();
         source.ReplaceAffectationAuthoring([a, b], _clock);
-source.AssignEntryToSlot("KO-A", a, [source]);
-source.AssignEntryToSlot("KO-B", b, [source]);
+        source.AssignEntryToSlot("KO-A", a, [source]);
+        source.AssignEntryToSlot("KO-B", b, [source]);
         semi.AddRound("SF", _clock);
         semi.AddSlot("SF1-A");
         source.ReplaceProgressionRules(
