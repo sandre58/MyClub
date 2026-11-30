@@ -136,7 +136,8 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
         await MaterializeCupPairViaHttpOrThrowAsync(client, stageId, "T3-P1");
         await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, "T3-P1", _clock);
-        await AssertPfMaterializationReturnsMaterializationFailureViaHttpAsync(client, stageId);
+        await MaterializeCupPairViaHttpOrThrowAsync(client, stageId, "PF-P1");
+        await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, "PF-P1", _clock);
 
         Guid semiMatchId;
         Guid staleEntryId;
@@ -172,8 +173,10 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
             stage.FindSlot("T3-S1")!.EntryId.Should().NotBe(staleEntryId);
             stage.FindSlot("T3-S1")!.EntryId!.Value.Value.Should().Be(newWinnerId);
             stage.FindSlot("PF-S1")!.EntryId!.Value.Value.Should().Be(newLoserId);
+            var pfFixture = stage.FindFixtureByBracketPairKey("PF-P1")!;
             var finalFixture = stage.FindFixtureByBracketPairKey("T3-P1")!;
             var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
+            matches.Single(m => pfFixture.MatchIds.Contains(m.Id)).Result.Should().BeNull();
             matches.Single(m => finalFixture.MatchIds.Contains(m.Id)).Result.Should().BeNull();
         }
     }
@@ -336,17 +339,6 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
     {
         using var response = await client.PostAsync(uri, content: null);
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-    }
-
-    private static async Task AssertPfMaterializationReturnsMaterializationFailureViaHttpAsync(HttpClient client, StageId stageId)
-    {
-        using var response = await client.PostAsJsonAsync(
-            HostUris.MaterializeFromSlots(stageId),
-            new MaterializeCupFromOccupiedSlotsRequest(PairKeys: ["PF-P1"]));
-        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        var body = await response.Content.ReadAsStringAsync();
-        body.Should().Contain("Application.MaterializationFailure");
-        body.Should().Contain("PF-P1");
     }
 
     private static async Task MaterializeCupPairViaHttpOrThrowAsync(HttpClient client, StageId stageId, string pairKey)
