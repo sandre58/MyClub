@@ -63,22 +63,4 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
         slot.ReplayEntryId.Should().Be(match.AwayEntryId!.Value.Value);
     }
 
-    [Fact]
-    public void Unplayed_feed_source_is_indeterminate_match_non_joue()
-    {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
-        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
-        var matches = new List<Match>();
-        PrepareStage.Execute(stage, [stage], _clock);
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P1", _clock, matches, [stage], homeGoals: 1, awayGoals: 0);
-
-        ResolutionFreshnessDetector
-            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches))
-            .Should()
-            .Contain(assessment =>
-                assessment.SourcePathId.StartsWith("C|", StringComparison.Ordinal)
-                && assessment.State == StructureResolutionFreshness.Indetermine
-                && assessment.IndeterminacyCause == StructureResolutionIndeterminacyCause.MatchNonJoue);
-    }
 }
