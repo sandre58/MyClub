@@ -426,10 +426,10 @@ public static class ResolutionFreshnessDetector
             return;
         }
 
-        RememberDependencies(
-            occupant,
-            source.Id.Value,
-            [outcome.WinnerEntryId.Value, outcome.LoserEntryId.Value]);
+        var dependencyEntry = cupForm.Outcome == ProgressionOutcome.Winner
+            ? outcome.WinnerEntryId.Value
+            : outcome.LoserEntryId.Value;
+        RememberDependencies(occupant, source.Id.Value, [dependencyEntry]);
         var fingerprint = ResolutionUpstreamFingerprint.ForProgressionOutcome(outcome, cupForm.Outcome);
         if (string.Equals(fingerprint, occupant.Fingerprint, StringComparison.Ordinal))
         {

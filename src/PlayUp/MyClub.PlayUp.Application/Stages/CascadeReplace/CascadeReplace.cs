@@ -84,8 +84,21 @@ public static class CascadeReplace
         var touchedStages = new HashSet<Guid>();
         foreach (var node in order)
         {
+            var playedBefore = played.Count;
             Apply(node, competition, stages, matches, clock, played, replacements);
             touchedStages.Add(node.StageId);
+            var stage = stages.First(candidate => candidate.Id.Value == node.StageId);
+            var newlyInvalidated = played
+                .Skip(playedBefore)
+                .Where(row => row.StageId == node.StageId)
+                .Select(row => CascadeReplaceTreeDownstream.BracketPairKeyForMatch(stage, row.MatchId))
+                .OfType<string>();
+            CascadeReplaceTreeDownstream.PropagateFromInvalidatedPairs(
+                stage,
+                newlyInvalidated,
+                matches,
+                clock,
+                played);
             CascadeReplaceDownstreamRelease.ReleaseIndeterminateSlots(
                 competition,
                 touchedStages,
@@ -219,7 +232,7 @@ public static class CascadeReplace
             node.StageId == selected.StageId && node.SourcePathId == selected.SourcePathId);
         origin.IsOrigin = true;
 
-        var forward = Edges(nodes);
+        var forward = Edges(stages, nodes);
         var closure = Closure(origin, nodes, forward);
         if (HasCycle(closure, forward))
         {
@@ -390,15 +403,45 @@ public static class CascadeReplace
         && (target.Target != StructureResolutionOccupantTarget.Group
             || assessment.GroupId == target.GroupId);
 
-    private static Dictionary<ResolutionNode, List<ResolutionNode>> Edges(IReadOnlyList<ResolutionNode> nodes)
+    private static bool ShareCupFormSourcePair(ResolutionNode left, ResolutionNode right)
+    {
+        if (!CupFormFeedPath.TryParse(left.SourcePathId, out var leftPath)
+            || !CupFormFeedPath.TryParse(right.SourcePathId, out var rightPath))
+        {
+            return false;
+        }
+
+        return leftPath.SourceStageId == rightPath.SourceStageId
+            && string.Equals(leftPath.SourcePairKey, rightPath.SourcePairKey, StringComparison.Ordinal);
+    }
+
+    private static Dictionary<ResolutionNode, List<ResolutionNode>> Edges(
+        IReadOnlyList<Stage> stages,
+        IReadOnlyList<ResolutionNode> nodes)
     {
         var edges = nodes.ToDictionary(node => node, _ => new List<ResolutionNode>());
+        var stagesById = stages.ToDictionary(stage => stage.Id.Value);
         foreach (var upstream in nodes)
         {
             foreach (var downstream in nodes)
             {
                 if (ReferenceEquals(upstream, downstream))
                 {
+                    continue;
+                }
+
+                if (ShareCupFormSourcePair(upstream, downstream))
+                {
+                    continue;
+                }
+
+                if (TryCupFormStructuralEdge(stagesById, upstream, downstream, out var structural))
+                {
+                    if (structural)
+                    {
+                        edges[upstream].Add(downstream);
+                    }
+
                     continue;
                 }
 
@@ -411,6 +454,49 @@ public static class CascadeReplace
         }
 
         return edges;
+    }
+
+    private static bool TryCupFormStructuralEdge(
+        IReadOnlyDictionary<Guid, Stage> stagesById,
+        ResolutionNode upstream,
+        ResolutionNode downstream,
+        out bool isEdge)
+    {
+        isEdge = false;
+        if (!CupFormFeedPath.TryParse(downstream.SourcePathId, out var downstreamPath))
+        {
+            return false;
+        }
+
+        if (!CupFormFeedPath.TryParse(upstream.SourcePathId, out var upstreamPath))
+        {
+            return false;
+        }
+
+        if (downstreamPath.SourceStageId != upstreamPath.SourceStageId)
+        {
+            return true;
+        }
+
+        if (!stagesById.TryGetValue(downstreamPath.SourceStageId, out var stage))
+        {
+            return true;
+        }
+
+        if (stage.FindBracketPair(downstreamPath.SourcePairKey) is not { } confrontation)
+        {
+            return true;
+        }
+
+        isEdge = string.Equals(
+                upstreamPath.DestinationSlotKey,
+                confrontation.SlotAKey,
+                StringComparison.Ordinal)
+            || string.Equals(
+                upstreamPath.DestinationSlotKey,
+                confrontation.SlotBKey,
+                StringComparison.Ordinal);
+        return true;
     }
 
     private static List<ResolutionNode> Closure(
