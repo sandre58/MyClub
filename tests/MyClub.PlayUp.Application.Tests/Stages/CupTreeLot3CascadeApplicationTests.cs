@@ -60,23 +60,20 @@ public sealed class CupTreeLot3CascadeApplicationTests
     [Fact]
     public void Quarter_corrected_after_semi_played_cascade_replaces_semi_releases_final_and_rotates_token()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 2, 2, thirdPlace: false);
-        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 2);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureEightTeamThreeRoundCup(_clock);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         PrepareStage.Execute(stage, [stage], _clock);
+        CupTreeLot3TestScaffold.MaterializeEntireEntryRound(competition, stage, _clock, _matches, [stage]);
+        CupTreeLot3TestScaffold.PlayAllBracketPairsThroughRound(competition, stage, 2, _clock, _matches, [stage]);
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P1", _clock, _matches, [stage], homeGoals: 2, awayGoals: 0);
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P2", _clock, _matches, [stage], homeGoals: 1, awayGoals: 0);
-        CupTreeLot3TestScaffold.Track(
-            _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "T2-P1", _clock, _matches, [stage], homeGoals: 3, awayGoals: 1);
+            competition, stage, "T3-P1", _clock, _matches, [stage], homeGoals: 3, awayGoals: 1);
 
         var quarterFixture = stage.FindFixtureByBracketPairKey("P1")!;
         var quarterMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, quarterFixture);
         var semiFixture = stage.FindFixtureByBracketPairKey("T2-P1")!;
         var semiMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, semiFixture);
+        var finalFixture = stage.FindFixtureByBracketPairKey("T3-P1")!;
+        var finalMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, finalFixture);
         quarterMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
 
         var origin = stage.FindSlot("T2-S1")!;
@@ -91,13 +88,15 @@ public sealed class CupTreeLot3CascadeApplicationTests
 
         var planned = CascadeReplace.Plan(competition, stage.Id, target, stages, matches, _clock);
         planned.PlayedMatches.Should().Contain(row => row.MatchId == semiMatch.Id.Value);
+        planned.PlayedMatches.Should().Contain(row => row.MatchId == finalMatch.Id.Value);
 
         CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
 
         semiMatch.Status.Should().Be(MatchStatus.Scheduled);
         semiMatch.Result.Should().BeNull();
+        finalMatch.Result.Should().BeNull();
         stage.FindSlot("T2-S1")!.EntryId.Should().Be(quarterMatch.AwayEntryId);
-        stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
+        stage.FindSlot("T3-S1")!.EntryId.Should().BeNull("invalidated final side released after cascade");
         CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
         planned.VersionToken.Should().Be(tokenBefore);
 
@@ -216,29 +215,25 @@ public sealed class CupTreeLot3CascadeApplicationTests
         semiMatch.Result.Should().NotBeNull("semi score was corrected before cascade");
         pfMatch.Result.Should().BeNull();
         finalMatch.Result.Should().BeNull();
-        stage.FindSlot("T3-S1")!.EntryId.Should().NotBeNull();
+        stage.FindSlot("T4-S1")!.EntryId.Should().Be(semiMatch.AwayEntryId);
+        stage.FindSlot("PF-S1")!.EntryId.Should().Be(semiMatch.HomeEntryId);
     }
 
     [Fact]
     public void Tree_12_6_3_round1_correction_cascades_across_tree_and_peer_sortie_with_one_token()
     {
-        var (competition, cup) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 2, 2, thirdPlace: false);
+        var (competition, cup) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, thirdPlace: false);
         var peer = CupTreeLot3TestScaffold.CreatePeer(competition, _clock, slotCount: 1);
-        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, cup, _clock, 2);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, cup, _clock, 12);
+        CupTreeLot3TestScaffold.WireTerminalSortiesToPeer(competition, cup, peer, _clock);
         PrepareStage.Execute(cup, [cup, peer], _clock);
-        CupTreeLot3TestScaffold.WireTerminalSortiesToPeer(competition, cup, peer, _clock, "S1");
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, cup, "P1", _clock, _matches, [cup, peer], homeGoals: 2, awayGoals: 0);
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, cup, "P2", _clock, _matches, [cup, peer], homeGoals: 1, awayGoals: 0);
-        CupTreeLot3TestScaffold.Track(
-            _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, cup, ["T2-P1"], _matches, _clock, [cup, peer]));
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, cup, "T2-P1", _clock, _matches, [cup, peer], homeGoals: 2, awayGoals: 1);
+        CupTreeLot3TestScaffold.MaterializeEntireEntryRound(competition, cup, _clock, _matches, [cup, peer]);
+        CupTreeLot3TestScaffold.PlayAllBracketPairsThroughRound(competition, cup, 3, _clock, _matches, [cup, peer]);
 
         peer.FindSlot("S1")!.EntryId.Should().NotBeNull();
-        var peerWinnerBefore = peer.FindSlot("S1")!.EntryId!.Value;
+        peer.FindSlot("S2")!.EntryId.Should().NotBeNull();
+        peer.FindSlot("S3")!.EntryId.Should().NotBeNull();
+        var peerBefore = peer.Slots.Select(slot => slot.EntryId).ToArray();
 
         var p1Fixture = cup.FindFixtureByBracketPairKey("P1")!;
         var p1Match = CupTreeLot3TestScaffold.MatchForFixture(cup, _matches, p1Fixture);
@@ -252,52 +247,47 @@ public sealed class CupTreeLot3CascadeApplicationTests
             stale.EntryId!.Value.Value,
             "T2-S1",
             null);
-        var tokenCup = CascadeReplaceVersion.Compute(stages, matches);
+        var tokenBefore = CascadeReplaceVersion.Compute(stages, matches);
         var planned = CascadeReplace.Plan(competition, cup.Id, target, stages, matches, _clock);
-        planned.VersionToken.Should().Be(tokenCup);
+        planned.VersionToken.Should().Be(tokenBefore);
 
         CascadeReplace.Execute(competition, cup.Id, target, stages, matches, _clock);
 
-        peer.FindSlot("S1")!.EntryId.Should().NotBe(peerWinnerBefore);
-        CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenCup);
+        peer.Slots.Select(slot => slot.EntryId).Should().NotBeEquivalentTo(peerBefore);
+        CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
     }
 
     [Fact]
-    public void Tree_12_6_3_round3_correction_cascades_from_terminal_pair_feed()
+    public void Tree_12_6_3_round3_correction_cascades_to_peer_exit()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, thirdPlace: false);
-        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 12);
-        PrepareStage.Execute(stage, [stage], _clock);
-        CupTreeLot3TestScaffold.MaterializeEntireEntryRound(competition, stage, _clock, _matches, [stage]);
-        CupTreeLot3TestScaffold.PlayAllPairsInRound(competition, stage, 1, _clock, _matches, [stage]);
-        CupTreeLot3TestScaffold.PlayAllPairsInRound(competition, stage, 2, _clock, _matches, [stage]);
-        CupTreeLot3TestScaffold.PlayAllPairsInRound(competition, stage, 3, _clock, _matches, [stage]);
+        var (competition, cup) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, thirdPlace: false);
+        var peer = CupTreeLot3TestScaffold.CreatePeer(competition, _clock, slotCount: 1);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, cup, _clock, 12);
+        CupTreeLot3TestScaffold.WireTerminalSortiesToPeer(competition, cup, peer, _clock);
+        PrepareStage.Execute(cup, [cup, peer], _clock);
+        CupTreeLot3TestScaffold.MaterializeEntireEntryRound(competition, cup, _clock, _matches, [cup, peer]);
+        CupTreeLot3TestScaffold.PlayAllBracketPairsThroughRound(competition, cup, 3, _clock, _matches, [cup, peer]);
 
-        var (_, terminalMatch) = CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
+        var terminalFixture = cup.FindFixtureByBracketPairKey("T3-P1")!;
+        var terminalMatch = CupTreeLot3TestScaffold.MatchForFixture(cup, _matches, terminalFixture);
+        var peerOccupantBefore = peer.FindSlot("S1")!.EntryId;
+        peerOccupantBefore.Should().NotBeNull();
+        terminalMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
+
+        var stale = CupTreeLot3TestScaffold.RequireStaleSlot(
             competition,
-            stage,
-            "T3-P1",
-            _clock,
+            [cup, peer],
             _matches,
-            [stage],
-            homeGoals: 1,
-            awayGoals: 0);
-
-        var entryFixture = stage.FindFixtureByBracketPairKey("P1")!;
-        var entryMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, entryFixture);
-        entryMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
-
-        var stale = CupTreeLot3TestScaffold.RequireStaleSlot(competition, [stage], _matches);
-        var stages = new List<Stage> { stage };
+            assessment => assessment.StageId == peer.Id.Value);
+        var stages = new List<Stage> { cup, peer };
         var matches = _matches.ToList();
-        var before = stale.EntryId;
         var target = CupTreeLot3TestScaffold.TargetForAssessment(stale);
+        var tokenBefore = CascadeReplaceVersion.Compute(stages, matches);
 
-        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, peer.Id, target, stages, matches, _clock);
 
-        terminalMatch.Result.Should().BeNull();
-        terminalMatch.Status.Should().Be(MatchStatus.Scheduled);
-        stage.FindSlot(stale.SlotKey!)!.EntryId.Should().NotBe(before);
+        peer.FindSlot(stale.SlotKey!)!.EntryId.Should().NotBe(peerOccupantBefore);
+        CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
     }
 
     [Fact]
@@ -347,10 +337,11 @@ public sealed class CupTreeLot3CascadeApplicationTests
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], homeGoals: 1, awayGoals: 0);
 
+        var legTwoScore = legs[1].Result!.Score;
         legs[1].CorrectMatchResult(
             new MatchResult(
                 ResultType.Played,
-                new Score(1, 1),
+                legTwoScore,
                 extraTimePlayed: true,
                 new PenaltyShootoutScore(4, 5)),
             _clock);
@@ -367,7 +358,6 @@ public sealed class CupTreeLot3CascadeApplicationTests
 
         CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
 
-        CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
         CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
         stage.FindSlot("T2-S1")!.EntryId.Should().NotBeNull();
     }
@@ -617,18 +607,13 @@ public sealed class CupTreeLot3CascadeApplicationTests
     [Fact]
     public void Quarter_corrected_after_semi_played_played_final_downstream_cleared()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 2, 2, thirdPlace: false);
-        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 2);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureEightTeamThreeRoundCup(_clock);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         PrepareStage.Execute(stage, [stage], _clock);
+        CupTreeLot3TestScaffold.MaterializeEntireEntryRound(competition, stage, _clock, _matches, [stage]);
+        CupTreeLot3TestScaffold.PlayAllBracketPairsThroughRound(competition, stage, 2, _clock, _matches, [stage]);
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P1", _clock, _matches, [stage], homeGoals: 2, awayGoals: 0);
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P2", _clock, _matches, [stage], homeGoals: 1, awayGoals: 0);
-        CupTreeLot3TestScaffold.Track(
-            _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
-        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "T2-P1", _clock, _matches, [stage], homeGoals: 2, awayGoals: 1);
+            competition, stage, "T3-P1", _clock, _matches, [stage], homeGoals: 2, awayGoals: 1);
 
         var quarterFixture = stage.FindFixtureByBracketPairKey("P1")!;
         var quarterMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, quarterFixture);
@@ -645,10 +630,11 @@ public sealed class CupTreeLot3CascadeApplicationTests
 
         CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
 
-        var finalFixture = stage.FindFixtureByBracketPairKey("T2-P1")!;
+        var finalFixture = stage.FindFixtureByBracketPairKey("T3-P1")!;
         var finalMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, matches, finalFixture);
         finalMatch.Result.Should().BeNull();
         finalMatch.Status.Should().Be(MatchStatus.Scheduled);
+        stage.FindSlot("T3-S1")!.EntryId.Should().BeNull();
         stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
     }
 }

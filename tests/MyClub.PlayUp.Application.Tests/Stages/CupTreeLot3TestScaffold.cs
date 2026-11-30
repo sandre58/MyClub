@@ -222,18 +222,14 @@ internal static class CupTreeLot3TestScaffold
         var terminalRound = cup.Rounds.Single(round => round.CupTreeRoundNumber == terminalRoundNumber);
         var terminalPairCount = cup.BracketPairs
             .Count(pair => pair.RoundNumber == terminalRoundNumber && !pair.IsThirdPlace);
-        IReadOnlyList<string>? slotKeys = null;
-        if (destinationSlotKeys.Length > 0)
+        while (peer.Slots.Count < terminalPairCount)
         {
-            slotKeys = destinationSlotKeys;
+            peer.AddSlot($"S{peer.Slots.Count + 1}");
         }
-        else
-        {
-            for (var i = peer.Slots.Count + 1; i <= terminalPairCount; i++)
-            {
-                peer.AddSlot($"S{i}");
-            }
-        }
+
+        var slotKeys = destinationSlotKeys.Length > 0
+            ? destinationSlotKeys
+            : peer.Slots.Take(terminalPairCount).Select(slot => slot.SlotKey).ToArray();
 
         ReplaceStageProgressionRules.Execute(
             cup,
@@ -295,4 +291,39 @@ internal static class CupTreeLot3TestScaffold
                 competitionStages,
                 planEntireRound: true));
     }
+
+    public static void PlayAllBracketPairsThroughRound(
+        Competition competition,
+        Stage stage,
+        int throughRoundNumber,
+        IClock clock,
+        List<Match> matches,
+        IReadOnlyList<Stage> competitionStages,
+        int homeGoals = 2,
+        int awayGoals = 0)
+    {
+        for (var round = 1; round <= throughRoundNumber; round++)
+        {
+            foreach (var pairKey in stage.BracketPairs
+                         .Where(pair => pair.RoundNumber == round && !pair.IsThirdPlace)
+                         .Select(pair => pair.PairKey)
+                         .OrderBy(key => key, StringComparer.Ordinal))
+            {
+                PlayAndApplyIntraPhase(
+                    competition,
+                    stage,
+                    pairKey,
+                    clock,
+                    matches,
+                    competitionStages,
+                    homeGoals,
+                    awayGoals);
+            }
+        }
+    }
+
+    public static (Competition Competition, Stage Stage) ConfigureEightTeamThreeRoundCup(
+        IClock clock,
+        bool thirdPlace = false) =>
+        ConfigureCupTree(clock, 4, 3, thirdPlace);
 }

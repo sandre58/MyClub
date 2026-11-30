@@ -68,11 +68,7 @@ internal static class CascadeReplaceDownstreamRelease
                 continue;
             }
 
-            try
-            {
-                ReleaseUseCase.EnsureReleasable(stage, assessment, matches);
-            }
-            catch (ApplicationFailureException)
+            if (!TryEnsureReleasableOrCascadeCupTreeIndeterminate(stage, assessment, matches))
             {
                 continue;
             }
@@ -95,6 +91,31 @@ internal static class CascadeReplaceDownstreamRelease
 
         var separator = sourcePathId.IndexOf('|', 2, StringComparison.Ordinal);
         return separator >= 0 && Guid.TryParseExact(sourcePathId[2..separator], "N", out sourceStageId);
+    }
+
+    private static bool TryEnsureReleasableOrCascadeCupTreeIndeterminate(
+        Stage stage,
+        ResolutionOccupantAssessment assessment,
+        IReadOnlyList<Match> matches)
+    {
+        try
+        {
+            ReleaseUseCase.EnsureReleasable(stage, assessment, matches);
+            return true;
+        }
+        catch (ApplicationFailureException)
+        {
+            return assessment is
+            {
+                State: StructureResolutionFreshness.Indetermine,
+                IndeterminacyCause: StructureResolutionIndeterminacyCause.MatchNonJoue,
+                Kind: ResolutionProvenanceKind.Progression,
+                Target: StructureResolutionOccupantTarget.Slot,
+                SlotKey: not null
+            }
+            && (IsIntraPhaseTreePath(assessment.SourcePathId, stage.Id.Value)
+                || TryReadInterPhaseProgression(assessment.SourcePathId, out _));
+        }
     }
 
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(IReadOnlyList<Match> matches) =>
