@@ -77,6 +77,31 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
     }
 
     [IntegrationFact]
+    public async Task Put_progression_intents_same_stage_destination_returns_409_ProgressionSameStageDestination_Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var seed = await SeedKnockoutWithoutProgressionAsync(factory);
+
+        using var client = factory.CreateClient();
+        using var response = await client.PutAsJsonAsync(
+            ProgressionRulesUri(seed.StageId),
+            new ReplaceStageProgressionRulesRequest(
+            [
+                new ProgressionIntentRequest(
+                    IntentId: null,
+                    Order: 1,
+                    RoundId: seed.RoundId.Value,
+                    Outcome: ProgressionOutcome.Winner,
+                    DestinationStageId: seed.StageId.Value)
+            ]),
+            HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
+    }
+
+    [IntegrationFact]
     public async Task Put_clear_progression_after_population_consumed_returns_409_ProgressionFeedConsumed_R_Prog_OPS3_B2_Async()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -111,6 +136,18 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                 JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
                 _ => raw.ToString()
             };
+
+    private async Task<KnockoutOnlySeed> SeedKnockoutWithoutProgressionAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("G-OPS3-prog-host-refuse-same-stage", _clock)
+            .WithTeams("Home FC", "Away FC");
+
+        var quarter = situation.AddKnockoutStage("QF", "R1", ["S1", "S2"]);
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+
+        return new KnockoutOnlySeed(quarter.Id, quarter.Rounds[0].Id);
+    }
 
     private async Task<AppliedDrawSeed> SeedAppliedDrawWithoutProgressionAsync(PlayUpWebApplicationFactory factory)
     {
@@ -147,7 +184,8 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source]);
 
         var home = situation.Competition.Entries[0].Id;
         var away = situation.Competition.Entries[1].Id;
@@ -185,7 +223,8 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source]);
 
         var home = situation.Competition.Entries[0].Id;
         var away = situation.Competition.Entries[1].Id;
@@ -202,6 +241,8 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
 
         return new ConsumedPopulationSeed(source.Id);
     }
+
+    private sealed record KnockoutOnlySeed(StageId StageId, RoundId RoundId);
 
     private sealed record AppliedDrawSeed(
         StageId QuarterStageId,

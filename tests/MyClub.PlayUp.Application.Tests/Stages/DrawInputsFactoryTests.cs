@@ -24,11 +24,7 @@ public sealed class DrawInputsFactoryTests
         var competition = CreateCompetition.Execute("FailClosed", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(2),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
 
         var act = () => DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
 
@@ -50,7 +46,8 @@ public sealed class DrawInputsFactoryTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -81,7 +78,8 @@ public sealed class DrawInputsFactoryTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -107,7 +105,7 @@ public sealed class DrawInputsFactoryTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
@@ -128,11 +126,7 @@ public sealed class DrawInputsFactoryTests
         var competition = CreateCompetition.Execute("SlotF", _clock);
         var a = AddEntry.Execute(competition, "A", _clock).Id;
         var b = AddEntry.Execute(competition, "B", _clock).Id;
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(2),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
 
         var slotKey = stage.Slots[0].SlotKey;

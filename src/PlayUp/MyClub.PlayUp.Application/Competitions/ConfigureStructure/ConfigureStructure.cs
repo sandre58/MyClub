@@ -30,16 +30,19 @@ public static class ConfigureStructure
     /// <param name="primaryStage">Existing first stage when present; otherwise null.</param>
     /// <param name="intent">Typed format intent.</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">All competition stages (cross-phase progression context).</param>
     /// <returns>Stage (possibly new) ready for persistence.</returns>
     public static ConfigureStructureResult Execute(
         Competition competition,
         Stage? primaryStage,
         StructureIntent intent,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (competition.Status is CompetitionStatus.Running
             or CompetitionStatus.Suspended
@@ -91,6 +94,15 @@ public static class ConfigureStructure
 
             StructureSkeleton.EnsureSameKind(primaryStage, intent.Format);
 
+            if (primaryStage.HasCupShape
+                && intent.Format is StructureFormatKind.Cup
+                && !intent.IsCupTree)
+            {
+                throw new ApplicationFailureException(
+                    "Cup tree stages require firstRoundConfrontations, roundCount, and thirdPlace on rebuild — bracketSize alone is not allowed.",
+                    ApplicationErrorCodes.CupTreeRebuildRequiresShape);
+            }
+
             stage = primaryStage;
             if (!string.Equals(stage.Name.Value, intent.StageName, StringComparison.Ordinal))
             {
@@ -98,10 +110,11 @@ public static class ConfigureStructure
             }
 
             StageStructureEditGuard.EnsureEditable(stage, competition);
-            rebuildImpact = StructureSkeleton.Clear(stage, clock);
+            rebuildImpact = StructureSkeleton.Clear(stage, clock, competitionStages);
         }
 
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock);
+        var applyContext = stageCreated ? [stage] : competitionStages;
+        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, applyContext);
         return new ConfigureStructureResult(stage, stageCreated, rebuildImpact);
     }
 }

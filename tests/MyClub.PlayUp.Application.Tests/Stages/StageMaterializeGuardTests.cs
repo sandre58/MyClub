@@ -25,7 +25,7 @@ public sealed class StageMaterializeGuardTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
 
-        var act = () => MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var act = () => MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }

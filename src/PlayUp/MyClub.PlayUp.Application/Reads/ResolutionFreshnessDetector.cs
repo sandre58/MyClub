@@ -624,10 +624,10 @@ public static class ResolutionFreshnessDetector
         }
 
         return (from extra in composition
-            where !pool.Contains(extra)
-            select draw.Kind == DrawResolutionKind.Group
-                ? stage.Groups.Any(@group => @group.EntryIds.Contains(extra))
-                : stage.Slots.Any(slot => slot.EntryId == extra)).Any(placed => !placed);
+                where !pool.Contains(extra)
+                select draw.Kind == DrawResolutionKind.Group
+                    ? stage.Groups.Any(@group => @group.EntryIds.Contains(extra))
+                    : stage.Slots.Any(slot => slot.EntryId == extra)).Any(placed => !placed);
     }
 
     /// <summary>

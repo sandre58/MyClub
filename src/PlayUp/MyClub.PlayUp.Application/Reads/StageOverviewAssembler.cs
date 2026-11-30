@@ -22,24 +22,23 @@ public static class StageOverviewAssembler
     /// </summary>
     /// <param name="stage">Loaded stage (with relations).</param>
     /// <param name="competition">Owning competition for entry display names.</param>
-    /// <param name="competitionStages">Competition stages for inbound feed classification (defaults to target only).</param>
+    /// <param name="competitionStages">Competition stages for inbound feed classification.</param>
     /// <param name="participantSnapshots">Participant rows for Group Draft release coherence. Empty when not needed.</param>
     /// <param name="hasAttachedMatches">When set, overrides skeleton attachment detection for action projection.</param>
     /// <returns>The assembled overview.</returns>
     public static StageOverviewDto Assemble(
         Stage stage,
         Competition competition,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchParticipantSnapshot>? participantSnapshots = null,
         bool? hasAttachedMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
-
-        var stagesForFeeds = competitionStages ?? [stage];
+        ArgumentNullException.ThrowIfNull(competitionStages);
         var actionContext = new DrawActionContext(
             stage,
-            stagesForFeeds,
+            competitionStages,
             participantSnapshots ?? [],
             hasAttachedMatches ?? StructureSkeleton.CountAttachedMatches(stage) > 0);
 
@@ -63,7 +62,7 @@ public static class StageOverviewAssembler
                 covered.Contains(slot.SlotKey)))
             .ToArray();
 
-        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, stagesForFeeds);
+        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, competitionStages);
 
         var draws = stage.Draws
             .Select(draw => MapDraw(
@@ -87,7 +86,7 @@ public static class StageOverviewAssembler
             .ToArray();
 
         var drawBracketLaunchFacts =
-            StageDrawBracketLaunchClassifier.TryClassify(stage, stagesForFeeds);
+            StageDrawBracketLaunchClassifier.TryClassify(stage, competitionStages);
 
         return new StageOverviewDto(
             stage.Id.Value,

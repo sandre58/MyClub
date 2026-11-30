@@ -55,22 +55,10 @@ public sealed class NullableMatchParticipantsMigrationTests : IAsyncLifetime
             var migrator = context.Database.GetService<IMigrator>();
             await migrator.MigrateAsync(MigrationBeforeNullableParticipants).ConfigureAwait(false);
 
-            var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-            var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
-            var competition = Competition.Create(new CompetitionName("Legacy"), SampleRegulations.Standard(), _clock);
-            home = competition.AddEntry(TeamId.New(), "Alpha", _clock).Id;
-            away = competition.AddEntry(TeamId.New(), "Beta", _clock).Id;
-            var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
-            competition.AddStage(stage.Id, _clock);
-            var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-            matchId = match.Id;
-            competitions.Add(competition);
-            stages.Add(stage);
-            matches.Add(match);
-            await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+            var seed = await LegacyPersistenceSqlSeed.SeedScheduledMatchAsync(context).ConfigureAwait(false);
+            matchId = seed.MatchId;
+            home = seed.HomeEntryId;
+            away = seed.AwayEntryId;
         }
 
         using (var scope = provider.CreateScope())

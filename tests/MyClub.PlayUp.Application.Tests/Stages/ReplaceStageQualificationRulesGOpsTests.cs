@@ -39,8 +39,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -48,7 +48,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [stage]);
         materialize.CreatedMatches.Should().NotBeEmpty();
         var attached = materialize.CreatedMatches.ToList();
 
@@ -213,7 +214,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
                         downstream.Id.Value,
                         RankingScope.Overall)
                 ],
-                _clock);
+                _clock,
+                [upstream]);
         }
 
         return (upstream, downstream, stages);

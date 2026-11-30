@@ -167,16 +167,12 @@ public sealed class StructureUseCaseTests
     public void StructureSkeleton_Clear_removes_fixtures_before_bracket_pairs()
     {
         var competition = CreateCompetition.Execute("Cup-Clear", _clock);
-        var result = ConfigureStructure.Execute(
-            competition,
-            primaryStage: null,
-            StructureIntent.Cup(4),
-            _clock);
+        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Cup(4), _clock, []);
         var stage = result.Stage;
         var pair = stage.BracketPairs.First(p => p.PairKey == "P1");
         stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
-        var impact = StructureSkeleton.Clear(stage, _clock);
+        var impact = StructureSkeleton.Clear(stage, _clock, [stage]);
 
         impact.ClearedRounds.Should().Be(1);
         stage.Rounds.Should().BeEmpty();
@@ -196,11 +192,7 @@ public sealed class StructureUseCaseTests
     public void ConfigureStructure_swiss_sets_settings_without_matchdays()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var result = ConfigureStructure.Execute(
-            competition,
-            primaryStage: null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Swiss(3), _clock, []);
 
         result.Stage.IsSwiss.Should().BeTrue();
         result.Stage.SwissSettings!.RoundCount.Should().Be(3);
@@ -216,11 +208,7 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("Swiss Ready", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(4), _clock, []);
         var view = StructureViewAssembler.Assemble(competition, [configured.Stage]);
 
         view.Format.Kind.Should().Be(StructureFormatKind.Swiss);
@@ -246,11 +234,7 @@ public sealed class StructureUseCaseTests
 
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         var view = StructureViewAssembler.Assemble(competition, [configured.Stage]);
 
         view.Format.Kind.Should().Be(StructureFormatKind.Championship);
@@ -271,7 +255,8 @@ public sealed class StructureUseCaseTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         ReplaceStageDrawRules.Execute(
             configured.Stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -296,7 +281,8 @@ public sealed class StructureUseCaseTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
@@ -304,15 +290,17 @@ public sealed class StructureUseCaseTests
             _clock);
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -356,21 +344,13 @@ public sealed class StructureUseCaseTests
         var cupCompetition = CreateCompetition.Execute("Cup N", _clock);
         AddEntry.Execute(cupCompetition, "A", _clock);
         AddEntry.Execute(cupCompetition, "B", _clock);
-        var cup = ConfigureStructure.Execute(
-            cupCompetition,
-            null,
-            StructureIntent.Cup(8),
-            _clock);
+        var cup = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(8), _clock, []);
         var cupHub = StructureViewAssembler.Assemble(cupCompetition, [cup.Stage]).Stages.Single();
         cupHub.CompositionCapacity.Should().Be(8);
 
         // Multi-round Coupe: 14 form units (QF+SF+F) ⇒ Places N = 8 entry places.
         var multiCompetition = CreateCompetition.Execute("Cup multi N", _clock);
-        var multi = ConfigureStructure.Execute(
-            multiCompetition,
-            null,
-            StructureIntent.Cup(8),
-            _clock);
+        var multi = ConfigureStructure.Execute(multiCompetition, null, StructureIntent.Cup(8), _clock, []);
         multi.Stage.AddRound("Demis", _clock);
         multi.Stage.AddRound("Finale", _clock);
         foreach (var key in new[] { "SF-1-A", "SF-1-B", "SF-2-A", "SF-2-B", "F-A", "F-B" })
@@ -389,11 +369,7 @@ public sealed class StructureUseCaseTests
         AddEntry.Execute(championshipCompetition, "A", _clock);
         AddEntry.Execute(championshipCompetition, "B", _clock);
         AddEntry.Execute(championshipCompetition, "C", _clock);
-        var championship = ConfigureStructure.Execute(
-            championshipCompetition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var championship = ConfigureStructure.Execute(championshipCompetition, null, StructureIntent.Championship(), _clock, []);
         var championshipHub = StructureViewAssembler
             .Assemble(championshipCompetition, [championship.Stage])
             .Stages.Single();
@@ -409,11 +385,7 @@ public sealed class StructureUseCaseTests
         var swissCompetition = CreateCompetition.Execute("Swiss N", _clock);
         AddEntry.Execute(swissCompetition, "A", _clock);
         AddEntry.Execute(swissCompetition, "B", _clock);
-        var swiss = ConfigureStructure.Execute(
-            swissCompetition,
-            null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var swiss = ConfigureStructure.Execute(swissCompetition, null, StructureIntent.Swiss(3), _clock, []);
         StructureViewAssembler.Assemble(swissCompetition, [swiss.Stage])
             .Stages.Single()
             .CompositionCapacity.Should()
@@ -428,7 +400,8 @@ public sealed class StructureUseCaseTests
             groupsCompetition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock);
+            _clock,
+            []);
         groups.Stage.PlacesPerGroup.Should().Be(4);
         var groupsHub = StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage]).Stages.Single();
         groupsHub.CompositionCapacity.Should().Be(8);
@@ -454,7 +427,8 @@ public sealed class StructureUseCaseTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock);
+            _clock,
+            []);
         ReplaceStageDrawRules.Execute(
             groups.Stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -471,11 +445,7 @@ public sealed class StructureUseCaseTests
     public void StructureView_includes_rename_when_stage_is_Draft_C18()
     {
         var competition = CreateCompetition.Execute("C18 Draft", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
 
         var hub = StructureViewAssembler.Assemble(competition, [configured.Stage]).Stages.Single();
 
@@ -487,11 +457,7 @@ public sealed class StructureUseCaseTests
     public void StructureView_includes_rename_when_stage_is_Suspended_C18()
     {
         var competition = CreateCompetition.Execute("C18 Suspended", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
         configured.Stage.Suspend(_clock);
@@ -506,11 +472,7 @@ public sealed class StructureUseCaseTests
     public void StructureView_omits_rename_when_stage_is_Completed_C18()
     {
         var competition = CreateCompetition.Execute("C18 Completed", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
         configured.Stage.Complete(_clock);
@@ -525,14 +487,15 @@ public sealed class StructureUseCaseTests
     public void StructureView_includes_rename_when_competition_Completed_but_stage_still_Running_C18_R2()
     {
         var competition = CreateCompetition.Execute("C18 R2", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(configured.Stage, competition, [e1, e2], _clock);
+        ReplaceStageAffectationAuthoring.Execute(
+            configured.Stage,
+            competition,
+            [e1, e2],
+            _clock,
+            [configured.Stage]);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
         competition.Prepare(_clock);
@@ -550,11 +513,7 @@ public sealed class StructureUseCaseTests
     public void StructureView_exposes_rename_and_standing_when_stage_is_Running_classifying()
     {
         var competition = CreateCompetition.Execute("RenameActions", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
 
@@ -570,14 +529,15 @@ public sealed class StructureUseCaseTests
     public void StructureView_exposes_operational_actions_when_stage_is_Ready_without_production()
     {
         var competition = CreateCompetition.Execute("ReadyOps", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(configured.Stage, competition, [e1, e2], _clock);
+        ReplaceStageAffectationAuthoring.Execute(
+            configured.Stage,
+            competition,
+            [e1, e2],
+            _clock,
+            [configured.Stage]);
         configured.Stage.Prepare(_clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [configured.Stage]).Stages.Single();

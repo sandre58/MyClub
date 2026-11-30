@@ -53,7 +53,7 @@ internal static partial class ScenarioOrchestration
         var side = competition.AddEntry(TeamId.New(), "Gamma", context.Clock).Id;
         _ = competition.AddEntry(TeamId.New(), "Delta", context.Clock);
         cup.AddResolvedPopulationEntry(side, context.Clock);
-        cup.AssignEntryToSlot("F-B", side);
+        cup.AssignEntryToSlot("F-B", side, [cup]);
         var final = Match.Create(competition.Id, cup.Id, leader, side, context.Clock);
         cup.AttachMatch(cup.Rounds[0].Fixtures[0].Id, final.Id, legIndex: 1, context.Clock);
         leagueMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
@@ -76,7 +76,7 @@ internal static partial class ScenarioOrchestration
         var opponent = competition.AddEntry(TeamId.New(), "Gamma", context.Clock).Id;
         _ = competition.AddEntry(TeamId.New(), "Delta", context.Clock);
         cup.AddResolvedPopulationEntry(opponent, context.Clock);
-        cup.AssignEntryToSlot("F-B", opponent);
+        cup.AssignEntryToSlot("F-B", opponent, [cup]);
         var final = Match.Create(competition.Id, cup.Id, leader, opponent, context.Clock);
         cup.AttachMatch(cup.Rounds[0].Fixtures[0].Id, final.Id, legIndex: 1, context.Clock);
         final.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), context.Clock);
@@ -165,7 +165,7 @@ internal static partial class ScenarioOrchestration
             context.Clock);
         var champ = final.FindSlot("Champ")!.EntryId!.Value;
         final.AddResolvedPopulationEntry(gamma, context.Clock);
-        final.AssignEntryToSlot("Finalist", gamma);
+        final.AssignEntryToSlot("Finalist", gamma, [final]);
         var finalMatch = Match.Create(competition.Id, final.Id, champ, gamma, context.Clock);
         final.AttachMatch(final.Rounds[0].Fixtures[0].Id, finalMatch.Id, legIndex: 1, context.Clock);
         groupMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
@@ -202,7 +202,7 @@ internal static partial class ScenarioOrchestration
         leagueMatch.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), context.Clock);
         ApplyRank(league, terminal, [leader, challenger], [leagueMatch], 1, "Champ", context.Clock);
         terminal.AddResolvedPopulationEntry(side, context.Clock);
-        terminal.AssignEntryToSlot("Finalist", side);
+        terminal.AssignEntryToSlot("Finalist", side, [terminal]);
         PrepareStage.Execute(terminal, [league, terminal], context.Clock);
         terminal.Start(context.Clock);
         terminal.Complete(context.Clock);
@@ -232,9 +232,9 @@ internal static partial class ScenarioOrchestration
         stage.ReplaceBracketPairs([new BracketPair("P1", "Direct", "Visiteur")]);
         stage.AddFixture(stage.Rounds[0].Id, context.Clock, "Direct", "Visiteur", "P1");
         stage.AddResolvedPopulationEntry(entry, context.Clock);
-        stage.AssignEntryToSlot("Direct", entry);
+        stage.AssignEntryToSlot("Direct", entry, [stage]);
         stage.AddResolvedPopulationEntry(visitor, context.Clock);
-        stage.AssignEntryToSlot("Visiteur", visitor);
+        stage.AssignEntryToSlot("Visiteur", visitor, [stage]);
         SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         context.Stages.Add(stage);
     }

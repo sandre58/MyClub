@@ -41,7 +41,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
 
         var act = () => RevertToDraft.Execute(stage, materialized.CreatedMatches, _clock);
         act.Should().Throw<ApplicationFailureException>()
@@ -56,7 +56,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         stage.Start(_clock);
 
         SuspendStage.Execute(stage, materialized.CreatedMatches, _clock);
@@ -73,7 +73,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         stage.Start(_clock);
         materialized.CreatedMatches[0].Finish(
             new MatchResult(ResultType.Played, new Score(1, 0)),
@@ -92,7 +92,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         stage.Start(_clock);
         materialized.CreatedMatches[0].Start(_clock);
 
@@ -109,7 +109,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         stage.Start(_clock);
         materialized.CreatedMatches[0].Start(_clock);
         materialized.CreatedMatches[0].Finish(
@@ -129,7 +129,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         stage.Start(_clock);
 
         RevertToReady.Execute(stage, materialized.CreatedMatches, _clock);
@@ -145,7 +145,7 @@ public sealed class RevertStageLifecycleTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         stage.Start(_clock);
         stage.Suspend(_clock);
 

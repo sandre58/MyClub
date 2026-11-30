@@ -55,7 +55,7 @@ public sealed class ReplaceStageQualificationRulesStructureNotMutableEndpointTes
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             situation.TrackMatch(match);

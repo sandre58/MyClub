@@ -26,23 +26,23 @@ public sealed class StageDrawRerunLaunchGuardTests
         var entries = Enumerable.Range(0, 4)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([.. entries], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ApplyDrawPipelineToFillSlots(stage, draw);
         CancelDraw.Execute(stage, draw.Id, _clock);
 
-        var draw2 = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw2 = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var rerunInputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot, DrawInputsIntent.Rerun);
         var act = () => ConfigureDrawInputs.Execute(
             stage,
             draw2.Id,
             rerunInputs,
-            DrawInputsIntent.Rerun,
-            [stage]);
+            [stage],
+            DrawInputsIntent.Rerun);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
@@ -74,15 +74,15 @@ public sealed class StageDrawRerunLaunchGuardTests
             ]),
             _clock);
 
-        var draw = CreateDraw.Execute(target, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(target, DrawResolutionKind.Slot, _clock, [target]);
         var inputs = DrawInputsFactory.CreateDefault(target, DrawResolutionKind.Slot, DrawInputsIntent.Rerun);
 
         var act = () => ConfigureDrawInputs.Execute(
             target,
             draw.Id,
             inputs,
-            DrawInputsIntent.Rerun,
-            [source, target]);
+            [source, target],
+            DrawInputsIntent.Rerun);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
@@ -94,21 +94,21 @@ public sealed class StageDrawRerunLaunchGuardTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         var e1 = AddEntry.Execute(competition, "A", _clock);
         var e2 = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, [stage]);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot, DrawInputsIntent.Rerun);
 
         var act = () => ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
             inputs,
-            DrawInputsIntent.Rerun,
-            [stage]);
+            [stage],
+            DrawInputsIntent.Rerun);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawLaunchDirectAssignmentPresent);
@@ -120,16 +120,15 @@ public sealed class StageDrawRerunLaunchGuardTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         var e1 = AddEntry.Execute(competition, "A", _clock);
         var e2 = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id);
-
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, [stage]);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
 
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Default, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Default);
 
         stage.GetDraw(draw.Id).Inputs!.FixedSlots.Should().ContainSingle();
     }
@@ -141,20 +140,20 @@ public sealed class StageDrawRerunLaunchGuardTests
         var entries = Enumerable.Range(0, 2)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([.. entries], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot, DrawInputsIntent.Rerun);
 
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
             inputs,
-            DrawInputsIntent.Rerun,
-            [stage]);
+            [stage],
+            DrawInputsIntent.Rerun);
 
         stage.GetDraw(draw.Id).Inputs!.FixedSlots.Should().BeEmpty();
     }
@@ -162,9 +161,9 @@ public sealed class StageDrawRerunLaunchGuardTests
     private void ApplyDrawPipelineToFillSlots(Stage stage, Draw draw)
     {
         var defaultInputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, defaultInputs);
+        ConfigureDrawInputs.Execute(stage, draw.Id, defaultInputs, [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets);
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.Slots.Should().OnlyContain(slot => slot.EntryId != null);

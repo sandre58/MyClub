@@ -100,7 +100,7 @@ public sealed class CompletionAnalyzerTests
 
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
-            [ctx.Stage],
+            [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
 
         analysis.IsSportivelyComplete.Should().BeFalse();
@@ -187,18 +187,21 @@ public sealed class CompletionAnalyzerTests
         return (competition, stage, match);
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateFinishedKnockoutWithProgressionPending()
+    private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgressionPending()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
         stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        downstream.AddRound("SF", _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
+        downstream.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         competition.AddStage(stage.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -214,10 +217,11 @@ public sealed class CompletionAnalyzerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        return (competition, stage, match);
+        return (competition, stage, downstream, match);
     }
 }

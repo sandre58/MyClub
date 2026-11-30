@@ -29,6 +29,9 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount);
     }
@@ -45,6 +48,9 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount);
     }
@@ -61,6 +67,9 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount);
     }
@@ -126,6 +135,9 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount);
     }
@@ -136,13 +148,58 @@ public static class StructureRequestMapper
         int? groupCount,
         int? participantsPerGroup,
         int? bracketSize,
+        int? firstRoundConfrontations,
+        int? roundCount,
+        bool? thirdPlace,
         string? matchGenerationFormatRaw,
         int? swissRoundCount)
     {
         var format = formatRaw.Trim();
         var matchGenerationFormat = ParseMatchGenerationFormat(matchGenerationFormatRaw);
 
-        return format.Equals("Championship", StringComparison.OrdinalIgnoreCase) || format.Equals("Championnat", StringComparison.OrdinalIgnoreCase) ? StructureIntent.Championship(stageName, matchGenerationFormat) : format.Equals("Groups", StringComparison.OrdinalIgnoreCase) || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase) ? groupCount is null || participantsPerGroup is null ? throw new ApplicationFailureException("Groups format requires GroupCount and ParticipantsPerGroup.", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Groups(groupCount.Value, participantsPerGroup.Value, stageName, matchGenerationFormat) : format.Equals("Cup", StringComparison.OrdinalIgnoreCase) || format.Equals("Coupe", StringComparison.OrdinalIgnoreCase) ? bracketSize is null ? throw new ApplicationFailureException("Cup format requires BracketSize (power of two, 2–64).", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Cup(bracketSize.Value, stageName) : !format.Equals("Swiss", StringComparison.OrdinalIgnoreCase) ? throw new ApplicationFailureException($"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.", ApplicationErrorCodes.InvalidStructureIntent) : swissRoundCount is null ? throw new ApplicationFailureException("Swiss format requires SwissRoundCount (≥ 1).", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Swiss(swissRoundCount.Value, stageName);
+        if (format.Equals("Championship", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("Championnat", StringComparison.OrdinalIgnoreCase))
+        {
+            return StructureIntent.Championship(stageName, matchGenerationFormat);
+        }
+
+        if (format.Equals("Groups", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase))
+        {
+            return groupCount is null || participantsPerGroup is null
+                ? throw new ApplicationFailureException(
+                    "Groups format requires GroupCount and ParticipantsPerGroup.",
+                    ApplicationErrorCodes.InvalidStructureIntent)
+                : StructureIntent.Groups(
+                    groupCount.Value,
+                    participantsPerGroup.Value,
+                    stageName,
+                    matchGenerationFormat);
+        }
+
+        if (format.Equals("Cup", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("Coupe", StringComparison.OrdinalIgnoreCase))
+        {
+            return StructureIntentCupResolver.Resolve(
+                stageName,
+                bracketSize,
+                firstRoundConfrontations,
+                roundCount,
+                thirdPlace);
+        }
+
+        if (format.Equals("Swiss", StringComparison.OrdinalIgnoreCase))
+        {
+            return swissRoundCount is null
+                ? throw new ApplicationFailureException(
+                    "Swiss format requires SwissRoundCount (≥ 1).",
+                    ApplicationErrorCodes.InvalidStructureIntent)
+                : StructureIntent.Swiss(swissRoundCount.Value, stageName);
+        }
+
+        throw new ApplicationFailureException(
+            $"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.",
+            ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     /// <summary>

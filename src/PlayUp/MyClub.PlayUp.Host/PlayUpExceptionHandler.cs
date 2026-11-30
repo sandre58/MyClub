@@ -214,6 +214,10 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Draw blocks the release", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.TieFormatFrozenByMatches } application =>
                 (StatusCodes.Status409Conflict, "Tie format frozen by matches", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.CupTreeRebuildRequiresShape } application =>
+                (StatusCodes.Status400BadRequest, "Cup tree rebuild requires shape", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.CupTreeManualRoundForbidden } application =>
+                (StatusCodes.Status409Conflict, "Manual round forbidden on cup tree", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.MediaNotFound } application =>
                 (StatusCodes.Status400BadRequest, "Media not found", application.Code),
             ApplicationFailureException application =>

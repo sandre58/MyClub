@@ -67,7 +67,8 @@ public sealed class ThinAuthoringTests
                     sf.Id,
                     DestinationSlotKey: null)
             ],
-            _clock);
+            _clock,
+            [qf]);
 
         competition.StageIds.Should().HaveCount(2);
         competition.StageIds.Should().Contain([qf.Id, sf.Id]);
@@ -101,13 +102,14 @@ public sealed class ThinAuthoringTests
                     ko.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock);
+            _clock,
+            [groups, ko]);
 
         groups.Regulation.QualificationRules.Should().NotBeNull();
         groups.Regulation.QualificationRules.Paths.Should().ContainSingle();
         groups.Regulation.QualificationRules.Paths[0].Destination.StageId.Should().Be(ko.Id);
 
-        ReplaceStageQualificationRules.Execute(groups, (IReadOnlyList<QualificationPathSpec>?)null, _clock);
+        ReplaceStageQualificationRules.Execute(groups, (IReadOnlyList<QualificationPathSpec>?)null, _clock, [groups, ko]);
         groups.Regulation.QualificationRules.Should().BeNull();
     }
 
@@ -251,7 +253,8 @@ public sealed class ThinAuthoringTests
                     stage.Id,
                     "A")
             ],
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);

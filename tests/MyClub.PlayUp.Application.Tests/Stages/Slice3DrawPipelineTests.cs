@@ -31,7 +31,8 @@ public sealed class Slice3DrawPipelineTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
@@ -40,14 +41,14 @@ public sealed class Slice3DrawPipelineTests
 
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs);
-
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
         var generated = GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
         generated.IsResolved.Should().BeTrue();
 
@@ -56,7 +57,7 @@ public sealed class Slice3DrawPipelineTests
         stage.Groups.Sum(group => group.EntryIds.Count).Should().Be(4);
 
         PrepareStage.Execute(stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
         materialized.CreatedMatches.Should().HaveCount(2);
     }
 
@@ -69,24 +70,21 @@ public sealed class Slice3DrawPipelineTests
             AddEntry.Execute(competition, $"S{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = configured.Stage;
         stage.Slots.Should().HaveCount(4);
 
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets)
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets)
             .IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -102,23 +100,21 @@ public sealed class Slice3DrawPipelineTests
         var competition = CreateCompetition.Execute("Pub", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(2),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             slotTargets: [.. stage.Slots.Select(slot => slot.SlotKey)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
 
@@ -126,6 +122,7 @@ public sealed class Slice3DrawPipelineTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             slotTargets: [.. stage.Slots.Select(slot => slot.SlotKey)]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);

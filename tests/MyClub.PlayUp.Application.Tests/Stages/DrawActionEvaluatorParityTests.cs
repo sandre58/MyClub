@@ -38,8 +38,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
-        stage.AssignEntryToSlot("S1", kept);
-
+        stage.AssignEntryToSlot("S1", kept, [stage]);
         var release = Evaluate(stage, draw).Release;
         release.State.Should().Be(StageDrawActionState.Available);
         release.ReleasableCount.Should().Be(1);
@@ -250,7 +249,7 @@ public sealed class DrawActionEvaluatorParityTests
         ApplyDraw.Execute(stage, newer.Id, _clock);
         stage.CancelDraw(newer.Id, _clock);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition);
+        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         overview.ReleaseCandidateDrawId.Should().Be(newer.Id.Value);
         var newerDraw = overview.Draws.Single(draw => draw.Id == newer.Id.Value);
         newerDraw.Actions.Should().NotBeNull();

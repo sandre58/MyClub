@@ -343,7 +343,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, places),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var group = stage.Groups[0];
         foreach (var index in members)
@@ -374,7 +375,8 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -403,19 +405,21 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group), [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

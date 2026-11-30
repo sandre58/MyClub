@@ -655,6 +655,30 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
+    /// Updates cup tree shape (round count and third-place) while the stage is editable.
+    /// </summary>
+    public async Task ReplaceCupShapeAsync(
+        StageId stageId,
+        int roundCount,
+        bool thirdPlaceEnabled,
+        CancellationToken cancellationToken = default)
+    {
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
+            async innerToken =>
+            {
+                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    .ConfigureAwait(false);
+                ReplaceCupShape.Execute(competition, stage, roundCount, thirdPlaceEnabled, clock, competitionStages);
+                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Adds a positional slot to a stage.
     /// </summary>
     public async Task<Slot> AddStageSlotAsync(
@@ -700,6 +724,11 @@ public sealed partial class UseCaseExecutor
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
                 EnsureCompetitionAllowsLifecycleMutation(competition);
+                var competitionStages = await LoadSiblingStagesForManualAssignAsync(
+                        competition,
+                        stage,
+                        innerToken)
+                    .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
                 var mutated = AssignEntryToSlot.Execute(
@@ -707,6 +736,7 @@ public sealed partial class UseCaseExecutor
                     slotKey,
                     entryId,
                     expectedEntryId,
+                    competitionStages,
                     stageMatches);
                 if (mutated)
                 {
@@ -777,8 +807,8 @@ public sealed partial class UseCaseExecutor
                     competition,
                     groupId,
                     entryId,
-                    stageMatches,
-                    competitionStages);
+                    competitionStages,
+                    stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -868,8 +898,8 @@ public sealed partial class UseCaseExecutor
                     competition,
                     groupId,
                     entryIds,
-                    stageMatches,
-                    competitionStages);
+                    competitionStages,
+                    stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -907,8 +937,8 @@ public sealed partial class UseCaseExecutor
                     groupId,
                     entryIds,
                     expectedEntryIds,
-                    stageMatches,
-                    competitionStages);
+                    competitionStages,
+                    stageMatches);
                 if (mutated)
                 {
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -917,33 +947,11 @@ public sealed partial class UseCaseExecutor
             cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<List<Stage>> LoadSiblingStagesForManualAssignAsync(
+    private Task<List<Stage>> LoadSiblingStagesForManualAssignAsync(
         Competition competition,
         Stage stage,
-        CancellationToken cancellationToken)
-    {
-        if (competition.StageIds.Count <= 1)
-        {
-            return [stage];
-        }
-
-        var siblingIds = competition.StageIds.Where(id => !id.Equals(stage.Id)).ToArray();
-        var siblings = await stages.GetByIdsForUpdateAsync(siblingIds, cancellationToken)
-            .ConfigureAwait(false);
-        if (siblings.Count != siblingIds.Length)
-        {
-            throw new ApplicationFailureException(
-                "One or more competition stages were not found.",
-                ApplicationErrorCodes.StageNotFound);
-        }
-
-        List<Stage> loaded =
-        [
-            with(siblingIds.Length + 1), stage,
-            .. siblings
-        ];
-        return loaded;
-    }
+        CancellationToken cancellationToken) =>
+        LoadCompetitionStagesForUpdateAsync(competition, cancellationToken);
 
     /// <summary>
     /// Renames a stage (locale).
@@ -1177,9 +1185,8 @@ public sealed partial class UseCaseExecutor
 
         var competition = await RequireCompetitionAsync(stage.CompetitionId, cancellationToken)
             .ConfigureAwait(false);
-        var competitionStages = competition.StageIds.Count == 1 && competition.StageIds[0].Equals(stage.Id)
-            ? [stage]
-            : await LoadCompetitionStagesForUpdateAsync(competition, cancellationToken).ConfigureAwait(false);
+        var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, cancellationToken)
+            .ConfigureAwait(false);
         if (stage.Status is StageStatus.Completed
             || !QualificationResolutionApplyWitness.Exists(stage, competitionStages))
         {
@@ -1484,7 +1491,7 @@ public sealed partial class UseCaseExecutor
                 var inputs = intent == DrawInputsIntent.Partial
                     ? DrawInputsFactory.CreatePartial(stage, competitionStages, draw.Kind)
                     : DrawInputsFactory.CreateDefault(stage, draw.Kind, intent);
-                ConfigureDrawInputs.Execute(stage, drawId, inputs, intent, competitionStages);
+                ConfigureDrawInputs.Execute(stage, drawId, inputs, competitionStages, intent);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 dto = ToDrawSummary(stage.Id, stage.GetDraw(drawId));
             },
@@ -1522,9 +1529,9 @@ public sealed partial class UseCaseExecutor
                     stage,
                     drawId,
                     clock,
+                    competitionStages,
                     slotTargets,
-                    groupTargets,
-                    competitionStages: competitionStages);
+                    groupTargets);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 var updated = stage.GetDraw(drawId);
                 dto = new DrawGenerationDto(

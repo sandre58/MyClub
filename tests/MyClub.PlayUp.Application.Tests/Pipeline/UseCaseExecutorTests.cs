@@ -362,7 +362,8 @@ public sealed class UseCaseExecutorTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(semi.Id))
             ]),
-            _clock);
+            _clock,
+            [quarter]);
 
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
@@ -1447,7 +1448,8 @@ public sealed class UseCaseExecutorTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
 
         return new CupProgressionScenario(competition, source, destination, fixture.Id, match, home);
     }

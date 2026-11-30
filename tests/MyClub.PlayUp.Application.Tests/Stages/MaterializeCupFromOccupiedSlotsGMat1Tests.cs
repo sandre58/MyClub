@@ -32,26 +32,29 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
         stage.Prepare(_clock);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -62,7 +65,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ConfrontationUndecidable);
@@ -87,8 +91,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
 
         PrepareStage.Execute(stage, [stage], _clock);
 
@@ -97,7 +101,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
     }
@@ -129,7 +134,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             stage,
             ["P2"],
             [],
-            _clock);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
         result.CreatedMatches[0].HomeEntryId.Should().Be(home);
@@ -145,6 +151,9 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competition.Id, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var tie = new TieFormat(
             TieFormat.SingleLeg,
             aggregateScoring: false,
@@ -153,31 +162,32 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, [stage, downstream], _clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
     }

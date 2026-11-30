@@ -23,17 +23,20 @@ public static class RebuildStageStructure
     /// <param name="stage">Target stage (must belong to the competition).</param>
     /// <param name="intent">Same-kind skeleton intent.</param>
     /// <param name="clock">Clock for domain events.</param>
+    /// <param name="competitionStages">All competition stages (cross-phase progression context).</param>
     /// <returns>Cleared topology impact.</returns>
     public static StructureRebuildImpact Execute(
         Competition competition,
         Stage stage,
         StructureIntent intent,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(intent);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (competition.Status is CompetitionStatus.Running
             or CompetitionStatus.Suspended
@@ -63,13 +66,20 @@ public static class RebuildStageStructure
 
         StructureSkeleton.EnsureSameKind(stage, intent.Format);
 
+        if (stage.HasCupShape && intent.Format is StructureFormatKind.Cup && !intent.IsCupTree)
+        {
+            throw new ApplicationFailureException(
+                "Cup tree stages require firstRoundConfrontations, roundCount, and thirdPlace on rebuild — bracketSize alone is not allowed.",
+                ApplicationErrorCodes.CupTreeRebuildRequiresShape);
+        }
+
         if (!string.Equals(stage.Name.Value, intent.StageName, StringComparison.Ordinal))
         {
             stage.Rename(new StageName(intent.StageName));
         }
 
-        var impact = StructureSkeleton.Clear(stage, clock);
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock);
+        var impact = StructureSkeleton.Clear(stage, clock, competitionStages);
+        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, competitionStages);
         return impact;
     }
 }

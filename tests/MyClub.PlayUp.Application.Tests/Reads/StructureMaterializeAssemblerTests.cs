@@ -32,7 +32,7 @@ public sealed class StructureMaterializeAssemblerTests
         var stage = situation.RequirePrimaryStage();
         stage.Status.Should().Be(StageStatus.Draft);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         var materialize = hub.Materialize;
@@ -74,7 +74,8 @@ public sealed class StructureMaterializeAssemblerTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock,
+            [source]);
 
         PrepareStage.Execute(champ, [source, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
@@ -115,7 +116,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages.Should().ContainSingle().Subject.Materialize;
 
         materialize.Should().NotBeNull();
@@ -168,7 +169,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         var entry = competition.Entries[0].Id;
         stage.AssignEntryToGroup(stage.Groups[0].Id, entry);
@@ -196,7 +198,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -230,9 +233,9 @@ public sealed class StructureMaterializeAssemblerTests
             stage,
             ["P1"],
             [],
-            _clock);
-
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+            _clock,
+            [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages[0];
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToSlot);
@@ -251,7 +254,7 @@ public sealed class StructureMaterializeAssemblerTests
         stage.ApplyResolvedEntry("S2", entries[1], _clock);
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CanonicalEntryPairCount.Should().Be(2);
@@ -277,7 +280,7 @@ public sealed class StructureMaterializeAssemblerTests
         destination.AddFixture(destinationRound.Id, _clock, "SF1-A", "SF1-B", "P1");
         var direct = EntryId.New();
         destination.ReplaceAffectationAuthoring([direct], _clock);
-        destination.AssignEntryToSlot("SF1-A", direct);
+        destination.AssignEntryToSlot("SF1-A", direct, [destination]);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -286,7 +289,8 @@ public sealed class StructureMaterializeAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
         destination.Prepare(_clock);
 
         var materialize = StructureMaterializeAssembler.Assemble(
@@ -298,7 +302,7 @@ public sealed class StructureMaterializeAssemblerTests
 
         materialize.CanonicalEntryPairCount.Should().Be(0, "explicit SF slot naming is not canonical entry-round");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
-        CupCanonicalEntryRoundStartGate.BlocksStart(destination, competition, [source, destination])
+        CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
             .Should()
             .BeFalse();
     }
@@ -315,7 +319,7 @@ public sealed class StructureMaterializeAssemblerTests
         stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
@@ -347,10 +351,11 @@ public sealed class StructureMaterializeAssemblerTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         result.CreatedMatches.Should().NotBeEmpty();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.LabelVariant.Should().Be(StructureMaterializeAssembler.LabelVariantExhausted);
@@ -372,7 +377,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -411,7 +417,8 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
 
         var view = StructureViewAssembler.Assemble(competition, [stage]);
@@ -430,7 +437,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandEnabled.Should().BeTrue();
@@ -499,7 +506,8 @@ public sealed class StructureMaterializeAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "S2"))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
         destination.Prepare(_clock);
 
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
@@ -583,7 +591,8 @@ public sealed class StructureMaterializeAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(destination.Id, "S2"))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
         destination.Prepare(_clock);
         destination.ApplyResolvedEntry("S1", hyeres.Id, _clock);
         destination.ApplyResolvedEntry("S2", menton.Id, _clock);

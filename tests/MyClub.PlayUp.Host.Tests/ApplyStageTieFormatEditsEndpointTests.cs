@@ -152,7 +152,7 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             situation.TrackMatch(match);

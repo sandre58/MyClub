@@ -40,8 +40,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
-        quarter.AssignEntryToSlot("KO-A", a);
-        quarter.AssignEntryToSlot("KO-B", b);
+        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
+        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -49,7 +49,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             quarter,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [quarter]);
         var attached = materialize.CreatedMatches.ToList();
         attached.Should().NotBeEmpty();
 
@@ -162,10 +163,10 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var c = EntryId.New();
         var d = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b, c, d], _clock);
-        quarter.AssignEntryToSlot("KO-A", a);
-        quarter.AssignEntryToSlot("KO-B", b);
-        quarter.AssignEntryToSlot("KO-C", c);
-        quarter.AssignEntryToSlot("KO-D", d);
+        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
+        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
+        quarter.AssignEntryToSlot("KO-C", c, [quarter]);
+        quarter.AssignEntryToSlot("KO-D", d, [quarter]);
 
         var final = Stage.Create(
             competition.Id,
@@ -180,7 +181,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
                 new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id)),
                 new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id))
             ]),
-            _clock);
+            _clock,
+            [quarter]);
 
         return (quarter, final, [quarter, final]);
     }

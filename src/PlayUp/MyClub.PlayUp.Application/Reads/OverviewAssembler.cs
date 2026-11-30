@@ -1502,7 +1502,7 @@ public static class OverviewAssembler
             var existing = matchesByStage.TryGetValue(primary.Id, out var loaded)
                 ? loaded
                 : [];
-            if (MaterializeMatches.CountUncoveredDeterminedPairs(competition, primary, existing) > 0)
+            if (MaterializeMatches.CountUncoveredDeterminedPairs(competition, primary, existing, stages) > 0)
             {
                 actions.Add(new OverviewActionDto(
                     ActionMaterializeMatches,
@@ -1917,8 +1917,8 @@ public static class OverviewAssembler
         occupiedSlotCount = stage.Slots.Count(slot => slot.EntryId is not null);
         return MaterializeCupFromOccupiedSlots.CountEligiblePairs(
             stage,
-            competition,
             competitionStages,
+            competition,
             matchesByStage) > 0;
     }
 

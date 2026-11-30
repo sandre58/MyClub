@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Competitions;
 
@@ -25,7 +26,10 @@ public sealed class StructureIntent
         int participantsPerGroup,
         int bracketSize,
         MatchGenerationFormat matchGenerationFormat,
-        int swissRoundCount)
+        int swissRoundCount,
+        int? firstRoundConfrontations,
+        int? cupRoundCount,
+        bool thirdPlaceEnabled)
     {
         Format = format;
         StageName = stageName;
@@ -34,6 +38,9 @@ public sealed class StructureIntent
         BracketSize = bracketSize;
         MatchGenerationFormat = matchGenerationFormat;
         SwissRoundCount = swissRoundCount;
+        FirstRoundConfrontations = firstRoundConfrontations;
+        CupRoundCount = cupRoundCount;
+        ThirdPlaceEnabled = thirdPlaceEnabled;
     }
 
     /// <summary>Gets the format kind.</summary>
@@ -50,6 +57,18 @@ public sealed class StructureIntent
 
     /// <summary>Gets cup bracket size — power of two (Cup only).</summary>
     public int BracketSize { get; }
+
+    /// <summary>Gets first-round confrontation count for cup tree birth (Cup tree only).</summary>
+    public int? FirstRoundConfrontations { get; }
+
+    /// <summary>Gets competitive round count for cup tree birth (Cup tree only).</summary>
+    public int? CupRoundCount { get; }
+
+    /// <summary>Gets a value indicating whether the cup tree includes a third-place match.</summary>
+    public bool ThirdPlaceEnabled { get; }
+
+    /// <summary>Gets a value indicating whether the cup intent materializes a multi-round tree.</summary>
+    public bool IsCupTree => FirstRoundConfrontations is not null;
 
     /// <summary>
     /// Gets how Championship / Groups matches are generated (Cup / Swiss ignore this).
@@ -79,7 +98,10 @@ public sealed class StructureIntent
                 participantsPerGroup: 0,
                 bracketSize: 0,
                 matchGenerationFormat,
-                swissRoundCount: 0);
+                swissRoundCount: 0,
+                firstRoundConfrontations: null,
+                cupRoundCount: null,
+                thirdPlaceEnabled: false);
 
     /// <summary>
     /// Builds a groups intent (empty groups + technical initial matchday + PlacesPerGroup form fact).
@@ -98,7 +120,7 @@ public sealed class StructureIntent
         int participantsPerGroup,
         string? stageName = null,
         MatchGenerationFormat matchGenerationFormat = MatchGenerationFormat.SingleRoundRobin) =>
-        groupCount < 2 ? throw new ApplicationFailureException("Groups format requires at least two groups.", ApplicationErrorCodes.InvalidStructureIntent) : participantsPerGroup < 2 ? throw new ApplicationFailureException("Groups format requires at least two places per group.", ApplicationErrorCodes.InvalidStructureIntent) : !Enum.IsDefined(matchGenerationFormat) ? throw new ApplicationFailureException($"Unknown match generation format '{matchGenerationFormat}'.", ApplicationErrorCodes.InvalidStructureIntent) : new StructureIntent(StructureFormatKind.Groups, NormalizeStageName(stageName, "Phase de groupes"), groupCount, participantsPerGroup, bracketSize: 0, matchGenerationFormat, swissRoundCount: 0);
+        groupCount < 2 ? throw new ApplicationFailureException("Groups format requires at least two groups.", ApplicationErrorCodes.InvalidStructureIntent) : participantsPerGroup < 2 ? throw new ApplicationFailureException("Groups format requires at least two places per group.", ApplicationErrorCodes.InvalidStructureIntent) : !Enum.IsDefined(matchGenerationFormat) ? throw new ApplicationFailureException($"Unknown match generation format '{matchGenerationFormat}'.", ApplicationErrorCodes.InvalidStructureIntent) : new StructureIntent(StructureFormatKind.Groups, NormalizeStageName(stageName, "Phase de groupes"), groupCount, participantsPerGroup, bracketSize: 0, matchGenerationFormat, swissRoundCount: 0, firstRoundConfrontations: null, cupRoundCount: null, thirdPlaceEnabled: false);
 
     /// <summary>
     /// Builds a cup intent. Bracket size must be a power of two (no bye matrix).
@@ -118,7 +140,45 @@ public sealed class StructureIntent
                 participantsPerGroup: 0,
                 bracketSize,
                 MatchGenerationFormat.SingleRoundRobin,
-                swissRoundCount: 0);
+                swissRoundCount: 0,
+                firstRoundConfrontations: null,
+                cupRoundCount: null,
+                thirdPlaceEnabled: false);
+
+    /// <summary>
+    /// Builds a multi-round cup tree intent.
+    /// </summary>
+    /// <param name="firstRoundConfrontations">Confrontations at tour 1 (1–32).</param>
+    /// <param name="roundCount">Competitive round count (1 to maximum halving prefix).</param>
+    /// <param name="thirdPlaceEnabled">Whether to append a third-place match when structurally valid.</param>
+    /// <param name="stageName">Optional stage name.</param>
+    public static StructureIntent CupTree(
+        int firstRoundConfrontations,
+        int roundCount,
+        bool thirdPlaceEnabled,
+        string? stageName = null)
+    {
+        try
+        {
+            _ = CupShape.Create(firstRoundConfrontations, roundCount, thirdPlaceEnabled);
+        }
+        catch (DomainException ex)
+        {
+            throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        return new StructureIntent(
+            StructureFormatKind.Cup,
+            NormalizeStageName(stageName, "Coupe"),
+            groupCount: 0,
+            participantsPerGroup: 0,
+            bracketSize: firstRoundConfrontations * 2,
+            MatchGenerationFormat.SingleRoundRobin,
+            swissRoundCount: 0,
+            firstRoundConfrontations,
+            cupRoundCount: roundCount,
+            thirdPlaceEnabled);
+    }
 
     /// <summary>
     /// Builds a Swiss intent (SwissSettings only — Matchdays created by GenerateNextRound).
@@ -138,7 +198,10 @@ public sealed class StructureIntent
                 participantsPerGroup: 0,
                 bracketSize: 0,
                 MatchGenerationFormat.SingleRoundRobin,
-                roundCount);
+                roundCount,
+                firstRoundConfrontations: null,
+                cupRoundCount: null,
+                thirdPlaceEnabled: false);
 
     private static string NormalizeStageName(string? stageName, string fallback) => string.IsNullOrWhiteSpace(stageName) ? fallback : stageName.Trim();
 

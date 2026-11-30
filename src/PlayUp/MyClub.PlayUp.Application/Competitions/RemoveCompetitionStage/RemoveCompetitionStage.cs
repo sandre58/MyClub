@@ -83,7 +83,7 @@ public static class RemoveCompetitionStage
             }
 
             scrubbedQualificationPaths += ScrubQualificationPathsTargeting(peer, target.Id, clock);
-            scrubbedProgressionPaths += ScrubProgressionPathsTargeting(peer, target.Id, clock);
+            scrubbedProgressionPaths += ScrubProgressionPathsTargeting(peer, target.Id, peerStages, clock);
         }
 
         competition.RemoveStage(target.Id, clock);
@@ -116,7 +116,11 @@ public static class RemoveCompetitionStage
         return removed;
     }
 
-    private static int ScrubProgressionPathsTargeting(Stage peer, StageId removedId, IClock clock)
+    private static int ScrubProgressionPathsTargeting(
+        Stage peer,
+        StageId removedId,
+        IReadOnlyList<Stage> peerStages,
+        IClock clock)
     {
         if (peer.Regulation.ProgressionRules is not { } rules)
         {
@@ -135,7 +139,8 @@ public static class RemoveCompetitionStage
 
         peer.ReplaceProgressionRules(
             kept.Length == 0 ? null : new ProgressionRules(kept),
-            clock);
+            clock,
+            peerStages);
         return removed;
     }
 

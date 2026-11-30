@@ -62,6 +62,16 @@ public static class RulesErrorCodes
     public const string ProgressionRulesInvalid = "Rules.ProgressionRulesInvalid";
 
     /// <summary>
+    /// Gets the code when a progression destination targets the source stage.
+    /// </summary>
+    public const string ProgressionSameStageDestination = "Rules.ProgressionSameStageDestination";
+
+    /// <summary>
+    /// Gets the code when a progression path exits from the third-place confrontation.
+    /// </summary>
+    public const string ProgressionThirdPlaceExitForbidden = "Rules.ProgressionThirdPlaceExitForbidden";
+
+    /// <summary>
     /// Gets the code when placement award rules are invalid.
     /// </summary>
     public const string PlacementAwardRulesInvalid = "Rules.PlacementAwardRulesInvalid";

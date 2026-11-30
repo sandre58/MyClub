@@ -93,9 +93,9 @@ internal static class CupBracketPairMaterialization
     internal static bool IsEligibleForMaterialization(
         Stage stage,
         BracketPair pair,
+        IReadOnlyList<Stage> competitionStages,
         ResolutionContext? context = null,
         Competition? competition = null,
-        IReadOnlyList<Stage>? competitionStages = null,
         bool phaseMutable = true) =>
         competition is not null && competitionStages is not null
             ? CupPairEvaluation.Evaluate(

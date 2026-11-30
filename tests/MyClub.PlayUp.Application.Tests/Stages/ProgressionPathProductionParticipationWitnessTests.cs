@@ -230,11 +230,17 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
     public void Wc2_slot_multiple_feeds_with_attached_production_is_ambiguous()
     {
         var (source, destination, path, _, _, _, _, summaries) = CreateSlotScenario();
-        var direct = EntryId.New();
-        destination.ReplaceAffectationAuthoring([direct], _clock);
-        destination.AssignEntryToSlot("SF1-A", direct);
+        var drawEntry = EntryId.New();
+        destination.ReplaceAffectationAuthoring([drawEntry], _clock);
+        var draw = destination.CreateDraw(DrawResolutionKind.Slot, _clock);
+        destination.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
+        destination.RecordDrawResolution(
+            draw.Id,
+            DrawResolution.ResolvedSlots([new SlotDrawPlacement(drawEntry, "SF1-A")]),
+            _clock);
+        destination.PublishDraw(draw.Id, _clock);
 
-        var downstream = Match.Create(destination.CompetitionId, destination.Id, direct, EntryId.New(), _clock);
+        var downstream = Match.Create(destination.CompetitionId, destination.Id, drawEntry, EntryId.New(), _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
         destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
 
@@ -262,7 +268,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var destination = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
         var pathP1 = new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
         var pathP2 = new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock);
+        source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var after = new ProgressionRules([pathP1, pathP2, new ProgressionPath("P3", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id))]);
         var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, after);
@@ -306,7 +312,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             ProgressionDestination.ForForm(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -338,7 +344,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             ProgressionDestination.ForSlot(destination.Id, "SF1-A"));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -370,7 +376,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             "P1",
             ProgressionOutcome.Winner,
             ProgressionDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");

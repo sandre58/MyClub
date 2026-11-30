@@ -46,8 +46,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         target.ReplaceAffectationAuthoring([a, b], _clock);
-        target.AssignEntryToSlot("SF1-A", a);
-        target.AssignEntryToSlot("SF1-B", b);
+        target.AssignEntryToSlot("SF1-A", a, [target]);
+        target.AssignEntryToSlot("SF1-B", b, [target]);
 
         var resolutions = PrepareStage.Execute(target, [target], _clock);
 
@@ -82,7 +82,7 @@ public sealed class PrepareStageTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry);
+        target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         var drawEntry = EntryId.New();
         var draw = target.CreateDraw(DrawResolutionKind.Slot, _clock);
         target.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));
@@ -102,33 +102,37 @@ public sealed class PrepareStageTests
     [Fact]
     public void Execute_rejects_when_necessary_progression_confrontation_cannot_decide_draw()
     {
+        var competitionId = CompetitionId.New();
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        var act = () => PrepareStage.Execute(stage, [stage], _clock);
+        var act = () => PrepareStage.Execute(stage, [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ConfrontationUndecidable);
@@ -139,11 +143,15 @@ public sealed class PrepareStageTests
     [Fact]
     public void Execute_prepares_when_necessary_progression_has_penalty_shootout()
     {
+        var competitionId = CompetitionId.New();
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var tie = new TieFormat(
             TieFormat.SingleLeg,
             aggregateScoring: false,
@@ -152,24 +160,24 @@ public sealed class PrepareStageTests
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, [stage, downstream], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
         round.TieFormat!.CanAlwaysDecideDraw().Should().BeTrue();
@@ -196,8 +204,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a);
-        stage.AssignEntryToSlot("F-B", b);
+        stage.AssignEntryToSlot("F-A", a, [stage]);
+        stage.AssignEntryToSlot("F-B", b, [stage]);
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
@@ -227,8 +235,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
@@ -240,11 +248,15 @@ public sealed class PrepareStageTests
     [Fact]
     public void Execute_prepares_when_progression_references_round_with_tie_format()
     {
+        var competitionId = CompetitionId.New();
         var stage = Stage.Create(
-            CompetitionId.New(),
+            competitionId,
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var round = stage.AddRound(
             "QuarterFinal",
             new TieFormat(
@@ -255,23 +267,23 @@ public sealed class PrepareStageTests
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, [stage, downstream], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -318,11 +330,63 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(semi.Id, "SF1-B"))
             ]),
-            _clock);
+            _clock,
+            [source, semi]);
 
         act.Should().NotThrow();
         source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
             .Which.Destination.Should().Be(new ProgressionDestination(semi.Id, "SF1-B"));
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_population_destination_on_source_stage()
+    {
+        var competitionId = CompetitionId.New();
+        var stage = Stage.Create(competitionId, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        stage.AddRound("QF", _clock);
+        stage.AddSlot("KO-A");
+        stage.AddSlot("KO-B");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(stage.Id))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_group_destination_on_source_stage()
+    {
+        var competitionId = CompetitionId.New();
+        var stage = Stage.Create(competitionId, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var round = stage.AddRound("QF", _clock);
+        stage.AddSlot("KO-A");
+        stage.AddSlot("KO-B");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForGroup(stage.Id, GroupId.New()))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
 
     [Fact]
@@ -368,8 +432,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         final.ReplaceAffectationAuthoring([a, b], _clock);
-        final.AssignEntryToSlot("KO-A", a);
-        final.AssignEntryToSlot("KO-B", b);
+        final.AssignEntryToSlot("KO-A", a, [final]);
+        final.AssignEntryToSlot("KO-B", b, [final]);
         final.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -377,7 +441,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(superFinalId))
             ]),
-            _clock);
+            _clock,
+            [final]);
 
         var act = () => PrepareStage.Execute(final, [groupStage, semi, final], _clock);
 
@@ -435,8 +500,8 @@ public sealed class PrepareStageTests
         var a = EntryId.New();
         var b = EntryId.New();
         source.ReplaceAffectationAuthoring([a, b], _clock);
-        source.AssignEntryToSlot("KO-A", a);
-        source.AssignEntryToSlot("KO-B", b);
+        source.AssignEntryToSlot("KO-A", a, [source]);
+        source.AssignEntryToSlot("KO-B", b, [source]);
         semi.AddRound("SF", _clock);
         semi.AddSlot("SF1-A");
         source.ReplaceProgressionRules(
@@ -446,7 +511,8 @@ public sealed class PrepareStageTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(semi.Id))
             ]),
-            _clock);
+            _clock,
+            [source, semi]);
 
         PrepareStage.Execute(source, [source, semi], _clock);
 
@@ -478,5 +544,63 @@ public sealed class PrepareStageTests
         PrepareStage.Execute(groups, [groups, semi], _clock);
 
         groups.Status.Should().Be(StageStatus.Ready);
+    }
+
+    [Fact]
+    public void Execute_rejects_dangling_cross_stage_progression_slot_after_downstream_slot_removed()
+    {
+        var competitionId = CompetitionId.New();
+        var source = Stage.Create(competitionId, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("QuarterFinal", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock,
+            [source, downstream]);
+        var act = () => downstream.RemoveSlot("SF1-A", [source, downstream]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
+    }
+
+    [Fact]
+    public void Execute_rejects_dangling_progression_group_target_at_prepare()
+    {
+        var competitionId = CompetitionId.New();
+        var source = Stage.Create(competitionId, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("Groups"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("QuarterFinal", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        _ = downstream.AddGroup("A", _clock);
+        var ghostGroup = GroupId.New();
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForGroup(downstream.Id, ghostGroup))
+            ]),
+            _clock,
+            [source, downstream]);
+
+        var act = () => PrepareStage.Execute(source, [source, downstream], _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.DanglingFeedTarget);
     }
 }

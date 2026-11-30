@@ -52,7 +52,8 @@ public sealed class PipelineCompositionTests
                 new ProgressionPath(PathKey(qf, fx1), ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id)),
                 new ProgressionPath(PathKey(qf, fx2), ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id))
             ]),
-            _clock);
+            _clock,
+            [qf, bridge]);
 
         ApplyProgressionOutcome.Execute(qf, fx1, [m1], [qf, bridge], _clock);
         ApplyProgressionOutcome.Execute(qf, fx2, [m2], [qf, bridge], _clock);
@@ -116,7 +117,8 @@ public sealed class PipelineCompositionTests
                     ProgressionOutcome.Loser,
                     new ProgressionDestination(sfStage.Id, "Consolante"))
             ]),
-            _clock);
+            _clock,
+            [stage, sfStage]);
         stage.Prepare(_clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -124,7 +126,8 @@ public sealed class PipelineCompositionTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [stage]);
         materialized.CreatedMatches.Should().ContainSingle();
         var match = materialized.CreatedMatches[0];
         var fixture = stage.Rounds[0].Fixtures.Should().ContainSingle().Subject;
@@ -175,8 +178,8 @@ public sealed class PipelineCompositionTests
         var pool = qf.CompositionEntries.Select(e => e.EntryId).ToArray();
         pool.Should().HaveCount(2);
         qf.FindSlot("QF1-A")!.EntryId.Should().BeNull();
-        qf.AssignEntryToSlot("QF1-A", pool[0]);
-        qf.AssignEntryToSlot("QF1-B", pool[1]);
+        qf.AssignEntryToSlot("QF1-A", pool[0], [qf]);
+        qf.AssignEntryToSlot("QF1-B", pool[1], [qf]);
 
         var home = pool[0];
         var away = pool[1];
@@ -188,7 +191,8 @@ public sealed class PipelineCompositionTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(sf.Id))
             ]),
-            _clock);
+            _clock,
+            [qf, sf]);
         ApplyProgressionOutcome.Execute(qf, fixtureId, [match], [qf, sf], _clock);
 
         sf.CompositionEntries.Select(e => e.EntryId).Should().Equal(home);
@@ -288,7 +292,8 @@ public sealed class PipelineCompositionTests
                 new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id)),
                 new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id))
             ]),
-            _clock);
+            _clock,
+            [qf, bridge]);
         qf.Prepare(_clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -296,7 +301,8 @@ public sealed class PipelineCompositionTests
             qf,
             ["P1", "P2"],
             [],
-            _clock);
+            _clock,
+            [qf]);
         var m1 = materialized.CreatedMatches[0];
         var m2 = materialized.CreatedMatches[1];
         var fxQf1 = qf.Rounds[0].Fixtures[0];

@@ -293,8 +293,7 @@ public sealed class StructureHubNextStepResolverContractTests
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         var entry = situation.Competition.Entries[0];
         stage.ReplaceAffectationAuthoring([entry.Id], _clock);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id);
-
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, [stage]);
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
         StructureDrawCreateLaunchGate.Evaluate(
@@ -363,13 +362,14 @@ public sealed class StructureHubNextStepResolverContractTests
 
     private void PublishResolvedGroupDraw(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
     }
@@ -411,7 +411,7 @@ public sealed class StructureHubNextStepResolverContractTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var stageA = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stageA = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stageA,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -498,7 +498,8 @@ public sealed class StructureHubNextStepResolverContractTests
                     knockout.Id.Value,
                     DestinationSlotKeys: slotKeys)
             ],
-            situation.Clock);
+            situation.Clock,
+            [groups, knockout]);
 
         return (situation.Competition, [groups, knockout]);
     }

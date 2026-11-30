@@ -31,6 +31,8 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
     private const string MigrationBefore = "20261123220016_AddSlotsStageEntryDeferrableUnique";
     private const string TargetMigration = "20261127212737_BackfillMaterializedRoundTieFormat";
 
+    private const string CurrentEfModelMigration = "20261129233550_AddCupTreeRoundNumber";
+
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
 
@@ -110,6 +112,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             competitions.Add(competition);
             stages.Add(stage);
             matches.Add(match);
+            await migrator.MigrateAsync(CurrentEfModelMigration).ConfigureAwait(false);
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
             materializedRound.TieFormat.Should().BeNull();
@@ -120,6 +123,8 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         using (var scope = provider.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+            var migrator = context.Database.GetService<IMigrator>();
+            await migrator.MigrateAsync(MigrationBefore).ConfigureAwait(false);
             await context.Database.MigrateAsync().ConfigureAwait(false);
         }
 
@@ -130,7 +135,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
             var migrator = context.Database.GetService<IMigrator>();
-            await migrator.MigrateAsync(MigrationBefore).ConfigureAwait(false);
+            await migrator.MigrateAsync(TargetMigration).ConfigureAwait(false);
             await context.Database.MigrateAsync().ConfigureAwait(false);
         }
 
@@ -209,6 +214,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             stages.Add(readyNoMatch);
             stages.Add(readyMaterialized.Stage);
             stages.Add(running.Stage);
+            await migrator.MigrateAsync(CurrentEfModelMigration).ConfigureAwait(false);
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
             readyNoMatch.Status.Should().Be(StageStatus.Ready);
@@ -219,6 +225,8 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         using (var scope = provider.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+            var migrator = context.Database.GetService<IMigrator>();
+            await migrator.MigrateAsync(MigrationBefore).ConfigureAwait(false);
             await context.Database.MigrateAsync().ConfigureAwait(false);
         }
 
@@ -239,7 +247,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
             var migrator = context.Database.GetService<IMigrator>();
-            await migrator.MigrateAsync(MigrationBefore).ConfigureAwait(false);
+            await migrator.MigrateAsync(TargetMigration).ConfigureAwait(false);
             await context.Database.MigrateAsync().ConfigureAwait(false);
         }
 
@@ -365,6 +373,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             [],
             [],
             clock,
+            [readyNoMatch],
             planEntireRound: true);
         materializeReadyNoMatch.Should().NotThrow();
         var prepareAgain = () => PrepareStage.Execute(readyNoMatch, [readyNoMatch], clock);
