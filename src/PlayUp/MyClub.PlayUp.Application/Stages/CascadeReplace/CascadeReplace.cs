@@ -81,9 +81,17 @@ public static class CascadeReplace
         var order = Order(competition, originStageId, target, stages, matches);
         var played = new List<CascadePlayedMatch>();
         var replacements = new List<CascadeReplacement>();
+        var touchedStages = new HashSet<Guid>();
         foreach (var node in order)
         {
             Apply(node, competition, stages, matches, clock, played, replacements);
+            touchedStages.Add(node.StageId);
+            CascadeReplaceDownstreamRelease.ReleaseIndeterminateSlots(
+                competition,
+                touchedStages,
+                stages,
+                matches,
+                clock);
         }
 
         return (played, replacements);

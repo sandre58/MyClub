@@ -286,6 +286,12 @@ public static class ResolutionFreshnessDetector
         Dictionary<Guid, Stage> stagesById,
         OutcomeCache outcomes)
     {
+        if (CupFormFeedPath.TryParse(occupant.SourcePathId, out var cupForm))
+        {
+            AssessCupFormFeed(occupant, cupForm, stagesById, outcomes);
+            return;
+        }
+
         if (!TryReadPrefixedId(occupant.SourcePathId, 'P', out var sourceId))
         {
             MarkIndeterminate(
@@ -360,6 +366,91 @@ public static class ResolutionFreshnessDetector
 
         occupant.ClearReplay();
         MarkIndeterminate(occupant, StructureResolutionIndeterminacyCause.Autre);
+    }
+
+    /// <summary>
+    /// Replay assessment for intra-phase cup-tree slot feeds (<c>C|</c> path ids).
+    /// </summary>
+    private static void AssessCupFormFeed(
+        WorkingOccupant occupant,
+        CupFormFeedPathDetails cupForm,
+        Dictionary<Guid, Stage> stagesById,
+        OutcomeCache outcomes)
+    {
+        if (occupant.Target != StructureResolutionOccupantTarget.Slot
+            || occupant.SlotKey is null
+            || !string.Equals(
+                Slot.NormalizeKey(occupant.SlotKey),
+                cupForm.DestinationSlotKey,
+                StringComparison.Ordinal))
+        {
+            MarkIndeterminate(
+                occupant,
+                StructureResolutionIndeterminacyCause.SourceAbsente,
+                absence: ResolutionSourceAbsence.Unreadable);
+            return;
+        }
+
+        if (!stagesById.TryGetValue(cupForm.SourceStageId, out var source))
+        {
+            MarkIndeterminate(
+                occupant,
+                StructureResolutionIndeterminacyCause.SourceAbsente,
+                absence: ResolutionSourceAbsence.StageNotLoaded,
+                parsedSourceStageId: cupForm.SourceStageId);
+            return;
+        }
+
+        if (source.FindBracketPair(cupForm.SourcePairKey) is null)
+        {
+            RememberSource(occupant, source.Id.Value);
+            MarkIndeterminate(
+                occupant,
+                StructureResolutionIndeterminacyCause.SourceAbsente,
+                absence: ResolutionSourceAbsence.PathGone,
+                parsedSourceStageId: source.Id.Value);
+            return;
+        }
+
+        var read = outcomes.ResolvePair(source, cupForm.SourcePairKey);
+        if (read.Outcome is not { } outcome)
+        {
+            RememberSource(occupant, source.Id.Value);
+            MarkIndeterminate(
+                occupant,
+                read.Failure ?? StructureResolutionIndeterminacyCause.Autre,
+                read.MatchId,
+                read.MatchLabel,
+                read.Absence,
+                source.Id.Value);
+            return;
+        }
+
+        RememberDependencies(
+            occupant,
+            source.Id.Value,
+            [outcome.WinnerEntryId.Value, outcome.LoserEntryId.Value]);
+        var fingerprint = ResolutionUpstreamFingerprint.ForProgressionOutcome(outcome, cupForm.Outcome);
+        if (string.Equals(fingerprint, occupant.Fingerprint, StringComparison.Ordinal))
+        {
+            occupant.RememberReplay(occupant.EntryId, occupant.Fingerprint);
+            MarkCurrent(occupant);
+            return;
+        }
+
+        var selected = cupForm.Outcome == ProgressionOutcome.Winner
+            ? outcome.WinnerEntryId
+            : outcome.LoserEntryId;
+        var storedEntry = new EntryId(occupant.EntryId);
+        if (selected.Equals(storedEntry))
+        {
+            occupant.RememberReplay(occupant.EntryId, fingerprint);
+            MarkCurrent(occupant);
+            return;
+        }
+
+        occupant.RememberReplay(selected.Value, fingerprint);
+        MarkStale(occupant, StructureResolutionStalenessCause.ResultatAmont);
     }
 
     private static void AssessDraw(WorkingOccupant occupant, Dictionary<Guid, Stage> stagesById)
@@ -709,6 +800,22 @@ public static class ResolutionFreshnessDetector
         };
     }
 
+    private static Round? ResolveCupOutcomeRound(Stage source, BracketPair? pair, Fixture fixture)
+    {
+        if (pair is not null)
+        {
+            var byTreeRound = source.Rounds.FirstOrDefault(candidate =>
+                candidate.CupTreeRoundNumber == pair.RoundNumber);
+            if (byTreeRound is not null)
+            {
+                return byTreeRound;
+            }
+        }
+
+        return source.Rounds.FirstOrDefault(candidate =>
+            candidate.Fixtures.Any(item => item.Id.Equals(fixture.Id)));
+    }
+
     private static StructureResolutionIndeterminacyCause Classify(Exception exception) =>
         exception switch
         {
@@ -1053,22 +1160,25 @@ public static class ResolutionFreshnessDetector
             return legs[^1];
         }
 
-        public OutcomeRead Resolve(Stage source, ProgressionPath path)
+        public OutcomeRead Resolve(Stage source, ProgressionPath path) =>
+            ResolvePair(source, path.SourcePairKey);
+
+        public OutcomeRead ResolvePair(Stage source, string sourcePairKey)
         {
-            var key = (source.Id.Value, path.SourcePairKey);
+            var key = (source.Id.Value, BracketPair.NormalizePairKey(sourcePairKey));
             if (_outcomes.TryGetValue(key, out var cached))
             {
                 return cached;
             }
 
-            var read = Read(source, path);
+            var read = ReadPair(source, key.Item2);
             _outcomes[key] = read;
             return read;
         }
 
-        private OutcomeRead Read(Stage source, ProgressionPath path)
+        private OutcomeRead ReadPair(Stage source, string sourcePairKey)
         {
-            var fixture = source.FindFixtureByBracketPairKey(path.SourcePairKey);
+            var fixture = source.FindFixtureByBracketPairKey(sourcePairKey);
             if (fixture is null)
             {
                 return OutcomeRead.Failed(
@@ -1076,8 +1186,8 @@ public static class ResolutionFreshnessDetector
                     absence: ResolutionSourceAbsence.PathGone);
             }
 
-            var round = source.Rounds.FirstOrDefault(candidate =>
-                candidate.Fixtures.Any(item => item.Id.Equals(fixture.Id)));
+            var pair = source.FindBracketPair(sourcePairKey);
+            var round = ResolveCupOutcomeRound(source, pair, fixture);
             if (round is null)
             {
                 return OutcomeRead.Failed(
