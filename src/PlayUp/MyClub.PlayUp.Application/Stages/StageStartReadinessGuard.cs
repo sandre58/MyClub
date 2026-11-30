@@ -174,12 +174,14 @@ internal static class StageStartReadinessGuard
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage>? competitionStages)
+        IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
         if (stage.Status is not StageStatus.Ready)
         {
             return null;
         }
+
         var format = StructureSkeleton.InferFormat(stage);
         return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, matchSummaries, competitionStages) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
     }
