@@ -457,7 +457,7 @@ public static class CascadeReplace
     }
 
     private static bool TryCupFormStructuralEdge(
-        IReadOnlyDictionary<Guid, Stage> stagesById,
+        Dictionary<Guid, Stage> stagesById,
         ResolutionNode upstream,
         ResolutionNode downstream,
         out bool isEdge)

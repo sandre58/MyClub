@@ -62,5 +62,4 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
         slot.Cause.Should().Be(StructureResolutionStalenessCause.ResultatAmont);
         slot.ReplayEntryId.Should().Be(match.AwayEntryId!.Value.Value);
     }
-
 }
