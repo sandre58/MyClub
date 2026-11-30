@@ -317,6 +317,13 @@ public sealed partial class UseCaseExecutor
                     : await matches.ListByStageIdsForUpdateAsync(destinationStageIds, innerToken)
                         .ConfigureAwait(false);
                 var destinationMatches = destinationMatchesByStage.SelectMany(pair => pair.Value).ToArray();
+                var allSourceStageMatches =
+                    await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
+                var coherenceMatches = loadedMatches
+                    .Concat(allSourceStageMatches)
+                    .Concat(destinationMatches)
+                    .DistinctBy(match => match.Id.Value)
+                    .ToArray();
 
                 ApplyProgressionOutcome.Execute(
                     trackedSource,
@@ -324,7 +331,7 @@ public sealed partial class UseCaseExecutor
                     loadedMatches,
                     competitionStages,
                     clock,
-                    destinationMatches);
+                    coherenceMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

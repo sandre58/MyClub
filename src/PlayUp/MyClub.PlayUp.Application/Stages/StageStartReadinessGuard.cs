@@ -277,7 +277,7 @@ internal static class StageStartReadinessGuard
         }
 
         var initialRound = stage.Rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
-                           ?? stage.Rounds[^1];
+                           ?? stage.Rounds[0];
         return initialRound.Fixtures.Any(fixture => IsFixturePlayable(stage, fixture));
     }
 

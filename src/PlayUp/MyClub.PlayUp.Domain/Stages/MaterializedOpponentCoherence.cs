@@ -88,28 +88,14 @@ public static class MaterializedOpponentCoherence
                 var expectedAway = slotAIsHome ? occB : occA;
                 if (snapshot.HomeEntryId is { } home && !Nullable.Equals(home, expectedHome))
                 {
-                    if (!IsCupTreeEntryRoundSlotVacancyAllowed(
-                            stage,
-                            pair.SlotAKey,
-                            expectedHome,
-                            home))
-                    {
-                        throw Conflict(
-                            $"Bracket pair '{pair.PairKey}' is materialized; a known home participant cannot diverge from the slot occupant.");
-                    }
+                    throw Conflict(
+                        $"Bracket pair '{pair.PairKey}' is materialized; a known home participant cannot diverge from the slot occupant.");
                 }
 
                 if (snapshot.AwayEntryId is { } away && !Nullable.Equals(away, expectedAway))
                 {
-                    if (!IsCupTreeEntryRoundSlotVacancyAllowed(
-                            stage,
-                            pair.SlotBKey,
-                            expectedAway,
-                            away))
-                    {
-                        throw Conflict(
-                            $"Bracket pair '{pair.PairKey}' is materialized; a known away participant cannot diverge from the slot occupant.");
-                    }
+                    throw Conflict(
+                        $"Bracket pair '{pair.PairKey}' is materialized; a known away participant cannot diverge from the slot occupant.");
                 }
             }
         }
@@ -191,17 +177,6 @@ public static class MaterializedOpponentCoherence
         }
 
         return attached;
-    }
-
-    private static bool IsCupTreeEntryRoundSlotVacancyAllowed(
-        Stage stage,
-        string slotKey,
-        EntryId? slotOccupant,
-        EntryId matchParticipant)
-    {
-        return stage.CupShape is not null
-               && slotOccupant is null
-               && CupShape.IsEntryRoundSlotKey(slotKey, stage.CupShape.EntrySlotCount);
     }
 
     private static DomainException Conflict(string message) =>

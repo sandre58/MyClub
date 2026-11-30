@@ -23,26 +23,20 @@ public sealed class CupBracketRoundMappingTests
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.MaterializeCupTree(shape, _clock, [stage]);
 
-        stage.Rounds.Should().NotBeEmpty();
-        var finaleRound = stage.Rounds.Single(r => r.CupTreeRoundNumber == shape.RoundCount);
         var entryRound = stage.Rounds.Single(r => r.CupTreeRoundNumber == 1);
+        var roundTwo = stage.Rounds.Single(r => r.CupTreeRoundNumber == 2);
+        var entryPair = stage.BracketPairs.Single(p => p.PairKey == "P1");
 
-        var finalePair = stage.BracketPairs.Single(p => p.RoundNumber == shape.RoundCount);
-        var entryPair = stage.BracketPairs.Single(p => p.RoundNumber == 1);
+        stage.AddFixture(roundTwo.Id, _clock, entryPair.SlotAKey, entryPair.SlotBKey, entryPair.PairKey);
 
-        var resolvedFinal = CupBracketRoundMapping.ResolveRoundOwningPair(
-            stage.Rounds,
-            shape,
-            stage.BracketPairs,
-            finalePair);
         var resolvedEntry = CupBracketRoundMapping.ResolveRoundOwningPair(
             stage.Rounds,
             shape,
             stage.BracketPairs,
             entryPair);
 
-        resolvedFinal!.Id.Should().Be(finaleRound.Id);
         resolvedEntry!.Id.Should().Be(entryRound.Id);
-        resolvedFinal.Id.Should().NotBe(stage.Rounds[0].Id, "list order must not define the round owner");
+        resolvedEntry.Id.Should().NotBe(roundTwo.Id, "fixture list placement must not override pair metadata");
+        resolvedEntry.Id.Should().NotBe(stage.Rounds[0].Id, "list order must not define the round owner");
     }
 }

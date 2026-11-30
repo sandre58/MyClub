@@ -1883,6 +1883,11 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         var slot = new Slot(key);
+        if (CupShape is not null)
+        {
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(key));
+        }
+
         _slots.Add(slot);
         return slot;
     }
@@ -2087,7 +2092,8 @@ public sealed class Stage : AggregateRoot<StageId>
 
         foreach (var slotKey in plan.SlotKeys)
         {
-            AddSlot(slotKey);
+            var slot = AddSlot(slotKey);
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(slotKey));
         }
 
         ReplaceBracketPairs(plan.BracketPairs);
@@ -2557,7 +2563,10 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.SlotFeedConflict);
         }
 
-        var occupyingSlot = _slots.FirstOrDefault(s => s.EntryId is { } occupied && occupied.Equals(entryId));
+        var occupyingSlot = _slots.FirstOrDefault(s =>
+            s.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && SharesEntryUniquenessGroup(s, key));
         if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
             throw new DomainException(
@@ -2670,18 +2679,10 @@ public sealed class Stage : AggregateRoot<StageId>
         {
             if (!ReferenceEquals(other, slot)
                 && other.EntryId is { } occupied
-                && occupied.Equals(entryId))
+                && occupied.Equals(entryId)
+                && SharesEntryUniquenessGroup(other, key))
             {
-                if (CupShape is not null
-                    && CupShape.IsEntryRoundSlotKey(other.SlotKey, CupShape.EntrySlotCount)
-                    && !CupShape.IsEntryRoundSlotKey(key, CupShape.EntrySlotCount))
-                {
-                    proposed[other.SlotKey] = null;
-                }
-                else if (CupShape is null)
-                {
-                    proposed[other.SlotKey] = null;
-                }
+                proposed[other.SlotKey] = null;
             }
         }
 
@@ -2693,21 +2694,10 @@ public sealed class Stage : AggregateRoot<StageId>
 
         foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
         {
-            if (other.EntryId is not { } occupied || !occupied.Equals(entryId))
+            if (other.EntryId is not { } occupied
+                || !occupied.Equals(entryId)
+                || !SharesEntryUniquenessGroup(other, key))
             {
-                continue;
-            }
-
-            if (CupShape is not null)
-            {
-                if (!CupShape.IsEntryRoundSlotKey(other.SlotKey, CupShape.EntrySlotCount)
-                    || CupShape.IsEntryRoundSlotKey(key, CupShape.EntrySlotCount))
-                {
-                    continue;
-                }
-
-                other.ClearEntry();
-                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
                 continue;
             }
 
@@ -4709,7 +4699,7 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         var initialRound = _rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
-                           ?? _rounds[^1];
+                           ?? _rounds[0];
         var playable = initialRound.Fixtures.Any(IsFixturePlayable);
         if (!playable)
         {
@@ -4717,6 +4707,12 @@ public sealed class Stage : AggregateRoot<StageId>
                 "Positional knockout requires at least one playable fixture in the initial round before Start.",
                 StageErrorCodes.NotReady);
         }
+    }
+
+    private bool SharesEntryUniquenessGroup(Slot slot, string targetSlotKey)
+    {
+        var target = FindSlot(targetSlotKey);
+        return target is not null && slot.EntryUniquenessGroup == target.EntryUniquenessGroup;
     }
 
     private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;

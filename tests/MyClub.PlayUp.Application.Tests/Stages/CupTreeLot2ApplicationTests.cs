@@ -456,7 +456,7 @@ public sealed class CupTreeLot2ApplicationTests
     }
 
     [Fact]
-    public void MaterializeCupFromOccupiedSlots_idempotent_when_pair_already_complete()
+    public void MaterializeCupFromOccupiedSlots_refuses_repeat_on_already_materialized_pair()
     {
         var (competition, stage) = ConfigureCupTree(4, 2, thirdPlace: false);
         FillEntryRoundSlots(competition, stage, 4);
@@ -474,6 +474,19 @@ public sealed class CupTreeLot2ApplicationTests
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
+    }
+
+    [Fact]
+    public void ApplyResolvedEntry_refuses_duplicate_entry_on_two_slots_without_cup_tree()
+    {
+        var competition = CreateCompetition.Execute("Mono", _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
+        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.AssignEntryToSlot("S1", entry, [stage]);
+
+        var act = () => stage.AssignEntryToSlot("S2", entry, [stage]);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
 
     [Fact]
@@ -500,6 +513,59 @@ public sealed class CupTreeLot2ApplicationTests
 
         result.CreatedMatches.Should().HaveCount(4);
         stage.Rounds[0].Fixtures.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public void ApplyProgressionOutcome_succeeds_when_round2_was_materialized_before_slots_filled()
+    {
+        var (competition, stage) = ConfigureCupTree(4, 2, thirdPlace: false);
+        FillEntryRoundSlots(competition, stage, 4);
+        PrepareStage.Execute(stage, [stage], _clock);
+
+        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true));
+        var round2Matches = Track(MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            ["T2-P1"],
+            _matches,
+            _clock,
+            [stage]));
+
+        round2Matches.CreatedMatches.Should().ContainSingle();
+        round2Matches.CreatedMatches[0].HomeEntryId.Should().BeNull();
+        round2Matches.CreatedMatches[0].AwayEntryId.Should().BeNull();
+
+        var (_, match) = PlayAndApplyIntraPhase(competition, stage, "P1", homeGoals: 2, awayGoals: 0);
+        stage.FindSlot("T2-S1")!.EntryId.Should().Be(match.HomeEntryId);
+        stage.FindSlot("S1")!.EntryId.Should().Be(match.HomeEntryId);
+    }
+
+    [Fact]
+    public void StartStage_succeeds_after_round1_progression_while_still_ready()
+    {
+        var (competition, stage) = ConfigureCupTree(8, 4, thirdPlace: false);
+        FillEntryRoundSlots(competition, stage, 8);
+        PrepareStage.Execute(stage, [stage], _clock);
+        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true));
+
+        PlayAndApplyIntraPhase(competition, stage, "P1", homeGoals: 1, awayGoals: 0);
+        stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
+
+        var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
+        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
+        StartStage.Execute(stage, _clock);
+        stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    [Fact]
+    public void ApplyResolvedEntry_allows_same_entry_on_entry_and_round2_slots_on_cup_tree()
+    {
+        var (competition, stage) = ConfigureCupTree(4, 2, thirdPlace: false);
+        FillEntryRoundSlots(competition, stage, 4);
+        var winner = stage.FindSlot("S1")!.EntryId!.Value;
+        stage.ApplyResolvedEntry("T2-S1", winner, _clock);
+        stage.FindSlot("S1")!.EntryId.Should().Be(winner);
+        stage.FindSlot("T2-S1")!.EntryId.Should().Be(winner);
     }
 
     [Fact]
@@ -629,7 +695,13 @@ public sealed class CupTreeLot2ApplicationTests
         }
 
         var resolvedFixture = stage.FindFixtureByBracketPairKey(pairKey)!;
-        ApplyProgressionOutcome.Execute(stage, resolvedFixture.Id, [.. legMatches], [stage], _clock);
+        ApplyProgressionOutcome.Execute(
+            stage,
+            resolvedFixture.Id,
+            [.. legMatches],
+            [stage],
+            _clock,
+            _matches);
         return (resolvedFixture, primary);
     }
 
