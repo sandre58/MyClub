@@ -28,7 +28,7 @@ namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 [Trait("Category", "Integration")]
 public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 {
-    private const string MigrationBefore = "20261123220016_AddSlotsStageEntryDeferrableUnique";
+    private const string SchemaBeforePerRound = "20261129233550_AddCupTreeRoundNumber";
 
     private const string PerRoundMigration = "20261130181000_SlotsPerRoundEntryUnique";
 
@@ -92,7 +92,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         using var scope = CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
         var migrator = context.Database.GetService<IMigrator>();
-        await migrator.MigrateAsync(MigrationBefore).ConfigureAwait(false);
+        await migrator.MigrateAsync(SchemaBeforePerRound).ConfigureAwait(false);
 
         var restored = await context.Database
             .SqlQueryRaw<ConstraintRow>(
@@ -116,6 +116,35 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 
         restored.Should().ContainSingle();
         restored[0].Columns.Should().Be("stage_id,entry_id");
+    }
+
+    [IntegrationFact]
+    public async Task Up_backfills_entry_uniqueness_groups_from_cup_shape_without_manual_sqlAsync()
+    {
+        var seed = await SeedLegacyStagesBeforePerRoundMigrationAsync().ConfigureAwait(false);
+
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+        var groups = await context.Database
+            .SqlQueryRaw<SlotGroupRow>(
+                """
+                SELECT slot_key AS "SlotKey", entry_uniqueness_group AS "EntryUniquenessGroup"
+                FROM slots
+                WHERE stage_id IN ({0}, {1}, {2})
+                ORDER BY stage_id, slot_key
+                """,
+                seed.TreeStageId.Value,
+                seed.TreeWithThirdStageId.Value,
+                seed.NonTreeStageId.Value)
+            .ToListAsync()
+            .ConfigureAwait(false);
+
+        groups.Should().Contain(row => row.SlotKey == "S1" && row.EntryUniquenessGroup == 1);
+        groups.Should().Contain(row => row.SlotKey == "T2-S1" && row.EntryUniquenessGroup == 2);
+        groups.Should().Contain(row => row.SlotKey == "T3-S1" && row.EntryUniquenessGroup == 3);
+        groups.Should().Contain(row => row.SlotKey == "PF-S1" && row.EntryUniquenessGroup == 0);
+        groups.Should().Contain(row => row.SlotKey == "MONO-A" && row.EntryUniquenessGroup == -1);
+        groups.Should().Contain(row => row.SlotKey == "MONO-B" && row.EntryUniquenessGroup == -1);
     }
 
     [IntegrationFact]
@@ -174,10 +203,17 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 
     private async Task<(StageId StageId, EntryId EntryId)> SeedLegacyCupTreeSlotsBeforePerRoundMigrationAsync()
     {
-        await MigrateToAsync(MigrationBefore).ConfigureAwait(false);
+        var seed = await SeedLegacyStagesBeforePerRoundMigrationAsync().ConfigureAwait(false);
+        return (seed.TreeStageId, EntryId.New());
+    }
 
-        var stageId = StageId.New();
-        var entryId = EntryId.New();
+    private async Task<LegacyStageSeed> SeedLegacyStagesBeforePerRoundMigrationAsync()
+    {
+        await MigrateToAsync(SchemaBeforePerRound).ConfigureAwait(false);
+
+        var treeStageId = StageId.New();
+        var treeWithThirdStageId = StageId.New();
+        var nonTreeStageId = StageId.New();
         var competitionId = CompetitionId.New();
         using var scope = CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
@@ -190,34 +226,33 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
             INSERT INTO competitions (id, name, regulation, status)
             VALUES ({0}, 'Legacy', {1}::jsonb, 0);
             INSERT INTO stages (
-                id, competition_id, name, status, match_generation_format, stage_regulation, defaults_binding)
-            VALUES ({2}, {0}, 'Cup', 0, 0, {3}::jsonb, {4}::jsonb);
+                id, competition_id, name, status, match_generation_format, stage_regulation, defaults_binding, cup_shape)
+            VALUES
+                ({2}, {0}, 'Tree', 0, 0, {4}::jsonb, {5}::jsonb, '12:3:False'),
+                ({3}, {0}, 'Tree3P', 0, 0, {4}::jsonb, {5}::jsonb, '4:3:True'),
+                ({6}, {0}, 'Mono', 0, 0, {4}::jsonb, {5}::jsonb, NULL);
             INSERT INTO slots (stage_id, slot_key)
             VALUES
                 ({2}, 'S1'),
                 ({2}, 'S2'),
-                ({2}, 'T2-S1');
+                ({2}, 'T2-S1'),
+                ({2}, 'T3-S1'),
+                ({3}, 'S1'),
+                ({3}, 'PF-S1'),
+                ({6}, 'MONO-A'),
+                ({6}, 'MONO-B');
             """,
             competitionId.Value,
             regulationJson,
-            stageId.Value,
+            treeStageId.Value,
+            treeWithThirdStageId.Value,
             stageRegulationJson,
-            defaultsJson).ConfigureAwait(false);
+            defaultsJson,
+            nonTreeStageId.Value).ConfigureAwait(false);
 
         await MigrateToAsync(PerRoundMigration).ConfigureAwait(false);
-        await context.Database.ExecuteSqlRawAsync(
-            """
-            UPDATE slots
-            SET entry_uniqueness_group = CASE
-                WHEN slot_key ~ '^S[0-9]+$' THEN 1
-                WHEN slot_key ~ '^T[0-9]+-' THEN substring(slot_key FROM '^T([0-9]+)-')::int
-                ELSE -1
-            END
-            WHERE stage_id = {0};
-            """,
-            stageId.Value).ConfigureAwait(false);
 
-        return (stageId, entryId);
+        return new LegacyStageSeed(treeStageId, treeWithThirdStageId, nonTreeStageId);
     }
 
     private async Task MigrateToAsync(string targetMigration)
@@ -252,4 +287,17 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
     {
         public int Count { get; init; }
     }
+
+    [SuppressMessage("Performance", "CA1812", Justification = "Query projection")]
+    private sealed class SlotGroupRow
+    {
+        public string SlotKey { get; init; } = string.Empty;
+
+        public int EntryUniquenessGroup { get; init; }
+    }
+
+    private readonly record struct LegacyStageSeed(
+        StageId TreeStageId,
+        StageId TreeWithThirdStageId,
+        StageId NonTreeStageId);
 }
