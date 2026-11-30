@@ -128,10 +128,11 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         var groups = await context.Database
             .SqlQueryRaw<SlotGroupRow>(
                 """
-                SELECT slot_key AS "SlotKey", entry_uniqueness_group AS "EntryUniquenessGroup"
-                FROM slots
-                WHERE stage_id IN ({0}, {1}, {2})
-                ORDER BY stage_id, slot_key
+                SELECT st.name AS "StageName", s.slot_key AS "SlotKey", s.entry_uniqueness_group AS "EntryUniquenessGroup"
+                FROM slots AS s
+                INNER JOIN stages AS st ON st.id = s.stage_id
+                WHERE s.stage_id IN ({0}, {1}, {2})
+                ORDER BY st.name, s.slot_key
                 """,
                 seed.TreeStageId.Value,
                 seed.TreeWithThirdStageId.Value,
@@ -139,12 +140,12 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
             .ToListAsync()
             .ConfigureAwait(false);
 
-        groups.Should().Contain(row => row.SlotKey == "S1" && row.EntryUniquenessGroup == 1);
-        groups.Should().Contain(row => row.SlotKey == "T2-S1" && row.EntryUniquenessGroup == 2);
-        groups.Should().Contain(row => row.SlotKey == "T3-S1" && row.EntryUniquenessGroup == 3);
-        groups.Should().Contain(row => row.SlotKey == "PF-S1" && row.EntryUniquenessGroup == 0);
-        groups.Should().Contain(row => row.SlotKey == "MONO-A" && row.EntryUniquenessGroup == -1);
-        groups.Should().Contain(row => row.SlotKey == "MONO-B" && row.EntryUniquenessGroup == -1);
+        groups.Should().Contain(row => row.StageName == "Tree" && row.SlotKey == "S1" && row.EntryUniquenessGroup == 1);
+        groups.Should().Contain(row => row.StageName == "Tree" && row.SlotKey == "T2-S1" && row.EntryUniquenessGroup == 2);
+        groups.Should().Contain(row => row.StageName == "Tree" && row.SlotKey == "T3-S1" && row.EntryUniquenessGroup == 3);
+        groups.Should().Contain(row => row.StageName == "Tree3P" && row.SlotKey == "PF-S1" && row.EntryUniquenessGroup == 0);
+        groups.Should().Contain(row => row.StageName == "Mono" && row.SlotKey == "MONO-A" && row.EntryUniquenessGroup == -1);
+        groups.Should().Contain(row => row.StageName == "Mono" && row.SlotKey == "MONO-B" && row.EntryUniquenessGroup == -1);
     }
 
     [IntegrationFact]
@@ -291,6 +292,8 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
     [SuppressMessage("Performance", "CA1812", Justification = "Query projection")]
     private sealed class SlotGroupRow
     {
+        public string StageName { get; init; } = string.Empty;
+
         public string SlotKey { get; init; } = string.Empty;
 
         public int EntryUniquenessGroup { get; init; }

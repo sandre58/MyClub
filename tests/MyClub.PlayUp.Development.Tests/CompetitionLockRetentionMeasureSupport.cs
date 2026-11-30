@@ -28,9 +28,15 @@ internal static class CompetitionLockRetentionMeasureSupport
     public const int RecordGoalSqlWithLock = 83;
 
     /// <summary>
-    /// Lot 2 — ApplyProgressionOutcome on cup-sf-running (includes full source-stage match load + lock).
+    /// Lot 2 — first <c>ApplyProgressionOutcomeAsync</c> on intra-phase cup tree 4×2 (measured locally).
     /// </summary>
-    public const int ApplyProgressionSqlWithLock = 63;
+    public const int ApplyProgressionCupTreeFirstApplySqlMeasured = 39;
+
+    /// <summary>
+    /// Measured +8 margin (competition lock + intra-phase source-stage match load; CI runner variance).
+    /// </summary>
+    public const int ApplyProgressionCupTreeFirstApplySqlWithLock =
+        ApplyProgressionCupTreeFirstApplySqlMeasured + 8;
 
     public static int ResolveSampleCount()
     {

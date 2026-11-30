@@ -7,10 +7,11 @@
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Pipeline;
-using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 using Xunit.Abstractions;
@@ -18,7 +19,8 @@ using Xunit.Abstractions;
 namespace MyClub.PlayUp.Development.Tests;
 
 /// <summary>
-/// Lot 2 — ApplyProgressionOutcome SQL ceiling with competition lock (cup-sf-running seed).
+/// Lot 2 — first <see cref="UseCaseExecutor.ApplyProgressionOutcomeAsync"/> on an intra-phase cup tree
+/// (4×2), with competition lock + full source-stage match load.
 /// </summary>
 [Collection("LockMeasurePostgres")]
 [Trait("Category", "Integration")]
@@ -26,38 +28,73 @@ namespace MyClub.PlayUp.Development.Tests;
 public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture fixture, ITestOutputHelper output)
 {
     [Fact]
-    public async Task Apply_progression_sql_stays_within_lot2_baseline_plus_lock_overheadAsync()
+    public async Task Apply_progression_sql_stays_within_lot2_intra_phase_ceilingAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("cup-sf-running")]);
-
-        var target = await ResolveFinishedQuarterFinalProgressionAsync(fixture);
+        var target = await SeedCupTreeReadyForFirstApplyAsync(fixture);
 
         using var scope = fixture.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<IUnitOfWork>().ClearTrackedChanges();
         var counter = scope.ServiceProvider.GetRequiredService<SqlCommandCounterInterceptor>();
         var executor = scope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
         counter.Reset();
         await executor.ApplyProgressionOutcomeAsync(target.StageId, target.FixtureId);
 
         output.WriteLine(
-            $"ApplyProgression SQL={counter.CommandCount}, ceiling={CompetitionLockRetentionMeasureSupport.ApplyProgressionSqlWithLock}");
+            $"ApplyProgression (first intra-phase cup tree) SQL={counter.CommandCount}, " +
+            $"ceiling={CompetitionLockRetentionMeasureSupport.ApplyProgressionCupTreeFirstApplySqlWithLock} " +
+            $"(measured {CompetitionLockRetentionMeasureSupport.ApplyProgressionCupTreeFirstApplySqlMeasured} + margin)");
 
         counter.CommandCount.Should().BeLessThanOrEqualTo(
-            CompetitionLockRetentionMeasureSupport.ApplyProgressionSqlWithLock);
+            CompetitionLockRetentionMeasureSupport.ApplyProgressionCupTreeFirstApplySqlWithLock);
     }
 
-    private static async Task<ProgressionTarget> ResolveFinishedQuarterFinalProgressionAsync(LockMeasurePostgresFixture host)
+    private static async Task<ProgressionTarget> SeedCupTreeReadyForFirstApplyAsync(LockMeasurePostgresFixture host)
     {
         using var scope = host.Services.CreateScope();
-        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var executor = scope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        var competitionId = (await competitions.ListAsync()).Single().Id;
-        var competition = await competitions.GetByIdReadOnlyAsync(competitionId);
-        competition.Should().NotBeNull();
-        var quarter = await stages.GetByIdReadOnlyAsync(competition.StageIds[0], StageLoadProfile.Full);
-        quarter.Should().NotBeNull();
-        var qfFixture = quarter.Rounds[0].Fixtures.OrderBy(item => item.Id.Value).First();
-        return new ProgressionTarget(quarter.Id, qfFixture.Id);
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var created = await executor.CreateCompetitionAsync("ApplyProgression-SQL-measure");
+        var competitionId = new CompetitionId(created.Id);
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var (_, view) = await executor.ConfigureStructureAsync(
+            competitionId,
+            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
+        var stageId = new StageId(view.Stages.Single().StageId);
+        unitOfWork.ClearTrackedChanges();
+        for (var index = 0; index < 8; index++)
+        {
+            await executor.AddEntryAsync(competitionId, $"Team {index + 1}");
+        }
+
+        unitOfWork.ClearTrackedChanges();
+        var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
+        var competition = (await scope.ServiceProvider
+            .GetRequiredService<ICompetitionRepository>()
+            .GetByIdForUpdateAsync(competitionId))!;
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var entryIds = competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ReplaceAffectationAuthoring(entryIds, clock);
+        for (var index = 0; index < 8; index++)
+        {
+            stage.ApplyResolvedEntry($"S{index + 1}", entryIds[index], clock);
+        }
+
+        await unitOfWork.SaveChangesAsync();
+        unitOfWork.ClearTrackedChanges();
+
+        unitOfWork.ClearTrackedChanges();
+        await executor.PrepareStageAsync(stageId);
+        unitOfWork.ClearTrackedChanges();
+        await executor.MaterializeCupFromOccupiedSlotsAsync(stageId, pairKeys: null, planEntireRound: true);
+        unitOfWork.ClearTrackedChanges();
+        stage = (await stages.GetByIdForUpdateAsync(stageId))!;
+        var fixture = stage.FindFixtureByBracketPairKey("P1")!;
+        var match = (await matches.ListByStageForUpdateAsync(stageId)).Single(candidate => fixture.MatchIds.Contains(candidate.Id));
+        match.Start(clock);
+        match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), clock);
+        await unitOfWork.SaveChangesAsync();
+        return new ProgressionTarget(stageId, fixture.Id);
     }
 
     private readonly record struct ProgressionTarget(StageId StageId, FixtureId FixtureId);
