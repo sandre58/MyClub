@@ -289,7 +289,7 @@ public sealed class TestCompetition
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(paths);
-        ReplaceStageQualificationRules.Execute(stage, paths, Clock);
+        ReplaceStageQualificationRules.Execute(stage, paths, Clock, Stages);
         return this;
     }
 

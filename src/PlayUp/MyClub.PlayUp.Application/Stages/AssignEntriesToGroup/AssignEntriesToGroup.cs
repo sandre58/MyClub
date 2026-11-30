@@ -42,8 +42,8 @@ public static class AssignEntriesToGroup
         Competition competition,
         GroupId groupId,
         IReadOnlyList<EntryId> entryIds,
-        IReadOnlyList<Match>? stageMatches = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -70,7 +70,6 @@ public static class AssignEntriesToGroup
         }
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        var stages = competitionStages ?? [stage];
         if (stage.FindGroup(groupId) is not { } group)
         {
             throw new DomainException(
@@ -92,7 +91,7 @@ public static class AssignEntriesToGroup
 
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
-                stages,
+                competitionStages,
                 group,
                 entryId,
                 snapshots,

@@ -17,9 +17,13 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class StructureMaterializeAttributionGate
 {
-    internal static void EnsureCupStage(Stage stage, IReadOnlyList<string>? pairKeys)
+    internal static void EnsureCupStage(
+        Stage stage,
+        IReadOnlyList<string>? pairKeys,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (!StageClassification.IsNonClassifyingPhase(stage))
         {
@@ -35,7 +39,7 @@ internal static class StructureMaterializeAttributionGate
         var requestEmpty = pairKeys is null || pairKeys.Count == 0;
         if (requestEmpty)
         {
-            var eligibleKeys = MaterializeCupFromOccupiedSlots.CollectEligiblePairKeys(stage);
+            var eligibleKeys = MaterializeCupFromOccupiedSlots.CollectEligiblePairKeys(stage, competitionStages);
             if (!eligibleKeys.Any(unreachableKeys.Contains))
             {
                 return;

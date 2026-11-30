@@ -38,16 +38,17 @@ public static class GenerateDrawResolution
         Stage stage,
         DrawId drawId,
         IClock clock,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<string>? slotTargets = null,
         IReadOnlyList<GroupId>? groupTargets = null,
         DrawConstraintContext? constraintContext = null,
         int? seed = null,
         IRandomSource? randomSource = null,
-        IReadOnlyList<Match>? stageMatches = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
 
         var draw = stage.GetDraw(drawId);

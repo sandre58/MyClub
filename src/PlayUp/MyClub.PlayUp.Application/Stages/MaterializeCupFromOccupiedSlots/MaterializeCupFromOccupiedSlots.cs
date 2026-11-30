@@ -45,7 +45,7 @@ public static class MaterializeCupFromOccupiedSlots
         IReadOnlyList<string>? pairKeys,
         IReadOnlyList<Match> existingMatches,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null,
         bool planEntireRound = false)
     {
@@ -53,10 +53,11 @@ public static class MaterializeCupFromOccupiedSlots
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
-        CupBracketPairMaterialization.ResolutionContext? pairContext = competitionStages is null
-            ? null
-            : new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
+        var pairContext = new CupBracketPairMaterialization.ResolutionContext(
+            competitionStages,
+            matchSummariesByStage);
 
         if (!stage.CompetitionId.Equals(competition.Id))
         {
@@ -65,7 +66,7 @@ public static class MaterializeCupFromOccupiedSlots
                 ApplicationErrorCodes.StageNotInCompetition);
         }
 
-        EnsureMutable(competition, stage, pairKeys);
+        EnsureMutable(competition, stage, pairKeys, competitionStages);
         CupCanonicalBracketTopologyGate.EnsureBeforeMaterialize(stage);
 
         if (stage.Rounds.Count == 0 || stage.Matchdays.Count > 0 || stage.Groups.Count > 0)
@@ -82,15 +83,13 @@ public static class MaterializeCupFromOccupiedSlots
                 "Planning a cup round requires pair keys or an explicit request to plan the whole round.",
                 ApplicationErrorCodes.CupRoundPlanSelectionRequired);
         }
-
-        var stages = competitionStages ?? [stage];
         var targets = ResolveTargetPairs(
             stage,
             pairKeys,
             requestEmpty,
+            competitionStages,
             pairContext,
-            competition,
-            stages);
+            competition);
         if (targets.Count == 0)
         {
             return requestEmpty && stage.BracketPairs.Count > 0 && stage.BracketPairs.All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)) ? new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true) : throw new ApplicationFailureException("No eligible bracket pairs to materialize.", ApplicationErrorCodes.MaterializationFailure);
@@ -111,7 +110,7 @@ public static class MaterializeCupFromOccupiedSlots
                     competition,
                     stage,
                     pair,
-                    stages,
+                    competitionStages,
                     matchSummariesByStage,
                     PhaseMutable: true));
             var home = stage.FindSlot(pair.SlotAKey)?.EntryId;
@@ -201,13 +200,13 @@ public static class MaterializeCupFromOccupiedSlots
         Stage stage,
         IReadOnlyList<string>? pairKeys,
         bool requestEmpty,
+        IReadOnlyList<Stage> competitionStages,
         CupBracketPairMaterialization.ResolutionContext? pairContext,
-        Competition? competition = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        Competition? competition = null)
     {
         if (requestEmpty)
         {
-            return [.. stage.BracketPairs.Where(pair => IsEligible(stage, pair, pairContext, competition, competitionStages))];
+            return [.. stage.BracketPairs.Where(pair => IsEligible(stage, pair, competitionStages, pairContext, competition))];
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -245,14 +244,14 @@ public static class MaterializeCupFromOccupiedSlots
                            $"Bracket pair '{key}' was not found on the stage.",
                            ApplicationErrorCodes.MaterializationFailure);
 
-            if (!IsEligible(stage, pair, pairContext, competition, competitionStages))
+            if (!IsEligible(stage, pair, competitionStages, pairContext, competition))
             {
                 var evaluation = CupPairEvaluation.Evaluate(
                     new CupPairEvaluationInput(
                         competition!,
                         stage,
                         pair,
-                        competitionStages ?? [stage],
+                        competitionStages,
                         pairContext?.MatchSummariesByStage,
                         PhaseMutable: true));
                 throw new ApplicationFailureException(
@@ -271,39 +270,33 @@ public static class MaterializeCupFromOccupiedSlots
     /// </summary>
     public static int CountEligiblePairs(
         Stage stage,
+        IReadOnlyList<Stage> competitionStages,
         Competition? competition = null,
-        IReadOnlyList<Stage>? competitionStages = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        CupBracketPairMaterialization.ResolutionContext? context = null;
-        if (competitionStages is not null)
-        {
-            context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
-        }
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        var context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
 
         return stage.BracketPairs.Count(pair =>
-            IsEligible(stage, pair, context, competition, competitionStages));
+            IsEligible(stage, pair, competitionStages, context, competition));
     }
 
     /// <summary>Eligible pair keys (no side effects).</summary>
     internal static IReadOnlyList<string> CollectEligiblePairKeys(
         Stage stage,
+        IReadOnlyList<Stage> competitionStages,
         Competition? competition = null,
-        IReadOnlyList<Stage>? competitionStages = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        CupBracketPairMaterialization.ResolutionContext? context = null;
-        if (competitionStages is not null)
-        {
-            context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
-        }
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        var context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
 
         return
         [
             .. stage.BracketPairs
-                .Where(pair => IsEligible(stage, pair, context, competition, competitionStages))
+                .Where(pair => IsEligible(stage, pair, competitionStages, context, competition))
                 .Select(pair => pair.PairKey)
         ];
     }
@@ -311,26 +304,30 @@ public static class MaterializeCupFromOccupiedSlots
     private static bool IsEligible(
         Stage stage,
         BracketPair pair,
+        IReadOnlyList<Stage> competitionStages,
         CupBracketPairMaterialization.ResolutionContext? pairContext = null,
-        Competition? competition = null,
-        IReadOnlyList<Stage>? competitionStages = null) =>
+        Competition? competition = null) =>
         CupBracketPairMaterialization.IsEligibleForMaterialization(
             stage,
             pair,
+            competitionStages,
             pairContext,
-            competition,
-            competitionStages);
+            competition);
 
     /// <summary>
     /// Late materialization of a not-yet-started Cup stage is allowed while the competition runs.
     /// Does not unlock StructureLocked: a Running stage remains immutable.
     /// </summary>
-    private static void EnsureMutable(Competition competition, Stage stage, IReadOnlyList<string>? pairKeys)
+    private static void EnsureMutable(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<string>? pairKeys,
+        IReadOnlyList<Stage> competitionStages)
     {
         StageMaterializeGuard.EnsureCupCompetition(competition);
         StageMaterializeGuard.EnsureStageReadyForMaterialize(stage);
         StructureMaterializeExecutionGate.EnsureCupStage(stage);
-        StructureMaterializeAttributionGate.EnsureCupStage(stage, pairKeys);
+        StructureMaterializeAttributionGate.EnsureCupStage(stage, pairKeys, competitionStages);
         StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
     }
 }

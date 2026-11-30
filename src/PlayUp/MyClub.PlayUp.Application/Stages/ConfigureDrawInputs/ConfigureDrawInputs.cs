@@ -34,13 +34,14 @@ public static class ConfigureDrawInputs
         Stage stage,
         DrawId drawId,
         DrawInputs inputs,
+        IReadOnlyList<Stage> competitionStages,
         DrawInputsIntent configureIntent = DrawInputsIntent.Default,
-        IReadOnlyList<Stage>? competitionStages = null,
         IReadOnlyList<Match>? stageMatches = null,
         IReadOnlySet<string>? rerunLaunchVacantSlotKeys = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(inputs);
+        ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
 
         var draw = stage.GetDraw(drawId);
@@ -55,10 +56,6 @@ public static class ConfigureDrawInputs
 
         switch (configureIntent)
         {
-            case DrawInputsIntent.Rerun when competitionStages is null:
-                throw new ArgumentNullException(
-                    nameof(competitionStages),
-                    "Competition stages are required to validate Rerun draw inputs.");
             case DrawInputsIntent.Rerun:
                 StageDrawRerunLaunchGuard.Ensure(
                     stage,
@@ -74,7 +71,7 @@ public static class ConfigureDrawInputs
         if (draw.Kind == DrawResolutionKind.Group
             && configureIntent is DrawInputsIntent.Default or DrawInputsIntent.Rerun)
         {
-            var decision = GroupDrawLaunchRules.Evaluate(stage, competitionStages ?? [stage]);
+            var decision = GroupDrawLaunchRules.Evaluate(stage, competitionStages);
             decision.EnsureAllowed();
             inputs = DrawInputs.ForGroup(
                 inputs.Entries,
@@ -89,18 +86,15 @@ public static class ConfigureDrawInputs
         Stage stage,
         Draw draw,
         DrawInputs inputs,
-        IReadOnlyList<Stage>? competitionStages)
+        IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
         if (draw.Kind != DrawResolutionKind.Slot)
         {
             throw new ApplicationFailureException(
                 $"Partial draw supports Slot only (kind is '{draw.Kind}').",
                 ApplicationErrorCodes.DrawKindNotSupported);
         }
-
-        _ = competitionStages ?? throw new ArgumentNullException(
-            nameof(competitionStages),
-            "Competition stages are required to validate partial draw inputs.");
 
         if (inputs.FixedSlots.Count > 0 || inputs.FixedGroups.Count > 0)
         {

@@ -26,7 +26,7 @@ public static class ReplaceStageAffectationAuthoring
         Competition competition,
         IReadOnlyList<EntryId> entryIds,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);

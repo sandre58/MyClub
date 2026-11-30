@@ -988,7 +988,7 @@ public static class StructureViewAssembler
     {
         var actions = new List<string> { ActionRenameStage };
         if (attachedMatches > 0
-            && !CupCanonicalEntryRoundStartGate.BlocksStart(stage, competition, competitionStages))
+            && !CupCanonicalEntryRoundStartGate.BlocksStart(stage, competitionStages, competition))
         {
             if (StructureSkeleton.InferFormat(stage) != StructureFormatKind.Groups) return actions;
             actions.Add(ActionAssignEntryToGroup);

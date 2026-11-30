@@ -26,8 +26,8 @@ public static class AssignEntryToGroup
         Competition competition,
         GroupId groupId,
         EntryId entryId,
-        IReadOnlyList<Match>? stageMatches = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -39,7 +39,7 @@ public static class AssignEntryToGroup
         {
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
-                competitionStages ?? [stage],
+                competitionStages,
                 group,
                 entryId,
                 snapshots);
