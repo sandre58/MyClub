@@ -2672,7 +2672,16 @@ public sealed class Stage : AggregateRoot<StageId>
                 && other.EntryId is { } occupied
                 && occupied.Equals(entryId))
             {
-                proposed[other.SlotKey] = null;
+                if (CupShape is not null
+                    && CupShape.IsEntryRoundSlotKey(other.SlotKey, CupShape.EntrySlotCount)
+                    && !CupShape.IsEntryRoundSlotKey(key, CupShape.EntrySlotCount))
+                {
+                    proposed[other.SlotKey] = null;
+                }
+                else if (CupShape is null)
+                {
+                    proposed[other.SlotKey] = null;
+                }
             }
         }
 
@@ -2684,7 +2693,24 @@ public sealed class Stage : AggregateRoot<StageId>
 
         foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
         {
-            if (other.EntryId is not { } occupied || !occupied.Equals(entryId)) continue;
+            if (other.EntryId is not { } occupied || !occupied.Equals(entryId))
+            {
+                continue;
+            }
+
+            if (CupShape is not null)
+            {
+                if (!CupShape.IsEntryRoundSlotKey(other.SlotKey, CupShape.EntrySlotCount)
+                    || CupShape.IsEntryRoundSlotKey(key, CupShape.EntrySlotCount))
+                {
+                    continue;
+                }
+
+                other.ClearEntry();
+                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+                continue;
+            }
+
             other.ClearEntry();
             Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
         }
@@ -4665,7 +4691,25 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var initialRound = _rounds[0];
+        if (CupShape is not null)
+        {
+            var entryPairs = _bracketPairs
+                .Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
+                .ToArray();
+            if (entryPairs.Length == 0
+                || entryPairs.Any(pair => !IsSlotPlayableForStart(pair.SlotAKey)
+                                          || !IsSlotPlayableForStart(pair.SlotBKey)))
+            {
+                throw new DomainException(
+                    "Cup entry-round places must all be filled before Start.",
+                    StageErrorCodes.NotReady);
+            }
+
+            return;
+        }
+
+        var initialRound = _rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
+                           ?? _rounds[^1];
         var playable = initialRound.Fixtures.Any(IsFixturePlayable);
         if (!playable)
         {
@@ -4674,6 +4718,8 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.NotReady);
         }
     }
+
+    private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;
 
     private bool IsFixturePlayable(Fixture fixture)
     {

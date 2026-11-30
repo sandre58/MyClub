@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -142,6 +143,12 @@ internal static class CupEntryRoundPairPlacementGauge
 
     private static IReadOnlyList<BracketPair> ResolveEntryRoundPairs(Stage stage)
     {
+        if (stage.CupShape is not null)
+        {
+            var entryPairs = CupTreeRoundPairs.EntryRoundPairs(stage);
+            return entryPairs.Count > 0 ? entryPairs : [];
+        }
+
         var canonical = ResolveCanonicalPairsForPlacement(stage);
         return canonical.Count > 0 ? canonical : stage.BracketPairs.Count > 0 ? stage.BracketPairs : [];
     }
@@ -151,6 +158,11 @@ internal static class CupEntryRoundPairPlacementGauge
     /// </summary>
     private static IReadOnlyList<BracketPair> ResolveCanonicalPairsForPlacement(Stage stage)
     {
+        if (stage.CupShape is not null)
+        {
+            return CupTreeRoundPairs.EntryRoundPairs(stage);
+        }
+
         var expected = CupBracketTopologyClassifier.ExpectedCanonicalPairs(stage);
         if (expected.Count == 0 || CupBracketTopologyClassifier.Classify(stage) is not CupBracketTopologyKind.CanonicalIncomplete)
         {

@@ -53,37 +53,48 @@ public static class ApplyProgressionOutcome
         var tieFormat = ResolveRoundTieFormat(canonicalSource, fixtureId);
         EnsureFixtureMatchCoherence(canonicalSource, fixture, matches, tieFormat);
 
-        // No ProgressionRules → nothing to apply (fixtureId is only an execution trigger).
+        var sourcePairKey = ResolveSourcePairKey(fixture);
+        var snapshot = FixtureConfrontationSnapshotAssembler.Assemble(fixture, matches);
+        var outcome = FixtureOutcomeResolver.Resolve(tieFormat, snapshot);
+
+        var formInstructions = CupIntraPhaseFormProgression.Apply(
+            canonicalSource,
+            sourcePairKey,
+            outcome,
+            coherenceMatches,
+            clock,
+            competitionStages);
+
         var rules = canonicalSource.Regulation.ProgressionRules;
         if (rules is null)
         {
-            return [];
+            return formInstructions;
         }
 
-        // HTTP fixtureId = execution trigger only — Path identity is SourcePairKey (= Fixture.BracketPairKey).
-        var sourcePairKey = ResolveSourcePairKey(fixture);
         var paths = rules.Paths
             .Where(p => string.Equals(p.SourcePairKey, sourcePairKey, StringComparison.Ordinal))
             .ToArray();
 
         if (paths.Length == 0)
         {
+            if (canonicalSource.CupShape is not null)
+            {
+                return formInstructions;
+            }
+
             throw new ApplicationFailureException(
                 $"Progression rules are configured but no path matches source pair key '{sourcePairKey}' for fixture '{fixtureId}'.",
                 ApplicationErrorCodes.ProgressionPathNotFound);
         }
 
-        var snapshot = FixtureConfrontationSnapshotAssembler.Assemble(fixture, matches);
-        var outcome = FixtureOutcomeResolver.Resolve(tieFormat, snapshot);
-
-        var instructions = paths
+        var pathInstructions = paths
             .Select(path => ProgressionApplier.Apply(path, sourcePairKey, outcome))
             .ToArray();
 
-        var destinations = new Stage[instructions.Length];
-        for (var i = 0; i < instructions.Length; i++)
+        var destinations = new Stage[pathInstructions.Length];
+        for (var i = 0; i < pathInstructions.Length; i++)
         {
-            var instruction = instructions[i];
+            var instruction = pathInstructions[i];
             var destination = ResolveCanonicalStage(instruction.StageId, competitionStages);
             if (instruction.TargetsSlot && destination.FindSlot(instruction.SlotKey) is null)
             {
@@ -102,9 +113,9 @@ public static class ApplyProgressionOutcome
             destinations[i] = destination;
         }
 
-        for (var i = 0; i < instructions.Length; i++)
+        for (var i = 0; i < pathInstructions.Length; i++)
         {
-            var instruction = instructions[i];
+            var instruction = pathInstructions[i];
             if (!instruction.TargetsSlot)
             {
                 continue;
@@ -115,9 +126,9 @@ public static class ApplyProgressionOutcome
                 new SlotAssignmentInstruction(instruction.StageId, instruction.SlotKey!, instruction.EntryId));
         }
 
-        for (var i = 0; i < instructions.Length; i++)
+        for (var i = 0; i < pathInstructions.Length; i++)
         {
-            var instruction = instructions[i];
+            var instruction = pathInstructions[i];
             var path = paths[i];
             var provenance = ResolutionProvenanceFactory.ForProgressionApply(
                 canonicalSource.Id,
@@ -162,7 +173,7 @@ public static class ApplyProgressionOutcome
             }
         }
 
-        return instructions;
+        return [.. formInstructions, .. pathInstructions];
     }
 
     /// <summary>

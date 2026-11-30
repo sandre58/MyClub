@@ -202,7 +202,10 @@ internal static class StageStartReadinessGuard
             return false;
         }
 
-        var startedPairs = stage.BracketPairs
+        var scope = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : stage.BracketPairs;
+        var startedPairs = scope
             .Where(pair => BracketPairPlacementStarted(stage, pair))
             .ToArray();
         if (startedPairs.Length == 0)
@@ -266,7 +269,15 @@ internal static class StageStartReadinessGuard
             return true;
         }
 
-        var initialRound = stage.Rounds[0];
+        if (stage.CupShape is not null)
+        {
+            var entryPairs = CupTreeRoundPairs.EntryRoundPairs(stage);
+            return entryPairs.Count > 0
+                   && entryPairs.All(pair => IsPairDetermined(stage, pair));
+        }
+
+        var initialRound = stage.Rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
+                           ?? stage.Rounds[^1];
         return initialRound.Fixtures.Any(fixture => IsFixturePlayable(stage, fixture));
     }
 
@@ -280,5 +291,14 @@ internal static class StageStartReadinessGuard
         var slotA = stage.Slots.FirstOrDefault(slot => slot.SlotKey == fixture.SlotAKey);
         var slotB = stage.Slots.FirstOrDefault(slot => slot.SlotKey == fixture.SlotBKey);
         return slotA?.EntryId is not null && slotB?.EntryId is not null;
+    }
+
+    private static bool IsPairDetermined(Stage stage, BracketPair pair)
+    {
+        var slotA = stage.FindSlot(pair.SlotAKey);
+        var slotB = stage.FindSlot(pair.SlotBKey);
+        return slotA?.EntryId is { } home
+               && slotB?.EntryId is { } away
+               && !home.Equals(away);
     }
 }

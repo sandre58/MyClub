@@ -78,6 +78,18 @@ public static class ResolutionPathIdentifier
     public static string ForDrawSlot(DrawId drawId, string slotKey) =>
         $"T|{drawId.Value:N}|{Slot.NormalizeKey(slotKey)}";
 
+    /// <summary>
+    /// Identifier for a cup-tree form feed filling a downstream slot.
+    /// </summary>
+    public static string ForCupFormFeed(
+        StageId sourceStageId,
+        string sourcePairKey,
+        ProgressionOutcome outcome,
+        string slotKey) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"C|{sourceStageId.Value:N}|{BracketPair.NormalizePairKey(sourcePairKey)}|{outcome}|{Slot.NormalizeKey(slotKey)}");
+
     private static void AppendDestination(StringBuilder sb, QualificationDestination destination)
     {
         if (destination.TargetsSlot)
