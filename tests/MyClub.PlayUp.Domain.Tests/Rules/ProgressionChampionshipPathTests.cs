@@ -81,7 +81,10 @@ public sealed class ProgressionChampionshipPathTests
         var shape = CupShape.Create(4, 3, thirdPlaceEnabled: true);
         stage.MaterializeCupTree(shape, _clock, [stage]);
         var terminalPair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == shape.RoundCount);
-        var finale = stage.Rounds[shape.RoundCount - 1];
+        var finale = stage.Rounds.Single(r => r.CupTreeRoundNumber == shape.RoundCount);
+        stage.Rounds[0].CupTreeRoundNumber.Should().Be(shape.RoundCount,
+            "materialization creates higher tree rounds first, so list head is not tree round 1");
+        stage.Rounds.Should().Contain(r => r.CupTreeRoundNumber == 1);
         typeof(Round).GetMethod(
                 "Rename",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!

@@ -77,7 +77,7 @@ public sealed class CupShapeRegulationTests
     }
 
     [Fact]
-    public void ReplaceProgressionRules_rejects_winner_exit_from_intermediate_round_two_pair_on_four_by_four_tree()
+    public void ReplaceProgressionRules_rejects_winner_exit_from_intermediate_round_two_pair_on_four_by_three_tree()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlaceEnabled: false), _clock, [stage]);

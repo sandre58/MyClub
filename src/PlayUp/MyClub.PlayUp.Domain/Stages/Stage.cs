@@ -816,8 +816,6 @@ public sealed class Stage : AggregateRoot<StageId>
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        SyncCrossPhaseProgressionRegistrations(progressionRules, competitionStages);
-
         if (progressionRules is not null)
         {
             foreach (var path in progressionRules.Paths)
@@ -836,6 +834,8 @@ public sealed class Stage : AggregateRoot<StageId>
 
             ValidateCrossStageSlotDestinations(progressionRules, competitionStages);
         }
+
+        SyncCrossPhaseProgressionRegistrations(progressionRules, competitionStages);
 
         void ValidateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage> stages)
         {
@@ -1910,7 +1910,7 @@ public sealed class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Clears progression paths on peer stages that target <paramref name="slotKey"/> on this stage.
     /// </summary>
-    public void ClearInboundProgressionSlotTargets(
+    internal void ClearInboundProgressionSlotTargets(
         string slotKey,
         IReadOnlyList<Stage> competitionStages,
         IClock clock)
@@ -2045,9 +2045,10 @@ public sealed class Stage : AggregateRoot<StageId>
             RemoveSlotForStructureRebuild(slot.SlotKey, competitionStages, clock);
         }
 
-        foreach (var (_, roundName) in plan.Rounds)
+        foreach (var (roundNumber, roundName) in plan.Rounds.OrderByDescending(static round => round.RoundNumber))
         {
-            AddRound(roundName, clock);
+            var round = AddRound(roundName, clock);
+            round.AssignCupTreeRoundNumber(roundNumber);
         }
 
         foreach (var slotKey in plan.SlotKeys)
@@ -4699,6 +4700,42 @@ public sealed class Stage : AggregateRoot<StageId>
         }
     }
 
+    internal void ClearInboundProgressionRegistry() => _inboundProgressionSourceStageIds.Clear();
+
+    /// <summary>
+    /// Rebuilds inbound progression source registrations from peer <see cref="Regulation.ProgressionRules"/>.
+    /// Call after loading competition stages from persistence (the registry is not stored).
+    /// </summary>
+    /// <param name="competitionStages">Stages whose rules participate in cross-phase registration.</param>
+    internal static void SyncInboundProgressionRegistries(IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
+        foreach (var destination in competitionStages)
+        {
+            destination._inboundProgressionSourceStageIds.Clear();
+        }
+
+        foreach (var source in competitionStages)
+        {
+            if (source.Regulation.ProgressionRules is not { } rules)
+            {
+                continue;
+            }
+
+            foreach (var path in rules.Paths)
+            {
+                if (path.Destination.SlotKey is null)
+                {
+                    continue;
+                }
+
+                var destination = competitionStages.FirstOrDefault(stage => stage.Id.Equals(path.Destination.StageId));
+                destination?.RegisterInboundProgressionSource(source.Id, path.Destination.SlotKey);
+            }
+        }
+    }
+
     internal void RegisterInboundProgressionSource(StageId sourceStageId, string slotKey)
     {
         var key = Slot.NormalizeKey(slotKey);
@@ -4731,14 +4768,54 @@ public sealed class Stage : AggregateRoot<StageId>
         }
     }
 
+    private static IEnumerable<StageId> InboundProgressionSourceStageIds(
+        Stage destination,
+        string slotKey,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        foreach (var source in competitionStages)
+        {
+            if (source.Id.Equals(destination.Id)
+                || source.Regulation.ProgressionRules is not { } rules)
+            {
+                continue;
+            }
+
+            foreach (var path in rules.Paths)
+            {
+                if (path.Destination.StageId.Equals(destination.Id)
+                    && path.Destination.SlotKey is not null
+                    && string.Equals(
+                        Slot.NormalizeKey(path.Destination.SlotKey),
+                        slotKey,
+                        StringComparison.Ordinal))
+                {
+                    yield return source.Id;
+                }
+            }
+        }
+    }
+
     private void EnsureInboundProgressionContextComplete(string slotKey, IReadOnlyList<Stage> competitionStages)
     {
-        if (!_inboundProgressionSourceStageIds.TryGetValue(slotKey, out var sourceIds))
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        var normalized = Slot.NormalizeKey(slotKey);
+        var requiredSources = new HashSet<StageId>();
+
+        if (_inboundProgressionSourceStageIds.TryGetValue(normalized, out var registered))
         {
-            return;
+            foreach (var sourceId in registered)
+            {
+                requiredSources.Add(sourceId);
+            }
         }
 
-        foreach (var sourceId in sourceIds)
+        foreach (var sourceId in InboundProgressionSourceStageIds(this, normalized, competitionStages))
+        {
+            requiredSources.Add(sourceId);
+        }
+
+        foreach (var sourceId in requiredSources)
         {
             if (competitionStages.Any(stage => stage.Id.Equals(sourceId)))
             {

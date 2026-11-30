@@ -122,8 +122,8 @@ public sealed class ProgressionPathExpanderTests
             stage.BracketPairs,
             shape);
 
-        paths.Should().ContainSingle();
-        paths[0].SourcePairKey.Should().Be("T2-P1");
+        paths.Should().HaveCount(2);
+        paths.Select(p => p.SourcePairKey).Should().Equal("T2-P1", "T2-P2");
     }
 
     [Fact]

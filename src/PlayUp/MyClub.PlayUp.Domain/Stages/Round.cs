@@ -46,6 +46,16 @@ public sealed class Round : Entity<RoundId>
     /// </summary>
     public IReadOnlyList<Fixture> Fixtures => _fixtures.AsReadOnly();
 
+    /// <summary>
+    /// Gets cup-tree position when this round belongs to a materialized tree: competitive 1..<see cref="CupShape.RoundCount"/>,
+    /// or <see cref="CupShape.ThirdPlaceRoundNumber"/> for the third-place round. Otherwise <see langword="null"/>.
+    /// </summary>
+    public int? CupTreeRoundNumber { get; private set; }
+
+    internal void AssignCupTreeRoundNumber(int roundNumber) => CupTreeRoundNumber = roundNumber;
+
+    internal void ClearCupTreeRoundNumber() => CupTreeRoundNumber = null;
+
     internal void Rename(string name)
     {
         var normalized = NormalizeName(name);

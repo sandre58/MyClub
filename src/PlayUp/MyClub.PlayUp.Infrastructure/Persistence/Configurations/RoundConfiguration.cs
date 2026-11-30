@@ -50,6 +50,10 @@ internal sealed class RoundConfiguration : IEntityTypeConfiguration<Round>
             .HasColumnName("sort_order")
             .IsRequired();
 
+        builder.Property(round => round.CupTreeRoundNumber)
+            .HasColumnName("cup_tree_round_number")
+            .IsRequired(false);
+
         builder.HasMany(round => round.Fixtures)
             .WithOne()
             .HasForeignKey("round_id")

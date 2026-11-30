@@ -258,7 +258,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
     }
 
     [IntegrationFact]
-    public async Task Put_progression_refuses_winner_exit_from_intermediate_T2_P1_on_four_by_four_tree_Async()
+    public async Task Put_progression_refuses_winner_exit_from_intermediate_T2_P1_on_four_by_three_tree_Async()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();

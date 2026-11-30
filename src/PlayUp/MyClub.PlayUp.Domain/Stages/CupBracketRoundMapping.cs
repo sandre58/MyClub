@@ -10,7 +10,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Maps persisted cup bracket metadata (<see cref="BracketPair.RoundNumber"/>, <see cref="BracketPair.IsThirdPlace"/>)
-/// to domain <see cref="Round"/> instances without depending on round labels or list order.
+/// to domain <see cref="Round"/> instances without depending on round labels, list order, or fixtures.
 /// </summary>
 public static class CupBracketRoundMapping
 {
@@ -26,16 +26,11 @@ public static class CupBracketRoundMapping
         ArgumentNullException.ThrowIfNull(cupShape);
         ArgumentNullException.ThrowIfNull(bracketPairs);
 
-        var terminalNumber = cupShape.RoundCount;
-        var anchor = bracketPairs.FirstOrDefault(
-            p => !p.IsThirdPlace && p.RoundNumber == terminalNumber);
-        return anchor is null
-            ? null
-            : ResolveRoundOwningPair(rounds, cupShape, bracketPairs, anchor);
+        return ResolveRoundByCupTreeNumber(rounds, cupShape.RoundCount);
     }
 
     /// <summary>
-    /// Resolves the round that hosts <paramref name="pair"/> using fixtures first, then structural cup metadata.
+    /// Resolves the round that hosts <paramref name="pair"/> using fixtures first, then persisted cup-tree round numbers.
     /// </summary>
     public static Round? ResolveRoundOwningPair(
         IReadOnlyList<Round> rounds,
@@ -58,70 +53,10 @@ public static class CupBracketRoundMapping
         }
 
         return pair.IsThirdPlace
-            ? ResolveThirdPlaceRoundWithoutFixtures(rounds, cupShape, bracketPairs)
-            : ResolveCompetitiveRoundWithoutFixtures(rounds, cupShape, bracketPairs, pair.RoundNumber);
+            ? ResolveRoundByCupTreeNumber(rounds, CupShape.ThirdPlaceRoundNumber)
+            : ResolveRoundByCupTreeNumber(rounds, pair.RoundNumber);
     }
 
-    private static Round? ResolveThirdPlaceRoundWithoutFixtures(
-        IReadOnlyList<Round> rounds,
-        CupShape cupShape,
-        IReadOnlyList<BracketPair> bracketPairs)
-    {
-        if (!cupShape.ThirdPlaceEnabled)
-        {
-            return null;
-        }
-
-        if (!bracketPairs.Any(p => p.IsThirdPlace))
-        {
-            return null;
-        }
-
-        var competitive = OrderCompetitiveRounds(rounds, cupShape);
-        var competitiveIds = competitive.Select(r => r.Id).ToHashSet();
-        var third = rounds
-            .Where(r => !competitiveIds.Contains(r.Id))
-            .OrderBy(r => r.Id.Value)
-            .FirstOrDefault();
-        return third;
-    }
-
-    private static Round? ResolveCompetitiveRoundWithoutFixtures(
-        IReadOnlyList<Round> rounds,
-        CupShape cupShape,
-        IReadOnlyList<BracketPair> bracketPairs,
-        int roundNumber)
-    {
-        if (roundNumber < 1 || roundNumber > cupShape.RoundCount)
-        {
-            return null;
-        }
-
-        if (!bracketPairs.Any(p => !p.IsThirdPlace && p.RoundNumber == roundNumber))
-        {
-            return null;
-        }
-
-        var competitive = OrderCompetitiveRounds(rounds, cupShape);
-        if (competitive.Count < roundNumber)
-        {
-            return null;
-        }
-
-        return competitive[roundNumber - 1];
-    }
-
-    /// <summary>
-    /// Orders competitive rounds by materialization order (stable RoundId), excluding the third-place round when present.
-    /// </summary>
-    private static List<Round> OrderCompetitiveRounds(IReadOnlyList<Round> rounds, CupShape cupShape)
-    {
-        var ordered = rounds.OrderBy(r => r.Id.Value).ToList();
-        if (!cupShape.ThirdPlaceEnabled || ordered.Count <= cupShape.RoundCount)
-        {
-            return ordered.Take(cupShape.RoundCount).ToList();
-        }
-
-        return ordered.Take(cupShape.RoundCount).ToList();
-    }
+    private static Round? ResolveRoundByCupTreeNumber(IReadOnlyList<Round> rounds, int cupTreeRoundNumber) =>
+        rounds.FirstOrDefault(round => round.CupTreeRoundNumber == cupTreeRoundNumber);
 }

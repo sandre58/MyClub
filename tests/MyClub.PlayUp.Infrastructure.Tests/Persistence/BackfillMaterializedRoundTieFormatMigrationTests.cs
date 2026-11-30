@@ -31,7 +31,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
     private const string MigrationBefore = "20261123220016_AddSlotsStageEntryDeferrableUnique";
     private const string TargetMigration = "20261127212737_BackfillMaterializedRoundTieFormat";
 
-    private const string CurrentEfModelMigration = "20261129203500_AddCupTreeShape";
+    private const string CurrentEfModelMigration = "20261129233550_AddCupTreeRoundNumber";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
