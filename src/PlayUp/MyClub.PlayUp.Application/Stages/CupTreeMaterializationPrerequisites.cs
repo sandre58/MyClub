@@ -25,19 +25,17 @@ internal static class CupTreeMaterializationPrerequisites
             return true;
         }
 
-        var cupRound = pair.IsThirdPlace
-            ? CupShape.ThirdPlaceRoundNumber
-            : pair.RoundNumber;
-        if (cupRound <= 1)
-        {
-            return true;
-        }
-
         if (pair.IsThirdPlace)
         {
             var semiRound = stage.CupShape.RoundCount - 1;
             return PairsInCompetitiveRound(stage, semiRound)
                 .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
+        }
+
+        var cupRound = pair.RoundNumber;
+        if (cupRound <= 1)
+        {
+            return true;
         }
 
         var previousRound = cupRound - 1;

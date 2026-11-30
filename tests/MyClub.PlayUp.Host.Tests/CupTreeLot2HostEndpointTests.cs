@@ -176,6 +176,52 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Cup_tree_plan_entire_round_1_pf_p1_only_after_semis_httpAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var stageId = await SeedCupTreeAsync(factory, StructureIntent.CupTree(4, 3, thirdPlaceEnabled: true), teamCount: 8);
+        using var client = factory.CreateClient();
+
+        await HostSeedCupTreeEntriesAsync(factory, stageId, 8);
+        await PostOkAsync(client, HostUris.Prepare(stageId));
+        await PostJsonOkAsync(client, HostUris.MaterializeFromSlots(stageId), new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true));
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId);
+            stage!.FindFixtureByBracketPairKey("PF-P1").Should().BeNull();
+        }
+
+        foreach (var pairKey in new[] { "P1", "P2", "P3", "P4" })
+        {
+            await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, pairKey);
+        }
+
+        foreach (var pairKey in new[] { "T2-P1", "T2-P2" })
+        {
+            await PostJsonOkAsync(
+                client,
+                HostUris.MaterializeFromSlots(stageId),
+                new MaterializeCupFromOccupiedSlotsRequest(PairKeys: [pairKey]));
+            await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, pairKey);
+        }
+
+        await PostJsonOkAsync(
+            client,
+            HostUris.MaterializeFromSlots(stageId),
+            new MaterializeCupFromOccupiedSlotsRequest(PairKeys: ["PF-P1"]));
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
+            stage.FindFixtureByBracketPairKey("PF-P1").Should().NotBeNull();
+            var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
+            var fixture = stage.FindFixtureByBracketPairKey("PF-P1")!;
+            matches.Should().Contain(match => fixture.MatchIds.Contains(match.Id));
+        }
+    }
+
+    [IntegrationFact]
     public async Task Cup_tree_4x3_third_place_loser_progression_persistAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
