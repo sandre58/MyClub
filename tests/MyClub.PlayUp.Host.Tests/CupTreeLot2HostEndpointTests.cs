@@ -121,13 +121,28 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         await PostOkAsync(client, HostUris.Prepare(stageId));
         await PostJsonOkAsync(client, HostUris.MaterializeFromSlots(stageId), new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true));
 
-        await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, "P1");
+        foreach (var roundNumber in new[] { 1, 2, 3 })
+        {
+            var pairKeys = await ListBracketPairKeysAsync(factory, stageId, roundNumber);
+            foreach (var pairKey in pairKeys)
+            {
+                await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, pairKey);
+            }
+        }
 
         using (var scope = factory.Services.CreateScope())
         {
             var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
             stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
+            stage.FindSlot("S2")!.EntryId.Should().NotBeNull();
             stage.FindSlot("T2-S1")!.EntryId.Should().NotBeNull();
+            stage.BracketPairs.Where(pair => pair.RoundNumber == 3).Should().HaveCount(3);
+            var t3WinnerSlots = stage.BracketPairs
+                .Where(pair => pair.RoundNumber == 3)
+                .Select(pair => stage.FindSlot(pair.SlotAKey)!.EntryId!.Value)
+                .ToArray();
+            t3WinnerSlots.Should().OnlyHaveUniqueItems();
+            t3WinnerSlots.Should().HaveCount(3);
         }
     }
 
@@ -171,12 +186,24 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         string pairKey)
     {
         FixtureId fixtureId;
+        if (await TryFindFixtureIdAsync(factory, stageId, pairKey) is not { } resolvedFixtureId)
+        {
+            await PostJsonOkAsync(
+                client,
+                HostUris.MaterializeFromSlots(stageId),
+                new MaterializeCupFromOccupiedSlotsRequest(PairKeys: [pairKey]));
+            fixtureId = (await TryFindFixtureIdAsync(factory, stageId, pairKey))
+                ?? throw new InvalidOperationException($"Fixture {pairKey} missing after materialize.");
+        }
+        else
+        {
+            fixtureId = resolvedFixtureId;
+        }
+
         using (var scope = factory.Services.CreateScope())
         {
             var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
-            var fixture = stage.FindFixtureByBracketPairKey(pairKey)
-                ?? throw new InvalidOperationException($"Fixture {pairKey} missing.");
-            fixtureId = fixture.Id;
+            var fixture = stage.FindFixtureByBracketPairKey(pairKey)!;
             var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
             var match = matches.Single(m => fixture.MatchIds.Contains(m.Id));
             match.Start(_clock);
@@ -185,6 +212,30 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         }
 
         await PostOkAsync(client, HostUris.ApplyProgression(stageId, fixtureId));
+    }
+
+    private static async Task<IReadOnlyList<string>> ListBracketPairKeysAsync(
+        PlayUpWebApplicationFactory factory,
+        StageId stageId,
+        int roundNumber)
+    {
+        using var scope = factory.Services.CreateScope();
+        var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
+        return stage.BracketPairs
+            .Where(pair => pair.RoundNumber == roundNumber)
+            .Select(pair => pair.PairKey)
+            .OrderBy(key => key, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private static async Task<FixtureId?> TryFindFixtureIdAsync(
+        PlayUpWebApplicationFactory factory,
+        StageId stageId,
+        string pairKey)
+    {
+        using var scope = factory.Services.CreateScope();
+        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId);
+        return stage?.FindFixtureByBracketPairKey(pairKey)?.Id;
     }
 
     private static async Task PostOkAsync(HttpClient client, Uri uri)

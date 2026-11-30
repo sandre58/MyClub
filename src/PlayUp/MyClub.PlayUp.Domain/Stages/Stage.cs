@@ -2674,15 +2674,32 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
-        foreach (var other in _slots)
+        var occupyingSlot = _slots.FirstOrDefault(other =>
+            other.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && SharesEntryUniquenessGroup(other, key));
+        if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
-            if (!ReferenceEquals(other, slot)
-                && other.EntryId is { } occupied
-                && occupied.Equals(entryId)
-                && SharesEntryUniquenessGroup(other, key))
+            if (CupShape is not null)
             {
-                proposed[other.SlotKey] = null;
+                throw new DomainException(
+                    $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
+                    StageErrorCodes.DuplicateEntry);
+            }
+        }
+
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        if (CupShape is null)
+        {
+            foreach (var other in _slots)
+            {
+                if (!ReferenceEquals(other, slot)
+                    && other.EntryId is { } occupied
+                    && occupied.Equals(entryId)
+                    && SharesEntryUniquenessGroup(other, key))
+                {
+                    proposed[other.SlotKey] = null;
+                }
             }
         }
 
@@ -2692,17 +2709,20 @@ public sealed class Stage : AggregateRoot<StageId>
             proposed,
             materializedParticipants ?? []);
 
-        foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
+        if (CupShape is null)
         {
-            if (other.EntryId is not { } occupied
-                || !occupied.Equals(entryId)
-                || !SharesEntryUniquenessGroup(other, key))
+            foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
             {
-                continue;
-            }
+                if (other.EntryId is not { } occupied
+                    || !occupied.Equals(entryId)
+                    || !SharesEntryUniquenessGroup(other, key))
+                {
+                    continue;
+                }
 
-            other.ClearEntry();
-            Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+                other.ClearEntry();
+                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+            }
         }
 
         var previousEntryId = slot.EntryId;

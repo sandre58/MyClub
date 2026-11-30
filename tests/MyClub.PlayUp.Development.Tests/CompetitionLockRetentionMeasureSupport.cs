@@ -27,6 +27,11 @@ internal static class CompetitionLockRetentionMeasureSupport
     /// </summary>
     public const int RecordGoalSqlWithLock = 83;
 
+    /// <summary>
+    /// Lot 2 — ApplyProgressionOutcome on cup-sf-running (includes full source-stage match load + lock).
+    /// </summary>
+    public const int ApplyProgressionSqlWithLock = 63;
+
     public static int ResolveSampleCount()
     {
         var raw = Environment.GetEnvironmentVariable("PLAYUP_LOCK_MEASURE_SAMPLES");

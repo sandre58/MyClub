@@ -541,6 +541,40 @@ public sealed class CupTreeLot2ApplicationTests
     }
 
     [Fact]
+    public void Full_intra_phase_progression_12_6_3_leaves_three_terminal_winners()
+    {
+        var (competition, stage) = ConfigureCupTree(12, 3, thirdPlace: false);
+        FillEntryRoundSlots(competition, stage, 12);
+        PrepareStage.Execute(stage, [stage], _clock);
+        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true));
+
+        foreach (var pairKey in stage.BracketPairs.Where(p => p.RoundNumber == 1).Select(p => p.PairKey))
+        {
+            PlayAndApplyIntraPhase(competition, stage, pairKey, homeGoals: 2, awayGoals: 0);
+        }
+
+        foreach (var pairKey in stage.BracketPairs.Where(p => p.RoundNumber == 2).Select(p => p.PairKey))
+        {
+            PlayAndApplyIntraPhase(competition, stage, pairKey, homeGoals: 2, awayGoals: 0);
+        }
+
+        foreach (var pairKey in stage.BracketPairs.Where(p => p.RoundNumber == 3).Select(p => p.PairKey))
+        {
+            PlayAndApplyIntraPhase(competition, stage, pairKey, homeGoals: 1, awayGoals: 0);
+        }
+
+        stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
+        stage.FindSlot("T2-S1")!.EntryId.Should().NotBeNull();
+        stage.BracketPairs.Where(pair => pair.RoundNumber == 3).Should().HaveCount(3);
+        var t3WinnerSlots = stage.BracketPairs
+            .Where(pair => pair.RoundNumber == 3)
+            .Select(pair => stage.FindSlot(pair.SlotAKey)!.EntryId!.Value)
+            .ToArray();
+        t3WinnerSlots.Should().OnlyHaveUniqueItems();
+        t3WinnerSlots.Should().HaveCount(3);
+    }
+
+    [Fact]
     public void StartStage_succeeds_after_round1_progression_while_still_ready()
     {
         var (competition, stage) = ConfigureCupTree(8, 4, thirdPlace: false);
