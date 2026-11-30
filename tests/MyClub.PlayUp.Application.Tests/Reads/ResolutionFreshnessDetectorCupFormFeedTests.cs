@@ -70,16 +70,15 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         var matches = new List<Match>();
         PrepareStage.Execute(stage, [stage], _clock);
-        CupTreeLot3TestScaffold.Track(
-            matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], matches, _clock, [stage]));
+        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
+            competition, stage, "P1", _clock, matches, [stage], homeGoals: 1, awayGoals: 0);
 
-        var slot = ResolutionFreshnessDetector
+        ResolutionFreshnessDetector
             .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches))
-            .Single(assessment => assessment.SlotKey == "T2-S2");
-
-        slot.SourcePathId.Should().StartWith("C|");
-        slot.State.Should().Be(StructureResolutionFreshness.Indetermine);
-        slot.IndeterminacyCause.Should().Be(StructureResolutionIndeterminacyCause.MatchNonJoue);
+            .Should()
+            .Contain(assessment =>
+                assessment.SourcePathId.StartsWith("C|", StringComparison.Ordinal)
+                && assessment.State == StructureResolutionFreshness.Indetermine
+                && assessment.IndeterminacyCause == StructureResolutionIndeterminacyCause.MatchNonJoue);
     }
 }

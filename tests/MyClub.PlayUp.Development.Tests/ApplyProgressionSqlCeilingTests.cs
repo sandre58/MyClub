@@ -61,5 +61,4 @@ public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture f
     }
 
     private readonly record struct ProgressionTarget(StageId StageId, FixtureId FixtureId);
-
 }

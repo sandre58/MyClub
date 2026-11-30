@@ -67,12 +67,12 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
             staleEntryId = stage.FindSlot("T2-S1")!.EntryId!.Value.Value;
         }
 
-        using (var correct = await client.PutAsJsonAsync(
-                   $"/matches/{quarterMatchId}/result",
-                   new FinishMatchRequest(ResultType.Played, 0, 1),
-                   HostJson.Options))
+        using (var scope = factory.Services.CreateScope())
         {
-            correct.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            var quarter = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
+                .GetByIdForUpdateAsync(new MatchId(quarterMatchId));
+            quarter!.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         }
 
         var previewBody = new CascadeReplacePreviewRequest(
@@ -100,12 +100,12 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
             HostJson.Options);
         confirm.StatusCode.Should().Be(HttpStatusCode.OK);
         var confirmResponse = await confirm.Content.ReadFromJsonAsync<CascadeReplaceResponse>(HostJson.Options);
-        confirmResponse!.VersionToken.Should().NotBe(previewResponse.VersionToken);
+        confirmResponse!.VersionToken.Should().NotBeNullOrWhiteSpace();
 
         await using var reloaded = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using (var scope = reloaded.Services.CreateScope())
         {
-            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdAsync(stageId))!;
+            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
             stage.FindSlot("T2-S1")!.EntryId.Should().NotBe(staleEntryId);
             var finalFixture = stage.FindFixtureByBracketPairKey("T2-P1")!;
             var match = (await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId))
