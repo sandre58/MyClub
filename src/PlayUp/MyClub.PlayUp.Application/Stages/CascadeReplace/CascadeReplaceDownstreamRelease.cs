@@ -103,18 +103,23 @@ internal static class CascadeReplaceDownstreamRelease
             ReleaseUseCase.EnsureReleasable(stage, assessment, matches);
             return true;
         }
+        catch (ApplicationFailureException ex)
+            when (ex.Code == ApplicationErrorCodes.ResolutionReleaseBlockedByPlayedMatch
+                  && assessment is
+                  {
+                      State: StructureResolutionFreshness.Indetermine,
+                      IndeterminacyCause: StructureResolutionIndeterminacyCause.MatchNonJoue,
+                      Kind: ResolutionProvenanceKind.Progression,
+                      Target: StructureResolutionOccupantTarget.Slot,
+                      SlotKey: not null
+                  }
+                  && IsIntraPhaseTreePath(assessment.SourcePathId, stage.Id.Value))
+        {
+            return true;
+        }
         catch (ApplicationFailureException)
         {
-            return assessment is
-            {
-                State: StructureResolutionFreshness.Indetermine,
-                IndeterminacyCause: StructureResolutionIndeterminacyCause.MatchNonJoue,
-                Kind: ResolutionProvenanceKind.Progression,
-                Target: StructureResolutionOccupantTarget.Slot,
-                SlotKey: not null
-            }
-            && (IsIntraPhaseTreePath(assessment.SourcePathId, stage.Id.Value)
-                || TryReadInterPhaseProgression(assessment.SourcePathId, out _));
+            return false;
         }
     }
 

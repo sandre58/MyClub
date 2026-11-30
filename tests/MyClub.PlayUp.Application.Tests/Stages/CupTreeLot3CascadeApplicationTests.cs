@@ -106,6 +106,47 @@ public sealed class CupTreeLot3CascadeApplicationTests
     }
 
     [Fact]
+    public void Manual_release_refuses_indeterminate_C_feed_while_entry_remains_on_finished_sheet()
+    {
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureEightTeamThreeRoundCup(_clock);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
+        PrepareStage.Execute(stage, [stage], _clock);
+        CupTreeLot3TestScaffold.MaterializeEntireEntryRound(competition, stage, _clock, _matches, [stage]);
+        CupTreeLot3TestScaffold.PlayAllBracketPairsThroughRound(competition, stage, 2, _clock, _matches, [stage]);
+        CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
+            competition, stage, "T3-P1", _clock, _matches, [stage], homeGoals: 3, awayGoals: 1);
+
+        var semiFixture = stage.FindFixtureByBracketPairKey("T2-P1")!;
+        var semiMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, _matches, semiFixture);
+        semiMatch.InvalidateFinishedResult(_clock);
+
+        var assessments = ResolutionFreshnessDetector.Inspect(
+            competition,
+            [stage],
+            CupTreeLot3TestScaffold.Summaries(_matches));
+        var indeterminateFinalSide = assessments.Single(assessment =>
+            assessment.SlotKey == "T3-S1"
+            && assessment.State == StructureResolutionFreshness.Indetermine
+            && assessment.IndeterminacyCause == StructureResolutionIndeterminacyCause.MatchNonJoue);
+        var releaseTarget = new ResolutionReleaseTarget(
+            StructureResolutionOccupantTarget.Slot,
+            indeterminateFinalSide.EntryId,
+            "T3-S1",
+            null);
+
+        var act = () => ReleaseResolution.Plan(
+            competition,
+            stage.Id,
+            releaseTarget,
+            [stage],
+            _matches,
+            _clock);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByPlayedMatch);
+        stage.FindSlot("T3-S1")!.EntryId.Should().NotBeNull();
+    }
+
+    [Fact]
     public void Round1_slot_occupancy_unchanged_after_intra_phase_cascade()
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
@@ -251,8 +292,20 @@ public sealed class CupTreeLot3CascadeApplicationTests
         var planned = CascadeReplace.Plan(competition, cup.Id, target, stages, matches, _clock);
         planned.VersionToken.Should().Be(tokenBefore);
 
+        var t2Before = cup.FindSlot("T2-S1")!.EntryId;
+        var t3OccupantsBefore = cup.Slots
+            .Where(slot => slot.SlotKey.StartsWith("T3-S", StringComparison.Ordinal))
+            .Select(slot => slot.EntryId)
+            .ToArray();
+
         CascadeReplace.Execute(competition, cup.Id, target, stages, matches, _clock);
 
+        cup.FindSlot("T2-S1")!.EntryId.Should().NotBe(t2Before);
+        cup.Slots
+            .Where(slot => slot.SlotKey.StartsWith("T3-S", StringComparison.Ordinal))
+            .Select(slot => slot.EntryId)
+            .Should()
+            .NotBeEquivalentTo(t3OccupantsBefore);
         peer.Slots.Select(slot => slot.EntryId).Should().NotBeEquivalentTo(peerBefore);
         CascadeReplaceVersion.Compute(stages, matches).Should().NotBe(tokenBefore);
     }

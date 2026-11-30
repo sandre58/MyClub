@@ -14,6 +14,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -132,15 +133,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
             await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, pairKey, _clock);
         }
 
-        var terminalPairs = await ListBracketPairKeysAsync(factory, stageId, roundNumber: 3);
-        await PostJsonOkAsync(
-            client,
-            HostUris.MaterializeFromSlots(stageId),
-            new MaterializeCupFromOccupiedSlotsRequest(PairKeys: terminalPairs.ToArray()));
-        foreach (var pairKey in terminalPairs)
-        {
-            await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, pairKey, _clock);
-        }
+        await PlayTerminalThirdPlaceAndFinalInProcessAsync(factory, stageId);
 
         Guid semiMatchId;
         Guid staleEntryId;
@@ -161,118 +154,64 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
         var previewToken = await PreviewCascadeAsync(client, stageId, staleEntryId, "T3-S1");
         var confirmResponse = await ConfirmCascadeAsync(client, stageId, staleEntryId, "T3-S1", previewToken);
-        confirmResponse.VersionToken.Should().NotBeNullOrWhiteSpace();
+        confirmResponse.VersionToken.Should().Be(previewToken);
 
+        Guid newWinnerId;
+        Guid newLoserId;
         await using var reloaded = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using (var scope = reloaded.Services.CreateScope())
         {
             var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
             var semi = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(new MatchId(semiMatchId));
             semi!.Result.Should().NotBeNull();
+            newWinnerId = semi.AwayEntryId!.Value.Value;
+            newLoserId = semi.HomeEntryId!.Value.Value;
             stage.FindSlot("T3-S1")!.EntryId.Should().NotBe(staleEntryId);
+            stage.FindSlot("T3-S1")!.EntryId!.Value.Value.Should().Be(newWinnerId);
+            stage.FindSlot("PF-S1")!.EntryId!.Value.Value.Should().Be(newLoserId);
             var pfFixture = stage.FindFixtureByBracketPairKey("PF-P1")!;
-            var pf = (await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId))
-                .Single(m => pfFixture.MatchIds.Contains(m.Id));
-            pf.Result.Should().BeNull();
+            var finalFixture = stage.FindFixtureByBracketPairKey("T3-P1")!;
+            var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
+            matches.Single(m => pfFixture.MatchIds.Contains(m.Id)).Result.Should().BeNull();
+            matches.Single(m => finalFixture.MatchIds.Contains(m.Id)).Result.Should().BeNull();
         }
     }
 
-    [IntegrationFact(Skip = "Inter-phase sortie prepare gate blocks full HTTP seeding; peer exit cascade is covered by application Tree_12_6_3 tests.")]
+    [IntegrationFact]
     public async Task Cup_tree_lot3_round1_correction_cascades_to_peer_exit_with_tokenAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var (cupStageId, peerStageId) = await SeedCupTreeWithPeerAsync(
-            factory,
-            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
-            teamCount: 8);
+        var seed = await Seed12x6x3TerminalPeerSortiesPlayedInProcessAsync(factory);
         using var client = factory.CreateClient();
 
-        Guid p1MatchId;
-        Guid peerBefore;
-        using (var scope = factory.Services.CreateScope())
-        {
-            var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-            var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var cup = (await stages.GetByIdForUpdateAsync(cupStageId))!;
-            var peer = (await stages.GetByIdForUpdateAsync(peerStageId))!;
-            var competition = (await competitions.GetByIdForUpdateAsync(cup.CompetitionId))!;
-            var entries = competition.Entries.Take(8).ToArray();
-            cup.ReplaceAffectationAuthoring(entries.Select(entry => entry.Id).ToArray(), _clock);
-            for (var i = 0; i < 8; i++)
-            {
-                cup.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, _clock);
-            }
-
-            PrepareStage.Execute(cup, [cup, peer], _clock);
-            var materialized = MaterializeCupFromOccupiedSlots.Execute(
-                competition,
-                cup,
-                ["P1"],
-                [],
-                _clock,
-                [cup, peer]);
-            var match = materialized.CreatedMatches[0];
-            matches.Add(match);
-            match.Start(_clock);
-            match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-            var p1 = cup.FindFixtureByBracketPairKey("P1")!;
-            ApplyProgressionOutcome.Execute(cup, p1.Id, [match], [cup, peer], _clock, [match]);
-            peerBefore = peer.FindSlot("S1")!.EntryId!.Value.Value;
-            p1MatchId = match.Id.Value;
-            await unitOfWork.SaveChangesAsync();
-        }
-
-        await PostOkAsync(client, HostUris.Start(cupStageId));
+        await PostOkAsync(client, HostUris.Start(seed.CupStageId));
         await CorrectMatchViaHttpAsync(
             client,
-            p1MatchId,
+            seed.P1MatchId,
             new FinishMatchRequest(ResultType.Played, HomeGoals: 0, AwayGoals: 1));
 
-        Guid staleEntryId;
-        string staleSlotKey;
-        using (var scope = factory.Services.CreateScope())
-        {
-            var cup = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(cupStageId))!;
-            var peer = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(peerStageId))!;
-            var competition = (await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().GetByIdForUpdateAsync(cup.CompetitionId))!;
-            var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(cupStageId);
-            var stale = ResolutionFreshnessDetector
-                .Inspect(
-                    competition,
-                    [cup, peer],
-                    matches
-                        .GroupBy(match => match.StageId)
-                        .ToDictionary(
-                            group => group.Key,
-                            group => (IReadOnlyList<MatchSummaryRow>)[
-                                .. group.Select(match => new MatchSummaryRow(
-                                    match.Id,
-                                    match.StageId,
-                                    match.Status,
-                                    match.HomeEntryId,
-                                    match.AwayEntryId,
-                                    match.Result,
-                                    match.HasObservedLive))
-                            ]))
-                .Single(assessment =>
-                    assessment.StageId == peerStageId.Value
-                    && assessment.State == StructureResolutionFreshness.Perime);
-            staleEntryId = stale.EntryId;
-            staleSlotKey = stale.SlotKey!;
-        }
-
-        var previewToken = await PreviewCascadeAsync(client, peerStageId, staleEntryId, staleSlotKey);
+        var previewToken = await PreviewCascadeAsync(
+            client,
+            seed.CupStageId,
+            seed.StaleT2S1EntryId,
+            "T2-S1");
         previewToken.Should().NotBeNullOrWhiteSpace();
-        var confirmResponse = await ConfirmCascadeAsync(client, peerStageId, staleEntryId, staleSlotKey, previewToken);
+        var confirmResponse = await ConfirmCascadeAsync(
+            client,
+            seed.CupStageId,
+            seed.StaleT2S1EntryId,
+            "T2-S1",
+            previewToken);
         confirmResponse.VersionToken.Should().NotBeNullOrWhiteSpace();
 
         await using var reloaded = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using (var scope = reloaded.Services.CreateScope())
         {
-            var peer = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(peerStageId))!;
-            peer.FindSlot("S1")!.EntryId!.Value.Value.Should().NotBe(peerBefore);
+            var peer = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.PeerStageId))!;
+            peer.Slots
+                .Select(slot => slot.EntryId)
+                .Should()
+                .NotBeEquivalentTo(seed.PeerOccupantsBefore);
         }
     }
 
@@ -397,6 +336,159 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
         response.StatusCode.Should().BeOneOf(HttpStatusCode.OK, HttpStatusCode.NoContent);
     }
 
+    private static async Task PlayTerminalThirdPlaceAndFinalInProcessAsync(
+        PlayUpWebApplicationFactory factory,
+        StageId stageId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
+        var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
+        var existing = await matches.ListByStageForUpdateAsync(stageId);
+        foreach (var pairKey in new[] { "PF-P1", "T3-P1" })
+        {
+            if (stage.FindFixtureByBracketPairKey(pairKey) is null)
+            {
+                var created = MaterializeCupFromOccupiedSlots.Execute(
+                    competition,
+                    stage,
+                    [pairKey],
+                    existing,
+                    clock,
+                    [stage]).CreatedMatches;
+                foreach (var match in created)
+                {
+                    matches.Add(match);
+                    existing = [.. existing, match];
+                }
+            }
+
+            var fixture = stage.FindFixtureByBracketPairKey(pairKey)!;
+            var legs = existing.Where(match => fixture.MatchIds.Contains(match.Id)).ToArray();
+            var primary = legs[0];
+            primary.Start(clock);
+            primary.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), clock);
+            ApplyProgressionOutcome.Execute(stage, fixture.Id, legs, [stage], clock, existing);
+        }
+
+        await unitOfWork.SaveChangesAsync();
+    }
+
+    private sealed record Lot3PeerSeedResult(
+        StageId CupStageId,
+        StageId PeerStageId,
+        Guid P1MatchId,
+        Guid StaleT2S1EntryId,
+        EntryId?[] PeerOccupantsBefore);
+
+    private async Task<Lot3PeerSeedResult> Seed12x6x3TerminalPeerSortiesPlayedInProcessAsync(
+        PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Cup tree lot3 12x6x3 peer", _clock).WithTeams(24);
+        situation.WithStructure(StructureIntent.CupTree(12, 3, thirdPlaceEnabled: false));
+        var cup = situation.RequirePrimaryStage();
+        cup.ReplaceRegulation(
+            cup.Regulation.WithTieFormat(SampleRegulations.KnockoutTieDecidable()),
+            _clock);
+        var peer = situation.AddBareStage("Peer exit");
+        var terminalRound = cup.Rounds.Single(round => round.CupTreeRoundNumber == 3);
+        var terminalPairCount = cup.BracketPairs.Count(pair => pair.RoundNumber == 3 && !pair.IsThirdPlace);
+        for (var i = 1; i <= terminalPairCount; i++)
+        {
+            peer.AddSlot($"S{i}");
+        }
+
+        ReplaceStageProgressionRules.Execute(
+            cup,
+            [
+                new ProgressionIntentSpec(
+                    IntentId: null,
+                    Order: 1,
+                    RoundId: terminalRound.Id,
+                    Outcome: ProgressionOutcome.Winner,
+                    DestinationStageId: peer.Id,
+                    DestinationSlotKeys: peer.Slots.Select(slot => slot.SlotKey).ToArray())
+            ],
+            _clock,
+            [cup, peer]);
+
+        var competition = situation.Competition;
+        var entries = competition.Entries.Take(24).ToArray();
+        cup.ReplaceAffectationAuthoring(entries.Select(entry => entry.Id).ToArray(), _clock);
+        for (var i = 0; i < 24; i++)
+        {
+            cup.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, _clock);
+        }
+
+        var competitionStages = new List<Stage> { cup, peer };
+        var playedMatches = new List<Match>();
+        PrepareStage.Execute(cup, competitionStages, _clock);
+        playedMatches.AddRange(
+            MaterializeCupFromOccupiedSlots.Execute(
+                competition,
+                cup,
+                null,
+                [],
+                _clock,
+                competitionStages,
+                planEntireRound: true).CreatedMatches);
+
+        for (var round = 1; round <= 3; round++)
+        {
+            foreach (var pairKey in cup.BracketPairs
+                         .Where(pair => pair.RoundNumber == round && !pair.IsThirdPlace)
+                         .Select(pair => pair.PairKey)
+                         .OrderBy(key => key, StringComparer.Ordinal))
+            {
+                var fixture = cup.FindFixtureByBracketPairKey(pairKey);
+                if (fixture is null)
+                {
+                    playedMatches.AddRange(
+                        MaterializeCupFromOccupiedSlots.Execute(
+                            competition,
+                            cup,
+                            [pairKey],
+                            playedMatches,
+                            _clock,
+                            competitionStages).CreatedMatches);
+                    fixture = cup.FindFixtureByBracketPairKey(pairKey)!;
+                }
+
+                var legMatches = playedMatches
+                    .Where(match => fixture.MatchIds.Contains(match.Id))
+                    .OrderBy(match => fixture.Attachments.First(a => a.MatchId.Equals(match.Id)).LegIndex)
+                    .ToArray();
+                var primary = legMatches[0];
+                primary.Start(_clock);
+                primary.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
+                ApplyProgressionOutcome.Execute(
+                    cup,
+                    fixture.Id,
+                    legMatches,
+                    competitionStages,
+                    _clock,
+                    playedMatches);
+            }
+        }
+
+        var peerBefore = peer.Slots.Select(slot => slot.EntryId).ToArray();
+        var p1Fixture = cup.FindFixtureByBracketPairKey("P1")!;
+        var p1Match = playedMatches.Single(match => p1Fixture.MatchIds.Contains(match.Id));
+        var staleT2S1 = cup.FindSlot("T2-S1")!.EntryId!.Value.Value;
+        foreach (var match in playedMatches)
+        {
+            situation.TrackMatch(match);
+        }
+
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return new Lot3PeerSeedResult(cup.Id, peer.Id, p1Match.Id.Value, staleT2S1, peerBefore);
+    }
+
     private async Task<StageId> SeedCupTreeAsync(
         PlayUpWebApplicationFactory factory,
         StructureIntent intent,
@@ -408,40 +500,6 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
         var stage = situation.RequirePrimaryStage();
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return stage.Id;
-    }
-
-    private async Task<(StageId CupStageId, StageId PeerStageId)> SeedCupTreeWithPeerAsync(
-        PlayUpWebApplicationFactory factory,
-        StructureIntent intent,
-        int teamCount)
-    {
-        using var scope = factory.Services.CreateScope();
-        var situation = TestCompetition.Create("Cup tree lot3 cascade peer", _clock).WithTeams(teamCount);
-        situation.WithStructure(intent);
-        var cup = situation.RequirePrimaryStage();
-        var peer = situation.AddBareStage("Peer exit");
-        var entryRound = cup.Rounds.Single(round => round.CupTreeRoundNumber == 1);
-        var entryPairCount = cup.BracketPairs.Count(pair => pair.RoundNumber == 1);
-        for (var i = 1; i <= entryPairCount; i++)
-        {
-            peer.AddSlot($"S{i}");
-        }
-
-        ReplaceStageProgressionRules.Execute(
-            cup,
-            [
-                new ProgressionIntentSpec(
-                    IntentId: null,
-                    Order: 1,
-                    RoundId: entryRound.Id,
-                    Outcome: ProgressionOutcome.Loser,
-                    DestinationStageId: peer.Id,
-                    DestinationSlotKeys: peer.Slots.Select(slot => slot.SlotKey).ToArray())
-            ],
-            _clock,
-            [cup, peer]);
-        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
-        return (cup.Id, peer.Id);
     }
 
     private static async Task<IReadOnlyList<string>> ListBracketPairKeysAsync(
