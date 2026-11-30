@@ -155,7 +155,11 @@ public sealed class ManualGroupPlacementGuardTests
         stage.MarkDrawNoSolution(orphan.Id, _clock);
         stage.GetDraw(orphan.Id).Status.Should().Be(DrawStatus.Draft);
 
-        var duringOrphan = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, other,
+        var duringOrphan = () => AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            stage.Groups[1].Id,
+            other,
             [stage]);
         duringOrphan.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
@@ -203,7 +207,11 @@ public sealed class ManualGroupPlacementGuardTests
             [.. stage.CompositionEntries.Select(entry => entry.EntryId), extra],
             _clock);
 
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, extra,
+        AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            stage.Groups[0].Id,
+            extra,
             [stage]);
         stage.Groups[0].EntryIds.Should().Contain(extra);
         ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, extra);

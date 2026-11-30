@@ -232,7 +232,11 @@ public sealed class AssignEntryToSlotTests
             _clock);
         var first = competition.AddEntry(TeamId.New(), "Team A", _clock);
         var second = competition.AddEntry(TeamId.New(), "Team B", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [first.Id, second.Id], _clock,
+        ReplaceStageAffectationAuthoring.Execute(
+            stage,
+            competition,
+            [first.Id, second.Id],
+            _clock,
             [stage]);
         return (stage, first.Id, second.Id);
     }

@@ -810,7 +810,6 @@ public sealed class RedoDrawTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             slotTargets,
             randomSource: seed is { } value ? new SeededRandomSource(value) : null);

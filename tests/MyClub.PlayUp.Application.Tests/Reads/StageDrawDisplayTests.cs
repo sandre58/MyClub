@@ -330,7 +330,6 @@ public sealed class StageDrawDisplayTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(3));
@@ -346,7 +345,6 @@ public sealed class StageDrawDisplayTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(1));

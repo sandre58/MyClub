@@ -932,7 +932,8 @@ public sealed class OverviewAssemblerTests
             sf,
             ["P1"],
             [],
-            _clock, [sf]);
+            _clock,
+            [sf]);
         sf.Start(_clock);
 
         var view = OverviewAssembler.Assemble(

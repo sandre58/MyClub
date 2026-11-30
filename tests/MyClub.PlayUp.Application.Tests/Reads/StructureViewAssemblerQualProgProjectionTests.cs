@@ -42,7 +42,8 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     2,
                     league.Id.Value)
             ],
-            _clock, [groups]);
+            _clock,
+            [groups]);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages)
             .Stages.Single(s => s.StageId == groups.Id.Value);

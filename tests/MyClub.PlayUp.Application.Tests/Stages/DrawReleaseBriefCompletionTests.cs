@@ -329,7 +329,6 @@ public sealed class DrawReleaseBriefCompletionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             vacantKeys,
             randomSource: new SeededRandomSource(41));
@@ -373,7 +372,6 @@ public sealed class DrawReleaseBriefCompletionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             vacantKeys,
             randomSource: new SeededRandomSource(7));

@@ -302,7 +302,6 @@ public sealed class ResolutionFreshnessDetectorTests
             cup,
             draw.Id,
             _clock,
-
             [cup],
             [.. cup.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(1));

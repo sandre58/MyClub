@@ -657,7 +657,8 @@ public sealed class StageSchematicAssemblerTests
                     2,
                     league.Id.Value)
             ],
-            _clock, [groups]);
+            _clock,
+            [groups]);
 
         return (situation, league);
     }

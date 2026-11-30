@@ -196,7 +196,8 @@ public sealed class PhaseRosterPresentationClassifierTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [groups]);
+            _clock,
+            [groups]);
 
         var stages = new List<Stage> { groups, champ };
         PrepareStage.Execute(champ, stages, _clock);

@@ -198,7 +198,8 @@ public sealed class StructurePresentedStageDiagnosticsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)

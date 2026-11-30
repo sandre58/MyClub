@@ -58,7 +58,6 @@ public sealed class PartialSlotDrawTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(3));
@@ -80,7 +79,6 @@ public sealed class PartialSlotDrawTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(4));
@@ -112,7 +110,6 @@ public sealed class PartialSlotDrawTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(1));
@@ -154,7 +151,6 @@ public sealed class PartialSlotDrawTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
             randomSource: new SeededRandomSource(2));

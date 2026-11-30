@@ -32,11 +32,11 @@ public static class AssignEntriesToGroup
     /// <param name="competition">Competition that owns the entries.</param>
     /// <param name="groupId">Target group.</param>
     /// <param name="entryIds">Entries in the order they should be appended.</param>
-    /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     /// <param name="competitionStages">
     /// Phases whose qualification and progression paths reserve places. When omitted, only
     /// <paramref name="stage"/> is considered.
     /// </param>
+    /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     public static void Execute(
         Stage stage,
         Competition competition,

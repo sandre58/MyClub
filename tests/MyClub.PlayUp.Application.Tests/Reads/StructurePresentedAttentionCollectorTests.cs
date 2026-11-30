@@ -382,7 +382,8 @@ public sealed class StructurePresentedAttentionCollectorTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);

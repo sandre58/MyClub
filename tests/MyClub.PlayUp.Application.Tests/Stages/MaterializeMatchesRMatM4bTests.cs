@@ -125,7 +125,8 @@ public sealed class MaterializeMatchesRMatM4BTests
                     s.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [t]);
+            _clock,
+            [t]);
 
         PrepareStage.Execute(s, [t, s], _clock);
 

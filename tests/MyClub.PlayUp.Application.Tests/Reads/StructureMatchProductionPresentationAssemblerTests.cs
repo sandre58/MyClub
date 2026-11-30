@@ -81,7 +81,8 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [source]);
+            _clock,
+            [source]);
 
         PrepareStage.Execute(champ, [source, champ], _clock);
 
@@ -383,7 +384,8 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)

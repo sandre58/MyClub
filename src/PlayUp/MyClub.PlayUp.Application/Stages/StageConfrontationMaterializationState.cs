@@ -37,6 +37,7 @@ internal static class StageConfrontationMaterializationState
         {
             return false;
         }
+
         var format = StructureSkeleton.InferFormat(stage);
         return format switch
         {
@@ -64,6 +65,7 @@ internal static class StageConfrontationMaterializationState
         {
             return 0;
         }
+
         var format = StructureSkeleton.InferFormat(stage);
         return format switch
         {

@@ -365,7 +365,8 @@ public sealed class StructureStageLifecycleAssemblerTests
                     quarter.Id.Value,
                     DestinationSlotKeys: slotKeys)
             ],
-            _clock, [groups]);
+            _clock,
+            [groups]);
 
         quarter.CompositionEntries.Should().BeEmpty();
 
@@ -418,7 +419,8 @@ public sealed class StructureStageLifecycleAssemblerTests
                     qf.Id.Value,
                     DestinationSlotKeys: slotKeys)
             ],
-            _clock, [clean]);
+            _clock,
+            [clean]);
         ReplaceStageQualificationRules.Execute(
             qf,
             [
@@ -431,7 +433,8 @@ public sealed class StructureStageLifecycleAssemblerTests
                     clean.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [qf]);
+            _clock,
+            [qf]);
 
         view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         cleanHub = view.Stages.Single(h => h.StageId == clean.Id.Value);

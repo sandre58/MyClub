@@ -102,7 +102,8 @@ public sealed class ThinAuthoringTests
                     ko.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock, [groups, ko]);
+            _clock,
+            [groups, ko]);
 
         groups.Regulation.QualificationRules.Should().NotBeNull();
         groups.Regulation.QualificationRules.Paths.Should().ContainSingle();

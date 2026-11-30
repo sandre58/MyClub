@@ -38,7 +38,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             stage,
             ["FINAL"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
@@ -68,7 +69,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             stage,
             ["P2"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
     }
@@ -117,7 +119,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             stage,
             ["FINAL"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
     }
@@ -161,7 +164,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ConfrontationUndecidable);

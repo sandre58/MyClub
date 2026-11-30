@@ -121,7 +121,10 @@ public sealed class GroupReplaceBatchTests
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         var draft = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draft.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+        ConfigureDrawInputs.Execute(
+            stage,
+            draft.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
@@ -304,7 +307,10 @@ public sealed class GroupReplaceBatchTests
         ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         var draft = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draft.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+        ConfigureDrawInputs.Execute(
+            stage,
+            draft.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
@@ -326,7 +332,11 @@ public sealed class GroupReplaceBatchTests
         var (competition, stage, ids) = Groups(places: 4, entryCount: 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
 
-        AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, [ids[2], ids[0], ids[1]],
+        AssignEntriesToGroup.Execute(
+            stage,
+            competition,
+            stage.Groups[0].Id,
+            [ids[2], ids[0], ids[1]],
             [stage]);
 
         stage.Groups[0].EntryIds.Should().Equal(ids[0], ids[2], ids[1]);
@@ -511,7 +521,10 @@ public sealed class GroupReplaceBatchTests
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+        ConfigureDrawInputs.Execute(
+            stage,
+            draw.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,

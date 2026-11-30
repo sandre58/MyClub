@@ -52,7 +52,8 @@ public sealed class PrepareQualFeedPendingMaterializeBlocksTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [source]);
+            _clock,
+            [source]);
 
         champ.CompositionEntries.Should().HaveCount(2);
         PrepareStage.Execute(champ, [source, champ], _clock);

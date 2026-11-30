@@ -36,7 +36,6 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             slotTargets: ["QF1", "QF2", "QF3", "QF4"],
             seed: 42);
@@ -98,7 +97,6 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             slotTargets: ["A"],
             seed: 1);
@@ -119,7 +117,6 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             slotTargets: ["A", "Missing"],
             seed: 1);
@@ -154,7 +151,6 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             slotTargets: ["S1", "S2", "S3", "S4"],
             seed: 9);
@@ -394,7 +390,6 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
-
             [stage],
             slotTargets: ["A", "B"],
             seed: 1);

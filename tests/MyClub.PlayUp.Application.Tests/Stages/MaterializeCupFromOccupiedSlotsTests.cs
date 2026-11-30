@@ -36,7 +36,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
         result.AlreadyComplete.Should().BeFalse();
@@ -68,7 +69,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(2);
         result.CreatedMatches[0].HomeEntryId.Should().Be(a);
@@ -94,7 +96,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             null,
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupRoundPlanSelectionRequired);
@@ -115,7 +118,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().ContainSingle();
         stage.FindFixtureByBracketPairKey("P1").Should().NotBeNull();
@@ -165,7 +169,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var match = result.CreatedMatches.Should().ContainSingle().Subject;
         match.HomeEntryId.Should().BeNull();
         match.AwayEntryId.Should().Be(same);
@@ -235,7 +240,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
@@ -262,7 +268,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [leg1],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
@@ -282,7 +289,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var match = result.CreatedMatches.Should().ContainSingle().Subject;
         match.HomeEntryId.Should().Be(home);
         match.AwayEntryId.Should().BeNull();
@@ -303,7 +311,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["PX"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
@@ -324,7 +333,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         stage.Start(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -332,7 +342,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -359,7 +370,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         result.CreatedMatches.Should().HaveCount(1);
         result.AlreadyComplete.Should().BeFalse();
@@ -385,7 +397,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -436,7 +449,8 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             sf,
             ["P1"],
             [],
-            _clock, [sf]);
+            _clock,
+            [sf]);
 
         result.CreatedMatches.Should().HaveCount(1);
         result.CreatedMatches[0].HomeEntryId.Should().Be(home);

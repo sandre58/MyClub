@@ -249,7 +249,8 @@ public sealed class StartStageReadinessTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [groups]);
+            _clock,
+            [groups]);
 
         PrepareStage.Execute(champ, [groups, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
@@ -305,7 +306,8 @@ public sealed class StartStageReadinessTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [groups]);
+            _clock,
+            [groups]);
 
         PrepareStage.Execute(champ, [groups, champ], _clock);
 
@@ -378,7 +380,8 @@ public sealed class StartStageReadinessTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);

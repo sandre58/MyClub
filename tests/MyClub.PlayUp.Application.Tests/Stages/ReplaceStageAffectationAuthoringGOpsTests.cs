@@ -68,7 +68,8 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var attached = materialize.CreatedMatches.ToList();
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(

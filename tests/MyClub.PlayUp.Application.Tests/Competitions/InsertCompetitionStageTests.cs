@@ -198,7 +198,8 @@ public sealed class InsertCompetitionStageTests
                     destination.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock, [source]);
+            _clock,
+            [source]);
         ReplaceStageProgressionRules.Execute(
             source,
             [

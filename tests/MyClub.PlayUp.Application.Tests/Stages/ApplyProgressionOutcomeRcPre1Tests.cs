@@ -67,7 +67,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             source,
             ["P1"],
             [],
-            _clock, [source]);
+            _clock,
+            [source]);
         var fixture = source.FindFixtureByBracketPairKey("P1")!;
         fixture.BracketPairKey.Should().Be("P1");
         var match = materialized.CreatedMatches.Should().ContainSingle().Subject;
@@ -174,7 +175,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             source,
             ["P2"],
             [],
-            _clock, [source]);
+            _clock,
+            [source]);
         var fixture = source.FindFixtureByBracketPairKey("P2")!;
         var match = materialized.CreatedMatches.Should().ContainSingle().Subject;
         match.Start(_clock);

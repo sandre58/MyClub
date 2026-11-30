@@ -83,6 +83,7 @@ public static class MaterializeCupFromOccupiedSlots
                 "Planning a cup round requires pair keys or an explicit request to plan the whole round.",
                 ApplicationErrorCodes.CupRoundPlanSelectionRequired);
         }
+
         var targets = ResolveTargetPairs(
             stage,
             pairKeys,

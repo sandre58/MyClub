@@ -74,7 +74,8 @@ public sealed class StructureMaterializeAssemblerTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock, [source]);
+            _clock,
+            [source]);
 
         PrepareStage.Execute(champ, [source, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
@@ -232,7 +233,8 @@ public sealed class StructureMaterializeAssemblerTests
             stage,
             ["P1"],
             [],
-            _clock, [stage]);
+            _clock,
+            [stage]);
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages[0];
 

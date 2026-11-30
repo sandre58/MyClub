@@ -48,6 +48,7 @@ public static class CreateDraw
         {
             return stage.CreateDraw(kind, clock);
         }
+
         GroupDrawLaunchRules.Evaluate(stage, competitionStages).EnsureAllowed();
         if (intent == DrawInputsIntent.Rerun)
         {

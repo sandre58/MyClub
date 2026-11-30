@@ -192,7 +192,12 @@ public sealed class SetGroupEntriesTests
     {
         var (competition, stage, ids, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 7);
         var current = group.EntryIds.ToArray();
-        var act = () => SetGroupEntries.Execute(stage, competition, group.Id, [.. current, ids[5]], current,
+        var act = () => SetGroupEntries.Execute(
+            stage,
+            competition,
+            group.Id,
+            [.. current, ids[5]],
+            current,
             [stage]);
         act.Should().Throw<GroupPlacementRejectedException>().Which.Code.Should().Be(StageErrorCodes.GroupFull);
     }

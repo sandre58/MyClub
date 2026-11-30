@@ -21,11 +21,11 @@ public static class ConfigureDrawInputs
     /// <param name="stage">Owning stage.</param>
     /// <param name="drawId">Draw identity.</param>
     /// <param name="inputs">Concrete inputs.</param>
+    /// <param name="competitionStages">Required for Rerun and Partial feed classification.</param>
     /// <param name="configureIntent">
     /// <see cref="DrawInputsIntent.Rerun"/> enforces a vacant launch grid.
     /// <see cref="DrawInputsIntent.Partial"/> requires the unplaced pool to match free slots.
     /// </param>
-    /// <param name="competitionStages">Required for Rerun and Partial feed classification.</param>
     /// <param name="stageMatches">Matches of stage.</param>
     /// <param name="rerunLaunchVacantSlotKeys">
     /// Slot keys treated as vacant for a Rerun launch guard (Refaire redo path).

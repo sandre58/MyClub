@@ -80,7 +80,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
     }
 
     [IntegrationFact]
-    public async Task RemoveSlot_after_reload_refuses_inbound_via_peer_rules_and_production_syncAsync()
+    public async Task RemoveSlot_after_reload_refuses_inbound_via_peer_rules_after_executor_progression_replaceAsync()
     {
         (var competitionId, var sourceId, var downstreamId, _) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
 

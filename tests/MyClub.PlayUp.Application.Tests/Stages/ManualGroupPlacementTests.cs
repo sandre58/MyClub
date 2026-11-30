@@ -48,7 +48,11 @@ public sealed class ManualGroupPlacementTests
         var placement = draw.Resolution.GroupResults[0];
         var otherGroup = groupIds.First(id => !id.Equals(placement.GroupId));
 
-        var act = () => AssignEntryToGroup.Execute(stage, competition, otherGroup, placement.EntryId,
+        var act = () => AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            otherGroup,
+            placement.EntryId,
             [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -61,7 +65,11 @@ public sealed class ManualGroupPlacementTests
         var (competition, stage, draw, _) = SeedGroupsWithAppliedDraw();
         var placement = draw.Resolution.GroupResults[0];
 
-        AssignEntryToGroup.Execute(stage, competition, placement.GroupId, placement.EntryId,
+        AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            placement.GroupId,
+            placement.EntryId,
             [stage]);
 
         stage.GetGroup(placement.GroupId).EntryIds.Should().Contain(placement.EntryId);
@@ -87,7 +95,11 @@ public sealed class ManualGroupPlacementTests
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var outsider = AddEntry.Execute(competition, "Outside", _clock).Id;
 
-        var act = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, outsider,
+        var act = () => AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            stage.Groups[0].Id,
+            outsider,
             [stage]);
 
         act.Should().Throw<DomainException>()
@@ -106,7 +118,11 @@ public sealed class ManualGroupPlacementTests
 
         var otherGroup = stage.Groups.First(g => !g.Id.Equals(groupA.Id));
 
-        var move = () => AssignEntryToGroup.Execute(stage, competition, otherGroup.Id, entryId,
+        var move = () => AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            otherGroup.Id,
+            entryId,
             [stage]);
         move.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupPlacementResolutionLocked);
@@ -147,7 +163,9 @@ public sealed class ManualGroupPlacementTests
             stage,
             competition,
             stage.Groups[0].Id,
-            ids[3], [stage], [match]);
+            ids[3],
+            [stage],
+            [match]);
         intoBusyGroup.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupAssignLockedByGroupMatches);
 
@@ -170,7 +188,11 @@ public sealed class ManualGroupPlacementTests
     {
         var (competition, stage, entryId) = SeedReadyGroups();
 
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId,
+        AssignEntryToGroup.Execute(
+            stage,
+            competition,
+            stage.Groups[0].Id,
+            entryId,
             [stage]);
 
         stage.Groups[0].EntryIds.Should().Contain(entryId);
