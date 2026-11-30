@@ -23,11 +23,13 @@ public static class ReplaceCupShape
         Stage stage,
         int roundCount,
         bool thirdPlaceEnabled,
-        IClock clock)
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (!stage.HasCupShape || stage.CupShape is null)
         {
@@ -51,6 +53,6 @@ public static class ReplaceCupShape
             stage.CupShape.FirstRoundConfrontations,
             roundCount,
             thirdPlaceEnabled);
-        stage.ReplaceCupTreeShape(newShape, clock);
+        stage.ReplaceCupTreeShape(newShape, clock, competitionStages);
     }
 }

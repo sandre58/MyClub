@@ -7,7 +7,9 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -33,69 +35,137 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
     public async Task DisposeAsync() => await _container.DisposeAsync().ConfigureAwait(false);
 
     [IntegrationFact]
-    public async Task RemoveSlot_after_reload_fails_closed_with_incomplete_competition_stagesAsync()
+    public async Task AssignEntryToSlot_after_reload_refuses_fed_slot_via_application_pipelineAsync()
     {
-        var services = new ServiceCollection();
-        services.AddPlayUpInfrastructure(_container.GetConnectionString());
-        await using var provider = services.BuildServiceProvider(validateScopes: true);
+        (_, var downstreamId, var entryId) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
 
-        var competitionId = CompetitionId.New();
-        var downstreamId = StageId.New();
-        StageId sourceId = StageId.New();
+        using var scope = CreateScope();
+        var executor = CreateExecutor(scope);
 
-        using (var scope = provider.CreateScope())
+        var act = async () => await executor
+            .AssignEntryToSlotAsync(downstreamId, "SF1-A", entryId, expectedEntryId: null)
+            .ConfigureAwait(false);
+
+        var assertion = await act.Should().ThrowAsync<DomainException>().ConfigureAwait(false);
+        assertion.Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
+    }
+
+    [IntegrationFact]
+    public async Task AssignEntryToSlot_after_reload_allows_unfed_slot_with_full_competition_contextAsync()
+    {
+        (_, var downstreamId, var entryA) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
+        var entryB = EntryId.New();
+
+        using (var scope = CreateScope())
         {
-            var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-            await context.Database.MigrateAsync().ConfigureAwait(false);
-
-            var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+            var stageRepository = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
-            var competition = Competition.Create(new CompetitionName("Cross-phase"), SampleRegulations.Standard(), _clock);
-            competitionId = competition.Id;
-            var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), sourceId, _clock);
-            source.AddRound("QF", _clock);
-            source.AddSlot("KO-A");
-            source.AddSlot("KO-B");
-            source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
-            source.AddFixture(source.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-
-            var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), downstreamId, _clock);
-            downstream.AddSlot("SF1-A");
-            competition.AddStage(source.Id, _clock);
-            competition.AddStage(downstream.Id, _clock);
-            downstreamId = downstream.Id;
-            source.ReplaceProgressionRules(
-                new ProgressionRules(
-                [
-                    new ProgressionPath(
-                        "P1",
-                        ProgressionOutcome.Winner,
-                        new ProgressionDestination(downstream.Id, "SF1-A"))
-                ]),
-                _clock,
-                [source, downstream]);
-
-            competitions.Add(competition);
-            stages.Add(source);
-            stages.Add(downstream);
+            var downstream = await stageRepository.GetByIdForUpdateAsync(downstreamId).ConfigureAwait(false);
+            downstream!.ReplaceAffectationAuthoring([entryA, entryB], _clock);
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        using (var scope = provider.CreateScope())
-        {
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-            var reloadedSource = await stages.GetByIdForUpdateAsync(sourceId).ConfigureAwait(false);
-            var reloaded = await stages.GetByIdForUpdateAsync(downstreamId).ConfigureAwait(false);
-            reloadedSource.Should().NotBeNull();
-            reloaded.Should().NotBeNull();
-            Stage.SyncInboundProgressionRegistries([reloadedSource!, reloaded!]);
+        using var assignScope = CreateScope();
+        var executor = CreateExecutor(assignScope);
 
-            var act = () => reloaded!.RemoveSlot("SF1-A", [reloaded]);
+        await executor
+            .AssignEntryToSlotAsync(downstreamId, "SF1-B", entryB, expectedEntryId: null)
+            .ConfigureAwait(false);
 
-            act.Should().Throw<DomainException>()
-                .Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
-        }
+        using var verifyScope = CreateScope();
+        var stageRepositoryReloaded = verifyScope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var reloaded = await stageRepositoryReloaded.GetByIdForUpdateAsync(downstreamId).ConfigureAwait(false);
+        reloaded!.FindSlot("SF1-B")!.EntryId.Should().Be(entryB);
+    }
+
+    [IntegrationFact]
+    public async Task RemoveSlot_after_reload_refuses_inbound_via_peer_rules_and_production_syncAsync()
+    {
+        (var competitionId, _, _) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
+
+        using var scope = CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stageRepository = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var competition = await competitions.GetByIdForUpdateAsync(competitionId).ConfigureAwait(false);
+        competition.Should().NotBeNull();
+        var reloaded = await stageRepository.GetByIdsForUpdateAsync(competition!.StageIds).ConfigureAwait(false);
+        reloaded.Should().HaveCount(2);
+
+        var act = () => reloaded.First(stage => stage.Slots.Any(slot => slot.SlotKey == "SF1-A"))
+            .RemoveSlot("SF1-A", reloaded);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
+    }
+
+    private async Task<(CompetitionId CompetitionId, StageId DownstreamId, EntryId EntryId)>
+        SeedCrossPhaseProgressionAsync()
+    {
+        using var scope = CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
+        await context.Database.MigrateAsync().ConfigureAwait(false);
+
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stageRepository = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        var competition = Competition.Create(new CompetitionName("Cross-phase"), SampleRegulations.Standard(), _clock);
+        var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
+        source.AddRound("QF", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        source.AddFixture(source.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
+
+        var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        downstream.AddSlot("SF1-A");
+        downstream.AddSlot("SF1-B");
+        var entryId = EntryId.New();
+        downstream.ReplaceAffectationAuthoring([entryId], _clock);
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
+
+        var competitionStages = new List<Stage> { source, downstream };
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock,
+            competitionStages);
+
+        competitions.Add(competition);
+        stageRepository.Add(source);
+        stageRepository.Add(downstream);
+        await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+
+        return (competition.Id, downstream.Id, entryId);
+    }
+
+    private IServiceScope CreateScope()
+    {
+        var services = new ServiceCollection();
+        services.AddPlayUpInfrastructure(_container.GetConnectionString());
+        var provider = services.BuildServiceProvider(validateScopes: true);
+        return provider.CreateScope();
+    }
+
+    private UseCaseExecutor CreateExecutor(IServiceScope scope) =>
+        new(
+            scope.ServiceProvider.GetRequiredService<IStageRepository>(),
+            scope.ServiceProvider.GetRequiredService<IMatchRepository>(),
+            scope.ServiceProvider.GetRequiredService<ICompetitionRepository>(),
+            scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
+            _clock,
+            new PermissiveMediaReferenceChecker(),
+            NullLogger<UseCaseExecutor>.Instance);
+
+    private sealed class PermissiveMediaReferenceChecker : IMediaReferenceChecker
+    {
+        public Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(true);
     }
 }

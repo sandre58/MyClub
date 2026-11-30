@@ -29,7 +29,7 @@ public sealed class ReplaceCupShapeTests
             _clock,
             []).Stage;
 
-        ReplaceCupShape.Execute(competition, stage, roundCount: 4, thirdPlaceEnabled: true, _clock);
+        ReplaceCupShape.Execute(competition, stage, roundCount: 4, thirdPlaceEnabled: true, _clock, [stage]);
 
         stage.CupShape!.RoundCount.Should().Be(4);
         stage.CupShape.ThirdPlaceEnabled.Should().BeTrue();

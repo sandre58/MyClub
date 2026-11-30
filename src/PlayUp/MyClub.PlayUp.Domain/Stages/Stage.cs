@@ -310,6 +310,40 @@ public sealed class Stage : AggregateRoot<StageId>
         TieFormat.ResolveEffective(null, regulation.TieFormat);
 
     /// <summary>
+    /// Rebuilds inbound progression source registrations from peer <see cref="StageRegulation.ProgressionRules"/>.
+    /// Call after loading competition stages from persistence (the registry is not stored).
+    /// </summary>
+    /// <param name="competitionStages">Stages whose rules participate in cross-phase registration.</param>
+    internal static void SyncInboundProgressionRegistries(IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
+        foreach (var destination in competitionStages)
+        {
+            destination._inboundProgressionSourceStageIds.Clear();
+        }
+
+        foreach (var source in competitionStages)
+        {
+            if (source.Regulation.ProgressionRules is not { } rules)
+            {
+                continue;
+            }
+
+            foreach (var path in rules.Paths)
+            {
+                if (path.Destination.SlotKey is null)
+                {
+                    continue;
+                }
+
+                var destination = competitionStages.FirstOrDefault(stage => stage.Id.Equals(path.Destination.StageId));
+                destination?.RegisterInboundProgressionSource(source.Id, path.Destination.SlotKey);
+            }
+        }
+    }
+
+    /// <summary>
     /// Replaces the stage regulation as a whole (specialization). Unbinds heritable parts that change.
     /// Allowed in Draft only (structure locked from Ready).
     /// </summary>
@@ -2065,10 +2099,15 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="shape">New shape; first-round confrontation count must match the current tree.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void ReplaceCupTreeShape(CupShape shape, IClock clock)
+    /// <param name="competitionStages">Competition stages for cross-phase slot removal guards.</param>
+    public void ReplaceCupTreeShape(
+        CupShape shape,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(shape);
+        ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureStructureMutable();
         EnsureNoAttachedMatchesForCupShapeEdit();
 
@@ -2090,11 +2129,11 @@ public sealed class Stage : AggregateRoot<StageId>
             .Where(a => CupShape.IsEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
             .ToList();
 
-        MaterializeCupTree(shape, clock, competitionStages: [this]);
+        MaterializeCupTree(shape, clock, competitionStages);
 
         foreach (var assignment in preservedAssignments)
         {
-            AssignEntryToSlot(assignment.SlotKey, assignment.EntryId, [this]);
+            AssignEntryToSlot(assignment.SlotKey, assignment.EntryId, competitionStages);
         }
     }
 
@@ -4701,40 +4740,6 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     internal void ClearInboundProgressionRegistry() => _inboundProgressionSourceStageIds.Clear();
-
-    /// <summary>
-    /// Rebuilds inbound progression source registrations from peer <see cref="Regulation.ProgressionRules"/>.
-    /// Call after loading competition stages from persistence (the registry is not stored).
-    /// </summary>
-    /// <param name="competitionStages">Stages whose rules participate in cross-phase registration.</param>
-    internal static void SyncInboundProgressionRegistries(IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-
-        foreach (var destination in competitionStages)
-        {
-            destination._inboundProgressionSourceStageIds.Clear();
-        }
-
-        foreach (var source in competitionStages)
-        {
-            if (source.Regulation.ProgressionRules is not { } rules)
-            {
-                continue;
-            }
-
-            foreach (var path in rules.Paths)
-            {
-                if (path.Destination.SlotKey is null)
-                {
-                    continue;
-                }
-
-                var destination = competitionStages.FirstOrDefault(stage => stage.Id.Equals(path.Destination.StageId));
-                destination?.RegisterInboundProgressionSource(source.Id, path.Destination.SlotKey);
-            }
-        }
-    }
 
     internal void RegisterInboundProgressionSource(StageId sourceStageId, string slotKey)
     {

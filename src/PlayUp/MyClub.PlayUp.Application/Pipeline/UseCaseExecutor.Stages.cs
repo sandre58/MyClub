@@ -670,7 +670,9 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                ReplaceCupShape.Execute(competition, stage, roundCount, thirdPlaceEnabled, clock);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    .ConfigureAwait(false);
+                ReplaceCupShape.Execute(competition, stage, roundCount, thirdPlaceEnabled, clock, competitionStages);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -945,33 +947,13 @@ public sealed partial class UseCaseExecutor
             cancellationToken).ConfigureAwait(false);
     }
 
-    private async Task<List<Stage>> LoadSiblingStagesForManualAssignAsync(
+    private Task<List<Stage>> LoadSiblingStagesForManualAssignAsync(
         Competition competition,
         Stage stage,
-        CancellationToken cancellationToken)
-    {
-        if (competition.StageIds.Count <= 1)
-        {
-            return [stage];
-        }
-
-        var siblingIds = competition.StageIds.Where(id => !id.Equals(stage.Id)).ToArray();
-        var siblings = await stages.GetByIdsForUpdateAsync(siblingIds, cancellationToken)
-            .ConfigureAwait(false);
-        if (siblings.Count != siblingIds.Length)
-        {
-            throw new ApplicationFailureException(
-                "One or more competition stages were not found.",
-                ApplicationErrorCodes.StageNotFound);
-        }
-
-        List<Stage> loaded =
-        [
-            with(siblingIds.Length + 1), stage,
-            .. siblings
-        ];
-        return loaded;
-    }
+        CancellationToken cancellationToken) =>
+        competition.StageIds.Count <= 1
+            ? Task.FromResult<List<Stage>>([stage])
+            : LoadCompetitionStagesForUpdateAsync(competition, cancellationToken);
 
     /// <summary>
     /// Renames a stage (locale).

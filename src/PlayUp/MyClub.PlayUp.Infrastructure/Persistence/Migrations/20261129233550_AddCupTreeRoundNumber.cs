@@ -22,7 +22,7 @@ public partial class _20261129233550_AddCupTreeRoundNumber : Migration
                 SELECT
                     s.id AS stage_id,
                     split_part(s.cup_shape, ':', 2)::int AS round_count,
-                    (split_part(s.cup_shape, ':', 3) = 'true') AS third_enabled
+                    (lower(split_part(s.cup_shape, ':', 3)) = 'true') AS third_enabled
                 FROM stages AS s
                 WHERE s.cup_shape IS NOT NULL
             ),
