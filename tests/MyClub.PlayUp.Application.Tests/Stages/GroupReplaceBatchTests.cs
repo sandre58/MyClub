@@ -67,7 +67,7 @@ public sealed class GroupReplaceBatchTests
             competition,
             group.Id,
             ids[1],
-            [stage]);
+            [source, stage]);
         assign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
 
@@ -354,7 +354,7 @@ public sealed class GroupReplaceBatchTests
             competition,
             stage.Groups[0].Id,
             ids,
-            [stage]);
+            [source, stage]);
         var error = act.Should().Throw<GroupPlacementRejectedException>().Which;
         error.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
         error.EntryId.Should().Be(ids[3]);
@@ -371,7 +371,7 @@ public sealed class GroupReplaceBatchTests
             competition,
             stage.Groups[0].Id,
             ids,
-            [stage]);
+            [source, stage]);
 
         stage.Groups[0].EntryIds.Should().Equal(ids);
     }

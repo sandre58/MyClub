@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
@@ -200,6 +201,7 @@ internal static class SeedMaterialization
         Stage stage,
         IReadOnlyList<string>? pairKeys,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match>? crossStageMatches = null,
         bool domainPrepareForPartialSlotDrawRecette = false)
     {
         if (domainPrepareForPartialSlotDrawRecette)
@@ -220,6 +222,9 @@ internal static class SeedMaterialization
         }
 
         var planEntireRound = pairKeys is null || pairKeys.Count == 0;
+        var matchSummariesByStage = crossStageMatches is null || crossStageMatches.Count == 0
+            ? null
+            : MatchSummariesByStage(crossStageMatches);
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
@@ -227,7 +232,8 @@ internal static class SeedMaterialization
             [],
             context.Clock,
             competitionStages,
-            planEntireRound: planEntireRound);
+            matchSummariesByStage,
+            planEntireRound);
         foreach (var match in result.CreatedMatches)
         {
             context.Matches.Add(match);
@@ -235,6 +241,30 @@ internal static class SeedMaterialization
 
         MatchEnrichment.ApplyKickoffs(context, competition, stage, result.CreatedMatches);
         return result.CreatedMatches;
+    }
+
+    private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> MatchSummariesByStage(
+        IEnumerable<Match> matches)
+    {
+        return matches
+            .GroupBy(match => match.StageId)
+            .ToDictionary(
+                group => group.Key,
+                group =>
+                {
+                    MatchSummaryRow[] rows =
+                    [
+                        .. group.Select(match => new MatchSummaryRow(
+                            match.Id,
+                            match.StageId,
+                            match.Status,
+                            match.HomeEntryId,
+                            match.AwayEntryId,
+                            match.Result,
+                            match.HasObservedLive))
+                    ];
+                    return (IReadOnlyList<MatchSummaryRow>)rows;
+                });
     }
 
     internal static void EnsureMatchdays(Stage stage, int requiredCount, IClock clock)

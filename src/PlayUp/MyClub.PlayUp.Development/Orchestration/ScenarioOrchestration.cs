@@ -1252,13 +1252,15 @@ internal static partial class ScenarioOrchestration
         ApplyAllProgressions(context, quarter, qfFixtures, qfMatches, situation.Stages);
 
         quarter.Complete(context.Clock);
+        semi.Prepare(context.Clock);
 
         var sfMatches = SeedMaterialization.MaterializeFromSlots(
             context,
             competition,
             semi,
             AdjacentPairKeys(pairCount: 2),
-            situation.Stages);
+            situation.Stages,
+            crossStageMatches: qfMatches);
         SeedLifecycle.PrepareAndStartStage(context, competition, semi, situation.Stages);
         PlayMatches(context, competition, sfMatches, count: Math.Max(1, sfMatches.Count / 2));
 
@@ -1918,7 +1920,7 @@ internal static partial class ScenarioOrchestration
         ApplyAllProgressions(context, roundOf32, r32Fixtures, r32Matches, allStages);
         SeedSlotDraw.PlacePopulationIntoSlotsViaDraw(context, competition, roundOf16, r16SlotKeys);
 
-        PlayKnockoutRound(
+        var r16Matches = PlayKnockoutRound(
             context,
             competition,
             roundOf16,
@@ -1938,9 +1940,10 @@ internal static partial class ScenarioOrchestration
             nextStage: semi,
             nextSlotKeys: sfSlotKeys,
             allStages,
+            crossStageMatches: r16Matches,
             placeViaSlotDraw: true,
             intentKey: "prog-cdf-qf");
-        PlayKnockoutRound(
+        var semiMatches = PlayKnockoutRound(
             context,
             competition,
             semi,
@@ -1958,7 +1961,8 @@ internal static partial class ScenarioOrchestration
             competition,
             final,
             AdjacentPairKeys(pairCount: 1),
-            allStages);
+            allStages,
+            crossStageMatches: semiMatches);
         SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages);
         PlayDecisiveMatches(context, competition, finalMatches);
 
@@ -2051,7 +2055,7 @@ internal static partial class ScenarioOrchestration
 
         SeedSlotDraw.PlacePopulationIntoSlotsViaDraw(context, competition, roundOf16, r16SlotKeys);
 
-        PlayKnockoutRound(
+        var r16Matches = PlayKnockoutRound(
             context,
             competition,
             roundOf16,
@@ -2062,7 +2066,7 @@ internal static partial class ScenarioOrchestration
             allStages,
             placeViaSlotDraw: true,
             intentKey: "prog-euro-r16");
-        PlayKnockoutRound(
+        var qfMatches = PlayKnockoutRound(
             context,
             competition,
             quarter,
@@ -2071,9 +2075,10 @@ internal static partial class ScenarioOrchestration
             nextStage: semi,
             nextSlotKeys: sfSlotKeys,
             allStages,
+            crossStageMatches: r16Matches,
             placeViaSlotDraw: true,
             intentKey: "prog-euro-qf");
-        PlayKnockoutRound(
+        var semiMatches = PlayKnockoutRound(
             context,
             competition,
             semi,
@@ -2082,6 +2087,7 @@ internal static partial class ScenarioOrchestration
             nextStage: final,
             nextSlotKeys: finalSlotKeys,
             allStages,
+            crossStageMatches: qfMatches,
             placeViaSlotDraw: true,
             intentKey: "prog-euro-sf");
 
@@ -2091,7 +2097,8 @@ internal static partial class ScenarioOrchestration
             competition,
             final,
             AdjacentPairKeys(pairCount: 1),
-            allStages);
+            allStages,
+            crossStageMatches: semiMatches);
         SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages);
         PlayDecisiveMatches(context, competition, finalMatches);
 
@@ -2184,7 +2191,7 @@ internal static partial class ScenarioOrchestration
 
         SeedSlotDraw.PlacePopulationIntoSlotsViaDraw(context, competition, roundOf16, r16SlotKeys);
 
-        PlayKnockoutRound(
+        var r16Matches = PlayKnockoutRound(
             context,
             competition,
             roundOf16,
@@ -2193,7 +2200,7 @@ internal static partial class ScenarioOrchestration
             nextStage: quarter,
             nextSlotKeys: qfSlotKeys,
             allStages);
-        PlayKnockoutRound(
+        var qfMatches = PlayKnockoutRound(
             context,
             competition,
             quarter,
@@ -2201,7 +2208,8 @@ internal static partial class ScenarioOrchestration
             expectedFixtures: 4,
             nextStage: semi,
             nextSlotKeys: sfSlotKeys,
-            allStages);
+            allStages,
+            crossStageMatches: r16Matches);
 
         WireSemiToFinalAndBronzeAutoPlacePreMaterialize(
             semi, final, bronze, finalSlotKeys, bronzeSlotKeys, context.Clock);
@@ -2211,7 +2219,8 @@ internal static partial class ScenarioOrchestration
             competition,
             semi,
             AdjacentPairKeys(pairCount: 2),
-            allStages);
+            allStages,
+            crossStageMatches: qfMatches);
         var sfFixtures = OrderedFixtures(semi, expectedCount: 2);
         SeedLifecycle.PrepareAndStartStage(context, competition, semi, allStages);
         PlayDecisiveMatches(context, competition, sfMatches);
@@ -2222,13 +2231,15 @@ internal static partial class ScenarioOrchestration
             competition,
             final,
             AdjacentPairKeys(pairCount: 1),
-            allStages);
+            allStages,
+            crossStageMatches: sfMatches);
         var bronzeMatches = SeedMaterialization.MaterializeFromSlots(
             context,
             competition,
             bronze,
             AdjacentPairKeys(pairCount: 1),
-            allStages);
+            allStages,
+            crossStageMatches: sfMatches);
         SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages);
         SeedLifecycle.PrepareAndStartStage(context, competition, bronze, allStages);
         PlayDecisiveMatches(context, competition, finalMatches);
@@ -2474,7 +2485,7 @@ internal static partial class ScenarioOrchestration
     /// <paramref name="placeViaSlotDraw"/> true = Winner→Population then Slot Draw (WhoFeeds = Draw);
     /// false = Prog Auto Place into Places (WhoFeeds = Progression).
     /// </summary>
-    private static void PlayKnockoutRound(
+    private static IReadOnlyList<Match> PlayKnockoutRound(
         ScenarioContext context,
         Competition competition,
         Stage stage,
@@ -2483,6 +2494,7 @@ internal static partial class ScenarioOrchestration
         Stage nextStage,
         string[] nextSlotKeys,
         IReadOnlyList<Stage> allStages,
+        IReadOnlyList<Match>? crossStageMatches = null,
         bool placeViaSlotDraw = false,
         string intentKey = "prog-winner")
     {
@@ -2497,7 +2509,13 @@ internal static partial class ScenarioOrchestration
                 context.Ids, stage, nextStage, nextSlotKeys, context.Clock, intentKey);
         }
 
-        var matches = SeedMaterialization.MaterializeFromSlots(context, competition, stage, pairKeys, allStages);
+        var matches = SeedMaterialization.MaterializeFromSlots(
+            context,
+            competition,
+            stage,
+            pairKeys,
+            allStages,
+            crossStageMatches);
         var fixtures = OrderedFixtures(stage, expectedFixtures);
 
         SeedLifecycle.PrepareAndStartStage(context, competition, stage, allStages);
@@ -2507,6 +2525,8 @@ internal static partial class ScenarioOrchestration
         {
             SeedSlotDraw.PlacePopulationIntoSlotsViaDraw(context, competition, nextStage, nextSlotKeys);
         }
+
+        return matches;
     }
 
     private static string PrimaryBracketPairKey(Stage stage) =>

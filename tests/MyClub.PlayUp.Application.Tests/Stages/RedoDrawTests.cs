@@ -624,7 +624,7 @@ public sealed class RedoDrawTests
     }
 
     [Fact]
-    public void Redo_partial_generation_targets_differ_without_competition_stages()
+    public void Redo_partial_generation_targets_differ_with_explicit_single_stage_context()
     {
         var stage = CreateStageWithSlots(2, 2, out _);
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
@@ -647,16 +647,6 @@ public sealed class RedoDrawTests
             stage.GetDraw(result.DrawId).Inputs!,
             [stage],
             DrawInputsIntent.Partial);
-        var act = () => GenerateDrawResolution.Execute(
-            stage,
-            wideDraft.Id,
-            _clock,
-            [stage],
-            [.. stage.Slots.Select(slot => slot.SlotKey)]);
-
-        act.Should().Throw<DomainException>()
-            .WithMessage("*free entries must equal free targets*");
-
         GenerateDrawResolution.Execute(
             stage,
             wideDraft.Id,
