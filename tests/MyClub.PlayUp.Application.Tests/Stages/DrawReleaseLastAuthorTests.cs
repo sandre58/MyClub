@@ -161,7 +161,6 @@ public sealed class DrawReleaseLastAuthorTests
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
         stage.AssignEntryToSlot("S1", kept, [stage]);
-
         var count = Evaluate(stage, draw).Release.ReleasableCount;
         var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
         result.ReleasedCount.Should().Be(count);

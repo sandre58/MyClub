@@ -413,12 +413,13 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group), [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

@@ -43,8 +43,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_keeps_an_in_progress_draw_badge()
     {
         var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
-        CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
-
+        CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.InProgress);
@@ -107,7 +106,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_with_only_a_cancelled_draw_still_does_not_require_a_draw()
     {
         var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         CancelDraw.Execute(stage, draw.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 

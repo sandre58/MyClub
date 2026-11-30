@@ -109,7 +109,6 @@ public sealed class StageSlotsTests
         stage.AddSlot("B");
         var entryId = Admit(stage, EntryId.New());
         stage.AssignEntryToSlot("A", entryId, [stage]);
-
         var act = () => stage.AssignEntryToSlot("B", entryId, [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
@@ -251,7 +250,6 @@ public sealed class StageSlotsTests
         stage.AddSlot("QF1-A");
         var entryId = Admit(stage, EntryId.New());
         stage.AssignEntryToSlot("QF1-A", entryId, [stage]);
-
         var act = () => stage.RemoveSlot("QF1-A", [stage]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);

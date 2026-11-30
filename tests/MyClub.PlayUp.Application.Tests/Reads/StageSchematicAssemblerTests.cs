@@ -82,7 +82,6 @@ public sealed class StageSchematicAssemblerTests
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
-
         var placed = schematic.Cases.Single(c => c.FormPosition.SlotKey == "SF1-A");
         placed.Entry!.EntryId.Should().Be(alpha.Id.Value);
         placed.Entry.DisplayName.Should().Be("Alpha");
@@ -141,7 +140,6 @@ public sealed class StageSchematicAssemblerTests
         stage.AddFixture(stage.Rounds[0].Id, _clock, "SF2-A", "SF2-B", "P2");
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
-
         var sf1A = schematic.Cases.Single(c => c.FormPosition.SlotKey == "SF1-A");
         sf1A.FormPosition.RoundName.Should().Be("Demi-finale");
         sf1A.FormPosition.PairOrdinal.Should().Be(1);
@@ -659,7 +657,7 @@ public sealed class StageSchematicAssemblerTests
                     2,
                     league.Id.Value)
             ],
-            _clock);
+            _clock, [groups]);
 
         return (situation, league);
     }

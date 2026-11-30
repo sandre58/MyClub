@@ -102,13 +102,13 @@ public sealed class ThinAuthoringTests
                     ko.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock);
+            _clock, [groups, ko]);
 
         groups.Regulation.QualificationRules.Should().NotBeNull();
         groups.Regulation.QualificationRules.Paths.Should().ContainSingle();
         groups.Regulation.QualificationRules.Paths[0].Destination.StageId.Should().Be(ko.Id);
 
-        ReplaceStageQualificationRules.Execute(groups, (IReadOnlyList<QualificationPathSpec>?)null, _clock);
+        ReplaceStageQualificationRules.Execute(groups, (IReadOnlyList<QualificationPathSpec>?)null, _clock, [groups, ko]);
         groups.Regulation.QualificationRules.Should().BeNull();
     }
 

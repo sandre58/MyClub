@@ -33,7 +33,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Should().ContainSingle().Subject;
         var presentation = hub.MatchProductionPresentation;
 
@@ -81,7 +81,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock, [source]);
 
         PrepareStage.Execute(champ, [source, champ], _clock);
 
@@ -297,6 +297,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];
@@ -382,7 +383,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock, [stage]);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
@@ -813,7 +814,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         situation.PreparePrimaryStageForMaterialization();
-        MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
 
         var presentation = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0]
             .MatchProductionPresentation;
@@ -928,6 +929,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         stage.Start(_clock);
         stage.Suspend(_clock);

@@ -48,7 +48,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock, [stage]);
         materialize.CreatedMatches.Should().NotBeEmpty();
         var attached = materialize.CreatedMatches.ToList();
 
@@ -213,7 +213,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
                         downstream.Id.Value,
                         RankingScope.Overall)
                 ],
-                _clock);
+                _clock, [upstream]);
         }
 
         return (upstream, downstream, stages);

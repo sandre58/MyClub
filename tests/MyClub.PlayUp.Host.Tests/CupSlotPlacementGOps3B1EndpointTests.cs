@@ -93,13 +93,14 @@ public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fix
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets)
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets)
             .IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

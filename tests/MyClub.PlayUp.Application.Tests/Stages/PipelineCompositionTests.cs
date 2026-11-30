@@ -126,7 +126,7 @@ public sealed class PipelineCompositionTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock, [stage]);
         materialized.CreatedMatches.Should().ContainSingle();
         var match = materialized.CreatedMatches[0];
         var fixture = stage.Rounds[0].Fixtures.Should().ContainSingle().Subject;
@@ -300,7 +300,7 @@ public sealed class PipelineCompositionTests
             qf,
             ["P1", "P2"],
             [],
-            _clock);
+            _clock, [qf]);
         var m1 = materialized.CreatedMatches[0];
         var m2 = materialized.CreatedMatches[1];
         var fxQf1 = qf.Rounds[0].Fixtures[0];

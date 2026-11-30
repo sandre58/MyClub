@@ -33,11 +33,11 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             _clock);
         var e1 = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [e1], _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, [e1], _clock, [stage]);
         PrepareStage.Execute(stage, [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [e1, e2], _clock, []);
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, [e1, e2], _clock, [stage]);
 
         stage.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(e1, e2);
     }
@@ -68,7 +68,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock, [stage]);
         var attached = materialize.CreatedMatches.ToList();
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(

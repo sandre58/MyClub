@@ -157,7 +157,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock, [groups]);
 
         var stages = new List<Stage> { groups, champ };
         PrepareStage.Execute(champ, stages, _clock);

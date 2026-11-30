@@ -31,7 +31,7 @@ public sealed class CreateDrawTests
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
 
-        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawRulesRequired);
@@ -50,7 +50,7 @@ public sealed class CreateDrawTests
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
 
         draw.Status.Should().Be(DrawStatus.Draft);
         draw.Kind.Should().Be(DrawResolutionKind.Slot);
@@ -69,9 +69,8 @@ public sealed class CreateDrawTests
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
 
-        CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
-        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);

@@ -57,6 +57,7 @@ public sealed class DematerializeCupPostgresPersistenceTests(PostgresFixture fix
                 [],
                 [],
                 _clock,
+                [stage],
                 planEntireRound: true);
             materialized.CreatedMatches.Should().ContainSingle();
             foreach (var match in materialized.CreatedMatches)

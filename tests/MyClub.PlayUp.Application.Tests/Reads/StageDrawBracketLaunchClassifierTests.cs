@@ -75,7 +75,6 @@ public sealed class StageDrawBracketLaunchClassifierTests
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, [stage]);
-
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
             [stage],
@@ -158,13 +157,14 @@ public sealed class StageDrawBracketLaunchClassifierTests
         facts.EntryPlaceCount.Should().Be(4);
         facts.BlockingPlaceCount.Should().Be(0);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

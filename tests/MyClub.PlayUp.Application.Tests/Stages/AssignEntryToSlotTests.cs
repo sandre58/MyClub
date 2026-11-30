@@ -219,7 +219,7 @@ public sealed class AssignEntryToSlotTests
             StructureIntent.Cup(2, "KO"),
             _clock);
         var entry = competition.AddEntry(TeamId.New(), "Team A", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock, [stage]);
         return (stage, entry.Id);
     }
 
@@ -232,7 +232,8 @@ public sealed class AssignEntryToSlotTests
             _clock);
         var first = competition.AddEntry(TeamId.New(), "Team A", _clock);
         var second = competition.AddEntry(TeamId.New(), "Team B", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [first.Id, second.Id], _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, [first.Id, second.Id], _clock,
+            [stage]);
         return (stage, first.Id, second.Id);
     }
 
@@ -248,13 +249,14 @@ public sealed class AssignEntryToSlotTests
         var entryIds = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets).IsResolved.Should().BeTrue();
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         var protectedSlot = draw.Resolution.SlotResults[0].SlotKey;
@@ -277,7 +279,8 @@ public sealed class AssignEntryToSlotTests
             stage,
             competition,
             [entryA.Id, entryB.Id, entryC.Id],
-            _clock);
+            _clock,
+            [stage]);
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);

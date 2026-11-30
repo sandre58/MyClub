@@ -129,7 +129,6 @@ public sealed class ProgressionRulesTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
         stage.AssignEntryToSlot("SF1-A", Admit(stage, EntryId.New()), [stage]);
-
         var rules = new ProgressionRules(
         [
             new ProgressionPath("P1",

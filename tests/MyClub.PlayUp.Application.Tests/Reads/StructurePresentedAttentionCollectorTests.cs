@@ -382,9 +382,8 @@ public sealed class StructurePresentedAttentionCollectorTests
             stage,
             ["P1"],
             [],
-            _clock);
-
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+            _clock, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -405,7 +404,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         stage.ApplyResolvedEntry("S2", entries[1], _clock);
         situation.PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Single();
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();
@@ -434,7 +433,7 @@ public sealed class StructurePresentedAttentionCollectorTests
             stage,
             [stage],
             _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>
         {
             [stage.Id] = materialized.CreatedMatches

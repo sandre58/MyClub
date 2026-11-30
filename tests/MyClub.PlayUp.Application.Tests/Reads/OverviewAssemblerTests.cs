@@ -897,7 +897,7 @@ public sealed class OverviewAssemblerTests
         structureView.Readiness.ReadyForDraw.Should().BeTrue();
         structureView.Readiness.ReadyForMaterialization.Should().BeFalse();
 
-        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
         configured.Stage.Rounds[0].Fixtures.Should().BeEmpty();
@@ -932,7 +932,7 @@ public sealed class OverviewAssemblerTests
             sf,
             ["P1"],
             [],
-            _clock);
+            _clock, [sf]);
         sf.Start(_clock);
 
         var view = OverviewAssembler.Assemble(
@@ -1025,7 +1025,7 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         foreach (var match in round1.CreatedMatches)
         {
             match.Start(_clock);
@@ -1857,7 +1857,7 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         foreach (var match in round1.CreatedMatches)
         {
             match.Start(_clock);
@@ -1889,7 +1889,7 @@ public sealed class OverviewAssemblerTests
             configured.Stage,
             [configured.Stage],
             _clock);
-        var materialize = MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var materialize = MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         competition.Prepare(_clock);
 
         var view = OverviewAssembler.Assemble(
@@ -1970,8 +1970,7 @@ public sealed class OverviewAssemblerTests
         stage.AssignEntryToGroup(stage.Groups[1].Id, e4.Id);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        var first = MaterializeMatches.Execute(competition, stage, [], _clock);
-
+        var first = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
@@ -2001,7 +2000,7 @@ public sealed class OverviewAssemblerTests
             configured.Stage,
             [configured.Stage],
             _clock);
-        var materialize = MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var materialize = MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
 
         var view = OverviewAssembler.Assemble(
             competition,

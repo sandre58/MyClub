@@ -243,7 +243,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         quarter.AssignEntryToSlot("KO-B", b, [quarter]);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
-        var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock);
+        var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock, [quarter]);
         var attached = materialize.CreatedMatches.ToList();
 
         var act = () => ReplaceStageProgressionRules.Execute(

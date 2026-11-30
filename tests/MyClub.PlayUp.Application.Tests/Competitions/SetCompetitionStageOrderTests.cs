@@ -154,7 +154,7 @@ public sealed class SetCompetitionStageOrderTests
                     destination.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock);
+            _clock, [source]);
         ReplaceStageProgressionRules.Execute(
             source,
             [

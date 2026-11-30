@@ -35,7 +35,7 @@ public sealed class StageDrawDisplayTests
         stage.AssignEntryToSlot(preserved, entries[0], [stage]);
         var draw = ResolvePartial(stage);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition);
+        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         var active = overview.Draws.Single(item => item.Id == draw.Id.Value);
 
         active.InputsIntent.Should().Be(DrawInputsIntent.Partial);
@@ -76,7 +76,7 @@ public sealed class StageDrawDisplayTests
             ]),
             _clock);
         competition.AddStage(league.Id, _clock);
-        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock, [cup]);
 
         var overview = StageOverviewAssembler.Assemble(cup, competition, [league, cup]);
         var cell = overview.Draws.Single(item => item.Id == draw.Id.Value)
@@ -94,9 +94,8 @@ public sealed class StageDrawDisplayTests
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
         stage.AssignEntryToSlot(key, entries[0], [stage]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
-        var cell = StageOverviewAssembler.Assemble(stage, competition)
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var cell = StageOverviewAssembler.Assemble(stage, competition, [stage])
             .Draws.Single(item => item.Id == draw.Id.Value)
             .SlotDisplayCells!.Single(item => item.SlotKey == key);
 
@@ -122,9 +121,8 @@ public sealed class StageDrawDisplayTests
 
         slot.EntryId.Should().BeNull();
         stage.DirectAssignments.Should().ContainSingle(assignment => assignment.SlotKey == key);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
-        var cell = StageOverviewAssembler.Assemble(stage, competition)
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var cell = StageOverviewAssembler.Assemble(stage, competition, [stage])
             .Draws.Single(item => item.Id == draw.Id.Value)
             .SlotDisplayCells!.Single(item => item.SlotKey == key);
 
@@ -153,9 +151,8 @@ public sealed class StageDrawDisplayTests
         var (competition, stage, entries) = Cup(2);
         var key = stage.Slots[0].SlotKey;
         stage.ApplyResolvedEntry(key, entries[0], _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
-        var cell = StageOverviewAssembler.Assemble(stage, competition)
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var cell = StageOverviewAssembler.Assemble(stage, competition, [stage])
             .Draws.Single(item => item.Id == draw.Id.Value)
             .SlotDisplayCells!.Single(item => item.SlotKey == key);
 
@@ -178,7 +175,7 @@ public sealed class StageDrawDisplayTests
         stage.ClearResolvedEntry(keys[3], _clock);
         var draft = ResolvePartial(stage);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition);
+        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         var preserved = overview.Draws.Single(item => item.Id == draft.Id.Value)
             .SlotDisplayCells!.Single(cell => cell.SlotKey == keys[0]);
 
@@ -196,9 +193,8 @@ public sealed class StageDrawDisplayTests
         var withdrawnKey = stage.Slots[0].SlotKey;
         stage.ApplyResolvedEntry(withdrawnKey, entries[0], _clock);
         stage.RemoveCompositionEntryIfPresent(entries[0], _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
-        var overview = StageOverviewAssembler.Assemble(stage, competition);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         var metrics = overview.SlotDrawDisplayMetrics!;
         var cell = overview.Draws.Single(item => item.Id == draw.Id.Value)
             .SlotDisplayCells!.Single(item => item.SlotKey == withdrawnKey);
@@ -242,7 +238,7 @@ public sealed class StageDrawDisplayTests
             && cell.CellState == SlotDrawCellState.Drawn
             && cell.EntryId == released.EntryId
             && cell.Origin == DrawPlacementOrigin.Draw);
-        StageOverviewAssembler.Assemble(stage, competition)
+        StageOverviewAssembler.Assemble(stage, competition, [stage])
             .Draws.Single(item => item.Id == draw.Id.Value)
             .DisplayMetrics.Should().BeNull();
     }
@@ -300,15 +296,15 @@ public sealed class StageDrawDisplayTests
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
             DrawInputs.ForGroup(entries),
-            DrawInputsIntent.Rerun,
-            [stage]);
+            [stage],
+            DrawInputsIntent.Rerun);
 
-        var projected = StageOverviewAssembler.Assemble(stage, competition).Draws.Single();
+        var projected = StageOverviewAssembler.Assemble(stage, competition, [stage]).Draws.Single();
 
         projected.InputsIntent.Should().Be(DrawInputsIntent.Rerun);
         projected.Kind.Should().Be(DrawResolutionKind.Group);
@@ -321,37 +317,39 @@ public sealed class StageDrawDisplayTests
         Stage stage,
         Competition competition,
         Guid drawId) =>
-        StageOverviewAssembler.Assemble(stage, competition)
+        StageOverviewAssembler.Assemble(stage, competition, [stage])
             .Draws.Single(item => item.Id == drawId)
             .SlotDisplayCells!;
 
     private Draw ResolvePartial(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(3),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(3));
         return draw;
     }
 
     private Draw ResolveFull(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Default, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Default);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(1),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(1));
         return draw;
     }
 

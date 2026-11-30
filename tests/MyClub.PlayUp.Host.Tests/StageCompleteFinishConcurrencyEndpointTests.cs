@@ -118,7 +118,7 @@ public sealed class StageCompleteFinishConcurrencyEndpointTests(HostPostgresFixt
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var (created, _, _) = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, [stage]);
+        var (created, _, _) = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         var live = created[^1];
         for (var index = 0; index < created.Count - 1; index++)
         {

@@ -199,7 +199,7 @@ internal static class SeedMaterialization
         Competition competition,
         Stage stage,
         IReadOnlyList<string>? pairKeys,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         bool domainPrepareForPartialSlotDrawRecette = false)
     {
         if (domainPrepareForPartialSlotDrawRecette)
@@ -212,11 +212,10 @@ internal static class SeedMaterialization
         }
         else
         {
-            var stages = competitionStages ?? [stage];
             StageMaterializationTestSupport.EnsureReadyForMaterialize(
                 competition,
                 stage,
-                stages,
+                competitionStages,
                 context.Clock);
         }
 
@@ -227,6 +226,7 @@ internal static class SeedMaterialization
             pairKeys,
             [],
             context.Clock,
+            competitionStages,
             planEntireRound: planEntireRound);
         foreach (var match in result.CreatedMatches)
         {

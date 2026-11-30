@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -37,7 +38,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
     [IntegrationFact]
     public async Task AssignEntryToSlot_after_reload_refuses_fed_slot_via_application_pipelineAsync()
     {
-        (_, var downstreamId, var entryId) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
+        (_, _, var downstreamId, var entryId) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
 
         using var scope = CreateScope();
         var executor = CreateExecutor(scope);
@@ -53,7 +54,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
     [IntegrationFact]
     public async Task AssignEntryToSlot_after_reload_allows_unfed_slot_with_full_competition_contextAsync()
     {
-        (_, var downstreamId, var entryA) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
+        (_, _, var downstreamId, var entryA) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
         var entryB = EntryId.New();
 
         using (var scope = CreateScope())
@@ -81,7 +82,23 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
     [IntegrationFact]
     public async Task RemoveSlot_after_reload_refuses_inbound_via_peer_rules_and_production_syncAsync()
     {
-        (var competitionId, _, _) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
+        (var competitionId, var sourceId, var downstreamId, _) = await SeedCrossPhaseProgressionAsync().ConfigureAwait(false);
+
+        using (var pipelineScope = CreateScope())
+        {
+            var executor = CreateExecutor(pipelineScope);
+            await executor
+                .ReplaceStageProgressionRulesAsync(
+                    sourceId,
+                    [
+                        new ProgressionPathSpec(
+                            "P1",
+                            ProgressionOutcome.Winner,
+                            downstreamId,
+                            DestinationSlotKey: "SF1-A")
+                    ])
+                .ConfigureAwait(false);
+        }
 
         using var scope = CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -91,14 +108,14 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
         var reloaded = await stageRepository.GetByIdsForUpdateAsync(competition!.StageIds).ConfigureAwait(false);
         reloaded.Should().HaveCount(2);
 
-        var act = () => reloaded.First(stage => stage.Slots.Any(slot => slot.SlotKey == "SF1-A"))
+        var act = () => reloaded.First(stage => stage.Id == downstreamId)
             .RemoveSlot("SF1-A", reloaded);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }
 
-    private async Task<(CompetitionId CompetitionId, StageId DownstreamId, EntryId EntryId)>
+    private async Task<(CompetitionId CompetitionId, StageId SourceId, StageId DownstreamId, EntryId EntryId)>
         SeedCrossPhaseProgressionAsync()
     {
         using var scope = CreateScope();
@@ -142,7 +159,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
         stageRepository.Add(downstream);
         await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
-        return (competition.Id, downstream.Id, entryId);
+        return (competition.Id, source.Id, downstream.Id, entryId);
     }
 
     private IServiceScope CreateScope()

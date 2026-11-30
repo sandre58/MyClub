@@ -52,6 +52,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             null,
             matches,
             _clock,
+            [stage],
             planEntireRound: true);
         result.AlreadyComplete.Should().BeFalse();
         result.CreatedMatches.Should().HaveCount(eligible.Length);
@@ -80,6 +81,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             null,
             matchList,
             _clock,
+            [stage],
             planEntireRound: true);
         second.CreatedMatches.Should().BeEmpty();
         second.AlreadyComplete.Should().BeTrue();
@@ -122,8 +124,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
                 .ToArray();
             stage.ReplaceAffectationAuthoring(ids, _clock);
-            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-            ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(ids));
+            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+            ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(ids), [stage]);
             stage.RecordDrawResolution(
                 draw.Id,
                 DrawResolution.ResolvedSlots(
@@ -145,7 +147,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             hub.Materialize.CommandEnabled.Should().BeFalse();
             hub.Materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.DrawObsoleteForConsumption);
 
-            var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock);
+            var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
             act.Should().Throw<ApplicationFailureException>()
                 .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
             return Task.CompletedTask;
@@ -200,6 +202,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             null,
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         result.CreatedMatches.Should().HaveCount(1);
         result.AlreadyComplete.Should().BeFalse();
@@ -269,7 +272,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         stage.AssignEntryToSlot("F-B", b, [stage]);
         stage.Prepare(_clock);
 
-        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock);
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock, [stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
     }

@@ -39,8 +39,8 @@ public sealed class MaterializeCupB2ProofTests
             .ToArray();
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(entries));
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(entries), [stage]);
         stage.RecordDrawResolution(
             draw.Id,
             DrawResolution.ResolvedSlots(
@@ -57,7 +57,7 @@ public sealed class MaterializeCupB2ProofTests
         var beforeA = stage.FindSlot("SF-A")!.EntryId;
         var beforeB = stage.FindSlot("SF-B")!.EntryId;
 
-        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock);
+        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
 
         result.CreatedMatches.Should().ContainSingle();
         stage.FindSlot("SF-A")!.EntryId.Should().Be(beforeA);

@@ -260,7 +260,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var competition = CreateCompetition.Execute("Lock-Cup", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "KO"), _clock);
         var entry = competition.AddEntry(TeamId.New(), "Team A", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock, [stage]);
         return (competition, stage, entry.Id);
     }
 

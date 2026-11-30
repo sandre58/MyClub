@@ -75,7 +75,7 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
             s,
             ["P1"],
             [],
-            _clock);
+            _clock, [s]);
 
         result.AlreadyComplete.Should().BeFalse();
         result.CreatedMatches.Should().ContainSingle();

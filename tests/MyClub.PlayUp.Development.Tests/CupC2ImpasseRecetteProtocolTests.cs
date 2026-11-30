@@ -78,6 +78,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
             null,
             matches,
             _clock,
+            [stage],
             planEntireRound: true);
         materializeSecond.CreatedMatches.Should().HaveCount(3);
         foreach (var created in materializeSecond.CreatedMatches)

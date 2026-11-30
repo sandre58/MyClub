@@ -374,7 +374,7 @@ internal static partial class ScenarioOrchestration
         var stage = ConfigurePrimaryStage(context, competition, recipe);
         AssignRootComposition(stage, entries, context.Clock);
         var matches = SeedMaterialization.MaterializeForFormat(context, competition, stage, recipe, entries);
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         SeedLifecycle.ApplyProgress(context, competition, stage, matches, SeedProgress.Running);
 
         var withdrawn = entries.OrderBy(entry => entry.Id.Value).First();
@@ -3229,7 +3229,7 @@ internal static partial class ScenarioOrchestration
                 "recette-g1",
                 cancellationToken)
             .ConfigureAwait(false);
-        SeedLifecycle.PrepareOnly(context, competition, stage);
+        SeedLifecycle.PrepareOnly(context, competition, stage, [stage]);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -3341,7 +3341,7 @@ internal static partial class ScenarioOrchestration
             stage,
             maxMatches: 3,
             matchIdentityScope: "recette-r1");
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -3355,7 +3355,7 @@ internal static partial class ScenarioOrchestration
                 "recette-r2",
                 cancellationToken)
             .ConfigureAwait(false);
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -3374,7 +3374,7 @@ internal static partial class ScenarioOrchestration
             competition,
             stage,
             matchIdentityScope: "recette-r3");
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -3584,7 +3584,7 @@ internal static partial class ScenarioOrchestration
             stage,
             maxMatches: 3,
             matchIdentityScope: identityScope);
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         return (competition, stage);
     }
 
@@ -3680,7 +3680,7 @@ internal static partial class ScenarioOrchestration
             .ConfigureAwait(false);
         AssignRootComposition(stage, entries, context.Clock);
         stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         stage.Suspend(context.Clock);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -3701,7 +3701,7 @@ internal static partial class ScenarioOrchestration
         AssignRootComposition(stage, entries, context.Clock);
         stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), context.Clock);
         _ = PlaceRecetteCupBracketPairsViaSlotDraw(context, stage, entries, pairCount: 1);
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         stage.Suspend(context.Clock);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -3721,7 +3721,7 @@ internal static partial class ScenarioOrchestration
             .ConfigureAwait(false);
         AssignRootComposition(stage, entries, context.Clock, take: 5);
         stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         stage.Suspend(context.Clock);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }

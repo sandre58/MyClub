@@ -465,7 +465,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        _ = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        _ = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
 
         await SaveAsync(factory, competition, stage);
         return new Seed(competition.Id, stage.Id, stage.Groups[0].Id, stage.Groups[1].Id, ids);

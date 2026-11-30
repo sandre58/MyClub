@@ -26,7 +26,7 @@ public sealed class GenerateNextRoundTests
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
 
-        var result = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var result = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
         result.AlreadyComplete.Should().BeFalse();
         result.RoundIndex.Should().Be(1);
@@ -41,11 +41,11 @@ public sealed class GenerateNextRoundTests
     public void Execute_round2_after_finished_round1_is_progressive()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         FinishAll(round1.CreatedMatches);
 
         var allMatches = round1.CreatedMatches.ToList();
-        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock);
+        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
 
         round2.RoundIndex.Should().Be(2);
         round2.CreatedMatches.Should().HaveCount(2);
@@ -63,9 +63,8 @@ public sealed class GenerateNextRoundTests
     public void Execute_rejects_when_previous_round_not_finished()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
-
-        var act = () => GenerateNextRound.Execute(competition, stage, round1.CreatedMatches, _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, round1.CreatedMatches, _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -76,7 +75,7 @@ public sealed class GenerateNextRoundTests
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 3, roundCount: 2);
 
-        var result = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var result = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
         result.ByeEntryId.Should().NotBeNull();
         result.CreatedMatches.Should().HaveCount(1);
@@ -96,7 +95,7 @@ public sealed class GenerateNextRoundTests
         competition.AddStage(stage.Id, _clock);
         stage.Prepare(_clock);
 
-        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock);
+        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -114,7 +113,7 @@ public sealed class GenerateNextRoundTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var act = () => GenerateNextRound.Execute(competition, configured.Stage, [], _clock);
+        var act = () => GenerateNextRound.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -124,10 +123,10 @@ public sealed class GenerateNextRoundTests
     public void Execute_rejects_when_all_rounds_already_generated()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 2, roundCount: 1);
-        var first = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var first = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         FinishAll(first.CreatedMatches);
 
-        var act = () => GenerateNextRound.Execute(competition, stage, first.CreatedMatches, _clock);
+        var act = () => GenerateNextRound.Execute(competition, stage, first.CreatedMatches, _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -137,8 +136,7 @@ public sealed class GenerateNextRoundTests
     public void Domain_AddMatchday_blocked_while_running_but_swiss_progressive_apis_used_by_uc()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 2, roundCount: 2);
-        GenerateNextRound.Execute(competition, stage, [], _clock);
-
+        GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         var blocked = () => stage.AddMatchday(2, _clock);
         blocked.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Running);

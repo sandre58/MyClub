@@ -48,8 +48,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
+        CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var badge = StructureViewAssembler.GetDrawExecutionBadge(stage, hasDrawRules: true);
 
         badge.Should().Be(StructureDrawExecutionBadge.InProgress);
@@ -89,7 +88,6 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     {
         var (competition, stage) = CupWithPopulation(2, 2);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, [stage]);
-
         var scope = SlotPartialDrawPlanner.Compose(stage, [stage]);
         scope.VacantSlotKeys.Should().Equal(stage.Slots[1].SlotKey);
         scope.UnplacedEntries.Should().ContainSingle(entry =>
@@ -145,7 +143,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         facts.OccupiedByEntryCount.Should().Be(stage.Slots.Count);
         facts.BlockingPlaceCount.Should().Be(stage.Slots.Count);
 
-        var metrics = StageOverviewAssembler.Assemble(stage, competition).SlotDrawDisplayMetrics!;
+        var metrics = StageOverviewAssembler.Assemble(stage, competition, [stage]).SlotDrawDisplayMetrics!;
         metrics.VacantSlotKeyCount.Should().Be(0);
         metrics.VacantSlotKeys.Should().NotContain(withdrawnKey);
         metrics.UnplacedEntryCount.Should().Be(0);
@@ -417,7 +415,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
                 stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
                 break;
             case "active-draw":
-                CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, competitionStages: [stage]);
+                CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
                 break;
         }
 

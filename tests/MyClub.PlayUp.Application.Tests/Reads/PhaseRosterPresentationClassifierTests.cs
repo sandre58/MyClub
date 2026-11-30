@@ -51,7 +51,7 @@ public sealed class PhaseRosterPresentationClassifierTests
     {
         var (competition, groups, champ, stages) = BuildQualFormChampReadyPartial();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages, _clock);
-        var materialized = MaterializeMatches.Execute(competition, groups, [], _clock);
+        var materialized = MaterializeMatches.Execute(competition, groups, [], _clock, [groups]);
         StartStage.Execute(groups, _clock);
         groups.Status.Should().Be(StageStatus.Running);
 
@@ -70,7 +70,7 @@ public sealed class PhaseRosterPresentationClassifierTests
     {
         var (competition, groups, champ, stages) = BuildQualFormChampReadyPartial();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages, _clock);
-        var materialized = MaterializeMatches.Execute(competition, groups, [], _clock);
+        var materialized = MaterializeMatches.Execute(competition, groups, [], _clock, [groups]);
         foreach (var match in materialized.CreatedMatches)
         {
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -196,7 +196,7 @@ public sealed class PhaseRosterPresentationClassifierTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock, [groups]);
 
         var stages = new List<Stage> { groups, champ };
         PrepareStage.Execute(champ, stages, _clock);

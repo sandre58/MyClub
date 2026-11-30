@@ -150,6 +150,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];

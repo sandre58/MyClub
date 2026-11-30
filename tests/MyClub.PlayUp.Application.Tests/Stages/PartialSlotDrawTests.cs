@@ -23,9 +23,9 @@ public sealed class PartialSlotDrawTests
     public void Default_on_vacant_grid_keeps_explicit_slot_targets_when_competition_stages_are_passed()
     {
         var (stage, entries) = Cup(4);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputs.ForSlot([entries[2], entries[3]]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Default, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Default);
         stage.GetDraw(draw.Id).InputsIntent.Should().Be(DrawInputsIntent.Default);
 
         var explicitTargets = new[] { stage.Slots[2].SlotKey, stage.Slots[3].SlotKey };
@@ -33,9 +33,9 @@ public sealed class PartialSlotDrawTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             explicitTargets,
-            randomSource: new SeededRandomSource(7),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(7));
 
         stage.GetDraw(draw.Id).Resolution.SlotResults
             .Select(placement => placement.SlotKey)
@@ -49,18 +49,19 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(4);
         var occupiedKey = stage.Slots[0].SlotKey;
         stage.AssignEntryToSlot(occupiedKey, entries[0], [stage]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         stage.GetDraw(draw.Id).InputsIntent.Should().Be(DrawInputsIntent.Partial);
 
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(3),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(3));
 
         stage.GetDraw(draw.Id).Resolution.SlotResults
             .Select(placement => placement.SlotKey)
@@ -72,16 +73,17 @@ public sealed class PartialSlotDrawTests
     public void Redo_after_applied_partial_draw_previews_a_new_partial_resolution()
     {
         var stage = SimpleSlots(2);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(4),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(4));
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         var result = RedoDraw.Execute(stage, draw.Id, _clock, [stage]);
@@ -103,16 +105,17 @@ public sealed class PartialSlotDrawTests
         stage.AssignEntryToSlot(manualKey, entries[0], [stage]);
         stage.ApplyResolvedEntry(previousKey, entries[1], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(1),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(1));
 
         stage.FindSlot(manualKey)!.EntryId.Should().Be(entries[0]);
         stage.FindSlot(previousKey)!.EntryId.Should().Be(entries[1]);
@@ -144,16 +147,17 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
         stage.AssignEntryToSlot(occupiedKey, entries[0], [stage]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(2),
-            competitionStages: [stage]);
+            randomSource: new SeededRandomSource(2));
 
         stage.FindSlot(occupiedKey)!.EntryId.Should().Be(entries[0]);
         stage.FindSlot(stage.Slots[1].SlotKey)!.EntryId.Should().BeNull();
@@ -200,7 +204,7 @@ public sealed class PartialSlotDrawTests
         var occupiedKey = stage.Slots[0].SlotKey;
         var freeKey = stage.Slots[1].SlotKey;
         stage.ApplyResolvedEntry(occupiedKey, entries[0], _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
         stage.RecordDrawResolution(
             draw.Id,
@@ -246,11 +250,11 @@ public sealed class PartialSlotDrawTests
 
     private Action ActPartial(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         return () =>
         {
             var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
-            ConfigureDrawInputs.Execute(stage, draw.Id, inputs, DrawInputsIntent.Partial, [stage]);
+            ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
         };
     }
 

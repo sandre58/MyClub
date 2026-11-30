@@ -77,7 +77,7 @@ public sealed class StructurePlacesContractTests
                     2,
                     league.Id.Value)
             ],
-            _clock);
+            _clock, [groups]);
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var champHub = view.Stages.Single(h => h.StageId == league.Id.Value);

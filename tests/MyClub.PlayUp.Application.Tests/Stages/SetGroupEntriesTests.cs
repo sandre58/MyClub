@@ -34,7 +34,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[0], ids[1]],
-            expectedEntryIds: null);
+            expectedEntryIds: null,
+            [stage]);
 
         mutated.Should().BeFalse();
         group.EntryIds.Should().Equal(ids[0], ids[1]);
@@ -53,7 +54,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[1], ids[2], ids[0]],
-            [ids[0], ids[1]]);
+            [ids[0], ids[1]],
+            [stage]);
 
         group.EntryIds.Should().Equal(ids[0], ids[1], ids[2]);
     }
@@ -70,7 +72,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[1]],
-            [ids[0], ids[1]]);
+            [ids[0], ids[1]],
+            [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupMembershipStale);
@@ -90,7 +93,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[1], ids[2]],
-            [ids[1], ids[0]]);
+            [ids[1], ids[0]],
+            [stage]);
 
         group.EntryIds.Should().Equal(ids[1], ids[2]);
     }
@@ -101,7 +105,7 @@ public sealed class SetGroupEntriesTests
         var (competition, stage, ids) = Groups(places: 4, entryCount: 2);
         var group = stage.Groups[0];
 
-        var act = () => SetGroupEntries.Execute(stage, competition, group.Id, [ids[0]], null);
+        var act = () => SetGroupEntries.Execute(stage, competition, group.Id, [ids[0]], null, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -122,7 +126,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[3]],
-            expectedEntryIds: null);
+            expectedEntryIds: null,
+            [stage]);
 
         mutated.Should().BeFalse();
         group.EntryIds.Should().Equal(ids[3]);
@@ -169,7 +174,7 @@ public sealed class SetGroupEntriesTests
             group.Id,
             [current[1], current[2], current[3], ids[4]],
             current,
-            competitionStages: [source, destination]).Should().BeTrue();
+            [destination]).Should().BeTrue();
         group.EntryIds.Should().Equal(current[1], current[2], current[3], ids[4]);
     }
 
@@ -178,7 +183,7 @@ public sealed class SetGroupEntriesTests
     {
         var (competition, stage, _, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 6);
         var current = group.EntryIds.ToArray();
-        var mutated = SetGroupEntries.Execute(stage, competition, group.Id, current, null);
+        var mutated = SetGroupEntries.Execute(stage, competition, group.Id, current, null, [stage]);
         mutated.Should().BeFalse();
     }
 
@@ -187,7 +192,8 @@ public sealed class SetGroupEntriesTests
     {
         var (competition, stage, ids, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 7);
         var current = group.EntryIds.ToArray();
-        var act = () => SetGroupEntries.Execute(stage, competition, group.Id, [.. current, ids[5]], current);
+        var act = () => SetGroupEntries.Execute(stage, competition, group.Id, [.. current, ids[5]], current,
+            [stage]);
         act.Should().Throw<GroupPlacementRejectedException>().Which.Code.Should().Be(StageErrorCodes.GroupFull);
     }
 
@@ -211,7 +217,7 @@ public sealed class SetGroupEntriesTests
             group.Id,
             [.. current, ids[4]],
             current,
-            competitionStages: [source, destination]);
+            [source, destination]);
         act.Should().Throw<GroupPlacementRejectedException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
     }
@@ -226,7 +232,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [current[1], current[2], current[3], current[4], ids[5]],
-            current);
+            current,
+            [stage]);
         group.EntryIds.Should().EndWith(ids[5]);
     }
 
@@ -240,7 +247,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [current[0], current[1], current[2], ids[5]],
-            current);
+            current,
+            [stage]);
         group.EntryIds.Should().Equal(current[0], current[1], current[2], ids[5]);
     }
 
@@ -254,7 +262,8 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [current[0], current[1], current[2], ids[5], ids[6]],
-            current);
+            current,
+            [stage]);
         group.EntryIds.Should().Equal(current[0], current[1], current[2], ids[5], ids[6]);
     }
 
@@ -278,7 +287,7 @@ public sealed class SetGroupEntriesTests
             group.Id,
             [.. current, ids[4]],
             current,
-            competitionStages: [source, destination]);
+            [source, destination]);
         act.Should().Throw<GroupPlacementRejectedException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
     }

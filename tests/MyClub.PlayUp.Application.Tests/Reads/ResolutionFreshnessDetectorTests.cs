@@ -292,18 +292,20 @@ public sealed class ResolutionFreshnessDetectorTests
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
         cup.ReplaceAffectationAuthoring(entries, _clock);
-        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock, [cup]);
         ConfigureDrawInputs.Execute(
             cup,
             draw.Id,
-            DrawInputsFactory.CreateDefault(cup, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(cup, DrawResolutionKind.Slot),
+            [cup]);
         GenerateDrawResolution.Execute(
             cup,
             draw.Id,
             _clock,
+
+            [cup],
             [.. cup.Slots.Select(slot => slot.SlotKey)],
-            randomSource: new SeededRandomSource(1),
-            competitionStages: [cup]);
+            randomSource: new SeededRandomSource(1));
         PublishDraw.Execute(cup, draw.Id, _clock);
         ApplyDraw.Execute(cup, draw.Id, _clock);
 
@@ -608,7 +610,7 @@ public sealed class ResolutionFreshnessDetectorTests
         ReplaceStageDrawRules.Execute(cup, new DrawRules(DrawMode.Random), _clock);
         cup.AddResolvedPopulationEntry(entry, _clock);
         cup.AssignEntryToSlot(cup.Slots[0].SlotKey, entry, [cup]);
-        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(cup, DrawResolutionKind.Slot, _clock, [cup]);
         cup.WriteSlotResolutionProvenance(
             cup.Slots[0].SlotKey,
             ResolutionProvenance.Tirage(draw.Id, cup.Slots[0].SlotKey, entry));

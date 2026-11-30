@@ -151,15 +151,14 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         var manual = EntryId.New();
         stage.ReplaceAffectationAuthoring([drawn, manual], _clock);
         stage.AssignEntryToSlot("S2", manual, [stage]);
-
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
             DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot),
-            DrawInputsIntent.Partial,
-            [stage]);
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets: ["S1", "S2"], competitionStages: [stage])
+            [stage],
+            DrawInputsIntent.Partial);
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets: ["S1", "S2"])
             .IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -337,9 +336,9 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets: ["S1", "S2"])
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets: ["S1", "S2"])
             .IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -385,7 +384,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
 
         // Left Draft on purpose: never published nor applied, so the grid stays vacant.
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
 
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
@@ -416,9 +415,9 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         var entryB = EntryId.New();
         target.ReplaceAffectationAuthoring([entryA, entryB], _clock);
 
-        var draw = CreateDraw.Execute(target, DrawResolutionKind.Slot, _clock);
-        ConfigureDrawInputs.Execute(target, draw.Id, DrawInputsFactory.CreateDefault(target, DrawResolutionKind.Slot));
-        GenerateDrawResolution.Execute(target, draw.Id, _clock, slotTargets: ["SF1-A", "SF1-B"])
+        var draw = CreateDraw.Execute(target, DrawResolutionKind.Slot, _clock, [target]);
+        ConfigureDrawInputs.Execute(target, draw.Id, DrawInputsFactory.CreateDefault(target, DrawResolutionKind.Slot), [target]);
+        GenerateDrawResolution.Execute(target, draw.Id, _clock, [target], slotTargets: ["SF1-A", "SF1-B"])
             .IsResolved.Should().BeTrue();
         PublishDraw.Execute(target, draw.Id, _clock);
         ApplyDraw.Execute(target, draw.Id, _clock);

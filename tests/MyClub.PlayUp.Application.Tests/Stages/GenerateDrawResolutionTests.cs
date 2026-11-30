@@ -36,6 +36,8 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             slotTargets: ["QF1", "QF2", "QF3", "QF4"],
             seed: 42);
 
@@ -55,8 +57,8 @@ public sealed class GenerateDrawResolutionTests
         var draw1 = PrepareSlotDraw(stage1, entries, targets);
         var draw2 = PrepareSlotDraw(stage2, entries, targets);
 
-        var r1 = GenerateDrawResolution.Execute(stage1, draw1.Id, _clock, targets, seed: 123);
-        var r2 = GenerateDrawResolution.Execute(stage2, draw2.Id, _clock, targets, seed: 123);
+        var r1 = GenerateDrawResolution.Execute(stage1, draw1.Id, _clock, [stage1], slotTargets: targets, seed: 123);
+        var r2 = GenerateDrawResolution.Execute(stage2, draw2.Id, _clock, [stage2], slotTargets: targets, seed: 123);
 
         r1.Resolution!.SlotResults.Select(s => (s.SlotKey, s.EntryId.Value))
             .Should().Equal(r2.Resolution!.SlotResults.Select(s => (s.SlotKey, s.EntryId.Value)));
@@ -76,7 +78,7 @@ public sealed class GenerateDrawResolutionTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var act = () => GenerateDrawResolution.Execute(stage, draw.Id, _clock, ["A"], seed: 1);
+        var act = () => GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets: ["A"], seed: 1);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);
@@ -96,6 +98,8 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             slotTargets: ["A"],
             seed: 1);
 
@@ -115,6 +119,8 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             slotTargets: ["A", "Missing"],
             seed: 1);
 
@@ -148,6 +154,8 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             slotTargets: ["S1", "S2", "S3", "S4"],
             seed: 9);
 
@@ -172,6 +180,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. groups.Select(g => g.Id)],
             seed: 5);
 
@@ -196,6 +205,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [existing.Id, missing],
             seed: 1);
 
@@ -220,6 +230,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [g1.Id, g2.Id],
             seed: 1);
 
@@ -240,6 +251,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [g1.Id, g2.Id],
             seed: 1);
 
@@ -264,6 +276,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [groupA.Id, groupB.Id],
             seed: 11);
 
@@ -306,6 +319,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [groupA.Id, groupB.Id],
             constraintContext: new DrawConstraintContext(null, null, associations),
             seed: 1);
@@ -346,6 +360,7 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [groupA.Id, groupB.Id],
             constraintContext: new DrawConstraintContext(null, null, associations),
             seed: 3);
@@ -379,6 +394,8 @@ public sealed class GenerateDrawResolutionTests
             stage,
             draw.Id,
             _clock,
+
+            [stage],
             slotTargets: ["A", "B"],
             seed: 1);
 

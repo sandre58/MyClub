@@ -24,13 +24,12 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
-        var stages = competitionStages ?? [stage];
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
-            stages,
+            competitionStages,
             context.Clock);
         PrepareCompetition.Execute(competition, context.Clock);
         StartStage.Execute(stage, context.Clock);
@@ -44,13 +43,12 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
-        var stages = competitionStages ?? [stage];
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
-            stages,
+            competitionStages,
             context.Clock);
         StartStage.Execute(stage, context.Clock);
     }
@@ -62,13 +60,12 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
-        var stages = competitionStages ?? [stage];
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
-            stages,
+            competitionStages,
             context.Clock);
         PrepareCompetition.Execute(competition, context.Clock);
     }
@@ -109,21 +106,21 @@ internal static class SeedLifecycle
         switch (lifecycle)
         {
             case StructuredSeedLifecycle.Ready:
-                PrepareOnly(context, competition, stage);
+                PrepareOnly(context, competition, stage, [stage]);
                 return;
             case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage);
+                PrepareAndStart(context, competition, stage, [stage]);
                 ApplyProgress(context, competition, stage, matches, SeedProgress.Running);
                 stage.Suspend(context.Clock);
                 competition.Suspend(context.Clock);
                 return;
             case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage);
+                PrepareAndStart(context, competition, stage, [stage]);
                 ApplyProgress(context, competition, stage, matches, SeedProgress.Finished);
                 competition.Archive(context.Clock);
                 return;
             case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage);
+                PrepareAndStart(context, competition, stage, [stage]);
                 ApplyProgress(context, competition, stage, matches, context.Progress);
                 return;
             default:
@@ -140,21 +137,21 @@ internal static class SeedLifecycle
         switch (lifecycle)
         {
             case StructuredSeedLifecycle.Ready:
-                PrepareOnly(context, competition, stage);
+                PrepareOnly(context, competition, stage, [stage]);
                 return;
             case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage);
+                PrepareAndStart(context, competition, stage, [stage]);
                 ApplySwissProgress(context, competition, stage, SeedProgress.Running);
                 stage.Suspend(context.Clock);
                 competition.Suspend(context.Clock);
                 return;
             case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage);
+                PrepareAndStart(context, competition, stage, [stage]);
                 ApplySwissProgress(context, competition, stage, SeedProgress.Finished);
                 competition.Archive(context.Clock);
                 return;
             case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage);
+                PrepareAndStart(context, competition, stage, [stage]);
                 ApplySwissProgress(context, competition, stage, context.Progress);
                 return;
             default:
@@ -255,7 +252,7 @@ internal static class SeedLifecycle
         Stage stage,
         List<Match> accumulated)
     {
-        var result = GenerateNextRound.Execute(competition, stage, accumulated, context.Clock);
+        var result = GenerateNextRound.Execute(competition, stage, accumulated, context.Clock, [stage]);
         foreach (var match in result.CreatedMatches)
         {
             context.Matches.Add(match);
@@ -270,13 +267,12 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
-        var stages = competitionStages ?? [stage];
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
-            stages,
+            competitionStages,
             context.Clock);
         StartStage.Execute(stage, context.Clock);
     }

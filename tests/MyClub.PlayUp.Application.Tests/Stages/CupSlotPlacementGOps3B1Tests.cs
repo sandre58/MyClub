@@ -165,7 +165,8 @@ public sealed class CupSlotPlacementGOps3B1Tests
             stage,
             competition,
             [entryA.Id, entryB.Id, entryC.Id],
-            _clock);
+            _clock,
+            [stage]);
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
@@ -197,13 +198,14 @@ public sealed class CupSlotPlacementGOps3B1Tests
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets)
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets)
             .IsResolved.Should().BeTrue();
 
         if (resolutionSlotCount is { } keepCount && keepCount < slotTargets.Length)

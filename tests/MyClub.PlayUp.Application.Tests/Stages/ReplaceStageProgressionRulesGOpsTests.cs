@@ -49,7 +49,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             quarter,
             ["P1"],
             [],
-            _clock);
+            _clock, [quarter]);
         var attached = materialize.CreatedMatches.ToList();
         attached.Should().NotBeEmpty();
 

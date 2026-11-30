@@ -32,7 +32,7 @@ public sealed class StructureMaterializeAssemblerTests
         var stage = situation.RequirePrimaryStage();
         stage.Status.Should().Be(StageStatus.Draft);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         var materialize = hub.Materialize;
@@ -74,7 +74,7 @@ public sealed class StructureMaterializeAssemblerTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock, [source]);
 
         PrepareStage.Execute(champ, [source, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
@@ -115,7 +115,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages.Should().ContainSingle().Subject.Materialize;
 
         materialize.Should().NotBeNull();
@@ -232,9 +232,8 @@ public sealed class StructureMaterializeAssemblerTests
             stage,
             ["P1"],
             [],
-            _clock);
-
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+            _clock, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages[0];
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToSlot);
@@ -253,7 +252,7 @@ public sealed class StructureMaterializeAssemblerTests
         stage.ApplyResolvedEntry("S2", entries[1], _clock);
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CanonicalEntryPairCount.Should().Be(2);
@@ -301,7 +300,7 @@ public sealed class StructureMaterializeAssemblerTests
 
         materialize.CanonicalEntryPairCount.Should().Be(0, "explicit SF slot naming is not canonical entry-round");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
-        CupCanonicalEntryRoundStartGate.BlocksStart(destination, competition, [source, destination])
+        CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
             .Should()
             .BeFalse();
     }
@@ -318,7 +317,7 @@ public sealed class StructureMaterializeAssemblerTests
         stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
@@ -350,10 +349,11 @@ public sealed class StructureMaterializeAssemblerTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         result.CreatedMatches.Should().NotBeEmpty();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.LabelVariant.Should().Be(StructureMaterializeAssembler.LabelVariantExhausted);
@@ -435,7 +435,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandEnabled.Should().BeTrue();

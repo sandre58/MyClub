@@ -321,16 +321,18 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var otherGroup = stage.Groups[1].Id;
         if (applyDraw)
         {
-            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
             ConfigureDrawInputs.Execute(
-                stage,
-                draw.Id,
-                DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            stage,
+            draw.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
             GenerateDrawResolution.Execute(
-                stage,
-                draw.Id,
-                _clock,
-                groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
+            stage,
+            draw.Id,
+            _clock,
+            [stage],
+            groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
             PublishDraw.Execute(stage, draw.Id, _clock);
             ApplyDraw.Execute(stage, draw.Id, _clock);
             var placement = stage.GetDraw(draw.Id).Resolution.GroupResults[0];
@@ -503,7 +505,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         if (noSolution)
         {
             stage.MarkDrawNoSolution(draw.Id, _clock);

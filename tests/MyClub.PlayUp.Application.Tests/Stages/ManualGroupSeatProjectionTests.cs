@@ -31,13 +31,13 @@ public sealed class ManualGroupSeatProjectionTests
     {
         var (competition, stage, entryId) = Groups(places: 2, entryCount: 1);
 
-        var seat = Seat(stage, competition, stage.Groups[0].Id, index: 1);
+        var seat = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         seat.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatEditable);
         seat.CanClear.Should().BeFalse();
         seat.Excess.Should().BeFalse();
         seat.OutsideComposition.Should().BeFalse();
 
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId, [stage]);
         stage.Groups[0].EntryIds.Should().Contain(entryId);
     }
 
@@ -76,19 +76,18 @@ public sealed class ManualGroupSeatProjectionTests
     {
         var (competition, stage, entryId) = Groups(places: 2, entryCount: 2);
         var other = competition.Entries.Single(entry => !entry.Id.Equals(entryId)).Id;
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
-
-        var occupied = Seat(stage, competition, stage.Groups[0].Id, index: 1);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId, [stage]);
+        var occupied = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         occupied.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatEditable);
         occupied.CanClear.Should().BeTrue();
         ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
         stage.Groups[0].EntryIds.Should().NotContain(entryId);
 
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, other);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId, [stage]);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, other, [stage]);
         var match = Attach(competition, stage, entryId, other);
 
-        var lockedClear = Seat(stage, competition, stage.Groups[0].Id, index: 1, match);
+        var lockedClear = Seat(stage, competition, stage.Groups[0].Id, 1, [stage], match);
         lockedClear.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatEditable);
         lockedClear.CanClear.Should().BeFalse();
         var clear = () => ClearEntryFromGroup.Execute(
@@ -105,13 +104,13 @@ public sealed class ManualGroupSeatProjectionTests
     public void Qualification_or_progression_seat_refuses_clear()
     {
         var (competition, stage, entryId) = Groups(places: 2, entryCount: 1);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId, [stage]);
         stage.WriteGroupResolutionProvenance(
             stage.Groups[0].Id,
             entryId,
             new ResolutionProvenance(ResolutionProvenanceKind.Qualification, "Q|path", "fp"));
 
-        var seat = Seat(stage, competition, stage.Groups[0].Id, index: 1);
+        var seat = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         seat.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatQualProg);
         seat.CanClear.Should().BeFalse();
         var clear = () => ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
@@ -126,7 +125,7 @@ public sealed class ManualGroupSeatProjectionTests
         var placement = draw.Resolution.GroupResults[0];
 
         var index = stage.GetGroup(placement.GroupId).EntryIds.ToList().IndexOf(placement.EntryId) + 1;
-        var seat = Seat(stage, competition, placement.GroupId, index);
+        var seat = Seat(stage, competition, placement.GroupId, index, [stage]);
         seat.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatDraw);
         seat.CanClear.Should().BeFalse();
         var clear = () => ClearEntryFromGroup.Execute(
@@ -143,11 +142,11 @@ public sealed class ManualGroupSeatProjectionTests
     {
         var (competition, stage, _) = Groups(places: 4, entryCount: 3);
         var ids = competition.Entries.Select(entry => entry.Id).ToArray();
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, ids[1]);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], [stage]);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, ids[1], [stage]);
         var match = Attach(competition, stage, ids[0], ids[1]);
 
-        var seat = Seat(stage, competition, stage.Groups[0].Id, index: 3, match);
+        var seat = Seat(stage, competition, stage.Groups[0].Id, 3, [stage], match);
         seat.Entry.Should().BeNull();
         seat.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatMatchLocked);
         seat.CanClear.Should().BeFalse();
@@ -156,6 +155,7 @@ public sealed class ManualGroupSeatProjectionTests
             competition,
             stage.Groups[0].Id,
             ids[2],
+            [stage],
             [match]);
         assign.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupAssignLockedByGroupMatches);
@@ -167,7 +167,7 @@ public sealed class ManualGroupSeatProjectionTests
         var (competition, stage, source, entryId) = ReservedGroup();
         var stages = new[] { source, stage };
 
-        var seat = Seat(stage, competition, stage.Groups[0].Id, index: 1, competitionStages: stages);
+        var seat = Seat(stage, competition, stage.Groups[0].Id, 1, stages);
         seat.Entry.Should().BeNull();
         seat.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatReserved);
         var assign = () => AssignEntryToGroup.Execute(
@@ -185,7 +185,7 @@ public sealed class ManualGroupSeatProjectionTests
     {
         var (competition, stage, entryId) = Groups(places: 2, entryCount: 2);
         var other = competition.Entries.Single(entry => !entry.Id.Equals(entryId)).Id;
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId, [stage]);
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
@@ -196,13 +196,13 @@ public sealed class ManualGroupSeatProjectionTests
         stage.MarkDrawNoSolution(draw.Id, _clock);
         stage.GetDraw(draw.Id).Status.Should().Be(DrawStatus.Draft);
 
-        var occupied = Seat(stage, competition, stage.Groups[0].Id, index: 1);
-        var empty = Seat(stage, competition, stage.Groups[0].Id, index: 2);
+        var occupied = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
+        var empty = Seat(stage, competition, stage.Groups[0].Id, 2, [stage]);
         occupied.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatDrawPending);
         occupied.CanClear.Should().BeFalse();
         empty.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatDrawPending);
 
-        var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, other);
+        var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, other, [stage]);
         assign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         var clear = () => ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
@@ -232,7 +232,7 @@ public sealed class ManualGroupSeatProjectionTests
 
         stage.SetPlacesPerGroup(4);
 
-        var seats = Seats(stage, competition, stage.Groups[0].Id);
+        var seats = Seats(stage, competition, stage.Groups[0].Id, [stage]);
         seats.Should().HaveCount(5);
         seats[4].Entry!.EntryId.Should().Be(ids[4].Value);
         seats[4].Excess.Should().BeTrue();
@@ -245,7 +245,7 @@ public sealed class ManualGroupSeatProjectionTests
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[4]);
         stage.SetPlacesPerGroup(4);
         var match = Attach(competition, stage, ids[0], ids[1]);
-        var locked = Seat(stage, competition, stage.Groups[0].Id, index: 5, match);
+        var locked = Seat(stage, competition, stage.Groups[0].Id, 5, [stage], match);
         locked.Excess.Should().BeTrue();
         locked.CanClear.Should().BeFalse();
         var clear = () => ClearEntryFromGroup.Execute(
@@ -277,7 +277,7 @@ public sealed class ManualGroupSeatProjectionTests
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[3]);
 
-        var seats = Seats(stage, competition, stage.Groups[0].Id);
+        var seats = Seats(stage, competition, stage.Groups[0].Id, [stage]);
         seats.Should().HaveCount(4);
         seats.Take(3).Should().OnlyContain(seat => seat.OutsideComposition == false);
         seats[3].Entry!.EntryId.Should().Be(ids[3].Value);
@@ -289,7 +289,7 @@ public sealed class ManualGroupSeatProjectionTests
 
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[3]);
         var match = Attach(competition, stage, ids[0], ids[1]);
-        var locked = Seat(stage, competition, stage.Groups[0].Id, index: 4, match);
+        var locked = Seat(stage, competition, stage.Groups[0].Id, 4, [stage], match);
         locked.OutsideComposition.Should().BeTrue();
         locked.CanClear.Should().BeFalse();
         var clear = () => ClearEntryFromGroup.Execute(
@@ -317,10 +317,10 @@ public sealed class ManualGroupSeatProjectionTests
         stage.Prepare(_clock);
         stage.Start(_clock);
 
-        var seat = Seat(stage, competition, stage.Groups[0].Id, index: 1);
+        var seat = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         seat.SeatMode.Should().Be(GroupSeatModes.Editable);
         seat.CanClear.Should().BeFalse();
-        var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId);
+        var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, entryId, [stage]);
         assign.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
     }
@@ -330,11 +330,11 @@ public sealed class ManualGroupSeatProjectionTests
     {
         var (competition, stage, entryId) = Groups(places: 2, entryCount: 2);
         var groupId = stage.Groups[0].Id;
-        AssignEntryToGroup.Execute(stage, competition, groupId, entryId);
+        AssignEntryToGroup.Execute(stage, competition, groupId, entryId, [stage]);
         stage.Prepare(_clock);
         stage.Start(_clock);
 
-        var repeated = () => AssignEntryToGroup.Execute(stage, competition, groupId, entryId);
+        var repeated = () => AssignEntryToGroup.Execute(stage, competition, groupId, entryId, [stage]);
         var error = repeated.Should().Throw<DomainException>().Which;
         error.Code.Should().Be(StageErrorCodes.StructureLocked);
         error.Message.Should().Be(
@@ -357,17 +357,17 @@ public sealed class ManualGroupSeatProjectionTests
         Competition competition,
         GroupId groupId,
         int index,
-        Match? match = null,
-        IReadOnlyList<Stage>? competitionStages = null) =>
-        Seats(stage, competition, groupId, match, competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        Match? match = null) =>
+        Seats(stage, competition, groupId, competitionStages, match)
             .Single(item => item.FormPosition.Index == index);
 
     private IReadOnlyList<SchematicCaseDto> Seats(
         Stage stage,
         Competition competition,
         GroupId groupId,
-        Match? match = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        Match? match = null)
     {
         _ = _clock;
         IReadOnlyList<MatchSummaryRow> rows = match is null
@@ -376,7 +376,7 @@ public sealed class ManualGroupSeatProjectionTests
         var schematic = StageSchematicAssembler.Assemble(
             stage,
             competition,
-            competitionStages ?? [stage],
+            competitionStages,
             rows);
         return [.. schematic.Cases.Where(item => item.FormPosition.GroupId == groupId.Value)];
     }
@@ -439,15 +439,17 @@ public sealed class ManualGroupSeatProjectionTests
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

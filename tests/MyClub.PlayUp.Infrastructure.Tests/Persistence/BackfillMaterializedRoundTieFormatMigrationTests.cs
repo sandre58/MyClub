@@ -373,6 +373,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             [],
             [],
             clock,
+            [readyNoMatch],
             planEntireRound: true);
         materializeReadyNoMatch.Should().NotThrow();
         var prepareAgain = () => PrepareStage.Execute(readyNoMatch, [readyNoMatch], clock);

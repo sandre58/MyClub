@@ -24,7 +24,6 @@ public sealed class CupShapeRegulationTests
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         var shape = CupShape.Create(8, 4, thirdPlaceEnabled: true);
         stage.MaterializeCupTree(shape, _clock, [stage]);
-
         var act = () => stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -61,7 +60,6 @@ public sealed class CupShapeRegulationTests
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         var shape = CupShape.Create(8, 4, thirdPlaceEnabled: true);
         stage.MaterializeCupTree(shape, _clock, [stage]);
-
         var act = () => stage.ReplaceProgressionRules(
             new ProgressionRules(
             [

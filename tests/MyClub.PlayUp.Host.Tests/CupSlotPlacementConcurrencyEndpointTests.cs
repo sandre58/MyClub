@@ -394,7 +394,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
             pairKeys: null,
             existingMatches: [],
             _clock,
-            competitionStages: [stage],
+            [stage],
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>(),
             planEntireRound: true).CreatedMatches;
         created.Should().NotBeEmpty();
@@ -414,10 +414,10 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
         ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets).IsResolved.Should().BeTrue();
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         var placed = draw.Resolution.SlotResults[0];
         var conflicting = entries.First(id => !id.Equals(placed.EntryId));

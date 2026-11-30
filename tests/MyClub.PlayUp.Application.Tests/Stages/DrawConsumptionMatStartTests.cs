@@ -33,7 +33,7 @@ public sealed class DrawConsumptionMatStartTests
         stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(drawId), stage).Should().BeTrue();
 
-        var act = () => MaterializeMatches.Execute(competition, stage, [], _clock);
+        var act = () => MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -45,11 +45,11 @@ public sealed class DrawConsumptionMatStartTests
         var (competition, stage, _, ids) = CreateGroupsWithPublishedDraw();
         PrepareStage.Execute(stage, [stage], _clock);
         var summaries = StageStartReadinessGuard.ToSummaryRows(
-            MaterializeMatches.Execute(competition, stage, [], _clock).CreatedMatches);
+            MaterializeMatches.Execute(competition, stage, [], _clock, [stage]).CreatedMatches);
 
         stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -83,8 +83,8 @@ public sealed class DrawConsumptionMatStartTests
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(ids));
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(ids), [stage]);
         stage.RecordDrawResolution(
             draw.Id,
             DrawResolution.ResolvedSlots(
@@ -100,7 +100,7 @@ public sealed class DrawConsumptionMatStartTests
         PrepareStage.Execute(stage, [stage], _clock);
         stage.ReplaceAffectationAuthoringOperationally([ids[0]], _clock);
 
-        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock);
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -112,7 +112,7 @@ public sealed class DrawConsumptionMatStartTests
         var (competition, stage, _, ids) = CreateGroupsWithPublishedDraw();
         PrepareStage.Execute(stage, [stage], _clock);
         var summaries = StageStartReadinessGuard.ToSummaryRows(
-            MaterializeMatches.Execute(competition, stage, [], _clock).CreatedMatches);
+            MaterializeMatches.Execute(competition, stage, [], _clock, [stage]).CreatedMatches);
         stage.ReplaceAffectationAuthoringOperationally([ids[0], ids[1], ids[2]], _clock);
 
         var view = StructureViewAssembler.Assemble(
@@ -147,15 +147,17 @@ public sealed class DrawConsumptionMatStartTests
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

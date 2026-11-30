@@ -67,7 +67,7 @@ public sealed class RemoveCompetitionStageTests
                     knockout.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock);
+            _clock, [groups]);
 
         var impact = RemoveCompetitionStage.Execute(competition, knockout, [groups, knockout], _clock);
 

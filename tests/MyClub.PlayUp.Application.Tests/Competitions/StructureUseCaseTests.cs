@@ -290,15 +290,17 @@ public sealed class StructureUseCaseTests
             _clock);
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -488,7 +490,12 @@ public sealed class StructureUseCaseTests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(configured.Stage, competition, [e1, e2], _clock);
+        ReplaceStageAffectationAuthoring.Execute(
+            configured.Stage,
+            competition,
+            [e1, e2],
+            _clock,
+            [configured.Stage]);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock);
         competition.Prepare(_clock);
@@ -525,7 +532,12 @@ public sealed class StructureUseCaseTests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(configured.Stage, competition, [e1, e2], _clock);
+        ReplaceStageAffectationAuthoring.Execute(
+            configured.Stage,
+            competition,
+            [e1, e2],
+            _clock,
+            [configured.Stage]);
         configured.Stage.Prepare(_clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [configured.Stage]).Stages.Single();
