@@ -382,11 +382,55 @@ public sealed class CupTreeLot2ApplicationTests
             [stage],
             planEntireRound: true);
         Track(materialized);
+        stage.FindFixtureByBracketPairKey("PF-P1").Should().BeNull("third place waits until semi-finals are materialized");
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
 
         StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
         StartStage.Execute(stage, _clock);
         stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    [Theory]
+    [InlineData(4, 3, true)]
+    [InlineData(8, 4, true)]
+    public void MaterializeCupFromOccupiedSlots_plan_entire_round_1_does_not_create_pf_until_semis_materialized(
+        int firstRoundConfrontations,
+        int roundCount,
+        bool thirdPlace)
+    {
+        var (competition, stage) = ConfigureCupTree(firstRoundConfrontations, roundCount, thirdPlace);
+        FillEntryRoundSlots(competition, stage, firstRoundConfrontations);
+        PrepareStage.Execute(stage, [stage], _clock);
+
+        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true));
+        stage.FindFixtureByBracketPairKey("PF-P1").Should().BeNull();
+
+        foreach (var pairKey in stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1).Select(pair => pair.PairKey))
+        {
+            PlayAndApplyIntraPhase(competition, stage, pairKey, homeGoals: 2, awayGoals: 0);
+        }
+
+        var semiRound = stage.CupShape!.RoundCount - 1;
+        for (var roundNumber = 2; roundNumber < semiRound; roundNumber++)
+        {
+            foreach (var pairKey in stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == roundNumber).Select(pair => pair.PairKey))
+            {
+                Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], _matches, _clock, [stage]));
+                PlayAndApplyIntraPhase(competition, stage, pairKey, homeGoals: 2, awayGoals: 0);
+            }
+        }
+
+        foreach (var pairKey in stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == semiRound).Select(pair => pair.PairKey))
+        {
+            Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], _matches, _clock, [stage]));
+            PlayAndApplyIntraPhase(competition, stage, pairKey, homeGoals: 2, awayGoals: 0);
+        }
+
+        stage.FindSlot("PF-S1")!.EntryId.Should().NotBeNull();
+        stage.FindSlot("PF-S2")!.EntryId.Should().NotBeNull();
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["PF-P1"], _matches, _clock, [stage])
+            .CreatedMatches.Should()
+            .ContainSingle();
     }
 
     [Fact]
