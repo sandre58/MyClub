@@ -75,6 +75,7 @@ import { blockerDetailsForStage } from '../issues/structureReadinessBlockerDetai
 import { StructurePhaseSchematicAndAside } from '../schematic/StructurePhaseSchematicAndAside';
 import { StructurePhaseRailIssueBanner } from '../schematic/structurePhaseRailIssueBanner';
 import { materializePresentationForStage } from './structureOperationalCopy';
+import { shouldShowCupStartLaterRoundsHint } from './structureCupStartLaterRoundsHint';
 import { shouldShowAsideMatchsTile } from '../matchs/structureMatchsSectionUi';
 import { StructureOperationalIssueBanner } from '../issues/StructureOperationalIssueBanner';
 import {
@@ -596,21 +597,10 @@ export function StructurePhaseFiche({
     t,
   ]);
 
-  const showCupLaterRoundsStartHint = useMemo(() => {
-    if (!stage?.cupShape || stage.cupShape.roundCount < 2) {
-      return false;
-    }
-    if (stage.status !== 'Ready' && stage.status !== 'Draft') {
-      return false;
-    }
-    const laterRounds = (stage.cupTreeRounds ?? []).filter(
-      (round) =>
-        round.cupTreeRoundNumber > 1 &&
-        round.cupTreeRoundNumber !== 0 &&
-        round.materializeEligibleCount === 0,
-    );
-    return laterRounds.length > 0;
-  }, [stage]);
+  const showCupLaterRoundsStartHint = useMemo(
+    () => (stage ? shouldShowCupStartLaterRoundsHint(stage) : false),
+    [stage],
+  );
 
   const onManualPlacementTargetSelect = (value: string) => {
     if (value.startsWith('group:')) {
