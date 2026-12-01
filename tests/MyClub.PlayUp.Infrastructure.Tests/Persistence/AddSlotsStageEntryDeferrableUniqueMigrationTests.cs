@@ -29,7 +29,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
 
     private const string SlotsEntryUniqueMigration = "20261123220016_AddSlotsStageEntryDeferrableUnique";
 
-    private const string CurrentEfModelMigration = "20261129233550_AddCupTreeRoundNumber";
+    private const string LatestSlotsUniquenessMigration = "20261130181000_SlotsPerRoundEntryUnique";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
@@ -118,7 +118,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
     [IntegrationFact]
     public async Task Multiple_vacant_slots_on_the_same_stage_remain_committable_after_UpAsync()
     {
-        await MigrateToAsync(SlotsEntryUniqueMigration).ConfigureAwait(false);
+        await MigrateToAsync(LatestSlotsUniquenessMigration).ConfigureAwait(false);
 
         using var scope = CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -143,7 +143,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
     [IntegrationFact]
     public async Task ApplyResolvedEntry_move_within_one_SaveChanges_succeeds_after_UpAsync()
     {
-        await MigrateToAsync(SlotsEntryUniqueMigration).ConfigureAwait(false);
+        await MigrateToAsync(LatestSlotsUniquenessMigration).ConfigureAwait(false);
 
         using var scope = CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -229,7 +229,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
 
     private async Task<(CompetitionId CompetitionId, StageId StageId, EntryId EntryId)> SeedStageWithEntryAsync()
     {
-        await MigrateToAsync(MigrationBeforeSlotsEntryUnique).ConfigureAwait(false);
+        await MigrateToAsync(LatestSlotsUniquenessMigration).ConfigureAwait(false);
 
         using var scope = CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -256,10 +256,6 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
         var migrator = context.Database.GetService<IMigrator>();
         await migrator.MigrateAsync(migrationId).ConfigureAwait(false);
-        if (string.CompareOrdinal(migrationId, CurrentEfModelMigration) < 0)
-        {
-            await migrator.MigrateAsync(CurrentEfModelMigration).ConfigureAwait(false);
-        }
     }
 
     private IServiceScope CreateScope()

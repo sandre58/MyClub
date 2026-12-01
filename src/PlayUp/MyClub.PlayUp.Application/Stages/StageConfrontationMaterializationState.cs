@@ -184,7 +184,10 @@ internal static class StageConfrontationMaterializationState
             .GroupBy(row => row.StageId)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]);
 
-        return stage.BracketPairs.Count(pair => CupBracketPairMaterialization.IsEligibleForMaterialization(
+        var pairs = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : stage.BracketPairs;
+        return pairs.Count(pair => CupBracketPairMaterialization.IsEligibleForMaterialization(
             stage,
             pair,
             competitionStages,

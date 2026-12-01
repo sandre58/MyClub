@@ -1883,6 +1883,11 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         var slot = new Slot(key);
+        if (CupShape is not null)
+        {
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(key));
+        }
+
         _slots.Add(slot);
         return slot;
     }
@@ -2087,7 +2092,8 @@ public sealed class Stage : AggregateRoot<StageId>
 
         foreach (var slotKey in plan.SlotKeys)
         {
-            AddSlot(slotKey);
+            var slot = AddSlot(slotKey);
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(slotKey));
         }
 
         ReplaceBracketPairs(plan.BracketPairs);
@@ -2557,7 +2563,10 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.SlotFeedConflict);
         }
 
-        var occupyingSlot = _slots.FirstOrDefault(s => s.EntryId is { } occupied && occupied.Equals(entryId));
+        var occupyingSlot = _slots.FirstOrDefault(s =>
+            s.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && SharesEntryUniquenessGroup(s, key));
         if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
             throw new DomainException(
@@ -2665,14 +2674,32 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
-        foreach (var other in _slots)
+        var occupyingSlot = _slots.FirstOrDefault(other =>
+            other.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && SharesEntryUniquenessGroup(other, key));
+        if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
-            if (!ReferenceEquals(other, slot)
-                && other.EntryId is { } occupied
-                && occupied.Equals(entryId))
+            if (CupShape is not null)
             {
-                proposed[other.SlotKey] = null;
+                throw new DomainException(
+                    $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
+                    StageErrorCodes.DuplicateEntry);
+            }
+        }
+
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        if (CupShape is null)
+        {
+            foreach (var other in _slots)
+            {
+                if (!ReferenceEquals(other, slot)
+                    && other.EntryId is { } occupied
+                    && occupied.Equals(entryId)
+                    && SharesEntryUniquenessGroup(other, key))
+                {
+                    proposed[other.SlotKey] = null;
+                }
             }
         }
 
@@ -2682,11 +2709,20 @@ public sealed class Stage : AggregateRoot<StageId>
             proposed,
             materializedParticipants ?? []);
 
-        foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
+        if (CupShape is null)
         {
-            if (other.EntryId is not { } occupied || !occupied.Equals(entryId)) continue;
-            other.ClearEntry();
-            Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+            foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
+            {
+                if (other.EntryId is not { } occupied
+                    || !occupied.Equals(entryId)
+                    || !SharesEntryUniquenessGroup(other, key))
+                {
+                    continue;
+                }
+
+                other.ClearEntry();
+                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+            }
         }
 
         var previousEntryId = slot.EntryId;
@@ -4665,7 +4701,25 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var initialRound = _rounds[0];
+        if (CupShape is not null)
+        {
+            var entryPairs = _bracketPairs
+                .Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
+                .ToArray();
+            if (entryPairs.Length == 0
+                || entryPairs.Any(pair => !IsSlotPlayableForStart(pair.SlotAKey)
+                                          || !IsSlotPlayableForStart(pair.SlotBKey)))
+            {
+                throw new DomainException(
+                    "Cup entry-round places must all be filled before Start.",
+                    StageErrorCodes.NotReady);
+            }
+
+            return;
+        }
+
+        var initialRound = _rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
+                           ?? _rounds[0];
         var playable = initialRound.Fixtures.Any(IsFixturePlayable);
         if (!playable)
         {
@@ -4674,6 +4728,14 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.NotReady);
         }
     }
+
+    private bool SharesEntryUniquenessGroup(Slot slot, string targetSlotKey)
+    {
+        var target = FindSlot(targetSlotKey);
+        return target is not null && slot.EntryUniquenessGroup == target.EntryUniquenessGroup;
+    }
+
+    private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;
 
     private bool IsFixturePlayable(Fixture fixture)
     {

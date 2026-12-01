@@ -440,6 +440,9 @@ public sealed class UseCaseExecutorTests
             {
                 [scenario.Destination.Id] = []
             });
+        matchRepo
+            .Setup(repository => repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([scenario.Match]);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);

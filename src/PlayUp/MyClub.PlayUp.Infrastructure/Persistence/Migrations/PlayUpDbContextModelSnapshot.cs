@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129233550_AddCupTreeRoundNumber";
+    public override string LastMigrationId => "20261130181000_SlotsPerRoundEntryUnique";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -340,6 +340,10 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("EntryId")
                     .HasColumnType("uuid")
                     .HasColumnName("entry_id");
+
+                b.Property<int>("EntryUniquenessGroup")
+                    .HasColumnType("integer")
+                    .HasColumnName("entry_uniqueness_group");
 
                 b.Property<int?>("ResolutionProvenanceKind")
                     .HasColumnType("integer")

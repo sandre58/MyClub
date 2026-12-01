@@ -57,5 +57,10 @@ internal sealed class SlotConfiguration : IEntityTypeConfiguration<Slot>
             .HasColumnName("resolution_upstream_fingerprint")
             .HasMaxLength(ResolutionProvenanceConfiguration.UpstreamFingerprintMaxLength)
             .IsRequired(false);
+
+        builder.Property(slot => slot.EntryUniquenessGroup)
+            .HasColumnName("entry_uniqueness_group")
+            .ValueGeneratedNever()
+            .IsRequired();
     }
 }

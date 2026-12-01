@@ -50,6 +50,11 @@ internal static class CupPrepareBracketReadiness
     /// </summary>
     private static bool RejectsLegacyCupEntryPlaces(Stage stage)
     {
+        if (stage.HasCupShape)
+        {
+            return false;
+        }
+
         var cupEntryPlaces = ResolveCupEntryPlaces(stage);
         return cupEntryPlaces is null or < 2 || !IsPowerOfTwo(cupEntryPlaces.Value);
     }
