@@ -48,7 +48,8 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             .GetProperty("primaryGauge");
         gauge.GetProperty("capacity").GetInt32().Should().Be(8);
         gauge.GetProperty("current").GetInt32().Should().Be(4);
-        gauge.GetProperty("messageCode").GetString().Should().Be("partial");
+        gauge.GetProperty("messageCode").GetString().Should().Be(
+            StructureMatchProductionMessageCodes.Partial);
     }
 
     [IntegrationFact]
