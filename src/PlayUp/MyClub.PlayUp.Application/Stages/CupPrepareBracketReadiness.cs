@@ -41,7 +41,7 @@ internal static class CupPrepareBracketReadiness
             return false;
         }
 
-        var cupEntryPlaces = ResolveCupEntryPlaces(stage);
+        var cupEntryPlaces = CupEntryPlaces.Resolve(stage);
         return cupEntryPlaces is null or < 2 || !IsPowerOfTwo(cupEntryPlaces.Value);
     }
 
@@ -55,43 +55,8 @@ internal static class CupPrepareBracketReadiness
             return false;
         }
 
-        var cupEntryPlaces = ResolveCupEntryPlaces(stage);
+        var cupEntryPlaces = CupEntryPlaces.Resolve(stage);
         return cupEntryPlaces is null or < 2 || !IsPowerOfTwo(cupEntryPlaces.Value);
-    }
-
-    private static int? ResolveCupEntryPlaces(Stage stage)
-    {
-        var slotCount = stage.Slots.Count;
-        if (slotCount == 0)
-        {
-            return null;
-        }
-
-        var roundCount = stage.Rounds.Count;
-        if (roundCount <= 1)
-        {
-            return slotCount;
-        }
-
-        var fullTreeSlots = (1 << (roundCount + 1)) - 2;
-        if (slotCount == fullTreeSlots)
-        {
-            return 1 << roundCount;
-        }
-
-        var firstRoundSlots = 1 << roundCount;
-        if (slotCount == firstRoundSlots)
-        {
-            return firstRoundSlots;
-        }
-
-        if (slotCount < 2 || (slotCount + 2) % 2 != 0)
-        {
-            return null;
-        }
-
-        var entryPlaces = (slotCount + 2) / 2;
-        return IsPowerOfTwo(entryPlaces) && entryPlaces >= 2 ? entryPlaces : null;
     }
 
     private static bool IsPowerOfTwo(int value) => value > 0 && (value & (value - 1)) == 0;

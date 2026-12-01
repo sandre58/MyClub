@@ -150,6 +150,7 @@ internal static class StructureQualProgHubIntentsMapper
         // Group destinations share one intent. GroupId and MatchNumber stay out of the
         // coalesce key; destinationGroupIds follow Expand (BracketPair order).
         var groups = rules.Paths
+            .Where(path => CupTreeReadSupport.ShouldProjectProgressionPath(stage, path))
             .GroupBy(path => (
                 DestinationStageId: path.Destination.StageId.Value,
                 path.Outcome,
@@ -219,24 +220,8 @@ internal static class StructureQualProgHubIntentsMapper
         ];
     }
 
-    private static Guid ResolveProgressionRoundId(Stage stage, ProgressionPath path)
-    {
-        if (stage.Rounds.Count == 1)
-        {
-            return stage.Rounds[0].Id.Value;
-        }
-
-        foreach (var round in stage.Rounds)
-        {
-            if (round.Fixtures.Any(f =>
-                    string.Equals(f.BracketPairKey, path.SourcePairKey, StringComparison.Ordinal)))
-            {
-                return round.Id.Value;
-            }
-        }
-
-        return stage.Rounds[0].Id.Value;
-    }
+    private static Guid ResolveProgressionRoundId(Stage stage, ProgressionPath path) =>
+        CupTreeReadSupport.ResolveProgressionRoundId(stage, path);
 
     private static int CountIntentDestinations(QualificationIntent intent, int groupCount)
     {

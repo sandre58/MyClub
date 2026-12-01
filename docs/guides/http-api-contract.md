@@ -770,6 +770,18 @@ Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (requir
 
 Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificationRules`, `ReplaceProgressionRules`, `RemoveStage`), `qualificationIntents` / `progressionIntents` (authoring read model; legacy path-list rules are synthesized into intents on GET), `structureIssues` (Draft-persistable graph validity), and `lifecycle` (see above). `qualificationPathCount` / `progressionPathCount` reflect expanded domain path counts for hub summaries. Competition `actions` includes `AddCompetitionStage`. Readiness may include blocker `StructureGraphInvalid`.
 
+**Cup-tree read (lot 4, persisted `CupShape` only):**
+
+| Field | Location | Notes |
+| :--- | :--- | :--- |
+| `cupShape` | `stages[]` | `{ firstRoundConfrontations, roundCount, thirdPlace }`. Competitive `roundCount` excludes third place. Omitted when the phase has no persisted shape (legacy mono-round cups). |
+| `cupTreeRounds[]` | `stages[]` | Per-round hub row: `cupTreeRoundNumber`, `roundId`, `name`, `tieFormat`, `materializeEligibleCount`, `materializeCommandEnabled`, optional `applyProgressionFixtureIds`. Third place uses sentinel `0`. |
+| `compositionCapacity` | `stages[]` | When `cupShape` is set, equals `2 × firstRoundConfrontations` (not `2^roundCount` heuristic). |
+| `roundCount` | `stages[]` | **Unchanged:** still `stage.Rounds.Count` (third place round included when materialized). Use `cupShape.roundCount` for competitive tour count. |
+| `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
+
+`GET /stages/{id}` and `GET /stages/{id}/schematic` add the same `cupShape`, bracket-pair feeds (`slotAFeed` / `slotBFeed`), `round.cupTreeRoundNumber` on cup-tree phases, and schematic `feedWires[]` (intra-tree feeds). Legacy cups without shape keep prior wire shapes.
+
 #### `PUT /stages/{stageId}/placement-award-rules` → 204 No Content
 
 Configuration only — does **not** resolve awards, mutate slots, or compute `CompetitionOutcome`. `sourcePairKey` is the structural source key (Cup = `BracketPair.PairKey`; see `docs/guides/local-persistence.md`). An empty `sourcePairKey` → **400** `Application.InvalidStructureIntent`. Send `clear: true` to clear. A body with neither a non-empty `paths` list nor `clear: true` (or with both) → **400** `Application.RulesReplaceRequiresListOrClear`.

@@ -1540,6 +1540,36 @@ public static class OverviewAssembler
 
         foreach (var stage in stages)
         {
+            if (stage.CupShape is not null)
+            {
+                var eligibleByRound = CupTreeReadSupport.MaterializeEligibleCountByCupRound(
+                    competition,
+                    stage,
+                    stages,
+                    matchesByStage);
+                foreach (var (roundKey, eligibleCount) in eligibleByRound)
+                {
+                    if (eligibleCount <= 0)
+                    {
+                        continue;
+                    }
+
+                    actions.Add(new OverviewActionDto(
+                        ActionMaterializeFromOccupiedSlots,
+                        Guaranteed: false,
+                        stage.Id.Value,
+                        Params: MaterializeCommandParams(
+                            stage,
+                            extra: new Dictionary<string, string>
+                            {
+                                ["cupTreeRoundNumber"] = roundKey,
+                                ["eligiblePairCount"] = eligibleCount.ToString(CultureInfo.InvariantCulture)
+                            })));
+                }
+
+                continue;
+            }
+
             if (!TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out var occupiedSlotCount))
             {
                 continue;

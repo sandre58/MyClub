@@ -189,7 +189,7 @@ internal static class StructureMaterializeAssembler
         var rows = new List<StructureMaterializeConfrontationDto>(stage.BracketPairs.Count);
         foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, StringComparer.Ordinal))
         {
-            var (determined, _, materialized, eligible, _, _, _, _) = CupPairEvaluation.Evaluate(
+            var evaluation = CupPairEvaluation.Evaluate(
                 new CupPairEvaluationInput(
                     competition,
                     stage,
@@ -197,6 +197,18 @@ internal static class StructureMaterializeAssembler
                     competitionStages,
                     matchSummariesByStage,
                     mutable));
+            var determined = evaluation.DeterminedForMaterialize;
+            var materialized = evaluation.Materialized;
+            var eligible = evaluation.EligibleForMaterialize
+                             && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(
+                                 stage,
+                                 pair,
+                                 pairContext);
+            int? cupTreeRoundNumber = stage.CupShape is null
+                ? null
+                : pair.IsThirdPlace
+                    ? CupShape.ThirdPlaceRoundNumber
+                    : pair.RoundNumber;
             rows.Add(
                 new StructureMaterializeConfrontationDto(
                     pair.PairKey,
@@ -205,7 +217,8 @@ internal static class StructureMaterializeAssembler
                     determined,
                     materialized,
                     eligible,
-                    Selectable: eligible));
+                    Selectable: eligible,
+                    CupTreeRoundNumber: cupTreeRoundNumber));
         }
 
         var determinedCount = rows.Count(row => row.Determined);
@@ -380,4 +393,7 @@ internal static class StructureMaterializeAssembler
             or CompetitionStatus.Completed
             or CompetitionStatus.Archived)
         && stage.Status is StageStatus.Ready;
+
+    internal static bool IsCupMaterializeCommandEnabled(Competition competition, Stage stage) =>
+        IsCupMutable(competition, stage);
 }
