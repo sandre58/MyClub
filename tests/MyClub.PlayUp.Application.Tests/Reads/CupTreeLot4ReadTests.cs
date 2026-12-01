@@ -174,6 +174,44 @@ public sealed class CupTreeLot4ReadTests
     }
 
     [Fact]
+    public void Overview_natural_progression_prefers_apply_progression_over_materialize_on_4_by_3_tree()
+    {
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, thirdPlace: true);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
+        PrepareStage.Execute(stage, [stage], _clock);
+
+        var matches = new List<Match>();
+        CupTreeLot3TestScaffold.Track(
+            matches,
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true));
+
+        var fixture = stage.FindFixtureByBracketPairKey("P1")!;
+        var match = matches.Single(m => fixture.MatchIds.Contains(m.Id));
+        match.Start(_clock);
+        match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
+
+        var summaries = CupTreeLot3TestScaffold.Summaries(matches);
+        var overview = OverviewAssembler.Assemble(competition, [stage], summaries);
+        overview.AvailableActions.Should().Contain(action =>
+            action.Code == OverviewAssembler.ActionApplyProgression);
+        overview.AvailableActions.Should().Contain(action =>
+            action.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+        overview.NaturalProgression!.Code.Should().Be(OverviewAssembler.ActionApplyProgression);
+    }
+
+    [Fact]
+    public void Structure_materialize_third_place_ineligible_until_both_semis_materialized()
+    {
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, thirdPlace: true);
+        CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
+        PrepareStage.Execute(stage, [stage], _clock);
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        hub.Materialize!.Confrontations.Single(row => row.Key == "PF-P1").Eligible.Should().BeFalse();
+    }
+
+    [Fact]
     public void Confrontation_segments_follow_form_round_order_not_final_first_list()
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, thirdPlace: true);

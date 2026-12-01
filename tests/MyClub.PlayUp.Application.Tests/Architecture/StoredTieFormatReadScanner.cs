@@ -38,6 +38,7 @@ internal static class StoredTieFormatReadScanner
         ("StructureViewAssembler", "BuildStageHubSummary"),
         ("StructureViewAssembler", "StageNeedsTieFormatAction"),
         ("StructureViewAssembler", "BuildConfrontationSegments"),
+        ("CupTreeReadSupport", "BuildConfrontationSegments"),
         ("ApplyStageTieFormatEdits", "Execute"),
     ];
 

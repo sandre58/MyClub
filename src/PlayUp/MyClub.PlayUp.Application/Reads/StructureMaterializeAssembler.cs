@@ -197,7 +197,7 @@ internal static class StructureMaterializeAssembler
                     competitionStages,
                     matchSummariesByStage,
                     mutable));
-            var determined = evaluation.DeterminedForMaterialize;
+            var determined = evaluation.DeterminedForDisplay;
             var materialized = evaluation.Materialized;
             var eligible = evaluation.EligibleForMaterialize
                              && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(

@@ -780,7 +780,7 @@ Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificati
 | `roundCount` | `stages[]` | **Unchanged:** still `stage.Rounds.Count` (third place round included when materialized). Use `cupShape.roundCount` for competitive tour count. |
 | `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
 
-`GET /stages/{id}` and `GET /stages/{id}/schematic` add the same `cupShape`, bracket-pair feeds (`slotAFeed` / `slotBFeed`), `round.cupTreeRoundNumber` on cup-tree phases, and schematic `feedWires[]` (intra-tree feeds). Legacy cups without shape keep prior wire shapes.
+`GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). `GET /stages/{id}` (overview) exposes bracket-pair feeds (`slotAFeed` / `slotBFeed`) and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Legacy cups without shape keep prior wire shapes.
 
 #### `PUT /stages/{stageId}/placement-award-rules` → 204 No Content
 
