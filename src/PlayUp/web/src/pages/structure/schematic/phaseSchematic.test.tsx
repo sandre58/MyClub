@@ -1020,6 +1020,116 @@ describe('PhaseSchematic', () => {
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(3);
   });
 
+  it('shaped cup uses cupShape.roundCount and roundOrder columns', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: `S${i + 1}`,
+          roundOrder: 0,
+        },
+        entry: null,
+        assignment: null,
+      })),
+      ...Array.from({ length: 4 }, (_, i) => ({
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: `T2-S${i + 1}`,
+          roundOrder: 1,
+        },
+        entry: null,
+        assignment: null,
+      })),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 2,
+            thirdPlace: false,
+          },
+          cupRoundCount: 3,
+          cases,
+          connections: [],
+        })}
+      />,
+    );
+    expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
+  });
+
+  it('renders intra-tree feed wires when provided', () => {
+    const cases = [
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'S1',
+          roundOrder: 0,
+        },
+        entry: null,
+        assignment: null,
+      },
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'S2',
+          roundOrder: 0,
+        },
+        entry: null,
+        assignment: null,
+      },
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'T2-S1',
+          roundOrder: 1,
+        },
+        entry: null,
+        assignment: null,
+      },
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'T2-S2',
+          roundOrder: 1,
+        },
+        entry: null,
+        assignment: null,
+      },
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 1,
+            roundCount: 2,
+            thirdPlace: false,
+          },
+          cases,
+          connections: [
+            {
+              fixtureId: null,
+              roundOrder: 0,
+              slotAKey: 'S1',
+              slotBKey: 'S2',
+              matchNumber: 0,
+              pairKey: 'P1',
+            },
+          ],
+          feedWires: [
+            {
+              sourcePairKey: 'P1',
+              targetSlotKey: 'T2-S1',
+              outcome: 'Winner',
+              targetPairKey: 'P2',
+            },
+          ],
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__feed-wire')).not.toBeNull();
+  });
+
   it('keeps a replayable stale badge beside the placement hit target', async () => {
     const user = userEvent.setup();
     const onActivate = vi.fn();

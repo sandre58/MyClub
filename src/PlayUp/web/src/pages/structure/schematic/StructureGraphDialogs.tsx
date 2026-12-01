@@ -6,6 +6,7 @@ import {
   insertCompetitionStage,
   rebuildStageStructure,
   removeCompetitionStage,
+  replaceCupShape,
 } from '../../../api';
 import { Alert } from '../../../design-system/components/Alert';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
@@ -38,6 +39,7 @@ import type {
   StructureView,
 } from '../../../types';
 import { AddPhaseFormatParams } from './AddPhaseFormatParams';
+import { CupTreeFormatParams } from './CupTreeFormatParams';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { StructureProgressionDialog } from '../intents/StructureProgressionDialog';
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
@@ -377,18 +379,27 @@ export function EditSkeletonDialog({
     },
   );
 
+  const cupShapeEdit = stage.cupShape != null && stage.matchCount === 0;
+
   const mutation = useMutation({
     mutationFn: () =>
-      rebuildStageStructure(stage.stageId, {
-        format: skeleton.format,
-        stageName: null,
-        ...skeletonPayload(skeleton),
-      }),
+      cupShapeEdit
+        ? replaceCupShape(stage.stageId, {
+            roundCount: skeleton.cupRoundCount,
+            thirdPlace: skeleton.thirdPlace,
+          }).then(() => null)
+        : rebuildStageStructure(stage.stageId, {
+            format: skeleton.format,
+            stageName: null,
+            ...skeletonPayload(skeleton),
+          }),
     onSuccess: (response) => {
-      queryClient.setQueryData(
-        queryKeys.competitions.structure(data.competitionId),
-        response.structure,
-      );
+      if (response) {
+        queryClient.setQueryData(
+          queryKeys.competitions.structure(data.competitionId),
+          response.structure,
+        );
+      }
       onClose();
       scheduleStructureRefresh(queryClient, data.competitionId, ['graph']);
     },
@@ -477,10 +488,21 @@ export function EditSkeletonDialog({
             />
           </div>
 
-          <AddPhaseFormatParams state={skeleton} onChange={setSkeleton} />
+          {cupShapeEdit ? (
+            <CupTreeFormatParams
+              state={skeleton}
+              onChange={setSkeleton}
+              hideLegacy
+              lockFirstRound
+            />
+          ) : (
+            <AddPhaseFormatParams state={skeleton} onChange={setSkeleton} />
+          )}
 
           <Alert tone="warning" role="status">
-            {t('structure.rebuildImpact')}
+            {cupShapeEdit
+              ? t('cupShape.editImpact')
+              : t('structure.rebuildImpact')}
           </Alert>
         </form>
       </Dialog>
@@ -504,7 +526,7 @@ function skeletonFromStage(
   matchGenerationFormat: MatchGenerationFormat | null | undefined,
 ) {
   const kind = (stage.formatKind ?? 'Championship') as StructureFormatKind;
-  return {
+  const base = {
     ...defaultSkeletonForm(kind),
     groupCount: Math.max(2, stage.groupCount || 2),
     participantsPerGroup: Math.max(2, stage.placesPerGroup || 2),
@@ -512,6 +534,16 @@ function skeletonFromStage(
     swissRoundCount: Math.max(1, stage.swissRoundCount || 3),
     matchGenerationFormat: matchGenerationFormat ?? 'SingleRoundRobin',
   };
+  if (stage.cupShape) {
+    return {
+      ...base,
+      cupBirthMode: 'tree' as const,
+      firstRoundConfrontations: stage.cupShape.firstRoundConfrontations,
+      cupRoundCount: stage.cupShape.roundCount,
+      thirdPlace: stage.cupShape.thirdPlace,
+    };
+  }
+  return base;
 }
 
 function skeletonFormEqual(
@@ -524,7 +556,11 @@ function skeletonFormEqual(
     a.participantsPerGroup === b.participantsPerGroup &&
     a.bracketSize === b.bracketSize &&
     a.swissRoundCount === b.swissRoundCount &&
-    a.matchGenerationFormat === b.matchGenerationFormat
+    a.matchGenerationFormat === b.matchGenerationFormat &&
+    a.cupBirthMode === b.cupBirthMode &&
+    a.firstRoundConfrontations === b.firstRoundConfrontations &&
+    a.cupRoundCount === b.cupRoundCount &&
+    a.thirdPlace === b.thirdPlace
   );
 }
 

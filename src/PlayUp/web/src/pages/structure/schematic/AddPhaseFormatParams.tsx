@@ -1,15 +1,12 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
 import { Field } from '../../../design-system/components/Field';
 import { InputNumber } from '../../../design-system/components/InputNumber';
 import { ToggleButtonGroup } from '../../../design-system/components/ToggleButtonGroup';
 import { matchGenerationFormatLabel } from '../../../i18n/enumLabels';
 import type { MatchGenerationFormat } from '../../../types';
 import type { SkeletonFormState } from './structureSkeletonForm';
-
-/** Cup bracket sizes — Application bound [2, 64] powers of two. */
-const CUP_BRACKET_SIZES = [2, 4, 8, 16, 32, 64] as const;
+import { CupTreeFormatParams } from './CupTreeFormatParams';
 
 type Props = {
   state: SkeletonFormState;
@@ -91,28 +88,7 @@ export function AddPhaseFormatParams({ state, onChange }: Props) {
       );
 
     case 'Cup':
-      return (
-        <Field label={t('structure.bracketSize')} required>
-          <div
-            className="structure-add-phase__bracket-tiles"
-            role="radiogroup"
-            aria-label={t('structure.bracketSize')}
-          >
-            {CUP_BRACKET_SIZES.map((size) => (
-              <ChoiceTile
-                key={size}
-                label={String(size)}
-                layout="inline"
-                selected={state.bracketSize === size}
-                onChange={(selected) => {
-                  if (!selected) return;
-                  set('bracketSize', size);
-                }}
-              />
-            ))}
-          </div>
-        </Field>
-      );
+      return <CupTreeFormatParams state={state} onChange={onChange} />;
 
     case 'Swiss':
       return (

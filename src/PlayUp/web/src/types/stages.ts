@@ -12,6 +12,7 @@ import type {
   StageStatus,
   StructureFormatKind,
 } from './enums';
+import type { StructureCupShapeDto } from './structure';
 
 /** Apply / publish-and-apply take no body (Host owns Slot/Group mapping). */
 
@@ -31,6 +32,8 @@ export interface StageRound {
   id: string;
   name: string;
   fixtures: StageFixture[];
+  /** Domain cup-tree round index when shape is persisted; third place = 0. */
+  cupTreeRoundNumber?: number | null;
 }
 
 export interface StageSlot {
@@ -271,6 +274,20 @@ export interface SchematicConnection {
   pairKey?: string | null;
 }
 
+/** Intra-tree cup feed between confrontations (schematic read). */
+export interface SchematicFeedWire {
+  sourcePairKey: string;
+  targetSlotKey: string;
+  outcome: ProgressionOutcome;
+  targetPairKey: string;
+}
+
+/** PUT /stages/{id}/cup-shape */
+export type ReplaceCupShapeRequest = {
+  roundCount: number;
+  thirdPlace: boolean;
+};
+
 /** Groups A1 — feed at Groupe grain (under group title), never Place k. */
 export interface SchematicGroupFeed {
   groupId: string;
@@ -300,6 +317,10 @@ export interface StageSchematic {
   swissRoundCount?: number | null;
   /** Cup rounds in this phase when formatKind is Cup. */
   cupRoundCount?: number | null;
+  /** Persisted cup-tree competitive shape when present. */
+  cupShape?: StructureCupShapeDto | null;
+  /** Intra-tree slot feeds when cupShape is set. */
+  feedWires?: SchematicFeedWire[] | null;
   groupFeeds?: SchematicGroupFeed[] | null;
   /**
    * Championship/Swiss expected participants (Composition + pending ForForm).

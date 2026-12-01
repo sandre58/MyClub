@@ -5,6 +5,7 @@ import type {
   SchematicCase,
   SchematicConnection,
   SchematicFeedOrigin,
+  SchematicFeedWire,
   SelectionMode,
   StageSchematic,
 } from '../../../types';
@@ -69,7 +70,10 @@ function isSchematicCaseWithdrawn(c?: SchematicCase | null): boolean {
 export function PhaseSchematic({
   schematic,
   terminal = false,
-  /** Stage hub round count — used when schematic.cupRoundCount is absent (older Host). */
+  /**
+   * Competitive cup rounds when schematic.cupShape is absent (legacy hint).
+   * Ignored when schematic.cupShape.roundCount is set.
+   */
   cupRoundCount,
   cupPairProductionStates,
   /** Server resolution freshness for schematic places. */
@@ -116,7 +120,9 @@ export function PhaseSchematic({
         schematic={schematic}
         t={t}
         terminal={terminal}
-        roundHint={cupRoundCount}
+        competitiveRoundHint={
+          schematic.cupShape?.roundCount ?? cupRoundCount ?? null
+        }
         cupPairProductionStates={cupPairProductionStates}
         resolutionIndex={resolutionIndex}
         onPlaceActivate={onPlaceActivate}
@@ -753,7 +759,7 @@ function CupSchematic({
   schematic,
   t,
   terminal,
-  roundHint,
+  competitiveRoundHint,
   cupPairProductionStates,
   resolutionIndex,
   onPlaceActivate,
@@ -762,20 +768,29 @@ function CupSchematic({
   schematic: StageSchematic;
   t: Translate;
   terminal: boolean;
-  roundHint?: number | null;
+  competitiveRoundHint?: number | null;
   cupPairProductionStates?: Readonly<Record<string, CupPairProductionState>>;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
   onPlaceActivate?: (place: SchematicCase) => void;
   manualPlacementStages?: readonly ManualPlacementStage[];
 }) {
   const roundCount = resolveCupRoundCount(
+    schematic.cupShape?.roundCount,
     schematic.cupRoundCount,
-    roundHint,
+    competitiveRoundHint,
     schematic.connections,
     schematic.cases.length,
   );
 
-  const multiColumns = partitionCupRoundCases(schematic.cases, roundCount);
+  const shapedColumns = schematic.cupShape
+    ? partitionShapedCupColumns(schematic.cases)
+    : null;
+  const multiColumns =
+    shapedColumns ?? partitionCupRoundCases(schematic.cases, roundCount);
+  const columnRoundOrders =
+    shapedColumns?.map((col) => col[0]?.formPosition.roundOrder ?? 0) ?? [];
+  const entryRoundOrder =
+    columnRoundOrders.length > 0 ? Math.min(...columnRoundOrders) : 0;
   const isMulti = multiColumns != null;
   const multiRoundCount = multiColumns?.length ?? 0;
   const multiLeafCount = multiColumns?.[0]?.length ?? 0;
@@ -874,7 +889,10 @@ function CupSchematic({
   const body = multiColumns ? (
     <CupMultiRoundSchematic
       columns={multiColumns}
+      columnRoundOrders={columnRoundOrders}
+      entryRoundOrder={entryRoundOrder}
       connections={schematic.connections}
+      feedWires={schematic.feedWires ?? []}
       t={t}
       terminal={terminal}
       density={density}
@@ -959,11 +977,15 @@ function measureCupSingleSize(
  * (14→3, 6→2) — never treat 8 first-round slots as 3 imaginary rounds.
  */
 function resolveCupRoundCount(
+  cupShapeRoundCount: number | null | undefined,
   cupRoundCount: number | null | undefined,
   roundHint: number | null | undefined,
   connections: SchematicConnection[],
   slotTotal: number,
 ): number {
+  if (cupShapeRoundCount != null && cupShapeRoundCount >= 1) {
+    return cupShapeRoundCount;
+  }
   if (cupRoundCount != null && cupRoundCount >= 1) {
     return cupRoundCount;
   }
@@ -994,6 +1016,33 @@ function inferFullTreeCupRoundCount(slotTotal: number): number | null {
  * (total slots = 2^(R+1) − 2 when every round has slots).
  * Returns null when the case count does not match that structure.
  */
+function slotKeySort(a: SchematicCase, b: SchematicCase): number {
+  const keyA = a.formPosition.slotKey ?? '';
+  const keyB = b.formPosition.slotKey ?? '';
+  return keyA.localeCompare(keyB, undefined, { numeric: true });
+}
+
+/** Group cases by schematic roundOrder (shaped cup trees). */
+function partitionShapedCupColumns(
+  cases: SchematicCase[],
+): SchematicCase[][] | null {
+  const byOrder = new Map<number, SchematicCase[]>();
+  for (const c of cases) {
+    const order = c.formPosition.roundOrder;
+    if (order == null) {
+      continue;
+    }
+    const list = byOrder.get(order) ?? [];
+    list.push(c);
+    byOrder.set(order, list);
+  }
+  const orders = [...byOrder.keys()].sort((a, b) => a - b);
+  if (orders.length < 2) {
+    return null;
+  }
+  return orders.map((order) => (byOrder.get(order) ?? []).sort(slotKeySort));
+}
+
 function partitionCupRoundCases(
   cases: SchematicCase[],
   roundCount: number,
@@ -1028,6 +1077,67 @@ function partitionCupRoundCases(
   }
 
   return null;
+}
+
+function resolveSlotCenter(
+  columns: (SchematicCase | null)[][],
+  columnYs: number[][],
+  slotKey: string,
+  m: CupMetrics,
+): { x: number; y: number } | null {
+  for (let col = 0; col < columns.length; col += 1) {
+    const colCases = columns[col] ?? [];
+    for (let i = 0; i < colCases.length; i += 1) {
+      const place = colCases[i];
+      if (place?.formPosition.slotKey === slotKey) {
+        const y = columnYs[col]?.[i];
+        if (y == null) {
+          return null;
+        }
+        const x = col * (m.slotColW + m.colGap) + m.slotColW / 2;
+        return { x, y };
+      }
+    }
+  }
+  return null;
+}
+
+function resolveFeedSourceCenter(
+  connections: SchematicConnection[],
+  columns: (SchematicCase | null)[][],
+  columnYs: number[][],
+  sourcePairKey: string,
+  m: CupMetrics,
+): { x: number; y: number } | null {
+  const conn = connections.find((c) => c.pairKey === sourcePairKey);
+  if (!conn) {
+    return null;
+  }
+  const colIndex = columns.findIndex((colCases) =>
+    colCases.some(
+      (c) =>
+        c?.formPosition.slotKey === conn.slotAKey ||
+        c?.formPosition.slotKey === conn.slotBKey,
+    ),
+  );
+  if (colIndex < 0) {
+    return null;
+  }
+  const colCases = columns[colIndex] ?? [];
+  const ys = columnYs[colIndex] ?? [];
+  const indexA = colCases.findIndex(
+    (c) => c?.formPosition.slotKey === conn.slotAKey,
+  );
+  const indexB = colCases.findIndex(
+    (c) => c?.formPosition.slotKey === conn.slotBKey,
+  );
+  const yA = ys[indexA];
+  const yB = ys[indexB];
+  if (yA == null || yB == null) {
+    return null;
+  }
+  const x = colIndex * (m.slotColW + m.colGap) + m.slotColW + m.colGap / 2;
+  return { x, y: (yA + yB) / 2 };
 }
 
 function buildCupColumnYs(leafCount: number, m: CupMetrics): number[][] {
@@ -1140,7 +1250,10 @@ function resolvePairOrdinalState(
 
 function CupMultiRoundSchematic({
   columns,
+  columnRoundOrders,
+  entryRoundOrder,
   connections,
+  feedWires,
   t,
   terminal,
   density,
@@ -1151,7 +1264,10 @@ function CupMultiRoundSchematic({
   manualPlacementStages,
 }: {
   columns: (SchematicCase | null)[][];
+  columnRoundOrders: number[];
+  entryRoundOrder: number;
   connections: SchematicConnection[];
+  feedWires: readonly SchematicFeedWire[];
   t: Translate;
   terminal: boolean;
   density: SchematicDensity;
@@ -1211,6 +1327,11 @@ function CupMultiRoundSchematic({
         {columns.map((colCases, col) => {
           const ys = columnYs[col] ?? [];
           const left = col * (m.slotColW + m.colGap);
+          const roundOrder = columnRoundOrders[col] ?? col;
+          const placeActivate =
+            onPlaceActivate && roundOrder === entryRoundOrder
+              ? onPlaceActivate
+              : undefined;
           return (
             <div
               key={`col-${col}`}
@@ -1229,7 +1350,7 @@ function CupMultiRoundSchematic({
                     t={t}
                     ghost={!c}
                     density={density}
-                    onActivate={onPlaceActivate}
+                    onActivate={placeActivate}
                     resolutionIndex={resolutionIndex}
                     manualPlacementStages={manualPlacementStages}
                     style={{
@@ -1255,12 +1376,42 @@ function CupMultiRoundSchematic({
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
         >
+          {feedWires.map((wire) => {
+            const target = resolveSlotCenter(
+              columns,
+              columnYs,
+              wire.targetSlotKey,
+              m,
+            );
+            const source = resolveFeedSourceCenter(
+              connections,
+              columns,
+              columnYs,
+              wire.sourcePairKey,
+              m,
+            );
+            if (!target || !source) {
+              return null;
+            }
+            return (
+              <path
+                key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
+                d={`M ${source.x} ${source.y} C ${(source.x + target.x) / 2} ${source.y}, ${(source.x + target.x) / 2} ${target.y}, ${target.x} ${target.y}`}
+                className="schematic-cup__feed-wire"
+                aria-hidden="true"
+              />
+            );
+          })}
           {columns.map((colCases, col) => {
             const ys = columnYs[col] ?? [];
             const x0 = col * (m.slotColW + m.colGap) + m.slotColW;
             const x1 = x0 + m.colGap;
             const xMid = x0 + m.colGap / 2;
-            const roundConns = connectionsByRound.get(col) ?? [];
+            const roundOrder = columnRoundOrders[col] ?? col;
+            const roundConns =
+              connectionsByRound.get(roundOrder) ??
+              connectionsByRound.get(col) ??
+              [];
             return (
               <g key={`wire-col-${col}`}>
                 {Array.from({ length: ys.length / 2 }, (_, pair) => {

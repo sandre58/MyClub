@@ -779,6 +779,7 @@ Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificati
 | `compositionCapacity` | `stages[]` | When `cupShape` is set, equals `2 × firstRoundConfrontations` (not `2^roundCount` heuristic). |
 | `roundCount` | `stages[]` | **Unchanged:** still `stage.Rounds.Count` (third place round included when materialized). Use `cupShape.roundCount` for competitive tour count. |
 | `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
+| `matchProductionPresentation.primaryGauge.capacity` | `stages[]` | When `cupShape` is set, counts **match slots** for every planned confrontation across all competitive rounds plus third place when enabled, using each round's effective `tieFormat.numberOfLegs` (same unit as `current`). Legacy cups without shape keep the entry-round / materialize-derived capacity. |
 
 `GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). `GET /stages/{id}` (overview) exposes bracket-pair feeds (`slotAFeed` / `slotBFeed`) and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Legacy cups without shape keep prior wire shapes.
 

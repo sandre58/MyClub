@@ -207,6 +207,19 @@
     "rebuildImpact": "Rebuild will delete the current structure and recreate it from this configuration. Currently generated elements will be lost.",
     "bracketHint": "Power of two between 2 and 64."
   },
+  "cupShape": {
+    "birthMode": "Cup format",
+    "modeTree": "Multi-round tree",
+    "modeTreeHint": "Several knockout rounds from tour 1 confrontations.",
+    "firstRoundConfrontations": "Round 1 confrontations",
+    "firstRoundConfrontationsHint": "Between 1 and 32 pairings at tour 1.",
+    "roundCount": "Number of rounds",
+    "previewChain": "Preview: {{chain}} confrontations per round",
+    "thirdPlace": "Third-place match",
+    "thirdPlaceHint": "Adds a petite finale when the final comes from two semi-finals.",
+    "editImpact": "Changing tour count rebuilds later rounds from the same tour 1 confrontations.",
+    "startLaterRoundsEmpty": "Later rounds have no matches yet. You can still start the phase; materialize each round when teams are known."
+  },
   "skeleton": {
     "wizardIdentityLede": "Name the phase and choose its type.",
     "phaseType": "Phase type",

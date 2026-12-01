@@ -207,6 +207,19 @@
     "rebuildImpact": "La reconstruction supprimera la structure actuelle et la recréera selon cette configuration. Les éléments actuellement générés seront perdus.",
     "bracketHint": "Puissance de 2 entre 2 et 64."
   },
+  "cupShape": {
+    "birthMode": "Format coupe",
+    "modeTree": "Arbre multi-tours",
+    "modeTreeHint": "Plusieurs tours à élimination à partir des confrontations au tour 1.",
+    "firstRoundConfrontations": "Confrontations au tour 1",
+    "firstRoundConfrontationsHint": "De 1 à 32 confrontations au premier tour.",
+    "roundCount": "Nombre de tours",
+    "previewChain": "Aperçu : {{chain}} confrontations par tour",
+    "thirdPlace": "Petite finale",
+    "thirdPlaceHint": "Ajoute une petite finale lorsque la finale vient de deux demi-finales.",
+    "editImpact": "Modifier le nombre de tours reconstruit les tours suivants en conservant le tour 1.",
+    "startLaterRoundsEmpty": "Les tours suivants n’ont pas encore de matchs. Vous pouvez démarrer la phase ; matérialisez chaque tour quand les équipes sont connues."
+  },
   "skeleton": {
     "wizardIdentityLede": "Nommez la phase et choisissez son type.",
     "phaseType": "Type de phase",

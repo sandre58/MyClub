@@ -21,6 +21,7 @@ import {
   renameStage,
   replaceStageDrawRules,
 } from '../../../api';
+import { Alert } from '../../../design-system/components/Alert';
 import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
 import { Tooltip } from '../../../design-system/components/Tooltip';
 import {
@@ -594,6 +595,22 @@ export function StructurePhaseFiche({
     stage,
     t,
   ]);
+
+  const showCupLaterRoundsStartHint = useMemo(() => {
+    if (!stage?.cupShape || stage.cupShape.roundCount < 2) {
+      return false;
+    }
+    if (stage.status !== 'Ready' && stage.status !== 'Draft') {
+      return false;
+    }
+    const laterRounds = (stage.cupTreeRounds ?? []).filter(
+      (round) =>
+        round.cupTreeRoundNumber > 1 &&
+        round.cupTreeRoundNumber !== 0 &&
+        round.materializeEligibleCount === 0,
+    );
+    return laterRounds.length > 0;
+  }, [stage?.cupShape, stage?.cupTreeRounds, stage?.status]);
 
   const onManualPlacementTargetSelect = (value: string) => {
     if (value.startsWith('group:')) {
@@ -1455,6 +1472,12 @@ export function StructurePhaseFiche({
           onCancelRename={cancelRename}
           onCommitRename={commitRename}
         />
+
+        {showCupLaterRoundsStartHint ? (
+          <Alert tone="warning" role="status">
+            {t('cupShape.startLaterRoundsEmpty')}
+          </Alert>
+        ) : null}
 
         <StructureCascadeReplaceAction
           stage={stage}
