@@ -610,7 +610,7 @@ export function StructurePhaseFiche({
         round.materializeEligibleCount === 0,
     );
     return laterRounds.length > 0;
-  }, [stage?.cupShape, stage?.cupTreeRounds, stage?.status]);
+  }, [stage]);
 
   const onManualPlacementTargetSelect = (value: string) => {
     if (value.startsWith('group:')) {
