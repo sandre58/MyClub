@@ -374,8 +374,18 @@ public static class StructureViewAssembler
                         ?? stage.Rounds.Select(round => round.TieFormat).FirstOrDefault(tie => tie is not null);
         var hasTie = storedTie is not null;
         var confrontationSegments = stage.Rounds.Count > 0
-            ? BuildConfrontationSegments(stage)
+            ? stage.CupShape is not null
+                ? CupTreeReadSupport.BuildConfrontationSegments(stage)
+                : BuildConfrontationSegments(stage)
             : null;
+        var cupShape = CupTreeReadSupport.MapCupShape(stage);
+        var cupTreeRounds = stage.CupShape is null
+            ? null
+            : CupTreeReadSupport.AssembleCupTreeRounds(
+                competition,
+                stage,
+                competitionStages,
+                matchSummariesByStage);
         int? numberOfLegs;
         bool? aggregateScoring;
         bool hasAwayGoalsRule;
@@ -607,7 +617,9 @@ public static class StructureViewAssembler
             SchematicOccupiedPlaceCount: schematicOccupiedPlaceCount,
             MatchProductionPresentation: matchProductionPresentation,
             ResolutionOccupants: resolutionOccupants,
-            CompositionEntryPots: BuildCompositionEntryPots(stage, formatKind));
+            CompositionEntryPots: BuildCompositionEntryPots(stage, formatKind),
+            CupShape: cupShape,
+            CupTreeRounds: cupTreeRounds);
 
         // DrawCreateLaunch on summary is provisional until Evaluate runs here.
         return summary with
@@ -799,39 +811,7 @@ public static class StructureViewAssembler
     /// Cup Places N = teams to constitute (entry places). Mono-round: <c>slotCount</c>.
     /// Multi-round classic KO: 1st-round size (e.g. 14 units → 8 places), never total slots.
     /// </summary>
-    private static int? ResolveCupEntryPlaces(Stage stage)
-    {
-        var slotCount = stage.Slots.Count;
-        if (slotCount == 0)
-        {
-            return null;
-        }
-
-        var roundCount = stage.Rounds.Count;
-        if (roundCount <= 1)
-        {
-            return slotCount;
-        }
-
-        // Full tree for R rounds: slots = 2^(R+1) − 2 ⇒ entry = 2^R.
-        var fullTreeSlots = (1 << (roundCount + 1)) - 2;
-        if (slotCount == fullTreeSlots)
-        {
-            return 1 << roundCount;
-        }
-
-        // First round only materialized: slots = 2^R.
-        var firstRoundSlots = 1 << roundCount;
-        if (slotCount == firstRoundSlots)
-        {
-            return firstRoundSlots;
-        }
-
-        // Classic full tree independent of declared round count: slots = 2N − 2, N power of two.
-        if (slotCount < 2 || (slotCount + 2) % 2 != 0) return null;
-        var entryPlaces = (slotCount + 2) / 2;
-        return IsPowerOfTwo(entryPlaces) && entryPlaces >= 2 ? entryPlaces : null;
-    }
+    private static int? ResolveCupEntryPlaces(Stage stage) => CupEntryPlaces.Resolve(stage);
 
     /// <summary>
     /// Groups Places N = groupCount × <see cref="Stage.PlacesPerGroup"/> (form fact).

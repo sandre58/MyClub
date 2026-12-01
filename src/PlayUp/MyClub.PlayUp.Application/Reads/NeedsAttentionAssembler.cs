@@ -129,6 +129,7 @@ public static class NeedsAttentionAssembler
                 perimeSlotKeys,
                 coalescedQualificationSlots);
             CollectProgressionAttentions(stage, stages, matches, items);
+            CupTreeReadSupport.CollectCupFormFeedAttentions(stage, matches, items);
         }
 
         if (stages.Count == 0) return new NeedsAttentionDto(competition.Id.Value, items);

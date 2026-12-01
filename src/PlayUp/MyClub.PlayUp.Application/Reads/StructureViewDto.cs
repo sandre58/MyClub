@@ -277,6 +277,8 @@ public sealed record StructureReadinessDto(
 /// computed. Null otherwise, and omitted on the wire. This is the current composition, not a pot recorded
 /// on a past draw. Same calculation as a Group draw's pot membership.
 /// </param>
+/// <param name="CupShape">Persisted cup-tree form when present (distinct from hub <c>RoundCount</c>).</param>
+/// <param name="CupTreeRounds">Per-round hub actions for cup-tree phases; null for legacy cups.</param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -356,7 +358,38 @@ public sealed record StructureStageHubSummaryDto(
     StructureMatchProductionPresentationDto? MatchProductionPresentation = null,
     IReadOnlyList<StructureResolutionOccupantDto>? ResolutionOccupants = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<StructureCompositionEntryPotDto>? CompositionEntryPots = null);
+    IReadOnlyList<StructureCompositionEntryPotDto>? CompositionEntryPots = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    StructureCupShapeDto? CupShape = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<StructureCupTreeRoundReadDto>? CupTreeRounds = null);
+
+/// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
+/// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>
+/// <param name="RoundCount">Competitive round count (excludes third place).</param>
+/// <param name="ThirdPlace">Whether the optional third-place match is enabled.</param>
+public sealed record StructureCupShapeDto(
+    int FirstRoundConfrontations,
+    int RoundCount,
+    bool ThirdPlace);
+
+/// <summary>Per competitive/third-place round hub row for cup-tree phases.</summary>
+/// <param name="CupTreeRoundNumber">Domain cup round number (third place = 0).</param>
+/// <param name="RoundId">Round identity.</param>
+/// <param name="Name">Round display name.</param>
+/// <param name="TieFormat">Effective tie format for this round.</param>
+/// <param name="MaterializeEligibleCount">Bracket pairs the server would materialize now in this round.</param>
+/// <param name="MaterializeCommandEnabled">Whether materialize is allowed for this round (mirror write guard).</param>
+/// <param name="ApplyProgressionFixtureIds">Finished fixtures in this round that still have unfilled intra-tree feeds.</param>
+public sealed record StructureCupTreeRoundReadDto(
+    int CupTreeRoundNumber,
+    Guid RoundId,
+    string Name,
+    StructureTieFormatSummaryDto TieFormat,
+    int MaterializeEligibleCount,
+    bool MaterializeCommandEnabled,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<Guid>? ApplyProgressionFixtureIds = null);
 
 /// <summary>
 /// Pot of one entry in the current phase composition.
@@ -525,6 +558,7 @@ public sealed record StructureDematerializeDto(
 /// <param name="Eligible">The workspace command can create this confrontation now.</param>
 /// <param name="Selectable">True when the workspace may submit this key (Cup pairKeys).</param>
 /// <param name="GroupName">Groups poule name when applicable.</param>
+/// <param name="CupTreeRoundNumber">Cup-tree round when shape is present; third place uses sentinel 0.</param>
 public sealed record StructureMaterializeConfrontationDto(
     string Key,
     string SideA,
@@ -533,7 +567,8 @@ public sealed record StructureMaterializeConfrontationDto(
     bool Materialized,
     bool Eligible,
     bool Selectable = false,
-    string? GroupName = null);
+    string? GroupName = null,
+    int? CupTreeRoundNumber = null);
 
 /// <summary>Effective TieFormat flags for stage default or a confrontation segment.</summary>
 public sealed record StructureTieFormatSummaryDto(

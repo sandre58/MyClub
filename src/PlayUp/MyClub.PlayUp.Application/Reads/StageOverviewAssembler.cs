@@ -8,6 +8,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -45,11 +46,12 @@ public static class StageOverviewAssembler
         var names = EntryDisplayNames.ToMap(competition);
         var entries = EntryDisplayNames.ToEntries(competition);
 
-        var rounds = stage.Rounds
+        var rounds = CupTreeReadSupport.RoundsInFormOrder(stage)
             .Select(round => new StageRoundDto(
                 round.Id.Value,
                 round.Name,
-                [.. round.Fixtures.Select(MapFixture)]))
+                [.. round.Fixtures.Select(MapFixture)],
+                round.CupTreeRoundNumber))
             .ToArray();
 
         var covered = CupSlotCoverage.GetSlotsCoveredByCompleteFixtures(stage);
@@ -75,7 +77,14 @@ public static class StageOverviewAssembler
             .ToArray();
 
         var bracketPairs = stage.BracketPairs
-            .Select(pair => new StageBracketPairDto(pair.PairKey, pair.SlotAKey, pair.SlotBKey))
+            .Select(pair => new StageBracketPairDto(
+                pair.PairKey,
+                pair.SlotAKey,
+                pair.SlotBKey,
+                pair.RoundNumber,
+                pair.IsThirdPlace,
+                MapSlotFeed(pair.SlotAFeed),
+                MapSlotFeed(pair.SlotBFeed)))
             .ToArray();
 
         var groups = stage.Groups
@@ -237,4 +246,7 @@ public static class StageOverviewAssembler
                 or ResolutionProvenanceKind.Progression);
         return feed ? DrawPlacementOrigin.Feed : DrawPlacementOrigin.Manual;
     }
+
+    private static StageBracketPairSlotFeedDto? MapSlotFeed(BracketPairSlotFeed? feed) =>
+        feed is null ? null : new StageBracketPairSlotFeedDto(feed.SourcePairKey, feed.Outcome);
 }
