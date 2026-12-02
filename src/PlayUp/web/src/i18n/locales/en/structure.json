@@ -209,7 +209,7 @@
   },
   "cupShape": {
     "firstRoundConfrontations": "Round 1 confrontations",
-    "firstRoundConfrontationsHint": "Pairings (not teams). Beyond the tiles, use Custom (domain max {{max}}).",
+    "firstRoundConfrontationsHint": "Pairings (not teams). Custom: {{min}} to {{max}} confrontations.",
     "firstRoundLockedHint": "Round 1 confrontations are fixed; use Rebuild to change them.",
     "confrontationsTile": "{{count}}",
     "teamsFromConfrontations": "{{teams}} teams",

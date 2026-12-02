@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchStageOverview } from '../../../api';
@@ -282,6 +282,12 @@ describe.each(['fr', 'en'] as const)(
       expect(
         screen.queryByRole('button', { name: copy.cupShape.rebuildSubmit }),
       ).toBeNull();
+      const confrontationGroup = screen.getByRole('radiogroup', {
+        name: copy.cupShape.firstRoundConfrontations,
+      });
+      for (const radio of within(confrontationGroup).getAllByRole('radio')) {
+        expect(radio).toBeDisabled();
+      }
     });
   },
 );

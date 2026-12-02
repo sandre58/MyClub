@@ -88,6 +88,7 @@ export function CupTreeFormatParams({
           lockFirstRound
             ? t('cupShape.firstRoundLockedHint')
             : t('cupShape.firstRoundConfrontationsHint', {
+                min: MIN_FIRST_ROUND_CONFRONTATIONS,
                 max: MAX_FIRST_ROUND_CONFRONTATIONS,
               })
         }
@@ -137,6 +138,7 @@ export function CupTreeFormatParams({
             <InputNumber
               id={customInputId}
               min={MIN_FIRST_ROUND_CONFRONTATIONS}
+              max={MAX_FIRST_ROUND_CONFRONTATIONS}
               value={state.firstRoundConfrontations}
               onChange={(value) => {
                 const confrontations = value ?? state.firstRoundConfrontations;

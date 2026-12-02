@@ -3,7 +3,7 @@
 
 export const MIN_FIRST_ROUND_CONFRONTATIONS = 1;
 /** Wire + domain cap (CupShape.Create); quick preset tiles stop at 32 but Custom is not capped lower than this. */
-export const MAX_FIRST_ROUND_CONFRONTATIONS = 32;
+export const MAX_FIRST_ROUND_CONFRONTATIONS = 128;
 
 export const CUP_FIRST_ROUND_QUICK_TILES = [2, 4, 8, 16, 32] as const;
 

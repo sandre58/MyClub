@@ -407,7 +407,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | :--- | :--- |
 | `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
 | `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
-| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–32). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
+| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–128). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
 | `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |
 | `thirdPlace` | Cup tree: include the petite finale when structurally valid (final round has one confrontation and the previous round has two). Omitted or false otherwise. |
 | `matchGenerationFormat` | Optional. `SingleRoundRobin` (default) \| `DoubleRoundRobin`. Applies to **Championship / Groups** only. Ignored for Cup / Swiss. |

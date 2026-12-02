@@ -148,7 +148,7 @@ public sealed class StructureIntent
     /// <summary>
     /// Builds a multi-round cup tree intent.
     /// </summary>
-    /// <param name="firstRoundConfrontations">Confrontations at tour 1 (1–32).</param>
+    /// <param name="firstRoundConfrontations">Confrontations at tour 1 (1–128).</param>
     /// <param name="roundCount">Competitive round count (1 to maximum halving prefix).</param>
     /// <param name="thirdPlaceEnabled">Whether to append a third-place match when structurally valid.</param>
     /// <param name="stageName">Optional stage name.</param>

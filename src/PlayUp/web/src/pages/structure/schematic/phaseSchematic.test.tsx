@@ -23,6 +23,50 @@ class ResizeObserverStub {
 globalThis.ResizeObserver =
   globalThis.ResizeObserver ?? (ResizeObserverStub as typeof ResizeObserver);
 
+function cupSlot(slotKey: string, roundOrder: number) {
+  return {
+    formPosition: {
+      kind: 'CupSlot' as const,
+      slotKey,
+      roundOrder,
+    },
+    entry: null,
+    assignment: null,
+  };
+}
+
+function cupConnection(
+  roundOrder: number,
+  slotAKey: string,
+  slotBKey: string,
+  pairKey: string,
+) {
+  return {
+    fixtureId: null,
+    roundOrder,
+    slotAKey,
+    slotBKey,
+    matchNumber: 0,
+    pairKey,
+  };
+}
+
+function renderFeedWireCount(
+  cupShape: NonNullable<StageSchematic['cupShape']>,
+  cases: StageSchematic['cases'],
+  connections: StageSchematic['connections'],
+  feedWires: NonNullable<StageSchematic['feedWires']>,
+) {
+  const { container } = render(
+    <PhaseSchematic
+      schematic={cupSchematic({ cupShape, cases, connections, feedWires })}
+    />,
+  );
+  expect(container.querySelectorAll('.schematic-cup__feed-wire')).toHaveLength(
+    feedWires.length,
+  );
+}
+
 function cupSchematic(overrides?: Partial<StageSchematic>): StageSchematic {
   return {
     stageId: 's1',
@@ -1075,6 +1119,120 @@ describe('PhaseSchematic', () => {
     });
     expect(ys[3]).toHaveLength(2);
     expect(ys[3]![0]).not.toBe(ys[3]![1]);
+  });
+
+  it('renders one feed wire per feedWire for 4 confrontations and 3 rounds', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(0, 'S3', 'S4', 'P2'),
+      cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
+    ];
+    const feedWires = [
+      {
+        sourcePairKey: 'P1',
+        targetSlotKey: 'T2-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P1',
+      },
+      {
+        sourcePairKey: 'P2',
+        targetSlotKey: 'T2-S2',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P2',
+      },
+      {
+        sourcePairKey: 'T2-P1',
+        targetSlotKey: 'T3-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T3-P1',
+      },
+    ];
+    renderFeedWireCount(
+      { firstRoundConfrontations: 4, roundCount: 3, thirdPlace: false },
+      cases,
+      connections,
+      feedWires,
+    );
+  });
+
+  it('renders one feed wire per feedWire for 12 to 6 to 3 tree', () => {
+    const cases = [
+      ...Array.from({ length: 24 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 12 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 6 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(0, 'S3', 'S4', 'P2'),
+      cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
+    ];
+    const feedWires = [
+      {
+        sourcePairKey: 'P1',
+        targetSlotKey: 'T2-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P1',
+      },
+      {
+        sourcePairKey: 'P2',
+        targetSlotKey: 'T2-S2',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P2',
+      },
+      {
+        sourcePairKey: 'T2-P1',
+        targetSlotKey: 'T3-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T3-P1',
+      },
+    ];
+    renderFeedWireCount(
+      { firstRoundConfrontations: 12, roundCount: 3, thirdPlace: false },
+      cases,
+      connections,
+      feedWires,
+    );
+  });
+
+  it('renders one feed wire per feedWire when third place column is present', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+      cupSlot('PF-S1', 3),
+      cupSlot('PF-S2', 3),
+    ];
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
+      cupConnection(1, 'T2-S3', 'T2-S4', 'T2-P2'),
+      cupConnection(3, 'PF-S1', 'PF-S2', 'PF-P1'),
+    ];
+    const feedWires = [
+      {
+        sourcePairKey: 'T2-P1',
+        targetSlotKey: 'PF-S1',
+        outcome: 'Loser' as const,
+        targetPairKey: 'PF-P1',
+      },
+      {
+        sourcePairKey: 'T2-P2',
+        targetSlotKey: 'PF-S2',
+        outcome: 'Loser' as const,
+        targetPairKey: 'PF-P1',
+      },
+    ];
+    renderFeedWireCount(
+      { firstRoundConfrontations: 4, roundCount: 3, thirdPlace: true },
+      cases,
+      connections,
+      feedWires,
+    );
   });
 
   it('renders intra-tree feed wires when provided', () => {

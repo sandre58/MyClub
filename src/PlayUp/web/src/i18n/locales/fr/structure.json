@@ -209,7 +209,7 @@
   },
   "cupShape": {
     "firstRoundConfrontations": "Confrontations au tour 1",
-    "firstRoundConfrontationsHint": "Confrontations (pas d’équipes). Au-delà des tuiles, utilisez Personnalisé (maximum domaine {{max}}).",
+    "firstRoundConfrontationsHint": "Confrontations (pas d’équipes). Personnalisé : de {{min}} à {{max}} confrontations.",
     "firstRoundLockedHint": "Les confrontations du tour 1 sont figées ; utilisez Reconstruire pour les modifier.",
     "confrontationsTile": "{{count}}",
     "teamsFromConfrontations": "{{teams}} équipes",

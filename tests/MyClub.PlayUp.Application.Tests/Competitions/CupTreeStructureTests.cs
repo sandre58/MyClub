@@ -90,4 +90,26 @@ public sealed class CupTreeStructureTests
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
     }
+
+    [Fact]
+    public void StructureIntent_CupTree_accepts_max_first_round_confrontations()
+    {
+        var maxRounds = CupShape.ComputeMaxCompetitiveRoundCount(
+            CupShape.MaxFirstRoundConfrontations);
+
+        var intent = StructureIntent.CupTree(
+            CupShape.MaxFirstRoundConfrontations,
+            maxRounds,
+            thirdPlaceEnabled: false);
+
+        intent.FirstRoundConfrontations.Should().Be(128);
+    }
+
+    [Fact]
+    public void StructureIntent_CupTree_rejects_first_round_above_max()
+    {
+        var act = () => StructureIntent.CupTree(129, 1, thirdPlaceEnabled: false);
+
+        act.Should().Throw<ApplicationFailureException>();
+    }
 }
