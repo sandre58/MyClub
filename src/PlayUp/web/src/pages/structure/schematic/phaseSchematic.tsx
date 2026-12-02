@@ -922,7 +922,7 @@ function CupSchematic({
     <div
       ref={viewportRef}
       className={
-        scroll
+        scroll || isMulti
           ? 'schematic-cup-fit schematic-cup-fit--scroll'
           : 'schematic-cup-fit'
       }

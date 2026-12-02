@@ -697,6 +697,8 @@
 
 .structure-schematic-viewport .schematic-cup-fit {
   padding: var(--space-8) 0;
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
 .structure-schematic-viewport .regulation-schematic--groups {
