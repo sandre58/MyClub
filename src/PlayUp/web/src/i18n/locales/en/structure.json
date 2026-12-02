@@ -208,16 +208,21 @@
     "bracketHint": "Power of two between 2 and 64."
   },
   "cupShape": {
-    "birthMode": "Cup format",
-    "modeTree": "Multi-round tree",
-    "modeTreeHint": "Several knockout rounds from tour 1 confrontations.",
     "firstRoundConfrontations": "Round 1 confrontations",
-    "firstRoundConfrontationsHint": "Between 1 and 32 pairings at tour 1.",
+    "firstRoundConfrontationsHint": "Pairings (not teams). Beyond the tiles, use Custom (domain max {{max}}).",
+    "firstRoundLockedHint": "Round 1 confrontations are fixed; use Rebuild to change them.",
+    "confrontationsTile": "{{count}}",
+    "teamsFromConfrontations": "{{teams}} teams",
+    "customTile": "Custom",
     "roundCount": "Number of rounds",
-    "previewChain": "Preview: {{chain}} confrontations per round",
+    "structureHint": "{{teams}} teams · {{confrontations}} confrontations at round 1 · {{roundCount}} rounds ({{chain}}){{thirdPlaceSuffix}}",
+    "structureHintThirdPlace": " · third-place match",
+    "structureHintNoThirdPlace": " · no third-place match",
     "thirdPlace": "Third-place match",
-    "thirdPlaceHint": "Adds a petite finale when the final comes from two semi-finals.",
+    "thirdPlaceHint": "When the final comes from two semi-finals.",
     "editImpact": "Changing tour count rebuilds later rounds from the same tour 1 confrontations.",
+    "rebuildSubmit": "Rebuild",
+    "saveSubmit": "Save",
     "startLaterRoundsEmpty": "Later rounds have no matches yet. You can still start the phase; materialize each round when teams are known."
   },
   "skeleton": {

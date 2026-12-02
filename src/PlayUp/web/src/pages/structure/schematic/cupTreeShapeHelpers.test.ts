@@ -13,6 +13,7 @@ describe('computeMaxCompetitiveRoundCount', () => {
     expect(computeMaxCompetitiveRoundCount(12)).toBe(3);
     expect(computeMaxCompetitiveRoundCount(1)).toBe(1);
     expect(computeMaxCompetitiveRoundCount(6)).toBe(2);
+    expect(computeMaxCompetitiveRoundCount(48)).toBe(5);
   });
 });
 
@@ -38,5 +39,11 @@ describe('isValidCupTreeShape', () => {
 
   it('rejects third place when structurally invalid', () => {
     expect(isValidCupTreeShape(8, 3, true)).toBe(false);
+  });
+
+  it('rejects confrontations above domain max even when halving math works', () => {
+    expect(
+      isValidCupTreeShape(48, computeMaxCompetitiveRoundCount(48), false),
+    ).toBe(false);
   });
 });

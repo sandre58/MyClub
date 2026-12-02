@@ -9,6 +9,7 @@ import type {
 } from '../../../types';
 import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceContext';
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
+import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
@@ -1058,6 +1059,24 @@ describe('PhaseSchematic', () => {
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
   });
 
+  it('buildCupColumnYsForColumns uses two Y values when a column has two slots', () => {
+    const columns = [
+      Array.from({ length: 8 }, () => null),
+      Array.from({ length: 4 }, () => null),
+      Array.from({ length: 2 }, () => null),
+      Array.from({ length: 2 }, () => null),
+    ];
+    const ys = buildCupColumnYsForColumns(columns, {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    });
+    expect(ys[3]).toHaveLength(2);
+    expect(ys[3]![0]).not.toBe(ys[3]![1]);
+  });
+
   it('renders intra-tree feed wires when provided', () => {
     const cases = [
       {
@@ -1128,6 +1147,8 @@ describe('PhaseSchematic', () => {
       />,
     );
     expect(container.querySelector('.schematic-cup__feed-wire')).not.toBeNull();
+    const feedWire = container.querySelector('.schematic-cup__feed-wire');
+    expect(feedWire).toHaveAttribute('data-feed-outcome', 'Winner');
   });
 
   it('keeps a replayable stale badge beside the placement hit target', async () => {

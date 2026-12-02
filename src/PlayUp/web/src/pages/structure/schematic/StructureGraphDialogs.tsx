@@ -443,10 +443,12 @@ export function EditSkeletonDialog({
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('structure.configuring')}</PendingLabel>
+              ) : cupShapeEdit ? (
+                t('cupShape.saveSubmit')
               ) : (
                 <>
                   <StructureIcon size="sm" />
-                  {t('structure.rebuildSubmit')}
+                  {t('cupShape.rebuildSubmit')}
                 </>
               )}
             </button>
@@ -492,7 +494,6 @@ export function EditSkeletonDialog({
             <CupTreeFormatParams
               state={skeleton}
               onChange={setSkeleton}
-              hideLegacy
               lockFirstRound
             />
           ) : (
@@ -537,7 +538,6 @@ function skeletonFromStage(
   if (stage.cupShape) {
     return {
       ...base,
-      cupBirthMode: 'tree' as const,
       firstRoundConfrontations: stage.cupShape.firstRoundConfrontations,
       cupRoundCount: stage.cupShape.roundCount,
       thirdPlace: stage.cupShape.thirdPlace,
@@ -557,7 +557,6 @@ function skeletonFormEqual(
     a.bracketSize === b.bracketSize &&
     a.swissRoundCount === b.swissRoundCount &&
     a.matchGenerationFormat === b.matchGenerationFormat &&
-    a.cupBirthMode === b.cupBirthMode &&
     a.firstRoundConfrontations === b.firstRoundConfrontations &&
     a.cupRoundCount === b.cupRoundCount &&
     a.thirdPlace === b.thirdPlace

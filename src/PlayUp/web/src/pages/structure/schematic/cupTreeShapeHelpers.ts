@@ -1,7 +1,19 @@
 // Mirrors Domain CupShape — halving prefix competitive rounds on cup trees.
+// Max confrontations: MyClub.PlayUp.Domain/Stages/CupShape.MaxFirstRoundConfrontations.
 
 export const MIN_FIRST_ROUND_CONFRONTATIONS = 1;
+/** Wire + domain cap (CupShape.Create); quick preset tiles stop at 32 but Custom is not capped lower than this. */
 export const MAX_FIRST_ROUND_CONFRONTATIONS = 32;
+
+export const CUP_FIRST_ROUND_QUICK_TILES = [2, 4, 8, 16, 32] as const;
+
+export function firstRoundTeamCount(firstRoundConfrontations: number): number {
+  return firstRoundConfrontations * 2;
+}
+
+export function isQuickFirstRoundConfrontations(value: number): boolean {
+  return (CUP_FIRST_ROUND_QUICK_TILES as readonly number[]).includes(value);
+}
 export const THIRD_PLACE_ROUND_NUMBER = 0;
 
 export function computeMaxCompetitiveRoundCount(

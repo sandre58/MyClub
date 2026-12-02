@@ -635,10 +635,14 @@
 
 .schematic-cup__feed-wire {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-text-secondary) 70%, var(--color-border));
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
+  stroke: color-mix(in srgb, var(--color-brand) 50%, var(--color-border));
+  stroke-width: 1.25;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.schematic-cup__feed-wire[data-feed-outcome='Loser'] {
+  stroke: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-border));
 }
 
 .schematic-cup__match-n {

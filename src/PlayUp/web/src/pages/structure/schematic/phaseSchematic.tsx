@@ -27,6 +27,7 @@ import {
 } from '../draw/manualGroupPlacementUi';
 import '../phase-schematic.css';
 
+import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import { GroupsSchematicView } from './GroupsSchematicView';
 import { groupsSchematicFromStageSchematic } from './groupsSchematic';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
@@ -1291,7 +1292,7 @@ function CupMultiRoundSchematic({
   const pairCount = leafCount / 2;
   const pairSpan = 2 * m.slotH + m.pairGap;
   const height = pairCount * pairSpan + (pairCount - 1) * m.groupGap;
-  const columnYs = buildCupColumnYs(leafCount, m);
+  const columnYs = buildCupColumnYsForColumns(columns, m);
   const showTrophy = terminal;
 
   const connectionsByRound = new Map<number, SchematicConnection[]>();
@@ -1398,6 +1399,7 @@ function CupMultiRoundSchematic({
                 key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
                 d={`M ${source.x} ${source.y} C ${(source.x + target.x) / 2} ${source.y}, ${(source.x + target.x) / 2} ${target.y}, ${target.x} ${target.y}`}
                 className="schematic-cup__feed-wire"
+                data-feed-outcome={wire.outcome}
                 aria-hidden="true"
               />
             );

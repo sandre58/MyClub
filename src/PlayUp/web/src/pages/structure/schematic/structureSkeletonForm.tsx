@@ -7,8 +7,6 @@ import {
   isValidCupTreeShape,
 } from './cupTreeShapeHelpers';
 
-export type CupBirthMode = 'tree' | 'legacy';
-
 export type SkeletonFormState = {
   format: StructureFormatKind;
   groupCount: number;
@@ -16,8 +14,6 @@ export type SkeletonFormState = {
   bracketSize: number;
   swissRoundCount: number;
   matchGenerationFormat: MatchGenerationFormat;
-  /** Cup multi-round tree vs legacy single-round power-of-two. */
-  cupBirthMode: CupBirthMode;
   firstRoundConfrontations: number;
   cupRoundCount: number;
   thirdPlace: boolean;
@@ -34,7 +30,6 @@ export function defaultSkeletonForm(
     bracketSize: 4,
     swissRoundCount: 3,
     matchGenerationFormat: 'SingleRoundRobin',
-    cupBirthMode: 'tree',
     firstRoundConfrontations,
     cupRoundCount: defaultCupRoundCount(firstRoundConfrontations),
     thirdPlace: false,
@@ -47,7 +42,7 @@ export function isPowerOfTwo(value: number): boolean {
 
 export function skeletonPayload(state: SkeletonFormState) {
   const cupTree =
-    state.format === 'Cup' && state.cupBirthMode === 'tree'
+    state.format === 'Cup'
       ? {
           firstRoundConfrontations: state.firstRoundConfrontations,
           roundCount: state.cupRoundCount,
@@ -58,7 +53,7 @@ export function skeletonPayload(state: SkeletonFormState) {
           firstRoundConfrontations: null,
           roundCount: null,
           thirdPlace: null,
-          bracketSize: state.format === 'Cup' ? state.bracketSize : null,
+          bracketSize: null,
         };
 
   return {
@@ -81,17 +76,10 @@ export function skeletonStepValid(state: SkeletonFormState): boolean {
     case 'Groups':
       return state.groupCount >= 2 && state.participantsPerGroup >= 2;
     case 'Cup':
-      if (state.cupBirthMode === 'tree') {
-        return isValidCupTreeShape(
-          state.firstRoundConfrontations,
-          state.cupRoundCount,
-          state.thirdPlace,
-        );
-      }
-      return (
-        state.bracketSize >= 2 &&
-        state.bracketSize <= 64 &&
-        isPowerOfTwo(state.bracketSize)
+      return isValidCupTreeShape(
+        state.firstRoundConfrontations,
+        state.cupRoundCount,
+        state.thirdPlace,
       );
     case 'Swiss':
       return state.swissRoundCount >= 1;

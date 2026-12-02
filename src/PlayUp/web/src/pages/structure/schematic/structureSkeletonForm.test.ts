@@ -6,10 +6,9 @@ import {
 } from './structureSkeletonForm';
 
 describe('skeletonPayload cup tree', () => {
-  it('sends shape fields on tree birth', () => {
+  it('always sends shaped cup fields for Cup format', () => {
     const state = {
       ...defaultSkeletonForm('Cup'),
-      cupBirthMode: 'tree' as const,
       firstRoundConfrontations: 8,
       cupRoundCount: 4,
       thirdPlace: true,
@@ -19,19 +18,6 @@ describe('skeletonPayload cup tree', () => {
       roundCount: 4,
       thirdPlace: true,
       bracketSize: null,
-    });
-  });
-
-  it('keeps legacy bracket size path', () => {
-    const state = {
-      ...defaultSkeletonForm('Cup'),
-      cupBirthMode: 'legacy' as const,
-      bracketSize: 16,
-    };
-    expect(skeletonPayload(state)).toMatchObject({
-      bracketSize: 16,
-      firstRoundConfrontations: null,
-      roundCount: null,
     });
   });
 });

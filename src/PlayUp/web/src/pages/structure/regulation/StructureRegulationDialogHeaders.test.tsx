@@ -254,5 +254,34 @@ describe.each(['fr', 'en'] as const)(
 
       expectHeader(withPhase(copy.skeleton.editTitle), copy.skeleton.editLede);
     });
+
+    it('cup-shape draft edit shows save footer and locked tour 1 tiles', () => {
+      const cupStage = {
+        ...stage,
+        formatKind: 'Cup' as const,
+        cupShape: {
+          firstRoundConfrontations: 8,
+          roundCount: 3,
+          thirdPlace: false,
+        },
+        matchCount: 0,
+      } as StructureStageHubSummary;
+
+      renderDialog(
+        <EditSkeletonDialog
+          data={data}
+          stage={cupStage}
+          open
+          onClose={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByRole('button', { name: copy.cupShape.saveSubmit }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: copy.cupShape.rebuildSubmit }),
+      ).toBeNull();
+    });
   },
 );

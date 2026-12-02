@@ -208,16 +208,21 @@
     "bracketHint": "Puissance de 2 entre 2 et 64."
   },
   "cupShape": {
-    "birthMode": "Format coupe",
-    "modeTree": "Arbre multi-tours",
-    "modeTreeHint": "Plusieurs tours à élimination à partir des confrontations au tour 1.",
     "firstRoundConfrontations": "Confrontations au tour 1",
-    "firstRoundConfrontationsHint": "De 1 à 32 confrontations au premier tour.",
+    "firstRoundConfrontationsHint": "Confrontations (pas d’équipes). Au-delà des tuiles, utilisez Personnalisé (maximum domaine {{max}}).",
+    "firstRoundLockedHint": "Les confrontations du tour 1 sont figées ; utilisez Reconstruire pour les modifier.",
+    "confrontationsTile": "{{count}}",
+    "teamsFromConfrontations": "{{teams}} équipes",
+    "customTile": "Personnalisé",
     "roundCount": "Nombre de tours",
-    "previewChain": "Aperçu : {{chain}} confrontations par tour",
+    "structureHint": "{{teams}} équipes · {{confrontations}} confrontations au tour 1 · {{roundCount}} tours ({{chain}}){{thirdPlaceSuffix}}",
+    "structureHintThirdPlace": " · petite finale",
+    "structureHintNoThirdPlace": " · pas de petite finale",
     "thirdPlace": "Petite finale",
-    "thirdPlaceHint": "Ajoute une petite finale lorsque la finale vient de deux demi-finales.",
+    "thirdPlaceHint": "Lorsque la finale vient de deux demi-finales.",
     "editImpact": "Modifier le nombre de tours reconstruit les tours suivants en conservant le tour 1.",
+    "rebuildSubmit": "Reconstruire",
+    "saveSubmit": "Enregistrer",
     "startLaterRoundsEmpty": "Les tours suivants n’ont pas encore de matchs. Vous pouvez démarrer la phase ; matérialisez chaque tour quand les équipes sont connues."
   },
   "skeleton": {
