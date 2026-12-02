@@ -650,6 +650,18 @@
 
 .schematic-cup__feed-wire[data-feed-outcome='Loser'] {
   stroke: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-border));
+  stroke-dasharray: 4 3;
+}
+
+.schematic-cup__third-place-label {
+  position: absolute;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  pointer-events: none;
 }
 
 .schematic-cup__match-n {

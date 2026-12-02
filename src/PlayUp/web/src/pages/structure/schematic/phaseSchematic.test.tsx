@@ -1204,14 +1204,16 @@ describe('PhaseSchematic', () => {
       ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
       ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
       ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
-      cupSlot('PF-S1', 3),
-      cupSlot('PF-S2', 3),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T4-S${i + 1}`, 3)),
+      cupSlot('PF-S1', 4),
+      cupSlot('PF-S2', 4),
     ];
     const connections = [
       cupConnection(0, 'S1', 'S2', 'P1'),
       cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
       cupConnection(1, 'T2-S3', 'T2-S4', 'T2-P2'),
-      cupConnection(3, 'PF-S1', 'PF-S2', 'PF-P1'),
+      cupConnection(3, 'T4-S1', 'T4-S2', 'T4-P1'),
+      cupConnection(4, 'PF-S1', 'PF-S2', 'PF-P1'),
     ];
     const feedWires = [
       {

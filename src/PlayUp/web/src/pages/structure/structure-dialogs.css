@@ -843,9 +843,9 @@
   z-index: 1;
   align-self: center;
   justify-self: stretch;
-  width: calc(100% - var(--cup-custom-check-reserve));
+  width: calc(100% - var(--cup-custom-check-reserve) - 2 * var(--space-12));
   min-width: 0;
-  padding-inline-start: var(--space-12);
+  margin-inline: var(--space-12) var(--cup-custom-check-reserve);
   box-sizing: border-box;
   pointer-events: none;
 }
