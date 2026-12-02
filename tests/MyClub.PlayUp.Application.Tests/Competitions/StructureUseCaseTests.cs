@@ -119,7 +119,8 @@ public sealed class StructureUseCaseTests
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.EntryMaxBelowOccupying);
-        competition.Regulation.EntryRules.MaximumTeams.Should().Be(64);
+        competition.Regulation.EntryRules.MaximumTeams.Should().Be(
+            EntryRules.DefaultMaximumTeams);
     }
 
     [Fact]

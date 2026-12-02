@@ -24,6 +24,24 @@ public sealed class EntryRulesTests
         rules.MaximumTeams.Should().Be(16);
     }
 
+    [Fact]
+    public void Constructor_accepts_maximum_teams_cap()
+    {
+        var rules = new EntryRules(2, EntryRules.MaxMaximumTeams);
+
+        rules.MaximumTeams.Should().Be(256);
+    }
+
+    [Fact]
+    public void Constructor_rejects_maximum_teams_above_cap()
+    {
+        var act = () => new EntryRules(2, EntryRules.MaxMaximumTeams + 1);
+
+        var ex = act.Should().Throw<DomainException>().Which;
+        ex.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        ex.Message.Should().Contain("256");
+    }
+
     [Theory]
     [InlineData(0, 16)]
     [InlineData(8, 4)]

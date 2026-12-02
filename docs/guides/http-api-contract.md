@@ -75,7 +75,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
       "prominence": "Present",
       "competition": {
         "minimumTeams": 2,
-        "maximumTeams": 64,
+        "maximumTeams": 256,
         "durationPerPeriod": 45,
         "numberOfPeriods": 2,
         "winPoints": 3,

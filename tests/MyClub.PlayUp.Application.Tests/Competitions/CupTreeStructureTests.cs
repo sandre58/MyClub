@@ -110,6 +110,8 @@ public sealed class CupTreeStructureTests
     {
         var act = () => StructureIntent.CupTree(129, 1, thirdPlaceEnabled: false);
 
-        act.Should().Throw<ApplicationFailureException>();
+        var failure = act.Should().Throw<ApplicationFailureException>().Which;
+        failure.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        failure.Message.Should().Contain("128");
     }
 }

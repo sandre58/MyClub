@@ -14,6 +14,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <see cref="DisciplinaryRules"/>; empty = <see cref="DisciplinaryRules.None"/>;
 /// non-empty = replace catalogue.
 /// Extra time / shootout: omit or null = disabled; send values when enabled.
+/// Entry bounds: minimum teams ≥ 1; maximum teams 1–256 (≥ minimum).
 /// </summary>
 public sealed record ReplaceRegulationRequest(
     int MinimumTeams,

@@ -23,6 +23,10 @@ describe('Icon', () => {
       expect(svg, size).not.toBeNull();
       expect(svg, size).toHaveAttribute('width', px);
       expect(svg, size).toHaveAttribute('height', px);
+      expect(svg, size).toHaveStyle({
+        width: `${px}px`,
+        height: `${px}px`,
+      });
       unmount();
     }
   });

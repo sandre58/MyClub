@@ -191,6 +191,52 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
     }
 
     [IntegrationFact]
+    public async Task Replace_regulation_accepts_maximum_teams_capAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "EntryCap256");
+
+        using var response = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: EntryRules.MaxMaximumTeams,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
+        view!.Regulation.MaximumTeams.Should().Be(EntryRules.MaxMaximumTeams);
+    }
+
+    [IntegrationFact]
+    public async Task Replace_regulation_rejects_maximum_teams_above_capAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "EntryCap257");
+
+        using var response = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: EntryRules.MaxMaximumTeams + 1,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [IntegrationFact]
     public async Task Replace_regulation_allowed_types_roundtrip_and_preserve_when_omittedAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);

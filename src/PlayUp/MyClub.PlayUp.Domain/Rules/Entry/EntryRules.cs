@@ -13,11 +13,17 @@ namespace MyClub.PlayUp.Domain.Rules;
 /// </summary>
 public sealed record EntryRules
 {
+    /// <summary>Default maximum teams for new competitions (aligned with shaped cup tree capacity).</summary>
+    public const int DefaultMaximumTeams = 256;
+
+    /// <summary>Upper bound for <see cref="MaximumTeams"/> on a competition.</summary>
+    public const int MaxMaximumTeams = 256;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="EntryRules"/> class.
     /// </summary>
     /// <param name="minimumTeams">Minimum number of teams (≥ 1).</param>
-    /// <param name="maximumTeams">Maximum number of teams (≥ <paramref name="minimumTeams"/>).</param>
+    /// <param name="maximumTeams">Maximum number of teams (≥ <paramref name="minimumTeams"/>, ≤ <see cref="MaxMaximumTeams"/>).</param>
     public EntryRules(int minimumTeams, int maximumTeams)
     {
         if (minimumTeams < 1)
@@ -31,6 +37,13 @@ public sealed record EntryRules
         {
             throw new DomainException(
                 "Maximum teams must be greater than or equal to minimum teams.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+
+        if (maximumTeams > MaxMaximumTeams)
+        {
+            throw new DomainException(
+                $"Maximum teams cannot exceed {MaxMaximumTeams}.",
                 RulesErrorCodes.EntryRulesInvalid);
         }
 

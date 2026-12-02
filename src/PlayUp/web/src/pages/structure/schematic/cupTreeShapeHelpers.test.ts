@@ -41,7 +41,7 @@ describe('isValidCupTreeShape', () => {
     expect(isValidCupTreeShape(8, 3, true)).toBe(false);
   });
 
-  it('accepts confrontations up to domain max when halving math works', () => {
+  it('accepts confrontations up to supported max when halving math works', () => {
     expect(
       isValidCupTreeShape(48, computeMaxCompetitiveRoundCount(48), false),
     ).toBe(true);
@@ -50,7 +50,7 @@ describe('isValidCupTreeShape', () => {
     ).toBe(true);
   });
 
-  it('rejects confrontations above domain max', () => {
+  it('rejects confrontations above supported max', () => {
     expect(isValidCupTreeShape(129, 1, false)).toBe(false);
   });
 });
