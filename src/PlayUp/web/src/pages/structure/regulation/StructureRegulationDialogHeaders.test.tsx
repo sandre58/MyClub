@@ -286,11 +286,7 @@ describe.each(['fr', 'en'] as const)(
         name: copy.cupShape.firstRoundConfrontations,
       });
       for (const radio of within(confrontationGroup).getAllByRole('radio')) {
-        if (radio instanceof HTMLButtonElement) {
-          expect(radio).toBeDisabled();
-        } else {
-          expect(radio).toHaveAttribute('aria-disabled', 'true');
-        }
+        expect(radio).toBeDisabled();
       }
     });
   },

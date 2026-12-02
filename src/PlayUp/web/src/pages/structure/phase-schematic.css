@@ -552,6 +552,11 @@
   overflow: visible;
 }
 
+.schematic-cup-fit__inner {
+  flex: none;
+  overflow: visible;
+}
+
 .schematic-cup-fit .regulation-schematic--cup {
   min-height: 0;
   width: auto;

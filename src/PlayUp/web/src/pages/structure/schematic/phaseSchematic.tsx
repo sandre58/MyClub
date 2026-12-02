@@ -918,11 +918,14 @@ function CupSchematic({
     />
   );
 
+  const layoutWidth = naturalSize.width * scale;
+  const layoutHeight = naturalSize.height * scale;
+
   return (
     <div
       ref={viewportRef}
       className={
-        scroll || isMulti
+        scroll
           ? 'schematic-cup-fit schematic-cup-fit--scroll'
           : 'schematic-cup-fit'
       }
@@ -930,13 +933,21 @@ function CupSchematic({
       <div
         className="schematic-cup-fit__scale"
         style={{
-          width: naturalSize.width,
-          height: naturalSize.height,
-          transform: scale !== 1 ? `scale(${scale})` : undefined,
-          transformOrigin: 'top center',
+          width: layoutWidth,
+          height: layoutHeight,
         }}
       >
-        {body}
+        <div
+          className="schematic-cup-fit__inner"
+          style={{
+            width: naturalSize.width,
+            height: naturalSize.height,
+            transform: scale !== 1 ? `scale(${scale})` : undefined,
+            transformOrigin: 'top left',
+          }}
+        >
+          {body}
+        </div>
       </div>
     </div>
   );

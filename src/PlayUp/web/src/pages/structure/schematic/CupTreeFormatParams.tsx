@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { CheckIcon } from '../../../design-system/icons/contentIcons';
 import { Field } from '../../../design-system/components/Field';
 import { InputNumber } from '../../../design-system/components/InputNumber';
 import { SwitchPanel } from '../../../design-system/components/SwitchPanel';
@@ -52,6 +51,7 @@ export function CupTreeFormatParams({
 }: Props) {
   const { t } = useTranslation('structure');
   const customInputId = useId();
+  const customRadioId = useId();
   const [customActive, setCustomActive] = useState(
     () => !isQuickFirstRoundConfrontations(state.firstRoundConfrontations),
   );
@@ -129,35 +129,35 @@ export function CupTreeFormatParams({
             />
           ))}
           <div
-            role="radio"
-            aria-checked={customSelected}
-            aria-label={t('cupShape.customTile')}
-            aria-disabled={lockFirstRound || undefined}
-            tabIndex={lockFirstRound ? undefined : 0}
-            className="ds-choice-tile ds-choice-tile--inline structure-cup-shape__custom-tile"
+            className="structure-cup-shape__custom-option"
             data-selected={customSelected ? 'true' : 'false'}
-            data-disabled={lockFirstRound ? 'true' : 'false'}
-            onClick={() => {
-              if (lockFirstRound) return;
-              setCustomActive(true);
-            }}
-            onKeyDown={(event) => {
-              if (lockFirstRound) return;
-              if (event.key === ' ' || event.key === 'Enter') {
-                event.preventDefault();
-                setCustomActive(true);
-              }
-            }}
           >
-            <span className="ds-choice-tile__label">
-              {customSelected ? (
+            <ChoiceTile
+              id={customRadioId}
+              role="radio"
+              layout="inline"
+              reserveSelectionMark
+              label={t('cupShape.customTile')}
+              selected={customSelected}
+              disabled={lockFirstRound}
+              onChange={(selected) => {
+                if (!selected || lockFirstRound) return;
+                setCustomActive(true);
+              }}
+            />
+            {customSelected && !lockFirstRound ? (
+              <div
+                className="structure-cup-shape__custom-input"
+                onPointerDown={(event) => event.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
+              >
                 <InputNumber
                   id={customInputId}
                   min={MIN_FIRST_ROUND_CONFRONTATIONS}
                   max={MAX_FIRST_ROUND_CONFRONTATIONS}
                   value={state.firstRoundConfrontations}
                   disabled={lockFirstRound}
-                  aria-label={t('cupShape.customTile')}
+                  aria-labelledby={customRadioId}
                   controlsLayout="split"
                   onChange={(value) => {
                     if (value == null || lockFirstRound) return;
@@ -173,19 +173,8 @@ export function CupTreeFormatParams({
                     );
                   }}
                 />
-              ) : (
-                <span className="ds-choice-tile__title">
-                  {t('cupShape.customTile')}
-                </span>
-              )}
-            </span>
-            <span
-              className="ds-choice-tile__check"
-              data-reserved={customSelected ? undefined : 'true'}
-              aria-hidden="true"
-            >
-              {customSelected ? <CheckIcon size="sm" /> : null}
-            </span>
+              </div>
+            ) : null}
           </div>
         </div>
       </Field>

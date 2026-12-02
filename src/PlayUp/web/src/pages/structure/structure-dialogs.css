@@ -807,22 +807,57 @@
   position: relative;
 }
 
-.structure-cup-shape__confrontation-tiles .ds-choice-tile__check,
-.structure-cup-shape__custom-tile .ds-choice-tile__check {
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__label {
+  padding-inline-end: calc(1rem + var(--space-12));
+  min-width: 0;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__check {
   position: absolute;
-  top: var(--space-8);
-  right: var(--space-8);
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-8);
   margin: 0;
+  transform: translateY(-50%);
 }
 
-.structure-cup-shape__custom-tile {
+.structure-cup-shape__custom-option {
+  display: grid;
+  grid-template-areas: 'main';
+  min-width: 0;
   width: 100%;
-  cursor: pointer;
 }
 
-.structure-cup-shape__custom-tile .ds-input-number {
+.structure-cup-shape__custom-option > .ds-choice-tile {
+  grid-area: main;
+  width: 100%;
+}
+
+.structure-cup-shape__custom-option[data-selected='true'] .ds-choice-tile__title {
+  visibility: hidden;
+}
+
+.structure-cup-shape__custom-input {
+  --cup-custom-check-reserve: calc(1rem + var(--space-12) + 1.75rem);
+
+  grid-area: main;
+  z-index: 1;
+  align-self: center;
+  justify-self: stretch;
+  width: calc(100% - var(--cup-custom-check-reserve));
+  min-width: 0;
+  padding-inline-start: var(--space-12);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.structure-cup-shape__custom-input .ds-input-number {
   width: 100%;
   min-width: 0;
+  pointer-events: auto;
+}
+
+.structure-cup-shape__custom-option .ds-choice-tile__check {
+  z-index: 2;
 }
 
 .structure-add-phase__bracket-tiles--cup-rounds {
@@ -833,8 +868,21 @@
 }
 
 .structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile {
+  position: relative;
   flex: 1 1 0;
   min-width: 2.75rem;
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile__label {
+  padding-inline-end: calc(1rem + var(--space-12));
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile__check {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-8);
+  margin: 0;
+  transform: translateY(-50%);
 }
 
 .structure-qualification__scope-tiles .ds-choice-tile {

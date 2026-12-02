@@ -215,7 +215,7 @@
     "teamsFromConfrontations": "{{teams}} teams",
     "customTile": "Custom",
     "roundCount": "Number of rounds",
-    "structureHint": "{{teams}} teams · {{confrontations}} confrontations at round 1 · {{roundCount}} rounds ({{chain}}){{thirdPlaceSuffix}}",
+    "structureHint": "{{teams}} teams · {{confrontations}} confrontations · {{roundCount}} rounds ({{chain}}){{thirdPlaceSuffix}}",
     "structureHintThirdPlace": " · third-place match",
     "structureHintNoThirdPlace": " · no third-place match",
     "thirdPlace": "Third-place match",
