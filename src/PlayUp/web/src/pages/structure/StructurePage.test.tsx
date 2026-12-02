@@ -1015,7 +1015,7 @@ describe('StructurePage Structure hub', () => {
       within(createDialog).queryByText(/Aucun type sélectionné/i),
     ).not.toBeInTheDocument();
     expect(
-      within(createDialog).getByLabelText(/Confrontations au tour 1/i),
+      within(createDialog).getByLabelText(/Nombre de confrontations/i),
     ).toBeInTheDocument();
     expect(
       within(createDialog).queryByRole('button', { name: /Continuer/i }),

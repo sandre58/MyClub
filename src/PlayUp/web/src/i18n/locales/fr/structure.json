@@ -208,10 +208,10 @@
     "bracketHint": "Puissance de 2 entre 2 et 64."
   },
   "cupShape": {
-    "firstRoundConfrontations": "Confrontations au tour 1",
-    "firstRoundConfrontationsHint": "Confrontations (pas d’équipes). Personnalisé : de {{min}} à {{max}} confrontations.",
+    "firstRoundConfrontations": "Nombre de confrontations",
     "firstRoundLockedHint": "Les confrontations du tour 1 sont figées ; utilisez Reconstruire pour les modifier.",
     "confrontationsTile": "{{count}}",
+    "confrontationsTileWithTeams": "{{count}} · {{teams}} équipes",
     "teamsFromConfrontations": "{{teams}} équipes",
     "customTile": "Personnalisé",
     "roundCount": "Nombre de tours",

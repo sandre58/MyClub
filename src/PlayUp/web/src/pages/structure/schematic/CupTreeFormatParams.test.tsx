@@ -45,8 +45,7 @@ describe('CupTreeFormatParams', () => {
     ).toBeInTheDocument();
   });
 
-  it('exposes third place as visible but disabled for 12 custom shape', async () => {
-    const user = userEvent.setup();
+  it('exposes third place as visible but disabled for 12 custom shape', () => {
     let state = {
       ...defaultSkeletonForm('Cup'),
       firstRoundConfrontations: 12,
@@ -61,14 +60,13 @@ describe('CupTreeFormatParams', () => {
       <CupTreeFormatParams state={state} onChange={onChange} />,
     );
 
-    await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
     expect(state.firstRoundConfrontations).toBe(12);
     expect(state.cupRoundCount).toBe(3);
 
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const thirdPlace = screen.getByRole('checkbox', { name: 'Petite finale' });
+    const thirdPlace = screen.getByRole('switch', { name: 'Petite finale' });
     expect(thirdPlace).toBeInTheDocument();
-    expect(thirdPlace).toHaveAttribute('aria-disabled', 'true');
+    expect(thirdPlace).toBeDisabled();
   });
 
   it('custom value 48 yields five round tiles and valid submit', async () => {
@@ -145,9 +143,9 @@ describe('CupTreeFormatParams', () => {
     });
 
     render(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const fourConfrontations = screen
-      .getAllByRole('radio', { name: '4' })
-      .find((node) => node.textContent?.includes('8 équipes'));
+    const fourConfrontations = screen.getByRole('radio', {
+      name: '4 · 8 équipes',
+    });
     expect(fourConfrontations).toBeDefined();
     await user.click(fourConfrontations!);
     expect(state.cupRoundCount).toBe(2);
@@ -166,10 +164,10 @@ describe('CupTreeFormatParams', () => {
     });
 
     render(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const twoConfrontations = screen
-      .getAllByRole('radio', { name: '2' })
-      .find((node) => node.textContent?.includes('4 équipes'));
-    await user.click(twoConfrontations!);
+    const twoConfrontations = screen.getByRole('radio', {
+      name: '2 · 4 équipes',
+    });
+    await user.click(twoConfrontations);
     expect(state.firstRoundConfrontations).toBe(2);
     expect(state.cupRoundCount).toBe(2);
     expect(cupRoundCountOptions(2)).toEqual([1, 2]);
@@ -191,10 +189,14 @@ describe('CupTreeFormatParams', () => {
     );
 
     const confrontationGroup = screen.getByRole('radiogroup', {
-      name: 'Confrontations au tour 1',
+      name: 'Nombre de confrontations',
     });
     for (const radio of within(confrontationGroup).getAllByRole('radio')) {
-      expect(radio).toBeDisabled();
+      if (radio instanceof HTMLButtonElement) {
+        expect(radio).toBeDisabled();
+      } else {
+        expect(radio).toHaveAttribute('aria-disabled', 'true');
+      }
     }
     expect(screen.queryByRole('textbox')).toBeNull();
   });

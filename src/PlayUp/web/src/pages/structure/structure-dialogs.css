@@ -803,6 +803,40 @@
   width: 100%;
 }
 
+.structure-cup-shape__confrontation-tiles .ds-choice-tile {
+  position: relative;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__check,
+.structure-cup-shape__custom-tile .ds-choice-tile__check {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  margin: 0;
+}
+
+.structure-cup-shape__custom-tile {
+  width: 100%;
+  cursor: pointer;
+}
+
+.structure-cup-shape__custom-tile .ds-input-number {
+  width: 100%;
+  min-width: 0;
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-8);
+  overflow-x: auto;
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile {
+  flex: 1 1 0;
+  min-width: 2.75rem;
+}
+
 .structure-qualification__scope-tiles .ds-choice-tile {
   width: 100%;
   height: 100%;

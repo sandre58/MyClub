@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
+import { CheckIcon } from '../../../design-system/icons/contentIcons';
 import { Field } from '../../../design-system/components/Field';
 import { InputNumber } from '../../../design-system/components/InputNumber';
+import { SwitchPanel } from '../../../design-system/components/SwitchPanel';
 import type { SkeletonFormState } from './structureSkeletonForm';
 import {
   CUP_FIRST_ROUND_QUICK_TILES,
@@ -34,6 +36,13 @@ function syncRoundCount(
   const thirdPlace =
     state.thirdPlace && thirdPlaceIsAvailable(confrontations, nextRound);
   return { cupRoundCount: nextRound, thirdPlace };
+}
+
+function clampConfrontations(value: number): number {
+  return Math.min(
+    MAX_FIRST_ROUND_CONFRONTATIONS,
+    Math.max(MIN_FIRST_ROUND_CONFRONTATIONS, value),
+  );
 }
 
 export function CupTreeFormatParams({
@@ -72,12 +81,17 @@ export function CupTreeFormatParams({
     confrontations: number,
     preserveRound: boolean,
   ) => {
+    const clamped = clampConfrontations(confrontations);
     onChange({
       ...state,
-      firstRoundConfrontations: confrontations,
-      ...syncRoundCount(state, confrontations, preserveRound),
+      firstRoundConfrontations: clamped,
+      ...syncRoundCount(state, clamped, preserveRound),
     });
   };
+
+  const customSelected =
+    customActive ||
+    !isQuickFirstRoundConfrontations(state.firstRoundConfrontations);
 
   return (
     <>
@@ -85,16 +99,11 @@ export function CupTreeFormatParams({
         label={t('cupShape.firstRoundConfrontations')}
         required
         message={
-          lockFirstRound
-            ? t('cupShape.firstRoundLockedHint')
-            : t('cupShape.firstRoundConfrontationsHint', {
-                min: MIN_FIRST_ROUND_CONFRONTATIONS,
-                max: MAX_FIRST_ROUND_CONFRONTATIONS,
-              })
+          lockFirstRound ? t('cupShape.firstRoundLockedHint') : undefined
         }
       >
         <div
-          className="structure-add-phase__bracket-tiles"
+          className="structure-add-phase__bracket-tiles structure-cup-shape__confrontation-tiles"
           role="radiogroup"
           aria-label={t('cupShape.firstRoundConfrontations')}
         >
@@ -102,11 +111,12 @@ export function CupTreeFormatParams({
             <ChoiceTile
               key={count}
               role="radio"
-              label={t('cupShape.confrontationsTile', { count })}
-              description={t('cupShape.teamsFromConfrontations', {
+              layout="inline"
+              reserveSelectionMark
+              label={t('cupShape.confrontationsTileWithTeams', {
+                count,
                 teams: count * 2,
               })}
-              layout="inline"
               selected={
                 state.firstRoundConfrontations === count && !customActive
               }
@@ -118,40 +128,71 @@ export function CupTreeFormatParams({
               }}
             />
           ))}
-          <ChoiceTile
+          <div
             role="radio"
-            label={t('cupShape.customTile')}
-            layout="inline"
-            selected={
-              customActive ||
-              !isQuickFirstRoundConfrontations(state.firstRoundConfrontations)
-            }
-            disabled={lockFirstRound}
-            onChange={(selected) => {
-              if (!selected || lockFirstRound) return;
+            aria-checked={customSelected}
+            aria-label={t('cupShape.customTile')}
+            aria-disabled={lockFirstRound || undefined}
+            tabIndex={lockFirstRound ? undefined : 0}
+            className="ds-choice-tile ds-choice-tile--inline structure-cup-shape__custom-tile"
+            data-selected={customSelected ? 'true' : 'false'}
+            data-disabled={lockFirstRound ? 'true' : 'false'}
+            onClick={() => {
+              if (lockFirstRound) return;
               setCustomActive(true);
             }}
-          />
-        </div>
-        {customActive && !lockFirstRound ? (
-          <div className="structure-cup-shape__custom-input">
-            <InputNumber
-              id={customInputId}
-              min={MIN_FIRST_ROUND_CONFRONTATIONS}
-              max={MAX_FIRST_ROUND_CONFRONTATIONS}
-              value={state.firstRoundConfrontations}
-              onChange={(value) => {
-                const confrontations = value ?? state.firstRoundConfrontations;
-                pickConfrontations(confrontations, true);
-              }}
-            />
+            onKeyDown={(event) => {
+              if (lockFirstRound) return;
+              if (event.key === ' ' || event.key === 'Enter') {
+                event.preventDefault();
+                setCustomActive(true);
+              }
+            }}
+          >
+            <span className="ds-choice-tile__label">
+              {customSelected ? (
+                <InputNumber
+                  id={customInputId}
+                  min={MIN_FIRST_ROUND_CONFRONTATIONS}
+                  max={MAX_FIRST_ROUND_CONFRONTATIONS}
+                  value={state.firstRoundConfrontations}
+                  disabled={lockFirstRound}
+                  aria-label={t('cupShape.customTile')}
+                  controlsLayout="split"
+                  onChange={(value) => {
+                    if (value == null || lockFirstRound) return;
+                    pickConfrontations(value, true);
+                  }}
+                  onBlur={(event) => {
+                    const parsed = Number(event.target.value);
+                    pickConfrontations(
+                      Number.isFinite(parsed)
+                        ? parsed
+                        : state.firstRoundConfrontations,
+                      true,
+                    );
+                  }}
+                />
+              ) : (
+                <span className="ds-choice-tile__title">
+                  {t('cupShape.customTile')}
+                </span>
+              )}
+            </span>
+            <span
+              className="ds-choice-tile__check"
+              data-reserved={customSelected ? undefined : 'true'}
+              aria-hidden="true"
+            >
+              {customSelected ? <CheckIcon size="sm" /> : null}
+            </span>
           </div>
-        ) : null}
+        </div>
       </Field>
 
       <Field label={t('cupShape.roundCount')} required>
         <div
-          className="structure-add-phase__bracket-tiles"
+          className="structure-add-phase__bracket-tiles structure-add-phase__bracket-tiles--cup-rounds"
           role="radiogroup"
           aria-label={t('cupShape.roundCount')}
         >
@@ -161,6 +202,7 @@ export function CupTreeFormatParams({
               role="radio"
               label={String(count)}
               layout="inline"
+              reserveSelectionMark
               selected={state.cupRoundCount === count}
               onChange={(selected) => {
                 if (!selected) return;
@@ -180,24 +222,21 @@ export function CupTreeFormatParams({
         </div>
       </Field>
 
+      <SwitchPanel
+        title={t('cupShape.thirdPlace')}
+        description={t('cupShape.thirdPlaceHint')}
+        checked={state.thirdPlace && thirdPlaceAvailable}
+        disabled={!thirdPlaceAvailable}
+        onChange={(checked) => {
+          if (!thirdPlaceAvailable) return;
+          onChange({ ...state, thirdPlace: checked });
+        }}
+        switchLabel={t('cupShape.thirdPlace')}
+      />
+
       <p className="structure-qualification__field-hint" role="status">
         {structureHint}
       </p>
-
-      <Field label={t('cupShape.thirdPlace')}>
-        <ChoiceTile
-          label={t('cupShape.thirdPlace')}
-          description={t('cupShape.thirdPlaceHint')}
-          layout="inline"
-          selected={state.thirdPlace}
-          disabled={!thirdPlaceAvailable}
-          unavailable={!thirdPlaceAvailable}
-          onChange={(selected) => {
-            if (!thirdPlaceAvailable) return;
-            onChange({ ...state, thirdPlace: selected });
-          }}
-        />
-      </Field>
     </>
   );
 }

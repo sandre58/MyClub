@@ -208,10 +208,10 @@
     "bracketHint": "Power of two between 2 and 64."
   },
   "cupShape": {
-    "firstRoundConfrontations": "Round 1 confrontations",
-    "firstRoundConfrontationsHint": "Pairings (not teams). Custom: {{min}} to {{max}} confrontations.",
+    "firstRoundConfrontations": "Number of confrontations",
     "firstRoundLockedHint": "Round 1 confrontations are fixed; use Rebuild to change them.",
     "confrontationsTile": "{{count}}",
+    "confrontationsTileWithTeams": "{{count}} · {{teams}} teams",
     "teamsFromConfrontations": "{{teams}} teams",
     "customTile": "Custom",
     "roundCount": "Number of rounds",
