@@ -28,6 +28,7 @@ import {
 import '../phase-schematic.css';
 
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
+import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
 import {
   buildOrthoFeedWirePath,
   cupSlotLeftX,
@@ -811,7 +812,6 @@ function CupSchematic({
     columnRoundOrders.length > 0 ? Math.min(...columnRoundOrders) : 0;
   const multiRoundCount = multiColumns?.length ?? 0;
   const multiLeafCount = multiColumns?.[0]?.length ?? 0;
-  const fitColumnCount = cupFitColumnCount(multiRoundCount, multiLeafCount);
   const championPairTerminal = cupChampionPairTerminal(multiColumns, terminal);
   const [density, setDensity] = useState<SchematicDensity>('full');
   const [scale, setScale] = useState(1);
@@ -823,7 +823,7 @@ function CupSchematic({
     thirdPlaceCases != null && thirdPlaceCases.length > 0;
   const naturalSize = multiColumns
     ? measureCupMultiSize(
-        fitColumnCount,
+        multiRoundCount,
         multiLeafCount,
         metrics,
         championPairTerminal,
@@ -849,7 +849,7 @@ function CupSchematic({
         const m = cupMetrics(d);
         const size = multiColumns
           ? measureCupMultiSize(
-              fitColumnCount,
+              multiRoundCount,
               multiLeafCount,
               m,
               championPairTerminal,
@@ -867,7 +867,7 @@ function CupSchematic({
       const compact = cupMetrics('compact');
       const compactSize = multiColumns
         ? measureCupMultiSize(
-            fitColumnCount,
+            multiRoundCount,
             multiLeafCount,
             compact,
             championPairTerminal,
@@ -897,7 +897,7 @@ function CupSchematic({
     return () => ro.disconnect();
   }, [
     multiColumns,
-    fitColumnCount,
+    multiRoundCount,
     multiLeafCount,
     hasThirdPlaceBlock,
     schematic.cases.length,
@@ -940,6 +940,7 @@ function CupSchematic({
           ? 'schematic-cup-fit schematic-cup-fit--scroll'
           : 'schematic-cup-fit'
       }
+      data-cup-density={density}
     >
       <div
         className="schematic-cup-fit__scale"
@@ -962,19 +963,6 @@ function CupSchematic({
       </div>
     </div>
   );
-}
-
-/** Wider than a single column when many first-round pairs share one column (density fit). */
-function cupFitColumnCount(columnCount: number, leafCount: number): number {
-  if (columnCount > 1 || leafCount <= 2) {
-    return columnCount;
-  }
-  const pairCount = leafCount / 2;
-  if (pairCount <= 1) {
-    return columnCount;
-  }
-  const impliedDepth = Math.ceil(Math.log2(pairCount)) + 1;
-  return Math.max(columnCount, impliedDepth, 2);
 }
 
 function cupChampionPairTerminal(
@@ -1001,10 +989,12 @@ function measureCupMultiSize(
     pairCount * pairSpan +
     (pairCount - 1) * m.groupGap +
     (withThirdPlaceBlock ? measureThirdPlaceBlockHeight(m) : 0);
-  const lastWireEndX =
-    (roundCount - 1) * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
-  const trophyW = championPairTerminal ? 20 + 12 : 0;
-  return { width: lastWireEndX + trophyW, height };
+  const width = measureCupSchematicLayoutWidth(
+    roundCount,
+    championPairTerminal,
+    m,
+  );
+  return { width, height };
 }
 
 /**

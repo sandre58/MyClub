@@ -62,6 +62,22 @@ public sealed class EntryRulesTests
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 
+    [Fact]
+    public void EnsureCupBracketSizeFits_accepts_when_bracket_fits()
+    {
+        var rules = new EntryRules(2, 32);
+        var act = () => rules.EnsureCupBracketSizeFits(32);
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void EnsureCupBracketSizeFits_rejects_when_bracket_exceeds_maximum()
+    {
+        var rules = new EntryRules(2, 32);
+        var act = () => rules.EnsureCupBracketSizeFits(64);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
     [Theory]
     [InlineData(0, 16)]
     [InlineData(8, 4)]

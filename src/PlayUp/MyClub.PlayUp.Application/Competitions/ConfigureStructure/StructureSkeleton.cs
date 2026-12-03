@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -106,6 +107,7 @@ internal static class StructureSkeleton
     public static void Apply(
         Stage stage,
         StructureIntent intent,
+        EntryRules entryRules,
         StandingRules standingDefaults,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
@@ -119,6 +121,7 @@ internal static class StructureSkeleton
                 BuildGroups(stage, intent.GroupCount, intent.ParticipantsPerGroup, clock);
                 break;
             case StructureFormatKind.Cup:
+                EnsureCupIntentFitsEntryRules(entryRules, intent);
                 if (intent.IsCupTree)
                 {
                     BuildCupTree(stage, intent, clock, competitionStages);
@@ -180,6 +183,59 @@ internal static class StructureSkeleton
         }
 
         stage.SeedStandingRules(standingDefaults, clock);
+    }
+
+    internal static void EnsureCupIntentFitsEntryRules(
+        EntryRules entryRules,
+        StructureIntent intent)
+    {
+        if (intent.Format is not StructureFormatKind.Cup)
+        {
+            return;
+        }
+
+        try
+        {
+            if (intent.IsCupTree)
+            {
+                entryRules.EnsureCupTreeFirstRoundFits(intent.FirstRoundConfrontations!.Value);
+                return;
+            }
+
+            if (intent.BracketSize is int bracketSize)
+            {
+                entryRules.EnsureCupBracketSizeFits(bracketSize);
+            }
+        }
+        catch (DomainException ex)
+        {
+            throw new ApplicationFailureException(
+                ex.Message,
+                ex.Code ?? RulesErrorCodes.EntryRulesInvalid);
+        }
+    }
+
+    /// <summary>
+    /// Largest first-round entry slot count among cup stages (shaped tree or legacy bracket).
+    /// </summary>
+    public static int MaxCupFirstRoundEntrySlots(IReadOnlyList<Stage> stages)
+    {
+        var max = 0;
+        foreach (var stage in stages)
+        {
+            if (stage.CupShape is CupShape shape)
+            {
+                max = Math.Max(max, shape.EntrySlotCount);
+                continue;
+            }
+
+            if (InferFormat(stage) is StructureFormatKind.Cup && stage.Slots.Count > 0)
+            {
+                max = Math.Max(max, stage.Slots.Count);
+            }
+        }
+
+        return max;
     }
 
     private static void BuildChampionship(Stage stage, IClock clock)

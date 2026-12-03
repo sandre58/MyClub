@@ -21,7 +21,8 @@ public static class StructureIntentCupResolver
         int? bracketSize,
         int? firstRoundConfrontations,
         int? roundCount,
-        bool? thirdPlace)
+        bool? thirdPlace,
+        int? competitionMaximumTeams = null)
     {
         if (firstRoundConfrontations is not null)
         {
@@ -29,7 +30,12 @@ public static class StructureIntentCupResolver
             var maxRounds = CupShape.ComputeMaxCompetitiveRoundCount(confrontations);
             var competitiveRounds = roundCount ?? maxRounds;
             var third = thirdPlace ?? false;
-            return StructureIntent.CupTree(confrontations, competitiveRounds, third, stageName);
+            return StructureIntent.CupTree(
+                confrontations,
+                competitiveRounds,
+                third,
+                stageName,
+                competitionMaximumTeams);
         }
 
         if (bracketSize is null)
@@ -39,6 +45,6 @@ public static class StructureIntentCupResolver
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 
-        return StructureIntent.Cup(bracketSize.Value, stageName);
+        return StructureIntent.Cup(bracketSize.Value, stageName, competitionMaximumTeams);
     }
 }

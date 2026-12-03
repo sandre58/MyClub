@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -11,6 +14,11 @@ import {
 } from './cupTreeShapeHelpers';
 
 await i18n.changeLanguage('fr');
+
+const structureDialogsCss = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), '../structure-dialogs.css'),
+  'utf8',
+);
 
 describe('CupTreeFormatParams', () => {
   it('does not offer birth-mode tiles', () => {
@@ -193,18 +201,46 @@ describe('CupTreeFormatParams', () => {
       '.structure-cup-shape__confrontation-tiles',
     );
     expect(group).not.toBeNull();
-    const enabled = within(group as HTMLElement).getByRole('radio', {
-      name: '8 · 16 équipes',
-    });
     const capCopy = within(group as HTMLElement).getAllByText(
       'Max. 24 équipes',
     )[0]!;
     const disabled = capCopy.closest('.ds-choice-tile');
     expect(disabled).not.toBeNull();
     expect(disabled).toHaveAttribute('data-disabled', 'true');
-    expect(disabled!.getBoundingClientRect().height).toBe(
-      enabled.getBoundingClientRect().height,
+    const descriptions = within(group as HTMLElement).getAllByText(
+      /équipes|Max\./,
+      { selector: '.ds-choice-tile__description' },
     );
+    expect(descriptions.length).toBeGreaterThan(0);
+    for (const description of descriptions) {
+      expect(description).toHaveClass('ds-choice-tile__description');
+    }
+    expect(structureDialogsCss).toMatch(
+      /\.structure-cup-shape__confrontation-tiles \.ds-choice-tile__description\s*\{[^}]*white-space:\s*nowrap/,
+    );
+    expect(structureDialogsCss).toMatch(
+      /\.structure-cup-shape__confrontation-tiles \.ds-choice-tile\s*\{[^}]*min-height:\s*var\(--control-height\)/,
+    );
+  });
+
+  it('does not focus custom input when mounted already on custom confrontations', () => {
+    const onChange = vi.fn();
+    render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 10,
+          cupRoundCount: 3,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+      />,
+    );
+    const input = document.querySelector(
+      '.structure-cup-shape__custom-option input',
+    );
+    expect(input).not.toBeNull();
+    expect(document.activeElement).not.toBe(input);
   });
 
   it('keeps custom tile height aligned with quick confrontation tiles', async () => {

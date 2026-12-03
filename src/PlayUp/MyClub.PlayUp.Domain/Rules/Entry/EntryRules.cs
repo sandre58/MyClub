@@ -75,4 +75,18 @@ public sealed record EntryRules
                 RulesErrorCodes.EntryRulesInvalid);
         }
     }
+
+    /// <summary>
+    /// Ensures a legacy mono-round cup bracket does not exceed <see cref="MaximumTeams"/>.
+    /// </summary>
+    /// <param name="bracketSize">Legacy bracket slot count (power of two).</param>
+    public void EnsureCupBracketSizeFits(int bracketSize)
+    {
+        if (bracketSize > MaximumTeams)
+        {
+            throw new DomainException(
+                $"Cup bracket requires {bracketSize} entry slots but competition maximum teams is {MaximumTeams}.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+    }
 }

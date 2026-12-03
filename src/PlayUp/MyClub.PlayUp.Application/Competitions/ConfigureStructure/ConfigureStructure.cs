@@ -113,14 +113,14 @@ public static class ConfigureStructure
             rebuildImpact = StructureSkeleton.Clear(stage, clock, competitionStages);
         }
 
-        if (intent.IsCupTree)
-        {
-            competition.Regulation.EntryRules.EnsureCupTreeFirstRoundFits(
-                intent.FirstRoundConfrontations!.Value);
-        }
-
         var applyContext = stageCreated ? [stage] : competitionStages;
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, applyContext);
+        StructureSkeleton.Apply(
+            stage,
+            intent,
+            competition.Regulation.EntryRules,
+            competition.Regulation.StandingRules,
+            clock,
+            applyContext);
         return new ConfigureStructureResult(stage, stageCreated, rebuildImpact);
     }
 }

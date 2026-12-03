@@ -806,6 +806,9 @@
 .structure-cup-shape__confrontation-tiles .ds-choice-tile {
   position: relative;
   justify-content: flex-start;
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  box-sizing: border-box;
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile__label {

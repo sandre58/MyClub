@@ -129,7 +129,81 @@ public sealed class CupTreeStructureTests
 
         var act = () => ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [Fact]
+    public void AddCompetitionStage_rejects_cup_tree_when_first_round_exceeds_maximum_teams()
+    {
+        var regulation = new Regulation(
+            new EntryRules(2, 32),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+        var competition = CreateCompetition.Execute("Tree", regulation, _clock);
+        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+
+        var act = () => AddCompetitionStage.Execute(competition, intent, _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [Fact]
+    public void RebuildStageStructure_rejects_cup_tree_when_first_round_exceeds_maximum_teams()
+    {
+        var regulation = new Regulation(
+            new EntryRules(2, 32),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+        var competition = CreateCompetition.Execute("Tree", regulation, _clock);
+        var born = ConfigureStructure.Execute(
+            competition,
+            primaryStage: null,
+            StructureIntent.CupTree(4, 1, thirdPlaceEnabled: false),
+            _clock,
+            []);
+        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+
+        var act = () => RebuildStageStructure.Execute(
+            competition,
+            born.Stage,
+            intent,
+            _clock,
+            [born.Stage]);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [Fact]
+    public void AddCompetitionStage_rejects_legacy_bracket_when_size_exceeds_maximum_teams()
+    {
+        var regulation = new Regulation(
+            new EntryRules(2, 32),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+        var competition = CreateCompetition.Execute("Mono", regulation, _clock);
+
+        var act = () => AddCompetitionStage.Execute(competition, StructureIntent.Cup(64), _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [Fact]
+    public void ConfigureStructure_accepts_cup_tree_at_exact_maximum_teams()
+    {
+        var regulation = new Regulation(
+            new EntryRules(2, 64),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+        var competition = CreateCompetition.Execute("Tree", regulation, _clock);
+        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+
+        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []).Stage;
+
+        stage.CupShape!.FirstRoundConfrontations.Should().Be(32);
     }
 
     [Fact]

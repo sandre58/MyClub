@@ -124,6 +124,47 @@ public sealed class StructureUseCaseTests
     }
 
     [Fact]
+    public void ReplaceRegulation_rejects_maximum_below_cup_tree_entry_slots()
+    {
+        var competition = CreateCompetition.Execute("Tree", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            primaryStage: null,
+            StructureIntent.CupTree(16, 2, thirdPlaceEnabled: false),
+            _clock,
+            []).Stage;
+        var replacement = new Regulation(
+            new EntryRules(2, 16),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+
+        var act = () => ReplaceRegulation.Execute(competition, stages: [stage], replacement, _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [Fact]
+    public void ReplaceRegulation_allows_maximum_equal_to_cup_tree_entry_slots()
+    {
+        var competition = CreateCompetition.Execute("Tree", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            primaryStage: null,
+            StructureIntent.CupTree(16, 2, thirdPlaceEnabled: false),
+            _clock,
+            []).Stage;
+        var replacement = new Regulation(
+            new EntryRules(2, 32),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+
+        ReplaceRegulation.Execute(competition, stages: [stage], replacement, _clock);
+
+        competition.Regulation.EntryRules.MaximumTeams.Should().Be(32);
+    }
+
+    [Fact]
     public void ConfigureStructure_championship_builds_matchdays()
     {
         var situation = TestCompetition.Create("Champ", _clock)
