@@ -1481,7 +1481,8 @@ function CupMultiRoundSchematic({
             <g key="wire-third-place">
               {(() => {
                 const ys = thirdPlaceLayout.ys;
-                const x0 = thirdPlaceLayout.left + m.slotColW;
+                const pfColumnLeft = thirdPlaceLayout.left;
+                const x0 = pfColumnLeft + m.slotColW;
                 const xMid = x0 + m.colGap / 2;
                 const y1 = ys[0]!;
                 const y2 = ys[1]!;
@@ -1496,8 +1497,8 @@ function CupMultiRoundSchematic({
                     {label ? (
                       <PairOrdinalText
                         label={label}
-                        x={cupPairOrdinalLabelX(xMid, x0, 8)}
-                        y={mid - 5}
+                        x={cupPairOrdinalLabelX(xMid, pfColumnLeft, 8)}
+                        y={mid - 12}
                         textAnchor="middle"
                         productionState={resolvePairOrdinalState(
                           thirdPlaceConn,

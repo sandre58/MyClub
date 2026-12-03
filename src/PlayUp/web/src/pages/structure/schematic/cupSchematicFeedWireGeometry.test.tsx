@@ -137,8 +137,18 @@ describe('cupSchematicFeedWireGeometry', () => {
         checked += 1;
         const pfLeft = cupSlotLeftX(3, m);
         const junction = cupSlotRightX(3, m) + m.colGap / 2;
-        expect(x).toBeLessThanOrEqual(junction - 8);
-        expect(x).toBeGreaterThanOrEqual(pfLeft + 8);
+        expect(x).toBe(cupPairOrdinalLabelX(junction, pfLeft, 8));
+        const wire = text
+          .closest('g')
+          ?.querySelector('.schematic-cup__wire-line')
+          ?.getAttribute('d');
+        expect(wire).toBeTruthy();
+        const ysFromWire = [...wire!.matchAll(/M\s+[\d.]+\s+([\d.]+)/g)].map(
+          (match) => Number(match[1]),
+        );
+        expect(ysFromWire.length).toBeGreaterThanOrEqual(2);
+        const mid = (ysFromWire[0]! + ysFromWire[1]!) / 2;
+        expect(Number(text.getAttribute('y'))).toBe(mid - 12);
       }
     }
     expect(checked).toBeGreaterThan(0);
