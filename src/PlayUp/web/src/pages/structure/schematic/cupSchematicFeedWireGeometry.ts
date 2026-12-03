@@ -13,6 +13,14 @@ export function cupSlotRightX(col: number, m: CupColumnMetrics): number {
   return cupSlotLeftX(col, m) + m.slotColW;
 }
 
+/** Right end of the terminal junction wire (trophy lane) for the last bracket column. */
+export function cupTerminalWireEndX(
+  lastCol: number,
+  m: CupColumnMetrics,
+): number {
+  return lastCol * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
+}
+
 function findCupSlotColumnIndex(
   columns: (SchematicCase | null)[][],
   slotKey: string,
@@ -125,6 +133,12 @@ export type WireSegment =
   | { kind: 'M'; x: number; y: number };
 
 /** Parses simple M / H / V paths emitted by the cup schematic (no cubics). */
+export function pathHasHorizontalToX(d: string, x: number): boolean {
+  return parseWirePath(d).some(
+    (seg) => seg.kind === 'H' && Math.abs(seg.x2 - x) < 0.001,
+  );
+}
+
 export function parseWirePath(d: string): WireSegment[] {
   const tokens = d.trim().split(/[\s,]+/);
   const segments: WireSegment[] = [];

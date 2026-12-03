@@ -31,6 +31,7 @@ import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
   buildOrthoFeedWirePath,
   cupSlotLeftX,
+  cupTerminalWireEndX,
   resolveFeedWireSourceAnchor,
   resolveFeedWireTargetAnchor,
   cupSlotRightX,
@@ -1318,8 +1319,7 @@ function CupMultiRoundSchematic({
 
   const lastCol = columns.length - 1;
   const lastYs = columnYs[lastCol] ?? [];
-  const lastWireEndX =
-    lastCol * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
+  const lastWireEndX = cupTerminalWireEndX(lastCol, m);
   const trophySize = 20;
   const trophyLeft = lastWireEndX + 6;
   const trophyTop =
@@ -1444,16 +1444,29 @@ function CupMultiRoundSchematic({
                   const y2 = ys[pair * 2 + 1]!;
                   const mid = (y1 + y2) / 2;
                   const label = labelFromConnection(conn);
+                  const isLastCol = col === lastCol;
+                  const outgoingEndX =
+                    isLastCol && showTrophy
+                      ? lastWireEndX
+                      : !isLastCol
+                        ? nextColLeft
+                        : null;
+                  const outgoingSegment =
+                    outgoingEndX != null
+                      ? ` M ${xMid} ${mid} H ${outgoingEndX}`
+                      : '';
+                  const labelGapEnd =
+                    isLastCol && showTrophy ? lastWireEndX : nextColLeft;
                   return (
                     <g key={`w-${col}-${pair}`}>
                       <path
-                        d={`M ${x0} ${y1} H ${xMid} M ${x0} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2}`}
+                        d={`M ${x0} ${y1} H ${xMid} M ${x0} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2}${outgoingSegment}`}
                         className="schematic-cup__wire-line"
                       />
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={(xMid + nextColLeft) / 2}
+                          x={(xMid + labelGapEnd) / 2}
                           y={mid - 12}
                           textAnchor="middle"
                           productionState={resolvePairOrdinalState(

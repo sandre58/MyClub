@@ -3,7 +3,19 @@ import { describe, expect, it } from 'vitest';
 import i18n from '../../../i18n';
 import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
 import type { StageSchematic } from '../../../types';
+import {
+  cupTerminalWireEndX,
+  pathHasHorizontalToX,
+} from './cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
+
+const m = {
+  slotH: 48,
+  pairGap: 6,
+  groupGap: 16,
+  colGap: 76,
+  slotColW: 148,
+};
 
 await i18n.changeLanguage('fr');
 
@@ -44,6 +56,51 @@ describe('cup schematic golden host fixture', () => {
     expect(
       container.querySelectorAll('.schematic-cup__wire-line').length,
     ).toBeGreaterThan(0);
+  });
+
+  it('draws a terminal wire from the T4 junction toward the trophy', () => {
+    const schematic = hostFixture as StageSchematic;
+    const terminalX = cupTerminalWireEndX(3, m);
+    const { container } = render(
+      <PhaseSchematic schematic={schematic} terminal />,
+    );
+    const lines = container.querySelectorAll('.schematic-cup__wire-line');
+    expect(
+      [...lines].some((el) =>
+        pathHasHorizontalToX(el.getAttribute('d') ?? '', terminalX),
+      ),
+    ).toBe(true);
+    expect(screen.getByText('T4-P1')).toBeInTheDocument();
+  });
+
+  it('draws a terminal wire for 8-4 terminal cup without third place', () => {
+    const schematic = structuredClone(hostFixture) as StageSchematic;
+    schematic.cupShape = {
+      ...schematic.cupShape!,
+      thirdPlace: false,
+    };
+    schematic.cases = schematic.cases.filter(
+      (c) => !c.formPosition.slotKey?.startsWith('PF-'),
+    );
+    schematic.connections = schematic.connections.filter(
+      (c) => !c.pairKey?.startsWith('PF-'),
+    );
+    schematic.feedWires = (schematic.feedWires ?? []).filter(
+      (w) => !w.targetSlotKey.startsWith('PF-'),
+    );
+    const terminalX = cupTerminalWireEndX(3, m);
+    const { container } = render(
+      <PhaseSchematic schematic={schematic} terminal />,
+    );
+    expect(
+      container.querySelector('.schematic-cup__third-place-label'),
+    ).toBeNull();
+    const lines = container.querySelectorAll('.schematic-cup__wire-line');
+    expect(
+      [...lines].some((el) =>
+        pathHasHorizontalToX(el.getAttribute('d') ?? '', terminalX),
+      ),
+    ).toBe(true);
   });
 
   it('renders competitive final slots when third-place fixture is materialized', () => {

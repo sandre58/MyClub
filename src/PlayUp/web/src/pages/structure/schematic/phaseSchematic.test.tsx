@@ -10,6 +10,7 @@ import type {
 import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceContext';
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
+import { pathHasHorizontalToX } from './cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
@@ -108,6 +109,30 @@ describe('PhaseSchematic', () => {
     const { container } = render(<PhaseSchematic schematic={cupSchematic()} />);
     expect(container.querySelector('.schematic-cup__match-n')).toBeNull();
     expect(container.querySelector('.schematic-cup__pair-ordinal')).toBeNull();
+  });
+
+  it('draws a terminal wire from the single-round junction toward the trophy', () => {
+    const { container } = render(
+      <PhaseSchematic
+        terminal
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 1,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+          cases: [cupSlot('S1', 0), cupSlot('S2', 0)],
+          connections: [cupConnection(0, 'S1', 'S2', 'P1')],
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__trophy')).not.toBeNull();
+    const line = container.querySelector('.schematic-cup__wire-line');
+    expect(line).not.toBeNull();
+    const d = line!.getAttribute('d') ?? '';
+    const match = d.match(/H\s+([\d.]+)\s*$/);
+    expect(match).not.toBeNull();
+    expect(pathHasHorizontalToX(d, Number(match![1]))).toBe(true);
   });
 
   it('shows PairKey on wire when connection is materialized (no redundant Match #)', () => {
