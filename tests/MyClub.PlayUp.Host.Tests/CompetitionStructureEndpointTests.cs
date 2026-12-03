@@ -356,8 +356,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 RoundCount: 1,
                 ThirdPlace: false));
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        GetCode(await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options)!)
-            .Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 
     [IntegrationFact]
@@ -384,8 +384,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
             $"/competitions/{competitionId}/stages",
             new AddCompetitionStageRequest("Cup", "Big", BracketSize: 64));
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        GetCode(await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options)!)
-            .Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 
     [IntegrationFact]
@@ -416,8 +416,8 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
                 DrawPoints: 1,
                 LossPoints: 0));
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        GetCode(await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options)!)
-            .Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 
     [IntegrationFact]
