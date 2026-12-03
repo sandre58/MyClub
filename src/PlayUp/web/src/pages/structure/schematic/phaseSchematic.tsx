@@ -31,6 +31,7 @@ import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
   buildOrthoFeedWirePath,
   cupSlotLeftX,
+  cupPairOrdinalLabelX,
   cupTerminalWireEndX,
   resolveFeedWireSourceAnchor,
   resolveFeedWireTargetAnchor,
@@ -1445,17 +1446,11 @@ function CupMultiRoundSchematic({
                   const mid = (y1 + y2) / 2;
                   const label = labelFromConnection(conn);
                   const isLastCol = col === lastCol;
-                  const outgoingEndX =
-                    isLastCol && showTrophy
-                      ? lastWireEndX
-                      : !isLastCol
-                        ? nextColLeft
-                        : null;
                   const outgoingSegment =
-                    outgoingEndX != null
-                      ? ` M ${xMid} ${mid} H ${outgoingEndX}`
+                    isLastCol && showTrophy
+                      ? ` M ${xMid} ${mid} H ${lastWireEndX}`
                       : '';
-                  const labelGapEnd =
+                  const labelTowardX =
                     isLastCol && showTrophy ? lastWireEndX : nextColLeft;
                   return (
                     <g key={`w-${col}-${pair}`}>
@@ -1466,7 +1461,7 @@ function CupMultiRoundSchematic({
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={(xMid + labelGapEnd) / 2}
+                          x={cupPairOrdinalLabelX(xMid, labelTowardX, 8)}
                           y={mid - 12}
                           textAnchor="middle"
                           productionState={resolvePairOrdinalState(
@@ -1501,8 +1496,9 @@ function CupMultiRoundSchematic({
                     {label ? (
                       <PairOrdinalText
                         label={label}
-                        x={xMid + 6}
+                        x={cupPairOrdinalLabelX(xMid, x0, 8)}
                         y={mid - 5}
+                        textAnchor="middle"
                         productionState={resolvePairOrdinalState(
                           thirdPlaceConn,
                           label,

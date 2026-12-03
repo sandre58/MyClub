@@ -4,8 +4,11 @@ import i18n from '../../../i18n';
 import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
 import type { StageSchematic } from '../../../types';
 import {
+  countHorizontalSegmentsToX,
   cupJunctionX,
+  cupPairOrdinalLabelX,
   cupSlotLeftX,
+  cupSlotRightX,
   hasHorizontalInsideSlotColumn,
   hasHorizontalLeftOfJunction,
   isPointInsideSlotColumn,
@@ -21,6 +24,14 @@ const m = {
   groupGap: 16,
   colGap: 76,
   slotColW: 148,
+};
+
+const mCompact = {
+  slotH: 34,
+  pairGap: 5,
+  groupGap: 12,
+  colGap: 64,
+  slotColW: 112,
 };
 
 describe('cupSchematicFeedWireGeometry', () => {
@@ -74,22 +85,70 @@ describe('cupSchematicFeedWireGeometry', () => {
     }
   });
 
-  it('has at most one orthogonal trace per feed wire key', () => {
+  it('does not duplicate inter-column horizontals between pair wires and feeds', () => {
     const schematic = hostFixture as StageSchematic;
     const { container } = render(
       <PhaseSchematic schematic={schematic} terminal />,
     );
+    const feedDs = [
+      ...container.querySelectorAll('.schematic-cup__feed-wire'),
+    ].map((el) => el.getAttribute('d') ?? '');
+    const wireDs = [
+      ...container.querySelectorAll('.schematic-cup__wire-line'),
+    ].map((el) => el.getAttribute('d') ?? '');
     const winners = (schematic.feedWires ?? []).filter(
       (w) => w.outcome !== 'Loser',
     );
-    const rendered = container.querySelectorAll('.schematic-cup__feed-wire');
-    expect(rendered.length).toBe(winners.length);
-    const ds = new Set<string>();
-    for (const el of rendered) {
-      const d = el.getAttribute('d') ?? '';
-      expect(parseWirePath(d).length).toBeGreaterThan(0);
-      expect(ds.has(d)).toBe(false);
-      ds.add(d);
+    expect(feedDs.length).toBe(winners.length);
+    for (let col = 1; col <= 3; col += 1) {
+      const left = cupSlotLeftX(col, m);
+      expect(countHorizontalSegmentsToX(wireDs, left)).toBe(0);
+      expect(countHorizontalSegmentsToX(feedDs, left)).toBeGreaterThan(0);
     }
+    const ds = new Set([...feedDs, ...wireDs]);
+    expect(ds.size).toBe(feedDs.length + wireDs.length);
+  });
+
+  it('keeps pair ordinal labels at least 8px before the next column', () => {
+    const schematic = hostFixture as StageSchematic;
+    const { container } = render(
+      <PhaseSchematic schematic={schematic} terminal />,
+    );
+    let checked = 0;
+    for (const text of container.querySelectorAll(
+      '.schematic-cup__pair-ordinal',
+    )) {
+      const content = text.textContent ?? '';
+      if (!/^T[23]-P\d+$/.test(content) && content !== 'PF-P1') {
+        continue;
+      }
+      const x = Number(text.getAttribute('x'));
+      const col = content.startsWith('T2-')
+        ? 2
+        : content.startsWith('T3-')
+          ? 3
+          : null;
+      if (col != null) {
+        checked += 1;
+        expect(x).toBeLessThanOrEqual(cupSlotLeftX(col, m) - 8);
+        expect(x).toBeGreaterThanOrEqual(cupJunctionX(col - 1, m) + 8);
+      }
+      if (content === 'PF-P1') {
+        checked += 1;
+        const pfLeft = cupSlotLeftX(3, m);
+        const junction = cupSlotRightX(3, m) + m.colGap / 2;
+        expect(x).toBeLessThanOrEqual(junction - 8);
+        expect(x).toBeGreaterThanOrEqual(pfLeft + 8);
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('enforces 8px pair-ordinal margins under compact column metrics', () => {
+    const junction = cupJunctionX(0, mCompact);
+    const nextLeft = cupSlotLeftX(1, mCompact);
+    const labelX = cupPairOrdinalLabelX(junction, nextLeft, 8);
+    expect(labelX).toBeLessThanOrEqual(nextLeft - 8);
+    expect(labelX).toBeGreaterThanOrEqual(junction + 8);
   });
 });

@@ -21,6 +21,42 @@ export function cupTerminalWireEndX(
   return lastCol * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
 }
 
+/** `CupSingleRoundSchematic` trophy lane (fixed left inset in its SVG view box). */
+export function cupSingleRoundTerminalWireEndX(m: CupColumnMetrics): number {
+  return 2 + m.colGap;
+}
+
+/** Pair ordinal centered in a gap, at least `minGap` px from each edge. */
+export function cupPairOrdinalLabelX(
+  junctionX: number,
+  towardX: number,
+  minGap = 8,
+): number {
+  const low = Math.min(junctionX, towardX);
+  const high = Math.max(junctionX, towardX);
+  const innerLow = low + minGap;
+  const innerHigh = high - minGap;
+  if (innerHigh < innerLow) {
+    return (low + high) / 2;
+  }
+  return (innerLow + innerHigh) / 2;
+}
+
+export function countHorizontalSegmentsToX(
+  pathDs: readonly string[],
+  x: number,
+): number {
+  let count = 0;
+  for (const d of pathDs) {
+    for (const seg of parseWirePath(d)) {
+      if (seg.kind === 'H' && Math.abs(seg.x2 - x) < 0.001) {
+        count += 1;
+      }
+    }
+  }
+  return count;
+}
+
 function findCupSlotColumnIndex(
   columns: (SchematicCase | null)[][],
   slotKey: string,

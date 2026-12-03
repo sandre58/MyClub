@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
 import { Field } from '../../../design-system/components/Field';
@@ -93,6 +93,12 @@ export function CupTreeFormatParams({
   const customSelected =
     customActive ||
     !isQuickFirstRoundConfrontations(state.firstRoundConfrontations);
+
+  useEffect(() => {
+    if (customSelected && !lockFirstRound) {
+      focusCustomInput();
+    }
+  }, [customSelected, lockFirstRound, focusCustomInput]);
 
   return (
     <>

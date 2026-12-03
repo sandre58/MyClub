@@ -220,8 +220,7 @@
     "thirdPlaceHint": "Lorsque la finale vient de deux demi-finales.",
     "editImpact": "Modifier le nombre de tours reconstruit les tours suivants en conservant le tour 1.",
     "rebuildSubmit": "Reconstruire",
-    "saveSubmit": "Enregistrer",
-    "startLaterRoundsEmpty": "Les tours suivants n’ont pas encore de matchs. Vous pouvez démarrer la phase ; matérialisez chaque tour quand les équipes sont connues."
+    "saveSubmit": "Enregistrer"
   },
   "skeleton": {
     "wizardIdentityLede": "Nommez la phase et choisissez son type.",

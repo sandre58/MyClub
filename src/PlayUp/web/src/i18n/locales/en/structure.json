@@ -220,8 +220,7 @@
     "thirdPlaceHint": "When the final comes from two semi-finals.",
     "editImpact": "Changing tour count rebuilds later rounds from the same tour 1 confrontations.",
     "rebuildSubmit": "Rebuild",
-    "saveSubmit": "Save",
-    "startLaterRoundsEmpty": "Later rounds have no matches yet. You can still start the phase; materialize each round when teams are known."
+    "saveSubmit": "Save"
   },
   "skeleton": {
     "wizardIdentityLede": "Name the phase and choose its type.",

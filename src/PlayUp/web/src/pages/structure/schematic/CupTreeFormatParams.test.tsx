@@ -175,6 +175,135 @@ describe('CupTreeFormatParams', () => {
     expect(cupRoundCountOptions(2)).toEqual([1, 2]);
   });
 
+  it('keeps custom tile height aligned with quick confrontation tiles', async () => {
+    const user = userEvent.setup();
+    let state = {
+      ...defaultSkeletonForm('Cup'),
+      firstRoundConfrontations: 8,
+      cupRoundCount: 4,
+      thirdPlace: false,
+    };
+    const onChange = vi.fn((next: typeof state) => {
+      state = next;
+    });
+
+    const { container, rerender } = render(
+      <CupTreeFormatParams state={state} onChange={onChange} />,
+    );
+    const quick = screen.getByRole('radio', { name: '2 · 4 équipes' });
+    const customOption = container.querySelector(
+      '.structure-cup-shape__custom-option',
+    );
+    expect(customOption).not.toBeNull();
+    const customTile = within(customOption as HTMLElement).getByRole('radio', {
+      name: 'Personnalisé',
+    });
+    expect(customTile.getBoundingClientRect().height).toBe(
+      quick.getBoundingClientRect().height,
+    );
+
+    await user.click(customTile);
+    rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
+    expect(customTile.getBoundingClientRect().height).toBe(
+      quick.getBoundingClientRect().height,
+    );
+  });
+
+  it('orders custom tile controls as minus, value, plus before check', async () => {
+    const user = userEvent.setup();
+    let state = {
+      ...defaultSkeletonForm('Cup'),
+      firstRoundConfrontations: 8,
+      cupRoundCount: 4,
+      thirdPlace: false,
+    };
+    const onChange = vi.fn((next: typeof state) => {
+      state = next;
+    });
+
+    const { container, rerender } = render(
+      <CupTreeFormatParams state={state} onChange={onChange} />,
+    );
+    await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
+    rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
+
+    const option = container.querySelector(
+      '.structure-cup-shape__custom-option',
+    );
+    expect(option).not.toBeNull();
+    const root = option as HTMLElement;
+    const decrease = within(root).getByRole('button', { name: 'Diminuer' });
+    const textbox = within(root).getByRole('textbox');
+    const increase = within(root).getByRole('button', { name: 'Augmenter' });
+    const check = root.querySelector('.ds-choice-tile__check');
+    expect(check).not.toBeNull();
+
+    expect(decrease.compareDocumentPosition(textbox)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(textbox.compareDocumentPosition(increase)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    const split = root.querySelector('.ds-input-number--split');
+    expect(split?.firstElementChild).toBe(decrease);
+    expect(split?.lastElementChild).toBe(increase);
+    expect(split?.children[1]).toBe(textbox);
+    expect(check).not.toBeNull();
+    expect(root.querySelector('.ds-choice-tile__check')).toBe(check);
+  });
+
+  it('lays out confrontation tiles with count then teams in the label row', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 8,
+          cupRoundCount: 4,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+      />,
+    );
+    const group = container.querySelector(
+      '.structure-cup-shape__confrontation-tiles',
+    );
+    expect(group).not.toBeNull();
+    const tile = within(group as HTMLElement).getByRole('radio', {
+      name: '4 · 8 équipes',
+    });
+    const label = tile.querySelector('.ds-choice-tile__label');
+    expect(label).not.toBeNull();
+    expect(label!.children[0]).toHaveClass('ds-choice-tile__title-row');
+    expect(label!.children[1]).toHaveClass('ds-choice-tile__description');
+    expect(within(tile).getByText('4', { selector: '.ds-choice-tile__title' }));
+    expect(within(tile).getByText('8 équipes'));
+    const check = tile.querySelector('.ds-choice-tile__check');
+    expect(check).not.toBeNull();
+    expect(tile).toContainElement(check as HTMLElement);
+  });
+
+  it('focuses custom input on first select from a quick confrontation tile', async () => {
+    const user = userEvent.setup();
+    let state = {
+      ...defaultSkeletonForm('Cup'),
+      firstRoundConfrontations: 8,
+      cupRoundCount: 4,
+      thirdPlace: false,
+    };
+    const onChange = vi.fn((next: typeof state) => {
+      state = next;
+    });
+
+    const { rerender } = render(
+      <CupTreeFormatParams state={state} onChange={onChange} />,
+    );
+    await user.click(screen.getByRole('radio', { name: '8 · 16 équipes' }));
+    await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
+    rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
+    expect(screen.getByRole('textbox')).toHaveFocus();
+  });
+
   it('focuses custom input when the custom tile surface is clicked', async () => {
     const user = userEvent.setup();
     let state = {

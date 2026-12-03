@@ -809,10 +809,34 @@
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile__label {
-  flex: 0 1 auto;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
   justify-content: flex-start;
-  padding-inline-end: calc(1rem + var(--space-12));
+  gap: var(--space-8);
+  width: 100%;
   min-width: 0;
+  padding-inline-end: 0;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__title-row {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__description {
+  flex: 0 1 auto;
+  margin: 0;
+  margin-inline-start: auto;
+  margin-inline-end: calc(1rem + var(--space-12));
+  font-size: var(--text-meta);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile__check {
@@ -823,80 +847,104 @@
   transform: translateY(-50%);
 }
 
-.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__label {
-  display: inline-flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: var(--space-4);
-}
-
-.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title-row {
-  display: inline;
-  min-width: 0;
-}
-
-.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title {
-  font-weight: var(--font-weight-semibold);
-}
-
-.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__description {
-  display: inline;
-  margin: 0;
-  font-size: var(--text-meta);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
 .structure-cup-shape__custom-option {
-  display: grid;
-  grid-template-areas: 'main';
+  position: relative;
   min-width: 0;
   width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-control);
 }
 
 .structure-cup-shape__custom-option > .ds-choice-tile {
-  grid-area: main;
   width: 100%;
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  padding-inline-end: calc(1rem + var(--space-12));
+  box-sizing: border-box;
+}
+
+.structure-cup-shape__custom-option[data-selected='true'] > .ds-choice-tile {
+  padding-inline: 0;
 }
 
 .structure-cup-shape__custom-option[data-selected='true'] .ds-choice-tile__title {
   visibility: hidden;
 }
 
-.structure-cup-shape__custom-input {
-  --cup-custom-check-reserve: calc(1rem + var(--space-12) + 1.75rem);
+.structure-cup-shape__custom-option[data-selected='true'] .ds-choice-tile__label {
+  padding: 0;
+  min-height: 0;
+}
 
-  grid-area: main;
+.structure-cup-shape__custom-input {
+  --cup-custom-check-reserve: calc(1rem + var(--space-8) + var(--space-12));
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 var(--cup-custom-check-reserve);
   z-index: 1;
-  align-self: center;
-  justify-self: stretch;
-  width: calc(100% - var(--cup-custom-check-reserve) - 2 * var(--space-12));
-  min-width: 0;
-  margin-inline: var(--space-12) var(--cup-custom-check-reserve);
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
   pointer-events: none;
 }
 
 .structure-cup-shape__custom-input .ds-input-number {
+  flex: 1 1 auto;
   width: 100%;
   min-width: 0;
+  height: 100%;
+  min-height: 0;
   pointer-events: auto;
-  min-height: 2.75rem;
-  border-color: transparent;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.structure-cup-shape__custom-input .ds-input-number:focus-within {
+  border: none;
   background: transparent;
   box-shadow: none;
 }
 
-.structure-cup-shape__custom-input .ds-input-number:focus-within {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  box-shadow: var(--focus-halo);
+.structure-cup-shape__custom-input .ds-input-number--split {
+  gap: 0;
 }
 
-.structure-cup-shape__custom-input .ds-input-number input {
+.structure-cup-shape__custom-input .ds-input-number__step {
+  width: 2.25rem;
+  flex: none;
+  border-radius: 0;
+  color: var(--color-text-secondary);
+}
+
+.structure-cup-shape__custom-input .ds-input-number__step:first-child {
+  border-inline-start: none;
+}
+
+.structure-cup-shape__custom-input .ds-input-number__step:last-child {
+  border-inline-end: none;
+}
+
+.structure-cup-shape__custom-input .ds-input__control {
+  border: none;
+  background: transparent;
+  box-shadow: none;
   font-weight: var(--font-weight-semibold);
+}
+
+.structure-cup-shape__custom-input .ds-input__control:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.structure-cup-shape__custom-option:has(.ds-input__control:focus-visible) > .ds-choice-tile {
+  border-color: var(--color-brand);
+  box-shadow: var(--focus-halo);
 }
 
 .structure-cup-shape__custom-option .ds-choice-tile__check {
