@@ -820,7 +820,7 @@
   padding-inline-end: 0;
 }
 
-.structure-cup-shape__confrontation-tiles .ds-choice-tile__title-row {
+.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title-row {
   flex: 0 0 auto;
   min-width: 0;
 }
@@ -837,6 +837,13 @@
   font-size: var(--text-meta);
   color: var(--color-text-secondary);
   white-space: nowrap;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile[data-disabled='true'] .ds-choice-tile__description {
+  white-space: normal;
+  text-align: end;
+  line-height: 1.25;
+  overflow: visible;
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile__check {

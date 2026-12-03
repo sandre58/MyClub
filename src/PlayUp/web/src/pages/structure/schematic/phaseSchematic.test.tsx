@@ -11,8 +11,9 @@ import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceCont
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
-  cupSingleRoundTerminalWireEndX,
+  cupTerminalWireEndX,
   parseWirePath,
+  pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
@@ -122,7 +123,7 @@ describe('PhaseSchematic', () => {
       colGap: 76,
       slotColW: 148,
     };
-    const expectedEnd = cupSingleRoundTerminalWireEndX(metrics);
+    const expectedEnd = cupTerminalWireEndX(0, metrics);
     const { container } = render(
       <PhaseSchematic
         terminal
@@ -150,6 +151,43 @@ describe('PhaseSchematic', () => {
       }
     }
     expect(lastX).toBe(expectedEnd);
+  });
+
+  it('draws one terminal bus when several first-round pairs end the bracket', () => {
+    const metrics = {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    };
+    const expectedEnd = cupTerminalWireEndX(0, metrics);
+    const cases = Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0));
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(0, 'S3', 'S4', 'P2'),
+      cupConnection(0, 'S5', 'S6', 'P3'),
+      cupConnection(0, 'S7', 'S8', 'P4'),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        terminal
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+          cases,
+          connections,
+        })}
+      />,
+    );
+    const paths = [...container.querySelectorAll('.schematic-cup__wire-line')]
+      .map((el) => el.getAttribute('d') ?? '')
+      .filter((d) => d.includes(`H ${expectedEnd}`));
+    expect(paths.length).toBeGreaterThanOrEqual(1);
+    expect(paths.some((d) => pathHasHorizontalToX(d, expectedEnd))).toBe(true);
   });
 
   it('shows PairKey on wire when connection is materialized (no redundant Match #)', () => {
@@ -1006,7 +1044,8 @@ describe('PhaseSchematic', () => {
         cupRoundCount={1}
       />,
     );
-    expect(container.querySelector('.schematic-cup--multi')).toBeNull();
+    expect(container.querySelector('.schematic-cup--multi')).not.toBeNull();
+    expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(1);
     // No read-model connections → no wires (geometry alone never invents pairs).
     expect(
       container.querySelectorAll('.schematic-cup__wire-line'),

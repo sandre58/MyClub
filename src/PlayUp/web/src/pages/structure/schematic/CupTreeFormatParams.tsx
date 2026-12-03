@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
 import { Field } from '../../../design-system/components/Field';
@@ -20,6 +20,8 @@ type Props = {
   onChange: (next: SkeletonFormState) => void;
   /** First-round confrontations are fixed (cup-shape edit). */
   lockFirstRound?: boolean;
+  /** Competition entry rules cap (teams); null when unknown. */
+  competitionMaximumTeams?: number | null;
 };
 
 function syncRoundCount(
@@ -47,6 +49,7 @@ export function CupTreeFormatParams({
   state,
   onChange,
   lockFirstRound = false,
+  competitionMaximumTeams = null,
 }: Props) {
   const { t } = useTranslation('structure');
   const customInputId = useId();
@@ -78,27 +81,35 @@ export function CupTreeFormatParams({
     (input as HTMLInputElement | undefined)?.focus({ preventScroll: true });
   }, [customInputId]);
 
+  const maxConfrontationsFromEntryRules =
+    competitionMaximumTeams != null
+      ? Math.min(
+          MAX_FIRST_ROUND_CONFRONTATIONS,
+          Math.floor(competitionMaximumTeams / 2),
+        )
+      : MAX_FIRST_ROUND_CONFRONTATIONS;
+
   const pickConfrontations = (
     confrontations: number,
     preserveRound: boolean,
+    focusCustom = false,
   ) => {
-    const clamped = clampConfrontations(confrontations);
+    const clamped = clampConfrontations(
+      Math.min(confrontations, maxConfrontationsFromEntryRules),
+    );
     onChange({
       ...state,
       firstRoundConfrontations: clamped,
       ...syncRoundCount(state, clamped, preserveRound),
     });
+    if (focusCustom && !lockFirstRound) {
+      queueMicrotask(() => focusCustomInput());
+    }
   };
 
   const customSelected =
     customActive ||
     !isQuickFirstRoundConfrontations(state.firstRoundConfrontations);
-
-  useEffect(() => {
-    if (customSelected && !lockFirstRound) {
-      focusCustomInput();
-    }
-  }, [customSelected, lockFirstRound, focusCustomInput]);
 
   return (
     <>
@@ -121,9 +132,6 @@ export function CupTreeFormatParams({
               layout="inline"
               reserveSelectionMark
               label={String(count)}
-              description={t('cupShape.teamsFromConfrontations', {
-                teams: count * 2,
-              })}
               aria-label={t('cupShape.confrontationsTileWithTeams', {
                 count,
                 teams: count * 2,
@@ -131,7 +139,18 @@ export function CupTreeFormatParams({
               selected={
                 state.firstRoundConfrontations === count && !customActive
               }
-              disabled={lockFirstRound}
+              disabled={
+                lockFirstRound || count > maxConfrontationsFromEntryRules
+              }
+              description={
+                count > maxConfrontationsFromEntryRules
+                  ? t('cupShape.exceedsEntryCap', {
+                      maxTeams: competitionMaximumTeams,
+                    })
+                  : t('cupShape.teamsFromConfrontations', {
+                      teams: count * 2,
+                    })
+              }
               onChange={(selected) => {
                 if (!selected || lockFirstRound) return;
                 setCustomActive(false);
@@ -147,7 +166,7 @@ export function CupTreeFormatParams({
               const target = event.target as HTMLElement;
               if (target.closest('.ds-input-number')) return;
               setCustomActive(true);
-              focusCustomInput();
+              queueMicrotask(() => focusCustomInput());
             }}
           >
             <ChoiceTile
@@ -161,7 +180,7 @@ export function CupTreeFormatParams({
               onChange={(selected) => {
                 if (!selected || lockFirstRound) return;
                 setCustomActive(true);
-                focusCustomInput();
+                queueMicrotask(() => focusCustomInput());
               }}
             />
             {customSelected && !lockFirstRound ? (
@@ -169,7 +188,7 @@ export function CupTreeFormatParams({
                 <InputNumber
                   id={customInputId}
                   min={MIN_FIRST_ROUND_CONFRONTATIONS}
-                  max={MAX_FIRST_ROUND_CONFRONTATIONS}
+                  max={maxConfrontationsFromEntryRules}
                   value={state.firstRoundConfrontations}
                   disabled={lockFirstRound}
                   aria-labelledby={customRadioId}

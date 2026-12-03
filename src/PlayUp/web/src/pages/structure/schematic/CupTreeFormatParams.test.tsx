@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import i18n from '../../../i18n';
@@ -301,7 +301,9 @@ describe('CupTreeFormatParams', () => {
     await user.click(screen.getByRole('radio', { name: '8 · 16 équipes' }));
     await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
-    expect(screen.getByRole('textbox')).toHaveFocus();
+    await waitFor(() => {
+      expect(screen.getByRole('textbox')).toHaveFocus();
+    });
   });
 
   it('focuses custom input when the custom tile surface is clicked', async () => {

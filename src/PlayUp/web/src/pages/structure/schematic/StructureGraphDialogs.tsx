@@ -104,9 +104,11 @@ export function AddPhaseDialog({
   onCreated,
   placement = null,
   anchorName = '',
+  competitionMaximumTeams = null,
 }: {
   competitionId: string;
   structureStages?: readonly StructureStageHubSummary[];
+  competitionMaximumTeams?: number | null;
   open: boolean;
   onClose: () => void;
   /** Called after a successful create so the hub can select the new phase. */
@@ -307,7 +309,11 @@ export function AddPhaseDialog({
                 >
                   {t('skeleton.formatConsequence')}
                 </p>
-                <AddPhaseFormatParams state={skeleton} onChange={setSkeleton} />
+                <AddPhaseFormatParams
+                  state={skeleton}
+                  onChange={setSkeleton}
+                  competitionMaximumTeams={competitionMaximumTeams}
+                />
               </>
             ) : (
               <EmptyState
@@ -495,9 +501,14 @@ export function EditSkeletonDialog({
               state={skeleton}
               onChange={setSkeleton}
               lockFirstRound
+              competitionMaximumTeams={data.regulation.maximumTeams}
             />
           ) : (
-            <AddPhaseFormatParams state={skeleton} onChange={setSkeleton} />
+            <AddPhaseFormatParams
+              state={skeleton}
+              onChange={setSkeleton}
+              competitionMaximumTeams={data.regulation.maximumTeams}
+            />
           )}
 
           <Alert tone="warning" role="status">

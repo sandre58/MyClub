@@ -7,10 +7,6 @@ export const MAX_FIRST_ROUND_CONFRONTATIONS = 128;
 
 export const CUP_FIRST_ROUND_QUICK_TILES = [2, 4, 8, 16, 32] as const;
 
-export function firstRoundTeamCount(firstRoundConfrontations: number): number {
-  return firstRoundConfrontations * 2;
-}
-
 export function isQuickFirstRoundConfrontations(value: number): boolean {
   return (CUP_FIRST_ROUND_QUICK_TILES as readonly number[]).includes(value);
 }

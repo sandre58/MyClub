@@ -37,8 +37,13 @@ export function buildCupColumnYsForColumns(
   m: CupColumnMetrics,
 ): number[][] {
   const leafCount = columns[0]?.length ?? 0;
-  if (leafCount < 2 || leafCount % 2 !== 0) {
+  if (leafCount < 1 || (leafCount > 1 && leafCount % 2 !== 0)) {
     return columns.map(() => []);
+  }
+  if (leafCount === 1) {
+    return columns.map((colCases) =>
+      colCases.length >= 1 ? [m.slotH / 2] : [],
+    );
   }
 
   const halving = buildCupColumnYs(leafCount, m);

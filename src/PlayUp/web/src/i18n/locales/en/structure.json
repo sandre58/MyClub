@@ -213,6 +213,7 @@
     "confrontationsTile": "{{count}}",
     "confrontationsTileWithTeams": "{{count}} · {{teams}} teams",
     "teamsFromConfrontations": "{{teams}} teams",
+    "exceedsEntryCap": "Max. {{maxTeams}} teams allowed",
     "customTile": "Custom",
     "roundCount": "Number of rounds",
     "structureHint": "{{roundCount}} rounds ({{chain}})",

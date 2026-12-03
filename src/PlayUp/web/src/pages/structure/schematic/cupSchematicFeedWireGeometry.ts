@@ -21,25 +21,35 @@ export function cupTerminalWireEndX(
   return lastCol * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
 }
 
-/** `CupSingleRoundSchematic` trophy lane (fixed left inset in its SVG view box). */
-export function cupSingleRoundTerminalWireEndX(m: CupColumnMetrics): number {
-  return 2 + m.colGap;
-}
-
-/** Pair ordinal centered in a gap, at least `minGap` px from each edge. */
+/** Pair ordinal centered in a gap, at least `minGap` px from each edge (text box, not center only). */
 export function cupPairOrdinalLabelX(
   junctionX: number,
   towardX: number,
   minGap = 8,
+  labelHalfWidth = 0,
 ): number {
   const low = Math.min(junctionX, towardX);
   const high = Math.max(junctionX, towardX);
-  const innerLow = low + minGap;
-  const innerHigh = high - minGap;
-  if (innerHigh < innerLow) {
-    return (low + high) / 2;
+  const clampedHigh = high - minGap - labelHalfWidth;
+  const clampedLow = low + minGap + labelHalfWidth;
+  if (clampedHigh < clampedLow) {
+    return clampedHigh;
   }
-  return (innerLow + innerHigh) / 2;
+  const center = (clampedLow + clampedHigh) / 2;
+  return Math.min(Math.max(center, clampedLow), clampedHigh);
+}
+
+const ORDINAL_CHAR_WIDTH: Record<'full' | 'crest' | 'compact', number> = {
+  full: 9.5,
+  crest: 8.2,
+  compact: 6.8,
+};
+
+export function estimatePairOrdinalHalfWidth(
+  pairKey: string,
+  density: 'full' | 'crest' | 'compact',
+): number {
+  return (pairKey.length * ORDINAL_CHAR_WIDTH[density]) / 2;
 }
 
 export function countHorizontalSegmentsToX(

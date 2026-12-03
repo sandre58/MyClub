@@ -9,6 +9,7 @@ import {
   cupPairOrdinalLabelX,
   cupSlotLeftX,
   cupSlotRightX,
+  estimatePairOrdinalHalfWidth,
   hasHorizontalInsideSlotColumn,
   hasHorizontalLeftOfJunction,
   isPointInsideSlotColumn,
@@ -130,14 +131,25 @@ describe('cupSchematicFeedWireGeometry', () => {
           : null;
       if (col != null) {
         checked += 1;
-        expect(x).toBeLessThanOrEqual(cupSlotLeftX(col, m) - 8);
-        expect(x).toBeGreaterThanOrEqual(cupJunctionX(col - 1, m) + 8);
+        const half = estimatePairOrdinalHalfWidth(content, 'full');
+        const junction = cupJunctionX(col - 1, m);
+        const nextLeft = cupSlotLeftX(col, m);
+        expect(x).toBe(cupPairOrdinalLabelX(junction, nextLeft, 8, half));
+        expect(x + half).toBeLessThanOrEqual(nextLeft - 8);
+        const minCenter = junction + 8 + half;
+        const maxCenter = nextLeft - 8 - half;
+        if (maxCenter >= minCenter) {
+          expect(x - half).toBeGreaterThanOrEqual(junction + 8);
+        }
       }
       if (content === 'PF-P1') {
         checked += 1;
-        const pfLeft = cupSlotLeftX(3, m);
-        const junction = cupSlotRightX(3, m) + m.colGap / 2;
-        expect(x).toBe(cupPairOrdinalLabelX(junction, pfLeft, 8));
+        const slotRight = cupSlotRightX(3, m);
+        const junction = slotRight + m.colGap / 2;
+        const half = estimatePairOrdinalHalfWidth('PF-P1', 'full');
+        expect(x).toBe(slotRight + 8);
+        expect(text.getAttribute('text-anchor')).toBe('start');
+        expect(x + half * 2).toBeLessThanOrEqual(junction - 8);
         const wire = text
           .closest('g')
           ?.querySelector('.schematic-cup__wire-line')
@@ -157,8 +169,9 @@ describe('cupSchematicFeedWireGeometry', () => {
   it('enforces 8px pair-ordinal margins under compact column metrics', () => {
     const junction = cupJunctionX(0, mCompact);
     const nextLeft = cupSlotLeftX(1, mCompact);
-    const labelX = cupPairOrdinalLabelX(junction, nextLeft, 8);
-    expect(labelX).toBeLessThanOrEqual(nextLeft - 8);
-    expect(labelX).toBeGreaterThanOrEqual(junction + 8);
+    const half = estimatePairOrdinalHalfWidth('P1', 'compact');
+    const labelX = cupPairOrdinalLabelX(junction, nextLeft, 8, half);
+    expect(labelX + half).toBeLessThanOrEqual(nextLeft - 8);
+    expect(labelX).toBeGreaterThanOrEqual(junction + 8 - half);
   });
 });

@@ -11,13 +11,18 @@ import { CupTreeFormatParams } from './CupTreeFormatParams';
 type Props = {
   state: SkeletonFormState;
   onChange: (next: SkeletonFormState) => void;
+  competitionMaximumTeams?: number | null;
 };
 
 /**
  * Type-specific birth params for AddPhaseDialog (flat flow, DS controls only).
  * Championship MatchdayCount is not part of StructureIntent (skeleton seed is internal).
  */
-export function AddPhaseFormatParams({ state, onChange }: Props) {
+export function AddPhaseFormatParams({
+  state,
+  onChange,
+  competitionMaximumTeams = null,
+}: Props) {
   const { t } = useTranslation('structure');
   const groupsId = useId();
   const placesId = useId();
@@ -88,7 +93,13 @@ export function AddPhaseFormatParams({ state, onChange }: Props) {
       );
 
     case 'Cup':
-      return <CupTreeFormatParams state={state} onChange={onChange} />;
+      return (
+        <CupTreeFormatParams
+          state={state}
+          onChange={onChange}
+          competitionMaximumTeams={competitionMaximumTeams}
+        />
+      );
 
     case 'Swiss':
       return (
