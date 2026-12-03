@@ -100,3 +100,98 @@ export function isPointInsideSlotColumn(
   const right = cupSlotRightX(col, m);
   return x > left && x < right;
 }
+
+/** Junction between column `col` and the next column (center of the gap to the right). */
+export function cupJunctionX(col: number, m: CupColumnMetrics): number {
+  return cupSlotRightX(col, m) + m.colGap / 2;
+}
+
+/**
+ * Junction (on the pair vertical) → target left.
+ * The source column pair connector already draws slot-right → junction; feeds must not repeat it.
+ */
+export function buildOrthoFeedWirePath(
+  source: { x: number; y: number },
+  target: { x: number; y: number },
+  m: CupColumnMetrics,
+): string {
+  const junctionX = source.x + m.colGap / 2;
+  return `M ${junctionX} ${source.y} V ${target.y} H ${target.x}`;
+}
+
+export type WireSegment =
+  | { kind: 'H'; y: number; x1: number; x2: number }
+  | { kind: 'V'; x: number; y1: number; y2: number }
+  | { kind: 'M'; x: number; y: number };
+
+/** Parses simple M / H / V paths emitted by the cup schematic (no cubics). */
+export function parseWirePath(d: string): WireSegment[] {
+  const tokens = d.trim().split(/[\s,]+/);
+  const segments: WireSegment[] = [];
+  let i = 0;
+  let x = 0;
+  let y = 0;
+  while (i < tokens.length) {
+    const cmd = tokens[i]!;
+    if (cmd === 'M') {
+      x = Number(tokens[i + 1]);
+      y = Number(tokens[i + 2]);
+      segments.push({ kind: 'M', x, y });
+      i += 3;
+    } else if (cmd === 'H') {
+      const x2 = Number(tokens[i + 1]);
+      segments.push({ kind: 'H', y, x1: x, x2 });
+      x = x2;
+      i += 2;
+    } else if (cmd === 'V') {
+      const y2 = Number(tokens[i + 1]);
+      segments.push({ kind: 'V', x, y1: y, y2 });
+      y = y2;
+      i += 2;
+    } else if (cmd === 'C') {
+      break;
+    } else {
+      i += 1;
+    }
+  }
+  return segments;
+}
+
+/** Horizontal segment extends left of the junction bar while reaching the target side. */
+export function hasHorizontalLeftOfJunction(
+  d: string,
+  junctionX: number,
+): boolean {
+  for (const seg of parseWirePath(d)) {
+    if (seg.kind !== 'H') {
+      continue;
+    }
+    const xMin = Math.min(seg.x1, seg.x2);
+    const xMax = Math.max(seg.x1, seg.x2);
+    if (xMin < junctionX - 0.001 && xMax > junctionX + 0.001) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Horizontal run strictly inside a slot column (between left and right edges). */
+export function hasHorizontalInsideSlotColumn(
+  d: string,
+  col: number,
+  m: CupColumnMetrics,
+): boolean {
+  const left = cupSlotLeftX(col, m);
+  const right = cupSlotRightX(col, m);
+  for (const seg of parseWirePath(d)) {
+    if (seg.kind !== 'H') {
+      continue;
+    }
+    const xMin = Math.min(seg.x1, seg.x2);
+    const xMax = Math.max(seg.x1, seg.x2);
+    if (xMin >= left - 0.001 && xMax <= right + 0.001 && xMax - xMin > 1) {
+      return true;
+    }
+  }
+  return false;
+}

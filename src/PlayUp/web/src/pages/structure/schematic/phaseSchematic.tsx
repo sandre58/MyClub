@@ -29,6 +29,8 @@ import '../phase-schematic.css';
 
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
+  buildOrthoFeedWirePath,
+  cupSlotLeftX,
   resolveFeedWireSourceAnchor,
   resolveFeedWireTargetAnchor,
   cupSlotRightX,
@@ -1193,18 +1195,20 @@ function PairOrdinalText({
   label,
   x,
   y,
+  textAnchor = 'start',
   productionState,
 }: {
   label: PairLabel;
   x: number;
   y: number;
+  textAnchor?: 'start' | 'middle' | 'end';
   productionState?: CupPairOrdinalState;
 }) {
   return (
     <text
       x={x}
       y={y}
-      textAnchor="start"
+      textAnchor={textAnchor}
       className="schematic-cup__pair-ordinal"
       data-production-state={productionState}
     >
@@ -1407,11 +1411,10 @@ function CupMultiRoundSchematic({
               if (!target || !source) {
                 return null;
               }
-              const gapX = source.x + m.colGap / 2;
               return (
                 <path
                   key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
-                  d={`M ${source.x} ${source.y} C ${gapX} ${source.y}, ${gapX} ${target.y}, ${target.x} ${target.y}`}
+                  d={buildOrthoFeedWirePath(source, target, m)}
                   className="schematic-cup__feed-wire"
                   data-feed-outcome={wire.outcome}
                   aria-hidden="true"
@@ -1421,8 +1424,8 @@ function CupMultiRoundSchematic({
           {columns.map((colCases, col) => {
             const ys = columnYs[col] ?? [];
             const x0 = cupSlotRightX(col, m);
-            const x1 = x0 + m.colGap;
             const xMid = x0 + m.colGap / 2;
+            const nextColLeft = cupSlotLeftX(col + 1, m);
             const roundOrder = columnRoundOrders[col] ?? col;
             const roundConns =
               connectionsByRound.get(roundOrder) ??
@@ -1444,14 +1447,15 @@ function CupMultiRoundSchematic({
                   return (
                     <g key={`w-${col}-${pair}`}>
                       <path
-                        d={`M ${x0} ${y1} H ${xMid} M ${x0} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2} M ${xMid} ${mid} H ${x1}`}
+                        d={`M ${x0} ${y1} H ${xMid} M ${x0} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2}`}
                         className="schematic-cup__wire-line"
                       />
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={xMid + 6}
-                          y={mid - 5}
+                          x={(xMid + nextColLeft) / 2}
+                          y={mid - 12}
+                          textAnchor="middle"
                           productionState={resolvePairOrdinalState(
                             conn,
                             label,

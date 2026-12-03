@@ -805,9 +805,12 @@
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile {
   position: relative;
+  justify-content: flex-start;
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile__label {
+  flex: 0 1 auto;
+  justify-content: flex-start;
   padding-inline-end: calc(1rem + var(--space-12));
   min-width: 0;
 }
@@ -821,16 +824,16 @@
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__label {
-  display: flex;
+  display: inline-flex;
   flex-direction: row;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: baseline;
+  justify-content: flex-start;
   gap: var(--space-4);
 }
 
 .structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title-row {
-  display: inline-flex;
-  align-items: baseline;
+  display: inline;
   min-width: 0;
 }
 
