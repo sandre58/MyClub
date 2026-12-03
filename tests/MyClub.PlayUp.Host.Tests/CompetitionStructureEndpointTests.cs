@@ -296,6 +296,38 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
     }
 
     [IntegrationFact]
+    public async Task ConfigureStructure_cup_tree_rejects_when_first_round_exceeds_maximum_teamsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "CupTreeCap");
+
+        using var regulationResponse = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: 32,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                "Cup",
+                FirstRoundConfrontations: 32,
+                RoundCount: 1,
+                ThirdPlace: false));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [IntegrationFact]
     public async Task Cup_non_power_of_two_returns_application_errorAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);

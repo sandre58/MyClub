@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Competitions;
@@ -152,11 +153,13 @@ public sealed class StructureIntent
     /// <param name="roundCount">Competitive round count (1 to maximum halving prefix).</param>
     /// <param name="thirdPlaceEnabled">Whether to append a third-place match when structurally valid.</param>
     /// <param name="stageName">Optional stage name.</param>
+    /// <param name="competitionMaximumTeams">When set, validates first-round entry slots against this cap.</param>
     public static StructureIntent CupTree(
         int firstRoundConfrontations,
         int roundCount,
         bool thirdPlaceEnabled,
-        string? stageName = null)
+        string? stageName = null,
+        int? competitionMaximumTeams = null)
     {
         try
         {
@@ -165,6 +168,18 @@ public sealed class StructureIntent
         catch (DomainException ex)
         {
             throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (competitionMaximumTeams is int maxTeams)
+        {
+            try
+            {
+                new EntryRules(1, maxTeams).EnsureCupTreeFirstRoundFits(firstRoundConfrontations);
+            }
+            catch (DomainException ex)
+            {
+                throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
+            }
         }
 
         return new StructureIntent(

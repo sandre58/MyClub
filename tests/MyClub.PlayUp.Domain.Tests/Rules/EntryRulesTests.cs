@@ -42,6 +42,26 @@ public sealed class EntryRulesTests
         ex.Message.Should().Contain("256");
     }
 
+    [Fact]
+    public void EnsureCupTreeFirstRoundFits_accepts_when_entry_slots_fit()
+    {
+        var rules = new EntryRules(2, 32);
+
+        var act = () => rules.EnsureCupTreeFirstRoundFits(16);
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void EnsureCupTreeFirstRoundFits_rejects_when_entry_slots_exceed_maximum()
+    {
+        var rules = new EntryRules(2, 32);
+
+        var act = () => rules.EnsureCupTreeFirstRoundFits(32);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
     [Theory]
     [InlineData(0, 16)]
     [InlineData(8, 4)]

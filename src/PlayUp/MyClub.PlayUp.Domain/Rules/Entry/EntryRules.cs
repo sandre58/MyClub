@@ -60,4 +60,19 @@ public sealed record EntryRules
     /// Gets the maximum number of teams.
     /// </summary>
     public int MaximumTeams { get; }
+
+    /// <summary>
+    /// Ensures a cup tree first round does not require more entry slots than <see cref="MaximumTeams"/>.
+    /// </summary>
+    /// <param name="firstRoundConfrontations">Confrontation count at cup tree tour 1.</param>
+    public void EnsureCupTreeFirstRoundFits(int firstRoundConfrontations)
+    {
+        var entrySlots = firstRoundConfrontations * 2;
+        if (entrySlots > MaximumTeams)
+        {
+            throw new DomainException(
+                $"Cup tree first round requires {entrySlots} entry slots but competition maximum teams is {MaximumTeams}.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+    }
 }

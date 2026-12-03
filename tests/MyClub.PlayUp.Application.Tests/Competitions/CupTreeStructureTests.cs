@@ -8,7 +8,9 @@ using FluentAssertions;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -113,5 +115,33 @@ public sealed class CupTreeStructureTests
         var failure = act.Should().Throw<ApplicationFailureException>().Which;
         failure.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
         failure.Message.Should().Contain("128");
+    }
+
+    [Fact]
+    public void ConfigureStructure_rejects_cup_tree_when_first_round_exceeds_competition_maximum_teams()
+    {
+        var regulation = new Regulation(
+            new EntryRules(2, 32),
+            SampleRegulations.Standard().MatchRules,
+            SampleRegulations.Standard().StandingRules);
+        var competition = CreateCompetition.Execute("Tree", regulation, _clock);
+        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+
+        var act = () => ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [Fact]
+    public void StructureIntent_CupTree_rejects_when_first_round_exceeds_competition_maximum_teams()
+    {
+        var act = () => StructureIntent.CupTree(
+            32,
+            roundCount: 1,
+            thirdPlaceEnabled: false,
+            competitionMaximumTeams: 32);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 }
