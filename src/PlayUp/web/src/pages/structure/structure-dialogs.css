@@ -839,13 +839,6 @@
   white-space: nowrap;
 }
 
-.structure-cup-shape__confrontation-tiles .ds-choice-tile[data-disabled='true'] .ds-choice-tile__description {
-  white-space: normal;
-  text-align: end;
-  line-height: 1.25;
-  overflow: visible;
-}
-
 .structure-cup-shape__confrontation-tiles .ds-choice-tile__check {
   position: absolute;
   inset-block-start: 50%;

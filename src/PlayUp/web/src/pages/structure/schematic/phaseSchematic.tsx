@@ -811,6 +811,8 @@ function CupSchematic({
     columnRoundOrders.length > 0 ? Math.min(...columnRoundOrders) : 0;
   const multiRoundCount = multiColumns?.length ?? 0;
   const multiLeafCount = multiColumns?.[0]?.length ?? 0;
+  const fitColumnCount = cupFitColumnCount(multiRoundCount, multiLeafCount);
+  const championPairTerminal = cupChampionPairTerminal(multiColumns, terminal);
   const [density, setDensity] = useState<SchematicDensity>('full');
   const [scale, setScale] = useState(1);
   const [scroll, setScroll] = useState(false);
@@ -821,10 +823,10 @@ function CupSchematic({
     thirdPlaceCases != null && thirdPlaceCases.length > 0;
   const naturalSize = multiColumns
     ? measureCupMultiSize(
-        multiRoundCount,
+        fitColumnCount,
         multiLeafCount,
         metrics,
-        terminal,
+        championPairTerminal,
         hasThirdPlaceBlock,
       )
     : { width: metrics.slotColW, height: metrics.slotH };
@@ -847,10 +849,10 @@ function CupSchematic({
         const m = cupMetrics(d);
         const size = multiColumns
           ? measureCupMultiSize(
-              multiRoundCount,
+              fitColumnCount,
               multiLeafCount,
               m,
-              terminal,
+              championPairTerminal,
               hasThirdPlaceBlock,
             )
           : { width: m.slotColW, height: m.slotH };
@@ -865,10 +867,10 @@ function CupSchematic({
       const compact = cupMetrics('compact');
       const compactSize = multiColumns
         ? measureCupMultiSize(
-            multiRoundCount,
+            fitColumnCount,
             multiLeafCount,
             compact,
-            terminal,
+            championPairTerminal,
             hasThirdPlaceBlock,
           )
         : { width: compact.slotColW, height: compact.slotH };
@@ -895,11 +897,11 @@ function CupSchematic({
     return () => ro.disconnect();
   }, [
     multiColumns,
-    multiRoundCount,
+    fitColumnCount,
     multiLeafCount,
     hasThirdPlaceBlock,
     schematic.cases.length,
-    terminal,
+    championPairTerminal,
   ]);
 
   const body = multiColumns ? (
@@ -962,11 +964,35 @@ function CupSchematic({
   );
 }
 
+/** Wider than a single column when many first-round pairs share one column (density fit). */
+function cupFitColumnCount(columnCount: number, leafCount: number): number {
+  if (columnCount > 1 || leafCount <= 2) {
+    return columnCount;
+  }
+  const pairCount = leafCount / 2;
+  if (pairCount <= 1) {
+    return columnCount;
+  }
+  const impliedDepth = Math.ceil(Math.log2(pairCount)) + 1;
+  return Math.max(columnCount, impliedDepth, 2);
+}
+
+function cupChampionPairTerminal(
+  columns: (SchematicCase | null)[][] | null | undefined,
+  terminal: boolean,
+): boolean {
+  if (!terminal || !columns?.length) {
+    return false;
+  }
+  const lastCol = columns[columns.length - 1];
+  return (lastCol?.length ?? 0) === 2;
+}
+
 function measureCupMultiSize(
   roundCount: number,
   leafCount: number,
   m: CupMetrics,
-  terminal: boolean,
+  championPairTerminal: boolean,
   withThirdPlaceBlock = false,
 ): { width: number; height: number } {
   const pairCount = Math.max(leafCount / 2, 1);
@@ -977,7 +1003,7 @@ function measureCupMultiSize(
     (withThirdPlaceBlock ? measureThirdPlaceBlockHeight(m) : 0);
   const lastWireEndX =
     (roundCount - 1) * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
-  const trophyW = terminal && leafCount >= 2 ? 20 + 12 : 0;
+  const trophyW = championPairTerminal ? 20 + 12 : 0;
   return { width: lastWireEndX + trophyW, height };
 }
 
@@ -1235,7 +1261,7 @@ function CupMultiRoundSchematic({
       ? measureThirdPlaceBlockHeight(m)
       : 0;
   const height = mainBracketHeight + thirdPlaceExtra;
-  const showTrophy = terminal;
+  const showTrophy = cupChampionPairTerminal(columns, terminal);
   const finalColIndex = columns.length - 1;
   const thirdPlaceLayout =
     thirdPlaceCases && thirdPlaceCases.length > 0
@@ -1333,7 +1359,7 @@ function CupMultiRoundSchematic({
               className="schematic-cup__third-place-label"
               style={{
                 left: thirdPlaceLayout.left,
-                top: thirdPlaceLayout.blockTop - 18,
+                top: thirdPlaceLayout.blockTop - 22,
                 width: thirdPlaceLayout.width,
               }}
             >
@@ -1417,8 +1443,7 @@ function CupMultiRoundSchematic({
               [];
             const isLastCol = col === lastCol;
             const terminalSinglePair =
-              isLastCol && showTrophy && ys.length <= 2;
-            const terminalBracketBus = isLastCol && showTrophy && ys.length > 2;
+              isLastCol && showTrophy && ys.length === 2;
             return (
               <g key={`wire-col-${col}`}>
                 {Array.from({ length: ys.length / 2 }, (_, pair) => {
@@ -1435,8 +1460,9 @@ function CupMultiRoundSchematic({
                   const outgoingSegment = terminalSinglePair
                     ? ` M ${xMid} ${mid} H ${lastWireEndX}`
                     : '';
-                  const labelTowardX =
-                    isLastCol && showTrophy ? lastWireEndX : nextColLeft;
+                  const labelTowardX = terminalSinglePair
+                    ? lastWireEndX
+                    : nextColLeft;
                   return (
                     <g key={`w-${col}-${pair}`}>
                       <path
@@ -1467,13 +1493,6 @@ function CupMultiRoundSchematic({
                     </g>
                   );
                 })}
-                {terminalBracketBus ? (
-                  <path
-                    key={`wire-terminal-bus-${col}`}
-                    d={`M ${xMid} ${ys[0]!} V ${ys[ys.length - 1]!} M ${xMid} ${(ys[0]! + ys[ys.length - 1]!) / 2} H ${lastWireEndX}`}
-                    className="schematic-cup__wire-line"
-                  />
-                ) : null}
               </g>
             );
           })}
@@ -1486,8 +1505,8 @@ function CupMultiRoundSchematic({
                 const xMid = x0 + m.colGap / 2;
                 const y1 = ys[0]!;
                 const y2 = ys[1]!;
-                const mid = (y1 + y2) / 2;
                 const label = labelFromConnection(thirdPlaceConn);
+                const pfGapTowardX = pfColumnLeft + m.slotColW + m.colGap;
                 return (
                   <>
                     <path
@@ -1497,9 +1516,14 @@ function CupMultiRoundSchematic({
                     {label ? (
                       <PairOrdinalText
                         label={label}
-                        x={x0 + 8}
-                        y={mid - 12}
-                        textAnchor="start"
+                        x={cupPairOrdinalLabelX(
+                          xMid,
+                          pfGapTowardX,
+                          8,
+                          estimatePairOrdinalHalfWidth(label.pairKey, density),
+                        )}
+                        y={Math.min(y1, y2) - 12}
+                        textAnchor="middle"
                         productionState={resolvePairOrdinalState(
                           thirdPlaceConn,
                           label,

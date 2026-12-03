@@ -8,7 +8,6 @@ import {
   cupJunctionX,
   cupPairOrdinalLabelX,
   cupSlotLeftX,
-  cupSlotRightX,
   estimatePairOrdinalHalfWidth,
   hasHorizontalInsideSlotColumn,
   hasHorizontalLeftOfJunction,
@@ -144,23 +143,32 @@ describe('cupSchematicFeedWireGeometry', () => {
       }
       if (content === 'PF-P1') {
         checked += 1;
-        const slotRight = cupSlotRightX(3, m);
-        const junction = slotRight + m.colGap / 2;
+        const pfColLeft = cupSlotLeftX(3, m);
+        const junction = pfColLeft + m.slotColW + m.colGap / 2;
+        const toward = pfColLeft + m.slotColW + m.colGap;
         const half = estimatePairOrdinalHalfWidth('PF-P1', 'full');
-        expect(x).toBe(slotRight + 8);
-        expect(text.getAttribute('text-anchor')).toBe('start');
-        expect(x + half * 2).toBeLessThanOrEqual(junction - 8);
+        expect(text.getAttribute('text-anchor')).toBe('middle');
+        expect(x).toBe(cupPairOrdinalLabelX(junction, toward, 8, half));
         const wire = text
           .closest('g')
           ?.querySelector('.schematic-cup__wire-line')
           ?.getAttribute('d');
         expect(wire).toBeTruthy();
-        const ysFromWire = [...wire!.matchAll(/M\s+[\d.]+\s+([\d.]+)/g)].map(
-          (match) => Number(match[1]),
-        );
-        expect(ysFromWire.length).toBeGreaterThanOrEqual(2);
-        const mid = (ysFromWire[0]! + ysFromWire[1]!) / 2;
-        expect(Number(text.getAttribute('y'))).toBe(mid - 12);
+        const ordinals: number[] = [];
+        for (const seg of parseWirePath(wire!)) {
+          if (seg.kind === 'M') {
+            ordinals.push(seg.y);
+          }
+          if (seg.kind === 'H') {
+            ordinals.push(seg.y);
+          }
+          if (seg.kind === 'V') {
+            ordinals.push(seg.y1, seg.y2);
+          }
+        }
+        const labelY = Number(text.getAttribute('y'));
+        const wireTop = Math.min(...ordinals);
+        expect(labelY).toBeLessThan(wireTop - 4);
       }
     }
     expect(checked).toBeGreaterThan(0);

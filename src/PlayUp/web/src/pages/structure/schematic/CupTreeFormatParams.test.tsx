@@ -175,6 +175,38 @@ describe('CupTreeFormatParams', () => {
     expect(cupRoundCountOptions(2)).toEqual([1, 2]);
   });
 
+  it('keeps disabled confrontation tiles same height with short entry-cap copy', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 8,
+          cupRoundCount: 4,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+        competitionMaximumTeams={24}
+      />,
+    );
+    const group = container.querySelector(
+      '.structure-cup-shape__confrontation-tiles',
+    );
+    expect(group).not.toBeNull();
+    const enabled = within(group as HTMLElement).getByRole('radio', {
+      name: '8 · 16 équipes',
+    });
+    const capCopy = within(group as HTMLElement).getAllByText(
+      'Max. 24 équipes',
+    )[0]!;
+    const disabled = capCopy.closest('.ds-choice-tile');
+    expect(disabled).not.toBeNull();
+    expect(disabled).toHaveAttribute('data-disabled', 'true');
+    expect(disabled!.getBoundingClientRect().height).toBe(
+      enabled.getBoundingClientRect().height,
+    );
+  });
+
   it('keeps custom tile height aligned with quick confrontation tiles', async () => {
     const user = userEvent.setup();
     let state = {

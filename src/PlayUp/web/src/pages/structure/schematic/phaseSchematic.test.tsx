@@ -11,7 +11,9 @@ import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceCont
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
+  cupPairOrdinalLabelX,
   cupTerminalWireEndX,
+  estimatePairOrdinalHalfWidth,
   parseWirePath,
   pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
@@ -153,7 +155,7 @@ describe('PhaseSchematic', () => {
     expect(lastX).toBe(expectedEnd);
   });
 
-  it('draws one terminal bus when several first-round pairs end the bracket', () => {
+  it('keeps separate junctions without trophy when one round has several pairs', () => {
     const metrics = {
       slotH: 48,
       pairGap: 6,
@@ -183,11 +185,56 @@ describe('PhaseSchematic', () => {
         })}
       />,
     );
-    const paths = [...container.querySelectorAll('.schematic-cup__wire-line')]
-      .map((el) => el.getAttribute('d') ?? '')
-      .filter((d) => d.includes(`H ${expectedEnd}`));
-    expect(paths.length).toBeGreaterThanOrEqual(1);
-    expect(paths.some((d) => pathHasHorizontalToX(d, expectedEnd))).toBe(true);
+    expect(container.querySelector('.schematic-cup__trophy')).toBeNull();
+    expect(screen.getByText('P1')).toBeInTheDocument();
+    expect(screen.getByText('P4')).toBeInTheDocument();
+    const wireDs = [
+      ...container.querySelectorAll('.schematic-cup__wire-line'),
+    ].map((el) => el.getAttribute('d') ?? '');
+    expect(wireDs.some((d) => pathHasHorizontalToX(d, expectedEnd))).toBe(
+      false,
+    );
+    expect(wireDs.length).toBe(4);
+    for (const d of wireDs) {
+      expect((d.match(/V/g) ?? []).length).toBe(1);
+    }
+    const p1 = screen.getByText('P1');
+    const junction = metrics.slotColW + metrics.colGap / 2;
+    const toward = metrics.slotColW + metrics.colGap;
+    const half = estimatePairOrdinalHalfWidth('P1', 'full');
+    const labelX = Number(p1.getAttribute('x'));
+    expect(labelX).toBe(cupPairOrdinalLabelX(junction, toward, 8, half));
+    expect(Number(p1.getAttribute('y'))).toBeLessThan(metrics.slotH);
+  });
+
+  it('shows trophy wire only for a single terminal pair', () => {
+    const metrics = {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    };
+    const expectedEnd = cupTerminalWireEndX(0, metrics);
+    const { container } = render(
+      <PhaseSchematic
+        terminal
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 1,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+          cases: [cupSlot('S1', 0), cupSlot('S2', 0)],
+          connections: [cupConnection(0, 'S1', 'S2', 'P1')],
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__trophy')).not.toBeNull();
+    const wireDs = [
+      ...container.querySelectorAll('.schematic-cup__wire-line'),
+    ].map((el) => el.getAttribute('d') ?? '');
+    expect(wireDs.some((d) => pathHasHorizontalToX(d, expectedEnd))).toBe(true);
   });
 
   it('shows PairKey on wire when connection is materialized (no redundant Match #)', () => {
