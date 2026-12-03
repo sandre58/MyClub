@@ -38,10 +38,12 @@ describe('CupTreeFormatParams', () => {
         onChange={onChange}
       />,
     );
+    expect(screen.getByText('4 tours (8 → 4 → 2 → 1)')).toBeInTheDocument();
+    const roundLabel = screen.getByText('Nombre de tours');
+    const field = roundLabel.closest('.ds-field');
+    expect(field).not.toBeNull();
     expect(
-      screen.getByText(
-        /16 équipes · 8 confrontations · 4 tours \(8 → 4 → 2 → 1\)/,
-      ),
+      within(field as HTMLElement).getByText('4 tours (8 → 4 → 2 → 1)'),
     ).toBeInTheDocument();
   });
 
@@ -171,6 +173,30 @@ describe('CupTreeFormatParams', () => {
     expect(state.firstRoundConfrontations).toBe(2);
     expect(state.cupRoundCount).toBe(2);
     expect(cupRoundCountOptions(2)).toEqual([1, 2]);
+  });
+
+  it('focuses custom input when the custom tile surface is clicked', async () => {
+    const user = userEvent.setup();
+    let state = {
+      ...defaultSkeletonForm('Cup'),
+      firstRoundConfrontations: 8,
+      cupRoundCount: 4,
+      thirdPlace: false,
+    };
+    const onChange = vi.fn((next: typeof state) => {
+      state = next;
+    });
+
+    const { rerender } = render(
+      <CupTreeFormatParams state={state} onChange={onChange} />,
+    );
+    await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
+    rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
+    const textbox = screen.getByRole('textbox');
+    const option = textbox.closest('.structure-cup-shape__custom-option');
+    expect(option).not.toBeNull();
+    await user.click(option as HTMLElement);
+    expect(textbox).toHaveFocus();
   });
 
   it('keeps custom InputNumber outside the custom radio control (RTL)', async () => {

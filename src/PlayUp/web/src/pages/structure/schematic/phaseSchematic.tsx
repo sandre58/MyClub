@@ -29,11 +29,14 @@ import '../phase-schematic.css';
 
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
+  resolveFeedWireSourceAnchor,
+  resolveFeedWireTargetAnchor,
+  cupSlotRightX,
+} from './cupSchematicFeedWireGeometry';
+import {
   buildThirdPlaceLayout,
   measureThirdPlaceBlockHeight,
   peelThirdPlaceColumn,
-  resolveThirdPlaceSlotCenter,
-  type CupThirdPlaceLayout,
 } from './cupSchematicThirdPlace';
 import { GroupsSchematicView } from './GroupsSchematicView';
 import { groupsSchematicFromStageSchematic } from './groupsSchematic';
@@ -1123,74 +1126,6 @@ function partitionCupRoundCases(
   return null;
 }
 
-function resolveSlotCenter(
-  columns: (SchematicCase | null)[][],
-  columnYs: number[][],
-  slotKey: string,
-  m: CupMetrics,
-  thirdPlaceLayout?: CupThirdPlaceLayout | null,
-): { x: number; y: number } | null {
-  const fromThird = thirdPlaceLayout
-    ? resolveThirdPlaceSlotCenter(thirdPlaceLayout, slotKey, m)
-    : null;
-  if (fromThird) {
-    return fromThird;
-  }
-  for (let col = 0; col < columns.length; col += 1) {
-    const colCases = columns[col] ?? [];
-    for (let i = 0; i < colCases.length; i += 1) {
-      const place = colCases[i];
-      if (place?.formPosition.slotKey === slotKey) {
-        const y = columnYs[col]?.[i];
-        if (y == null) {
-          return null;
-        }
-        const x = col * (m.slotColW + m.colGap) + m.slotColW / 2;
-        return { x, y };
-      }
-    }
-  }
-  return null;
-}
-
-function resolveFeedSourceCenter(
-  connections: SchematicConnection[],
-  columns: (SchematicCase | null)[][],
-  columnYs: number[][],
-  sourcePairKey: string,
-  m: CupMetrics,
-): { x: number; y: number } | null {
-  const conn = connections.find((c) => c.pairKey === sourcePairKey);
-  if (!conn) {
-    return null;
-  }
-  const colIndex = columns.findIndex((colCases) =>
-    colCases.some(
-      (c) =>
-        c?.formPosition.slotKey === conn.slotAKey ||
-        c?.formPosition.slotKey === conn.slotBKey,
-    ),
-  );
-  if (colIndex < 0) {
-    return null;
-  }
-  const colCases = columns[colIndex] ?? [];
-  const ys = columnYs[colIndex] ?? [];
-  const indexA = colCases.findIndex(
-    (c) => c?.formPosition.slotKey === conn.slotAKey,
-  );
-  const indexB = colCases.findIndex(
-    (c) => c?.formPosition.slotKey === conn.slotBKey,
-  );
-  const yA = ys[indexA];
-  const yB = ys[indexB];
-  if (yA == null || yB == null) {
-    return null;
-  }
-  const x = colIndex * (m.slotColW + m.colGap) + m.slotColW + m.colGap / 2;
-  return { x, y: (yA + yB) / 2 };
-}
-
 function buildCupColumnYs(leafCount: number, m: CupMetrics): number[][] {
   const pairCount = leafCount / 2;
   const pairSpan = 2 * m.slotH + m.pairGap;
@@ -1452,37 +1387,40 @@ function CupMultiRoundSchematic({
           viewBox={`0 0 ${width} ${height}`}
           aria-hidden="true"
         >
-          {feedWires.map((wire) => {
-            const target = resolveSlotCenter(
-              columns,
-              columnYs,
-              wire.targetSlotKey,
-              m,
-              thirdPlaceLayout,
-            );
-            const source = resolveFeedSourceCenter(
-              connections,
-              columns,
-              columnYs,
-              wire.sourcePairKey,
-              m,
-            );
-            if (!target || !source) {
-              return null;
-            }
-            return (
-              <path
-                key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
-                d={`M ${source.x} ${source.y} C ${(source.x + target.x) / 2} ${source.y}, ${(source.x + target.x) / 2} ${target.y}, ${target.x} ${target.y}`}
-                className="schematic-cup__feed-wire"
-                data-feed-outcome={wire.outcome}
-                aria-hidden="true"
-              />
-            );
-          })}
+          {feedWires
+            .filter((wire) => wire.outcome !== 'Loser')
+            .map((wire) => {
+              const target = resolveFeedWireTargetAnchor(
+                columns,
+                columnYs,
+                wire.targetSlotKey,
+                m,
+                thirdPlaceLayout,
+              );
+              const source = resolveFeedWireSourceAnchor(
+                connections,
+                columns,
+                columnYs,
+                wire.sourcePairKey,
+                m,
+              );
+              if (!target || !source) {
+                return null;
+              }
+              const gapX = source.x + m.colGap / 2;
+              return (
+                <path
+                  key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
+                  d={`M ${source.x} ${source.y} C ${gapX} ${source.y}, ${gapX} ${target.y}, ${target.x} ${target.y}`}
+                  className="schematic-cup__feed-wire"
+                  data-feed-outcome={wire.outcome}
+                  aria-hidden="true"
+                />
+              );
+            })}
           {columns.map((colCases, col) => {
             const ys = columnYs[col] ?? [];
-            const x0 = col * (m.slotColW + m.colGap) + m.slotColW;
+            const x0 = cupSlotRightX(col, m);
             const x1 = x0 + m.colGap;
             const xMid = x0 + m.colGap / 2;
             const roundOrder = columnRoundOrders[col] ?? col;

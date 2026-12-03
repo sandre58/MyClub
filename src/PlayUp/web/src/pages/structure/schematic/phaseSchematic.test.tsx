@@ -51,6 +51,10 @@ function cupConnection(
   };
 }
 
+function visibleFeedWires(feedWires: NonNullable<StageSchematic['feedWires']>) {
+  return feedWires.filter((wire) => wire.outcome !== 'Loser');
+}
+
 function renderFeedWireCount(
   cupShape: NonNullable<StageSchematic['cupShape']>,
   cases: StageSchematic['cases'],
@@ -63,8 +67,13 @@ function renderFeedWireCount(
     />,
   );
   expect(container.querySelectorAll('.schematic-cup__feed-wire')).toHaveLength(
-    feedWires.length,
+    visibleFeedWires(feedWires).length,
   );
+  expect(
+    container.querySelectorAll(
+      '.schematic-cup__feed-wire[data-feed-outcome="Loser"]',
+    ),
+  ).toHaveLength(0);
 }
 
 function cupSchematic(overrides?: Partial<StageSchematic>): StageSchematic {

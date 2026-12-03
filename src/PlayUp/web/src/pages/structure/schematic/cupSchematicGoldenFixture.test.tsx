@@ -15,11 +15,12 @@ describe('cup schematic golden host fixture', () => {
     );
 
     expect(container.querySelector('.schematic-cup--multi')).not.toBeNull();
-    const feedWires = schematic.feedWires?.length ?? 0;
-    expect(feedWires).toBeGreaterThan(0);
+    const feedWires = schematic.feedWires ?? [];
+    const winnerWires = feedWires.filter((wire) => wire.outcome !== 'Loser');
+    expect(winnerWires.length).toBeGreaterThan(0);
     expect(
       container.querySelectorAll('.schematic-cup__feed-wire'),
-    ).toHaveLength(feedWires);
+    ).toHaveLength(winnerWires.length);
     expect(schematic.cupShape?.roundCount).toBe(4);
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(4);
     expect(
@@ -35,10 +36,11 @@ describe('cup schematic golden host fixture', () => {
         .length,
     ).toBe(2);
     expect(container.querySelector('.schematic-cup__trophy')).not.toBeNull();
-    const loserWires = container.querySelectorAll(
-      '.schematic-cup__feed-wire[data-feed-outcome="Loser"]',
-    );
-    expect(loserWires.length).toBe(2);
+    expect(
+      container.querySelectorAll(
+        '.schematic-cup__feed-wire[data-feed-outcome="Loser"]',
+      ),
+    ).toHaveLength(0);
     expect(
       container.querySelectorAll('.schematic-cup__wire-line').length,
     ).toBeGreaterThan(0);

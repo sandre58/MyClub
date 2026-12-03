@@ -21,7 +21,6 @@ import {
   renameStage,
   replaceStageDrawRules,
 } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
 import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
 import { Tooltip } from '../../../design-system/components/Tooltip';
 import {
@@ -75,7 +74,6 @@ import { blockerDetailsForStage } from '../issues/structureReadinessBlockerDetai
 import { StructurePhaseSchematicAndAside } from '../schematic/StructurePhaseSchematicAndAside';
 import { StructurePhaseRailIssueBanner } from '../schematic/structurePhaseRailIssueBanner';
 import { materializePresentationForStage } from './structureOperationalCopy';
-import { shouldShowCupStartLaterRoundsHint } from './structureCupStartLaterRoundsHint';
 import { shouldShowAsideMatchsTile } from '../matchs/structureMatchsSectionUi';
 import { StructureOperationalIssueBanner } from '../issues/StructureOperationalIssueBanner';
 import {
@@ -596,11 +594,6 @@ export function StructurePhaseFiche({
     stage,
     t,
   ]);
-
-  const showCupLaterRoundsStartHint = useMemo(
-    () => (stage ? shouldShowCupStartLaterRoundsHint(stage) : false),
-    [stage],
-  );
 
   const onManualPlacementTargetSelect = (value: string) => {
     if (value.startsWith('group:')) {
@@ -1469,12 +1462,6 @@ export function StructurePhaseFiche({
           onCancelRename={cancelRename}
           onCommitRename={commitRename}
         />
-
-        {showCupLaterRoundsStartHint ? (
-          <Alert tone="warning" role="status">
-            {t('cupShape.startLaterRoundsEmpty')}
-          </Alert>
-        ) : null}
 
         <StructureCascadeReplaceAction
           stage={stage}

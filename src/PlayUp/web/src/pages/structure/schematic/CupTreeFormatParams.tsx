@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
 import { Field } from '../../../design-system/components/Field';
@@ -9,7 +9,6 @@ import {
   CUP_FIRST_ROUND_QUICK_TILES,
   cupRoundCountOptions,
   cupRoundPreviewChain,
-  firstRoundTeamCount,
   isQuickFirstRoundConfrontations,
   MAX_FIRST_ROUND_CONFRONTATIONS,
   MIN_FIRST_ROUND_CONFRONTATIONS,
@@ -65,17 +64,19 @@ export function CupTreeFormatParams({
     state.cupRoundCount,
   );
   const roundTileValues = cupRoundCountOptions(state.firstRoundConfrontations);
-  const teams = firstRoundTeamCount(state.firstRoundConfrontations);
 
   const structureHint = t('cupShape.structureHint', {
-    teams,
-    confrontations: state.firstRoundConfrontations,
     roundCount: state.cupRoundCount,
     chain: preview.join(' → '),
-    thirdPlaceSuffix: state.thirdPlace
-      ? t('cupShape.structureHintThirdPlace')
-      : t('cupShape.structureHintNoThirdPlace'),
   });
+
+  const focusCustomInput = useCallback(() => {
+    const input = document
+      .getElementById(customInputId)
+      ?.closest('.ds-input-number')
+      ?.querySelector('input');
+    (input as HTMLInputElement | undefined)?.focus({ preventScroll: true });
+  }, [customInputId]);
 
   const pickConfrontations = (
     confrontations: number,
@@ -113,7 +114,11 @@ export function CupTreeFormatParams({
               role="radio"
               layout="inline"
               reserveSelectionMark
-              label={t('cupShape.confrontationsTileWithTeams', {
+              label={String(count)}
+              description={t('cupShape.teamsFromConfrontations', {
+                teams: count * 2,
+              })}
+              aria-label={t('cupShape.confrontationsTileWithTeams', {
                 count,
                 teams: count * 2,
               })}
@@ -131,6 +136,13 @@ export function CupTreeFormatParams({
           <div
             className="structure-cup-shape__custom-option"
             data-selected={customSelected ? 'true' : 'false'}
+            onClick={(event) => {
+              if (lockFirstRound) return;
+              const target = event.target as HTMLElement;
+              if (target.closest('.ds-input-number')) return;
+              setCustomActive(true);
+              focusCustomInput();
+            }}
           >
             <ChoiceTile
               id={customRadioId}
@@ -143,14 +155,11 @@ export function CupTreeFormatParams({
               onChange={(selected) => {
                 if (!selected || lockFirstRound) return;
                 setCustomActive(true);
+                focusCustomInput();
               }}
             />
             {customSelected && !lockFirstRound ? (
-              <div
-                className="structure-cup-shape__custom-input"
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => event.stopPropagation()}
-              >
+              <div className="structure-cup-shape__custom-input">
                 <InputNumber
                   id={customInputId}
                   min={MIN_FIRST_ROUND_CONFRONTATIONS}
@@ -209,6 +218,9 @@ export function CupTreeFormatParams({
             />
           ))}
         </div>
+        <p className="structure-qualification__field-hint" role="status">
+          {structureHint}
+        </p>
       </Field>
 
       <SwitchPanel
@@ -222,10 +234,6 @@ export function CupTreeFormatParams({
         }}
         switchLabel={t('cupShape.thirdPlace')}
       />
-
-      <p className="structure-qualification__field-hint" role="status">
-        {structureHint}
-      </p>
     </>
   );
 }
