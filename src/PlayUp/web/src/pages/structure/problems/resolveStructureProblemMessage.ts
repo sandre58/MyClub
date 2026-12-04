@@ -1,11 +1,10 @@
-import type { TFunction } from 'i18next';
-
 import {
   apiErrorLabel,
   genericNetworkLabel,
   isGenericNetworkFailure,
 } from '../../../i18n/apiErrorLabel';
 import { ApiError } from '../../../api';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type { CompetitionStatus, OrganizerProblemRead } from '../../../types';
 import {
   isPhaseRosterIncompleteCode,
@@ -17,7 +16,7 @@ import { normalizeLifecycleAnticipated } from './normalizeLifecycleAnticipated';
 import { normalizeLifecycleMutationError } from './normalizeLifecycleMutation';
 
 export function resolveLifecycleAnticipatedMessage(
-  t: TFunction<'structure'>,
+  t: DynamicTranslate,
   wireCode: string,
   problem?: OrganizerProblemRead | null,
   rosterCopyContext?: StructureDiagnosticIssueCopyContext,
@@ -40,7 +39,7 @@ export function resolveLifecycleAnticipatedMessage(
 }
 
 export function resolveLifecycleMutationMessage(
-  t: TFunction<'structure'>,
+  t: DynamicTranslate,
   error: unknown,
 ): string {
   if (isGenericNetworkFailure(error)) {
@@ -90,7 +89,7 @@ function draftDetailKey(competitionStatus?: CompetitionStatus | null): string {
 
 /** Draft Prepare empty-state body (product: StageNotReady → aggregate draft detail). */
 export function resolveDraftPrepareBodyMessage(
-  t: TFunction<'structure'>,
+  t: DynamicTranslate,
   showBlockMessage: boolean,
   disabledReason: string | null,
   problem?: OrganizerProblemRead | null,

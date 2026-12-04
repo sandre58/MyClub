@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Progression Intent drafts — Round × Outcome → Destination.
 // UX Place = Placement destination picker (Slot | Group).
@@ -439,7 +440,7 @@ export function isIntentComplete(
 
 export function summarizeIntentWho(
   draft: ProgIntentDraft,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   const outcome =
     draft.outcome === 'Winner'

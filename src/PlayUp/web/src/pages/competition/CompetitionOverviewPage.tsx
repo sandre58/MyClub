@@ -15,11 +15,16 @@ import { SelectableTile } from '../../design-system/components/SelectableTile';
 import { Status } from '../../design-system/components/Status';
 import { Tooltip } from '../../design-system/components/Tooltip';
 import {
+  CalendarIcon,
   CheckCircleIcon,
   CheckIcon,
-  CalendarIcon,
+  NextActionIcon,
+  OverviewAttentionIcon,
   PauseIcon,
   PlayIcon,
+  RegulationIcon,
+  StructureIcon,
+  TeamsIcon,
   TrashIcon,
 } from '../../design-system/icons/contentIcons';
 import {
@@ -33,6 +38,7 @@ import { TextLink } from '../../design-system/components/TextLink';
 import { actionLabel } from '../../i18n/actionLabels';
 import { structureFormatKindLabel } from '../../i18n/enumLabels';
 import { toIntlLocale } from '../../i18n/intlLocale';
+import type { TFunction } from 'i18next';
 import { queryKeys } from '../../queryKeys';
 import { overviewActionInvalidatesStageReads } from '../structure/structureInvalidation';
 import type {
@@ -75,14 +81,6 @@ import {
   stageWideOperationalActions,
 } from './overviewComposition';
 import './overview.css';
-import {
-  NextActionIcon,
-  OverviewAttentionIcon,
-  RegulationIcon,
-  StructureIcon,
-  TeamsIcon,
-} from '../../design-system/icons/contentIcons';
-
 /**
  * Competition Overview — GET /competitions/{id}/overview.
  * Composes Read facts (prominence, situations, actions); does not recompute domain rules.
@@ -973,7 +971,7 @@ function SportUnitPanel({
 
 function sportUnitSubtitle(
   unit: OverviewSportUnit,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction<'overview'>,
 ): string {
   const unitLabel =
     unit.unitKind === 'Matchday' && unit.matchdayNumber != null
@@ -1524,7 +1522,7 @@ function buildStructureCondensedMetrics({
   matchdayCount,
   swissRoundCount,
 }: {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: TFunction<'overview'>;
   formatKind: string | undefined;
   stages: OverviewView['operationalFocus']['stages'];
   stageNames: string[];
@@ -1606,7 +1604,7 @@ function buildStructureCondensedMetrics({
 /** Text facts for In-progress Regulation (points rendered separately as chips). */
 function buildGameRegulationTextFacts(
   rules: OverviewReferenceStageGameRules,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction<'overview'>,
 ): string[] {
   const facts: string[] = [];
   const push = (value: string | null | undefined) => {

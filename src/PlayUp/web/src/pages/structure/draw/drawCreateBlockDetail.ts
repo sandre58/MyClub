@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 /**
  * Readable lines for hub `drawCreateLaunch.blockDetail`.
  * Known fragments name a group, a pot, or teams already on the hub.
@@ -20,8 +21,6 @@ export type DrawCreateBlockDetailNames = {
   groupNameById: ReadonlyMap<string, string>;
   teamNameById: ReadonlyMap<string, string>;
 };
-
-type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 export function drawCreateBlockDetailNameIndex(input: {
   groups?: readonly { id: string; name: string }[] | null;
@@ -47,7 +46,7 @@ export function drawCreateBlockDetailNameIndex(input: {
 export function formatDrawCreateBlockDetailLines(
   fragments: readonly string[] | null | undefined,
   names: DrawCreateBlockDetailNames,
-  t: Translate,
+  t: DynamicTranslate,
 ): string[] {
   if (fragments == null || fragments.length === 0) {
     return [];
@@ -81,7 +80,7 @@ function addNames(
   }
 }
 
-function groupLabel(name: string, t: Translate): string {
+function groupLabel(name: string, t: DynamicTranslate): string {
   return t('place.group', { name });
 }
 
@@ -95,7 +94,7 @@ function named(
 function formatFragment(
   fragment: string,
   names: DrawCreateBlockDetailNames,
-  t: Translate,
+  t: DynamicTranslate,
 ): string | null {
   const pot = POT_CONFLICT.exec(fragment);
   if (pot) {

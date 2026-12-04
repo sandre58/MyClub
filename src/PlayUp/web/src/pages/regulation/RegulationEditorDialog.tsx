@@ -65,6 +65,7 @@ import {
   normalizeCriteria,
 } from '../classements/standingCriteria';
 import { MAX_COMPETITION_TEAMS } from './regulationEntryRules';
+import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
 import './regulation.css';
 
 const CARD_SWATCH: Record<DisciplinaryType, string> = {
@@ -130,7 +131,7 @@ function familyDetail(
 
 function buildImpactMessage(
   preview: RegulationImpactPreview,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): ReactNode {
   return (
     <div className="regulation-impact">

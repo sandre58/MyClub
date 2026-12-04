@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Sorties rail — authoring Intentions (not Expand paths).
 // Population paths are the routes; Sorties are the intents.
@@ -32,8 +33,6 @@ export type SortiesFeedRow = {
   sortSecondary: string;
 };
 
-type Translate = (key: string, opts?: Record<string, unknown>) => string;
-
 function stagePeerOrder(data: StructureView, stageId: string): number {
   const index = data.stages.findIndex((s) => s.stageId === stageId);
   return index >= 0 ? index : Number.MAX_SAFE_INTEGER;
@@ -50,7 +49,7 @@ export function outboundSortiesFeeds(
   data: StructureView,
   stage: StructureStageHubSummary,
   locale: string,
-  t: Translate,
+  t: DynamicTranslate,
   pathFallback: SortiesFeedRow[],
 ): SortiesFeedRow[] {
   const quals = stage.qualificationIntents ?? [];
@@ -86,7 +85,7 @@ export function qualificationIntentRow(
   data: StructureView,
   intent: StructureQualificationIntent,
   locale: string,
-  t: Translate,
+  t: DynamicTranslate,
 ): SortiesFeedRow {
   const draft = qualIntentFromApi(intent);
   const { selection, scope } = summarizeIntentWhoParts(draft, locale, t);
@@ -117,7 +116,7 @@ export function progressionIntentRow(
   data: StructureView,
   sourceStage: StructureStageHubSummary,
   intent: StructureProgressionIntent,
-  t: Translate,
+  t: DynamicTranslate,
 ): SortiesFeedRow {
   const isWinner = intent.outcome === 'Winner';
   const destId = intent.destinationStageId;

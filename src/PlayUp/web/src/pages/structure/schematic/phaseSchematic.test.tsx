@@ -577,7 +577,7 @@ describe('PhaseSchematic', () => {
       primary: 'FC Nice',
       resolvedName: 'FC Nice',
       feed: { kind: 'Direct', configuredEntryId: 'e1' },
-      t: (key) => {
+      t: (key: string) => {
         if (key === 'structure:fiche.schematicTooltipFrom') return 'Vient de';
         if (key === 'structure:fiche.schematicTooltipByDraw')
           return 'Placé par tirage';
@@ -603,7 +603,7 @@ describe('PhaseSchematic', () => {
       primary: 'FC Nice',
       resolvedName: 'FC Nice',
       entryWithdrawn: true,
-      t: (key) => (key === 'teams:withdrawnBadge' ? 'Forfait' : key),
+      t: (key: string) => (key === 'teams:withdrawnBadge' ? 'Forfait' : key),
     });
     expect(model?.withdrawnNotice).toBe('Forfait');
     expect(model?.withdrawnTeamRow).toBeNull();
@@ -617,7 +617,7 @@ describe('PhaseSchematic', () => {
       resolvedName: 'FC Nice',
       feed: { kind: 'Direct', configuredEntryId: 'e1' },
       canManualPlace: true,
-      t: (key) => {
+      t: (key: string) => {
         if (key === 'structure:fiche.schematicTooltipManualPlaceEdit')
           return 'Affectation manuelle · Modifier';
         return key;
@@ -644,7 +644,7 @@ describe('PhaseSchematic', () => {
         primary: null,
         resolvedName: null,
         feed: null,
-        t: (key) => key,
+        t: (key: string) => key,
       }),
     ).toBeNull();
   });
@@ -656,7 +656,7 @@ describe('PhaseSchematic', () => {
       resolvedName: null,
       feed: null,
       canManualPlace: true,
-      t: (key) => {
+      t: (key: string) => {
         if (key === 'structure:fiche.schematicTooltipManualPlace')
           return 'Placer une équipe manuellement';
         return key;
@@ -689,7 +689,7 @@ describe('PhaseSchematic', () => {
         sourceFixtureNumber: 2,
       },
       crest: { logoMediaId: 'logo-1', primaryColor: '#123' },
-      t: (key) => {
+      t: (key: string) => {
         if (key === 'structure:fiche.schematicTooltipFrom') return 'Vient de';
         if (key === 'structure:fiche.schematicTooltipByDraw')
           return 'Placé par tirage';
@@ -724,7 +724,7 @@ describe('PhaseSchematic', () => {
         outcome: 'Loser',
         sourceFixtureNumber: 1,
       },
-      t: (key) => {
+      t: (key: string) => {
         if (key === 'structure:fiche.schematicTooltipFrom') return 'Vient de';
         return key;
       },
@@ -746,7 +746,7 @@ describe('PhaseSchematic', () => {
       primary: 'OGC Nice',
       resolvedName: 'OGC Nice',
       feed: { kind: 'Draw', drawId: 'd1' },
-      t: (key) => {
+      t: (key: string) => {
         if (key === 'structure:fiche.schematicTooltipByDraw')
           return 'Placé par tirage';
         return key;

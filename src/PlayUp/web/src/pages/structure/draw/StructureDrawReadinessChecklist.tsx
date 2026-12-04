@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   CheckCircleIcon,
   StructureIssueIcon,
@@ -6,7 +7,7 @@ import {
 import type { DrawReadinessChecklistItem } from './drawUi';
 
 function readinessFactualLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction<'structure'>,
   item: DrawReadinessChecklistItem,
 ): string {
   const prefix = 'fiche.operational.draw.readiness';

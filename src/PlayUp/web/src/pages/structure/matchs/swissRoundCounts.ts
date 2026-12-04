@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { StructureStageHubSummary } from '../../../types';
 
 /**
@@ -15,7 +16,7 @@ export function swissRoundCounts(stage: StructureStageHubSummary): {
 }
 
 export function formatSwissRoundsProgress(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction<'structure'>,
   generated: number,
   planned: number | null,
 ): string {

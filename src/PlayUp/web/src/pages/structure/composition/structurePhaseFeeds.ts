@@ -3,6 +3,7 @@
 // Pure helpers; UI lives in StructurePhaseRails.tsx.
 // -----------------------------------------------------------------------
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   SelectionMode,
   StructureFormatKind,
@@ -89,10 +90,7 @@ export function selectionVolume(path: StructureQualificationPath): number {
   return qualificationPathVolume(path);
 }
 
-export function formatPlace(
-  value: number,
-  t: (key: string, opts?: Record<string, unknown>) => string,
-): string {
+export function formatPlace(value: number, t: DynamicTranslate): string {
   return value === 1
     ? t('fiche.rule.placeFirst')
     : t('fiche.rule.placeNth', { value });
@@ -101,7 +99,7 @@ export function formatPlace(
 function selectionModeBadge(
   mode: SelectionMode,
   value: number,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   switch (mode) {
     case 'Top':
@@ -119,7 +117,7 @@ function selectionModeBadge(
 
 function acrossGroupsScopeLabel(
   path: StructureQualificationPath,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   const placeRank = path.acrossGroupsPosition ?? 1;
   return t('qualification.summary.scopeAcrossPlace', {
@@ -129,7 +127,7 @@ function acrossGroupsScopeLabel(
 
 export function qualificationRuleParts(
   path: StructureQualificationPath,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): Pick<
   FeedRow,
   | 'badge'
@@ -261,7 +259,7 @@ export function qualificationRuleParts(
 function progressionSourceContext(
   sourcePairKey: string | null | undefined,
   matchNumberInContainer: number | null | undefined,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   return structureProgressionSourceContext(
     sourcePairKey,
@@ -281,7 +279,7 @@ function progressionSortKey(
 function qualificationIntentRuleParts(
   intent: StructureQualificationIntent,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): Pick<
   FeedRow,
   | 'badge'
@@ -312,7 +310,7 @@ function qualificationIntentRuleParts(
 
 function progressionIntentRuleParts(
   intent: StructureProgressionIntent,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): Pick<
   FeedRow,
   | 'badge'
@@ -345,7 +343,7 @@ function progressionIntentRuleParts(
 function qualificationEdgeRuleParts(
   edge: QualificationEdge,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): Pick<
   FeedRow,
   | 'badge'
@@ -363,7 +361,7 @@ function qualificationEdgeRuleParts(
 
 function progressionEdgeRuleParts(
   edge: ProgressionEdge,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): Pick<
   FeedRow,
   | 'badge'
@@ -379,7 +377,7 @@ function progressionEdgeRuleParts(
 
 export function progressionRuleParts(
   path: StructureProgressionPath,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): Pick<
   FeedRow,
   | 'badge'
@@ -413,7 +411,7 @@ export function progressionRuleParts(
 
 export function placementRuleParts(
   award: StructurePlacementAward,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): {
   rank: number;
   medal: 'gold' | 'silver' | 'bronze' | null;
@@ -464,7 +462,7 @@ export function inboundFeeds(
   data: StructureView,
   stageId: string,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ) {
   const feeds: FeedRow[] = [];
 
@@ -508,7 +506,7 @@ export function outboundFeeds(
   data: StructureView,
   stage: StructureStageHubSummary,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ) {
   const feeds: FeedRow[] = [];
   const stageOf = (id: string) => data.stages.find((s) => s.stageId === id);

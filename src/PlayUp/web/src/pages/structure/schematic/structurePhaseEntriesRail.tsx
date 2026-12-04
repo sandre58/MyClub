@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // Population (Équipes) rail — affectation list + cardinality meter.
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -66,7 +67,7 @@ export function CompositionMeter({
 }: {
   entries: number;
   places: number | null;
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   stage?: import('../../../types').StructureStageHubSummary;
 }) {
   if (places == null || places <= 0) {

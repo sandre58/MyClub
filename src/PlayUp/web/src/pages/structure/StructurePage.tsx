@@ -84,8 +84,8 @@ import {
   STRUCTURE_STAGE_PARAM,
   type StructureFocusId,
 } from './structureNavigation';
+import type { TFunction } from 'i18next';
 import './structure.css';
-
 /**
  * Structure hub — master-detail N1|N2 + graph mutations (dialogs).
  * Route `/structure`. Editing = dialogs only.
@@ -707,7 +707,7 @@ function outboundDestinations(stage: StructureStageHubSummary): string[] {
 
 function edgeLabelFromSource(
   source: StructureStageHubSummary,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction<'structure'>,
 ): string {
   if (source.hasProgressionRules && source.progressionPathCount > 0) {
     return t('hub.edgeProgression', { count: source.progressionPathCount });

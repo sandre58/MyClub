@@ -6,7 +6,7 @@ import {
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
+import type { TFunction } from 'i18next';
 import {
   dematerializePhase,
   materializeCupFromOccupiedSlots,
@@ -1196,7 +1196,7 @@ function DrawColumn(
 }
 
 function renderMatchProductionPrerequisiteGauge(
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: TFunction<'structure'>,
   gauge: StructureMatchProductionGauge,
   compositionMode: CompositionTileMode,
   asideMatchsTile: boolean,

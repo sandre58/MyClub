@@ -1,6 +1,5 @@
-import type { TFunction } from 'i18next';
-
 import { ApiError } from '../../../api';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type { StructureStageHubSummary } from '../../../types';
 import { resolveLifecycleMutationMessage } from './resolveStructureProblemMessage';
 
@@ -19,7 +18,7 @@ function resolveConsumerStageLabels(
  * Organizer-facing: no HTTP status suffix (step 5).
  */
 export function formatStructureMutationMessage(
-  tStructure: TFunction<'structure'>,
+  tStructure: DynamicTranslate,
   error: unknown,
   stages: readonly StructureStageHubSummary[],
 ): string {

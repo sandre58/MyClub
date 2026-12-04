@@ -24,8 +24,7 @@ import type {
   StructureConfrontationSegment,
   StructureStageHubSummary,
 } from '../../../types';
-
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 export type RegulationDigestToken = {
   key: string;
@@ -36,13 +35,16 @@ export type RegulationDigestToken = {
 
 const MAX_VISIBLE_ROUND_LINES = 6;
 
-function rankingCriterionLabel(criterion: RankingCriterion, t: Translate) {
+function rankingCriterionLabel(
+  criterion: RankingCriterion,
+  t: DynamicTranslate,
+) {
   return t(`criteria.${criterion}`, { defaultValue: criterion });
 }
 
 export function buildMatchDigestTokens(
   stage: StructureStageHubSummary,
-  t: Translate,
+  t: DynamicTranslate,
 ): RegulationDigestToken[] {
   const tokens: RegulationDigestToken[] = [];
   const periods = stage.numberOfPeriods;
@@ -99,7 +101,7 @@ export function buildMatchDigestTokens(
 
 export function buildStandingDigestTokens(
   stage: StructureStageHubSummary,
-  t: Translate,
+  t: DynamicTranslate,
 ): RegulationDigestToken[] {
   const tokens: RegulationDigestToken[] = [];
   const win = stage.winPoints ?? 0;
@@ -157,7 +159,7 @@ export function buildStandingDigestTokens(
 function confrontationItems(
   seg: StructureConfrontationSegment,
   prefix: string,
-  t: Translate,
+  t: DynamicTranslate,
 ): RegulationDigestToken[] {
   const twoLegs = seg.numberOfLegs > 1;
   const items: RegulationDigestToken[] = [
@@ -250,14 +252,14 @@ type ConfrontationFactChip = {
   content: ReactNode;
 };
 
-function withoutRuleLabel(rule: string, tStructure: Translate): string {
+function withoutRuleLabel(rule: string, tStructure: DynamicTranslate): string {
   return tStructure('fiche.confrontationWithout', { rule });
 }
 
 export function confrontationFactsFromForm(
   form: TieFormState,
   keyPrefix: string,
-  tReg: Translate,
+  tReg: DynamicTranslate,
 ): ConfrontationFactChip[] {
   const twoLegs = form.numberOfLegs === 2;
   const chips: ConfrontationFactChip[] = [
@@ -306,8 +308,8 @@ export function confrontationDeltaFactsFromForms(
   round: TieFormState,
   phase: TieFormState,
   keyPrefix: string,
-  tStructure: Translate,
-  tReg: Translate,
+  tStructure: DynamicTranslate,
+  tReg: DynamicTranslate,
 ): ConfrontationFactChip[] {
   const chips: ConfrontationFactChip[] = [];
 
@@ -414,8 +416,8 @@ function confrontationRowToken(
 
 export function buildConfrontationDigestTokens(
   stage: StructureStageHubSummary,
-  tStructure: Translate,
-  tReg: Translate,
+  tStructure: DynamicTranslate,
+  tReg: DynamicTranslate,
 ): RegulationDigestToken[] {
   const segments = [...(stage.confrontationSegments ?? [])].sort((a, b) => {
     const ao = a.rounds[0]?.sortOrder ?? 0;

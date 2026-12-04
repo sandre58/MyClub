@@ -16,6 +16,7 @@ import {
   formatSwissRoundsProgress,
   swissRoundCounts,
 } from '../matchs/swissRoundCounts';
+import type { TFunction } from 'i18next';
 
 export type TopologyCardFact = {
   id: string;
@@ -25,7 +26,7 @@ export type TopologyCardFact = {
 
 export function topologyCardFacts(
   stage: StructureStageHubSummary,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction<'structure'>,
 ): TopologyCardFact[] {
   const kind = stage.formatKind;
   const placesN = resolvePlacesN(stage);

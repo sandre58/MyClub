@@ -2,6 +2,7 @@
 // Composition Qualifiés — path-aligned feed rows from hub inboundComposition only.
 // -----------------------------------------------------------------------
 
+import type { TFunction } from 'i18next';
 import type {
   StructureInboundComposition,
   StructureInboundFeedRule,
@@ -28,7 +29,7 @@ export type CompositionQualifierFeedGroup = Omit<FeedGroup, 'rules'> & {
 export function compositionQualifierFeedGroups(input: {
   data: StructureView;
   inbound: StructureInboundComposition | null | undefined;
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: TFunction<'structure'>;
   /** Intent-based groups when hub path projection is missing (legacy). */
   intentFallbackGroups: FeedGroup[];
 }): CompositionQualifierFeedGroup[] {
@@ -134,7 +135,7 @@ function inboundHubKeyFromIntentRule(
 function labelPartsForInboundRule(
   rule: StructureInboundFeedRule,
   intentRule: FeedGroup['rules'][number] | undefined,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: TFunction<'structure'>,
 ): Pick<
   CompositionQualifierRule,
   | 'badge'

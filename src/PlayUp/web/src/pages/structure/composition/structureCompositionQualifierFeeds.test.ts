@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import { compositionQualifierFeedGroups } from './structureCompositionQualifierFeeds';
 import { inboundEntryProvenanceByEntryId } from './compositionTeamsInboundRows';
@@ -58,11 +59,15 @@ describe('compositionQualifierFeedGroups', () => {
       ],
     } as unknown as StructureView;
 
+    const t = ((key: string, opts?: Record<string, unknown>) =>
+      key === 'fiche.rule.contextGroup'
+        ? `Poule ${opts?.group}`
+        : key) as unknown as TFunction<'structure'>;
+
     const groups = compositionQualifierFeedGroups({
       data,
       inbound,
-      t: (key, opts) =>
-        key === 'fiche.rule.contextGroup' ? `Poule ${opts?.group}` : key,
+      t,
       intentFallbackGroups: [],
     });
 
@@ -83,8 +88,7 @@ describe('compositionQualifierFeedGroups', () => {
     const groupsWithEntry = compositionQualifierFeedGroups({
       data,
       inbound: inboundWithEntry,
-      t: (key, opts) =>
-        key === 'fiche.rule.contextGroup' ? `Poule ${opts?.group}` : key,
+      t,
       intentFallbackGroups: [],
     });
     const provenance = inboundEntryProvenanceByEntryId(groupsWithEntry);

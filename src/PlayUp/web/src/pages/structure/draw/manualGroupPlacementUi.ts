@@ -7,7 +7,7 @@ import type {
   StructureEntry,
   StructureStageHubSummary,
 } from '../../../types';
-import type { PlaceTranslate } from './structurePlaceLabel';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 const assignEntryToGroupAction = 'AssignEntryToGroup';
 const assignEntriesToGroupAction = 'AssignEntriesToGroup';
@@ -405,7 +405,7 @@ export function listOtherGroupEntries(
 export function entryGroupPlacementHint(
   cases: readonly SchematicCase[],
   entryId: string,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): string | null {
   for (const place of cases) {
     const id = occupantId(place);

@@ -96,6 +96,7 @@ import {
 } from '../../../ui';
 import { ApiError } from '../../../api/http';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
+import type { TFunction } from 'i18next';
 
 function resolveDrawKindForFormat(
   format: StructureFormatKind | null | undefined,
@@ -1395,7 +1396,7 @@ function cancelledDrawReleaseReason(
   executionNumber: number,
   activeDraw: StageDraw | null,
   releaseHold: 'publishedDraw' | 'attachedMatches' | null,
-  tDraw: (key: string, options?: Record<string, unknown>) => string,
+  tDraw: TFunction<'draw'>,
 ): string {
   if (releaseHold === 'publishedDraw') {
     return tDraw('releaseBlockedByPublishedDraw');

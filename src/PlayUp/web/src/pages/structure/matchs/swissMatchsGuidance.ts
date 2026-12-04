@@ -95,9 +95,14 @@ export function formatSwissMatchProgressCaption(
   t: TFunction<'structure'>,
   caption: SwissMatchsGuidanceView,
 ): string {
-  let text = t(caption.messageKey, caption.messageParams);
+  let text = caption.messageParams
+    ? t(caption.messageKey, caption.messageParams)
+    : t(caption.messageKey);
   if (caption.plannedHintKey) {
-    text = `${text} ${t(caption.plannedHintKey, caption.messageParams)}`;
+    const hint = caption.messageParams
+      ? t(caption.plannedHintKey, caption.messageParams)
+      : t(caption.plannedHintKey);
+    text = `${text} ${hint}`;
   }
   return text;
 }

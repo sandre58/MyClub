@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   StructureMaterialize,
   StructureMatchProductionGauge,
@@ -98,7 +99,7 @@ export function resolveMatchProductionGaugeView(
 }
 
 export function resolveMatchProductionFrozenPartialText(
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
   messageCode: string,
   current: number,
   capacity: number,
@@ -113,7 +114,7 @@ export function resolveMatchProductionFrozenPartialText(
 }
 
 export function resolveMatchProductionFollowUpText(
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
   messageCode: string,
 ): string {
   const key = `fiche.operational.production.followUp.${messageCode}`;
@@ -125,7 +126,7 @@ export function resolveMatchProductionFollowUpText(
 }
 
 export function resolveMatchProductionMeterText(
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
   gauge: StructureMatchProductionGauge,
   mode: MatchsProductionGaugeMode,
   stage?: Pick<

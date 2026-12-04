@@ -1,8 +1,5 @@
-import {
-  placeChromeLabel,
-  placeDisplayLabel,
-  type PlaceTranslate,
-} from './structurePlaceLabel';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import { placeChromeLabel, placeDisplayLabel } from './structurePlaceLabel';
 import type {
   SchematicCase,
   SchematicFormPosition,
@@ -96,7 +93,7 @@ export function isEntryPlacedInPhase(
 
 function groupPlaceShortLabel(
   formPosition: SchematicFormPosition,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): string | null {
   if (formPosition.kind !== 'GroupPlace') {
     return null;
@@ -112,7 +109,7 @@ function groupPlaceShortLabel(
 /** Group placement phrase for projection detail (includes place index when known). */
 function groupPlaceWhereLabel(
   formPosition: SchematicFormPosition,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): string | null {
   if (formPosition.kind !== 'GroupPlace') {
     return null;
@@ -131,7 +128,7 @@ function groupPlaceWhereLabel(
 
 function cupPlaceLabels(
   formPosition: SchematicFormPosition,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): { short: string; detail: string | null } | null {
   const short = placeChromeLabel(formPosition);
   if (!short) {
@@ -172,7 +169,7 @@ function addPlaceForEntry(
 export function entryPlaceProjectionFromSchematic(
   cases: readonly SchematicCase[],
   formatKind: StructureFormatKind | null | undefined,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): ReadonlyMap<string, EntryPlaceProjection> {
   const map = new Map<string, EntryPlaceProjection>();
   if (!showPerEntryPlacement(formatKind) || cases.length === 0) {

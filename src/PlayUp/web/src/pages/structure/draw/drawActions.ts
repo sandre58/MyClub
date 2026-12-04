@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   StageDraw,
   StageDrawAction,
@@ -207,7 +207,7 @@ function cancelledReleasableDraws(drawList: readonly StageDraw[]): StageDraw[] {
 
 /** Libérer CTA label shared by dialog, fiche, and confirmations. */
 export function formatReleaseDrawnTeamsLabel(
-  t: TFunction,
+  t: DynamicTranslate,
   draw: StageDraw,
   drawList: readonly StageDraw[],
 ): string {

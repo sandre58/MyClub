@@ -147,7 +147,7 @@ describe('structurePopulationVolume', () => {
       }),
       final,
     ]);
-    const feeds = inboundFeeds(data, 'final', 'fr', (key) => key);
+    const feeds = inboundFeeds(data, 'final', 'fr', (key: string) => key);
     const feedVolume = feeds.reduce((sum, row) => sum + row.volume, 0);
     expect(inboundPopulationConfiguredVolume(data, 'final')).toBe(feedVolume);
     expect(expectedPopulationOccupancy(data, final)).toBe(

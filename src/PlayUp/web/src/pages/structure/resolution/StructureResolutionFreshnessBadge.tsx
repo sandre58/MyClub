@@ -1,6 +1,7 @@
 import type { ReactNode, SyntheticEvent } from 'react';
 import { Link, useInRouterContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import { Tooltip } from '../../../design-system/components/Tooltip';
 import {
@@ -168,7 +169,9 @@ function FreshnessBadgeBody({
   const sentence = explanation
     ? t('resolution.freshness.unconfirmedSentence', {
         team: explanation.team,
-        detail: t(explanation.detailKey, explanation.detailParams),
+        detail: explanation.detailParams
+          ? t(explanation.detailKey, explanation.detailParams)
+          : t(explanation.detailKey),
       })
     : null;
   const indeterminacyClause =
@@ -181,10 +184,9 @@ function FreshnessBadgeBody({
           const clauseKey = useNamed
             ? (`resolution.freshness.indeterminacy.${cause}.clauseNamed` as const)
             : (`resolution.freshness.indeterminacy.${cause}.clause` as const);
-          const clause = t(
-            clauseKey,
-            useNamed ? { match: matchLabel } : undefined,
-          );
+          const clause = useNamed
+            ? t(clauseKey, { match: matchLabel })
+            : t(clauseKey);
           return capitalizeClause(clause);
         })()
       : null;
@@ -350,7 +352,7 @@ function FreshnessBadgeBody({
 }
 
 function actionText(
-  t: (key: string, params?: Record<string, string>) => string,
+  t: DynamicTranslate,
   action: FreshnessAction | null,
 ): string | null {
   if (action?.kind === 'replace') {
@@ -360,7 +362,9 @@ function actionText(
     return t('resolution.release.action');
   }
   if (action?.kind === 'navigate') {
-    return t(action.labelKey, action.labelParams);
+    return action.labelParams
+      ? t(action.labelKey, action.labelParams)
+      : t(action.labelKey);
   }
   return null;
 }
