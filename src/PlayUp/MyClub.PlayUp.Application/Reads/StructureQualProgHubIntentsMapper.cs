@@ -202,7 +202,7 @@ internal static class StructureQualProgHubIntentsMapper
     {
         var rank = new Dictionary<string, int>(StringComparer.Ordinal);
         var orderedPairs = stage.BracketPairs
-            .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+            .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
             .ToArray();
         for (var i = 0; i < orderedPairs.Length; i++)
         {
@@ -214,7 +214,7 @@ internal static class StructureQualProgHubIntentsMapper
             .. paths
                 .Select((path, index) => (path, index))
                 .OrderBy(item => rank.GetValueOrDefault(item.path.SourcePairKey, int.MaxValue))
-                .ThenBy(item => item.path.SourcePairKey, StringComparer.Ordinal)
+                .ThenBy(item => item.path.SourcePairKey, BracketPairKeyComparer.Comparer)
                 .ThenBy(item => item.index)
                 .Select(item => item.path.Destination.GroupId!.Value.Value)
         ];

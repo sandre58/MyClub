@@ -187,7 +187,7 @@ internal static class StructureMaterializeAssembler
             competitionStages,
             matchSummariesByStage);
         var rows = new List<StructureMaterializeConfrontationDto>(stage.BracketPairs.Count);
-        foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, StringComparer.Ordinal))
+        foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer))
         {
             var evaluation = CupPairEvaluation.Evaluate(
                 new CupPairEvaluationInput(

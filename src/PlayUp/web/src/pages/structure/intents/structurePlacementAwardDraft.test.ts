@@ -35,6 +35,20 @@ describe('structurePlacementAwardDraft', () => {
     ).toEqual([]);
   });
 
+  it('catalogues BracketPairs in natural pair key order', () => {
+    const options = listPlacementSourceOptions(
+      [
+        { pairKey: 'P10', slotAKey: 'S10-A', slotBKey: 'S10-B' },
+        { pairKey: 'P2', slotAKey: 'S2-A', slotBKey: 'S2-B' },
+        { pairKey: 'P1', slotAKey: 'S1-A', slotBKey: 'S1-B' },
+        { pairKey: 'P11', slotAKey: 'S11-A', slotBKey: 'S11-B' },
+      ],
+      [],
+      (n) => `M${n}`,
+    );
+    expect(options.map((o) => o.id)).toEqual(['P1', 'P2', 'P10', 'P11']);
+  });
+
   it('groups Winner+Loser paths for the same fixture into one card', () => {
     const cards = cardsFromApiPaths([
       { sourcePairKey: 'fix-1', outcome: 'Winner', rank: 1 },

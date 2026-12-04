@@ -335,6 +335,35 @@ public sealed class StructureMaterializeAssemblerTests
     }
 
     [Fact]
+    public void Cup_materialize_lists_confrontations_in_natural_pair_key_order()
+    {
+        var competition = CreateCompetition.Execute("Cup natural order", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var pairs = new List<BracketPair>();
+        for (var i = 1; i <= 11; i++)
+        {
+            stage.AddSlot($"S{i}-A");
+            stage.AddSlot($"S{i}-B");
+            pairs.Add(new BracketPair($"P{i}", $"S{i}-A", $"S{i}-B"));
+        }
+
+        stage.ReplaceBracketPairs([.. pairs.OrderByDescending(pair => pair.PairKey, StringComparer.Ordinal)]);
+        stage.Prepare(_clock);
+
+        var materialize = StructureMaterializeAssembler.Assemble(
+            competition,
+            stage,
+            [stage],
+            [],
+            inboundComposition: null)!;
+
+        materialize.Confrontations.Select(row => row.Key)
+            .Should()
+            .Equal(Enumerable.Range(1, 11).Select(index => $"P{index}"));
+    }
+
+    [Fact]
     public void Cup_exhausted_when_fixture_already_bound()
     {
         var situation = TestCompetition.Create("Cup", _clock)

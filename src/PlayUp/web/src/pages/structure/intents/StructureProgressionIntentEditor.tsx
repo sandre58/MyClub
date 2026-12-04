@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
+import { compareBracketPairKeys } from '../structureNaturalCompare';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
 import { Field } from '../../../design-system/components/Field';
 import { Select } from '../../../design-system/components/Select';
@@ -188,7 +189,10 @@ export function StructureProgressionIntentEditor({
     [draft.roundId, rounds],
   );
   const orderedPairs = useMemo(
-    () => [...bracketPairs].sort((a, b) => a.pairKey.localeCompare(b.pairKey)),
+    () =>
+      [...bracketPairs].sort((a, b) =>
+        compareBracketPairKeys(a.pairKey, b.pairKey),
+      ),
     [bracketPairs],
   );
   const expandRows: Array<PlaceMapSourceLabel & { key: string }> =

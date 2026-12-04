@@ -15,6 +15,7 @@ import type {
   StructureFormatKind,
   StageDrawBracketLaunchFacts,
 } from '../../../types';
+import { compareNaturalStrings } from '../structureNaturalCompare';
 
 export type GroupPlacementEntry = {
   entryId: string;
@@ -163,18 +164,13 @@ export function projectSlotDrawResult(
   const unpaired = placements
     .filter((placement) => !used.has(placement.slotKey.trim()))
     .map((placement) => toSlotConfrontationSide(placement, unknownEntry))
-    .sort((a, b) =>
-      a.slotKey.localeCompare(b.slotKey, undefined, {
-        numeric: true,
-        sensitivity: 'base',
-      }),
-    );
+    .sort((a, b) => compareNaturalStrings(a.slotKey, b.slotKey));
 
   return { confrontations, unpaired };
 }
 
 function compareSlotKeys(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+  return compareNaturalStrings(a, b);
 }
 
 function sideFromDisplayCell(
