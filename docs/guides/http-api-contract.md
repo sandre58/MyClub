@@ -429,7 +429,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | **200** | Skeleton created or rebuilt |
 | **400** | Invalid cup tree parameters (`Application.InvalidStructureIntent`) |
 | **400** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
-| **409** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
+| **400** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
 
 Mono-round cups keep `{ "format": "Cup", "bracketSize": 8 }` with **one** round and **no** persisted `cup_shape`.
 
@@ -648,12 +648,12 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 }
 ```
 
-**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **400** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
 | Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
-| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
+| Draft, competition Running or Suspended | any | **400** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
@@ -661,7 +661,7 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 
 #### `PUT /stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
-Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **400** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 #### `PUT /stages/{stageId}/tie-format-edits` → 204 No Content
 
@@ -685,7 +685,7 @@ When `replaceDefault` is `true`, `default` is required (otherwise **400** `Appli
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
 | Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
-| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
+| Draft, competition Running or Suspended | any | **400** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
@@ -1251,6 +1251,7 @@ ProblemDetails extensions:
 - `Application.GroupSeatReservedByInboundFeed`
 - `Application.GroupMembershipStale`
 - `Application.ManualGroupPlacementBlockedByActiveDraw`
+- `Application.TieFormatFrozenByMatches`
 
 ### Application codes mapped to 404
 
@@ -1260,7 +1261,7 @@ ProblemDetails extensions:
 
 ### Other Application codes (400 by default)
 
-Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, `TieFormatFrozenByMatches`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
+Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
 
 Overview from-slots readiness is projected only when an opportunity exists (occupied uncovered slots). It does **not** leave a standing regulation blocker `InsufficientOccupiedSlots` when slots are still empty during early Cup construction.
 
