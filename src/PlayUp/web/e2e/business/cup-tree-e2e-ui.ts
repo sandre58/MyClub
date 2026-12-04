@@ -167,25 +167,6 @@ export async function overrideRoundSingleLeg(
   await expect(dialog).toBeHidden();
 }
 
-export async function finishMatchWithScore(
-  page: Page,
-  homeName: string,
-  awayName: string,
-  homeGoals: string,
-  awayGoals: string,
-): Promise<void> {
-  await page.getByRole('button', { name: 'Démarrer le match' }).click();
-  await expect(page.getByText('En direct')).toBeVisible();
-  await page
-    .getByLabel(new RegExp(`${homeName} — résultat`, 'i'))
-    .fill(homeGoals);
-  await page
-    .getByLabel(new RegExp(`${awayName} — résultat`, 'i'))
-    .fill(awayGoals);
-  await page.getByRole('button', { name: 'Terminer le match' }).click();
-  await expect(page.getByText('Terminé')).toBeVisible();
-}
-
 export async function applyProgressionFromOverview(page: Page): Promise<void> {
   await expect(
     page.getByRole('link', { name: /Progression en attente/i }),

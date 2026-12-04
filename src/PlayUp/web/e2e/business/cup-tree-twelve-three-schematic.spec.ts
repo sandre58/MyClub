@@ -5,7 +5,9 @@ import {
   addPeerCupTreeStage,
   configureCompetitionCupTree,
   createIsolatedCompetition,
-  playUpApiBase,
+  readStageOverview,
+  readStageSchematic,
+  readStructureStageHub,
   wireTerminalWinnerSortiesToPeer,
 } from './hostSeed';
 import {
@@ -44,25 +46,47 @@ test.describe('Coupe multi-tours — schémas 12×3 et 1 tour (Host + PostgreSQL
     );
     await expectSchematicCupRounds(page, 3);
     await expect(page.locator('.schematic-cup--multi')).toBeVisible();
-    await expect(page.locator('.schematic-cup__feed-wire')).not.toHaveCount(0);
     await scrollSchematicToEnd(page);
     await expectCupSlotsTextVisible(page);
 
-    const structure = await request.get(
-      `${playUpApiBase()}/competitions/${competitionId}/structure`,
+    const overview = await readStageOverview(request, shell.stageId);
+    const terminalPairKeys = overview.bracketPairs
+      .map((pair) => pair.pairKey)
+      .filter((pairKey) => pairKey.startsWith('T3-'))
+      .sort();
+    expect(terminalPairKeys).toEqual(['T3-P1', 'T3-P2', 'T3-P3']);
+
+    const hub = await readStructureStageHub(
+      request,
+      competitionId,
+      shell.stageId,
     );
-    const view = (await structure.json()) as {
-      stages: {
-        stageId: string;
-        progressionIntents?: { outcome: string; roundId: string }[] | null;
-        progressionPathCount?: number;
-      }[];
-    };
-    const hub = view.stages.find((row) => row.stageId === shell.stageId);
-    expect(hub?.progressionIntents).toEqual(
-      expect.arrayContaining([expect.objectContaining({ outcome: 'Winner' })]),
+    expect(hub.progressionPathCount).toBe(3);
+    expect(
+      hub.progressionIntents?.some((intent) => intent.outcome === 'Winner'),
+    ).toBe(true);
+
+    const schematic = await readStageSchematic(request, shell.stageId);
+    for (const pairKey of terminalPairKeys) {
+      const winnerFeedsIntoPair = (schematic.feedWires ?? []).filter(
+        (wire) => wire.outcome === 'Winner' && wire.targetPairKey === pairKey,
+      );
+      expect(winnerFeedsIntoPair.length).toBeGreaterThan(0);
+      expect(
+        new Set(winnerFeedsIntoPair.map((wire) => wire.sourcePairKey)).size,
+      ).toBeGreaterThan(0);
+    }
+    const winnerWiresIntoFinalRound = (schematic.feedWires ?? []).filter(
+      (wire) =>
+        wire.outcome === 'Winner' &&
+        terminalPairKeys.includes(wire.targetPairKey),
     );
-    expect(hub?.progressionPathCount).toBe(3);
+    expect(
+      new Set(winnerWiresIntoFinalRound.map((wire) => wire.targetPairKey)).size,
+    ).toBe(3);
+    expect(
+      new Set(winnerWiresIntoFinalRound.map((wire) => wire.sourcePairKey)).size,
+    ).toBeGreaterThanOrEqual(3);
   });
 
   test('Coupe à 1 tour (forme enregistrée) affiche une colonne de confrontations', async ({

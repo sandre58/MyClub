@@ -1404,6 +1404,48 @@ export async function wireTerminalWinnerSortiesToPeer(
   });
 }
 
+export type StructureStageHubRow = {
+  stageId: string;
+  status: string;
+  roundCount?: number;
+  cupShape?: {
+    firstRoundConfrontations: number;
+    roundCount: number;
+    thirdPlace: boolean;
+  } | null;
+  progressionIntents?:
+    | {
+        outcome: string;
+        roundId: string;
+        expandedPathCount?: number;
+      }[]
+    | null;
+  progressionPathCount: number;
+  cupTreeRounds?: { cupTreeRoundNumber: number; name: string }[] | null;
+};
+
+export async function readStructureStageHub(
+  request: APIRequestContext,
+  competitionId: string,
+  stageId: string,
+): Promise<StructureStageHubRow> {
+  const response = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `GET structure failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  const view = (await response.json()) as { stages: StructureStageHubRow[] };
+  const stage = view.stages.find((row) => row.stageId === stageId);
+  if (!stage) {
+    throw new Error(`Stage ${stageId} missing on structure view.`);
+  }
+  return stage;
+}
+
+/** @deprecated Use {@link readStructureStageHub} for full hub reads. */
 export async function readCupTreeStructureStage(
   request: APIRequestContext,
   competitionId: string,
@@ -1415,29 +1457,30 @@ export async function readCupTreeStructureStage(
     thirdPlace: boolean;
   } | null;
 }> {
+  const hub = await readStructureStageHub(request, competitionId, stageId);
+  return { cupShape: hub.cupShape };
+}
+
+export type StageSchematicRead = {
+  cupShape?: { roundCount: number; thirdPlace: boolean } | null;
+  cupRoundCount?: number | null;
+  feedWires?:
+    { sourcePairKey: string; outcome: string; targetPairKey: string }[] | null;
+};
+
+export async function readStageSchematic(
+  request: APIRequestContext,
+  stageId: string,
+): Promise<StageSchematicRead> {
   const response = await request.get(
-    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+    `${playUpApiBase()}/stages/${stageId}/schematic`,
   );
   if (!response.ok()) {
     throw new Error(
-      `GET structure failed (${response.status()}): ${await response.text()}`,
+      `GET schematic failed (${response.status()}): ${await response.text()}`,
     );
   }
-  const view = (await response.json()) as {
-    stages: {
-      stageId: string;
-      cupShape?: {
-        firstRoundConfrontations: number;
-        roundCount: number;
-        thirdPlace: boolean;
-      } | null;
-    }[];
-  };
-  const stage = view.stages.find((row) => row.stageId === stageId);
-  if (!stage) {
-    throw new Error(`Stage ${stageId} missing on structure view.`);
-  }
-  return stage;
+  return (await response.json()) as StageSchematicRead;
 }
 
 export async function readStageSchematicFeedWireCount(

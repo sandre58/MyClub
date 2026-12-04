@@ -2,15 +2,17 @@ import { expect, test } from '@playwright/test';
 
 import { expectCupSlotsTextVisible } from './cupSlotTextFit';
 import {
+  applyFixtureProgressionViaApi,
   configureCompetitionCupTree,
   createIsolatedCompetition,
   fillCupTreeEntryRoundSlots,
   finishScheduledMatchViaApi,
   findFixtureMatchIds,
-  materializeCupPairs,
   openSportiveExploitation,
   playUpApiBase,
+  readFixtureIdForPair,
   readStageOverview,
+  readStructureStageHub,
 } from './hostSeed';
 import {
   applyProgressionFromOverview,
@@ -96,18 +98,72 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${startCompetitionId}/structure?stage=${startShell.stageId}`,
     );
     await clickCreateMatchesInMatchesTile(page);
+
+    expect(
+      (await findFixtureMatchIds(request, startShell.stageId, 'P1')).length,
+    ).toBeGreaterThan(0);
+    await expectBracketPairHasNoAttachedMatches(
+      request,
+      startShell.stageId,
+      'T2-P1',
+    );
+    await expectBracketPairHasNoAttachedMatches(
+      request,
+      startShell.stageId,
+      'T3-P1',
+    );
+    await expectBracketPairHasNoAttachedMatches(
+      request,
+      startShell.stageId,
+      'PF-P1',
+    );
+
     const startPhase = page.getByRole('button', { name: /Démarrer la phase/i });
-    await expect(startPhase).toBeVisible();
+    await expect(startPhase).toBeEnabled();
+    const stageStartResponse = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().includes(`/stages/${startShell.stageId}/start`),
+    );
     await startPhase.click();
+    const stageStart = await stageStartResponse;
+    expect(stageStart.ok()).toBeTruthy();
+
     const competitionStart = await request.post(
       `${playUpApiBase()}/competitions/${startCompetitionId}/start`,
     );
     expect(competitionStart.ok()).toBeTruthy();
+
+    await expect
+      .poll(
+        async () =>
+          (
+            await readStructureStageHub(
+              request,
+              startCompetitionId,
+              startShell.stageId,
+            )
+          ).status,
+      )
+      .toBe('Running');
+    const hub = await readStructureStageHub(
+      request,
+      startCompetitionId,
+      startShell.stageId,
+    );
+    expect(hub.status).toBe('Running');
+    const competitionOverview = await request.get(
+      `${playUpApiBase()}/competitions/${startCompetitionId}/overview`,
+    );
+    expect(
+      ((await competitionOverview.json()) as { status: string }).status,
+    ).toBe('Running');
+
     await page.goto(`/competitions/${startCompetitionId}`);
     await expect(page.getByText('Phase finale')).toBeVisible();
   });
 
-  test('Matérialise tour par tour et expose la petite finale sur le schéma', async ({
+  test('Matérialise les tours 1 et 2 en Ready (UI) et expose la petite finale sur le schéma', async ({
     page,
     request,
   }) => {
@@ -123,6 +179,26 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     await scrollSchematicToEnd(page);
     await expectCupSlotsTextVisible(page);
 
+    const hubBeforeStart = await readStructureStageHub(
+      request,
+      competitionId,
+      stageId,
+    );
+    expect(hubBeforeStart.cupShape).toMatchObject(shape);
+    expect(hubBeforeStart.cupShape?.roundCount).toBe(4);
+    expect(hubBeforeStart.progressionPathCount).toBe(0);
+    expect(hubBeforeStart.progressionIntents ?? []).toHaveLength(0);
+    const competitiveRounds =
+      hubBeforeStart.cupTreeRounds?.filter(
+        (round) => round.cupTreeRoundNumber > 0,
+      ) ?? [];
+    expect(competitiveRounds).toHaveLength(4);
+    expect(
+      hubBeforeStart.cupTreeRounds?.find(
+        (round) => round.cupTreeRoundNumber === 0,
+      )?.name,
+    ).toMatch(/Petite finale/i);
+
     await clickCreateMatchesInMatchesTile(page);
     expect(
       (await findFixtureMatchIds(request, stageId, 'P1')).length,
@@ -135,12 +211,9 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     expect(
       (await findFixtureMatchIds(request, stageId, 'T2-P1')).length,
     ).toBeGreaterThan(0);
+    await expectBracketPairHasNoAttachedMatches(request, stageId, 'T3-P1');
+    await expectBracketPairHasNoAttachedMatches(request, stageId, 'PF-P1');
 
-    await materializeCupPairs(request, stageId, ['T3-P1', 'T3-P2']);
-    await materializeCupPairs(request, stageId, ['PF-P1']);
-
-    const pfMatches = await findFixtureMatchIds(request, stageId, 'PF-P1');
-    expect(pfMatches.length).toBeGreaterThan(0);
     await page.goto(
       `/competitions/${competitionId}/structure?stage=${stageId}`,
     );
@@ -148,6 +221,51 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     await expect(
       page.locator('.schematic-cup').getByText('Petite finale'),
     ).toBeVisible();
+  });
+
+  test('Refuse la matérialisation aval une fois la phase en Running (garde Ready — hors correctif produit)', async ({
+    request,
+  }) => {
+    const probeCompetitionId = await createIsolatedCompetition(
+      request,
+      'E2E 8×4 Mat bloc',
+    );
+    const probeShell = await configureCompetitionCupTree(
+      request,
+      probeCompetitionId,
+      shape,
+      'Phase finale',
+    );
+    await fillCupTreeEntryRoundSlots(
+      request,
+      probeCompetitionId,
+      probeShell.stageId,
+      8,
+    );
+    await sendPrepare(request, probeCompetitionId, probeShell.stageId);
+    await request.post(
+      `${playUpApiBase()}/stages/${probeShell.stageId}/matches/materialize-from-slots`,
+      { data: { planEntireRound: true } },
+    );
+    await openSportiveExploitation(
+      request,
+      probeCompetitionId,
+      probeShell.stageId,
+    );
+
+    const materializeWhileRunning = await request.post(
+      `${playUpApiBase()}/stages/${probeShell.stageId}/matches/materialize-from-slots`,
+      { data: { planEntireRound: true } },
+    );
+    expect(materializeWhileRunning.status()).toBe(400);
+    const problem = (await materializeWhileRunning.json()) as {
+      code?: string;
+      detail?: string;
+    };
+    expect(problem.code).toBe('Application.StructureNotMutable');
+    expect(problem.detail).toBe(
+      "Matches can only be materialized while stage status is Ready (current: 'Running').",
+    );
   });
 
   test('Applique la progression depuis la vue d’ensemble (idempotent)', async ({
@@ -175,38 +293,66 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       progressionCompetitionId,
       progressionShell.stageId,
     );
-    await materializeCupPairs(request, progressionShell.stageId, null);
+    const materializeT1 = await request.post(
+      `${playUpApiBase()}/stages/${progressionShell.stageId}/matches/materialize-from-slots`,
+      { data: { planEntireRound: true } },
+    );
+    expect(materializeT1.ok()).toBeTruthy();
+
     await openSportiveExploitation(
       request,
       progressionCompetitionId,
       progressionShell.stageId,
     );
 
-    const matchIds = await findFixtureMatchIds(
+    const beforePlay = await readStageOverview(
+      request,
+      progressionShell.stageId,
+    );
+    const p1HomeEntryId = beforePlay.slots.find(
+      (slot) => slot.slotKey === 'S1',
+    )?.entryId;
+    expect(p1HomeEntryId).toBeTruthy();
+
+    const p1MatchIds = await findFixtureMatchIds(
       request,
       progressionShell.stageId,
       'P1',
     );
-    await finishScheduledMatchViaApi(request, matchIds[0]!, 2, 1);
+    await finishScheduledMatchViaApi(request, p1MatchIds[0]!, 2, 1);
 
     await page.goto(`/competitions/${progressionCompetitionId}`);
     await applyProgressionFromOverview(page);
-    const winnerOnStructure = await readStageOverview(
+
+    const afterPlay = await readStageOverview(
       request,
       progressionShell.stageId,
     );
-    const downstream = winnerOnStructure.slots.find((slot) =>
-      slot.slotKey.startsWith('T2-S'),
-    );
-    expect(downstream?.displayName).toBeTruthy();
+    expect(
+      afterPlay.slots.find((slot) => slot.slotKey === 'T2-S1')?.entryId,
+    ).toBe(p1HomeEntryId);
 
+    const p1FixtureId = await readFixtureIdForPair(
+      request,
+      progressionShell.stageId,
+      'P1',
+    );
+    await applyFixtureProgressionViaApi(
+      request,
+      progressionShell.stageId,
+      p1FixtureId,
+    );
+
+    await page.goto(
+      `/competitions/${progressionCompetitionId}/structure?stage=${progressionShell.stageId}`,
+    );
+    await expect(
+      page.getByRole('button', { name: 'Appliquer la progression' }),
+    ).toHaveCount(0);
     await page.reload();
     await expect(
       page.getByRole('link', { name: /Progression en attente/i }),
     ).toBeHidden();
-    await expect(
-      page.getByRole('button', { name: 'Appliquer la progression' }),
-    ).toHaveCount(0);
   });
 });
 
@@ -223,4 +369,21 @@ async function sendPrepare(
     `${playUpApiBase()}/competitions/${competitionId}/prepare`,
   );
   expect(competition.ok()).toBeTruthy();
+}
+
+async function expectBracketPairHasNoAttachedMatches(
+  request: import('@playwright/test').APIRequestContext,
+  stageId: string,
+  pairKey: string,
+): Promise<void> {
+  const overview = await readStageOverview(request, stageId);
+  const pair = overview.bracketPairs.find((row) => row.pairKey === pairKey);
+  expect(pair).toBeTruthy();
+  const fixture = overview.rounds
+    .flatMap((round) => round.fixtures)
+    .find(
+      (row) =>
+        row.slotAKey === pair!.slotAKey && row.slotBKey === pair!.slotBKey,
+    );
+  expect(fixture?.attachments?.length ?? 0).toBe(0);
 }

@@ -67,6 +67,18 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
     await expect(thirdPlace).not.toBeChecked();
     await submitAddPhaseDialog(page);
     await expect(page.getByText('Douze équipes')).toBeVisible();
+
+    const stageId = await getPrimaryStageId(request, competitionId);
+    const structure = await readCupTreeStructureStage(
+      request,
+      competitionId,
+      stageId,
+    );
+    expect(structure.cupShape).toMatchObject({
+      firstRoundConfrontations: 12,
+      roundCount: 3,
+      thirdPlace: false,
+    });
   });
 
   test('Refuse le plafond d’équipes (409 API + tuile désactivée)', async ({
