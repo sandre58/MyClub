@@ -88,7 +88,13 @@ public static class BracketPairKeyComparer
             return trimmedLeft.Length.CompareTo(trimmedRight.Length);
         }
 
-        return trimmedLeft.CompareTo(trimmedRight, StringComparison.Ordinal);
+        var numericCompare = trimmedLeft.CompareTo(trimmedRight, StringComparison.Ordinal);
+        if (numericCompare != 0)
+        {
+            return numericCompare;
+        }
+
+        return left.CompareTo(right, StringComparison.Ordinal);
     }
 
     private static ReadOnlySpan<char> TrimLeadingZeros(ReadOnlySpan<char> digits)

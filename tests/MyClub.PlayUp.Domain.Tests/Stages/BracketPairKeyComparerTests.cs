@@ -56,4 +56,40 @@ public sealed class BracketPairKeyComparerTests
     {
         BracketPairKeyComparer.Compare("P-A", "P-B").Should().BeNegative();
     }
+
+    [Fact]
+    public void Compare_distinguishes_equal_numeric_runs_with_different_leading_zeros()
+    {
+        BracketPairKeyComparer.Compare("A01B", "A1B0").Should().NotBe(0);
+        BracketPairKeyComparer.Compare("P0001", "P1").Should().NotBe(0);
+    }
+
+    [Fact]
+    public void Compare_returns_zero_only_for_identical_strings()
+    {
+        BracketPairKeyComparer.Compare("P10", "P10").Should().Be(0);
+        BracketPairKeyComparer.Compare("P010", "P10").Should().NotBe(0);
+    }
+
+    [Fact]
+    public void Compare_orders_large_digit_runs_without_overflow()
+    {
+        var fiftyNines = new string('9', 50);
+        var oneAndFortyNineZeros = "1" + new string('0', 49);
+        BracketPairKeyComparer.Compare($"N{fiftyNines}", $"N{oneAndFortyNineZeros}").Should().BePositive();
+    }
+
+    [Fact]
+    public void Compare_is_case_sensitive_for_letter_segments()
+    {
+        BracketPairKeyComparer.Compare("p1", "P1").Should().NotBe(0);
+    }
+
+    [Fact]
+    public void Compare_handles_null_pair_keys()
+    {
+        BracketPairKeyComparer.Compare(null, "P1").Should().BeNegative();
+        BracketPairKeyComparer.Compare("P1", null).Should().BePositive();
+        BracketPairKeyComparer.Compare(null, null).Should().Be(0);
+    }
 }

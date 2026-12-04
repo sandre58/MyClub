@@ -19,10 +19,7 @@ import {
   TrophyIcon,
   WithdrawIcon,
 } from '../../../design-system/icons/contentIcons';
-import {
-  compareBracketPairKeys,
-  compareNaturalStrings,
-} from '../structureNaturalCompare';
+import { compareBracketPairKeys } from '../structureNaturalCompare';
 import { placeChromeLabel } from '../draw/structurePlaceLabel';
 import { resolveManualPlaceMode } from '../draw/manualPlacementUi';
 import {
@@ -1049,7 +1046,7 @@ function inferFullTreeCupRoundCount(slotTotal: number): number | null {
 function slotKeySort(a: SchematicCase, b: SchematicCase): number {
   const keyA = a.formPosition.slotKey ?? '';
   const keyB = b.formPosition.slotKey ?? '';
-  return compareNaturalStrings(keyA, keyB);
+  return keyA.localeCompare(keyB, undefined, { numeric: true });
 }
 
 /** Group cases by schematic roundOrder (shaped cup trees). */
