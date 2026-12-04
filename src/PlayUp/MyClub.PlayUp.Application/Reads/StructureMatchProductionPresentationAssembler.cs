@@ -130,9 +130,11 @@ internal static class StructureMatchProductionPresentationAssembler
             return (true, null, materializeAction, dematerializeAction);
         }
 
-        if (presentation == MaterializePresentationKind.Actionable
-            && input.Stage.CupShape is not null
-            && materialize is { CommandEnabled: true, CommandCode: OverviewAssembler.ActionMaterializeFromOccupiedSlots })
+        if (input.Stage.CupShape is not null
+            && materialize is { CommandCode: OverviewAssembler.ActionMaterializeFromOccupiedSlots }
+            && materialize.EligibleCount > 0
+            && presentation == MaterializePresentationKind.Actionable
+            && materialize.CommandEnabled)
         {
             return (true, null, materializeAction, dematerializeAction with { Visible = false });
         }

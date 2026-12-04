@@ -320,8 +320,8 @@ public static class MaterializeCupFromOccupiedSlots
             competition);
 
     /// <summary>
-    /// Late materialization of a not-yet-started Cup stage is allowed while the competition runs.
-    /// Does not unlock StructureLocked: a Running stage remains immutable.
+    /// Cup-tree materialization guards: registered shape in Ready or Running; legacy cups Ready only.
+    /// Does not unlock structure shape/feed edits; Running allows add-only match production on the tree.
     /// </summary>
     private static void EnsureMutable(
         Competition competition,

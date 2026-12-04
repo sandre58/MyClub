@@ -3128,7 +3128,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3162,7 +3162,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -3238,7 +3238,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3293,7 +3293,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3347,7 +3347,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -3401,7 +3401,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3449,7 +3449,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -4134,7 +4134,11 @@ public sealed class Stage : AggregateRoot<StageId>
         RemoveGroupResolutionProvenanceIfPresent(groupId, entryId);
     }
 
-    private void EnsureMatchProductionMutable()
+    /// <summary>
+    /// Adds fixtures/matchdays and attaches matches during materialization.
+    /// Registered cup trees may add while <see cref="StageStatus.Running"/>; removals stay Ready/Draft only.
+    /// </summary>
+    private void EnsureMatchProductionAddAllowed()
     {
         if (Status is StageStatus.Draft or StageStatus.Ready)
         {
@@ -4142,6 +4146,18 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         if (CupShape is not null && Status is StageStatus.Running)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Match production cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
+    }
+
+    private void EnsureMatchProductionRemoveAllowed()
+    {
+        if (Status is StageStatus.Draft or StageStatus.Ready)
         {
             return;
         }
