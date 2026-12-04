@@ -63,8 +63,8 @@ internal static class StructureMatchProductionPresentationAssembler
 
         var presentation = ClassifyMaterializePresentation(
             input.Materialize,
-            input.Competition.Status,
-            input.Stage.Status);
+            input.Competition,
+            input.Stage);
         var productionVisible = ResolveProductionVisible(input, presentation);
         if (!productionVisible)
         {
@@ -128,6 +128,15 @@ internal static class StructureMatchProductionPresentationAssembler
         if (input.Stage.Status is not (StageStatus.Running or StageStatus.Suspended))
         {
             return (true, null, materializeAction, dematerializeAction);
+        }
+
+        if (input.Stage.CupShape is not null
+            && materialize is { CommandCode: OverviewAssembler.ActionMaterializeFromOccupiedSlots }
+            && materialize.EligibleCount > 0
+            && presentation == MaterializePresentationKind.Actionable
+            && materialize.CommandEnabled)
+        {
+            return (true, null, materializeAction, dematerializeAction with { Visible = false });
         }
 
         var frozenPartial = TryResolveFrozenPartial(presentation, materialize, primary);
@@ -513,8 +522,27 @@ internal static class StructureMatchProductionPresentationAssembler
         StructureFormatKind? formatKind,
         Stage stage,
         StructureMaterializeDto? materialize,
-        MaterializePresentationKind presentation) =>
-        formatKind != StructureFormatKind.Cup || materialize is null || presentation != MaterializePresentationKind.Terminal ? null : stage.Rounds.Count <= 1 ? null : materialize.LabelVariant != StructureMaterializeAssembler.LabelVariantExhausted ? null : materialize.EligibleCount > 0 ? null : new StructureMatchProductionFollowUpDto(StructureMatchProductionMessageCodes.FollowUpExhausted, MessageKindInfo);
+        MaterializePresentationKind presentation)
+    {
+        if (formatKind != StructureFormatKind.Cup
+            || materialize is null
+            || presentation != MaterializePresentationKind.Terminal
+            || stage.CupShape is not null)
+        {
+            return null;
+        }
+
+        if (stage.Rounds.Count <= 1
+            || materialize.LabelVariant != StructureMaterializeAssembler.LabelVariantExhausted
+            || materialize.EligibleCount > 0)
+        {
+            return null;
+        }
+
+        return new StructureMatchProductionFollowUpDto(
+            StructureMatchProductionMessageCodes.FollowUpExhausted,
+            MessageKindInfo);
+    }
 
     private static StructureMatchProductionMaterializeActionDto ResolveMaterializeAction(
         Input input,
@@ -576,8 +604,8 @@ internal static class StructureMatchProductionPresentationAssembler
 
     private static MaterializePresentationKind ClassifyMaterializePresentation(
         StructureMaterializeDto? materialize,
-        CompetitionStatus competitionStatus,
-        StageStatus stageStatus)
+        Competition competition,
+        Stage stage)
     {
         if (materialize is null)
         {
@@ -591,7 +619,11 @@ internal static class StructureMatchProductionPresentationAssembler
 
         var target = materialize.DeterminedCount;
         var materialized = materialize.MaterializedCount;
-        return target > 0 && materialized >= target ? MaterializePresentationKind.Terminal : target > 0 && materialized < target && !IsMaterializeStructureMutable(materialize.CommandCode, competitionStatus, stageStatus) ? MaterializePresentationKind.Frozen : MaterializePresentationKind.Blocked;
+        return target > 0 && materialized >= target
+            ? MaterializePresentationKind.Terminal
+            : target > 0 && materialized < target && !IsMaterializeStructureMutable(materialize.CommandCode, competition, stage)
+                ? MaterializePresentationKind.Frozen
+                : MaterializePresentationKind.Blocked;
     }
 
     private static int ResolveConfrontationCapacityForCta(
@@ -626,14 +658,10 @@ internal static class StructureMatchProductionPresentationAssembler
 
     private static bool IsMaterializeStructureMutable(
         string commandCode,
-        CompetitionStatus competitionStatus,
-        StageStatus stageStatus) =>
+        Competition competition,
+        Stage stage) =>
         commandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
-            ? competitionStatus is not (
-                  CompetitionStatus.Suspended
-                  or CompetitionStatus.Completed
-                  or CompetitionStatus.Archived)
-              && stageStatus is StageStatus.Draft or StageStatus.Ready
-            : competitionStatus is CompetitionStatus.Draft or CompetitionStatus.Ready
-              && stageStatus is StageStatus.Draft or StageStatus.Ready;
+            ? StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage)
+            : competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
+              && stage.Status is StageStatus.Draft or StageStatus.Ready;
 }

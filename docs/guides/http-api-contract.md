@@ -75,7 +75,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
       "prominence": "Present",
       "competition": {
         "minimumTeams": 2,
-        "maximumTeams": 64,
+        "maximumTeams": 256,
         "durationPerPeriod": 45,
         "numberOfPeriods": 2,
         "winPoints": 3,
@@ -407,7 +407,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | :--- | :--- |
 | `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
 | `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
-| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–32). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
+| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–128). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
 | `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |
 | `thirdPlace` | Cup tree: include the petite finale when structurally valid (final round has one confrontation and the previous round has two). Omitted or false otherwise. |
 | `matchGenerationFormat` | Optional. `SingleRoundRobin` (default) \| `DoubleRoundRobin`. Applies to **Championship / Groups** only. Ignored for Cup / Swiss. |
@@ -429,7 +429,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | **200** | Skeleton created or rebuilt |
 | **400** | Invalid cup tree parameters (`Application.InvalidStructureIntent`) |
 | **400** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
-| **409** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
+| **400** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
 
 Mono-round cups keep `{ "format": "Cup", "bracketSize": 8 }` with **one** round and **no** persisted `cup_shape`.
 
@@ -626,9 +626,9 @@ Removes a Draft/Ready stage (not the last stage; not when matches are attached).
 { "name": "SF", "numberOfLegs": 2, "aggregateScoring": true }
 ```
 
-`numberOfLegs` / `aggregateScoring` optional. Omit legs to leave the Round without an explicit TieFormat (stage regulation default may still apply at Domain add). **Effective contract:** null `Round.TieFormat` means **OneLeg** for materialize / draw / prepare / progression; **TwoLegs** only when explicit (`numberOfLegs: 2`). `numberOfLegs` must be `1` or `2` when set.
+`numberOfLegs` / `aggregateScoring` optional. Omit legs to store no round override (`Round.TieFormat` stays null). **Effective contract (live inheritance):** effective legs and rules for materialize / draw / prepare / progression come from `TieFormat.ResolveEffective` / `Stage.ResolveEffectiveTieFormat` — stored round TieFormat when set, otherwise the stage regulation default (`defaultTieFormat`), otherwise single leg (`TieFormat.DefaultOneLeg`). `numberOfLegs` must be `1` or `2` when set.
 
-Structure hub (`StructureViewDto.stages[]`) projects `confrontationSegments` when `hasTieFormat` and the stage has rounds: consecutive rounds that share the same effective TieFormat (legs + aggregate / away goals / tie ET / TAB) are grouped. Flat `numberOfLegs` / tie flags remain the **first** segment (or stage default when there are no rounds). `defaultTieFormat` projects the stage regulation TieFormat (AddRound copy source), independent of segments. SPA Règlement uses multiple segments for an aggregate Confrontation line; a single segment keeps the token row.
+Structure hub (`StructureViewDto.stages[]`) projects `confrontationSegments` when `hasTieFormat` and the stage has rounds: consecutive rounds that share the same effective TieFormat (legs + aggregate / away goals / tie ET / TAB) are grouped. Flat `numberOfLegs` / tie flags remain the **first** segment (or stage default when there are no rounds). `defaultTieFormat` projects the stage regulation TieFormat (inheritance source for rounds without an override; not copied when a round is added), independent of segments. SPA Règlement uses multiple segments for an aggregate Confrontation line; a single segment keeps the token row.
 
 ```json
 { "roundId": "<guid>", "name": "SF" }
@@ -648,19 +648,20 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 }
 ```
 
-**Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **400** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
-| Draft | any | **204** | persisted; stays Draft |
+| Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
+| Draft, competition Running or Suspended | any | **400** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
-| Running / Completed | any | **409** `Stage.StructureLocked` | unchanged |
+| Running, Suspended, or Completed | any | **409** `Stage.StructureLocked` | unchanged |
 
 #### `PUT /stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
-Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **400** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 #### `PUT /stages/{stageId}/tie-format-edits` → 204 No Content
 
@@ -683,11 +684,12 @@ When `replaceDefault` is `true`, `default` is required (otherwise **400** `Appli
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
-| Draft | any | **204** | persisted; stays Draft |
+| Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
+| Draft, competition Running or Suspended | any | **400** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
-| Running / Completed | any | **409** `Stage.StructureLocked` | unchanged |
+| Running, Suspended, or Completed | any | **409** `Stage.StructureLocked` | unchanged |
 
 A **no-effect** edit leaves the effective stage default and each round's effective TieFormat (per `Stage.ResolveEffectiveTieFormat`) unchanged — e.g. clearing a round override that matches the default, or replacing the default with an equivalent value.
 
@@ -769,6 +771,19 @@ Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Over
 Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (required for `AcrossGroups`), `minimumPoints`, `destinationSlotKeys`, `destinationGroupIds`, `destinationForm`. Exactly one destination among slot, group, form, or population (same exclusivity as progression). More than one → **400** `Application.InvalidStructureIntent`. Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).
 
 Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificationRules`, `ReplaceProgressionRules`, `RemoveStage`), `qualificationIntents` / `progressionIntents` (authoring read model; legacy path-list rules are synthesized into intents on GET), `structureIssues` (Draft-persistable graph validity), and `lifecycle` (see above). `qualificationPathCount` / `progressionPathCount` reflect expanded domain path counts for hub summaries. Competition `actions` includes `AddCompetitionStage`. Readiness may include blocker `StructureGraphInvalid`.
+
+**Cup-tree read (lot 4, persisted `CupShape` only):**
+
+| Field | Location | Notes |
+| :--- | :--- | :--- |
+| `cupShape` | `stages[]` | `{ firstRoundConfrontations, roundCount, thirdPlace }`. Competitive `roundCount` excludes third place. Omitted when the phase has no persisted shape (legacy mono-round cups). |
+| `cupTreeRounds[]` | `stages[]` | Per-round hub row: `cupTreeRoundNumber`, `roundId`, `name`, `tieFormat`, `materializeEligibleCount`, `materializeCommandEnabled`, optional `applyProgressionFixtureIds`. Third place uses sentinel `0`. |
+| `compositionCapacity` | `stages[]` | When `cupShape` is set, equals `2 × firstRoundConfrontations` (not `2^roundCount` heuristic). |
+| `roundCount` | `stages[]` | **Unchanged:** still `stage.Rounds.Count` (third place round included when materialized). Use `cupShape.roundCount` for competitive tour count. |
+| `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
+| `matchProductionPresentation.primaryGauge.capacity` | `stages[]` | When `cupShape` is set, counts **match slots** for every planned confrontation across all competitive rounds plus third place when enabled, using each round's effective `tieFormat.numberOfLegs` (same unit as `current`). Legacy cups without shape keep the entry-round / materialize-derived capacity. |
+
+`GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). `GET /stages/{id}` (overview) exposes bracket-pair feeds (`slotAFeed` / `slotBFeed`) and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Legacy cups without shape keep prior wire shapes.
 
 #### `PUT /stages/{stageId}/placement-award-rules` → 204 No Content
 
@@ -1236,6 +1251,7 @@ ProblemDetails extensions:
 - `Application.GroupSeatReservedByInboundFeed`
 - `Application.GroupMembershipStale`
 - `Application.ManualGroupPlacementBlockedByActiveDraw`
+- `Application.TieFormatFrozenByMatches`
 
 ### Application codes mapped to 404
 

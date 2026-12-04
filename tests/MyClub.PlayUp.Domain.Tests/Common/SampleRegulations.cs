@@ -19,7 +19,7 @@ internal static class SampleRegulations
     /// </summary>
     public static Regulation Standard() =>
         new(
-            new EntryRules(minimumTeams: 2, maximumTeams: 64),
+            new EntryRules(minimumTeams: 2, maximumTeams: EntryRules.DefaultMaximumTeams),
             new MatchRules(
                 new MatchDuration(durationPerPeriod: 45, numberOfPeriods: 2, halfTimeDuration: 15),
                 new AdministrativeResultPolicy(forfeitWinnerGoals: 3, forfeitLoserGoals: 0)),

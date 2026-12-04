@@ -8,6 +8,9 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -16,6 +19,43 @@ namespace MyClub.PlayUp.Application.Tests.Stages;
 public sealed class StageMaterializeGuardTests
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 12, 10, 0, 0, TimeSpan.Zero));
+
+    [Fact]
+    public void EnsureCupStageMaterializable_allows_registered_cup_tree_when_running()
+    {
+        var situation = TestCompetition.Create("CupTree", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
+        var stage = situation.RequirePrimaryStage();
+        stage.Prepare(_clock);
+        stage.Start(_clock);
+        stage.CupShape.Should().NotBeNull();
+        stage.Status.Should().Be(StageStatus.Running);
+
+        var act = () => StageMaterializeGuard.EnsureCupStageMaterializable(stage);
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void EnsureCupStageMaterializable_legacy_cup_requires_ready()
+    {
+        var stage = Stage.Create(
+            CompetitionId.New(),
+            new StageName("SF"),
+            SampleRegulations.Standard(),
+            _clock);
+        stage.AddRound("SF", tieFormat: null, _clock);
+        stage.AddSlot("SF1-A");
+        stage.AddSlot("SF1-B");
+        stage.SeedEntryRoundBracketPairs();
+        stage.Prepare(_clock);
+        stage.Start(_clock);
+        stage.CupShape.Should().BeNull();
+
+        var act = () => StageMaterializeGuard.EnsureCupStageMaterializable(stage);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+    }
 
     [Fact]
     public void Materialize_rejects_draft_stage()

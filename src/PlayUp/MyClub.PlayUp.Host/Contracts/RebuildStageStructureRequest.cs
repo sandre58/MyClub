@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="GroupCount">Groups group count.</param>
 /// <param name="ParticipantsPerGroup">Groups places per group.</param>
 /// <param name="BracketSize">Cup mono-round bracket size.</param>
-/// <param name="FirstRoundConfrontations">Cup tree first-round confrontations.</param>
+/// <param name="FirstRoundConfrontations">Cup tree first-round confrontations (1–128).</param>
 /// <param name="RoundCount">Cup tree competitive rounds.</param>
 /// <param name="ThirdPlace">Cup tree third-place option.</param>
 /// <param name="MatchGenerationFormat">Championship/Groups RR mode.</param>

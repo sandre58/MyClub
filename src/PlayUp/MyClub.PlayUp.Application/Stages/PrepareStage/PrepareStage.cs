@@ -18,7 +18,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Hosts must call this use case for Draft → Ready — not <see cref="Stage.Prepare"/> alone.
 /// Domain validates local structure and local path destinations only.
 /// Application validates outbound StageId/SlotKey destinations and WhoFeeds (inbound).
-/// Null <c>Round.TieFormat</c> is allowed (effective OneLeg) — same contract as ApplyDraw / materialize.
+/// Null <c>Round.TieFormat</c> is allowed (no override; effective format inherits the stage default,
+/// else single leg via <c>TieFormat.ResolveEffective</c>) — same contract as ApplyDraw / materialize.
 /// </remarks>
 public static class PrepareStage
 {

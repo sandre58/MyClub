@@ -22,7 +22,7 @@ public static class AddStageRound
     /// <param name="stage">Target stage.</param>
     /// <param name="competition">Owning competition.</param>
     /// <param name="name">Round display name.</param>
-    /// <param name="tieFormat">Optional confrontation format (null ⇒ Domain default from stage regulation).</param>
+    /// <param name="tieFormat">Optional explicit override; <see langword="null"/> stores no override and live inheritance from the stage default applies (not a copy at add time).</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <returns>The created round.</returns>
     public static Round Execute(

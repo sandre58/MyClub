@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   championshipTerminalRound,
   roundsWithFixtures,
+  shapedCupTerminalRoundNumber,
 } from './structureProgressionChampionshipPath';
 
 function round(id: string, fixtureCount: number) {
@@ -63,6 +64,31 @@ describe('championshipTerminalRound', () => {
         { id: 'b', name: 'b', fixtures: [] },
       ]),
     ).toBeNull();
+  });
+});
+
+describe('shapedCupTerminalRoundNumber', () => {
+  it('returns competitive round count from cup shape', () => {
+    expect(shapedCupTerminalRoundNumber({ roundCount: 4 })).toBe(4);
+  });
+});
+
+describe('championshipTerminalRound shaped cup', () => {
+  it('locks Winner to last competitive round without fixtures', () => {
+    const rounds = [
+      { id: 'r1', name: 'Tour 1', fixtures: [] },
+      { id: 'r4', name: 'Finale', fixtures: [] },
+    ];
+    const map = new Map([
+      ['r1', 1],
+      ['r4', 4],
+    ]);
+    expect(
+      championshipTerminalRound(rounds, {
+        cupShape: { roundCount: 4 },
+        cupTreeRoundNumberByRoundId: map,
+      })?.id,
+    ).toBe('r4');
   });
 });
 

@@ -10,15 +10,43 @@ export type ChampionshipPathRound = {
   fixtures: readonly unknown[];
 };
 
+export type ShapedCupTerminalContext = {
+  roundCount: number;
+};
+
+export function shapedCupTerminalRoundNumber(
+  cupShape: ShapedCupTerminalContext,
+): number {
+  return cupShape.roundCount;
+}
+
 /**
  * Mono-round form: that round is terminal without fixtures.
  * Multi-round without fixtures → null (expected until fixtures exist).
  * Multi-round interim: longest classic KO prefix among rounds with fixtures
  * (halving). Remaining rounds (e.g. 3rd place after Final) excluded.
+ * Shaped cup trees: terminal is the last competitive round even without fixtures.
  */
 export function championshipTerminalRound<T extends ChampionshipPathRound>(
   rounds: readonly T[],
+  context?: {
+    cupShape?: ShapedCupTerminalContext | null;
+    cupTreeRoundNumberByRoundId?: ReadonlyMap<
+      string,
+      number | null | undefined
+    >;
+  },
 ): T | null {
+  if (context?.cupShape && context.cupTreeRoundNumberByRoundId) {
+    const terminalNumber = shapedCupTerminalRoundNumber(context.cupShape);
+    const terminal = rounds.find(
+      (round) =>
+        context.cupTreeRoundNumberByRoundId!.get(round.id) === terminalNumber,
+    );
+    if (terminal) {
+      return terminal;
+    }
+  }
   if (rounds.length === 0) {
     return null;
   }

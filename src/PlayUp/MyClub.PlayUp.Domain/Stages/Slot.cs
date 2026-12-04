@@ -24,7 +24,13 @@ public sealed class Slot : Entity<string>
     internal Slot(string slotKey)
         : base(NormalizeKey(slotKey))
     {
+        EntryUniquenessGroup = CupTreeSlotOccupancyRound.NonCupTreeGroup;
     }
+
+    /// <summary>
+    /// Gets the entry-uniqueness bucket: cup-tree competitive round number, or <see cref="CupTreeSlotOccupancyRound.NonCupTreeGroup"/>.
+    /// </summary>
+    public int EntryUniquenessGroup { get; private set; }
 
     /// <summary>
     /// Gets the business slot key (same as <see cref="Entity{TId}.Id"/>).
@@ -102,4 +108,6 @@ public sealed class Slot : Entity<string>
         ResolutionSourcePathId = null;
         ResolutionUpstreamFingerprint = null;
     }
+
+    internal void AssignEntryUniquenessGroup(int group) => EntryUniquenessGroup = group;
 }

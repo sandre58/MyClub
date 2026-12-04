@@ -274,14 +274,7 @@ public static class OverviewAssembler
             structureView.Format.Kind);
         var dimensions = BuildDimensions(competition, structureView, stages, matchCounts, matchesByStage);
         var actions = BuildActions(competition, stages, matchesByStage, structureView, attention, completion, fixtureToMatch);
-        var fromSlotsOpportunities = stages
-            .Where(stage => TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _))
-            .Select(stage => stage.Id)
-            .ToArray();
-        var progression = ResolveNaturalProgression(
-            competition,
-            actions,
-            fromSlotsOpportunities.Length > 0);
+        var progression = ResolveNaturalProgression(competition, actions);
         var closure = new OverviewClosureHintDto(
             completion?.CanCompleteNormally ?? false,
             completion?.Reasons.Select(reason => reason.Code).ToArray() ?? []);
@@ -692,7 +685,9 @@ public static class OverviewAssembler
             return;
         }
 
-        if (!stages.Any(stage => TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)))
+        if (!stages.Any(stage =>
+                TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)
+                || TryDescribeCupTreeFromSlotsOpportunity(competition, stage, stages, matchesByStage)))
         {
             return;
         }
@@ -1540,6 +1535,36 @@ public static class OverviewAssembler
 
         foreach (var stage in stages)
         {
+            if (stage.CupShape is not null)
+            {
+                var eligibleByRound = CupTreeReadSupport.MaterializeEligibleCountByCupRound(
+                    competition,
+                    stage,
+                    stages,
+                    matchesByStage);
+                foreach (var (roundKey, eligibleCount) in eligibleByRound)
+                {
+                    if (eligibleCount <= 0)
+                    {
+                        continue;
+                    }
+
+                    actions.Add(new OverviewActionDto(
+                        ActionMaterializeFromOccupiedSlots,
+                        Guaranteed: false,
+                        stage.Id.Value,
+                        Params: MaterializeCommandParams(
+                            stage,
+                            extra: new Dictionary<string, string>
+                            {
+                                ["cupTreeRoundNumber"] = roundKey,
+                                ["eligiblePairCount"] = eligibleCount.ToString(CultureInfo.InvariantCulture)
+                            })));
+                }
+
+                continue;
+            }
+
             if (!TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out var occupiedSlotCount))
             {
                 continue;
@@ -1711,13 +1736,14 @@ public static class OverviewAssembler
 
     /// <summary>
     /// Preparation structural tip priority — first matching projected action wins.
-    /// From-slots is handled separately before this scan (<see cref="ResolveNaturalProgression"/>).
     /// PrepareCompetition / StartCompetition / SuspendCompetition / ResumeCompetition stay in
     /// availableActions only — never naturalProgression.
     /// AddEntry is never a tip (Teams / Needs attention).
     /// </summary>
     internal static readonly string[] ConstructionStructuralProgressionPriority =
     [
+        ActionApplyProgression,
+        ActionMaterializeFromOccupiedSlots,
         ActionPrepareStage,
         ActionStartStage,
         ActionMaterializeMatches,
@@ -1744,21 +1770,16 @@ public static class OverviewAssembler
 
     /// <summary>
     /// Natural progression hint: one structural tip, or null when none.
-    /// Draft/Ready: from-slots or <see cref="ConstructionStructuralProgressionPriority"/> —
+    /// Draft/Ready: <see cref="ConstructionStructuralProgressionPriority"/> —
     /// null is a valid calm Construction state (no ContinueStructure fallback).
     /// Running/Suspended: <see cref="InProgressStructuralProgressionPriority"/> —
     /// null is a valid calm-competition outcome (not OpenMatches fallback).
     /// </summary>
     private static OverviewNaturalProgressionDto? ResolveNaturalProgression(
         Competition competition,
-        IReadOnlyList<OverviewActionDto> actions,
-        bool fromSlotsOpportunity) =>
+        IReadOnlyList<OverviewActionDto> actions) =>
         competition.Status switch
         {
-            // From-slots Cup before championship/groups MaterializeMatches — avoid concurrent
-            // "create matches" tips when occupied Cup slots are ready.
-            CompetitionStatus.Draft or CompetitionStatus.Ready when fromSlotsOpportunity =>
-                new OverviewNaturalProgressionDto(ActionMaterializeFromOccupiedSlots),
             CompetitionStatus.Draft or CompetitionStatus.Ready =>
                 ResolveConstructionStructuralProgression(actions),
             CompetitionStatus.Running or CompetitionStatus.Suspended =>
@@ -1885,6 +1906,26 @@ public static class OverviewAssembler
         }
 
         return true;
+    }
+
+    private static bool TryDescribeCupTreeFromSlotsOpportunity(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchesByStage)
+    {
+        if (stage.CupShape is null
+            || !StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage))
+        {
+            return false;
+        }
+
+        var eligibleByRound = CupTreeReadSupport.MaterializeEligibleCountByCupRound(
+            competition,
+            stage,
+            competitionStages,
+            matchesByStage);
+        return eligibleByRound.Values.Any(count => count > 0);
     }
 
     /// <summary>

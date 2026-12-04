@@ -20,7 +20,11 @@ public static class StructureRequestMapper
     /// <summary>
     /// Maps <see cref="ConfigureStructureRequest"/> to <see cref="StructureIntent"/>.
     /// </summary>
-    public static StructureIntent ToStructureIntent(ConfigureStructureRequest request)
+    /// <param name="request">HTTP configure body.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
+    public static StructureIntent ToStructureIntent(
+        ConfigureStructureRequest request,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -33,13 +37,18 @@ public static class StructureRequestMapper
             request.RoundCount,
             request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     /// <summary>
     /// Maps <see cref="AddCompetitionStageRequest"/> to <see cref="StructureIntent"/>.
     /// </summary>
-    public static StructureIntent ToStructureIntent(AddCompetitionStageRequest request)
+    /// <param name="request">HTTP add-stage body.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
+    public static StructureIntent ToStructureIntent(
+        AddCompetitionStageRequest request,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -52,13 +61,18 @@ public static class StructureRequestMapper
             request.RoundCount,
             request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     /// <summary>
     /// Maps <see cref="InsertCompetitionStageRequest"/> birth fields to <see cref="StructureIntent"/>.
     /// </summary>
-    public static StructureIntent ToStructureIntent(InsertCompetitionStageRequest request)
+    /// <param name="request">HTTP insert-stage body.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
+    public static StructureIntent ToStructureIntent(
+        InsertCompetitionStageRequest request,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -71,7 +85,8 @@ public static class StructureRequestMapper
             request.RoundCount,
             request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     /// <summary>
@@ -124,9 +139,11 @@ public static class StructureRequestMapper
     /// </summary>
     /// <param name="request">HTTP rebuild body.</param>
     /// <param name="currentStageName">Current stage name when <see cref="RebuildStageStructureRequest.StageName"/> is omitted.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
     public static StructureIntent ToStructureIntent(
         RebuildStageStructureRequest request,
-        string currentStageName)
+        string currentStageName,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -139,7 +156,8 @@ public static class StructureRequestMapper
             request.RoundCount,
             request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     private static StructureIntent ToStructureIntent(
@@ -152,7 +170,8 @@ public static class StructureRequestMapper
         int? roundCount,
         bool? thirdPlace,
         string? matchGenerationFormatRaw,
-        int? swissRoundCount)
+        int? swissRoundCount,
+        int? competitionMaximumTeams = null)
     {
         var format = formatRaw.Trim();
         var matchGenerationFormat = ParseMatchGenerationFormat(matchGenerationFormatRaw);
@@ -185,7 +204,8 @@ public static class StructureRequestMapper
                 bracketSize,
                 firstRoundConfrontations,
                 roundCount,
-                thirdPlace);
+                thirdPlace,
+                competitionMaximumTeams);
         }
 
         if (format.Equals("Swiss", StringComparison.OrdinalIgnoreCase))

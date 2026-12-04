@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Competitions;
@@ -127,36 +128,59 @@ public sealed class StructureIntent
     /// </summary>
     /// <param name="bracketSize">Slot count; must be a power of two in [2, 64].</param>
     /// <param name="stageName">Optional stage name.</param>
+    /// <param name="competitionMaximumTeams">When set, validates bracket entry slots against this cap.</param>
     /// <returns>Validated intent.</returns>
-    public static StructureIntent Cup(int bracketSize, string? stageName = null) =>
-        bracketSize is < 2 or > 64 || !IsPowerOfTwo(bracketSize)
-            ? throw new ApplicationFailureException(
+    public static StructureIntent Cup(
+        int bracketSize,
+        string? stageName = null,
+        int? competitionMaximumTeams = null)
+    {
+        if (bracketSize is < 2 or > 64 || !IsPowerOfTwo(bracketSize))
+        {
+            throw new ApplicationFailureException(
                 "Cup V1 requires a bracket size that is a power of two between 2 and 64 (non-power-of-two cups are out of scope).",
-                ApplicationErrorCodes.CupBracketNotPowerOfTwo)
-            : new StructureIntent(
-                StructureFormatKind.Cup,
-                NormalizeStageName(stageName, "Coupe"),
-                groupCount: 0,
-                participantsPerGroup: 0,
-                bracketSize,
-                MatchGenerationFormat.SingleRoundRobin,
-                swissRoundCount: 0,
-                firstRoundConfrontations: null,
-                cupRoundCount: null,
-                thirdPlaceEnabled: false);
+                ApplicationErrorCodes.CupBracketNotPowerOfTwo);
+        }
+
+        if (competitionMaximumTeams is int maxTeams)
+        {
+            try
+            {
+                new EntryRules(1, maxTeams).EnsureCupBracketSizeFits(bracketSize);
+            }
+            catch (DomainException ex)
+            {
+                throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
+            }
+        }
+
+        return new StructureIntent(
+            StructureFormatKind.Cup,
+            NormalizeStageName(stageName, "Coupe"),
+            groupCount: 0,
+            participantsPerGroup: 0,
+            bracketSize,
+            MatchGenerationFormat.SingleRoundRobin,
+            swissRoundCount: 0,
+            firstRoundConfrontations: null,
+            cupRoundCount: null,
+            thirdPlaceEnabled: false);
+    }
 
     /// <summary>
     /// Builds a multi-round cup tree intent.
     /// </summary>
-    /// <param name="firstRoundConfrontations">Confrontations at tour 1 (1–32).</param>
+    /// <param name="firstRoundConfrontations">Confrontations at tour 1 (1–128).</param>
     /// <param name="roundCount">Competitive round count (1 to maximum halving prefix).</param>
     /// <param name="thirdPlaceEnabled">Whether to append a third-place match when structurally valid.</param>
     /// <param name="stageName">Optional stage name.</param>
+    /// <param name="competitionMaximumTeams">When set, validates first-round entry slots against this cap.</param>
     public static StructureIntent CupTree(
         int firstRoundConfrontations,
         int roundCount,
         bool thirdPlaceEnabled,
-        string? stageName = null)
+        string? stageName = null,
+        int? competitionMaximumTeams = null)
     {
         try
         {
@@ -165,6 +189,18 @@ public sealed class StructureIntent
         catch (DomainException ex)
         {
             throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (competitionMaximumTeams is int maxTeams)
+        {
+            try
+            {
+                new EntryRules(1, maxTeams).EnsureCupTreeFirstRoundFits(firstRoundConfrontations);
+            }
+            catch (DomainException ex)
+            {
+                throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
+            }
         }
 
         return new StructureIntent(

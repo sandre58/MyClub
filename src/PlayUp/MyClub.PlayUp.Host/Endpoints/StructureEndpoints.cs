@@ -43,7 +43,10 @@ internal static class StructureEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                var intent = StructureRequestMapper.ToStructureIntent(request);
+                var maximumTeams = await EndpointHttpHelpers
+                    .GetCompetitionMaximumTeamsAsync(competitionId, executor, cancellationToken)
+                    .ConfigureAwait(false);
+                var intent = StructureRequestMapper.ToStructureIntent(request, maximumTeams);
                 var (stage, view) = await executor
                     .AddCompetitionStageAsync(new CompetitionId(competitionId), intent, cancellationToken)
                     .ConfigureAwait(false);
@@ -61,7 +64,10 @@ internal static class StructureEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                var intent = StructureRequestMapper.ToStructureIntent(request);
+                var maximumTeams = await EndpointHttpHelpers
+                    .GetCompetitionMaximumTeamsAsync(competitionId, executor, cancellationToken)
+                    .ConfigureAwait(false);
+                var intent = StructureRequestMapper.ToStructureIntent(request, maximumTeams);
                 var position = StructureRequestMapper.ToStageInsertPosition(request.Position);
                 var (stage, view) = await executor
                     .InsertCompetitionStageAsync(
@@ -107,7 +113,10 @@ internal static class StructureEndpoints
                 var (impact, view) = await executor
                     .RebuildStageStructureAsync(
                         new StageId(stageId),
-                        currentName => StructureRequestMapper.ToStructureIntent(request, currentName),
+                        (currentName, maximumTeams) => StructureRequestMapper.ToStructureIntent(
+                            request,
+                            currentName,
+                            maximumTeams),
                         cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Ok(

@@ -53,7 +53,10 @@ internal static class CupCanonicalEntryRoundStartGate
     internal static bool HasUndeterminedBracketPairs(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return stage.BracketPairs.Count != 0 && stage.BracketPairs.Any(pair => !IsPairDetermined(stage, pair));
+        var pairs = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : stage.BracketPairs;
+        return pairs.Count != 0 && pairs.Any(pair => !IsPairDetermined(stage, pair));
     }
 
     /// <summary>

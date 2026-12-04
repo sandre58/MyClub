@@ -96,14 +96,12 @@ public static class MaterializeCupFromOccupiedSlots
             return requestEmpty && stage.BracketPairs.Count > 0 && stage.BracketPairs.All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)) ? new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true) : throw new ApplicationFailureException("No eligible bracket pairs to materialize.", ApplicationErrorCodes.MaterializationFailure);
         }
 
-        var round = stage.Rounds[0];
-        var expectedLegs = CupConfrontationMaterializer.ExpectedLegsForRound(stage, round);
-
         var knownById = existingMatches
             .Where(match => stage.HasMatch(match.Id))
             .ToDictionary(match => match.Id);
 
-        var resolved = new List<(BracketPair Pair, Fixture Fixture, EntryId? Home, EntryId? Away)>(targets.Count);
+        var resolved = new List<(BracketPair Pair, Fixture Fixture, EntryId? Home, EntryId? Away, int ExpectedLegs)>(
+            targets.Count);
         foreach (var pair in targets)
         {
             var evaluation = CupPairEvaluation.Evaluate(
@@ -124,6 +122,12 @@ public static class MaterializeCupFromOccupiedSlots
                     CupPairEvaluation.ResolveMaterializeErrorCode(evaluation));
             }
 
+            var round = CupTreeRoundPairs.ResolveRound(stage, pair)
+                        ?? throw new ApplicationFailureException(
+                            $"Bracket pair '{pair.PairKey}' is not bound to a round.",
+                            ApplicationErrorCodes.MaterializationFailure);
+            var expectedLegs = CupConfrontationMaterializer.ExpectedLegsForRound(stage, round);
+
             var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey)
                           ?? stage.AddFixtureForMatchProduction(
                               round.Id,
@@ -131,7 +135,7 @@ public static class MaterializeCupFromOccupiedSlots
                               pair.SlotAKey,
                               pair.SlotBKey,
                               pair.PairKey);
-            resolved.Add((pair, fixture, home, away));
+            resolved.Add((pair, fixture, home, away, expectedLegs));
         }
 
         var matchedIndexes = new HashSet<int>();
@@ -144,7 +148,7 @@ public static class MaterializeCupFromOccupiedSlots
                     item.Home,
                     item.Away,
                     knownById,
-                    expectedLegs,
+                    item.ExpectedLegs,
                     out var matchedIds))
             {
                 continue;
@@ -187,7 +191,7 @@ public static class MaterializeCupFromOccupiedSlots
                      item.Fixture.Id,
                      item.Home,
                      item.Away,
-                     expectedLegs,
+                     item.ExpectedLegs,
                      clock)))
         {
             created.AddRange(legs);
@@ -316,8 +320,8 @@ public static class MaterializeCupFromOccupiedSlots
             competition);
 
     /// <summary>
-    /// Late materialization of a not-yet-started Cup stage is allowed while the competition runs.
-    /// Does not unlock StructureLocked: a Running stage remains immutable.
+    /// Cup-tree materialization guards: registered shape in Ready or Running; legacy cups Ready only.
+    /// Does not unlock structure shape/feed edits; Running allows add-only match production on the tree.
     /// </summary>
     private static void EnsureMutable(
         Competition competition,
@@ -326,7 +330,7 @@ public static class MaterializeCupFromOccupiedSlots
         IReadOnlyList<Stage> competitionStages)
     {
         StageMaterializeGuard.EnsureCupCompetition(competition);
-        StageMaterializeGuard.EnsureStageReadyForMaterialize(stage);
+        StageMaterializeGuard.EnsureCupStageMaterializable(stage);
         StructureMaterializeExecutionGate.EnsureCupStage(stage);
         StructureMaterializeAttributionGate.EnsureCupStage(stage, pairKeys, competitionStages);
         StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);

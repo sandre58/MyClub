@@ -803,6 +803,182 @@
   width: 100%;
 }
 
+.structure-cup-shape__confrontation-tiles .ds-choice-tile {
+  position: relative;
+  justify-content: flex-start;
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  box-sizing: border-box;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__label {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: var(--space-8);
+  width: 100%;
+  min-width: 0;
+  padding-inline-end: 0;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title-row {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile--inline .ds-choice-tile__title {
+  font-weight: var(--font-weight-semibold);
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__description {
+  flex: 0 1 auto;
+  margin: 0;
+  margin-inline-start: auto;
+  margin-inline-end: calc(1rem + var(--space-12));
+  font-size: var(--text-meta);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.structure-cup-shape__confrontation-tiles .ds-choice-tile__check {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-8);
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+.structure-cup-shape__custom-option {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+
+.structure-cup-shape__custom-option > .ds-choice-tile {
+  width: 100%;
+  min-height: var(--control-height);
+  max-height: var(--control-height);
+  padding-inline-end: calc(1rem + var(--space-12));
+  box-sizing: border-box;
+}
+
+.structure-cup-shape__custom-option[data-selected='true'] > .ds-choice-tile {
+  padding-inline: 0;
+}
+
+.structure-cup-shape__custom-option[data-selected='true'] .ds-choice-tile__title {
+  visibility: hidden;
+}
+
+.structure-cup-shape__custom-option[data-selected='true'] .ds-choice-tile__label {
+  padding: 0;
+  min-height: 0;
+}
+
+.structure-cup-shape__custom-input {
+  --cup-custom-check-reserve: calc(1rem + var(--space-8) + var(--space-12));
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 var(--cup-custom-check-reserve);
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.structure-cup-shape__custom-input .ds-input-number {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  pointer-events: auto;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.structure-cup-shape__custom-input .ds-input-number:focus-within {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.structure-cup-shape__custom-input .ds-input-number--split {
+  gap: 0;
+}
+
+.structure-cup-shape__custom-input .ds-input-number__step {
+  width: 2.25rem;
+  flex: none;
+  border-radius: 0;
+  color: var(--color-text-secondary);
+}
+
+.structure-cup-shape__custom-input .ds-input-number__step:first-child {
+  border-inline-start: none;
+}
+
+.structure-cup-shape__custom-input .ds-input-number__step:last-child {
+  border-inline-end: none;
+}
+
+.structure-cup-shape__custom-input .ds-input__control {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-weight: var(--font-weight-semibold);
+}
+
+.structure-cup-shape__custom-input .ds-input__control:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.structure-cup-shape__custom-option:has(.ds-input__control:focus-visible) > .ds-choice-tile {
+  border-color: var(--color-brand);
+  box-shadow: var(--focus-halo);
+}
+
+.structure-cup-shape__custom-option .ds-choice-tile__check {
+  z-index: 2;
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--space-8);
+  overflow-x: auto;
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 2.75rem;
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile__label {
+  padding-inline-end: calc(1rem + var(--space-12));
+}
+
+.structure-add-phase__bracket-tiles--cup-rounds .ds-choice-tile__check {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-8);
+  margin: 0;
+  transform: translateY(-50%);
+}
+
 .structure-qualification__scope-tiles .ds-choice-tile {
   width: 100%;
   height: 100%;

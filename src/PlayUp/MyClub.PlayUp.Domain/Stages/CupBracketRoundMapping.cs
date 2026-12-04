@@ -43,6 +43,13 @@ public static class CupBracketRoundMapping
         ArgumentNullException.ThrowIfNull(bracketPairs);
         ArgumentNullException.ThrowIfNull(pair);
 
+        if (cupShape is not null)
+        {
+            return pair.IsThirdPlace
+                ? ResolveRoundByCupTreeNumber(rounds, CupShape.ThirdPlaceRoundNumber)
+                : ResolveRoundByCupTreeNumber(rounds, pair.RoundNumber);
+        }
+
         foreach (var round in rounds)
         {
             if (round.Fixtures.Any(f =>
@@ -57,6 +64,12 @@ public static class CupBracketRoundMapping
             : ResolveRoundByCupTreeNumber(rounds, pair.RoundNumber);
     }
 
-    private static Round? ResolveRoundByCupTreeNumber(IReadOnlyList<Round> rounds, int cupTreeRoundNumber) =>
-        rounds.FirstOrDefault(round => round.CupTreeRoundNumber == cupTreeRoundNumber);
+    /// <summary>
+    /// Resolves a round by persisted <see cref="Round.CupTreeRoundNumber"/>.
+    /// </summary>
+    public static Round? ResolveRoundByCupTreeNumber(IReadOnlyList<Round> rounds, int cupTreeRoundNumber)
+    {
+        ArgumentNullException.ThrowIfNull(rounds);
+        return rounds.FirstOrDefault(round => round.CupTreeRoundNumber == cupTreeRoundNumber);
+    }
 }

@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="GroupCount">Groups format group count.</param>
 /// <param name="ParticipantsPerGroup">Groups format capacity / pot count.</param>
 /// <param name="BracketSize">Cup bracket size (power of two, 2–64) for mono-round cups.</param>
-/// <param name="FirstRoundConfrontations">Cup tree: confrontations at tour 1 (1–32).</param>
+/// <param name="FirstRoundConfrontations">Cup tree: confrontations at tour 1 (1–128).</param>
 /// <param name="RoundCount">Cup tree: competitive round count (defaults to maximum halving prefix).</param>
 /// <param name="ThirdPlace">Cup tree: include third-place match when structurally valid.</param>
 /// <param name="MatchGenerationFormat">SingleRoundRobin | DoubleRoundRobin (Championship/Groups; default Single).</param>

@@ -30,6 +30,8 @@ namespace MyClub.PlayUp.Application.Reads;
 /// Championship/Swiss expected form bag: Composition occupants + pending ForForm intentions.
 /// Projected into <see cref="Cases"/> (N cells, non-addressing order).
 /// </param>
+/// <param name="CupShape">Persisted cup-tree form when present.</param>
+/// <param name="FeedWires">Intra-phase cup-tree slot feeds (lot 4).</param>
 public sealed record StageSchematicDto(
     Guid StageId,
     Guid CompetitionId,
@@ -41,7 +43,11 @@ public sealed record StageSchematicDto(
     int? SwissRoundCount = null,
     int? CupRoundCount = null,
     IReadOnlyList<SchematicGroupFeedDto>? GroupFeeds = null,
-    ExpectedFormParticipantsDto? ExpectedFormParticipants = null);
+    ExpectedFormParticipantsDto? ExpectedFormParticipants = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    StructureCupShapeDto? CupShape = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<SchematicFeedWireDto>? FeedWires = null);
 
 /// <summary>
 /// Championship / Swiss — form participant bag for Structure (no RosterPlace addressing).
@@ -185,6 +191,19 @@ public sealed record SchematicParticipantRefDto(
     Guid? LogoMediaId = null,
     string? PrimaryColor = null,
     string? SecondaryColor = null);
+
+/// <summary>
+/// Intra-phase cup-tree feed between a source confrontation and a destination slot.
+/// </summary>
+/// <param name="SourcePairKey">Structural source confrontation.</param>
+/// <param name="TargetSlotKey">Fed place.</param>
+/// <param name="Outcome">Winner or loser feed.</param>
+/// <param name="TargetPairKey">Confrontation receiving the feed.</param>
+public sealed record SchematicFeedWireDto(
+    string SourcePairKey,
+    string TargetSlotKey,
+    ProgressionOutcome Outcome,
+    string TargetPairKey);
 
 /// <summary>
 /// Cup bracket connection — structural <c>BracketPair</c> and optional materialized fixture.

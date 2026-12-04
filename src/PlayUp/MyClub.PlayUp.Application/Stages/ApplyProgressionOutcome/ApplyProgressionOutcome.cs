@@ -20,14 +20,23 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Preflights destinations before any mutation (known orchestration failures → zero writes).
 /// Population targets call population resolution apply;
 /// Place targets dual-write population membership then slot resolution apply.
-/// Persistence: caller loads source/destination Stages (and Matches) into one scope, invokes this
-/// use case, then calls <c>IUnitOfWork.SaveChangesAsync</c> once.
-/// </remarks>
-public static class ApplyProgressionOutcome
+    /// Persistence: caller loads source/destination Stages and <em>all stage matches needed for cup coherence</em>
+    /// (not only the finished fixture legs), invokes this use case, then calls <c>IUnitOfWork.SaveChangesAsync</c> once.
+    /// </remarks>
+    public static class ApplyProgressionOutcome
 {
     /// <summary>
     /// Applies progression for a fixture onto already-loaded competition stages.
     /// </summary>
+    /// <param name="sourceStage">Stage that owns the finished fixture.</param>
+    /// <param name="fixtureId">Fixture whose outcome drives progression.</param>
+    /// <param name="matches">All legs attached to <paramref name="fixtureId"/>.</param>
+    /// <param name="competitionStages">Full competition stage list.</param>
+    /// <param name="clock">Clock for domain events.</param>
+    /// <param name="coherenceMatches">
+    /// Matches on the source stage (and cross-phase destinations when applicable) used for cup-pair coherence and deferred fill.
+    /// When omitted, defaults to <paramref name="matches"/> (fixture legs only).
+    /// </param>
     /// <returns>
     /// Applied progression instructions; empty only when the stage has no ProgressionRules.
     /// Rules present but no Path for the fixture PairKey → fail-closed configuration error.
@@ -38,52 +47,68 @@ public static class ApplyProgressionOutcome
         IReadOnlyList<Match> matches,
         IReadOnlyList<Stage> competitionStages,
         IClock clock,
-        IReadOnlyList<Match>? destinationMatches = null)
+        IReadOnlyList<Match>? coherenceMatches = null)
     {
         ArgumentNullException.ThrowIfNull(sourceStage);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(clock);
-        var coherenceMatches = destinationMatches is null or { Count: 0 }
-            ? matches
-            : destinationMatches;
+        var effectiveCoherence = coherenceMatches is null or { Count: 0 } ? matches : coherenceMatches;
 
         var canonicalSource = ResolveCanonicalStage(sourceStage.Id, competitionStages);
         var fixture = canonicalSource.GetFixture(fixtureId);
-        var tieFormat = ResolveRoundTieFormat(canonicalSource, fixtureId);
-        EnsureFixtureMatchCoherence(canonicalSource, fixture, matches, tieFormat);
-
-        // No ProgressionRules → nothing to apply (fixtureId is only an execution trigger).
         var rules = canonicalSource.Regulation.ProgressionRules;
-        if (rules is null)
+        if (rules is null
+            && canonicalSource.CupShape is null
+            && string.IsNullOrWhiteSpace(fixture.BracketPairKey))
         {
             return [];
         }
 
-        // HTTP fixtureId = execution trigger only — Path identity is SourcePairKey (= Fixture.BracketPairKey).
+        var tieFormat = ResolveRoundTieFormat(canonicalSource, fixtureId);
+        EnsureFixtureMatchCoherence(canonicalSource, fixture, matches, tieFormat);
+
         var sourcePairKey = ResolveSourcePairKey(fixture);
+        var snapshot = FixtureConfrontationSnapshotAssembler.Assemble(fixture, matches);
+        var outcome = FixtureOutcomeResolver.Resolve(tieFormat, snapshot);
+
+        var formInstructions = CupIntraPhaseFormProgression.Apply(
+            canonicalSource,
+            sourcePairKey,
+            outcome,
+            effectiveCoherence,
+            clock,
+            competitionStages);
+
+        if (rules is null)
+        {
+            return formInstructions;
+        }
+
         var paths = rules.Paths
             .Where(p => string.Equals(p.SourcePairKey, sourcePairKey, StringComparison.Ordinal))
             .ToArray();
 
         if (paths.Length == 0)
         {
+            if (canonicalSource.CupShape is not null)
+            {
+                return formInstructions;
+            }
+
             throw new ApplicationFailureException(
                 $"Progression rules are configured but no path matches source pair key '{sourcePairKey}' for fixture '{fixtureId}'.",
                 ApplicationErrorCodes.ProgressionPathNotFound);
         }
 
-        var snapshot = FixtureConfrontationSnapshotAssembler.Assemble(fixture, matches);
-        var outcome = FixtureOutcomeResolver.Resolve(tieFormat, snapshot);
-
-        var instructions = paths
+        var pathInstructions = paths
             .Select(path => ProgressionApplier.Apply(path, sourcePairKey, outcome))
             .ToArray();
 
-        var destinations = new Stage[instructions.Length];
-        for (var i = 0; i < instructions.Length; i++)
+        var destinations = new Stage[pathInstructions.Length];
+        for (var i = 0; i < pathInstructions.Length; i++)
         {
-            var instruction = instructions[i];
+            var instruction = pathInstructions[i];
             var destination = ResolveCanonicalStage(instruction.StageId, competitionStages);
             if (instruction.TargetsSlot && destination.FindSlot(instruction.SlotKey) is null)
             {
@@ -102,9 +127,9 @@ public static class ApplyProgressionOutcome
             destinations[i] = destination;
         }
 
-        for (var i = 0; i < instructions.Length; i++)
+        for (var i = 0; i < pathInstructions.Length; i++)
         {
-            var instruction = instructions[i];
+            var instruction = pathInstructions[i];
             if (!instruction.TargetsSlot)
             {
                 continue;
@@ -115,9 +140,9 @@ public static class ApplyProgressionOutcome
                 new SlotAssignmentInstruction(instruction.StageId, instruction.SlotKey!, instruction.EntryId));
         }
 
-        for (var i = 0; i < instructions.Length; i++)
+        for (var i = 0; i < pathInstructions.Length; i++)
         {
-            var instruction = instructions[i];
+            var instruction = pathInstructions[i];
             var path = paths[i];
             var provenance = ResolutionProvenanceFactory.ForProgressionApply(
                 canonicalSource.Id,
@@ -135,7 +160,7 @@ public static class ApplyProgressionOutcome
             }
 
             var destinationSnapshots = MaterializedParticipantSnapshots.FromMatches(
-                coherenceMatches.Where(match => match.StageId.Equals(destinations[i].Id)));
+                effectiveCoherence.Where(match => match.StageId.Equals(destinations[i].Id)));
 
             if (instruction.TargetsGroup)
             {
@@ -157,12 +182,12 @@ public static class ApplyProgressionOutcome
                     destinations[i],
                     instruction.SlotKey!,
                     instruction.EntryId,
-                    coherenceMatches,
+                    effectiveCoherence,
                     clock);
             }
         }
 
-        return instructions;
+        return [.. formInstructions, .. pathInstructions];
     }
 
     /// <summary>

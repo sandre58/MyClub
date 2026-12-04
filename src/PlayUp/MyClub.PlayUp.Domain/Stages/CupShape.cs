@@ -22,7 +22,7 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     public const int MinFirstRoundConfrontations = 1;
 
     /// <summary>Gets the maximum confrontations at tour 1.</summary>
-    public const int MaxFirstRoundConfrontations = 32;
+    public const int MaxFirstRoundConfrontations = 128;
 
     /// <summary>
     /// Builds a validated cup shape.

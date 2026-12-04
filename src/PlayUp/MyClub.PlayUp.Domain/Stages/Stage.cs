@@ -954,7 +954,11 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Replaces the default stage tie format (source for new rounds). Allowed in Draft or Ready.
+    /// Replaces the stage default tie format. Rounds without an override inherit this value live;
+    /// it is not copied when a round is added. Draft always when structure is mutable; Ready only
+    /// when there is no effective change (see <see cref="EnsureTieFormatMutationAllowed"/>).
+    /// The Application layer refuses Ready stages with attached matches via
+    /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="tieFormat">The new default tie format, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
@@ -1883,6 +1887,11 @@ public sealed class Stage : AggregateRoot<StageId>
         }
 
         var slot = new Slot(key);
+        if (CupShape is not null)
+        {
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(key));
+        }
+
         _slots.Add(slot);
         return slot;
     }
@@ -2087,7 +2096,8 @@ public sealed class Stage : AggregateRoot<StageId>
 
         foreach (var slotKey in plan.SlotKeys)
         {
-            AddSlot(slotKey);
+            var slot = AddSlot(slotKey);
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(slotKey));
         }
 
         ReplaceBracketPairs(plan.BracketPairs);
@@ -2557,7 +2567,10 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.SlotFeedConflict);
         }
 
-        var occupyingSlot = _slots.FirstOrDefault(s => s.EntryId is { } occupied && occupied.Equals(entryId));
+        var occupyingSlot = _slots.FirstOrDefault(s =>
+            s.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && SharesEntryUniquenessGroup(s, key));
         if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
             throw new DomainException(
@@ -2665,14 +2678,32 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
-        foreach (var other in _slots)
+        var occupyingSlot = _slots.FirstOrDefault(other =>
+            other.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && SharesEntryUniquenessGroup(other, key));
+        if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
-            if (!ReferenceEquals(other, slot)
-                && other.EntryId is { } occupied
-                && occupied.Equals(entryId))
+            if (CupShape is not null)
             {
-                proposed[other.SlotKey] = null;
+                throw new DomainException(
+                    $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
+                    StageErrorCodes.DuplicateEntry);
+            }
+        }
+
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        if (CupShape is null)
+        {
+            foreach (var other in _slots)
+            {
+                if (!ReferenceEquals(other, slot)
+                    && other.EntryId is { } occupied
+                    && occupied.Equals(entryId)
+                    && SharesEntryUniquenessGroup(other, key))
+                {
+                    proposed[other.SlotKey] = null;
+                }
             }
         }
 
@@ -2682,11 +2713,20 @@ public sealed class Stage : AggregateRoot<StageId>
             proposed,
             materializedParticipants ?? []);
 
-        foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
+        if (CupShape is null)
         {
-            if (other.EntryId is not { } occupied || !occupied.Equals(entryId)) continue;
-            other.ClearEntry();
-            Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+            foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
+            {
+                if (other.EntryId is not { } occupied
+                    || !occupied.Equals(entryId)
+                    || !SharesEntryUniquenessGroup(other, key))
+                {
+                    continue;
+                }
+
+                other.ClearEntry();
+                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+            }
         }
 
         var previousEntryId = slot.EntryId;
@@ -2952,7 +2992,10 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Replaces the tie format of a round. Allowed before the stage structure is locked.
+    /// Replaces the tie format of a round. Draft always when structure is mutable; Ready only
+    /// when there is no effective change (see <see cref="EnsureTieFormatMutationAllowed"/>).
+    /// The Application layer refuses Ready stages with attached matches via
+    /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
     /// <param name="tieFormat">The new tie format, or <see langword="null"/>.</param>
@@ -3092,7 +3135,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3126,7 +3169,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -3202,7 +3245,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3257,7 +3300,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3311,7 +3354,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -3365,7 +3408,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3413,7 +3456,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -4098,14 +4141,37 @@ public sealed class Stage : AggregateRoot<StageId>
         RemoveGroupResolutionProvenanceIfPresent(groupId, entryId);
     }
 
-    private void EnsureMatchProductionMutable()
+    /// <summary>
+    /// Adds fixtures/matchdays and attaches matches during materialization.
+    /// Registered cup trees may add while <see cref="StageStatus.Running"/>; removals stay Ready/Draft only.
+    /// </summary>
+    private void EnsureMatchProductionAddAllowed()
     {
-        if (Status is not (StageStatus.Draft or StageStatus.Ready))
+        if (Status is StageStatus.Draft or StageStatus.Ready)
         {
-            throw new DomainException(
-                $"Match production cannot be modified when status is '{Status}'.",
-                StageErrorCodes.StructureLocked);
+            return;
         }
+
+        if (CupShape is not null && Status is StageStatus.Running)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Match production cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
+    }
+
+    private void EnsureMatchProductionRemoveAllowed()
+    {
+        if (Status is StageStatus.Draft or StageStatus.Ready)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Match production cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
     }
 
     private void EnsureCanAddGroup()
@@ -4665,7 +4731,25 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var initialRound = _rounds[0];
+        if (CupShape is not null)
+        {
+            var entryPairs = _bracketPairs
+                .Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
+                .ToArray();
+            if (entryPairs.Length == 0
+                || entryPairs.Any(pair => !IsSlotPlayableForStart(pair.SlotAKey)
+                                          || !IsSlotPlayableForStart(pair.SlotBKey)))
+            {
+                throw new DomainException(
+                    "Cup entry-round places must all be filled before Start.",
+                    StageErrorCodes.NotReady);
+            }
+
+            return;
+        }
+
+        var initialRound = _rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
+                           ?? _rounds[0];
         var playable = initialRound.Fixtures.Any(IsFixturePlayable);
         if (!playable)
         {
@@ -4674,6 +4758,14 @@ public sealed class Stage : AggregateRoot<StageId>
                 StageErrorCodes.NotReady);
         }
     }
+
+    private bool SharesEntryUniquenessGroup(Slot slot, string targetSlotKey)
+    {
+        var target = FindSlot(targetSlotKey);
+        return target is not null && slot.EntryUniquenessGroup == target.EntryUniquenessGroup;
+    }
+
+    private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;
 
     private bool IsFixturePlayable(Fixture fixture)
     {

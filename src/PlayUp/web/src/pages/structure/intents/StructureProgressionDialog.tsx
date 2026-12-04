@@ -66,6 +66,7 @@ import {
   championshipTerminalRound,
   roundsWithFixtures,
 } from './structureProgressionChampionshipPath';
+import { THIRD_PLACE_ROUND_NUMBER } from '../schematic/cupTreeShapeHelpers';
 import {
   countUnmappedPlaceSlots,
   emptyProgIntent,
@@ -193,22 +194,47 @@ export function StructureProgressionDialog({
     resetDiscard,
   } = useDiscardConfirm(dirty, onClose);
 
-  const rounds: ProgRoundOption[] = useMemo(
-    () =>
-      (overviewQuery.data?.rounds ?? []).map((r) => ({
+  const rounds: ProgRoundOption[] = useMemo(() => {
+    return (overviewQuery.data?.rounds ?? [])
+      .filter(
+        (r) =>
+          r.cupTreeRoundNumber == null ||
+          r.cupTreeRoundNumber !== THIRD_PLACE_ROUND_NUMBER,
+      )
+      .map((r) => ({
         id: r.id,
         name: r.name,
         fixtures: r.fixtures,
-      })),
-    [overviewQuery.data?.rounds],
-  );
-  const bracketPairs = overviewQuery.data?.bracketPairs ?? EMPTY_BRACKET_PAIRS;
+      }));
+  }, [overviewQuery.data?.rounds]);
+
+  const cupTreeRoundNumberByRoundId = useMemo(() => {
+    const map = new Map<string, number | null | undefined>();
+    for (const round of overviewQuery.data?.rounds ?? []) {
+      map.set(round.id, round.cupTreeRoundNumber);
+    }
+    return map;
+  }, [overviewQuery.data?.rounds]);
+  const bracketPairs = useMemo(() => {
+    const all = overviewQuery.data?.bracketPairs ?? EMPTY_BRACKET_PAIRS;
+    if (!stage.cupShape) {
+      return all;
+    }
+    return all.filter(
+      (pair) =>
+        !pair.slotAKey.startsWith('PF-') && !pair.slotBKey.startsWith('PF-'),
+    );
+  }, [overviewQuery.data?.bracketPairs, stage.cupShape]);
   const expandSourceCount =
     bracketPairs.length > 0 ? bracketPairs.length : null; // null = derive from round fixtures
   const playableRounds = useMemo(() => roundsWithFixtures(rounds), [rounds]);
   const championshipTerminal = useMemo(
-    () => championshipTerminalRound(rounds),
-    [rounds],
+    () =>
+      championshipTerminalRound(rounds, {
+        cupShape: stage.cupShape ?? null,
+        cupTreeRoundNumberByRoundId,
+      }),
+    [rounds, stage.cupShape, cupTreeRoundNumberByRoundId],
   );
   const championshipTerminalRoundId = championshipTerminal?.id ?? null;
   const roundById = useMemo(

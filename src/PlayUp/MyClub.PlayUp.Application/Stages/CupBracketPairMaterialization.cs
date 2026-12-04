@@ -106,8 +106,10 @@ internal static class CupBracketPairMaterialization
                     competitionStages,
                     context?.MatchSummariesByStage,
                     phaseMutable)).EligibleForMaterialize
+              && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, context)
             : IsPairPersistedDistinct(stage, pair)
-              && !IsConfrontationMaterialized(stage, pair, context);
+              && !IsConfrontationMaterialized(stage, pair, context)
+              && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, context);
 
     internal static bool IsPairPersistedDistinct(Stage stage, BracketPair pair)
     {

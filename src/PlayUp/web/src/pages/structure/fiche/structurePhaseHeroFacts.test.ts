@@ -143,6 +143,24 @@ describe('resolveStructurePhaseHeroFacts', () => {
         false,
       ),
     ).toEqual([{ statKey: 'rounds', value: 3 }]);
+
+    expect(
+      resolveStructurePhaseHeroFacts(
+        stage({
+          formatKind: 'Cup',
+          roundCount: 5,
+          cupShape: {
+            firstRoundConfrontations: 8,
+            roundCount: 4,
+            thirdPlace: true,
+          },
+        }),
+        false,
+      ),
+    ).toEqual([
+      { statKey: 'rounds', value: 4 },
+      { statKey: 'third-place', value: 1 },
+    ]);
   });
 
   it('Swiss rounds from hub wire fields', () => {

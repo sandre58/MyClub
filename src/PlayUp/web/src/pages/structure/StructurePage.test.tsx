@@ -1015,7 +1015,7 @@ describe('StructurePage Structure hub', () => {
       within(createDialog).queryByText(/Aucun type sélectionné/i),
     ).not.toBeInTheDocument();
     expect(
-      within(createDialog).getByRole('checkbox', { name: '16' }),
+      within(createDialog).getByLabelText(/Nombre de confrontations/i),
     ).toBeInTheDocument();
     expect(
       within(createDialog).queryByRole('button', { name: /Continuer/i }),
@@ -1024,7 +1024,6 @@ describe('StructurePage Structure hub', () => {
       within(createDialog).queryByLabelText(/Nombre de journées/i),
     ).not.toBeInTheDocument();
 
-    await user.click(within(createDialog).getByRole('checkbox', { name: '8' }));
     await user.click(
       within(createDialog).getByRole('button', { name: /Insérer la phase/i }),
     );
@@ -1035,7 +1034,10 @@ describe('StructurePage Structure hub', () => {
         expect.objectContaining({
           format: 'Cup',
           name: 'Barrages',
-          bracketSize: 8,
+          firstRoundConfrontations: 8,
+          roundCount: 4,
+          thirdPlace: false,
+          bracketSize: null,
           anchorStageId: stageId,
           position: 'After',
         }),

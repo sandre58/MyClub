@@ -79,7 +79,13 @@ public static class RebuildStageStructure
         }
 
         var impact = StructureSkeleton.Clear(stage, clock, competitionStages);
-        StructureSkeleton.Apply(stage, intent, competition.Regulation.StandingRules, clock, competitionStages);
+        StructureSkeleton.Apply(
+            stage,
+            intent,
+            competition.Regulation.EntryRules,
+            competition.Regulation.StandingRules,
+            clock,
+            competitionStages);
         return impact;
     }
 }
