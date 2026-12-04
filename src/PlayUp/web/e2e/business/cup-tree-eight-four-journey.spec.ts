@@ -381,7 +381,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     expect(hubRunning.status).toBe('Running');
 
     for (const samplePairKey of ['T2-P1', 'T3-P1', 'PF-P1'] as const) {
-      await materializeNextCupRoundPreferUi(
+      await materializeNextCupRoundViaMatchesTile(
         page,
         request,
         runningMatCompetitionId,
@@ -577,18 +577,7 @@ function expectRoundOneMatchIdsUnchanged(
   }
 }
 
-async function materializeEntireEligibleRoundViaApi(
-  request: import('@playwright/test').APIRequestContext,
-  stageId: string,
-): Promise<void> {
-  const response = await request.post(
-    `${playUpApiBase()}/stages/${stageId}/matches/materialize-from-slots`,
-    { data: { planEntireRound: true } },
-  );
-  expect(response.ok()).toBeTruthy();
-}
-
-async function materializeNextCupRoundPreferUi(
+async function materializeNextCupRoundViaMatchesTile(
   page: import('@playwright/test').Page,
   request: import('@playwright/test').APIRequestContext,
   competitionId: string,
@@ -605,28 +594,9 @@ async function materializeNextCupRoundPreferUi(
         exact: true,
       }),
     );
-  if (await create.isEnabled({ timeout: 5_000 }).catch(() => false)) {
-    await clickCreateMatchesInMatchesTile(page);
-  } else {
-    await materializeEntireEligibleRoundViaApi(request, stageId);
-  }
+  await expect(create).toBeVisible();
+  await clickCreateMatchesInMatchesTile(page);
   expect(
     (await findFixtureMatchIds(request, stageId, samplePairKey)).length,
   ).toBeGreaterThan(0);
-}
-
-async function materializeNextCupRoundViaMatchesTile(
-  page: import('@playwright/test').Page,
-  request: import('@playwright/test').APIRequestContext,
-  competitionId: string,
-  stageId: string,
-  samplePairKey: string,
-): Promise<void> {
-  await materializeNextCupRoundPreferUi(
-    page,
-    request,
-    competitionId,
-    stageId,
-    samplePairKey,
-  );
 }
