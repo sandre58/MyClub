@@ -60,7 +60,9 @@ describe('compositionQualifierFeedGroups', () => {
     } as unknown as StructureView;
 
     const t = ((key: string, opts?: Record<string, unknown>) =>
-      key === 'fiche.rule.contextGroup' ? `Poule ${opts?.group}` : key) as unknown as TFunction<'structure'>;
+      key === 'fiche.rule.contextGroup'
+        ? `Poule ${opts?.group}`
+        : key) as unknown as TFunction<'structure'>;
 
     const groups = compositionQualifierFeedGroups({
       data,
