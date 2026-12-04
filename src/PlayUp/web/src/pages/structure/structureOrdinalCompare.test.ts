@@ -6,7 +6,7 @@ function pair(key: string): StageBracketPair {
   return { pairKey: key, slotAKey: `${key}-A`, slotBKey: `${key}-B` };
 }
 
-describe('compareOrdinal', () => {
+describe('orderBracketPairsForProgressionExpand', () => {
   it('orders expand keys like .NET StringComparer.Ordinal (mixed case)', () => {
     const keys = ['P10', 'p1', 'P2', 'P1'];
     expect(

@@ -92,6 +92,8 @@ public sealed class BracketPairKeyComparerTests
         BracketPairKeyComparer.Compare("P1", fullwidthDigitOne).Should().NotBe(0);
         BracketPairKeyComparer.Compare("P2", fullwidthDigitOne).Should().NotBe(0);
         BracketPairKeyComparer.Compare("P9", "P10").Should().BeNegative();
+        BracketPairKeyComparer.Compare("P10", "P\u0662").Should().BeNegative();
+        BracketPairKeyComparer.Compare("P\uFF12", "P10").Should().BePositive();
     }
 
     [Fact]
