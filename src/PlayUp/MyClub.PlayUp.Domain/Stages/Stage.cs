@@ -954,7 +954,11 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Replaces the default stage tie format (source for new rounds). Allowed in Draft or Ready.
+    /// Replaces the stage default tie format. Rounds without an override inherit this value live;
+    /// it is not copied when a round is added. Draft always when structure is mutable; Ready only
+    /// when there is no effective change (see <see cref="EnsureTieFormatMutationAllowed"/>).
+    /// The Application layer refuses Ready stages with attached matches via
+    /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="tieFormat">The new default tie format, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
@@ -2988,7 +2992,10 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Replaces the tie format of a round. Allowed before the stage structure is locked.
+    /// Replaces the tie format of a round. Draft always when structure is mutable; Ready only
+    /// when there is no effective change (see <see cref="EnsureTieFormatMutationAllowed"/>).
+    /// The Application layer refuses Ready stages with attached matches via
+    /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
     /// <param name="tieFormat">The new tie format, or <see langword="null"/>.</param>
