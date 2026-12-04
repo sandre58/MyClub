@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import type { TFunction } from 'i18next';
 
 import {
   confirmResolutionRelease,
@@ -256,7 +256,7 @@ export function StructureResolutionReleaseAction({
 }
 
 function detachedLabel(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   match: ResolutionReleaseDetachedMatch,
 ): string {
   const home = match.homeName?.trim();
@@ -275,7 +275,7 @@ function detachedLabel(
 }
 
 function affectedLabel(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   row: ResolutionReleaseAffectedOccupant,
   stageId: string,
 ): string {

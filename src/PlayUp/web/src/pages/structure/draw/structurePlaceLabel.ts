@@ -13,8 +13,6 @@ import type {
   StructureFormatKind,
 } from '../../../types';
 
-export type PlaceTranslate = DynamicTranslate;
-
 /** Place destination grain: Cup SlotKey, Groups poule, or Forme. */
 export type PlaceGrain = 'slot' | 'group' | 'form';
 
@@ -76,7 +74,7 @@ export function isCupPlaceTargetable(
  */
 export function placeDisplayLabel(
   formPosition: SchematicFormPosition,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): string | null {
   if (!hasCupPlaceAddressFacts(formPosition)) {
     return placeChromeLabel(formPosition);
@@ -141,7 +139,7 @@ export type LabeledPlace = {
 /** Targetable Cup places for Progression dialog (chrome = SlotKey; long = description). */
 export function listLabeledCupPlaces(
   schematic: StageSchematic | null | undefined,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): LabeledPlace[] {
   if (!schematic || schematic.formatKind !== 'Cup') return [];
   const out: LabeledPlace[] = [];
@@ -169,7 +167,7 @@ export function listLabeledCupPlaces(
  */
 export function listLabeledPlaces(
   schematic: StageSchematic | null | undefined,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): LabeledPlace[] {
   if (!schematic) return [];
   if (schematic.formatKind === 'Cup') {
@@ -190,7 +188,7 @@ export function listLabeledPlaces(
 /** Groups A1 — one Place option per stable groupId (duplicates allowed at map time). */
 export function listLabeledGroupPlaces(
   schematic: StageSchematic | null | undefined,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): LabeledPlace[] {
   if (!schematic || schematic.formatKind !== 'Groups') return [];
   const out: LabeledPlace[] = [];
@@ -213,7 +211,7 @@ export function listLabeledGroupPlaces(
 /** Champ/Swiss — one Form Place (Domain ForForm); never invents RosterPlace addresses. */
 export function listLabeledFormPlaces(
   schematic: StageSchematic | null | undefined,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): LabeledPlace[] {
   if (
     !schematic ||
@@ -257,7 +255,7 @@ export function placeChromeForDestinationSlotKey(
 export function placeLabelForDestinationSlotKey(
   schematic: StageSchematic | null | undefined,
   destinationSlotKey: string | null | undefined,
-  t: PlaceTranslate,
+  t: DynamicTranslate,
 ): string | null {
   const c = findCaseByPlaceIdentity(schematic, destinationSlotKey);
   return c ? placeDisplayLabel(c.formPosition, t) : null;

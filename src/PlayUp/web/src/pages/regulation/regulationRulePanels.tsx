@@ -7,12 +7,13 @@ import {
   TimerIcon,
 } from '../../design-system/icons/contentIcons';
 import type { RankingCriterion } from '../../types';
+import type { TFunction } from 'i18next';
 import './regulation-shared.css';
 
-import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
-type Translate = DynamicTranslate;
-
-function criterionLabel(criterion: RankingCriterion, t: Translate) {
+function criterionLabel(
+  criterion: RankingCriterion,
+  t: TFunction<'regulation'>,
+) {
   return t(`criteria.${criterion}`, { defaultValue: criterion });
 }
 
@@ -595,7 +596,7 @@ function PointGauge({
   );
 }
 
-function periodLabel(n: number, t: Translate) {
+function periodLabel(n: number, t: TFunction<'regulation'>) {
   if (n === 1) {
     return t('matchTimeline.periodFirst');
   }

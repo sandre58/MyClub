@@ -29,8 +29,7 @@ import {
   matchStatusLabel,
   stageStatusLabel,
 } from './i18n/enumLabels';
-
-import type { DynamicTranslate } from './i18n/dynamicTranslate';
+import type { TFunction } from 'i18next';
 /**
  * Shared page primitives: status badges and loading / error / empty / pending
  * states. Prefer design-system PageHead / Status / Alert / WaitMark at call
@@ -351,7 +350,7 @@ export function PendingLabel({ children }: { children: ReactNode }) {
   );
 }
 
-function formatError(error: unknown, t: DynamicTranslate): string {
+function formatError(error: unknown, t: TFunction<'common'>): string {
   if (isGenericNetworkFailure(error)) {
     return genericNetworkLabel();
   }

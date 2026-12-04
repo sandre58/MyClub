@@ -1,9 +1,9 @@
-import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Structure phase fiche — inbound/outbound Expand path feeds (Sorties rails).
 // Pure helpers; UI lives in StructurePhaseRails.tsx.
 // -----------------------------------------------------------------------
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   SelectionMode,
   StructureFormatKind,

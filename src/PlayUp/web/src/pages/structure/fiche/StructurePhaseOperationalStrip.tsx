@@ -6,8 +6,7 @@ import {
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import type { TFunction } from 'i18next';
 import {
   dematerializePhase,
   materializeCupFromOccupiedSlots,
@@ -1197,7 +1196,7 @@ function DrawColumn(
 }
 
 function renderMatchProductionPrerequisiteGauge(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   gauge: StructureMatchProductionGauge,
   compositionMode: CompositionTileMode,
   asideMatchsTile: boolean,

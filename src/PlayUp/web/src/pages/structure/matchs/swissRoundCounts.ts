@@ -1,5 +1,5 @@
+import type { TFunction } from 'i18next';
 import type { StructureStageHubSummary } from '../../../types';
-import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 /**
  * Swiss generated round count for Structure UI.
@@ -16,7 +16,7 @@ export function swissRoundCounts(stage: StructureStageHubSummary): {
 }
 
 export function formatSwissRoundsProgress(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   generated: number,
   planned: number | null,
 ): string {

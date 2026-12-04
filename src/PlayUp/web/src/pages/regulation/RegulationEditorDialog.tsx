@@ -65,9 +65,9 @@ import {
   normalizeCriteria,
 } from '../classements/standingCriteria';
 import { MAX_COMPETITION_TEAMS } from './regulationEntryRules';
+import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
 import './regulation.css';
 
-import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
 const CARD_SWATCH: Record<DisciplinaryType, string> = {
   Yellow: '#F5C518',
   Red: '#E11D48',

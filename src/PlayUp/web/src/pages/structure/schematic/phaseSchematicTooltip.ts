@@ -6,8 +6,6 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import type { SchematicFeedOrigin } from '../../../types';
 
-type Translate = DynamicTranslate;
-
 export type SchematicCaseTooltipOriginKind = 'from' | 'draw' | 'affectation';
 
 export type SchematicCaseTooltipModel = {
@@ -80,7 +78,7 @@ export function buildSchematicCaseTooltipModel({
   entryWithdrawn?: boolean;
   /** Seat reason or invite. Groups pass this without the Cup manual-place origin. */
   action?: string | null;
-  t: Translate;
+  t: DynamicTranslate;
 }): SchematicCaseTooltipModel | null {
   const teamName = resolvedName?.trim() || null;
   const label = primary?.trim() || null;

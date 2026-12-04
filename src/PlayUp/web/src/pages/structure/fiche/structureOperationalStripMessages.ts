@@ -10,8 +10,8 @@ import {
 import type { StripOperationalMessageKind } from './structureOperationalStripUi';
 import type { TopologyDrawExecutionBadge } from '../draw/drawUi';
 import { isPlacementDrawLaunchSignal } from '../draw/drawUi';
-
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+
 export type StripMeterCopy = {
   text: string;
   kind: StripOperationalMessageKind;

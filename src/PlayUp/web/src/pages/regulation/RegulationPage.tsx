@@ -47,12 +47,13 @@ import { regulationStagePersonalizedHintKey } from './regulationBindingHints';
 import { isPartOverridden, isStagePersonalized } from './regulationImpact';
 import { MatchRulesPanel, StandingRulesPanel } from './regulationRulePanels';
 import { structureDeepLink } from '../structure/structureNavigation';
+import type { TFunction } from 'i18next';
 import './regulation.css';
 
-import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
-type Translate = DynamicTranslate;
-
-function criterionLabel(criterion: RankingCriterion, t: Translate) {
+function criterionLabel(
+  criterion: RankingCriterion,
+  t: TFunction<'regulation'>,
+) {
   return t(`criteria.${criterion}`, { defaultValue: criterion });
 }
 
@@ -579,7 +580,7 @@ type TieFormatTokens = {
 
 function buildTiePropertyItems(
   tie: TieFormatTokens,
-  t: Translate,
+  t: TFunction<'regulation'>,
   keyPrefix = '',
 ): PhaseRuleItem[] {
   const twoLegs = tie.numberOfLegs > 1;
@@ -629,7 +630,7 @@ function buildTiePropertyItems(
 
 function buildPhaseRuleColumns(
   stage: StructureStageHubSummary,
-  t: Translate,
+  t: TFunction<'regulation'>,
 ): PhaseRuleColumn[] {
   const columns: PhaseRuleColumn[] = [];
   const matchDurationOverridden = isPartOverridden(stage, 'matchDuration');
@@ -910,6 +911,6 @@ function LabelWithDetail({ text, detail }: { text: string; detail?: string }) {
   );
 }
 
-function disciplineLabel(type: DisciplinaryType, t: Translate) {
+function disciplineLabel(type: DisciplinaryType, t: TFunction<'regulation'>) {
   return t(`discipline.${type}`, { defaultValue: type });
 }

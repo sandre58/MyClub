@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   CheckCircleIcon,
   StructureIssueIcon,
 } from '../../../design-system/icons/contentIcons';
 import type { DrawReadinessChecklistItem } from './drawUi';
 
-import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 function readinessFactualLabel(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   item: DrawReadinessChecklistItem,
 ): string {
   const prefix = 'fiche.operational.draw.readiness';

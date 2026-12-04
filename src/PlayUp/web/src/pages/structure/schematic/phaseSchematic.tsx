@@ -57,7 +57,6 @@ import {
 } from '../resolution/structureResolutionOccupants';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
-type Translate = DynamicTranslate;
 type SchematicDensity = 'full' | 'crest' | 'compact';
 
 type PairLabel = {
@@ -199,7 +198,7 @@ function SlotBox({
   manualPlacementStages,
 }: {
   c?: SchematicCase | null;
-  t: Translate;
+  t: DynamicTranslate;
   ghost?: boolean;
   density?: SchematicDensity;
   style?: CSSProperties;
@@ -470,7 +469,10 @@ function SlotBox({
 }
 
 /** Group seat address: group label and 1-based place index. */
-function groupSeatAddress(place: SchematicCase, t: Translate): string | null {
+function groupSeatAddress(
+  place: SchematicCase,
+  t: DynamicTranslate,
+): string | null {
   if (place.formPosition.kind !== 'GroupPlace') {
     return null;
   }
@@ -611,7 +613,7 @@ function GroupsSchematic({
   placesPerGroup,
 }: {
   schematic: StageSchematic;
-  t: Translate;
+  t: DynamicTranslate;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
   onActivate?: (place: SchematicCase) => void;
   groupActions?: readonly string[];
@@ -674,7 +676,7 @@ function ChampionshipSchematic({
   resolutionIndex,
 }: {
   schematic: StageSchematic;
-  t: Translate;
+  t: DynamicTranslate;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
 }) {
   const rows = [...schematic.cases].sort(
@@ -713,7 +715,7 @@ function SwissSchematic({
   resolutionIndex,
 }: {
   schematic: StageSchematic;
-  t: Translate;
+  t: DynamicTranslate;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
 }) {
   const rounds = schematic.swissRoundCount ?? null;
@@ -779,7 +781,7 @@ function CupSchematic({
   manualPlacementStages,
 }: {
   schematic: StageSchematic;
-  t: Translate;
+  t: DynamicTranslate;
   terminal: boolean;
   competitiveRoundHint?: number | null;
   cupPairProductionStates?: Readonly<Record<string, CupPairProductionState>>;
@@ -1218,7 +1220,7 @@ function CupMultiRoundSchematic({
   feedWires: readonly SchematicFeedWire[];
   thirdPlaceCases: SchematicCase[] | null;
   competitiveRoundCount: number;
-  t: Translate;
+  t: DynamicTranslate;
   terminal: boolean;
   density: SchematicDensity;
   metrics: CupMetrics;
@@ -1623,7 +1625,7 @@ function buildSingleColumnFromSchematic(
  */
 function structureCaseLabels(
   c: SchematicCase,
-  t: Translate,
+  t: DynamicTranslate,
 ): { primary: string | null; secondary: string | null } {
   const occupant =
     c.assignment?.displayName?.trim() ||
@@ -1660,7 +1662,10 @@ function structureCaseLabels(
   };
 }
 
-function feedOriginLabel(origin: SchematicFeedOrigin, t: Translate): string {
+function feedOriginLabel(
+  origin: SchematicFeedOrigin,
+  t: DynamicTranslate,
+): string {
   switch (origin.kind) {
     case 'Qualification': {
       const mode = (origin.selectionMode ?? 'Position') as SelectionMode;

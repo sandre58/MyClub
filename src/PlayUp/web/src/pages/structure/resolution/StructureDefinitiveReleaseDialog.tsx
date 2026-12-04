@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import {
@@ -152,8 +153,8 @@ function ReleaseBody({
   tErrors,
 }: {
   body: DefinitiveResolutionReleaseResponse;
-  t: DynamicTranslate;
-  tErrors: DynamicTranslate;
+  t: TFunction<'structure'>;
+  tErrors: TFunction<'errors'>;
 }) {
   const places = primaryDefinitiveReleases(body);
   const populations = body.releases.filter((row) => row.sideEffect);
@@ -241,7 +242,7 @@ function exclusionReason(t: DynamicTranslate, code: string): string {
 }
 
 function detachedLabel(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   match: ResolutionReleaseDetachedMatch,
 ): string {
   const home = match.homeName?.trim();
@@ -260,7 +261,7 @@ function detachedLabel(
 }
 
 function affectedLabel(
-  t: DynamicTranslate,
+  t: TFunction<'structure'>,
   row: ResolutionReleaseAffectedOccupant,
 ): string {
   return t('resolution.release.affectedOccupantOtherPhase', {
