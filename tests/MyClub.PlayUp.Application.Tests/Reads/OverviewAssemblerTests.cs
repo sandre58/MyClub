@@ -911,6 +911,53 @@ public sealed class OverviewAssemblerTests
     }
 
     [Fact]
+    public void Assemble_from_slots_includes_cup_tree_running_when_downstream_round_eligible()
+    {
+        var competition = CreateCompetition.Execute("CupTree-Run-Overview", _clock);
+        var configured = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(8, 4, thirdPlaceEnabled: false),
+            _clock,
+            []);
+        var stage = configured.Stage;
+        var entryCount = 16;
+        var entries = new List<EntryId>(entryCount);
+        for (var i = 0; i < entryCount; i++)
+        {
+            entries.Add(competition.AddEntry(TeamId.New(), $"Team {i + 1}", _clock).Id);
+        }
+
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entryCount; i++)
+        {
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
+        PrepareStage.Execute(stage, [stage], _clock);
+        MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        StartStage.Execute(stage, _clock);
+
+        var view = OverviewAssembler.Assemble(
+            competition,
+            [stage],
+            new Dictionary<StageId, IReadOnlyList<Match>>());
+
+        view.AvailableActions.Should().Contain(item =>
+            item.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots
+            && item.StageId == stage.Id.Value);
+        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().Contain(item =>
+            item.Transition == OverviewAssembler.TransitionMaterializeFromOccupiedSlots && item.Ready);
+    }
+
+    [Fact]
     public void Assemble_from_slots_absent_when_target_stage_running()
     {
         var competition = CreateCompetition.Execute("Cup-D2-RunStage", _clock);

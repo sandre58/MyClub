@@ -70,6 +70,44 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Cup_tree_materialize_round2_after_start_with_only_round1_persistAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var stageId = await SeedCupTreeAsync(factory, StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false), teamCount: 8);
+        using var client = factory.CreateClient();
+
+        await HostSeedCupTreeEntriesAsync(factory, stageId, 8);
+        await PostOkAsync(client, HostUris.Prepare(stageId));
+        await PostJsonOkAsync(client, HostUris.MaterializeFromSlots(stageId), new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true));
+
+        int round1FixtureCount;
+        using (var scope = factory.Services.CreateScope())
+        {
+            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
+            round1FixtureCount = stage.Rounds.Single(round => round.CupTreeRoundNumber == 1).Fixtures.Count;
+            stage.Rounds.Single(round => round.CupTreeRoundNumber == 2).Fixtures.Should().BeEmpty();
+        }
+
+        await PostOkAsync(client, HostUris.Start(stageId));
+
+        await PostJsonOkAsync(
+            client,
+            HostUris.MaterializeFromSlots(stageId),
+            new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true));
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
+            stage.Status.Should().Be(StageStatus.Running);
+            stage.Rounds.Single(round => round.CupTreeRoundNumber == 1).Fixtures.Should().HaveCount(round1FixtureCount);
+            stage.Rounds.Single(round => round.CupTreeRoundNumber == 2).Fixtures.Should().HaveCount(2);
+            stage.BracketPairs.Where(pair => pair.RoundNumber == 2)
+                .Should()
+                .AllSatisfy(pair => stage.FindFixtureByBracketPairKey(pair.PairKey).Should().NotBeNull());
+        }
+    }
+
+    [IntegrationFact]
     public async Task Cup_tree_materialize_round2_before_progression_persistAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);

@@ -327,49 +327,78 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     ).toBeVisible();
   });
 
-  test('Refuse la matérialisation aval une fois la phase en Running (garde Ready — hors correctif produit)', async ({
+  test('Matérialise T2, T3 et PF en Running après Start avec T1 seul (matchs T1 inchangés)', async ({
+    page,
     request,
   }) => {
-    const probeCompetitionId = await createIsolatedCompetition(
+    const runningMatCompetitionId = await createIsolatedCompetition(
       request,
-      'E2E 8×4 Mat bloc',
+      'E2E 8×4 Running mat',
     );
-    const probeShell = await configureCompetitionCupTree(
+    const runningMatShell = await configureCompetitionCupTree(
       request,
-      probeCompetitionId,
+      runningMatCompetitionId,
       shape,
       'Phase finale',
     );
     await fillCupTreeEntryRoundSlots(
       request,
-      probeCompetitionId,
-      probeShell.stageId,
+      runningMatCompetitionId,
+      runningMatShell.stageId,
       8,
     );
-    await sendPrepare(request, probeCompetitionId, probeShell.stageId);
-    await request.post(
-      `${playUpApiBase()}/stages/${probeShell.stageId}/matches/materialize-from-slots`,
+    await sendPrepare(
+      request,
+      runningMatCompetitionId,
+      runningMatShell.stageId,
+    );
+    const materializeT1 = await request.post(
+      `${playUpApiBase()}/stages/${runningMatShell.stageId}/matches/materialize-from-slots`,
       { data: { planEntireRound: true } },
     );
-    await openSportiveExploitation(
+    expect(materializeT1.ok()).toBeTruthy();
+    await expectBracketPairHasNoAttachedMatches(
       request,
-      probeCompetitionId,
-      probeShell.stageId,
+      runningMatShell.stageId,
+      'T2-P1',
     );
 
-    const materializeWhileRunning = await request.post(
-      `${playUpApiBase()}/stages/${probeShell.stageId}/matches/materialize-from-slots`,
-      { data: { planEntireRound: true } },
+    const roundOneBefore = await snapshotRoundOneMatchIds(
+      request,
+      runningMatShell.stageId,
     );
-    expect(materializeWhileRunning.status()).toBe(400);
-    const problem = (await materializeWhileRunning.json()) as {
-      code?: string;
-      detail?: string;
-    };
-    expect(problem.code).toBe('Application.StructureNotMutable');
-    expect(problem.detail).toBe(
-      "Matches can only be materialized while stage status is Ready (current: 'Running').",
+
+    await openSportiveExploitation(
+      request,
+      runningMatCompetitionId,
+      runningMatShell.stageId,
     );
+    const hubRunning = await readStructureStageHub(
+      request,
+      runningMatCompetitionId,
+      runningMatShell.stageId,
+    );
+    expect(hubRunning.status).toBe('Running');
+
+    for (const samplePairKey of ['T2-P1', 'T3-P1', 'PF-P1'] as const) {
+      await materializeNextCupRoundViaMatchesTile(
+        page,
+        request,
+        runningMatCompetitionId,
+        runningMatShell.stageId,
+        samplePairKey,
+      );
+    }
+
+    const roundOneAfter = await snapshotRoundOneMatchIds(
+      request,
+      runningMatShell.stageId,
+    );
+    expectRoundOneMatchIdsUnchanged(roundOneBefore, roundOneAfter);
+    expect(
+      (await findFixtureMatchIds(request, runningMatShell.stageId, 'PF-P1'))
+        .length,
+    ).toBeGreaterThan(0);
   });
 
   test('Applique la progression depuis la vue d’ensemble (idempotent)', async ({
@@ -515,6 +544,39 @@ async function finishCupLegWithWinner(
   );
 }
 
+const ROUND_ONE_PAIR_KEYS = [
+  'P1',
+  'P2',
+  'P3',
+  'P4',
+  'P5',
+  'P6',
+  'P7',
+  'P8',
+] as const;
+
+async function snapshotRoundOneMatchIds(
+  request: import('@playwright/test').APIRequestContext,
+  stageId: string,
+): Promise<Record<(typeof ROUND_ONE_PAIR_KEYS)[number], string[]>> {
+  const snapshot = {} as Record<(typeof ROUND_ONE_PAIR_KEYS)[number], string[]>;
+  for (const pairKey of ROUND_ONE_PAIR_KEYS) {
+    const ids = await findFixtureMatchIds(request, stageId, pairKey);
+    expect(ids.length).toBeGreaterThan(0);
+    snapshot[pairKey] = ids;
+  }
+  return snapshot;
+}
+
+function expectRoundOneMatchIdsUnchanged(
+  before: Record<(typeof ROUND_ONE_PAIR_KEYS)[number], string[]>,
+  after: Record<(typeof ROUND_ONE_PAIR_KEYS)[number], string[]>,
+): void {
+  for (const pairKey of ROUND_ONE_PAIR_KEYS) {
+    expect(after[pairKey]).toEqual(before[pairKey]);
+  }
+}
+
 async function materializeNextCupRoundViaMatchesTile(
   page: import('@playwright/test').Page,
   request: import('@playwright/test').APIRequestContext,
@@ -523,6 +585,16 @@ async function materializeNextCupRoundViaMatchesTile(
   samplePairKey: string,
 ): Promise<void> {
   await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
+  const matches = page.getByRole('region', { name: 'Matchs' });
+  const create = matches
+    .getByRole('button', { name: 'Créer les matchs', exact: true })
+    .or(
+      matches.getByRole('button', {
+        name: 'Compléter les matchs',
+        exact: true,
+      }),
+    );
+  await expect(create).toBeVisible();
   await clickCreateMatchesInMatchesTile(page);
   expect(
     (await findFixtureMatchIds(request, stageId, samplePairKey)).length,

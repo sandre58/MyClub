@@ -11,7 +11,9 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
-/// Application guard: match materialization is allowed in <see cref="StageStatus.Ready"/> only.
+/// Application guard for match materialization lifecycle.
+/// Championship and Groups remain <see cref="StageStatus.Ready"/> only.
+/// Registered cup trees (<see cref="Stage.CupShape"/>) may also materialize while Running.
 /// </summary>
 internal static class StageMaterializeGuard
 {
@@ -25,6 +27,25 @@ internal static class StageMaterializeGuard
                 $"Matches can only be materialized while stage status is Ready (current: '{stage.Status}').",
                 ApplicationErrorCodes.StructureNotMutable);
         }
+    }
+
+    internal static void EnsureCupStageMaterializable(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+
+        if (stage.CupShape is not null)
+        {
+            if (stage.Status is StageStatus.Ready or StageStatus.Running)
+            {
+                return;
+            }
+
+            throw new ApplicationFailureException(
+                $"Cup tree matches can only be materialized while stage status is Ready or Running (current: '{stage.Status}').",
+                ApplicationErrorCodes.StructureNotMutable);
+        }
+
+        EnsureStageReadyForMaterialize(stage);
     }
 
     internal static void EnsureChampionshipOrGroupsCompetition(Competition competition)
