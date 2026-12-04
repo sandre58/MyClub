@@ -24,6 +24,7 @@ export const i18nReady = i18n
       escapeValue: false,
     },
     returnNull: false,
+    returnEmptyString: true,
     saveMissing: import.meta.env.DEV,
     missingKeyHandler: import.meta.env.DEV
       ? (_lngs, ns, key) => {
