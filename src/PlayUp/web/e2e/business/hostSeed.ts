@@ -1179,6 +1179,7 @@ async function getCompetitionStructure(
 type StageOverviewResponse = {
   rounds: {
     id: string;
+    cupTreeRoundNumber?: number | null;
     fixtures: {
       id: string;
       slotAKey?: string | null;
@@ -1194,7 +1195,7 @@ type StageOverviewResponse = {
   }[];
 };
 
-async function readStageOverview(
+export async function readStageOverview(
   request: APIRequestContext,
   stageId: string,
 ): Promise<StageOverviewResponse> {
@@ -1225,6 +1226,317 @@ async function readMatchDetail(
     homeDisplayName: body.home?.displayName?.trim() || 'Domicile',
     awayDisplayName: body.away?.displayName?.trim() || 'Extérieur',
   };
+}
+
+const DEFAULT_REGULATION_BODY = {
+  minimumTeams: 2,
+  durationPerPeriod: 45,
+  numberOfPeriods: 2,
+  halfTimeDuration: 15,
+  winPoints: 3,
+  drawPoints: 1,
+  lossPoints: 0,
+};
+
+export async function createIsolatedCompetition(
+  request: APIRequestContext,
+  namePrefix = 'E2E Coupe arbre',
+): Promise<string> {
+  return postId(request, '/competitions', {
+    name: `${namePrefix} ${crypto.randomUUID()}`,
+  });
+}
+
+export async function replaceCompetitionRegulation(
+  request: APIRequestContext,
+  competitionId: string,
+  options: { maximumTeams: number; minimumTeams?: number },
+): Promise<void> {
+  const response = await request.put(
+    `${playUpApiBase()}/competitions/${competitionId}/regulation`,
+    {
+      data: {
+        ...DEFAULT_REGULATION_BODY,
+        minimumTeams: options.minimumTeams ?? 2,
+        maximumTeams: options.maximumTeams,
+      },
+    },
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `PUT regulation failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+}
+
+export type CupTreeShapeConfig = {
+  firstRoundConfrontations: number;
+  roundCount: number;
+  thirdPlace: boolean;
+};
+
+export type CupTreeShell = {
+  competitionId: string;
+  stageId: string;
+  shape: CupTreeShapeConfig;
+};
+
+export async function configureCompetitionCupTree(
+  request: APIRequestContext,
+  competitionId: string,
+  shape: CupTreeShapeConfig,
+  stageName = 'Tableau',
+): Promise<CupTreeShell> {
+  const response = await request.post(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+    {
+      data: {
+        format: 'Cup',
+        stageName,
+        firstRoundConfrontations: shape.firstRoundConfrontations,
+        roundCount: shape.roundCount,
+        thirdPlace: shape.thirdPlace,
+      },
+    },
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `POST structure failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  const body = (await response.json()) as {
+    structure: { format: { primaryStageId?: string | null } };
+  };
+  const stageId = body.structure.format.primaryStageId?.trim();
+  if (!stageId) {
+    throw new Error(`Cup tree configure returned no primary stage.`);
+  }
+  return { competitionId, stageId, shape };
+}
+
+export async function addPeerCupTreeStage(
+  request: APIRequestContext,
+  competitionId: string,
+  shape: CupTreeShapeConfig,
+  name: string,
+): Promise<string> {
+  return postId(request, `/competitions/${competitionId}/stages`, {
+    format: 'Cup',
+    name,
+    firstRoundConfrontations: shape.firstRoundConfrontations,
+    roundCount: shape.roundCount,
+    thirdPlace: shape.thirdPlace,
+    bracketSize: null,
+  });
+}
+
+export async function seedCupTreeTeams(
+  request: APIRequestContext,
+  competitionId: string,
+  teamCount: number,
+): Promise<string[]> {
+  const entryIds: string[] = [];
+  for (let i = 1; i <= teamCount; i++) {
+    entryIds.push(
+      await addNamedEntry(request, competitionId, `Équipe ${String(i).padStart(2, '0')}`),
+    );
+  }
+  return entryIds;
+}
+
+export async function fillCupTreeEntryRoundSlots(
+  request: APIRequestContext,
+  competitionId: string,
+  stageId: string,
+  confrontationCount: number,
+): Promise<void> {
+  const slotCount = confrontationCount * 2;
+  const entries = await seedCupTreeTeams(request, competitionId, slotCount);
+  await sendOk(request, 'PUT', `/stages/${stageId}/affectation`, {
+    entryIds: entries,
+  });
+  for (let index = 0; index < slotCount; index++) {
+    await sendOk(
+      request,
+      'PUT',
+      `/stages/${stageId}/slots/S${index + 1}/assignment`,
+      { entryId: entries[index], expectedEntryId: null },
+    );
+  }
+}
+
+export async function wireTerminalWinnerSortiesToPeer(
+  request: APIRequestContext,
+  cupStageId: string,
+  peerStageId: string,
+  destinationSlotKeys: string[],
+): Promise<void> {
+  const overview = await readStageOverview(request, cupStageId);
+  const terminalRound = [...overview.rounds]
+    .filter((round) => round.cupTreeRoundNumber != null && round.cupTreeRoundNumber > 0)
+    .sort((a, b) => (b.cupTreeRoundNumber ?? 0) - (a.cupTreeRoundNumber ?? 0))[0];
+  if (!terminalRound?.id) {
+    throw new Error(`Cup stage ${cupStageId} has no competitive terminal round.`);
+  }
+  const intent: Record<string, unknown> = {
+    intentId: crypto.randomUUID(),
+    order: 1,
+    roundId: terminalRound.id,
+    outcome: 'Winner',
+    destinationStageId: peerStageId,
+  };
+  if (destinationSlotKeys.length > 0) {
+    intent.destinationSlotKeys = destinationSlotKeys;
+  }
+  await sendOk(request, 'PUT', `/stages/${cupStageId}/progression-rules`, {
+    intents: [intent],
+  });
+}
+
+export async function readCupTreeStructureStage(
+  request: APIRequestContext,
+  competitionId: string,
+  stageId: string,
+): Promise<{
+  cupShape?: {
+    firstRoundConfrontations: number;
+    roundCount: number;
+    thirdPlace: boolean;
+  } | null;
+}> {
+  const response = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `GET structure failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  const view = (await response.json()) as {
+    stages: {
+      stageId: string;
+      cupShape?: {
+        firstRoundConfrontations: number;
+        roundCount: number;
+        thirdPlace: boolean;
+      } | null;
+    }[];
+  };
+  const stage = view.stages.find((row) => row.stageId === stageId);
+  if (!stage) {
+    throw new Error(`Stage ${stageId} missing on structure view.`);
+  }
+  return stage;
+}
+
+export async function readStageSchematicFeedWireCount(
+  request: APIRequestContext,
+  stageId: string,
+): Promise<number> {
+  const response = await request.get(
+    `${playUpApiBase()}/stages/${stageId}/schematic`,
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `GET schematic failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  const schematic = (await response.json()) as {
+    feedWires?: { outcome: string }[] | null;
+  };
+  return (schematic.feedWires ?? []).filter((wire) => wire.outcome === 'Winner')
+    .length;
+}
+
+export async function finishScheduledMatchViaApi(
+  request: APIRequestContext,
+  matchId: string,
+  homeGoals: number,
+  awayGoals: number,
+): Promise<void> {
+  await sendOk(request, 'POST', `/matches/${matchId}/start`);
+  await sendOk(request, 'POST', `/matches/${matchId}/finish`, {
+    type: 'Played',
+    homeGoals,
+    awayGoals,
+  });
+}
+
+export async function applyFixtureProgressionViaApi(
+  request: APIRequestContext,
+  stageId: string,
+  fixtureId: string,
+): Promise<void> {
+  await sendOk(
+    request,
+    'POST',
+    `/stages/${stageId}/fixtures/${fixtureId}/apply-progression`,
+  );
+}
+
+export async function readFixtureIdForPair(
+  request: APIRequestContext,
+  stageId: string,
+  pairKey: string,
+): Promise<string> {
+  const overview = await readStageOverview(request, stageId);
+  const pair = overview.bracketPairs.find((row) => row.pairKey === pairKey);
+  if (!pair) {
+    throw new Error(`Pair ${pairKey} missing on stage ${stageId}.`);
+  }
+  const fixture = overview.rounds
+    .flatMap((round) => round.fixtures)
+    .find(
+      (row) => row.slotAKey === pair.slotAKey && row.slotBKey === pair.slotBKey,
+    );
+  if (!fixture?.id) {
+    throw new Error(`Fixture missing for pair ${pairKey}.`);
+  }
+  return fixture.id;
+}
+
+export async function materializeCupPairs(
+  request: APIRequestContext,
+  stageId: string,
+  pairKeys: string[] | null,
+): Promise<MaterializeMatchesResponse> {
+  const response = await request.post(
+    `${playUpApiBase()}/stages/${stageId}/matches/materialize-from-slots`,
+    {
+      data: pairKeys
+        ? { pairKeys, planEntireRound: false }
+        : { planEntireRound: true },
+    },
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `POST materialize-from-slots failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  return (await response.json()) as MaterializeMatchesResponse;
+}
+
+export async function findFixtureMatchIds(
+  request: APIRequestContext,
+  stageId: string,
+  pairKey: string,
+): Promise<string[]> {
+  const overview = await readStageOverview(request, stageId);
+  const pair = overview.bracketPairs.find((row) => row.pairKey === pairKey);
+  if (!pair) {
+    throw new Error(`Bracket pair ${pairKey} not found on stage ${stageId}.`);
+  }
+  const fixture = overview.rounds
+    .flatMap((round) => round.fixtures)
+    .find(
+      (row) => row.slotAKey === pair.slotAKey && row.slotBKey === pair.slotBKey,
+    );
+  if (!fixture) {
+    throw new Error(`No fixture found for pair ${pairKey} on stage ${stageId}.`);
+  }
+  return fixture.attachments
+    .sort((a, b) => a.legIndex - b.legIndex)
+    .map((attachment) => attachment.matchId);
 }
 
 async function readFirstTwoLegFixture(
