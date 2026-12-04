@@ -204,6 +204,41 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Get_structure_after_stage_start_hides_matchs_materialize_when_no_eligible_pairsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var (competitionId, stageId) = await CreatePersistedTreeAsync(
+            factory,
+            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            8);
+        await HostPrepareAndMaterializeRoundOneAsync(factory, client, stageId);
+        await PostOkAsync(client, HostUris.Start(new StageId(stageId)));
+        await PostJsonOkAsync(
+            client,
+            HostUris.MaterializeFromSlots(new StageId(stageId)),
+            new MaterializeCupFromOccupiedSlotsRequest(PlanEntireRound: true));
+
+        using var overview = await client.GetAsync($"/competitions/{competitionId}/overview");
+        using var overviewDoc = JsonDocument.Parse(await overview.Content.ReadAsStringAsync());
+        overviewDoc.RootElement.GetProperty("availableActions")
+            .EnumerateArray()
+            .Select(action => action.GetProperty("code").GetString())
+            .Should()
+            .NotContain(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+
+        using var structure = await client.GetAsync($"/competitions/{competitionId}/structure");
+        using var structureDoc = JsonDocument.Parse(await structure.Content.ReadAsStringAsync());
+        var stage = structureDoc.RootElement.GetProperty("stages")[0];
+        stage.GetProperty("materialize").GetProperty("commandEnabled").GetBoolean().Should().BeFalse();
+        stage.GetProperty("materialize").GetProperty("eligibleCount").GetInt32().Should().Be(0);
+
+        var materializePresentation = stage.GetProperty("matchProductionPresentation").GetProperty("materialize");
+        materializePresentation.GetProperty("enabled").GetBoolean().Should().BeFalse();
+        materializePresentation.GetProperty("visible").GetBoolean().Should().BeFalse();
+    }
+
+    [IntegrationFact]
     public async Task Get_structure_third_place_row_ineligible_until_both_semis_materializedAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
