@@ -685,7 +685,9 @@ public static class OverviewAssembler
             return;
         }
 
-        if (!stages.Any(stage => TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)))
+        if (!stages.Any(stage =>
+                TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)
+                || TryDescribeCupTreeFromSlotsOpportunity(competition, stage, stages, matchesByStage)))
         {
             return;
         }
@@ -1904,6 +1906,26 @@ public static class OverviewAssembler
         }
 
         return true;
+    }
+
+    private static bool TryDescribeCupTreeFromSlotsOpportunity(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchesByStage)
+    {
+        if (stage.CupShape is null
+            || !StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage))
+        {
+            return false;
+        }
+
+        var eligibleByRound = CupTreeReadSupport.MaterializeEligibleCountByCupRound(
+            competition,
+            stage,
+            competitionStages,
+            matchesByStage);
+        return eligibleByRound.Values.Any(count => count > 0);
     }
 
     /// <summary>

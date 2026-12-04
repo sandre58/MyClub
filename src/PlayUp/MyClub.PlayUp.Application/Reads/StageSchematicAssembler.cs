@@ -235,7 +235,7 @@ public static class StageSchematicAssembler
             const int roundOrder = 0;
             var roundName = stage.Rounds[0].Name;
             var ordered = stage.BracketPairs
-                .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+                .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
                 .ToArray();
             var multi = ordered.Length > 1;
             for (var i = 0; i < ordered.Length; i++)
@@ -269,7 +269,7 @@ public static class StageSchematicAssembler
                 ? roundOrdinal.GetValueOrDefault(roundNumber, roundOrdinal.Count)
                 : CupTreeReadSupport.RoundDisplayOrder(stage, round);
             roundOrdinal[roundNumber] = roundOrder;
-            var ordered = group.OrderBy(pair => pair.PairKey, StringComparer.Ordinal).ToArray();
+            var ordered = group.OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer).ToArray();
             var multi = ordered.Length > 1;
             for (var i = 0; i < ordered.Length; i++)
             {
@@ -299,12 +299,12 @@ public static class StageSchematicAssembler
         if (stage.BracketPairs.Count > 0)
         {
             var orderedPairs = stage.BracketPairs
-                .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+                .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
                 .ToArray();
             var pairsByRoundOrdinal = orderedPairs
                 .GroupBy(pair => pair.IsThirdPlace ? CupShape.ThirdPlaceRoundNumber : pair.RoundNumber)
                 .OrderBy(group => group.Key == CupShape.ThirdPlaceRoundNumber ? int.MaxValue : group.Key)
-                .ToDictionary(group => group.Key, group => group.OrderBy(pair => pair.PairKey, StringComparer.Ordinal).ToArray());
+                .ToDictionary(group => group.Key, group => group.OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer).ToArray());
             foreach (var group in pairsByRoundOrdinal)
             {
                 var round = stage.CupShape is not null
@@ -544,7 +544,7 @@ public static class StageSchematicAssembler
         {
             var ordered = origins
                 .OrderBy(o => o.PathOrder ?? int.MaxValue)
-                .ThenBy(o => o.SourcePairKey ?? string.Empty, StringComparer.Ordinal)
+                .ThenBy(o => o.SourcePairKey ?? string.Empty, BracketPairKeyComparer.Comparer)
                 .ThenBy(o => o.SourceStageId ?? Guid.Empty)
                 .ToList();
             result[groupId] = ordered;
@@ -735,7 +735,7 @@ public static class StageSchematicAssembler
         var orderedPending =
             pending
                 .OrderBy(o => o.PathOrder ?? int.MaxValue)
-                .ThenBy(o => o.SourcePairKey ?? string.Empty, StringComparer.Ordinal)
+                .ThenBy(o => o.SourcePairKey ?? string.Empty, BracketPairKeyComparer.Comparer)
                 .ThenBy(o => o.SourceStageId ?? Guid.Empty)
                 .ToArray();
 

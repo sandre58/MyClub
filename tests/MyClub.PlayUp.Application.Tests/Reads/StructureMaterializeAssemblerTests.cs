@@ -335,6 +335,35 @@ public sealed class StructureMaterializeAssemblerTests
     }
 
     [Fact]
+    public void Cup_materialize_lists_confrontations_in_natural_pair_key_order()
+    {
+        var competition = CreateCompetition.Execute("Cup natural order", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var pairs = new List<BracketPair>();
+        for (var i = 1; i <= 11; i++)
+        {
+            stage.AddSlot($"S{i}-A");
+            stage.AddSlot($"S{i}-B");
+            pairs.Add(new BracketPair($"P{i}", $"S{i}-A", $"S{i}-B"));
+        }
+
+        stage.ReplaceBracketPairs([.. pairs.OrderByDescending(pair => pair.PairKey, StringComparer.Ordinal)]);
+        stage.Prepare(_clock);
+
+        var materialize = StructureMaterializeAssembler.Assemble(
+            competition,
+            stage,
+            [stage],
+            [],
+            inboundComposition: null)!;
+
+        materialize.Confrontations.Select(row => row.Key)
+            .Should()
+            .Equal(Enumerable.Range(1, 11).Select(index => $"P{index}"));
+    }
+
+    [Fact]
     public void Cup_exhausted_when_fixture_already_bound()
     {
         var situation = TestCompetition.Create("Cup", _clock)
@@ -363,6 +392,53 @@ public sealed class StructureMaterializeAssemblerTests
         materialize.Confrontations[0].Materialized.Should().BeTrue();
         materialize.Confrontations[0].Selectable.Should().BeFalse();
         materialize.DisabledReason.Should().BeNull();
+    }
+
+    [Fact]
+    public void Cup_tree_running_with_eligible_round2_enables_materialize_command()
+    {
+        var competition = CreateCompetition.Execute("CupTree-Run", _clock);
+        var configured = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(8, 4, thirdPlaceEnabled: false),
+            _clock,
+            []);
+        var stage = configured.Stage;
+        var entryCount = 16;
+        var entries = new List<EntryId>(entryCount);
+        for (var i = 0; i < entryCount; i++)
+        {
+            entries.Add(competition.AddEntry(TeamId.New(), $"Team {i + 1}", _clock).Id);
+        }
+
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entryCount; i++)
+        {
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
+        PrepareStage.Execute(stage, [stage], _clock);
+        MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        StartStage.Execute(stage, _clock);
+        stage.Status.Should().Be(StageStatus.Running);
+
+        var materialize = StructureMaterializeAssembler.Assemble(
+            competition,
+            stage,
+            [stage],
+            [])!;
+
+        materialize.CommandEnabled.Should().BeTrue();
+        materialize.DisabledReason.Should().BeNull();
+        materialize.EligibleCount.Should().Be(4);
     }
 
     [Fact]

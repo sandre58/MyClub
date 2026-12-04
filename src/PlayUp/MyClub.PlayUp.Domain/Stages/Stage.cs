@@ -954,7 +954,11 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Replaces the default stage tie format (source for new rounds). Allowed in Draft or Ready.
+    /// Replaces the stage default tie format. Rounds without an override inherit this value live;
+    /// it is not copied when a round is added. Draft always when structure is mutable; Ready only
+    /// when there is no effective change (see <see cref="EnsureTieFormatMutationAllowed"/>).
+    /// The Application layer refuses Ready stages with attached matches via
+    /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="tieFormat">The new default tie format, or <see langword="null"/>.</param>
     /// <param name="clock">The clock used for domain events.</param>
@@ -2988,7 +2992,10 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Replaces the tie format of a round. Allowed before the stage structure is locked.
+    /// Replaces the tie format of a round. Draft always when structure is mutable; Ready only
+    /// when there is no effective change (see <see cref="EnsureTieFormatMutationAllowed"/>).
+    /// The Application layer refuses Ready stages with attached matches via
+    /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
     /// <param name="tieFormat">The new tie format, or <see langword="null"/>.</param>
@@ -3128,7 +3135,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3162,7 +3169,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -3238,7 +3245,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3293,7 +3300,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3347,7 +3354,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -3401,7 +3408,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionAddAllowed();
         }
         else
         {
@@ -3449,7 +3456,7 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         if (forMatchProduction)
         {
-            EnsureMatchProductionMutable();
+            EnsureMatchProductionRemoveAllowed();
         }
         else
         {
@@ -4134,14 +4141,37 @@ public sealed class Stage : AggregateRoot<StageId>
         RemoveGroupResolutionProvenanceIfPresent(groupId, entryId);
     }
 
-    private void EnsureMatchProductionMutable()
+    /// <summary>
+    /// Adds fixtures/matchdays and attaches matches during materialization.
+    /// Registered cup trees may add while <see cref="StageStatus.Running"/>; removals stay Ready/Draft only.
+    /// </summary>
+    private void EnsureMatchProductionAddAllowed()
     {
-        if (Status is not (StageStatus.Draft or StageStatus.Ready))
+        if (Status is StageStatus.Draft or StageStatus.Ready)
         {
-            throw new DomainException(
-                $"Match production cannot be modified when status is '{Status}'.",
-                StageErrorCodes.StructureLocked);
+            return;
         }
+
+        if (CupShape is not null && Status is StageStatus.Running)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Match production cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
+    }
+
+    private void EnsureMatchProductionRemoveAllowed()
+    {
+        if (Status is StageStatus.Draft or StageStatus.Ready)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Match production cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
     }
 
     private void EnsureCanAddGroup()

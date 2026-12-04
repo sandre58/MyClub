@@ -23,6 +23,7 @@ import {
   intentFromApi,
   summarizeIntentWhoParts,
 } from '../intents/structureQualificationDraft';
+import { compareNaturalStrings } from '../structureNaturalCompare';
 import {
   progressionEdgeKeyParts,
   progressionEdgeDestination,
@@ -456,10 +457,7 @@ export function compareFeedRules(
   const byFamily = familyOrder(a.family) - familyOrder(b.family);
   if (byFamily !== 0) return byFamily;
   if (a.sortPrimary !== b.sortPrimary) return a.sortPrimary - b.sortPrimary;
-  return a.sortSecondary.localeCompare(b.sortSecondary, undefined, {
-    numeric: true,
-    sensitivity: 'base',
-  });
+  return compareNaturalStrings(a.sortSecondary, b.sortSecondary);
 }
 
 export function inboundFeeds(

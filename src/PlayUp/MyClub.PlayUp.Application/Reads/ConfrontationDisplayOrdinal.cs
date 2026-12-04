@@ -92,7 +92,7 @@ internal static class ConfrontationDisplayOrdinal
     private static IReadOnlyList<BracketPair> GetOrderedBracketPairs(Stage stage) =>
     [
         .. stage.BracketPairs
-            .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+            .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
     ];
 
     private static Fixture? FindFixture(Stage stage, FixtureId fixtureId)
