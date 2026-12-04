@@ -77,6 +77,7 @@ public static class StageOverviewAssembler
             .ToArray();
 
         var bracketPairs = stage.BracketPairs
+            .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
             .Select(pair => new StageBracketPairDto(
                 pair.PairKey,
                 pair.SlotAKey,

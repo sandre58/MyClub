@@ -73,6 +73,27 @@ public sealed class StageOverviewAssemblerTests
     }
 
     [Fact]
+    public void Assemble_orders_bracket_pairs_by_natural_pair_key()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddSlot("P2-A");
+        stage.AddSlot("P2-B");
+        stage.AddSlot("P10-A");
+        stage.AddSlot("P10-B");
+        stage.ReplaceBracketPairs(
+        [
+            new BracketPair("P10", "P10-A", "P10-B"),
+            new BracketPair("P2", "P2-A", "P2-B"),
+        ]);
+
+        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+
+        overview.BracketPairs.Select(pair => pair.PairKey).Should().Equal("P2", "P10");
+    }
+
+    [Fact]
     public void Assemble_maps_resolved_slot_draw_and_populated_slots_with_display_names()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
