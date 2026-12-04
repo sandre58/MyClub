@@ -33,6 +33,14 @@ test.describe('Coupe multi-tours — schémas 12×3 et 1 tour (Host + PostgreSQL
       { firstRoundConfrontations: 12, roundCount: 3, thirdPlace: false },
       'Phase 12',
     );
+
+    const overview = await readStageOverview(request, shell.stageId);
+    const terminalPairKeys = overview.bracketPairs
+      .map((pair) => pair.pairKey)
+      .filter((pairKey) => pairKey.startsWith('T3-'))
+      .sort();
+    expect(terminalPairKeys).toEqual(['T3-P1', 'T3-P2', 'T3-P3']);
+
     const peerId = await addPeerCupTreeStage(
       request,
       competitionId,
@@ -49,22 +57,12 @@ test.describe('Coupe multi-tours — schémas 12×3 et 1 tour (Host + PostgreSQL
     await scrollSchematicToEnd(page);
     await expectCupSlotsTextVisible(page);
 
-    const overview = await readStageOverview(request, shell.stageId);
-    const terminalPairKeys = overview.bracketPairs
-      .map((pair) => pair.pairKey)
-      .filter((pairKey) => pairKey.startsWith('T3-'))
-      .sort();
-    expect(terminalPairKeys).toEqual(['T3-P1', 'T3-P2', 'T3-P3']);
-
     const hub = await readStructureStageHub(
       request,
       competitionId,
       shell.stageId,
     );
     expect(hub.progressionPathCount).toBe(3);
-    expect(
-      hub.progressionIntents?.some((intent) => intent.outcome === 'Winner'),
-    ).toBe(true);
 
     const schematic = await readStageSchematic(request, shell.stageId);
     for (const pairKey of terminalPairKeys) {

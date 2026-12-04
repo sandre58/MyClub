@@ -1417,6 +1417,7 @@ export type StructureStageHubRow = {
     | {
         outcome: string;
         roundId: string;
+        destinationStageId: string;
         expandedPathCount?: number;
       }[]
     | null;
@@ -1547,27 +1548,6 @@ export async function readFixtureIdForPair(
     throw new Error(`Fixture missing for pair ${pairKey}.`);
   }
   return fixture.id;
-}
-
-export async function materializeCupPairs(
-  request: APIRequestContext,
-  stageId: string,
-  pairKeys: string[] | null,
-): Promise<MaterializeMatchesResponse> {
-  const response = await request.post(
-    `${playUpApiBase()}/stages/${stageId}/matches/materialize-from-slots`,
-    {
-      data: pairKeys
-        ? { pairKeys, planEntireRound: false }
-        : { planEntireRound: true },
-    },
-  );
-  if (!response.ok()) {
-    throw new Error(
-      `POST materialize-from-slots failed (${response.status()}): ${await response.text()}`,
-    );
-  }
-  return (await response.json()) as MaterializeMatchesResponse;
 }
 
 export async function findFixtureMatchIds(

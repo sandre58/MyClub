@@ -47,6 +47,110 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     await fillCupTreeEntryRoundSlots(request, competitionId, stageId, 8);
   });
 
+  test('Parcours unique 8×4 : format, matérialisation UI complète en Ready, Start, progression', async ({
+    page,
+    request,
+  }) => {
+    const journeyCompetitionId = await createIsolatedCompetition(
+      request,
+      'E2E 8×4 Parcours',
+    );
+    const journeyShell = await configureCompetitionCupTree(
+      request,
+      journeyCompetitionId,
+      shape,
+      'Phase finale',
+    );
+    await fillCupTreeEntryRoundSlots(
+      request,
+      journeyCompetitionId,
+      journeyShell.stageId,
+      8,
+    );
+
+    await page.goto(
+      `/competitions/${journeyCompetitionId}/structure?stage=${journeyShell.stageId}`,
+    );
+    await setStageDefaultTwoLegs(page);
+    await overrideRoundSingleLeg(page, 'Tour 4');
+    await sendPrepare(request, journeyCompetitionId, journeyShell.stageId);
+
+    const hubReady = await readStructureStageHub(
+      request,
+      journeyCompetitionId,
+      journeyShell.stageId,
+    );
+    expect(hubReady.status).toBe('Ready');
+
+    const roundSamples = ['P1', 'T2-P1', 'T3-P1', 'PF-P1'] as const;
+    for (const samplePairKey of roundSamples) {
+      await materializeNextCupRoundViaMatchesTile(
+        page,
+        request,
+        journeyCompetitionId,
+        journeyShell.stageId,
+        samplePairKey,
+      );
+    }
+
+    const startPhase = page.getByRole('button', { name: /Démarrer la phase/i });
+    await expect(startPhase).toBeEnabled();
+    const stageStartResponse = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().includes(`/stages/${journeyShell.stageId}/start`),
+    );
+    await startPhase.click();
+    expect((await stageStartResponse).ok()).toBeTruthy();
+    const competitionStart = await request.post(
+      `${playUpApiBase()}/competitions/${journeyCompetitionId}/start`,
+    );
+    expect(competitionStart.ok()).toBeTruthy();
+
+    await expect
+      .poll(
+        async () =>
+          (
+            await readStructureStageHub(
+              request,
+              journeyCompetitionId,
+              journeyShell.stageId,
+            )
+          ).status,
+      )
+      .toBe('Running');
+
+    const beforePlay = await readStageOverview(request, journeyShell.stageId);
+    const p1HomeEntryId = beforePlay.slots.find(
+      (slot) => slot.slotKey === 'S1',
+    )?.entryId;
+    const winnerDisplayName =
+      beforePlay.slots.find((slot) => slot.slotKey === 'S1')?.displayName ??
+      'Équipe 01';
+    expect(p1HomeEntryId).toBeTruthy();
+
+    const p1MatchIds = await findFixtureMatchIds(
+      request,
+      journeyShell.stageId,
+      'P1',
+    );
+    expect(p1MatchIds.length).toBeGreaterThanOrEqual(1);
+    for (const matchId of p1MatchIds) {
+      await finishCupLegWithWinner(request, matchId, p1HomeEntryId!, {
+        win: 2,
+        lose: 1,
+      });
+    }
+
+    await page.goto(`/competitions/${journeyCompetitionId}`);
+    await applyProgressionFromOverview(page);
+
+    const afterPlay = await readStageOverview(request, journeyShell.stageId);
+    const t2Home = afterPlay.slots.find((slot) => slot.slotKey === 'T2-S1');
+    expect(t2Home?.entryId).toBe(p1HomeEntryId);
+    expect(t2Home?.displayName).toBe(winnerDisplayName);
+  });
+
   test('Format 2 manches puis finale à 1 manche (tuile Format de confrontation)', async ({
     page,
     request,
@@ -386,4 +490,41 @@ async function expectBracketPairHasNoAttachedMatches(
         row.slotAKey === pair!.slotAKey && row.slotBKey === pair!.slotBKey,
     );
   expect(fixture?.attachments?.length ?? 0).toBe(0);
+}
+
+async function finishCupLegWithWinner(
+  request: import('@playwright/test').APIRequestContext,
+  matchId: string,
+  winnerEntryId: string,
+  score: { win: number; lose: number },
+): Promise<void> {
+  const matchResponse = await request.get(
+    `${playUpApiBase()}/matches/${matchId}`,
+  );
+  expect(matchResponse.ok()).toBeTruthy();
+  const matchBody = (await matchResponse.json()) as {
+    home?: { entryId?: string };
+    away?: { entryId?: string };
+  };
+  const homeWins = matchBody.home?.entryId === winnerEntryId;
+  await finishScheduledMatchViaApi(
+    request,
+    matchId,
+    homeWins ? score.win : score.lose,
+    homeWins ? score.lose : score.win,
+  );
+}
+
+async function materializeNextCupRoundViaMatchesTile(
+  page: import('@playwright/test').Page,
+  request: import('@playwright/test').APIRequestContext,
+  competitionId: string,
+  stageId: string,
+  samplePairKey: string,
+): Promise<void> {
+  await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
+  await clickCreateMatchesInMatchesTile(page);
+  expect(
+    (await findFixtureMatchIds(request, stageId, samplePairKey)).length,
+  ).toBeGreaterThan(0);
 }
