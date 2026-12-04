@@ -29,6 +29,30 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
 
     [IntegrationFact]
+    public async Task Get_structure_shaped_cup_partial_gauge_after_round_one_onlyAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var (competitionId, stageId) = await CreatePersistedTreeAsync(
+            factory,
+            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: true),
+            8);
+        await HostPrepareAndMaterializeRoundOneAsync(factory, client, stageId);
+
+        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var gauge = document.RootElement
+            .GetProperty("stages")[0]
+            .GetProperty("matchProductionPresentation")
+            .GetProperty("primaryGauge");
+        gauge.GetProperty("capacity").GetInt32().Should().Be(8);
+        gauge.GetProperty("current").GetInt32().Should().Be(4);
+        gauge.GetProperty("messageCode").GetString().Should().Be(
+            StructureMatchProductionMessageCodes.Partial);
+    }
+
+    [IntegrationFact]
     public async Task Get_structure_exposes_cup_shape_and_entry_places_on_tree_phaseAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);

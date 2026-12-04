@@ -42,6 +42,7 @@ export { uploadMedia } from './api/media';
 export {
   renameStage,
   rebuildStageStructure,
+  replaceCupShape,
   replaceStageQualificationRules,
   replaceStageProgressionRules,
   replaceStagePlacementAwardRules,

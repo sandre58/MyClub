@@ -691,7 +691,7 @@ public sealed class OverviewAssemblerTests
 
         var regulation = view.ConstructionDimensions.Regulation;
         regulation.Competition.MinimumTeams.Should().Be(2);
-        regulation.Competition.MaximumTeams.Should().Be(64);
+        regulation.Competition.MaximumTeams.Should().Be(EntryRules.DefaultMaximumTeams);
         regulation.Competition.DurationPerPeriod.Should().Be(45);
         regulation.Competition.NumberOfPeriods.Should().Be(2);
         regulation.Competition.WinPoints.Should().Be(3);

@@ -75,7 +75,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
       "prominence": "Present",
       "competition": {
         "minimumTeams": 2,
-        "maximumTeams": 64,
+        "maximumTeams": 256,
         "durationPerPeriod": 45,
         "numberOfPeriods": 2,
         "winPoints": 3,
@@ -407,7 +407,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | :--- | :--- |
 | `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
 | `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
-| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–32). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
+| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–128). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
 | `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |
 | `thirdPlace` | Cup tree: include the petite finale when structurally valid (final round has one confrontation and the previous round has two). Omitted or false otherwise. |
 | `matchGenerationFormat` | Optional. `SingleRoundRobin` (default) \| `DoubleRoundRobin`. Applies to **Championship / Groups** only. Ignored for Cup / Swiss. |
@@ -779,6 +779,7 @@ Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificati
 | `compositionCapacity` | `stages[]` | When `cupShape` is set, equals `2 × firstRoundConfrontations` (not `2^roundCount` heuristic). |
 | `roundCount` | `stages[]` | **Unchanged:** still `stage.Rounds.Count` (third place round included when materialized). Use `cupShape.roundCount` for competitive tour count. |
 | `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
+| `matchProductionPresentation.primaryGauge.capacity` | `stages[]` | When `cupShape` is set, counts **match slots** for every planned confrontation across all competitive rounds plus third place when enabled, using each round's effective `tieFormat.numberOfLegs` (same unit as `current`). Legacy cups without shape keep the entry-round / materialize-derived capacity. |
 
 `GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). `GET /stages/{id}` (overview) exposes bracket-pair feeds (`slotAFeed` / `slotBFeed`) and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Legacy cups without shape keep prior wire shapes.
 

@@ -47,12 +47,14 @@ export function topologyCardFacts(
 
   switch (kind) {
     case 'Cup': {
-      return [
+      const competitiveRounds =
+        stage.cupShape?.roundCount ?? stage.roundCount ?? 0;
+      const facts: TopologyCardFact[] = [
         {
           id: 'rounds',
           icon: <RoundsStatIcon size="md" aria-hidden="true" />,
           value: t('hub.topologyStatRounds', {
-            count: stage.roundCount ?? 0,
+            count: competitiveRounds,
           }),
         },
         {
@@ -65,6 +67,7 @@ export function topologyCardFacts(
         },
         ...(placesFact ? [placesFact] : []),
       ];
+      return facts;
     }
     case 'Championship':
       return [

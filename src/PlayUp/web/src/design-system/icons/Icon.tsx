@@ -36,9 +36,13 @@ export function Icon({
 }) {
   const classes = [sizeClass[size], className].filter(Boolean).join(' ');
 
+  const px = sizePixels[size];
+
   return (
     <svg
       viewBox="0 0 24 24"
+      width={px}
+      height={px}
       fill="none"
       stroke="currentColor"
       strokeWidth={props.strokeWidth ?? 'var(--icon-stroke-width, 1.8)'}
@@ -47,6 +51,7 @@ export function Icon({
       aria-hidden={props['aria-hidden'] ?? true}
       {...props}
       className={classes}
+      style={{ width: px, height: px, ...props.style }}
     >
       {children}
     </svg>

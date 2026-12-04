@@ -207,6 +207,22 @@
     "rebuildImpact": "La reconstruction supprimera la structure actuelle et la recréera selon cette configuration. Les éléments actuellement générés seront perdus.",
     "bracketHint": "Puissance de 2 entre 2 et 64."
   },
+  "cupShape": {
+    "firstRoundConfrontations": "Nombre de confrontations",
+    "firstRoundLockedHint": "Les confrontations du tour 1 sont figées ; utilisez Reconstruire pour les modifier.",
+    "confrontationsTile": "{{count}}",
+    "confrontationsTileWithTeams": "{{count}} · {{teams}} équipes",
+    "teamsFromConfrontations": "{{teams}} équipes",
+    "exceedsEntryCap": "Max. {{maxTeams}} équipes",
+    "customTile": "Personnalisé",
+    "roundCount": "Nombre de tours",
+    "structureHint": "{{roundCount}} tours ({{chain}})",
+    "thirdPlace": "Petite finale",
+    "thirdPlaceHint": "Lorsque la finale vient de deux demi-finales.",
+    "editImpact": "Modifier le nombre de tours reconstruit les tours suivants en conservant le tour 1.",
+    "rebuildSubmit": "Reconstruire",
+    "saveSubmit": "Enregistrer"
+  },
   "skeleton": {
     "wizardIdentityLede": "Nommez la phase et choisissez son type.",
     "phaseType": "Type de phase",

@@ -915,6 +915,155 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
+    public void Shaped_cup_one_leg_full_form_capacity_partial_until_all_rounds_materialized()
+    {
+        var competition = CreateCompetition.Execute("Cup tree 4-3 PF", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: true),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 8; i++)
+        {
+            _ = competition.AddEntry(TeamId.New(), $"T{i + 1}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        for (var slot = 1; slot <= 8; slot++)
+        {
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+        }
+
+        stage.Prepare(_clock);
+        _ = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [],
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
+        var presentation = hub.MatchProductionPresentation!;
+
+        presentation.PrimaryGauge.Capacity.Should().Be(8);
+        presentation.PrimaryGauge.Current.Should().Be(4);
+        presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
+        presentation.PrimaryGauge.MessageKind.Should().NotBe(
+            StructureMatchProductionPresentationAssembler.MessageKindSuccess);
+        presentation.FollowUp.Should().BeNull();
+    }
+
+    [Fact]
+    public void Shaped_cup_mixed_legs_per_round_sums_match_slots_across_form()
+    {
+        var competition = CreateCompetition.Execute("Cup mixed legs", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: true),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 8; i++)
+        {
+            _ = competition.AddEntry(TeamId.New(), $"T{i + 1}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        stage.ReplaceRegulation(
+            stage.Regulation.WithTieFormat(new TieFormat(TieFormat.TwoLegs, aggregateScoring: true)),
+            _clock);
+        var finale = stage.Rounds.Single(round => round.CupTreeRoundNumber == 3);
+        ReplaceRoundTieFormat.Execute(
+            stage,
+            competition,
+            finale.Id,
+            SampleRegulations.KnockoutTieDecidable(),
+            [],
+            _clock);
+        var thirdPlace = stage.Rounds.Single(round => round.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber);
+        ReplaceRoundTieFormat.Execute(
+            stage,
+            competition,
+            thirdPlace.Id,
+            SampleRegulations.KnockoutTieDecidable(),
+            [],
+            _clock);
+
+        for (var slot = 1; slot <= 8; slot++)
+        {
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+        }
+
+        stage.Prepare(_clock);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
+        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(14);
+    }
+
+    [Fact]
+    public void Shaped_cup_12_6_3_no_third_place_capacity_21_partial_after_round_one_only()
+    {
+        var competition = CreateCompetition.Execute("Cup 12-6-3", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(12, 3, thirdPlaceEnabled: false),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 24; i++)
+        {
+            _ = competition.AddEntry(TeamId.New(), $"T{i + 1}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        for (var slot = 1; slot <= 24; slot++)
+        {
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+        }
+
+        stage.Prepare(_clock);
+        _ = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [],
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+
+        var presentation = StructureViewAssembler.Assemble(competition, [stage]).Stages[0]
+            .MatchProductionPresentation!;
+
+        presentation.PrimaryGauge.Capacity.Should().Be(21);
+        presentation.PrimaryGauge.Current.Should().Be(12);
+        presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
+    }
+
+    [Fact]
+    public void Legacy_cup_without_shape_keeps_canonical_entry_capacity()
+    {
+        var situation = TestCompetition.Create("Cup legacy", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.Cup(4));
+        var stage = situation.RequirePrimaryStage();
+        var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
+        for (var i = 0; i < 4; i++)
+        {
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
+        stage.Prepare(_clock);
+
+        var presentation = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0]
+            .MatchProductionPresentation!;
+
+        presentation.PrimaryGauge.Capacity.Should().Be(2);
+    }
+
+    [Fact]
     public void Suspended_with_matches_keeps_dematerialize_visible_but_disabled()
     {
         var situation = TestCompetition.Create("Cup", _clock)
