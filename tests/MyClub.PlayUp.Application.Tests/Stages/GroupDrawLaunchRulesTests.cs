@@ -70,7 +70,7 @@ public sealed class GroupDrawLaunchRulesTests
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
         hub.DrawCreateLaunch.BlockDetail.Should().Equal(decision.Reasons);
 
-        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, competitionStages: [stage]);
+        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
         stage.Draws.Should().BeEmpty();
@@ -129,7 +129,7 @@ public sealed class GroupDrawLaunchRulesTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(4)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
@@ -149,7 +149,7 @@ public sealed class GroupDrawLaunchRulesTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
         var decision = GroupDrawLaunchRules.Evaluate(stage, [stage]);
@@ -164,7 +164,7 @@ public sealed class GroupDrawLaunchRulesTests
         var ids = Enumerable.Range(0, 3)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
@@ -185,7 +185,7 @@ public sealed class GroupDrawLaunchRulesTests
             stage,
             DrawResolutionKind.Group,
             _clock,
-            competitionStages: [stage],
+            [stage],
             intent: DrawInputsIntent.Rerun);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -198,14 +198,13 @@ public sealed class GroupDrawLaunchRulesTests
     {
         var (_, stage, ids) = OpenGroups();
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, competitionStages: [stage]);
-
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var act = () => ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group, DrawInputsIntent.Rerun),
-            DrawInputsIntent.Rerun,
-            [stage]);
+            [stage],
+            DrawInputsIntent.Rerun);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
@@ -216,14 +215,14 @@ public sealed class GroupDrawLaunchRulesTests
     {
         var (_, stage, ids) = OpenGroups();
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, competitionStages: [stage]);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
 
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
-            DrawInputsIntent.Default,
-            [stage]);
+            [stage],
+            DrawInputsIntent.Default);
 
         stage.GetDraw(draw.Id).Inputs!.FixedGroups.Should().ContainSingle()
             .Which.EntryId.Should().Be(ids[0]);
@@ -235,7 +234,7 @@ public sealed class GroupDrawLaunchRulesTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         return (competition, stage, ids);

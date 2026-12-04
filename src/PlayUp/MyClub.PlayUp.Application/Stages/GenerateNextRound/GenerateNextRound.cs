@@ -30,21 +30,19 @@ public static class GenerateNextRound
     /// <param name="stage">Swiss stage.</param>
     /// <param name="existingMatches">Matches already loaded for the stage.</param>
     /// <param name="clock">Clock for domain events.</param>
-    /// <param name="competitionStages">Competition stages.</param>
+    /// <param name="competitionStages">Competition competitionStages.</param>
     /// <returns>Created matches and round metadata.</returns>
     public static GenerateNextRoundResult Execute(
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(clock);
-
-        var stages = competitionStages ?? [stage];
 
         if (!stage.CompetitionId.Equals(competition.Id))
         {
@@ -56,7 +54,7 @@ public static class GenerateNextRound
         EnsureSwissRunning(competition, stage);
 
         var settings = stage.SwissSettings!;
-        if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, stages))
+        if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
                 "Swiss GenerateNextRound requires a complete phase composition.",

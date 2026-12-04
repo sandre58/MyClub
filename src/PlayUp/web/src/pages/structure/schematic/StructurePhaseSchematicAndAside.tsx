@@ -190,7 +190,9 @@ export function StructurePhaseSchematicAndAside({
               <PhaseSchematic
                 schematic={schematic}
                 terminal={!hasExits}
-                cupRoundCount={stage.roundCount}
+                cupRoundCount={
+                  schematic.cupShape?.roundCount ?? stage.cupShape?.roundCount
+                }
                 cupPairProductionStates={cupPairProductionStates}
                 resolutionIndex={resolutionIndex}
                 manualPlacementStages={structureStages}

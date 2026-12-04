@@ -207,6 +207,22 @@
     "rebuildImpact": "Rebuild will delete the current structure and recreate it from this configuration. Currently generated elements will be lost.",
     "bracketHint": "Power of two between 2 and 64."
   },
+  "cupShape": {
+    "firstRoundConfrontations": "Number of confrontations",
+    "firstRoundLockedHint": "Round 1 confrontations are fixed; use Rebuild to change them.",
+    "confrontationsTile": "{{count}}",
+    "confrontationsTileWithTeams": "{{count}} · {{teams}} teams",
+    "teamsFromConfrontations": "{{teams}} teams",
+    "exceedsEntryCap": "Max. {{maxTeams}} teams allowed",
+    "customTile": "Custom",
+    "roundCount": "Number of rounds",
+    "structureHint": "{{roundCount}} rounds ({{chain}})",
+    "thirdPlace": "Third-place match",
+    "thirdPlaceHint": "When the final comes from two semi-finals.",
+    "editImpact": "Changing tour count rebuilds later rounds from the same tour 1 confrontations.",
+    "rebuildSubmit": "Rebuild",
+    "saveSubmit": "Save"
+  },
   "skeleton": {
     "wizardIdentityLede": "Name the phase and choose its type.",
     "phaseType": "Phase type",

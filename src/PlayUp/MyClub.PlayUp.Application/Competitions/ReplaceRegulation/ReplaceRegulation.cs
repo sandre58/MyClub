@@ -46,6 +46,14 @@ public static class ReplaceRegulation
                 ApplicationErrorCodes.EntryMaxBelowOccupying);
         }
 
+        var cupEntrySlots = StructureSkeleton.MaxCupFirstRoundEntrySlots(stages);
+        if (regulation.EntryRules.MaximumTeams < cupEntrySlots)
+        {
+            throw new ApplicationFailureException(
+                $"Cannot set maximum teams to {regulation.EntryRules.MaximumTeams}: existing cup structure requires {cupEntrySlots} entry slots.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+
         competition.ReplaceRegulation(regulation, clock);
 
         foreach (var stage in stages)

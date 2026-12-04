@@ -30,8 +30,8 @@ public static class SetGroupEntries
         GroupId groupId,
         IReadOnlyList<EntryId> entryIds,
         IReadOnlyList<EntryId>? expectedEntryIds,
-        IReadOnlyList<Match>? stageMatches = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -79,7 +79,6 @@ public static class SetGroupEntries
         }
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        var stages = competitionStages ?? [stage];
         var current = group.EntryIds.ToHashSet();
         var target = entryIds.ToHashSet();
 
@@ -116,7 +115,7 @@ public static class SetGroupEntries
 
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
-                stages,
+                competitionStages,
                 group,
                 entryId,
                 snapshots,
@@ -130,7 +129,7 @@ public static class SetGroupEntries
             projected++;
         }
 
-        EvaluateNetCapacity(stage, stages, group, entryIds, out var ceilingCode, out var ceilingEntryId);
+        EvaluateNetCapacity(stage, competitionStages, group, entryIds, out var ceilingCode, out var ceilingEntryId);
         if (ceilingCode is not null && ceilingEntryId is { } refused)
         {
             ManualGroupSeatRules.ThrowBatch(stage, groupId, refused, ceilingCode);

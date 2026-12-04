@@ -40,4 +40,22 @@ public static class ResolutionProvenanceFactory
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(sourceStageId, path),
             ResolutionUpstreamFingerprint.ForProgressionOutcome(outcome, path.Outcome));
+
+    /// <summary>
+    /// Creates provenance for a cup-tree bracket feed fill (intra-phase form link).
+    /// </summary>
+    public static ResolutionProvenance ForCupFormApply(
+        StageId sourceStageId,
+        string sourcePairKey,
+        BracketPairSlotFeed feed,
+        string destinationSlotKey,
+        FixtureOutcome outcome) =>
+        new(
+            ResolutionProvenanceKind.Progression,
+            ResolutionPathIdentifier.ForCupFormFeed(
+                sourceStageId,
+                sourcePairKey,
+                feed.Outcome,
+                destinationSlotKey),
+            ResolutionUpstreamFingerprint.ForProgressionOutcome(outcome, feed.Outcome));
 }

@@ -266,6 +266,10 @@ export interface StructureStageHubSummary {
   materialize?: StructureMaterialize | null;
   /** Workspace dematerialize capability; omitted when not exposed for this phase. */
   dematerialize?: StructureDematerialize | null;
+  /** Persisted multi-round cup tree shape; omitted on legacy mono-round cups. */
+  cupShape?: StructureCupShapeDto | null;
+  /** Per-round hub rows when cupShape is set. */
+  cupTreeRounds?: StructureCupTreeRoundReadDto[] | null;
   /** Shared Matchs production projection (strip + aside tile). */
   matchProductionPresentation?: StructureMatchProductionPresentation | null;
   /** Phase lifecycle band (Prepare / Start / Complete). */
@@ -512,6 +516,24 @@ export interface RemoveCompetitionStageResponse {
   structure: StructureView;
 }
 
+/** Persisted cup-tree shape on structure hub reads. */
+export interface StructureCupShapeDto {
+  firstRoundConfrontations: number;
+  roundCount: number;
+  thirdPlace: boolean;
+}
+
+/** One competitive / third-place round row on the structure hub. */
+export interface StructureCupTreeRoundReadDto {
+  cupTreeRoundNumber: number;
+  roundId: string;
+  name: string;
+  tieFormat: StructureTieFormatSummary;
+  materializeEligibleCount: number;
+  materializeCommandEnabled: boolean;
+  applyProgressionFixtureIds?: string[] | null;
+}
+
 /** POST /competitions/{id}/stages — identity + skeleton */
 export type AddCompetitionStageRequest = {
   format: StructureFormatKind | string;
@@ -519,6 +541,9 @@ export type AddCompetitionStageRequest = {
   groupCount?: number | null;
   participantsPerGroup?: number | null;
   bracketSize?: number | null;
+  firstRoundConfrontations?: number | null;
+  roundCount?: number | null;
+  thirdPlace?: boolean | null;
   matchGenerationFormat?: MatchGenerationFormat | null;
   swissRoundCount?: number | null;
 };
@@ -558,6 +583,9 @@ export type RebuildStageStructureRequest = {
   groupCount?: number | null;
   participantsPerGroup?: number | null;
   bracketSize?: number | null;
+  firstRoundConfrontations?: number | null;
+  roundCount?: number | null;
+  thirdPlace?: boolean | null;
   matchGenerationFormat?: MatchGenerationFormat | null;
   swissRoundCount?: number | null;
 };
@@ -821,6 +849,9 @@ export type ConfigureStructureRequest = {
   groupCount?: number | null;
   participantsPerGroup?: number | null;
   bracketSize?: number | null;
+  firstRoundConfrontations?: number | null;
+  roundCount?: number | null;
+  thirdPlace?: boolean | null;
   /** Championship / Groups only; ignored for Cup / Swiss. Default SingleRoundRobin on Host. */
   matchGenerationFormat?: MatchGenerationFormat | null;
   /** Swiss planned rounds K (≥ 1). Matchdays created by GenerateNextRound. */

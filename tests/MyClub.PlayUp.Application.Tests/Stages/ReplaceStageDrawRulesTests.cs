@@ -27,7 +27,8 @@ public sealed class ReplaceStageDrawRulesTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock,
+            []).Stage;
 
         var constrained = new DrawRules(
             DrawMode.Random,
@@ -59,11 +60,7 @@ public sealed class ReplaceStageDrawRulesTests
     public void Replace_with_explicit_constraints_replaces_constraint_list()
     {
         var competition = CreateCompetition.Execute("ExplicitConstraints", _clock);
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
 
         ReplaceStageDrawRules.Execute(
             stage,
@@ -88,11 +85,7 @@ public sealed class ReplaceStageDrawRulesTests
     public void Replace_without_seeds_preserves_existing_seeding_rules()
     {
         var competition = CreateCompetition.Execute("PreserveSeeds", _clock);
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
 
         ReplaceStageDrawRules.Execute(
             stage,
@@ -114,11 +107,7 @@ public sealed class ReplaceStageDrawRulesTests
     public void Clear_removes_draw_rules_including_constraints()
     {
         var competition = CreateCompetition.Execute("ClearConstraints", _clock);
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
 
         ReplaceStageDrawRules.Execute(
             stage,
@@ -136,11 +125,7 @@ public sealed class ReplaceStageDrawRulesTests
     public void Replace_rejected_when_stage_is_Ready()
     {
         var competition = CreateCompetition.Execute("ReadyDrawRules", _clock);
-        var stage = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         PrepareStage.Execute(stage, [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
 

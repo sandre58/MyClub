@@ -20,7 +20,11 @@ public static class StructureRequestMapper
     /// <summary>
     /// Maps <see cref="ConfigureStructureRequest"/> to <see cref="StructureIntent"/>.
     /// </summary>
-    public static StructureIntent ToStructureIntent(ConfigureStructureRequest request)
+    /// <param name="request">HTTP configure body.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
+    public static StructureIntent ToStructureIntent(
+        ConfigureStructureRequest request,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -29,14 +33,22 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     /// <summary>
     /// Maps <see cref="AddCompetitionStageRequest"/> to <see cref="StructureIntent"/>.
     /// </summary>
-    public static StructureIntent ToStructureIntent(AddCompetitionStageRequest request)
+    /// <param name="request">HTTP add-stage body.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
+    public static StructureIntent ToStructureIntent(
+        AddCompetitionStageRequest request,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -45,14 +57,22 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     /// <summary>
     /// Maps <see cref="InsertCompetitionStageRequest"/> birth fields to <see cref="StructureIntent"/>.
     /// </summary>
-    public static StructureIntent ToStructureIntent(InsertCompetitionStageRequest request)
+    /// <param name="request">HTTP insert-stage body.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
+    public static StructureIntent ToStructureIntent(
+        InsertCompetitionStageRequest request,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -61,8 +81,12 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     /// <summary>
@@ -115,9 +139,11 @@ public static class StructureRequestMapper
     /// </summary>
     /// <param name="request">HTTP rebuild body.</param>
     /// <param name="currentStageName">Current stage name when <see cref="RebuildStageStructureRequest.StageName"/> is omitted.</param>
+    /// <param name="competitionMaximumTeams">When set, validates cup entry slots against this cap.</param>
     public static StructureIntent ToStructureIntent(
         RebuildStageStructureRequest request,
-        string currentStageName)
+        string currentStageName,
+        int? competitionMaximumTeams = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         return ToStructureIntent(
@@ -126,8 +152,12 @@ public static class StructureRequestMapper
             request.GroupCount,
             request.ParticipantsPerGroup,
             request.BracketSize,
+            request.FirstRoundConfrontations,
+            request.RoundCount,
+            request.ThirdPlace,
             request.MatchGenerationFormat,
-            request.SwissRoundCount);
+            request.SwissRoundCount,
+            competitionMaximumTeams);
     }
 
     private static StructureIntent ToStructureIntent(
@@ -136,13 +166,60 @@ public static class StructureRequestMapper
         int? groupCount,
         int? participantsPerGroup,
         int? bracketSize,
+        int? firstRoundConfrontations,
+        int? roundCount,
+        bool? thirdPlace,
         string? matchGenerationFormatRaw,
-        int? swissRoundCount)
+        int? swissRoundCount,
+        int? competitionMaximumTeams = null)
     {
         var format = formatRaw.Trim();
         var matchGenerationFormat = ParseMatchGenerationFormat(matchGenerationFormatRaw);
 
-        return format.Equals("Championship", StringComparison.OrdinalIgnoreCase) || format.Equals("Championnat", StringComparison.OrdinalIgnoreCase) ? StructureIntent.Championship(stageName, matchGenerationFormat) : format.Equals("Groups", StringComparison.OrdinalIgnoreCase) || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase) ? groupCount is null || participantsPerGroup is null ? throw new ApplicationFailureException("Groups format requires GroupCount and ParticipantsPerGroup.", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Groups(groupCount.Value, participantsPerGroup.Value, stageName, matchGenerationFormat) : format.Equals("Cup", StringComparison.OrdinalIgnoreCase) || format.Equals("Coupe", StringComparison.OrdinalIgnoreCase) ? bracketSize is null ? throw new ApplicationFailureException("Cup format requires BracketSize (power of two, 2–64).", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Cup(bracketSize.Value, stageName) : !format.Equals("Swiss", StringComparison.OrdinalIgnoreCase) ? throw new ApplicationFailureException($"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.", ApplicationErrorCodes.InvalidStructureIntent) : swissRoundCount is null ? throw new ApplicationFailureException("Swiss format requires SwissRoundCount (≥ 1).", ApplicationErrorCodes.InvalidStructureIntent) : StructureIntent.Swiss(swissRoundCount.Value, stageName);
+        if (format.Equals("Championship", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("Championnat", StringComparison.OrdinalIgnoreCase))
+        {
+            return StructureIntent.Championship(stageName, matchGenerationFormat);
+        }
+
+        if (format.Equals("Groups", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase))
+        {
+            return groupCount is null || participantsPerGroup is null
+                ? throw new ApplicationFailureException(
+                    "Groups format requires GroupCount and ParticipantsPerGroup.",
+                    ApplicationErrorCodes.InvalidStructureIntent)
+                : StructureIntent.Groups(
+                    groupCount.Value,
+                    participantsPerGroup.Value,
+                    stageName,
+                    matchGenerationFormat);
+        }
+
+        if (format.Equals("Cup", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("Coupe", StringComparison.OrdinalIgnoreCase))
+        {
+            return StructureIntentCupResolver.Resolve(
+                stageName,
+                bracketSize,
+                firstRoundConfrontations,
+                roundCount,
+                thirdPlace,
+                competitionMaximumTeams);
+        }
+
+        if (format.Equals("Swiss", StringComparison.OrdinalIgnoreCase))
+        {
+            return swissRoundCount is null
+                ? throw new ApplicationFailureException(
+                    "Swiss format requires SwissRoundCount (≥ 1).",
+                    ApplicationErrorCodes.InvalidStructureIntent)
+                : StructureIntent.Swiss(swissRoundCount.Value, stageName);
+        }
+
+        throw new ApplicationFailureException(
+            $"Unknown structure format '{formatRaw}'. Expected Championship, Groups, Cup, or Swiss.",
+            ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     /// <summary>

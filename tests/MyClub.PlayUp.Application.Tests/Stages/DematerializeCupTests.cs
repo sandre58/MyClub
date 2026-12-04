@@ -38,6 +38,7 @@ public sealed class DematerializeCupTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         materialized.CreatedMatches.Should().ContainSingle();
         foreach (var match in materialized.CreatedMatches)
@@ -99,6 +100,7 @@ public sealed class DematerializeCupTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         foreach (var match in materialized.CreatedMatches)
         {
@@ -138,6 +140,7 @@ public sealed class DematerializeCupTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         foreach (var match in materialized.CreatedMatches)
         {
@@ -173,6 +176,7 @@ public sealed class DematerializeCupTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         foreach (var match in materialized.CreatedMatches)
         {

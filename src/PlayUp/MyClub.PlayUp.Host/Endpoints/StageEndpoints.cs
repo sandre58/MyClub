@@ -45,6 +45,25 @@ internal static class StageEndpoints
                     new AddStageRoundResponse(round.Id.Value, round.Name));
             });
 
+        app.MapPut(
+            "/stages/{stageId:guid}/cup-shape",
+            async (
+                Guid stageId,
+                ReplaceCupShapeRequest request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
+            {
+                ArgumentNullException.ThrowIfNull(request);
+                await executor
+                    .ReplaceCupShapeAsync(
+                        new StageId(stageId),
+                        request.RoundCount,
+                        request.ThirdPlace,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.NoContent();
+            });
+
         app.MapPost(
             "/stages/{stageId:guid}/slots",
             async (

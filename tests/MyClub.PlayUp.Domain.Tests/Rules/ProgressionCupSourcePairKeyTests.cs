@@ -34,8 +34,7 @@ public sealed class ProgressionCupSourcePairKeyTests
             peer);
 
         var rules = ProgressionRules.FromIntents([intent], stage.Rounds, stage.BracketPairs);
-        stage.ReplaceProgressionRules(rules, _clock);
-
+        stage.ReplaceProgressionRules(rules, _clock, [stage]);
         var snapshotPaths = stage.Regulation.ProgressionRules!.Paths.Select(p => p.Copy()).ToArray();
         var snapshotIntents = stage.Regulation.ProgressionRules.Intents.Select(i => i.Copy()).ToArray();
         snapshotPaths.Should().HaveCount(2);

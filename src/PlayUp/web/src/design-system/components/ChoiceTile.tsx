@@ -31,6 +31,8 @@ export type ChoiceTileProps = {
   layout?: 'stacked' | 'inline';
   /** Keeps the check column width when unselected (avoids layout shift). */
   reserveSelectionMark?: boolean;
+  /** Optional id for `aria-labelledby` on associated controls. */
+  id?: string;
 };
 
 /**
@@ -51,6 +53,7 @@ export function ChoiceTile({
   'aria-describedby': ariaDescribedBy,
   layout = 'stacked',
   reserveSelectionMark = false,
+  id,
 }: ChoiceTileProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const retainFocusRef = useRef(false);
@@ -74,6 +77,7 @@ export function ChoiceTile({
   return (
     <button
       ref={buttonRef}
+      id={id}
       type="button"
       role={role}
       aria-checked={selected}

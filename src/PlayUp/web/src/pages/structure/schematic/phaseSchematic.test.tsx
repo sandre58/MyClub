@@ -9,6 +9,14 @@ import type {
 } from '../../../types';
 import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceContext';
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
+import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
+import {
+  cupPairOrdinalLabelX,
+  cupTerminalWireEndX,
+  estimatePairOrdinalHalfWidth,
+  parseWirePath,
+  pathHasHorizontalToX,
+} from './cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
@@ -21,6 +29,59 @@ class ResizeObserverStub {
 }
 globalThis.ResizeObserver =
   globalThis.ResizeObserver ?? (ResizeObserverStub as typeof ResizeObserver);
+
+function cupSlot(slotKey: string, roundOrder: number) {
+  return {
+    formPosition: {
+      kind: 'CupSlot' as const,
+      slotKey,
+      roundOrder,
+    },
+    entry: null,
+    assignment: null,
+  };
+}
+
+function cupConnection(
+  roundOrder: number,
+  slotAKey: string,
+  slotBKey: string,
+  pairKey: string,
+) {
+  return {
+    fixtureId: null,
+    roundOrder,
+    slotAKey,
+    slotBKey,
+    matchNumber: 0,
+    pairKey,
+  };
+}
+
+function visibleFeedWires(feedWires: NonNullable<StageSchematic['feedWires']>) {
+  return feedWires.filter((wire) => wire.outcome !== 'Loser');
+}
+
+function renderFeedWireCount(
+  cupShape: NonNullable<StageSchematic['cupShape']>,
+  cases: StageSchematic['cases'],
+  connections: StageSchematic['connections'],
+  feedWires: NonNullable<StageSchematic['feedWires']>,
+) {
+  const { container } = render(
+    <PhaseSchematic
+      schematic={cupSchematic({ cupShape, cases, connections, feedWires })}
+    />,
+  );
+  expect(container.querySelectorAll('.schematic-cup__feed-wire')).toHaveLength(
+    visibleFeedWires(feedWires).length,
+  );
+  expect(
+    container.querySelectorAll(
+      '.schematic-cup__feed-wire[data-feed-outcome="Loser"]',
+    ),
+  ).toHaveLength(0);
+}
 
 function cupSchematic(overrides?: Partial<StageSchematic>): StageSchematic {
   return {
@@ -54,6 +115,126 @@ describe('PhaseSchematic', () => {
     const { container } = render(<PhaseSchematic schematic={cupSchematic()} />);
     expect(container.querySelector('.schematic-cup__match-n')).toBeNull();
     expect(container.querySelector('.schematic-cup__pair-ordinal')).toBeNull();
+  });
+
+  it('draws a terminal wire from the single-round junction toward the trophy', () => {
+    const metrics = {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    };
+    const expectedEnd = cupTerminalWireEndX(0, metrics);
+    const { container } = render(
+      <PhaseSchematic
+        terminal
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 1,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+          cases: [cupSlot('S1', 0), cupSlot('S2', 0)],
+          connections: [cupConnection(0, 'S1', 'S2', 'P1')],
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__trophy')).not.toBeNull();
+    const line = container.querySelector('.schematic-cup__wire-line');
+    expect(line).not.toBeNull();
+    const d = line!.getAttribute('d') ?? '';
+    let lastX = 0;
+    for (const seg of parseWirePath(d)) {
+      if (seg.kind === 'M') {
+        lastX = seg.x;
+      } else if (seg.kind === 'H') {
+        lastX = seg.x2;
+      }
+    }
+    expect(lastX).toBe(expectedEnd);
+  });
+
+  it('keeps separate junctions without trophy when one round has several pairs', () => {
+    const metrics = {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    };
+    const expectedEnd = cupTerminalWireEndX(0, metrics);
+    const cases = Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0));
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(0, 'S3', 'S4', 'P2'),
+      cupConnection(0, 'S5', 'S6', 'P3'),
+      cupConnection(0, 'S7', 'S8', 'P4'),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        terminal
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+          cases,
+          connections,
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__trophy')).toBeNull();
+    expect(screen.getByText('P1')).toBeInTheDocument();
+    expect(screen.getByText('P4')).toBeInTheDocument();
+    const wireDs = [
+      ...container.querySelectorAll('.schematic-cup__wire-line'),
+    ].map((el) => el.getAttribute('d') ?? '');
+    expect(wireDs.some((d) => pathHasHorizontalToX(d, expectedEnd))).toBe(
+      false,
+    );
+    expect(wireDs.length).toBe(4);
+    for (const d of wireDs) {
+      expect((d.match(/V/g) ?? []).length).toBe(1);
+    }
+    const p1 = screen.getByText('P1');
+    const junction = metrics.slotColW + metrics.colGap / 2;
+    const toward = metrics.slotColW + metrics.colGap;
+    const half = estimatePairOrdinalHalfWidth('P1', 'full');
+    const labelX = Number(p1.getAttribute('x'));
+    expect(labelX).toBe(cupPairOrdinalLabelX(junction, toward, 8, half));
+    expect(Number(p1.getAttribute('y'))).toBeLessThan(metrics.slotH);
+  });
+
+  it('shows trophy wire only for a single terminal pair', () => {
+    const metrics = {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    };
+    const expectedEnd = cupTerminalWireEndX(0, metrics);
+    const { container } = render(
+      <PhaseSchematic
+        terminal
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 1,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+          cases: [cupSlot('S1', 0), cupSlot('S2', 0)],
+          connections: [cupConnection(0, 'S1', 'S2', 'P1')],
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__trophy')).not.toBeNull();
+    const wireDs = [
+      ...container.querySelectorAll('.schematic-cup__wire-line'),
+    ].map((el) => el.getAttribute('d') ?? '');
+    expect(wireDs.some((d) => pathHasHorizontalToX(d, expectedEnd))).toBe(true);
   });
 
   it('shows PairKey on wire when connection is materialized (no redundant Match #)', () => {
@@ -910,7 +1091,8 @@ describe('PhaseSchematic', () => {
         cupRoundCount={1}
       />,
     );
-    expect(container.querySelector('.schematic-cup--multi')).toBeNull();
+    expect(container.querySelector('.schematic-cup--multi')).not.toBeNull();
+    expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(1);
     // No read-model connections → no wires (geometry alone never invents pairs).
     expect(
       container.querySelectorAll('.schematic-cup__wire-line'),
@@ -1018,6 +1200,252 @@ describe('PhaseSchematic', () => {
       />,
     );
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(3);
+  });
+
+  it('shaped cup uses cupShape.roundCount and roundOrder columns', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => ({
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: `S${i + 1}`,
+          roundOrder: 0,
+        },
+        entry: null,
+        assignment: null,
+      })),
+      ...Array.from({ length: 4 }, (_, i) => ({
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: `T2-S${i + 1}`,
+          roundOrder: 1,
+        },
+        entry: null,
+        assignment: null,
+      })),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 2,
+            thirdPlace: false,
+          },
+          cupRoundCount: 3,
+          cases,
+          connections: [],
+        })}
+      />,
+    );
+    expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
+  });
+
+  it('buildCupColumnYsForColumns uses two Y values when a column has two slots', () => {
+    const columns = [
+      Array.from({ length: 8 }, () => null),
+      Array.from({ length: 4 }, () => null),
+      Array.from({ length: 2 }, () => null),
+      Array.from({ length: 2 }, () => null),
+    ];
+    const ys = buildCupColumnYsForColumns(columns, {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 76,
+      slotColW: 148,
+    });
+    expect(ys[3]).toHaveLength(2);
+    expect(ys[3]![0]).not.toBe(ys[3]![1]);
+  });
+
+  it('renders one feed wire per feedWire for 4 confrontations and 3 rounds', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(0, 'S3', 'S4', 'P2'),
+      cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
+    ];
+    const feedWires = [
+      {
+        sourcePairKey: 'P1',
+        targetSlotKey: 'T2-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P1',
+      },
+      {
+        sourcePairKey: 'P2',
+        targetSlotKey: 'T2-S2',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P2',
+      },
+      {
+        sourcePairKey: 'T2-P1',
+        targetSlotKey: 'T3-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T3-P1',
+      },
+    ];
+    renderFeedWireCount(
+      { firstRoundConfrontations: 4, roundCount: 3, thirdPlace: false },
+      cases,
+      connections,
+      feedWires,
+    );
+  });
+
+  it('renders one feed wire per feedWire for 12 to 6 to 3 tree', () => {
+    const cases = [
+      ...Array.from({ length: 24 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 12 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 6 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(0, 'S3', 'S4', 'P2'),
+      cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
+    ];
+    const feedWires = [
+      {
+        sourcePairKey: 'P1',
+        targetSlotKey: 'T2-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P1',
+      },
+      {
+        sourcePairKey: 'P2',
+        targetSlotKey: 'T2-S2',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T2-P2',
+      },
+      {
+        sourcePairKey: 'T2-P1',
+        targetSlotKey: 'T3-S1',
+        outcome: 'Winner' as const,
+        targetPairKey: 'T3-P1',
+      },
+    ];
+    renderFeedWireCount(
+      { firstRoundConfrontations: 12, roundCount: 3, thirdPlace: false },
+      cases,
+      connections,
+      feedWires,
+    );
+  });
+
+  it('renders one feed wire per feedWire when third place column is present', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T4-S${i + 1}`, 3)),
+      cupSlot('PF-S1', 4),
+      cupSlot('PF-S2', 4),
+    ];
+    const connections = [
+      cupConnection(0, 'S1', 'S2', 'P1'),
+      cupConnection(1, 'T2-S1', 'T2-S2', 'T2-P1'),
+      cupConnection(1, 'T2-S3', 'T2-S4', 'T2-P2'),
+      cupConnection(3, 'T4-S1', 'T4-S2', 'T4-P1'),
+      cupConnection(4, 'PF-S1', 'PF-S2', 'PF-P1'),
+    ];
+    const feedWires = [
+      {
+        sourcePairKey: 'T2-P1',
+        targetSlotKey: 'PF-S1',
+        outcome: 'Loser' as const,
+        targetPairKey: 'PF-P1',
+      },
+      {
+        sourcePairKey: 'T2-P2',
+        targetSlotKey: 'PF-S2',
+        outcome: 'Loser' as const,
+        targetPairKey: 'PF-P1',
+      },
+    ];
+    renderFeedWireCount(
+      { firstRoundConfrontations: 4, roundCount: 3, thirdPlace: true },
+      cases,
+      connections,
+      feedWires,
+    );
+  });
+
+  it('renders intra-tree feed wires when provided', () => {
+    const cases = [
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'S1',
+          roundOrder: 0,
+        },
+        entry: null,
+        assignment: null,
+      },
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'S2',
+          roundOrder: 0,
+        },
+        entry: null,
+        assignment: null,
+      },
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'T2-S1',
+          roundOrder: 1,
+        },
+        entry: null,
+        assignment: null,
+      },
+      {
+        formPosition: {
+          kind: 'CupSlot' as const,
+          slotKey: 'T2-S2',
+          roundOrder: 1,
+        },
+        entry: null,
+        assignment: null,
+      },
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 1,
+            roundCount: 2,
+            thirdPlace: false,
+          },
+          cases,
+          connections: [
+            {
+              fixtureId: null,
+              roundOrder: 0,
+              slotAKey: 'S1',
+              slotBKey: 'S2',
+              matchNumber: 0,
+              pairKey: 'P1',
+            },
+          ],
+          feedWires: [
+            {
+              sourcePairKey: 'P1',
+              targetSlotKey: 'T2-S1',
+              outcome: 'Winner',
+              targetPairKey: 'P2',
+            },
+          ],
+        })}
+      />,
+    );
+    expect(container.querySelector('.schematic-cup__feed-wire')).not.toBeNull();
+    const feedWire = container.querySelector('.schematic-cup__feed-wire');
+    expect(feedWire).toHaveAttribute('data-feed-outcome', 'Winner');
   });
 
   it('keeps a replayable stale badge beside the placement hit target', async () => {

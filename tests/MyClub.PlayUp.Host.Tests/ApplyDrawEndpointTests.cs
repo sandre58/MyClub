@@ -191,7 +191,8 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -199,15 +200,17 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
 

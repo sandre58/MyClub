@@ -32,18 +32,18 @@ public static class AssignEntriesToGroup
     /// <param name="competition">Competition that owns the entries.</param>
     /// <param name="groupId">Target group.</param>
     /// <param name="entryIds">Entries in the order they should be appended.</param>
-    /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     /// <param name="competitionStages">
     /// Phases whose qualification and progression paths reserve places. When omitted, only
     /// <paramref name="stage"/> is considered.
     /// </param>
+    /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     public static void Execute(
         Stage stage,
         Competition competition,
         GroupId groupId,
         IReadOnlyList<EntryId> entryIds,
-        IReadOnlyList<Match>? stageMatches = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -70,7 +70,6 @@ public static class AssignEntriesToGroup
         }
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        var stages = competitionStages ?? [stage];
         if (stage.FindGroup(groupId) is not { } group)
         {
             throw new DomainException(
@@ -92,7 +91,7 @@ public static class AssignEntriesToGroup
 
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
-                stages,
+                competitionStages,
                 group,
                 entryId,
                 snapshots,

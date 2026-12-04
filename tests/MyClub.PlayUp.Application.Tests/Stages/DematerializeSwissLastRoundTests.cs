@@ -27,12 +27,12 @@ public sealed class DematerializeSwissLastRoundTests
     public void Dematerialize_last_round_keeps_earlier_rounds_intact()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         FinishAll(round1.CreatedMatches);
         Track(round1.CreatedMatches);
 
         var allMatches = round1.CreatedMatches.ToList();
-        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock);
+        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
         Track(round2.CreatedMatches);
         allMatches.AddRange(round2.CreatedMatches);
 
@@ -55,7 +55,7 @@ public sealed class DematerializeSwissLastRoundTests
     public void Dematerialize_removes_bye_on_last_round()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 3, roundCount: 2);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         Track(round1.CreatedMatches);
 
         var result = DematerializeSwissLastRound.Execute(
@@ -90,7 +90,7 @@ public sealed class DematerializeSwissLastRoundTests
     public void Finished_match_on_last_round_blocks_dematerialization()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         Track(round1.CreatedMatches);
         round1.CreatedMatches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 
@@ -109,7 +109,7 @@ public sealed class DematerializeSwissLastRoundTests
     public void Orphan_match_blocks_swiss_dematerialization()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         Track(round1.CreatedMatches);
 
         var orphan = Match.Create(

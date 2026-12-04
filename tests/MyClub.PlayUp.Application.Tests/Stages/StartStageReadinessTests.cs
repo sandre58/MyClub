@@ -31,7 +31,7 @@ public sealed class StartStageReadinessTests
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, []);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
@@ -45,10 +45,10 @@ public sealed class StartStageReadinessTests
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().NotThrow();
         StartStage.Execute(stage, _clock);
@@ -72,7 +72,7 @@ public sealed class StartStageReadinessTests
             .Should()
             .Be(StageStartReadinessGuard.DisabledNoExploitableInitialConfrontations);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, []);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedNoExploitableInitialConfrontations);
@@ -132,7 +132,8 @@ public sealed class StartStageReadinessTests
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         var entries = competition.Entries.OrderBy(entry => entry.Id.Value).ToArray();
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0].Id);
@@ -167,7 +168,8 @@ public sealed class StartStageReadinessTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, competition.Entries[0].Id);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
@@ -191,7 +193,7 @@ public sealed class StartStageReadinessTests
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, []);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages);
 
         act.Should().NotThrow();
     }
@@ -247,7 +249,8 @@ public sealed class StartStageReadinessTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock,
+            [groups]);
 
         PrepareStage.Execute(champ, [groups, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
@@ -303,7 +306,8 @@ public sealed class StartStageReadinessTests
                     champ.Id.Value,
                     DestinationForm: true)
             ],
-            _clock);
+            _clock,
+            [groups]);
 
         PrepareStage.Execute(champ, [groups, champ], _clock);
 
@@ -323,7 +327,7 @@ public sealed class StartStageReadinessTests
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
@@ -376,13 +380,11 @@ public sealed class StartStageReadinessTests
             stage,
             ["P1"],
             [],
-            _clock);
+            _clock,
+            [stage]);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(
-            stage,
-            situation.Competition,
-            summaries);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
@@ -422,14 +424,12 @@ public sealed class StartStageReadinessTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
         materialized.CreatedMatches.Should().ContainSingle();
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(
-            stage,
-            situation.Competition,
-            summaries);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().NotThrow();
     }
@@ -457,14 +457,12 @@ public sealed class StartStageReadinessTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
         materialized.CreatedMatches.Should().HaveCount(2);
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(
-            stage,
-            situation.Competition,
-            summaries);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
         act.Should().NotThrow();
     }
 
@@ -490,6 +488,7 @@ public sealed class StartStageReadinessTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         StartStage.Execute(stage, _clock);
         stage.Status.Should().Be(StageStatus.Running);

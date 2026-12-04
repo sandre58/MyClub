@@ -1020,6 +1020,13 @@ export function StructurePhaseFiche({
             icon: <RoundsStatIcon size="sm" />,
             label: t('fiche.stat.rounds', { count: pluralCount }),
           };
+        case 'third-place':
+          return {
+            statKey: wire.statKey,
+            value: '',
+            icon: <RoundsStatIcon size="sm" />,
+            label: t('cupShape.thirdPlace'),
+          };
         case 'matchdays':
           return {
             statKey: wire.statKey,

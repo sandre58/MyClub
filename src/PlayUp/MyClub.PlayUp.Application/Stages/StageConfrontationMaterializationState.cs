@@ -28,7 +28,7 @@ internal static class StageConfrontationMaterializationState
     internal static bool LacksExploitableInitialConfrontations(
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
@@ -38,14 +38,13 @@ internal static class StageConfrontationMaterializationState
             return false;
         }
 
-        var stages = competitionStages ?? [stage];
         var format = StructureSkeleton.InferFormat(stage);
         return format switch
         {
             StructureFormatKind.Championship when ChampionshipSwissPhasePlaces.IsRosterComplete(
                 competition,
                 stage,
-                stages) => CountChampionshipDeterminedConfrontations(competition, stage, stages) == 0,
+                competitionStages) => CountChampionshipDeterminedConfrontations(competition, stage, competitionStages) == 0,
             StructureFormatKind.Groups when AreGroupsReady(stage) =>
                 CountGroupsDeterminedConfrontations(stage) == 0,
             _ => false
@@ -56,7 +55,7 @@ internal static class StageConfrontationMaterializationState
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
@@ -67,13 +66,12 @@ internal static class StageConfrontationMaterializationState
             return 0;
         }
 
-        var stages = competitionStages ?? [stage];
         var format = StructureSkeleton.InferFormat(stage);
         return format switch
         {
-            StructureFormatKind.Championship => CountChampionshipEligible(competition, stage, stages, matchSummaries),
+            StructureFormatKind.Championship => CountChampionshipEligible(competition, stage, competitionStages, matchSummaries),
             StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
-            StructureFormatKind.Cup => CountCupEligible(competition, stage, stages, matchSummaries),
+            StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries),
             StructureFormatKind.Swiss => 0,
             null => 0,
             _ => 0
@@ -186,7 +184,15 @@ internal static class StageConfrontationMaterializationState
             .GroupBy(row => row.StageId)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]);
 
-        return stage.BracketPairs.Count(pair => CupBracketPairMaterialization.IsEligibleForMaterialization(stage, pair, new CupBracketPairMaterialization.ResolutionContext(competitionStages, summariesByStage), competition, competitionStages));
+        var pairs = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : stage.BracketPairs;
+        return pairs.Count(pair => CupBracketPairMaterialization.IsEligibleForMaterialization(
+            stage,
+            pair,
+            competitionStages,
+            new CupBracketPairMaterialization.ResolutionContext(competitionStages, summariesByStage),
+            competition));
     }
 
     private static HashSet<(EntryId Home, EntryId Away)> CoveredDirectedPairs(

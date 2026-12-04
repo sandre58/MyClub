@@ -81,12 +81,15 @@ internal static class CupPairEvaluation
 
         if (!determinedForMaterialize)
         {
-            if (persistedA is null || persistedB is null)
+            if ((persistedA is null && !IsSlotFedByCupForm(input.Stage, pair.SlotAKey))
+                || (persistedB is null && !IsSlotFedByCupForm(input.Stage, pair.SlotBKey)))
             {
                 blockers.Add(CupPairBlockReason.SlotEmpty);
                 errorCode = PreferError(errorCode, ApplicationErrorCodes.MaterializationFailure);
             }
-            else if (persistedA.Value.Equals(persistedB.Value))
+            else if (persistedA is { } homeBlocked
+                     && persistedB is { } awayBlocked
+                     && homeBlocked.Equals(awayBlocked))
             {
                 blockers.Add(CupPairBlockReason.OccupantsNotDistinct);
                 errorCode = PreferError(errorCode, ApplicationErrorCodes.MaterializationFailure);
@@ -169,6 +172,10 @@ internal static class CupPairEvaluation
         }
 
         var occupant = input.Stage.FindSlot(slotKey)?.EntryId;
+        if (occupant is null && IsSlotFedByCupForm(input.Stage, slotKey))
+        {
+            return new SlotSideEvaluation(CupOccupationChannel.Missing, true, null, null);
+        }
 
         return channel switch
         {
@@ -369,6 +376,21 @@ internal static class CupPairEvaluation
         var placement = draw.Resolution.SlotResults
             .FirstOrDefault(result => string.Equals(result.SlotKey, slotKey, StringComparison.Ordinal));
         return placement?.EntryId;
+    }
+
+    private static bool IsSlotFedByCupForm(Stage stage, string slotKey)
+    {
+        if (stage.CupShape is null)
+        {
+            return false;
+        }
+
+        var normalized = Slot.NormalizeKey(slotKey);
+        return stage.BracketPairs.Any(pair =>
+            (pair.SlotAFeed is not null
+             && string.Equals(Slot.NormalizeKey(pair.SlotAKey), normalized, StringComparison.Ordinal))
+            || (pair.SlotBFeed is not null
+                && string.Equals(Slot.NormalizeKey(pair.SlotBKey), normalized, StringComparison.Ordinal)));
     }
 
     private static CupOccupationChannel MapChannel(SlotFeedResolution resolution) =>

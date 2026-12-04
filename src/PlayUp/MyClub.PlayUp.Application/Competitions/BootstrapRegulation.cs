@@ -19,12 +19,12 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class BootstrapRegulation
 {
     /// <summary>
-    /// Builds the default regulation (2–64 teams, 2×45, 3/1/0 points, classic tie-breakers).
+    /// Builds the default regulation (2–256 teams, 2×45, 3/1/0 points, classic tie-breakers).
     /// </summary>
     /// <returns>A new <see cref="Regulation"/> instance.</returns>
     public static Regulation Standard() =>
         new(
-            new EntryRules(minimumTeams: 2, maximumTeams: 64),
+            new EntryRules(minimumTeams: 2, maximumTeams: EntryRules.DefaultMaximumTeams),
             new MatchRules(
                 new MatchDuration(durationPerPeriod: 45, numberOfPeriods: 2, halfTimeDuration: 15),
                 new AdministrativeResultPolicy(forfeitWinnerGoals: 3, forfeitLoserGoals: 0)),

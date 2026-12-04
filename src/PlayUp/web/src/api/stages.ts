@@ -13,6 +13,7 @@ import type {
   ReplaceStageDefaultTieFormatRequest,
   ReplaceStageDrawRulesRequest,
   ReplaceStageMatchRulesRequest,
+  ReplaceCupShapeRequest,
   ReplaceStageStandingRulesRequest,
   StageOverview,
   StageSchematic,
@@ -30,6 +31,14 @@ export function rebuildStageStructure(
   request: RebuildStageStructureRequest,
 ): Promise<RebuildStageStructureResponse> {
   return sendJson('PUT', `/stages/${stageId}/structure`, request);
+}
+
+/** PUT /stages/{id}/cup-shape → 204 */
+export function replaceCupShape(
+  stageId: string,
+  request: ReplaceCupShapeRequest,
+): Promise<void> {
+  return sendNoContent('PUT', `/stages/${stageId}/cup-shape`, request);
 }
 
 /** PUT /stages/{id}/qualification-rules → 204 */

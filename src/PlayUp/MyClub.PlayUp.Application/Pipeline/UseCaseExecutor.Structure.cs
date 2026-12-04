@@ -45,7 +45,15 @@ public sealed partial class UseCaseExecutor
                                   ApplicationErrorCodes.StageNotFound);
                 }
 
-                result = ConfigureStructure.Execute(loaded, primary, intent, clock);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(loaded, innerToken)
+                    .ConfigureAwait(false);
+                if (primary is not null
+                    && !competitionStages.Exists(candidate => candidate.Id.Equals(primary.Id)))
+                {
+                    competitionStages = [primary, .. competitionStages];
+                }
+
+                result = ConfigureStructure.Execute(loaded, primary, intent, clock, competitionStages);
                 if (result.StageCreated)
                 {
                     stages.Add(result.Stage);
@@ -149,7 +157,7 @@ public sealed partial class UseCaseExecutor
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<(StructureRebuildImpact Impact, StructureViewDto View)> RebuildStageStructureAsync(
         StageId stageId,
-        Func<string, StructureIntent> buildIntent,
+        Func<string, int, StructureIntent> buildIntent,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(buildIntent);
@@ -161,8 +169,12 @@ public sealed partial class UseCaseExecutor
             {
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 loaded = await RequireCompetitionAsync(stage.CompetitionId, innerToken).ConfigureAwait(false);
-                var intent = buildIntent(stage.Name.Value);
-                impact = RebuildStageStructure.Execute(loaded, stage, intent, clock);
+                var intent = buildIntent(
+                    stage.Name.Value,
+                    loaded.Regulation.EntryRules.MaximumTeams);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(loaded, innerToken)
+                    .ConfigureAwait(false);
+                impact = RebuildStageStructure.Execute(loaded, stage, intent, clock, competitionStages);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

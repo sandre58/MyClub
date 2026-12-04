@@ -52,7 +52,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
         var afterPrepare = ExecutionDiagnosticsForPair(stage, pairKey);
         afterPrepare.Should().BeEquivalentTo(before);
 
-        var actMaterialize = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock);
+        var actMaterialize = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock, [stage]);
         actMaterialize.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
@@ -77,7 +77,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
         before.Should().BeEmpty();
         stage.ResolveEffectiveTieFormatForKey(pairKey).CanAlwaysDecideDraw().Should().BeTrue();
 
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock);
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock, [stage]);
 
         ExecutionDiagnosticsForPair(stage, pairKey).Should().BeEmpty();
         stage.ResolveEffectiveTieFormatForKey(pairKey).NumberOfLegs.Should().Be(TieFormat.SingleLeg);

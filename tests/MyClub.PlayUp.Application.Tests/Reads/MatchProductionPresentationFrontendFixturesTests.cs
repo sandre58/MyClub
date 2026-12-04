@@ -106,7 +106,8 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id, e3.Id, e4.Id], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
@@ -149,6 +150,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];

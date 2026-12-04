@@ -24,7 +24,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
     public void TryClassify_returns_null_without_DrawRules()
     {
         var competition = CreateCompetition.Execute("Cup", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
 
         StageDrawBracketLaunchClassifier.TryClassify(stage, [stage]).Should().BeNull();
@@ -70,12 +70,11 @@ public sealed class StageDrawBracketLaunchClassifierTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         var e1 = AddEntry.Execute(competition, "A", _clock);
         var e2 = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id);
-
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, [stage]);
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
             [stage],
@@ -141,7 +140,8 @@ public sealed class StageDrawBracketLaunchClassifierTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
@@ -157,13 +157,14 @@ public sealed class StageDrawBracketLaunchClassifierTests
         facts.EntryPlaceCount.Should().Be(4);
         facts.BlockingPlaceCount.Should().Be(0);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

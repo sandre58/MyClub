@@ -39,14 +39,13 @@ public static class MaterializeMatches
         Stage stage,
         IReadOnlyList<Match> existingMatches,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(clock);
-
-        var stages = competitionStages ?? [stage];
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (!stage.CompetitionId.Equals(competition.Id))
         {
@@ -65,7 +64,7 @@ public static class MaterializeMatches
 
         return format switch
         {
-            StructureFormatKind.Championship => MaterializeChampionship(competition, stage, stages, existingMatches, clock),
+            StructureFormatKind.Championship => MaterializeChampionship(competition, stage, competitionStages, existingMatches, clock),
             StructureFormatKind.Groups => MaterializeGroups(competition, stage, existingMatches, clock),
             StructureFormatKind.Cup => throw new ApplicationFailureException(
                 "Cup stages use MaterializeCupFromOccupiedSlots (BracketPair → Fixture) — MaterializeMatches is not applicable.",
@@ -89,9 +88,10 @@ public static class MaterializeMatches
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(existingMatches);
+        ArgumentNullException.ThrowIfNull(competitionStages);
         return CountUncoveredDeterminedPairs(
             competition,
             stage,
@@ -106,13 +106,12 @@ public static class MaterializeMatches
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> existingMatches,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(existingMatches);
-
-        var stages = competitionStages ?? [stage];
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (!stage.CompetitionId.Equals(competition.Id))
         {
@@ -123,7 +122,7 @@ public static class MaterializeMatches
         var existingByPair = IndexExistingDirectedPairKeys(stage, existingMatches);
         return format switch
         {
-            StructureFormatKind.Championship => CountUncoveredChampionship(competition, stage, stages, existingByPair),
+            StructureFormatKind.Championship => CountUncoveredChampionship(competition, stage, competitionStages, existingByPair),
             StructureFormatKind.Groups => CountUncoveredGroups(stage, existingByPair),
             StructureFormatKind.Cup or StructureFormatKind.Swiss or null => 0,
             _ => 0

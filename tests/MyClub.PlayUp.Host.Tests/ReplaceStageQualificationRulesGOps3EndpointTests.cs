@@ -73,11 +73,7 @@ public sealed class ReplaceStageQualificationRulesGOps3EndpointTests(HostPostgre
         var ids = Enumerable.Range(0, 4)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        var downstream = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(),
-            _clock).Stage;
+        var downstream = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []).Stage;
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         ReplaceStageDrawRules.Execute(
             stage,
@@ -86,15 +82,17 @@ public sealed class ReplaceStageQualificationRulesGOps3EndpointTests(HostPostgre
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
+            [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);

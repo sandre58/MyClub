@@ -66,9 +66,9 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         GetCode(problem!).Should().Be(ApplicationErrorCodes.SlotOccupancyConflict);
 
         using var scope = factory.Services.CreateScope();
-        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
-            .GetByIdForUpdateAsync(seed.StageId);
-        stage!.FindSlot("SF1-A")!.EntryId.Should().Be(seed.ForeignEntryId);
+        var downstream = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+            .GetByIdForUpdateAsync(seed.DestinationStageId);
+        downstream!.FindSlot("SF1-A")!.EntryId.Should().Be(seed.ForeignEntryId);
     }
 
     [IntegrationFact]
@@ -198,8 +198,12 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         competition.AddStage(stage.Id, _clock);
+
+        var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
+        competition.AddStage(downstream.Id, _clock);
 
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
@@ -212,17 +216,19 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
         stages.Add(stage);
+        stages.Add(downstream);
         matches.Add(match);
         await unitOfWork.SaveChangesAsync();
         return (competition.Id, stage.Id, addFixture.Id);
     }
 
-    private async Task<(StageId StageId, FixtureId FixtureId, EntryId ForeignEntryId)>
+    private async Task<(StageId StageId, StageId DestinationStageId, FixtureId FixtureId, EntryId ForeignEntryId)>
         SeedFinishedProgressionWithForeignOccupantAsync(PlayUpWebApplicationFactory factory)
     {
         using var scope = factory.Services.CreateScope();
@@ -242,8 +248,12 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         competition.AddStage(stage.Id, _clock);
+
+        var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
+        competition.AddStage(downstream.Id, _clock);
 
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
@@ -256,14 +266,16 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
-        stage.ApplyResolvedEntry("SF1-A", foreign.Id, _clock);
+            _clock,
+            [stage, downstream]);
+        downstream.ApplyResolvedEntry("SF1-A", foreign.Id, _clock);
 
         stages.Add(stage);
+        stages.Add(downstream);
         matches.Add(match);
         await unitOfWork.SaveChangesAsync();
-        return (stage.Id, addFixture.Id, foreign.Id);
+        return (stage.Id, downstream.Id, addFixture.Id, foreign.Id);
     }
 }

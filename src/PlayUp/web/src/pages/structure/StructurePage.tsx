@@ -357,6 +357,7 @@ function StructureHub({ data }: { data: StructureView }) {
             : null
         }
         anchorName={insertPlacement?.anchorName ?? ''}
+        competitionMaximumTeams={data.regulation.maximumTeams}
       />
     </div>
   );

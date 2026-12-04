@@ -128,6 +128,7 @@ public static class StageSchematicAssembler
         FillTopologyCupAddresses(stage, addressBySlot);
 
         var connections = BuildCupConnections(stage, addressBySlot);
+        var feedWires = CupTreeReadSupport.BuildFeedWires(stage);
 
         var cases = stage.Slots
             .Select(slot =>
@@ -149,7 +150,7 @@ public static class StageSchematicAssembler
                         RoundOrder: hasAddress ? address.RoundOrder : null,
                         RoundName: hasAddress ? address.RoundName : null,
                         PairOrdinal: hasAddress ? address.PairOrdinal : null),
-                    MapFeedOrigin(feed, slot.SlotKey, competitionStages),
+                    MapFeedOrigin(stage, feed, slot.SlotKey, competitionStages),
                     MapEntry(occupantId, entries),
                     MapAssignment(slot.EntryId, entries));
             })
@@ -163,7 +164,9 @@ public static class StageSchematicAssembler
             StructureFormatKind.Cup,
             cases,
             connections,
-            CupRoundCount: stage.Rounds.Count);
+            CupRoundCount: stage.Rounds.Count,
+            CupShape: CupTreeReadSupport.MapCupShape(stage),
+            FeedWires: feedWires.Count == 0 ? null : feedWires);
     }
 
     private readonly record struct CupPlaceAddress(
@@ -227,24 +230,60 @@ public static class StageSchematicAssembler
         Stage stage,
         Dictionary<string, CupPlaceAddress> addressBySlot)
     {
-        const int roundOrder = 0;
-        var roundName = stage.Rounds[0].Name;
-        var ordered = stage.BracketPairs
-            .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
-            .ToArray();
-        var multi = ordered.Length > 1;
-        for (var i = 0; i < ordered.Length; i++)
+        if (stage.CupShape is null)
         {
-            var pair = ordered[i];
-            int? pairOrdinal = multi ? i + 1 : null;
-            RememberCupAddress(
-                addressBySlot,
-                pair.SlotAKey,
-                new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", FixtureId: null));
-            RememberCupAddress(
-                addressBySlot,
-                pair.SlotBKey,
-                new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", FixtureId: null));
+            const int roundOrder = 0;
+            var roundName = stage.Rounds[0].Name;
+            var ordered = stage.BracketPairs
+                .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+                .ToArray();
+            var multi = ordered.Length > 1;
+            for (var i = 0; i < ordered.Length; i++)
+            {
+                var pair = ordered[i];
+                int? pairOrdinal = multi ? i + 1 : null;
+                RememberCupAddress(
+                    addressBySlot,
+                    pair.SlotAKey,
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", FixtureId: null));
+                RememberCupAddress(
+                    addressBySlot,
+                    pair.SlotBKey,
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", FixtureId: null));
+            }
+
+            return;
+        }
+
+        var roundOrdinal = new Dictionary<int, int>();
+        var pairsByRound = stage.BracketPairs
+            .GroupBy(pair => pair.IsThirdPlace ? CupShape.ThirdPlaceRoundNumber : pair.RoundNumber)
+            .OrderBy(group => group.Key == CupShape.ThirdPlaceRoundNumber ? int.MaxValue : group.Key)
+            .ToArray();
+        foreach (var group in pairsByRound)
+        {
+            var roundNumber = group.Key;
+            var round = CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, roundNumber);
+            var roundName = round?.Name ?? $"Round {roundNumber}";
+            var roundOrder = round is null
+                ? roundOrdinal.GetValueOrDefault(roundNumber, roundOrdinal.Count)
+                : CupTreeReadSupport.RoundDisplayOrder(stage, round);
+            roundOrdinal[roundNumber] = roundOrder;
+            var ordered = group.OrderBy(pair => pair.PairKey, StringComparer.Ordinal).ToArray();
+            var multi = ordered.Length > 1;
+            for (var i = 0; i < ordered.Length; i++)
+            {
+                var pair = ordered[i];
+                int? pairOrdinal = multi ? i + 1 : null;
+                RememberCupAddress(
+                    addressBySlot,
+                    pair.SlotAKey,
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", FixtureId: null));
+                RememberCupAddress(
+                    addressBySlot,
+                    pair.SlotBKey,
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", FixtureId: null));
+            }
         }
     }
 
@@ -262,40 +301,54 @@ public static class StageSchematicAssembler
             var orderedPairs = stage.BracketPairs
                 .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
                 .ToArray();
-            for (var i = 0; i < orderedPairs.Length; i++)
+            var pairsByRoundOrdinal = orderedPairs
+                .GroupBy(pair => pair.IsThirdPlace ? CupShape.ThirdPlaceRoundNumber : pair.RoundNumber)
+                .OrderBy(group => group.Key == CupShape.ThirdPlaceRoundNumber ? int.MaxValue : group.Key)
+                .ToDictionary(group => group.Key, group => group.OrderBy(pair => pair.PairKey, StringComparer.Ordinal).ToArray());
+            foreach (var group in pairsByRoundOrdinal)
             {
-                var pair = orderedPairs[i];
-                var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
-                var matchNumber = 0;
-                if (fixture is not null)
+                var round = stage.CupShape is not null
+                    ? CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, group.Key)
+                    : stage.Rounds.ElementAtOrDefault(0);
+                var roundOrder = round is null ? 0 : CupTreeReadSupport.RoundDisplayOrder(stage, round);
+                var roundName = round?.Name ?? stage.Rounds[0].Name;
+                var pairs = group.Value;
+                for (var i = 0; i < pairs.Length; i++)
                 {
-                    matchNumber = i + 1;
-                    AttachFixtureToCupAddress(
-                        addressBySlot,
-                        pair.SlotAKey,
-                        fixture.Id.Value,
-                        roundOrder: 0,
-                        stage.Rounds[0].Name,
-                        multiPairOrdinal(orderedPairs.Length, i),
-                        "A");
-                    AttachFixtureToCupAddress(
-                        addressBySlot,
-                        pair.SlotBKey,
-                        fixture.Id.Value,
-                        roundOrder: 0,
-                        stage.Rounds[0].Name,
-                        multiPairOrdinal(orderedPairs.Length, i),
-                        "B");
-                }
+                    var pair = pairs[i];
+                    var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+                    var matchNumber = 0;
+                    if (fixture is not null)
+                    {
+                        matchNumber = i + 1;
+                        var pairOrdinal = multiPairOrdinal(pairs.Length, i);
+                        AttachFixtureToCupAddress(
+                            addressBySlot,
+                            pair.SlotAKey,
+                            fixture.Id.Value,
+                            roundOrder,
+                            roundName,
+                            pairOrdinal,
+                            "A");
+                        AttachFixtureToCupAddress(
+                            addressBySlot,
+                            pair.SlotBKey,
+                            fixture.Id.Value,
+                            roundOrder,
+                            roundName,
+                            pairOrdinal,
+                            "B");
+                    }
 
-                connections.Add(
-                    new SchematicConnectionDto(
-                        fixture?.Id.Value,
-                        RoundOrder: 0,
-                        pair.SlotAKey,
-                        pair.SlotBKey,
-                        matchNumber,
-                        pair.PairKey));
+                    connections.Add(
+                        new SchematicConnectionDto(
+                            fixture?.Id.Value,
+                            roundOrder,
+                            pair.SlotAKey,
+                            pair.SlotBKey,
+                            matchNumber,
+                            pair.PairKey));
+                }
             }
 
             return connections;
@@ -721,11 +774,44 @@ public static class StageSchematicAssembler
     private static IReadOnlyList<Fixture> OrderedFixtures(Round round) =>
         ConfrontationDisplayOrdinal.FixturesInRoundDisplayOrder(round);
 
+    private static BracketPairSlotFeed? TryResolveCupFormFeed(Stage stage, string slotKey)
+    {
+        if (stage.CupShape is null)
+        {
+            return null;
+        }
+
+        var normalized = Slot.NormalizeKey(slotKey);
+        foreach (var pair in stage.BracketPairs)
+        {
+            if (pair.SlotAFeed is not null
+                && string.Equals(Slot.NormalizeKey(pair.SlotAKey), normalized, StringComparison.Ordinal))
+            {
+                return pair.SlotAFeed;
+            }
+
+            if (pair.SlotBFeed is not null
+                && string.Equals(Slot.NormalizeKey(pair.SlotBKey), normalized, StringComparison.Ordinal))
+            {
+                return pair.SlotBFeed;
+            }
+        }
+
+        return null;
+    }
+
     private static SchematicFeedOriginDto? MapFeedOrigin(
+        Stage stage,
         SlotFeedResolution? resolution,
         string slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
+        var cupFormFeed = TryResolveCupFormFeed(stage, slotKey);
+        if (cupFormFeed is not null)
+        {
+            return CupTreeReadSupport.MapCupFormFeedOrigin(stage, slotKey, cupFormFeed, competitionStages);
+        }
+
         if (resolution is null ||
             resolution.Status != FeedResolutionStatus.Unique ||
             resolution.Source is null)
@@ -874,36 +960,7 @@ public static class StageSchematicAssembler
     /// Cup Places N = entry places (see StructureViewAssembler). Used only when Cup needs
     /// a places figure; schematic cases remain all form units (<c>slotCount</c>).
     /// </summary>
-    private static int? ResolveCupEntryPlaces(Stage stage)
-    {
-        var slotCount = stage.Slots.Count;
-        if (slotCount == 0)
-        {
-            return null;
-        }
-
-        var roundCount = stage.Rounds.Count;
-        if (roundCount <= 1)
-        {
-            return slotCount;
-        }
-
-        var fullTreeSlots = (1 << (roundCount + 1)) - 2;
-        if (slotCount == fullTreeSlots)
-        {
-            return 1 << roundCount;
-        }
-
-        var firstRoundSlots = 1 << roundCount;
-        if (slotCount == firstRoundSlots)
-        {
-            return firstRoundSlots;
-        }
-
-        if (slotCount < 2 || (slotCount + 2) % 2 != 0) return null;
-        var entryPlaces = (slotCount + 2) / 2;
-        return entryPlaces >= 2 && (entryPlaces & (entryPlaces - 1)) == 0 ? entryPlaces : null;
-    }
+    private static int? ResolveCupEntryPlaces(Stage stage) => CupEntryPlaces.Resolve(stage);
 
     private static int? ResolveGroupsPlaces(Stage stage)
     {

@@ -95,7 +95,8 @@ public sealed class BackfillResolutionProvenanceTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForSlot(terminal.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [source, terminal]);
 
         var report = RunBackfill(competition, [source, terminal]);
 
@@ -168,7 +169,7 @@ public sealed class BackfillResolutionProvenanceTests
         terminal.AddSlot(slotKey);
         var entryId = competition.AddEntry(TeamId.New(), "Team", _clock).Id;
         terminal.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
-        terminal.AssignEntryToSlot(slotKey, entryId);
+        terminal.AssignEntryToSlot(slotKey, entryId, [terminal]);
         return (competition, terminal);
     }
 

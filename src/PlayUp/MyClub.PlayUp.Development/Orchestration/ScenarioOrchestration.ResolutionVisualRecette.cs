@@ -187,7 +187,7 @@ internal static partial class ScenarioOrchestration
         var qualifier = phaseB.FindSlot("QF-A")!.EntryId!.Value;
 
         phaseB.AddResolvedPopulationEntry(entries[2], context.Clock);
-        phaseB.AssignEntryToSlot("QF-B", entries[2]);
+        phaseB.AssignEntryToSlot("QF-B", entries[2], [phaseB]);
         var fixture = phaseB.AddFixture(phaseB.Rounds[0].Id, context.Clock, "QF-A", "QF-B", "P1");
         var cupMatch = Match.Create(competition.Id, phaseB.Id, qualifier, entries[2], context.Clock);
         phaseB.AttachMatch(fixture.Id, cupMatch.Id, legIndex: 1, context.Clock);
@@ -201,7 +201,8 @@ internal static partial class ScenarioOrchestration
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(phaseC.Id, "Finale"))
             ]),
-            context.Clock);
+            context.Clock,
+            [phaseA, phaseB, phaseC]);
         ApplyProgressionOutcome.Execute(
             phaseB,
             fixture.Id,

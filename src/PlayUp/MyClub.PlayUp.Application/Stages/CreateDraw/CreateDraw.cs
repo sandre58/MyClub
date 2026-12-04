@@ -21,11 +21,10 @@ public static class CreateDraw
     /// <param name="stage">Owning stage.</param>
     /// <param name="kind">Resolution kind (Slot or Group).</param>
     /// <param name="clock">Clock for domain events.</param>
-    /// <param name="stageMatches">Matches of stage.</param>
     /// <param name="competitionStages">
     /// Competition phases. Required for a Groups draw so inbound feeds are counted before the draft exists.
-    /// When null, only <paramref name="stage"/> is considered.
     /// </param>
+    /// <param name="stageMatches">Matches of stage.</param>
     /// <param name="intent">
     /// Groups <see cref="DrawInputsIntent.Rerun"/> runs <see cref="StageDrawRerunLaunchGuard"/> before the draft
     /// exists. Other intents do not.
@@ -35,12 +34,13 @@ public static class CreateDraw
         Stage stage,
         DrawResolutionKind kind,
         IClock clock,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? stageMatches = null,
-        IReadOnlyList<Stage>? competitionStages = null,
         DrawInputsIntent intent = DrawInputsIntent.Default)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
         EnsureDrawRulesEngaged(stage);
         if (kind != DrawResolutionKind.Group
@@ -49,11 +49,10 @@ public static class CreateDraw
             return stage.CreateDraw(kind, clock);
         }
 
-        var stages = competitionStages ?? [stage];
-        GroupDrawLaunchRules.Evaluate(stage, stages).EnsureAllowed();
+        GroupDrawLaunchRules.Evaluate(stage, competitionStages).EnsureAllowed();
         if (intent == DrawInputsIntent.Rerun)
         {
-            StageDrawRerunLaunchGuard.Ensure(stage, stages, kind);
+            StageDrawRerunLaunchGuard.Ensure(stage, competitionStages, kind);
         }
 
         return stage.CreateDraw(kind, clock);

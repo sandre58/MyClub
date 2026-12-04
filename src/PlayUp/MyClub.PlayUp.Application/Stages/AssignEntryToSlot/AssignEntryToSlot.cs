@@ -28,9 +28,11 @@ public static class AssignEntryToSlot
         string slotKey,
         EntryId entryId,
         EntryId? expectedEntryId,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (string.IsNullOrWhiteSpace(slotKey))
         {
@@ -62,6 +64,7 @@ public static class AssignEntryToSlot
         stage.AssignEntryToSlot(
             slotKey,
             entryId,
+            competitionStages,
             MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
         return true;
     }

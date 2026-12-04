@@ -6,6 +6,7 @@
 
 using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -56,7 +57,21 @@ public sealed record StageGroupOverviewDto(
 /// <param name="PairKey">Persistent pair identity (e.g. P1).</param>
 /// <param name="SlotAKey">First place key.</param>
 /// <param name="SlotBKey">Second place key.</param>
-public sealed record StageBracketPairDto(string PairKey, string SlotAKey, string SlotBKey);
+/// <param name="RoundNumber">Competitive cup round (third place uses sentinel 0).</param>
+/// <param name="IsThirdPlace">Whether this confrontation is the third-place match.</param>
+/// <param name="SlotAFeed">Optional intra-tree feed into slot A.</param>
+/// <param name="SlotBFeed">Optional intra-tree feed into slot B.</param>
+public sealed record StageBracketPairDto(
+    string PairKey,
+    string SlotAKey,
+    string SlotBKey,
+    int RoundNumber = 1,
+    bool IsThirdPlace = false,
+    StageBracketPairSlotFeedDto? SlotAFeed = null,
+    StageBracketPairSlotFeedDto? SlotBFeed = null);
+
+/// <summary>Intra-tree feed on a bracket pair slot.</summary>
+public sealed record StageBracketPairSlotFeedDto(string SourcePairKey, ProgressionOutcome Outcome);
 
 /// <summary>
 /// Round with fixtures for stage overview.
@@ -64,7 +79,12 @@ public sealed record StageBracketPairDto(string PairKey, string SlotAKey, string
 /// <param name="Id">Round identity.</param>
 /// <param name="Name">Round display name.</param>
 /// <param name="Fixtures">Fixtures in this round.</param>
-public sealed record StageRoundDto(Guid Id, string Name, IReadOnlyList<StageFixtureDto> Fixtures);
+/// <param name="CupTreeRoundNumber">Persisted tree round number when shape is present.</param>
+public sealed record StageRoundDto(
+    Guid Id,
+    string Name,
+    IReadOnlyList<StageFixtureDto> Fixtures,
+    int? CupTreeRoundNumber = null);
 
 /// <summary>
 /// Fixture line for stage overview.

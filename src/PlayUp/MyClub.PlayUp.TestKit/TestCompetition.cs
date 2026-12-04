@@ -170,7 +170,12 @@ public sealed class TestCompetition
             Competition.AddStage(seed.Id, Clock);
         }
 
-        var result = ConfigureStructure.Execute(Competition, seed, intent, Clock);
+        var competitionStages = _stages.Count > 0
+            ? _stages
+            : seed is not null
+                ? new List<Stage> { seed }
+                : [];
+        var result = ConfigureStructure.Execute(Competition, seed, intent, Clock, competitionStages);
         PrimaryStage = result.Stage;
         TrackStage(result.Stage);
         return this;
@@ -284,7 +289,7 @@ public sealed class TestCompetition
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(paths);
-        ReplaceStageQualificationRules.Execute(stage, paths, Clock);
+        ReplaceStageQualificationRules.Execute(stage, paths, Clock, Stages);
         return this;
     }
 
@@ -298,7 +303,7 @@ public sealed class TestCompetition
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(paths);
-        ReplaceStageProgressionRules.Execute(stage, paths, Clock);
+        ReplaceStageProgressionRules.Execute(stage, paths, Clock, Stages);
         return this;
     }
 

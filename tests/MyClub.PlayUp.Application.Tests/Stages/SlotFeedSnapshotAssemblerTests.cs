@@ -56,7 +56,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry);
+        target.AssignEntryToSlot("SF1-A", directEntry, [target]);
 
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -153,7 +153,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     DestinationStageId: target.Id,
                     DestinationSlotKeys: ["SF1-A", "SF1-B"])
             ],
-            _clock);
+            _clock,
+            [source, target]);
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
 
@@ -184,7 +185,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(target.Id))
             ]),
-            _clock);
+            _clock,
+            [source, target]);
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
 
@@ -209,12 +211,80 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "Missing"))
+                    new ProgressionDestination(stage.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_dangling_cross_stage_progression_slot_target()
+    {
+        var competitionId = CompetitionId.New();
+        var source = Stage.Create(competitionId, new StageName("KO"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("R1", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        downstream.AddRound("SF", _clock);
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        _ = source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+
+        var act = () => source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "Missing"))
+            ]),
+            _clock,
+            [source, downstream]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.SlotNotFound);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_rewrite_to_same_stage_after_cross_stage_rule_persisted()
+    {
+        var competitionId = CompetitionId.New();
+        var source = Stage.Create(competitionId, new StageName("KO"), SampleRegulations.Standard(), _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        var round = source.AddRound("R1", _clock);
+        source.AddSlot("KO-A");
+        source.AddSlot("KO-B");
+        downstream.AddSlot("SF1-A");
+        source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
+        _ = source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
+        source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock,
+            [source, downstream]);
+
+        var readBack = source.Regulation.ProgressionRules!.Paths;
+        readBack.Should().ContainSingle()
+            .Which.Destination.StageId.Should().Be(downstream.Id);
+
+        var act = () => source.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath("P1",
+                    ProgressionOutcome.Winner,
+                    new ProgressionDestination(source.Id, "SF1-A"))
+            ]),
+            _clock,
+            [source, downstream]);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(RulesErrorCodes.ProgressionSameStageDestination);
     }
 
     [Fact]
@@ -264,7 +334,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         stage.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         stage.ReplaceAffectationAuthoring([directEntry], _clock);
-        stage.AssignEntryToSlot("SF1-A", directEntry);
+        stage.AssignEntryToSlot("SF1-A", directEntry, [stage]);
         var drawEntry = EntryId.New();
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));

@@ -75,7 +75,7 @@ Aggregated Overview Read projection (Application interpretation). Does **not** r
       "prominence": "Present",
       "competition": {
         "minimumTeams": 2,
-        "maximumTeams": 64,
+        "maximumTeams": 256,
         "durationPerPeriod": 45,
         "numberOfPeriods": 2,
         "winPoints": 3,
@@ -406,8 +406,53 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | Field | Notes |
 | :--- | :--- |
 | `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
+| `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
+| `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–128). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
+| `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |
+| `thirdPlace` | Cup tree: include the petite finale when structurally valid (final round has one confrontation and the previous round has two). Omitted or false otherwise. |
 | `matchGenerationFormat` | Optional. `SingleRoundRobin` (default) \| `DoubleRoundRobin`. Applies to **Championship / Groups** only. Ignored for Cup / Swiss. |
 | `swissRoundCount` | Required when `format` is `Swiss` (≥ 1). Persists `SwissSettings.RoundCount`. Matchdays are created later by `GenerateNextRound`, **not** by `MaterializeMatches`. |
+
+**Cup tree create / rebuild**
+
+```json
+{
+  "format": "Cup",
+  "firstRoundConfrontations": 8,
+  "roundCount": 4,
+  "thirdPlace": true
+}
+```
+
+| HTTP | When |
+| :--- | :--- |
+| **200** | Skeleton created or rebuilt |
+| **400** | Invalid cup tree parameters (`Application.InvalidStructureIntent`) |
+| **400** | Rebuild of a cup tree stage with `bracketSize` only (`Application.CupTreeRebuildRequiresShape`) |
+| **409** | Matches attached or lifecycle blocks structure mutation (`Application.StructureNotMutable`, etc.) |
+
+Mono-round cups keep `{ "format": "Cup", "bracketSize": 8 }` with **one** round and **no** persisted `cup_shape`.
+
+### `PUT /stages/{stageId}/cup-shape` → 204 No Content
+
+Edit competitive `roundCount` and `thirdPlace` on a cup tree stage in **Draft** without matches. First-round confrontation count is fixed at birth.
+
+```json
+{ "roundCount": 4, "thirdPlace": true }
+```
+
+| HTTP | When |
+| :--- | :--- |
+| **204** | Shape replaced; topology rebuilt from retained first-round confrontations |
+| **404** | Stage not found |
+| **400** | Invalid shape (`Application.InvalidStructureIntent` or Domain cup shape codes) |
+| **409** | Not a cup tree, not Draft, or matches attached |
+
+### Cup tree manual round guard
+
+`POST /stages/{stageId}/rounds` is refused when the stage has a materialized cup tree (`Application.CupTreeManualRoundForbidden`, **409**). Rounds come from `CupShape`, not organiser AddRound.
+
+**A5 (residual):** on a cup tree stage, round topology is owned by `cupShape` / materialization — manual `POST …/rounds` remains unavailable even when competitive rounds are edited through `PUT …/cup-shape`; organizers reshape the tree, not append rounds ad hoc.
 
 **Materialization principle:** `POST …/matches/materialize` does **not** accept a generation-mode body. `MaterializeMatches` reads `Stage.MatchGenerationFormat` persisted by ConfigureStructure (or Domain defaults). **Swiss** stages reject materialize — use `GenerateNextRound` instead.
 
@@ -575,6 +620,8 @@ Removes a Draft/Ready stage (not the last stage; not when matches are attached).
 
 #### `POST /stages/{stageId}/rounds` → 201 `AddStageRoundResponse`
 
+**A5 (residual):** `POST …/rounds` is refused when the stage has a materialized cup tree (`Application.CupTreeManualRoundForbidden`, **409**) — round topology comes from `cupShape`, not organiser `AddRound`. Mono-round cup phases **without** a persisted `cupShape` keep the legacy `AddRound` behaviour unchanged (manual round authoring remains available there).
+
 ```json
 { "name": "SF", "numberOfLegs": 2, "aggregateScoring": true }
 ```
@@ -681,6 +728,15 @@ Authoring body is `intents` (Round × outcome → destination). Send `clear: tru
 
 Exactly one destination among slot (`destinationSlotKeys`), group (`destinationGroupIds`), form (`destinationForm: true`), or population (none of those three). More than one → **400** `Application.InvalidStructureIntent`.
 
+Progression replace refusals (stable Domain codes on **409** unless noted):
+
+| Refusal | When |
+| :--- | :--- |
+| **Q2** — `Rules.ProgressionSameStageDestination` | Any intent or path targets the source phase (slot, group, form, or population on the same `stageId`) |
+| **Q7** — `Rules.ProgressionThirdPlaceExitForbidden` | Any progression exit (Winner or Loser) from the third-place confrontation (`PF-P1` on a cup tree with third place) |
+| `Stage.SlotNotFound` | Cross-phase slot destination names a place that does not exist on the target phase (competition stages loaded) |
+| `Stage.SlotFeedConflict` | Cross-phase slot destination already has a direct assignment on the target phase |
+
 #### `PUT /stages/{stageId}/qualification-rules` → 204 No Content
 
 Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Overall` | `AcrossGroups`. Send `clear: true` to clear. A body with neither a non-empty list nor `clear: true` (or with both) → **400** `Application.RulesReplaceRequiresListOrClear`.
@@ -713,6 +769,19 @@ Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Over
 Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (required for `AcrossGroups`), `minimumPoints`, `destinationSlotKeys`, `destinationGroupIds`, `destinationForm`. Exactly one destination among slot, group, form, or population (same exclusivity as progression). More than one → **400** `Application.InvalidStructureIntent`. Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).
 
 Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificationRules`, `ReplaceProgressionRules`, `RemoveStage`), `qualificationIntents` / `progressionIntents` (authoring read model; legacy path-list rules are synthesized into intents on GET), `structureIssues` (Draft-persistable graph validity), and `lifecycle` (see above). `qualificationPathCount` / `progressionPathCount` reflect expanded domain path counts for hub summaries. Competition `actions` includes `AddCompetitionStage`. Readiness may include blocker `StructureGraphInvalid`.
+
+**Cup-tree read (lot 4, persisted `CupShape` only):**
+
+| Field | Location | Notes |
+| :--- | :--- | :--- |
+| `cupShape` | `stages[]` | `{ firstRoundConfrontations, roundCount, thirdPlace }`. Competitive `roundCount` excludes third place. Omitted when the phase has no persisted shape (legacy mono-round cups). |
+| `cupTreeRounds[]` | `stages[]` | Per-round hub row: `cupTreeRoundNumber`, `roundId`, `name`, `tieFormat`, `materializeEligibleCount`, `materializeCommandEnabled`, optional `applyProgressionFixtureIds`. Third place uses sentinel `0`. |
+| `compositionCapacity` | `stages[]` | When `cupShape` is set, equals `2 × firstRoundConfrontations` (not `2^roundCount` heuristic). |
+| `roundCount` | `stages[]` | **Unchanged:** still `stage.Rounds.Count` (third place round included when materialized). Use `cupShape.roundCount` for competitive tour count. |
+| `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
+| `matchProductionPresentation.primaryGauge.capacity` | `stages[]` | When `cupShape` is set, counts **match slots** for every planned confrontation across all competitive rounds plus third place when enabled, using each round's effective `tieFormat.numberOfLegs` (same unit as `current`). Legacy cups without shape keep the entry-round / materialize-derived capacity. |
+
+`GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). `GET /stages/{id}` (overview) exposes bracket-pair feeds (`slotAFeed` / `slotBFeed`) and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Legacy cups without shape keep prior wire shapes.
 
 #### `PUT /stages/{stageId}/placement-award-rules` → 204 No Content
 

@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
@@ -26,6 +27,40 @@ internal static class StructureMatchProductionCapacity
 
     internal static int ConfrontationsToMatchSlots(int confrontationCount, int legsPerConfrontation) =>
         confrontationCount <= 0 ? 0 : confrontationCount * legsPerConfrontation;
+
+    /// <summary>
+    /// Full-form match-slot capacity for a cup with persisted <see cref="CupShape"/>
+    /// (every competitive confrontation plus third place when enabled, legs per round).
+    /// </summary>
+    internal static int ResolveShapedCupFormProductionCapacityMatchSlots(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        var shape = stage.CupShape
+                    ?? throw new InvalidOperationException("Cup shape is required.");
+        var total = 0;
+        for (var roundNumber = 1; roundNumber <= shape.RoundCount; roundNumber++)
+        {
+            var confrontations = shape.ConfrontationsAtCompetitiveRound(roundNumber);
+            var round = stage.Rounds.FirstOrDefault(candidate =>
+                candidate.CupTreeRoundNumber == roundNumber);
+            var legs = round is not null
+                ? CupConfrontationMaterializer.ExpectedLegsForRound(stage, round)
+                : Stage.ResolveEffectiveDefault(stage.Regulation).NumberOfLegs;
+            total += ConfrontationsToMatchSlots(confrontations, legs);
+        }
+
+        if (shape.ThirdPlaceEnabled)
+        {
+            var thirdPlaceRound = stage.Rounds.FirstOrDefault(candidate =>
+                candidate.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber);
+            var legs = thirdPlaceRound is not null
+                ? CupConfrontationMaterializer.ExpectedLegsForRound(stage, thirdPlaceRound)
+                : Stage.ResolveEffectiveDefault(stage.Regulation).NumberOfLegs;
+            total += ConfrontationsToMatchSlots(1, legs);
+        }
+
+        return total;
+    }
 
     internal static int ResolveProspectiveChampionshipMatchSlots(
         Competition competition,
@@ -58,6 +93,11 @@ internal static class StructureMatchProductionCapacity
                 return ConfrontationsToMatchSlots(determined, legsPerConfrontation);
             if (formatKind == StructureFormatKind.Cup)
             {
+                if (stage.CupShape is not null)
+                {
+                    return ResolveShapedCupFormProductionCapacityMatchSlots(stage);
+                }
+
                 var canonical = materialize.CanonicalEntryPairCount;
                 if (canonical > 0)
                 {
@@ -78,6 +118,11 @@ internal static class StructureMatchProductionCapacity
         if (formatKind == StructureFormatKind.Cup
             && materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots)
         {
+            if (stage.CupShape is not null)
+            {
+                return ResolveShapedCupFormProductionCapacityMatchSlots(stage);
+            }
+
             var canonical = materialize.CanonicalEntryPairCount;
             if (canonical > 0)
             {

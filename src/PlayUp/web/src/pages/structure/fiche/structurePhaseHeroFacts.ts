@@ -2,7 +2,7 @@ import type { StructureStageHubSummary } from '../../../types';
 import { swissRoundCounts } from '../matchs/swissRoundCounts';
 
 export type StructurePhaseHeroStatKey =
-  'groups' | 'rounds' | 'matchdays' | 'swiss-rounds' | 'places';
+  'groups' | 'rounds' | 'third-place' | 'matchdays' | 'swiss-rounds' | 'places';
 
 export type StructurePhaseHeroStatWire = {
   statKey: StructurePhaseHeroStatKey;
@@ -24,11 +24,18 @@ export function resolveStructurePhaseHeroFacts(
       statKey: 'groups',
       value: stage.groupCount!,
     });
-  } else if (kind === 'Cup' && (stage.roundCount ?? 0) > 0) {
-    facts.push({
-      statKey: 'rounds',
-      value: stage.roundCount!,
-    });
+  } else if (kind === 'Cup') {
+    const competitiveRounds =
+      stage.cupShape?.roundCount ?? stage.roundCount ?? 0;
+    if (competitiveRounds > 0) {
+      facts.push({
+        statKey: 'rounds',
+        value: competitiveRounds,
+      });
+    }
+    if (stage.cupShape?.thirdPlace) {
+      facts.push({ statKey: 'third-place', value: 1 });
+    }
   } else if (kind === 'Championship') {
     facts.push({
       statKey: 'matchdays',

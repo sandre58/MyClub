@@ -91,7 +91,7 @@ public static class RedoDraw
         CancelDraw.Execute(stage, drawId, clock);
         RedoAlignedRelease.Execute(stage, draw, clock, stageMatches);
 
-        var created = CreateDraw.Execute(stage, kind, clock, stageMatches, competitionStages);
+        var created = CreateDraw.Execute(stage, kind, clock, competitionStages, stageMatches);
         var usePartialCupRedo = SlotCupRedoPath.UsesPartialVoieP(draw);
         var inputs = groupDecision is not null
             ? DrawInputs.ForGroup(
@@ -110,8 +110,8 @@ public static class RedoDraw
             stage,
             created.Id,
             inputs,
-            inputsIntent,
             competitionStages,
+            inputsIntent,
             stageMatches,
             rerunVacantSlotKeys);
 
@@ -126,10 +126,10 @@ public static class RedoDraw
             stage,
             created.Id,
             clock,
+            competitionStages,
             slotTargets,
             groupTargets,
-            stageMatches: stageMatches,
-            competitionStages: competitionStages);
+            stageMatches: stageMatches);
 
         return new RedoDrawResult(created.Id, generation.IsResolved, generation.IsNoSolution);
     }

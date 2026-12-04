@@ -24,7 +24,7 @@ public static class ReplaceStageQualificationRules
         Stage sourceStage,
         IReadOnlyList<QualificationIntentSpec>? intents,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches = null)
     {
         ArgumentNullException.ThrowIfNull(sourceStage);
@@ -58,7 +58,7 @@ public static class ReplaceStageQualificationRules
         Stage stage,
         IReadOnlyList<QualificationPathSpec>? paths,
         IClock clock,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? upstreamMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);

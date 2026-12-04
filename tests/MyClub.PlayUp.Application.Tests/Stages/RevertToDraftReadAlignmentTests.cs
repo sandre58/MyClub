@@ -77,7 +77,7 @@ public sealed class RevertToDraftReadAlignmentTests
             stage,
             situation.Stages,
             _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
 
         var act = () => RevertToDraft.Execute(stage, materialized.CreatedMatches, _clock);
         act.Should().Throw<ApplicationFailureException>();
