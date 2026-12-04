@@ -19,6 +19,7 @@ import {
   TrophyIcon,
   WithdrawIcon,
 } from '../../../design-system/icons/contentIcons';
+import { compareBracketPairKeys } from '../structureNaturalCompare';
 import { placeChromeLabel } from '../draw/structurePlaceLabel';
 import { resolveManualPlaceMode } from '../draw/manualPlacementUi';
 import {
@@ -1576,7 +1577,7 @@ function orderLeafCases(
     if (byMatch !== 0) {
       return byMatch;
     }
-    return (a.pairKey ?? '').localeCompare(b.pairKey ?? '');
+    return compareBracketPairKeys(a.pairKey ?? '', b.pairKey ?? '');
   });
   for (const conn of sorted) {
     const a =

@@ -9,6 +9,7 @@ import type {
   StageRound,
   StructurePlacementAward,
 } from '../../../types';
+import { compareBracketPairKeys } from '../structureNaturalCompare';
 
 /** Visual grouping only — not an authoring grain. */
 export type PlacementRoundSection = {
@@ -84,7 +85,7 @@ export function listPlacementSourceOptions(
   }
 
   return [...bracketPairs]
-    .sort((a, b) => a.pairKey.localeCompare(b.pairKey))
+    .sort((a, b) => compareBracketPairKeys(a.pairKey, b.pairKey))
     .map((p) => ({
       id: p.pairKey,
       label: `${p.pairKey} · ${p.slotAKey} vs ${p.slotBKey}`,
@@ -301,7 +302,7 @@ export function groupCardsByRound(
   if (bracketPairs.length > 0 && rounds.length === 1) {
     const round = rounds[0]!;
     [...bracketPairs]
-      .sort((a, b) => a.pairKey.localeCompare(b.pairKey))
+      .sort((a, b) => compareBracketPairKeys(a.pairKey, b.pairKey))
       .forEach((pair, index) => {
         sourceToRound.set(pair.pairKey, {
           roundId: round.id,
@@ -314,7 +315,7 @@ export function groupCardsByRound(
     const round = rounds[0];
     if (round) {
       [...bracketPairs]
-        .sort((a, b) => a.pairKey.localeCompare(b.pairKey))
+        .sort((a, b) => compareBracketPairKeys(a.pairKey, b.pairKey))
         .forEach((pair, index) => {
           sourceToRound.set(pair.pairKey, {
             roundId: round.id,

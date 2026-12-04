@@ -183,6 +183,74 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
     }
 
     [Fact]
+    public void Assemble_legacy_group_intent_round_trip_preserves_paths_with_ordinal_expand_order()
+    {
+        var competition = CreateCompetition.Execute("Prog expand order", _clock);
+        var source = Stage.Create(competition.Id, new StageName("Round of 22"), SampleRegulations.Standard(), _clock);
+        var groups = Stage.Create(competition.Id, new StageName("Poules"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(groups.Id, _clock);
+
+        var round = source.AddRound("Tour 1", SampleRegulations.KnockoutTieDecidable(), _clock);
+        var pairs = new List<BracketPair>();
+        var groupByPairKey = new Dictionary<string, GroupId>(StringComparer.Ordinal);
+        for (var i = 1; i <= 11; i++)
+        {
+            source.AddSlot($"S{i}-A");
+            source.AddSlot($"S{i}-B");
+            pairs.Add(new BracketPair($"P{i}", $"S{i}-A", $"S{i}-B"));
+            groupByPairKey[$"P{i}"] = groups.AddGroup($"G{i}", _clock).Id;
+        }
+
+        source.ReplaceBracketPairs(pairs);
+        groups.AddMatchday(1, _clock);
+
+        var paths = Enumerable.Range(1, 11)
+            .Select(i => new ProgressionPath(
+                $"P{i}",
+                ProgressionOutcome.Winner,
+                ProgressionDestination.ForGroup(groups.Id, groupByPairKey[$"P{i}"])))
+            .Reverse()
+            .ToArray();
+
+        source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, groups]);
+
+        static (string SourcePairKey, GroupId GroupId)[] Snapshot(Stage stage) =>
+        [
+            .. stage.Regulation.ProgressionRules!.Paths
+                .OrderBy(path => path.SourcePairKey, StringComparer.Ordinal)
+                .Select(path => (path.SourcePairKey, path.Destination.GroupId!.Value))
+        ];
+
+        var pathsBeforeRoundTrip = Snapshot(source);
+
+        var hub = StructureViewAssembler.Assemble(competition, [source, groups])
+            .Stages.Single(stage => stage.StageId == source.Id.Value);
+
+        hub.ProgressionIntents.Should().ContainSingle();
+        var intent = hub.ProgressionIntents!.Single();
+        var expandOrder = Enumerable.Range(1, 11)
+            .Select(i => $"P{i}")
+            .OrderBy(key => key, StringComparer.Ordinal)
+            .ToArray();
+        intent.DestinationGroupIds.Should().Equal(
+            expandOrder.Select(key => groupByPairKey[key].Value).ToArray());
+        intent.ExpandedPathCount.Should().Be(11);
+
+        var spec = new ProgressionIntentSpec(
+            IntentId: intent.IntentId,
+            Order: intent.Order,
+            RoundId: round.Id,
+            Outcome: intent.Outcome,
+            DestinationStageId: groups.Id,
+            DestinationGroupIds: intent.DestinationGroupIds!.Select(id => new GroupId(id)).ToArray());
+
+        ReplaceStageProgressionRules.Execute(source, [spec], _clock, [source, groups]);
+
+        Snapshot(source).Should().Equal(pathsBeforeRoundTrip);
+    }
+
+    [Fact]
     public void Assemble_still_coalesces_legacy_slot_winner_paths_across_distinct_match_numbers()
     {
         var competition = CreateCompetition.Execute("Prog slots", _clock);

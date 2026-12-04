@@ -38,6 +38,30 @@ public sealed class ConfrontationDisplayOrdinalTests
     }
 
     [Fact]
+    public void TryGetForPairKey_uses_natural_order_for_multi_digit_keys()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        for (var i = 1; i <= 11; i++)
+        {
+            stage.AddSlot($"S{i}-A");
+            stage.AddSlot($"S{i}-B");
+        }
+
+        var pairs = new List<BracketPair>();
+        for (var i = 1; i <= 11; i++)
+        {
+            pairs.Add(new BracketPair($"P{i}", $"S{i}-A", $"S{i}-B"));
+        }
+
+        stage.ReplaceBracketPairs(pairs);
+
+        ConfrontationDisplayOrdinal.TryGetForPairKey(stage, "P10").Should().Be(10);
+        ConfrontationDisplayOrdinal.TryGetForPairKey(stage, "P11").Should().Be(11);
+    }
+
+    [Fact]
     public void TryGetForFixture_uses_pair_ordinal_when_BracketPairKey_set()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
