@@ -1,9 +1,10 @@
+import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
 import { topologyCardFacts } from './structureTopologyFacts';
 
-const t = (key: string, options?: Record<string, unknown>) => {
+const t = ((key: string, options?: Record<string, unknown>) => {
   if (key === 'hub.topologyStatSwissProgress') {
     return `${options?.generated}/${options?.planned} generated`;
   }
@@ -14,7 +15,7 @@ const t = (key: string, options?: Record<string, unknown>) => {
     return `${options?.count} places`;
   }
   return key;
-};
+}) as unknown as TFunction<'structure'>;
 
 function swissHub(
   overrides: Partial<StructureStageHubSummary> = {},
