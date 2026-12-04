@@ -240,6 +240,16 @@ public static class ApplicationErrorCodes
     public const string CupRoundPlanSelectionRequired = "Application.CupRoundPlanSelectionRequired";
 
     /// <summary>
+    /// Gets the code when a cup tree stage rebuild omits tree shape parameters and only supplies bracket size.
+    /// </summary>
+    public const string CupTreeRebuildRequiresShape = "Application.CupTreeRebuildRequiresShape";
+
+    /// <summary>
+    /// Gets the code when manual round addition is attempted on a persisted cup tree stage.
+    /// </summary>
+    public const string CupTreeManualRoundForbidden = "Application.CupTreeManualRoundForbidden";
+
+    /// <summary>
     /// Gets the code when Structure mutations are refused for the current lifecycle status.
     /// </summary>
     public const string StructureNotMutable = "Application.StructureNotMutable";

@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261127212737_BackfillMaterializedRoundTieFormat";
+    public override string LastMigrationId => "20261130181000_SlotsPerRoundEntryUnique";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -297,6 +297,10 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<int?>("CupTreeRoundNumber")
+                    .HasColumnType("integer")
+                    .HasColumnName("cup_tree_round_number");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -337,6 +341,10 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("entry_id");
 
+                b.Property<int>("EntryUniquenessGroup")
+                    .HasColumnType("integer")
+                    .HasColumnName("entry_uniqueness_group");
+
                 b.Property<int?>("ResolutionProvenanceKind")
                     .HasColumnType("integer")
                     .HasColumnName("resolution_provenance_kind");
@@ -365,6 +373,11 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("CompetitionId")
                     .HasColumnType("uuid")
                     .HasColumnName("competition_id");
+
+                b.Property<string>("CupShape")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)")
+                    .HasColumnName("cup_shape");
 
                 b.Property<string>("DefaultsBinding")
                     .IsRequired()
@@ -812,11 +825,31 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("character varying(32)")
                             .HasColumnName("pair_key");
 
+                        b1.Property<bool>("IsThirdPlace")
+                            .ValueGeneratedOnAdd()
+                            .HasColumnType("boolean")
+                            .HasDefaultValue(false)
+                            .HasColumnName("is_third_place");
+
+                        b1.Property<int>("RoundNumber")
+                            .HasColumnType("integer")
+                            .HasColumnName("round_number");
+
+                        b1.Property<string>("SlotAFeed")
+                            .HasMaxLength(64)
+                            .HasColumnType("character varying(64)")
+                            .HasColumnName("slot_a_feed");
+
                         b1.Property<string>("SlotAKey")
                             .IsRequired()
                             .HasMaxLength(100)
                             .HasColumnType("character varying(100)")
                             .HasColumnName("slot_a_key");
+
+                        b1.Property<string>("SlotBFeed")
+                            .HasMaxLength(64)
+                            .HasColumnType("character varying(64)")
+                            .HasColumnName("slot_b_feed");
 
                         b1.Property<string>("SlotBKey")
                             .IsRequired()

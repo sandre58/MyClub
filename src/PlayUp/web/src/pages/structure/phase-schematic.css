@@ -552,6 +552,11 @@
   overflow: visible;
 }
 
+.schematic-cup-fit__inner {
+  flex: none;
+  overflow: visible;
+}
+
 .schematic-cup-fit .regulation-schematic--cup {
   min-height: 0;
   width: auto;
@@ -579,6 +584,7 @@
 .schematic-cup__round {
   position: absolute;
   top: 0;
+  z-index: 1;
   overflow: visible;
 }
 
@@ -621,6 +627,7 @@
 .schematic-cup__wires--overlay {
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   overflow: visible;
 }
@@ -631,6 +638,25 @@
   stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.schematic-cup__feed-wire {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-brand) 50%, var(--color-border));
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.schematic-cup__third-place-label {
+  position: absolute;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  pointer-events: none;
 }
 
 .schematic-cup__match-n {

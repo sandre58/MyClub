@@ -363,9 +363,8 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.ReplaceAffectationAuthoring(
             [competition.Entries[0].Id, competition.Entries[1].Id, competition.Entries[2].Id],
             _clock);
-        stage.AssignEntryToSlot("S1", competition.Entries[0].Id);
-        stage.AssignEntryToSlot("S2", competition.Entries[1].Id);
-
+        stage.AssignEntryToSlot("S1", competition.Entries[0].Id, [stage]);
+        stage.AssignEntryToSlot("S2", competition.Entries[1].Id, [stage]);
         var view = StructureViewAssembler.Assemble(competition, [stage]);
 
         view.Stages.Single().StructureIssues.Should().Contain(StructureViewAssembler.IssueOverCapacityEdge);

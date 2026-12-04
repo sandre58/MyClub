@@ -1,0 +1,151 @@
+// -----------------------------------------------------------------------
+// <copyright file="CupTreeShapeEndpointTests.cs" company="Stéphane ANDRE">
+// Copyright (c) Stéphane ANDRE. All rights reserved.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using System.Net;
+using System.Text.Json;
+using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Host.Contracts;
+using Xunit;
+
+namespace MyClub.PlayUp.Host.Tests;
+
+[Collection("host-postgres")]
+[Trait("Category", "Integration")]
+public sealed class CupTreeShapeEndpointTests(HostPostgresFixture fixture)
+{
+    [IntegrationFact]
+    public async Task ConfigureStructure_cup_tree_persists_shape_identityAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+
+        var competitionId = await CreateCompetitionAsync(client);
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                Format: "Cup",
+                FirstRoundConfrontations: 8,
+                RoundCount: 4,
+                ThirdPlace: true));
+        configure.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options);
+        body!.Structure.Format.Kind.Should().Be(StructureFormatKind.Cup);
+        var stageId = body.Structure.Stages.Should().ContainSingle().Subject.StageId;
+
+        using var scope = factory.Services.CreateScope();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var reloaded = await stages.GetByIdForUpdateAsync(new StageId(stageId));
+        reloaded!.HasCupShape.Should().BeTrue();
+        reloaded.CupShape!.FirstRoundConfrontations.Should().Be(8);
+        reloaded.CupShape.RoundCount.Should().Be(4);
+        reloaded.CupShape.ThirdPlaceEnabled.Should().BeTrue();
+        reloaded.Rounds.Should().HaveCount(5);
+        reloaded.BracketPairs.Should().NotBeEmpty();
+    }
+
+    [IntegrationFact]
+    public async Task Put_cup_shape_replaces_round_count_and_third_placeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client);
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                Format: "Cup",
+                FirstRoundConfrontations: 8,
+                RoundCount: 3,
+                ThirdPlace: false));
+        configure.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stageId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
+            .Structure.Stages.Single().StageId;
+
+        using var response = await client.PutAsJsonAsync(
+            $"/stages/{stageId}/cup-shape",
+            new ReplaceCupShapeRequest(RoundCount: 4, ThirdPlace: true));
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var scope = factory.Services.CreateScope();
+        var reloaded = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+            .GetByIdForUpdateAsync(new StageId(stageId));
+        reloaded!.CupShape!.RoundCount.Should().Be(4);
+        reloaded.CupShape.ThirdPlaceEnabled.Should().BeTrue();
+        reloaded.Rounds.Should().HaveCount(5);
+    }
+
+    [IntegrationFact]
+    public async Task Rebuild_cup_tree_with_bracket_size_only_returns_400_CupTreeRebuildRequiresShapeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client);
+
+        using var first = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                Format: "Cup",
+                FirstRoundConfrontations: 4,
+                RoundCount: 2,
+                ThirdPlace: false));
+        first.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var rebuild = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(Format: "Cup", BracketSize: 8));
+        rebuild.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await rebuild.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
+    }
+
+    [IntegrationFact]
+    public async Task Post_round_on_cup_tree_returns_409_CupTreeManualRoundForbiddenAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client);
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                Format: "Cup",
+                FirstRoundConfrontations: 4,
+                RoundCount: 2,
+                ThirdPlace: false));
+        configure.StatusCode.Should().Be(HttpStatusCode.OK);
+        var stageId = (await configure.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
+            .Structure.Stages.Single().StageId;
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/rounds",
+            new AddStageRoundRequest("Extra"));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.CupTreeManualRoundForbidden);
+    }
+
+    private static async Task<Guid> CreateCompetitionAsync(HttpClient client)
+    {
+        using var create = await client.PostAsJsonAsync(
+            "/competitions",
+            new CreateCompetitionRequest($"Cup tree {Guid.CreateVersion7():N}"));
+        create.StatusCode.Should().Be(HttpStatusCode.Created);
+        var created = await create.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options);
+        return created!.Id;
+    }
+
+    private static string? GetCode(ProblemDetails problem) =>
+        problem.Extensions.TryGetValue("code", out var raw) ? raw?.ToString() : null;
+}

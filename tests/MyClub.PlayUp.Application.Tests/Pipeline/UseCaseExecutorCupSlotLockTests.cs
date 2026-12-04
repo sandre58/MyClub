@@ -51,7 +51,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
     public async Task AssignEntryToSlotAsync_noop_does_not_saveAsync()
     {
         var (competition, stage, entryId) = SeedCupPopulation();
-        stage.AssignEntryToSlot("S1", entryId);
+        stage.AssignEntryToSlot("S1", entryId, [stage]);
         var harness = new Harness(competition, stage);
         harness.ArmExclusive();
 
@@ -64,7 +64,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
     public async Task ClearSlotAssignmentAsync_locks_loads_inside_and_saves_onceAsync()
     {
         var (competition, stage, entryId) = SeedCupPopulation();
-        stage.AssignEntryToSlot("S1", entryId);
+        stage.AssignEntryToSlot("S1", entryId, [stage]);
         var harness = new Harness(competition, stage);
         harness.ArmExclusive();
 
@@ -260,7 +260,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var competition = CreateCompetition.Execute("Lock-Cup", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "KO"), _clock);
         var entry = competition.AddEntry(TeamId.New(), "Team A", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock, [stage]);
         return (competition, stage, entry.Id);
     }
 
@@ -270,7 +270,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -286,7 +286,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"C{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var assigned = 0;
         foreach (var slot in stage.Slots)
@@ -298,7 +298,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
 
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, ids[assigned]);
+                stage.AssignEntryToSlot(slot.SlotKey, ids[assigned], [stage]);
                 assigned++;
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)

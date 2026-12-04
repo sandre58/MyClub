@@ -118,7 +118,7 @@ public sealed class StructureViewAssemblerIssuesTests
 
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry);
+        target.AssignEntryToSlot("SF1-A", directEntry, [target]);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -151,27 +151,35 @@ public sealed class StructureViewAssemblerIssuesTests
         competition.AddStage(stage.Id, _clock);
         var round = stage.AddRound("QF", tieFormat: null, _clock);
         stage.AddFixture(round.Id, _clock);
+        var downstream = Stage.Create(
+            competition.Id,
+            new StageName("SF"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            _clock);
+        competition.AddStage(downstream.Id, _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = competition.Entries[0].Id;
         var b = competition.Entries[1].Id;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a);
-        stage.AssignEntryToSlot("KO-B", b);
+        stage.AssignEntryToSlot("KO-A", a, [stage]);
+        stage.AssignEntryToSlot("KO-B", b, [stage]);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
-        var hub = view.Stages.Should().ContainSingle().Subject;
+        var view = StructureViewAssembler.Assemble(competition, [stage, downstream]);
+        var hub = view.Stages.Single(h => h.StageId == stage.Id.Value);
 
         hub.StructureIssues.Should().Contain(StructureViewAssembler.IssueConfrontationUndecidable);
         view.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerConfrontationUndecidable);
@@ -243,7 +251,7 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]);
-        source.ReplaceProgressionRules(duplicated, _clock);
+        source.ReplaceProgressionRules(duplicated, _clock, [source, destination]);
 
         var view = StructureViewAssembler.Assemble(competition, [source, destination]);
         var hub = view.Stages.Single(stage => stage.StageId == source.Id.Value);
@@ -261,7 +269,8 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
 
         var pathListHub = StructureViewAssembler.Assemble(competition, [source, destination])
             .Stages.Single(stage => stage.StageId == source.Id.Value);

@@ -71,6 +71,52 @@ public sealed class ProgressionChampionshipPathTests
     }
 
     [Fact]
+    public void TerminalRound_cup_shape_resolves_terminal_from_bracket_metadata_not_list_order()
+    {
+        var stage = Stage.Create(
+            CompetitionId.New(),
+            new StageName("Cup"),
+            SampleRegulations.Standard(),
+            _clock);
+        var shape = CupShape.Create(4, 3, thirdPlaceEnabled: true);
+        stage.MaterializeCupTree(shape, _clock, [stage]);
+        var terminalPair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == shape.RoundCount);
+        var finale = stage.Rounds.Single(r => r.CupTreeRoundNumber == shape.RoundCount);
+        stage.Rounds[0].CupTreeRoundNumber.Should().Be(shape.RoundCount,
+            "materialization creates higher tree rounds first, so list head is not tree round 1");
+        stage.Rounds.Should().Contain(r => r.CupTreeRoundNumber == 1);
+        typeof(Round).GetMethod(
+                "Rename",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(finale, ["Finale"]);
+        stage.ArrangeRounds(stage.Rounds.Select(r => r.Id).Reverse().ToList());
+        var roundsInReverseStorageOrder = stage.Rounds.ToList();
+
+        ProgressionChampionshipPath.TerminalRound(roundsInReverseStorageOrder, shape, stage.BracketPairs)
+            .Should().Be(finale);
+        ProgressionChampionshipPath.IsChampionshipTerminal(
+                roundsInReverseStorageOrder,
+                finale.Id,
+                shape,
+                stage.BracketPairs)
+            .Should().BeTrue();
+
+        var peer = StageId.New();
+        var act = () => stage.ReplaceProgressionRules(
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    terminalPair.PairKey,
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(peer))
+            ]),
+            _clock,
+            [stage]);
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
     public void TerminalRound_halving_chain_without_side_bracket()
     {
         var stage = CreateCupWithRoundFixtures([8, 4, 2, 1]);
@@ -163,7 +209,8 @@ public sealed class ProgressionChampionshipPathTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(peer))
             ]),
-            _clock);
+            _clock,
+            [stage]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);

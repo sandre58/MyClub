@@ -12,9 +12,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -197,6 +199,136 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                 _ => raw.ToString()
             };
 
+    [IntegrationFact]
+    public async Task Put_progression_Q7_refuses_loser_exit_from_third_place_confrontation_Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedCupTreeWithThirdPlaceAsync(factory);
+        var stage = await LoadAsync(factory, stageId);
+        var thirdPlacePair = stage.BracketPairs.First(p => p.IsThirdPlace);
+        var thirdPlaceRound = CupBracketRoundMapping.ResolveRoundOwningPair(
+            stage.Rounds,
+            stage.CupShape!,
+            stage.BracketPairs,
+            thirdPlacePair);
+        thirdPlaceRound.Should().NotBeNull();
+
+        using var response = await client.PutAsJsonAsync(
+            RulesUri(stageId, "progression-rules"),
+            new ReplaceStageProgressionRulesRequest(
+            [
+                new ProgressionIntentRequest(
+                    IntentId: null,
+                    Order: 1,
+                    RoundId: thirdPlaceRound!.Id.Value,
+                    Outcome: ProgressionOutcome.Loser,
+                    DestinationStageId: Guid.NewGuid())
+            ]),
+            HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.ProgressionThirdPlaceExitForbidden);
+    }
+
+    [IntegrationFact]
+    public async Task Put_progression_accepts_winner_exit_from_terminal_T2_P1_on_four_by_two_tree_Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var (stageId, downstreamId) = await SeedCupTreeTwoRoundsAsync(factory);
+        var stage = await LoadAsync(factory, stageId);
+        var terminalRound = RequireCompetitiveRound(stage, roundNumber: 2);
+
+        using var response = await client.PutAsJsonAsync(
+            RulesUri(stageId, "progression-rules"),
+            new ReplaceStageProgressionRulesRequest(
+            [
+                new ProgressionIntentRequest(
+                    IntentId: null,
+                    Order: 1,
+                    RoundId: terminalRound.Id.Value,
+                    Outcome: ProgressionOutcome.Winner,
+                    DestinationStageId: downstreamId.Value)
+            ]),
+            HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [IntegrationFact]
+    public async Task Put_progression_refuses_winner_exit_from_intermediate_T2_P1_on_four_by_three_tree_Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedCupTreeThreeRoundsAsync(factory);
+        var stage = await LoadAsync(factory, stageId);
+        var intermediateRound = RequireCompetitiveRound(stage, roundNumber: 2);
+
+        using var response = await client.PutAsJsonAsync(
+            RulesUri(stageId, "progression-rules"),
+            new ReplaceStageProgressionRulesRequest(
+            [
+                new ProgressionIntentRequest(
+                    IntentId: null,
+                    Order: 1,
+                    RoundId: intermediateRound.Id.Value,
+                    Outcome: ProgressionOutcome.Winner,
+                    DestinationStageId: Guid.NewGuid())
+            ]),
+            HostJson.Options);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
+    }
+
+    private static Round RequireCompetitiveRound(Stage stage, int roundNumber)
+    {
+        var shape = stage.CupShape!;
+        var pair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == roundNumber);
+        var round = CupBracketRoundMapping.ResolveRoundOwningPair(
+            stage.Rounds,
+            shape,
+            stage.BracketPairs,
+            pair);
+        round.Should().NotBeNull();
+        return round!;
+    }
+
+    private async Task<StageId> SeedCupTreeWithThirdPlaceAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Cup third", _clock).WithTeams(8);
+        situation.WithStructure(
+            StructureIntent.CupTree(firstRoundConfrontations: 8, roundCount: 4, thirdPlaceEnabled: true));
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return situation.PrimaryStage!.Id;
+    }
+
+    private async Task<StageId> SeedCupTreeThreeRoundsAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Cup three rounds", _clock).WithTeams(8);
+        situation.WithStructure(
+            StructureIntent.CupTree(firstRoundConfrontations: 4, roundCount: 3, thirdPlaceEnabled: false));
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return situation.PrimaryStage!.Id;
+    }
+
+    private async Task<(StageId CupStageId, StageId DownstreamStageId)> SeedCupTreeTwoRoundsAsync(
+        PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Cup two rounds", _clock).WithTeams(4);
+        situation.WithStructure(
+            StructureIntent.CupTree(firstRoundConfrontations: 4, roundCount: 2, thirdPlaceEnabled: false));
+        var downstream = situation.AddBareStage("Final");
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return (situation.PrimaryStage!.Id, downstream.Id);
+    }
+
     private async Task<StageId> SeedStageWithRulesAsync(PlayUpWebApplicationFactory factory)
     {
         using var scope = factory.Services.CreateScope();
@@ -212,7 +344,8 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [

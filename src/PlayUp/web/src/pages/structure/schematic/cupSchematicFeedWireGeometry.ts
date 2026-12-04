@@ -1,0 +1,257 @@
+import type { SchematicCase, SchematicConnection } from '../../../types';
+import type { CupColumnMetrics } from './cupSchematicColumnGeometry';
+import {
+  type CupThirdPlaceLayout,
+  resolveThirdPlaceSlotCenter,
+} from './cupSchematicThirdPlace';
+
+export function cupSlotLeftX(col: number, m: CupColumnMetrics): number {
+  return col * (m.slotColW + m.colGap);
+}
+
+export function cupSlotRightX(col: number, m: CupColumnMetrics): number {
+  return cupSlotLeftX(col, m) + m.slotColW;
+}
+
+/** Right end of the terminal junction wire (trophy lane) for the last bracket column. */
+export function cupTerminalWireEndX(
+  lastCol: number,
+  m: CupColumnMetrics,
+): number {
+  return lastCol * (m.slotColW + m.colGap) + m.slotColW + m.colGap;
+}
+
+/** Pair ordinal centered in a gap, at least `minGap` px from each edge (text box, not center only). */
+export function cupPairOrdinalLabelX(
+  junctionX: number,
+  towardX: number,
+  minGap = 8,
+  labelHalfWidth = 0,
+): number {
+  const low = Math.min(junctionX, towardX);
+  const high = Math.max(junctionX, towardX);
+  const clampedHigh = high - minGap - labelHalfWidth;
+  const clampedLow = low + minGap + labelHalfWidth;
+  if (clampedHigh < clampedLow) {
+    return clampedHigh;
+  }
+  const center = (clampedLow + clampedHigh) / 2;
+  return Math.min(Math.max(center, clampedLow), clampedHigh);
+}
+
+const ORDINAL_CHAR_WIDTH: Record<'full' | 'crest' | 'compact', number> = {
+  full: 9.5,
+  crest: 8.2,
+  compact: 6.8,
+};
+
+export function estimatePairOrdinalHalfWidth(
+  pairKey: string,
+  density: 'full' | 'crest' | 'compact',
+): number {
+  return (pairKey.length * ORDINAL_CHAR_WIDTH[density]) / 2;
+}
+
+export function countHorizontalSegmentsToX(
+  pathDs: readonly string[],
+  x: number,
+): number {
+  let count = 0;
+  for (const d of pathDs) {
+    for (const seg of parseWirePath(d)) {
+      if (seg.kind === 'H' && Math.abs(seg.x2 - x) < 0.001) {
+        count += 1;
+      }
+    }
+  }
+  return count;
+}
+
+function findCupSlotColumnIndex(
+  columns: (SchematicCase | null)[][],
+  slotKey: string,
+): { col: number; row: number } | null {
+  for (let col = 0; col < columns.length; col += 1) {
+    const colCases = columns[col] ?? [];
+    for (let row = 0; row < colCases.length; row += 1) {
+      if (colCases[row]?.formPosition.slotKey === slotKey) {
+        return { col, row };
+      }
+    }
+  }
+  return null;
+}
+
+/** Incoming feed — left edge of the target slot (after scale; same coordinate space as slots). */
+export function resolveFeedWireTargetAnchor(
+  columns: (SchematicCase | null)[][],
+  columnYs: number[][],
+  slotKey: string,
+  m: CupColumnMetrics,
+  thirdPlaceLayout?: CupThirdPlaceLayout | null,
+): { x: number; y: number } | null {
+  const fromThird = thirdPlaceLayout
+    ? resolveThirdPlaceSlotCenter(thirdPlaceLayout, slotKey, m)
+    : null;
+  if (fromThird) {
+    return { x: thirdPlaceLayout!.left, y: fromThird.y };
+  }
+  const hit = findCupSlotColumnIndex(columns, slotKey);
+  if (!hit) {
+    return null;
+  }
+  const y = columnYs[hit.col]?.[hit.row];
+  if (y == null) {
+    return null;
+  }
+  return { x: cupSlotLeftX(hit.col, m), y };
+}
+
+/** Outgoing feed — right edge of the source confrontation column. */
+export function resolveFeedWireSourceAnchor(
+  connections: SchematicConnection[],
+  columns: (SchematicCase | null)[][],
+  columnYs: number[][],
+  sourcePairKey: string,
+  m: CupColumnMetrics,
+): { x: number; y: number } | null {
+  const conn = connections.find((c) => c.pairKey === sourcePairKey);
+  if (!conn) {
+    return null;
+  }
+  const colIndex = columns.findIndex((colCases) =>
+    colCases.some(
+      (c) =>
+        c?.formPosition.slotKey === conn.slotAKey ||
+        c?.formPosition.slotKey === conn.slotBKey,
+    ),
+  );
+  if (colIndex < 0) {
+    return null;
+  }
+  const colCases = columns[colIndex] ?? [];
+  const ys = columnYs[colIndex] ?? [];
+  const indexA = colCases.findIndex(
+    (c) => c?.formPosition.slotKey === conn.slotAKey,
+  );
+  const indexB = colCases.findIndex(
+    (c) => c?.formPosition.slotKey === conn.slotBKey,
+  );
+  const yA = ys[indexA];
+  const yB = ys[indexB];
+  if (yA == null || yB == null) {
+    return null;
+  }
+  return { x: cupSlotRightX(colIndex, m), y: (yA + yB) / 2 };
+}
+
+export function isPointInsideSlotColumn(
+  x: number,
+  col: number,
+  m: CupColumnMetrics,
+): boolean {
+  const left = cupSlotLeftX(col, m);
+  const right = cupSlotRightX(col, m);
+  return x > left && x < right;
+}
+
+/** Junction between column `col` and the next column (center of the gap to the right). */
+export function cupJunctionX(col: number, m: CupColumnMetrics): number {
+  return cupSlotRightX(col, m) + m.colGap / 2;
+}
+
+/**
+ * Junction (on the pair vertical) → target left.
+ * The source column pair connector already draws slot-right → junction; feeds must not repeat it.
+ */
+export function buildOrthoFeedWirePath(
+  source: { x: number; y: number },
+  target: { x: number; y: number },
+  m: CupColumnMetrics,
+): string {
+  const junctionX = source.x + m.colGap / 2;
+  return `M ${junctionX} ${source.y} V ${target.y} H ${target.x}`;
+}
+
+export type WireSegment =
+  | { kind: 'H'; y: number; x1: number; x2: number }
+  | { kind: 'V'; x: number; y1: number; y2: number }
+  | { kind: 'M'; x: number; y: number };
+
+/** Parses simple M / H / V paths emitted by the cup schematic (no cubics). */
+export function pathHasHorizontalToX(d: string, x: number): boolean {
+  return parseWirePath(d).some(
+    (seg) => seg.kind === 'H' && Math.abs(seg.x2 - x) < 0.001,
+  );
+}
+
+export function parseWirePath(d: string): WireSegment[] {
+  const tokens = d.trim().split(/[\s,]+/);
+  const segments: WireSegment[] = [];
+  let i = 0;
+  let x = 0;
+  let y = 0;
+  while (i < tokens.length) {
+    const cmd = tokens[i]!;
+    if (cmd === 'M') {
+      x = Number(tokens[i + 1]);
+      y = Number(tokens[i + 2]);
+      segments.push({ kind: 'M', x, y });
+      i += 3;
+    } else if (cmd === 'H') {
+      const x2 = Number(tokens[i + 1]);
+      segments.push({ kind: 'H', y, x1: x, x2 });
+      x = x2;
+      i += 2;
+    } else if (cmd === 'V') {
+      const y2 = Number(tokens[i + 1]);
+      segments.push({ kind: 'V', x, y1: y, y2 });
+      y = y2;
+      i += 2;
+    } else if (cmd === 'C') {
+      break;
+    } else {
+      i += 1;
+    }
+  }
+  return segments;
+}
+
+/** Horizontal segment extends left of the junction bar while reaching the target side. */
+export function hasHorizontalLeftOfJunction(
+  d: string,
+  junctionX: number,
+): boolean {
+  for (const seg of parseWirePath(d)) {
+    if (seg.kind !== 'H') {
+      continue;
+    }
+    const xMin = Math.min(seg.x1, seg.x2);
+    const xMax = Math.max(seg.x1, seg.x2);
+    if (xMin < junctionX - 0.001 && xMax > junctionX + 0.001) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Horizontal run strictly inside a slot column (between left and right edges). */
+export function hasHorizontalInsideSlotColumn(
+  d: string,
+  col: number,
+  m: CupColumnMetrics,
+): boolean {
+  const left = cupSlotLeftX(col, m);
+  const right = cupSlotRightX(col, m);
+  for (const seg of parseWirePath(d)) {
+    if (seg.kind !== 'H') {
+      continue;
+    }
+    const xMin = Math.min(seg.x1, seg.x2);
+    const xMax = Math.max(seg.x1, seg.x2);
+    if (xMin >= left - 0.001 && xMax <= right + 0.001 && xMax - xMin > 1) {
+      return true;
+    }
+  }
+  return false;
+}

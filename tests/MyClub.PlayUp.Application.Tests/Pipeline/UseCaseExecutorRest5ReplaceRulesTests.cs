@@ -36,7 +36,8 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, competition, stage);
 
@@ -62,7 +63,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     public async Task ReplaceStageSwissSettingsAsync_saves_once_under_stage_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []).Stage;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, competition, stage);
 
@@ -510,14 +511,14 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     private StageScenario CreateDraftCupStage()
     {
         var competition = CreateCompetition.Execute("Cup replace", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         return new StageScenario(competition, stage);
     }
 
     private StageScenario CreateDraftChampionship()
     {
         var competition = CreateCompetition.Execute("Champ replace", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, []).Stage;
         return new StageScenario(competition, stage);
     }
 

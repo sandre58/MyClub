@@ -31,22 +31,20 @@ public sealed class MaterializeMatchesTests
         stage.MatchGenerationFormat.Should().Be(MatchGenerationFormat.SingleRoundRobin);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var first = MaterializeMatches.Execute(situation.Competition, stage, [], _clock);
+        var first = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         first.CreatedMatches.Should().HaveCount(6); // 4*3/2
         first.AlreadyComplete.Should().BeFalse();
 
         var second = MaterializeMatches.Execute(
-            situation.Competition,
-            stage,
-            first.CreatedMatches,
-            _clock);
+            situation.Competition, stage, first.CreatedMatches, _clock, [stage]);
         second.CreatedMatches.Should().BeEmpty();
         second.AlreadyComplete.Should().BeTrue();
         second.AttachedMatchIds.Should().HaveCount(6);
         MaterializeMatches.CountUncoveredDeterminedPairs(
                 situation.Competition,
                 stage,
-                first.CreatedMatches)
+                first.CreatedMatches,
+                situation.Stages)
             .Should().Be(0);
 
         var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
@@ -70,11 +68,7 @@ public sealed class MaterializeMatchesTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin), _clock, []);
 
         configured.Stage.MatchGenerationFormat.Should().Be(MatchGenerationFormat.DoubleRoundRobin);
 
@@ -83,7 +77,7 @@ public sealed class MaterializeMatchesTests
             configured.Stage,
             [configured.Stage],
             _clock);
-        var result = MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var result = MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         var matches = result.CreatedMatches;
         matches.Should().HaveCount(teamCount * (teamCount - 1));
 
@@ -92,7 +86,7 @@ public sealed class MaterializeMatchesTests
 
         AssertPairMirrorInvariants(matches, teamCount);
 
-        var again = MaterializeMatches.Execute(competition, configured.Stage, matches, _clock);
+        var again = MaterializeMatches.Execute(competition, configured.Stage, matches, _clock, [configured.Stage]);
         again.CreatedMatches.Should().BeEmpty();
         again.AlreadyComplete.Should().BeTrue();
         again.AttachedMatchIds.Should().HaveCount(teamCount * (teamCount - 1));
@@ -120,18 +114,14 @@ public sealed class MaterializeMatchesTests
         var competition = CreateCompetition.Execute("Partial", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin), _clock, []);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             configured.Stage,
             [configured.Stage],
             _clock);
-        var full = MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var full = MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         full.CreatedMatches.Should().HaveCount(2);
 
         var keep = full.CreatedMatches[0];
@@ -142,7 +132,7 @@ public sealed class MaterializeMatchesTests
             .Id;
         configured.Stage.DetachMatchForMatchProduction(dropFixtureId, drop.Id, _clock);
 
-        var partial = MaterializeMatches.Execute(competition, configured.Stage, [keep], _clock);
+        var partial = MaterializeMatches.Execute(competition, configured.Stage, [keep], _clock, [configured.Stage]);
         partial.CreatedMatches.Should().HaveCount(1);
         partial.AlreadyComplete.Should().BeFalse();
 
@@ -162,7 +152,8 @@ public sealed class MaterializeMatchesTests
             competition,
             null,
             StructureIntent.Groups(2, 2, matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -170,7 +161,7 @@ public sealed class MaterializeMatchesTests
         stage.AssignEntryToGroup(stage.Groups[1].Id, e4.Id);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        var result = MaterializeMatches.Execute(competition, stage, [], _clock);
+        var result = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
 
         // 2 groups × 2 teams → 2 directed matches per group = 4
         result.CreatedMatches.Should().HaveCount(4);
@@ -189,7 +180,8 @@ public sealed class MaterializeMatchesTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock);
+            _clock,
+            []);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -197,7 +189,7 @@ public sealed class MaterializeMatchesTests
         stage.AssignEntryToGroup(stage.Groups[1].Id, e4.Id);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        var result = MaterializeMatches.Execute(competition, stage, [], _clock);
+        var result = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
         result.CreatedMatches.Should().HaveCount(2); // 1 pair per group of 2
     }
 
@@ -209,13 +201,9 @@ public sealed class MaterializeMatchesTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
 
-        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
         configured.Stage.Rounds[0].Fixtures.Should().BeEmpty();
@@ -231,13 +219,9 @@ public sealed class MaterializeMatchesTests
         var competition = CreateCompetition.Execute("Swiss", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Swiss(3),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
 
-        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock);
+        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }

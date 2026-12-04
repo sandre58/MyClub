@@ -416,7 +416,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -796,7 +796,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"W{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,

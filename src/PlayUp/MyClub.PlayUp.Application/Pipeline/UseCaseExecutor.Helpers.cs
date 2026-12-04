@@ -453,11 +453,15 @@ public sealed partial class UseCaseExecutor
 
         var loaded = await stages.GetByIdsForUpdateAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
-        return loaded.Count != competition.StageIds.Count
-            ? throw new ApplicationFailureException(
+        if (loaded.Count != competition.StageIds.Count)
+        {
+            throw new ApplicationFailureException(
                 "One or more competition stages were not found.",
-                ApplicationErrorCodes.StageNotFound)
-            : [.. loaded];
+                ApplicationErrorCodes.StageNotFound);
+        }
+
+        Stage.SyncInboundProgressionRegistries(loaded);
+        return [.. loaded];
     }
 
     private async Task<List<Stage>> LoadCompetitionStagesReadOnlyAsync(

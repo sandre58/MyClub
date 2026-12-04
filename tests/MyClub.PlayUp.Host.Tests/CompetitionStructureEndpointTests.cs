@@ -191,6 +191,52 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
     }
 
     [IntegrationFact]
+    public async Task Replace_regulation_accepts_maximum_teams_capAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "EntryCap256");
+
+        using var response = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: EntryRules.MaxMaximumTeams,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var view = await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
+        view!.Regulation.MaximumTeams.Should().Be(EntryRules.MaxMaximumTeams);
+    }
+
+    [IntegrationFact]
+    public async Task Replace_regulation_rejects_maximum_teams_above_capAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "EntryCap257");
+
+        using var response = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: EntryRules.MaxMaximumTeams + 1,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [IntegrationFact]
     public async Task Replace_regulation_allowed_types_roundtrip_and_preserve_when_omittedAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -247,6 +293,131 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         clearTypes.StatusCode.Should().Be(HttpStatusCode.OK);
         var cleared = await clearTypes.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options);
         cleared!.Regulation.AllowedTypes.Should().BeEmpty();
+    }
+
+    [IntegrationFact]
+    public async Task ConfigureStructure_cup_tree_rejects_when_first_round_exceeds_maximum_teamsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "CupTreeCap");
+
+        using var regulationResponse = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: 32,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                "Cup",
+                FirstRoundConfrontations: 32,
+                RoundCount: 1,
+                ThirdPlace: false));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [IntegrationFact]
+    public async Task AddCompetitionStage_cup_tree_rejects_when_first_round_exceeds_maximum_teamsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "CupAddCap");
+
+        using var regulationResponse = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: 32,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/stages",
+            new AddCompetitionStageRequest(
+                "Cup",
+                "Extra",
+                FirstRoundConfrontations: 32,
+                RoundCount: 1,
+                ThirdPlace: false));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [IntegrationFact]
+    public async Task AddCompetitionStage_legacy_bracket_rejects_when_size_exceeds_maximum_teamsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "CupLegacyCap");
+
+        using var regulationResponse = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: 32,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        regulationResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/stages",
+            new AddCompetitionStageRequest("Cup", "Big", BracketSize: 64));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+    }
+
+    [IntegrationFact]
+    public async Task ReplaceRegulation_rejects_when_maximum_below_cup_tree_entry_slotsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var competitionId = await CreateCompetitionAsync(client, "CupRegCap");
+
+        using var configure = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest(
+                "Cup",
+                FirstRoundConfrontations: 16,
+                RoundCount: 2,
+                ThirdPlace: false));
+        configure.EnsureSuccessStatusCode();
+
+        using var response = await client.PutAsJsonAsync(
+            $"/competitions/{competitionId}/regulation",
+            new ReplaceRegulationRequest(
+                MinimumTeams: 2,
+                MaximumTeams: 16,
+                DurationPerPeriod: 45,
+                NumberOfPeriods: 2,
+                HalfTimeDuration: 15,
+                WinPoints: 3,
+                DrawPoints: 1,
+                LossPoints: 0));
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 
     [IntegrationFact]

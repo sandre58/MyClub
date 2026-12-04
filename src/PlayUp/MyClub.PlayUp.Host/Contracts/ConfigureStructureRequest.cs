@@ -13,7 +13,10 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="StageName">Optional primary stage name.</param>
 /// <param name="GroupCount">Groups format group count.</param>
 /// <param name="ParticipantsPerGroup">Groups format capacity / pot count.</param>
-/// <param name="BracketSize">Cup bracket size (power of two, 2–64).</param>
+/// <param name="BracketSize">Cup bracket size (power of two, 2–64) for mono-round cups.</param>
+/// <param name="FirstRoundConfrontations">Cup tree: confrontations at tour 1 (1–128).</param>
+/// <param name="RoundCount">Cup tree: competitive round count (defaults to maximum halving prefix).</param>
+/// <param name="ThirdPlace">Cup tree: include third-place match when structurally valid.</param>
 /// <param name="MatchGenerationFormat">SingleRoundRobin | DoubleRoundRobin (Championship/Groups; default Single).</param>
 /// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1). Matchdays created by GenerateNextRound.</param>
 public sealed record ConfigureStructureRequest(
@@ -22,5 +25,8 @@ public sealed record ConfigureStructureRequest(
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
     int? BracketSize = null,
+    int? FirstRoundConfrontations = null,
+    int? RoundCount = null,
+    bool? ThirdPlace = null,
     string? MatchGenerationFormat = null,
     int? SwissRoundCount = null);

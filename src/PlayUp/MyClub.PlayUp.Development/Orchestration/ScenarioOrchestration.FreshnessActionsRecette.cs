@@ -102,7 +102,8 @@ internal static partial class ScenarioOrchestration
                     ProgressionOutcome.Winner,
                     new ProgressionDestination(aval.Id, "Suite"))
             ]),
-            context.Clock);
+            context.Clock,
+            [tableau, aval]);
         ApplyProgressionOutcome.Execute(tableau, upstream.FixtureId, [upstream.Match], stages, context.Clock);
         PlaceDirect(aval, "Est", est, context.Clock);
         PlaceDirect(aval, "Sud", sud, context.Clock);
@@ -265,7 +266,7 @@ internal static partial class ScenarioOrchestration
     private static void PlaceDirect(Stage stage, string slot, EntryId entry, IClock clock)
     {
         stage.AddResolvedPopulationEntry(entry, clock, ResolutionProvenance.Directe(slot, entry));
-        stage.AssignEntryToSlot(slot, entry);
+        stage.AssignEntryToSlot(slot, entry, [stage]);
     }
 
     private static void PlaceFour(Stage stage, EntryId[] entries, IClock clock)
@@ -364,7 +365,7 @@ internal static partial class ScenarioOrchestration
             pairKey,
             ProgressionOutcome.Winner,
             new ProgressionDestination(destination.Id, slot));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), context.Clock);
+        source.ReplaceProgressionRules(new ProgressionRules([path]), context.Clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),

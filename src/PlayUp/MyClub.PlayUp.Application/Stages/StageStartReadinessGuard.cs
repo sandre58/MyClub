@@ -43,14 +43,12 @@ internal static class StageStartReadinessGuard
         Stage stage,
         Competition competition,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
-
-        var stages = competitionStages ?? [stage];
-        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, stages))
+        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
                 "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
@@ -64,7 +62,7 @@ internal static class StageStartReadinessGuard
             ThrowStartBlockedForProductionGap(productionGap);
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, stages))
+        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
                 "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
@@ -93,14 +91,12 @@ internal static class StageStartReadinessGuard
         Stage stage,
         Competition competition,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
-
-        var stages = competitionStages ?? [stage];
-        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, stages))
+        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
         {
             return DisabledIncompleteEntryRound;
         }
@@ -115,7 +111,7 @@ internal static class StageStartReadinessGuard
             return productionGap;
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, stages))
+        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, competitionStages))
         {
             return DisabledIncompleteEntryRound;
         }
@@ -178,16 +174,16 @@ internal static class StageStartReadinessGuard
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage>? competitionStages)
+        IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competitionStages);
         if (stage.Status is not StageStatus.Ready)
         {
             return null;
         }
 
-        var stages = competitionStages ?? [stage];
         var format = StructureSkeleton.InferFormat(stage);
-        return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, matchSummaries, competitionStages) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, stages) => DisabledPhaseRosterIncomplete, _ => null };
+        return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, matchSummaries, competitionStages) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
     }
 
     private static bool BracketPairPlacementStarted(Stage stage, BracketPair pair)
@@ -206,7 +202,10 @@ internal static class StageStartReadinessGuard
             return false;
         }
 
-        var startedPairs = stage.BracketPairs
+        var scope = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : stage.BracketPairs;
+        var startedPairs = scope
             .Where(pair => BracketPairPlacementStarted(stage, pair))
             .ToArray();
         if (startedPairs.Length == 0)
@@ -270,7 +269,15 @@ internal static class StageStartReadinessGuard
             return true;
         }
 
-        var initialRound = stage.Rounds[0];
+        if (stage.CupShape is not null)
+        {
+            var entryPairs = CupTreeRoundPairs.EntryRoundPairs(stage);
+            return entryPairs.Count > 0
+                   && entryPairs.All(pair => IsPairDetermined(stage, pair));
+        }
+
+        var initialRound = stage.Rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)
+                           ?? stage.Rounds[0];
         return initialRound.Fixtures.Any(fixture => IsFixturePlayable(stage, fixture));
     }
 
@@ -284,5 +291,14 @@ internal static class StageStartReadinessGuard
         var slotA = stage.Slots.FirstOrDefault(slot => slot.SlotKey == fixture.SlotAKey);
         var slotB = stage.Slots.FirstOrDefault(slot => slot.SlotKey == fixture.SlotBKey);
         return slotA?.EntryId is not null && slotB?.EntryId is not null;
+    }
+
+    private static bool IsPairDetermined(Stage stage, BracketPair pair)
+    {
+        var slotA = stage.FindSlot(pair.SlotAKey);
+        var slotB = stage.FindSlot(pair.SlotBKey);
+        return slotA?.EntryId is { } home
+               && slotB?.EntryId is { } away
+               && !home.Equals(away);
     }
 }

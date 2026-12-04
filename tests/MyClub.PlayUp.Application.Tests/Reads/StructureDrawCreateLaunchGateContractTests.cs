@@ -48,8 +48,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
-
+        CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var badge = StructureViewAssembler.GetDrawExecutionBadge(stage, hasDrawRules: true);
 
         badge.Should().Be(StructureDrawExecutionBadge.InProgress);
@@ -63,7 +62,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         var e1 = AddEntry.Execute(competition, "A", _clock);
         var e2 = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
@@ -88,8 +87,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Slot_launch_does_not_count_direct_assignment_as_a_free_place()
     {
         var (competition, stage) = CupWithPopulation(2, 2);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId);
-
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, [stage]);
         var scope = SlotPartialDrawPlanner.Compose(stage, [stage]);
         scope.VacantSlotKeys.Should().Equal(stage.Slots[1].SlotKey);
         scope.UnplacedEntries.Should().ContainSingle(entry =>
@@ -145,7 +143,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         facts.OccupiedByEntryCount.Should().Be(stage.Slots.Count);
         facts.BlockingPlaceCount.Should().Be(stage.Slots.Count);
 
-        var metrics = StageOverviewAssembler.Assemble(stage, competition).SlotDrawDisplayMetrics!;
+        var metrics = StageOverviewAssembler.Assemble(stage, competition, [stage]).SlotDrawDisplayMetrics!;
         metrics.VacantSlotKeyCount.Should().Be(0);
         metrics.VacantSlotKeys.Should().NotContain(withdrawnKey);
         metrics.UnplacedEntryCount.Should().Be(0);
@@ -373,7 +371,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         var places = cause == "capacity" ? 4 : 2;
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, []).Stage;
         if (cause == "missing-pots")
         {
             ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
@@ -417,7 +415,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
                 stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
                 break;
             case "active-draw":
-                CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, competitionStages: [stage]);
+                CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
                 break;
         }
 
@@ -433,7 +431,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             ids.Add(AddEntry.Execute(competition, $"T{index}", _clock).Id);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         return (competition, stage);

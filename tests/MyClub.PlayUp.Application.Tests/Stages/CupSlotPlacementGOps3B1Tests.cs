@@ -49,7 +49,9 @@ public sealed class CupSlotPlacementGOps3B1Tests
             stage,
             protectedSlot,
             other,
-            placement.EntryId);
+            placement.EntryId,
+            [stage],
+            null);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
@@ -61,7 +63,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var placement = draw.Resolution.SlotResults.First(r => r.SlotKey == protectedSlot);
 
-        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId)
+        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId, [stage], null)
             .Should().BeFalse();
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(placement.EntryId);
@@ -77,7 +79,9 @@ public sealed class CupSlotPlacementGOps3B1Tests
             stage,
             protectedSlot,
             entryIds[0],
-            stage.FindSlot(protectedSlot)!.EntryId);
+            stage.FindSlot(protectedSlot)!.EntryId,
+            [stage],
+            null);
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(entryIds[0]);
     }
@@ -105,7 +109,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var appliedEntries = draw.Resolution.SlotResults.Select(r => r.EntryId).ToHashSet();
         var freeEntry = entryIds.First(id => !appliedEntries.Contains(id));
-        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, expectedEntryId: null);
+        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, expectedEntryId: null, [stage], null);
 
         stage.FindSlot(outsideSlot)!.EntryId.Should().Be(freeEntry);
     }
@@ -138,7 +142,9 @@ public sealed class CupSlotPlacementGOps3B1Tests
             stage,
             paddedKey,
             placement.EntryId,
-            placement.EntryId);
+            placement.EntryId,
+            [stage],
+            null);
 
         act.Should().NotThrow();
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(placement.EntryId);
@@ -159,7 +165,8 @@ public sealed class CupSlotPlacementGOps3B1Tests
             stage,
             competition,
             [entryA.Id, entryB.Id, entryC.Id],
-            _clock);
+            _clock,
+            [stage]);
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
@@ -169,7 +176,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, [match]);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, [stage], [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
@@ -185,23 +192,20 @@ public sealed class CupSlotPlacementGOps3B1Tests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = configured.Stage;
         var entryIds = competition.Entries.Select(e => e.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
             draw.Id,
-            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot));
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, slotTargets)
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets)
             .IsResolved.Should().BeTrue();
 
         if (resolutionSlotCount is { } keepCount && keepCount < slotTargets.Length)

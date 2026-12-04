@@ -92,11 +92,7 @@ public sealed class StructureConfrontationSegmentsTests
     public void Assemble_omits_segments_when_no_stored_tie_format()
     {
         var competition = CreateCompetition.Execute("Champ", _clock);
-        var result = ConfigureStructure.Execute(
-            competition,
-            primaryStage: null,
-            StructureIntent.Championship(),
-            _clock);
+        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Championship(), _clock, []);
 
         var hub = StructureViewAssembler.Assemble(competition, [result.Stage]).Stages.Single();
 

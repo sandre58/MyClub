@@ -204,6 +204,11 @@ public static class StructurePopulationVolume
 
     private static int? ResolveCupEntryPlacesFromHub(StructureStageHubSummaryDto hub)
     {
+        if (hub.CupShape is { } shape)
+        {
+            return shape.FirstRoundConfrontations * 2;
+        }
+
         var slotCount = hub.SlotCount;
         if (slotCount <= 0)
         {

@@ -43,8 +43,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_keeps_an_in_progress_draw_badge()
     {
         var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
-        CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
-
+        CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.InProgress);
@@ -72,7 +71,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             AddEntry.Execute(competition, name, _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(
             [.. competition.Entries.Select(entry => entry.Id)],
@@ -107,7 +106,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_with_only_a_cancelled_draw_still_does_not_require_a_draw()
     {
         var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         CancelDraw.Execute(stage, draw.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
@@ -129,7 +128,8 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),

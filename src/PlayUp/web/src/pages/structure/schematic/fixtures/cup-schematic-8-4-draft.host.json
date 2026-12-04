@@ -1,0 +1,1094 @@
+{
+  "stageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+  "competitionId": "01a238c4-54e8-7dac-88aa-2f5061ca5e21",
+  "name": "Coupe",
+  "status": "Draft",
+  "formatKind": "Cup",
+  "cases": [
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S1",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 1
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S2",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 1
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S3",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 2
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S4",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 2
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S5",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 3
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S6",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 3
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S7",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 4
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S8",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 4
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S9",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 5
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S10",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 5
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S11",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 6
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S12",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 6
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S13",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 7
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S14",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 7
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S15",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 8
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "S16",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 0,
+        "roundName": "Tour 1",
+        "pairOrdinal": 8
+      },
+      "feedOrigin": null,
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S1",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 1
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P1",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S1",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S2",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 1
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P2",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S2",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S3",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 2
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P3",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S3",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S4",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 2
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P4",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S4",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S5",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 3
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P5",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S5",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S6",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 3
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P6",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S6",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S7",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 4
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P7",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S7",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T2-S8",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 1,
+        "roundName": "Tour 2",
+        "pairOrdinal": 4
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "P8",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T2-S8",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T3-S1",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 2,
+        "roundName": "Tour 3",
+        "pairOrdinal": 1
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T2-P1",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T3-S1",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T3-S2",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 2,
+        "roundName": "Tour 3",
+        "pairOrdinal": 1
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T2-P2",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T3-S2",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T3-S3",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 2,
+        "roundName": "Tour 3",
+        "pairOrdinal": 2
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T2-P3",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T3-S3",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T3-S4",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 2,
+        "roundName": "Tour 3",
+        "pairOrdinal": 2
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T2-P4",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T3-S4",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T4-S1",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 3,
+        "roundName": "Tour 4",
+        "pairOrdinal": null
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T3-P1",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T4-S1",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "T4-S2",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 3,
+        "roundName": "Tour 4",
+        "pairOrdinal": null
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T3-P2",
+        "sourceFixtureNumber": null,
+        "outcome": "Winner",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "T4-S2",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "PF-S1",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "A",
+        "roundOrder": 4,
+        "roundName": "Petite finale",
+        "pairOrdinal": null
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T3-P1",
+        "sourceFixtureNumber": null,
+        "outcome": "Loser",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "PF-S1",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    },
+    {
+      "formPosition": {
+        "kind": "CupSlot",
+        "slotKey": "PF-S2",
+        "groupId": null,
+        "groupName": null,
+        "index": null,
+        "fixtureId": null,
+        "side": "B",
+        "roundOrder": 4,
+        "roundName": "Petite finale",
+        "pairOrdinal": null
+      },
+      "feedOrigin": {
+        "kind": "Progression",
+        "sourceStageId": "01a238c4-54ed-7f2b-808d-cebdf6f02869",
+        "sourceStageName": "Coupe",
+        "pathOrder": null,
+        "selectionMode": null,
+        "selectionValue": null,
+        "selectionEndValue": null,
+        "rankingScope": null,
+        "groupId": null,
+        "groupName": null,
+        "acrossGroupsPosition": null,
+        "sourcePairKey": "T3-P2",
+        "sourceFixtureNumber": null,
+        "outcome": "Loser",
+        "drawId": null,
+        "configuredEntryId": null,
+        "slotKey": "PF-S2",
+        "destinationGroupId": null
+      },
+      "entry": null,
+      "assignment": null
+    }
+  ],
+  "connections": [
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S1",
+      "slotBKey": "S2",
+      "matchNumber": 0,
+      "pairKey": "P1"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S3",
+      "slotBKey": "S4",
+      "matchNumber": 0,
+      "pairKey": "P2"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S5",
+      "slotBKey": "S6",
+      "matchNumber": 0,
+      "pairKey": "P3"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S7",
+      "slotBKey": "S8",
+      "matchNumber": 0,
+      "pairKey": "P4"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S9",
+      "slotBKey": "S10",
+      "matchNumber": 0,
+      "pairKey": "P5"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S11",
+      "slotBKey": "S12",
+      "matchNumber": 0,
+      "pairKey": "P6"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S13",
+      "slotBKey": "S14",
+      "matchNumber": 0,
+      "pairKey": "P7"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 0,
+      "slotAKey": "S15",
+      "slotBKey": "S16",
+      "matchNumber": 0,
+      "pairKey": "P8"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 1,
+      "slotAKey": "T2-S1",
+      "slotBKey": "T2-S2",
+      "matchNumber": 0,
+      "pairKey": "T2-P1"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 1,
+      "slotAKey": "T2-S3",
+      "slotBKey": "T2-S4",
+      "matchNumber": 0,
+      "pairKey": "T2-P2"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 1,
+      "slotAKey": "T2-S5",
+      "slotBKey": "T2-S6",
+      "matchNumber": 0,
+      "pairKey": "T2-P3"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 1,
+      "slotAKey": "T2-S7",
+      "slotBKey": "T2-S8",
+      "matchNumber": 0,
+      "pairKey": "T2-P4"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 2,
+      "slotAKey": "T3-S1",
+      "slotBKey": "T3-S2",
+      "matchNumber": 0,
+      "pairKey": "T3-P1"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 2,
+      "slotAKey": "T3-S3",
+      "slotBKey": "T3-S4",
+      "matchNumber": 0,
+      "pairKey": "T3-P2"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 3,
+      "slotAKey": "T4-S1",
+      "slotBKey": "T4-S2",
+      "matchNumber": 0,
+      "pairKey": "T4-P1"
+    },
+    {
+      "fixtureId": null,
+      "roundOrder": 4,
+      "slotAKey": "PF-S1",
+      "slotBKey": "PF-S2",
+      "matchNumber": 0,
+      "pairKey": "PF-P1"
+    }
+  ],
+  "swissRoundCount": null,
+  "cupRoundCount": 5,
+  "groupFeeds": null,
+  "expectedFormParticipants": null,
+  "cupShape": {
+    "firstRoundConfrontations": 8,
+    "roundCount": 4,
+    "thirdPlace": true
+  },
+  "feedWires": [
+    {
+      "sourcePairKey": "P1",
+      "targetSlotKey": "T2-S1",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P1"
+    },
+    {
+      "sourcePairKey": "P2",
+      "targetSlotKey": "T2-S2",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P1"
+    },
+    {
+      "sourcePairKey": "P3",
+      "targetSlotKey": "T2-S3",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P2"
+    },
+    {
+      "sourcePairKey": "P4",
+      "targetSlotKey": "T2-S4",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P2"
+    },
+    {
+      "sourcePairKey": "P5",
+      "targetSlotKey": "T2-S5",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P3"
+    },
+    {
+      "sourcePairKey": "P6",
+      "targetSlotKey": "T2-S6",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P3"
+    },
+    {
+      "sourcePairKey": "P7",
+      "targetSlotKey": "T2-S7",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P4"
+    },
+    {
+      "sourcePairKey": "P8",
+      "targetSlotKey": "T2-S8",
+      "outcome": "Winner",
+      "targetPairKey": "T2-P4"
+    },
+    {
+      "sourcePairKey": "T2-P1",
+      "targetSlotKey": "T3-S1",
+      "outcome": "Winner",
+      "targetPairKey": "T3-P1"
+    },
+    {
+      "sourcePairKey": "T2-P2",
+      "targetSlotKey": "T3-S2",
+      "outcome": "Winner",
+      "targetPairKey": "T3-P1"
+    },
+    {
+      "sourcePairKey": "T2-P3",
+      "targetSlotKey": "T3-S3",
+      "outcome": "Winner",
+      "targetPairKey": "T3-P2"
+    },
+    {
+      "sourcePairKey": "T2-P4",
+      "targetSlotKey": "T3-S4",
+      "outcome": "Winner",
+      "targetPairKey": "T3-P2"
+    },
+    {
+      "sourcePairKey": "T3-P1",
+      "targetSlotKey": "T4-S1",
+      "outcome": "Winner",
+      "targetPairKey": "T4-P1"
+    },
+    {
+      "sourcePairKey": "T3-P2",
+      "targetSlotKey": "T4-S2",
+      "outcome": "Winner",
+      "targetPairKey": "T4-P1"
+    },
+    {
+      "sourcePairKey": "T3-P1",
+      "targetSlotKey": "PF-S1",
+      "outcome": "Loser",
+      "targetPairKey": "PF-P1"
+    },
+    {
+      "sourcePairKey": "T3-P2",
+      "targetSlotKey": "PF-S2",
+      "outcome": "Loser",
+      "targetPairKey": "PF-P1"
+    }
+  ]
+}

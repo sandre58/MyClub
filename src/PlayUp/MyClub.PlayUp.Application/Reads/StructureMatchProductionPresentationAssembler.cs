@@ -513,8 +513,27 @@ internal static class StructureMatchProductionPresentationAssembler
         StructureFormatKind? formatKind,
         Stage stage,
         StructureMaterializeDto? materialize,
-        MaterializePresentationKind presentation) =>
-        formatKind != StructureFormatKind.Cup || materialize is null || presentation != MaterializePresentationKind.Terminal ? null : stage.Rounds.Count <= 1 ? null : materialize.LabelVariant != StructureMaterializeAssembler.LabelVariantExhausted ? null : materialize.EligibleCount > 0 ? null : new StructureMatchProductionFollowUpDto(StructureMatchProductionMessageCodes.FollowUpExhausted, MessageKindInfo);
+        MaterializePresentationKind presentation)
+    {
+        if (formatKind != StructureFormatKind.Cup
+            || materialize is null
+            || presentation != MaterializePresentationKind.Terminal
+            || stage.CupShape is not null)
+        {
+            return null;
+        }
+
+        if (stage.Rounds.Count <= 1
+            || materialize.LabelVariant != StructureMaterializeAssembler.LabelVariantExhausted
+            || materialize.EligibleCount > 0)
+        {
+            return null;
+        }
+
+        return new StructureMatchProductionFollowUpDto(
+            StructureMatchProductionMessageCodes.FollowUpExhausted,
+            MessageKindInfo);
+    }
 
     private static StructureMatchProductionMaterializeActionDto ResolveMaterializeAction(
         Input input,

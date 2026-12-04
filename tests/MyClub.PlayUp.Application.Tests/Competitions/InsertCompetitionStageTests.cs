@@ -198,7 +198,8 @@ public sealed class InsertCompetitionStageTests
                     destination.Id.Value,
                     RankingScope.Overall)
             ],
-            _clock);
+            _clock,
+            [source]);
         ReplaceStageProgressionRules.Execute(
             source,
             [
@@ -208,7 +209,8 @@ public sealed class InsertCompetitionStageTests
                     destination.Id,
                     DestinationSlotKey: "QF1")
             ],
-            _clock);
+            _clock,
+            [source, destination]);
 
         var qualification = source.Regulation.QualificationRules;
         var progression = source.Regulation.ProgressionRules;

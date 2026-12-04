@@ -60,10 +60,11 @@ public sealed record ProgressionRules
     public static ProgressionRules FromIntents(
         IReadOnlyList<ProgressionIntent> intents,
         IReadOnlyList<Round> rounds,
-        IReadOnlyList<BracketPair> bracketPairs)
+        IReadOnlyList<BracketPair> bracketPairs,
+        CupShape? cupShape = null)
     {
         ArgumentNullException.ThrowIfNull(intents);
-        var paths = ProgressionPathExpander.Materialize(intents, rounds, bracketPairs);
+        var paths = ProgressionPathExpander.Materialize(intents, rounds, bracketPairs, cupShape);
         return new ProgressionRules(intents, paths);
     }
 

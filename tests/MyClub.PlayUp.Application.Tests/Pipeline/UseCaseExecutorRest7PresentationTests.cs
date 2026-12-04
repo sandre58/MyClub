@@ -287,7 +287,7 @@ public sealed class UseCaseExecutorRest7PresentationTests
     public async Task ReplaceRegulationAsync_persists_once_under_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Regulation", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("L"), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("L"), _clock, []).Stage;
         var (executor, unitOfWork, _, _) = CreateConfiguredExecutor(competition, [stage], competitionId: null);
 
         _ = await executor.ReplaceRegulationAsync(competition.Id, regulation => regulation);

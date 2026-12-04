@@ -79,11 +79,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         _ = AddEntry.Execute(competition, "A", _clock);
         _ = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(
-            competition,
-            null,
-            StructureIntent.Cup(bracketSize: 4),
-            _clock);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(bracketSize: 4), _clock, []);
         var stage = configured.Stage;
         stage.Matchdays.Should().BeEmpty();
 

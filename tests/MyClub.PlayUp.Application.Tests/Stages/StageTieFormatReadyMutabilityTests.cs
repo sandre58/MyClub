@@ -310,6 +310,7 @@ public sealed class StageTieFormatReadyMutabilityTests
             [],
             [],
             _clock,
+            [stage],
             planEntireRound: true);
         var round = stage.Rounds[0];
         return (situation.Competition, stage, round, materialized.CreatedMatches);

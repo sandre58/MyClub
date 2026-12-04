@@ -21,12 +21,13 @@ internal static class CupCanonicalEntryRoundStartGate
 
     internal static bool BlocksStart(
         Stage stage,
-        Competition? competition = null,
-        IReadOnlyList<Stage>? competitionStages = null)
+        IReadOnlyList<Stage> competitionStages,
+        Competition? competition = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
-        if (competition is null || competitionStages is null)
+        if (competition is null)
         {
             return TryGetCanonicalEntryRoundProgress(stage, out var canonical, out var placementIncomplete) && canonical > 0 ? placementIncomplete > 0 : StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup && stage.Status == StageStatus.Ready && HasUndeterminedBracketPairs(stage);
         }
@@ -52,7 +53,10 @@ internal static class CupCanonicalEntryRoundStartGate
     internal static bool HasUndeterminedBracketPairs(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return stage.BracketPairs.Count != 0 && stage.BracketPairs.Any(pair => !IsPairDetermined(stage, pair));
+        var pairs = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : stage.BracketPairs;
+        return pairs.Count != 0 && pairs.Any(pair => !IsPairDetermined(stage, pair));
     }
 
     /// <summary>

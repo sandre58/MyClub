@@ -8,6 +8,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -22,35 +23,35 @@ public static class StageOverviewAssembler
     /// </summary>
     /// <param name="stage">Loaded stage (with relations).</param>
     /// <param name="competition">Owning competition for entry display names.</param>
-    /// <param name="competitionStages">Competition stages for inbound feed classification (defaults to target only).</param>
+    /// <param name="competitionStages">Competition stages for inbound feed classification.</param>
     /// <param name="participantSnapshots">Participant rows for Group Draft release coherence. Empty when not needed.</param>
     /// <param name="hasAttachedMatches">When set, overrides skeleton attachment detection for action projection.</param>
     /// <returns>The assembled overview.</returns>
     public static StageOverviewDto Assemble(
         Stage stage,
         Competition competition,
-        IReadOnlyList<Stage>? competitionStages = null,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchParticipantSnapshot>? participantSnapshots = null,
         bool? hasAttachedMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
-
-        var stagesForFeeds = competitionStages ?? [stage];
+        ArgumentNullException.ThrowIfNull(competitionStages);
         var actionContext = new DrawActionContext(
             stage,
-            stagesForFeeds,
+            competitionStages,
             participantSnapshots ?? [],
             hasAttachedMatches ?? StructureSkeleton.CountAttachedMatches(stage) > 0);
 
         var names = EntryDisplayNames.ToMap(competition);
         var entries = EntryDisplayNames.ToEntries(competition);
 
-        var rounds = stage.Rounds
+        var rounds = CupTreeReadSupport.RoundsInFormOrder(stage)
             .Select(round => new StageRoundDto(
                 round.Id.Value,
                 round.Name,
-                [.. round.Fixtures.Select(MapFixture)]))
+                [.. round.Fixtures.Select(MapFixture)],
+                round.CupTreeRoundNumber))
             .ToArray();
 
         var covered = CupSlotCoverage.GetSlotsCoveredByCompleteFixtures(stage);
@@ -63,7 +64,7 @@ public static class StageOverviewAssembler
                 covered.Contains(slot.SlotKey)))
             .ToArray();
 
-        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, stagesForFeeds);
+        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, competitionStages);
 
         var draws = stage.Draws
             .Select(draw => MapDraw(
@@ -76,7 +77,14 @@ public static class StageOverviewAssembler
             .ToArray();
 
         var bracketPairs = stage.BracketPairs
-            .Select(pair => new StageBracketPairDto(pair.PairKey, pair.SlotAKey, pair.SlotBKey))
+            .Select(pair => new StageBracketPairDto(
+                pair.PairKey,
+                pair.SlotAKey,
+                pair.SlotBKey,
+                pair.RoundNumber,
+                pair.IsThirdPlace,
+                MapSlotFeed(pair.SlotAFeed),
+                MapSlotFeed(pair.SlotBFeed)))
             .ToArray();
 
         var groups = stage.Groups
@@ -87,7 +95,7 @@ public static class StageOverviewAssembler
             .ToArray();
 
         var drawBracketLaunchFacts =
-            StageDrawBracketLaunchClassifier.TryClassify(stage, stagesForFeeds);
+            StageDrawBracketLaunchClassifier.TryClassify(stage, competitionStages);
 
         return new StageOverviewDto(
             stage.Id.Value,
@@ -238,4 +246,7 @@ public static class StageOverviewAssembler
                 or ResolutionProvenanceKind.Progression);
         return feed ? DrawPlacementOrigin.Feed : DrawPlacementOrigin.Manual;
     }
+
+    private static StageBracketPairSlotFeedDto? MapSlotFeed(BracketPairSlotFeed? feed) =>
+        feed is null ? null : new StageBracketPairSlotFeedDto(feed.SourcePairKey, feed.Outcome);
 }

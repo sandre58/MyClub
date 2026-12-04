@@ -15,4 +15,10 @@ namespace MyClub.PlayUp.Host.Tests;
 internal static class SampleRegulations
 {
     public static Regulation Standard() => RegulationPacks.Standard();
+
+    public static TieFormat KnockoutTieDecidable() =>
+        new(
+            TieFormat.SingleLeg,
+            aggregateScoring: false,
+            penaltyShootoutRule: new PenaltyShootoutRule());
 }

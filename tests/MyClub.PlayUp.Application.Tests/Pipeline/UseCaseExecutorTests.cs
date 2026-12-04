@@ -362,7 +362,8 @@ public sealed class UseCaseExecutorTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(semi.Id))
             ]),
-            _clock);
+            _clock,
+            [quarter]);
 
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
@@ -439,6 +440,9 @@ public sealed class UseCaseExecutorTests
             {
                 [scenario.Destination.Id] = []
             });
+        matchRepo
+            .Setup(repository => repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([scenario.Match]);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -1447,7 +1451,8 @@ public sealed class UseCaseExecutorTests
                     ProgressionOutcome.Winner,
                     ProgressionDestination.ForPopulation(destination.Id))
             ]),
-            _clock);
+            _clock,
+            [source, destination]);
 
         return new CupProgressionScenario(competition, source, destination, fixture.Id, match, home);
     }

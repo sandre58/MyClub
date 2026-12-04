@@ -64,6 +64,7 @@ import {
   DEFAULT_RANKING_CRITERIA,
   normalizeCriteria,
 } from '../classements/standingCriteria';
+import { MAX_COMPETITION_TEAMS } from './regulationEntryRules';
 import './regulation.css';
 
 const CARD_SWATCH: Record<DisciplinaryType, string> = {
@@ -493,7 +494,7 @@ export function RegulationEditorDialog({
                     <InputNumber
                       value={form.minimumTeams}
                       min={1}
-                      max={256}
+                      max={MAX_COMPETITION_TEAMS}
                       controlsLayout="split"
                       aria-label={t('editor.minimumTeams')}
                       onChange={setMinimumTeams}
@@ -504,7 +505,7 @@ export function RegulationEditorDialog({
                     <InputNumber
                       value={form.maximumTeams}
                       min={1}
-                      max={256}
+                      max={MAX_COMPETITION_TEAMS}
                       controlsLayout="split"
                       aria-label={t('editor.maximumTeams')}
                       onChange={setMaximumTeams}

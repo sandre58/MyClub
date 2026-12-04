@@ -305,7 +305,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         if (applyDraw)
         {
             ReplaceStageDrawRules.Execute(
@@ -320,16 +321,18 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
         var otherGroup = stage.Groups[1].Id;
         if (applyDraw)
         {
-            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
             ConfigureDrawInputs.Execute(
-                stage,
-                draw.Id,
-                DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group));
+            stage,
+            draw.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
             GenerateDrawResolution.Execute(
-                stage,
-                draw.Id,
-                _clock,
-                groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
+            stage,
+            draw.Id,
+            _clock,
+            [stage],
+            groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
             PublishDraw.Execute(stage, draw.Id, _clock);
             ApplyDraw.Execute(stage, draw.Id, _clock);
             var placement = stage.GetDraw(draw.Id).Resolution.GroupResults[0];
@@ -366,7 +369,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 4),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -492,7 +496,8 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             competition,
             null,
             StructureIntent.Groups(2, 2),
-            _clock).Stage;
+            _clock,
+            []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -500,7 +505,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock);
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         if (noSolution)
         {
             stage.MarkDrawNoSolution(draw.Id, _clock);
@@ -591,7 +596,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
     private async Task<StageId> SeedCupAsync(PlayUpWebApplicationFactory factory)
     {
         var competition = CreateCompetition.Execute("Cup-http-schematic", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
 
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

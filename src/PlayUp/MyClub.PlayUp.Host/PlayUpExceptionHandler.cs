@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Host;
 
@@ -214,6 +215,12 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Draw blocks the release", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.TieFormatFrozenByMatches } application =>
                 (StatusCodes.Status409Conflict, "Tie format frozen by matches", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.CupTreeRebuildRequiresShape } application =>
+                (StatusCodes.Status400BadRequest, "Cup tree rebuild requires shape", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.CupTreeManualRoundForbidden } application =>
+                (StatusCodes.Status409Conflict, "Manual round forbidden on cup tree", application.Code),
+            ApplicationFailureException { Code: RulesErrorCodes.EntryRulesInvalid } application =>
+                (StatusCodes.Status409Conflict, "Entry rules invalid", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.MediaNotFound } application =>
                 (StatusCodes.Status400BadRequest, "Media not found", application.Code),
             ApplicationFailureException application =>

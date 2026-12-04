@@ -28,10 +28,12 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
             standingRules: null,
             new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()));
         var stage = Stage.Create(competitionId, new StageName("Cup"), regulation, _clock);
+        var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), regulation, _clock);
+        downstream.AddRound("SF", _clock);
+        downstream.AddSlot("SF1-A");
         var round = stage.AddRound("R1", tieFormat: null, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
-        stage.AddSlot("SF1-A");
         const string pairKey = "P1";
         stage.ReplaceBracketPairs([new BracketPair(pairKey, "KO-A", "KO-B")]);
         var home = EntryId.New();
@@ -53,14 +55,15 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
                 new ProgressionPath(
                     pairKey,
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new ProgressionDestination(downstream.Id, "SF1-A"))
             ]),
-            _clock);
+            _clock,
+            [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, [stage, downstream], _clock);
 
-        var results = ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
+        var results = ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
         results.Should().ContainSingle();
-        stage.FindSlot("SF1-A")!.EntryId.Should().Be(home);
+        downstream.FindSlot("SF1-A")!.EntryId.Should().Be(home);
     }
 }
