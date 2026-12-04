@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Sorties rail — authoring Intentions (not Expand paths).
 // Population paths are the routes; Sorties are the intents.
@@ -32,7 +33,7 @@ export type SortiesFeedRow = {
   sortSecondary: string;
 };
 
-type Translate = (key: string, opts?: Record<string, unknown>) => string;
+type Translate = DynamicTranslate;
 
 function stagePeerOrder(data: StructureView, stageId: string): number {
   const index = data.stages.findIndex((s) => s.stageId === stageId);

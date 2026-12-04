@@ -67,6 +67,7 @@ import {
 import { MAX_COMPETITION_TEAMS } from './regulationEntryRules';
 import './regulation.css';
 
+import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
 const CARD_SWATCH: Record<DisciplinaryType, string> = {
   Yellow: '#F5C518',
   Red: '#E11D48',
@@ -130,7 +131,7 @@ function familyDetail(
 
 function buildImpactMessage(
   preview: RegulationImpactPreview,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): ReactNode {
   return (
     <div className="regulation-impact">

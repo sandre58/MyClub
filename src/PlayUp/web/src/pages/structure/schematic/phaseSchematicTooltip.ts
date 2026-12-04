@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Structure schematic — case tooltip model (pure).
 // Rendering: buildSchematicCaseTooltip in phaseSchematic.tsx
@@ -5,7 +6,7 @@
 
 import type { SchematicFeedOrigin } from '../../../types';
 
-type Translate = (key: string, opts?: Record<string, unknown>) => string;
+type Translate = DynamicTranslate;
 
 export type SchematicCaseTooltipOriginKind = 'from' | 'draw' | 'affectation';
 

@@ -17,6 +17,7 @@ import {
   swissRoundCounts,
 } from '../matchs/swissRoundCounts';
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 export type TopologyCardFact = {
   id: string;
   icon: ReactNode;
@@ -25,7 +26,7 @@ export type TopologyCardFact = {
 
 export function topologyCardFacts(
   stage: StructureStageHubSummary,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): TopologyCardFact[] {
   const kind = stage.formatKind;
   const placesN = resolvePlacesN(stage);

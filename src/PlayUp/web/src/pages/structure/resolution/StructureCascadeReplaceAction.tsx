@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import {
   confirmCascadeReplace,
@@ -144,7 +145,7 @@ export function StructureCascadeReplaceAction({
 }
 
 function playedMatchLabel(
-  t: (key: string, params?: Record<string, string>) => string,
+  t: DynamicTranslate,
   match: CascadePlayedMatch,
   dialogStageId: string | null,
 ): string {

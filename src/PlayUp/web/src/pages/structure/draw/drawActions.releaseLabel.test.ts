@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type { StageDraw } from '../../../types';
 import {
   formatReleaseDrawnTeamsLabel,
@@ -14,7 +15,7 @@ const t = ((key: string, params?: Record<string, unknown>) => {
     return `Libérer les ${String(params?.n)} équipes tirées`;
   }
   return key;
-}) as Parameters<typeof formatReleaseDrawnTeamsLabel>[0];
+}) as DynamicTranslate;
 
 function cancelledDraw(
   id: string,

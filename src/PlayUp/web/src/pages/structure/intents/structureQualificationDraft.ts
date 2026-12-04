@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Qualification Intent drafts — Expand client preview (Qual population|place).
 // UX Place = Placement destination picker (Slot | Group).
@@ -336,7 +337,7 @@ export function expandOccurrences(
 export function occurrenceLabel(
   o: SourceOccurrence,
   ordinal: (n: number) => string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   const rank = ordinal(o.position);
   if (o.scope === 'Group') {
@@ -357,7 +358,7 @@ export function occurrenceLabel(
 export function summarizeIntentWho(
   draft: QualIntentDraft,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   let who = summarizeIntentWhoLegacy(draft, locale, t);
 
@@ -377,7 +378,7 @@ export function summarizeIntentWho(
 export function summarizeIntentWhoParts(
   draft: QualIntentDraft,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): { selection: string; scope: string } {
   const from = parsePositiveInt(draft.positionFrom) ?? 0;
   const to = parsePositiveInt(draft.positionTo) ?? 0;
@@ -409,7 +410,7 @@ function formatSelectionBadge(
   from: number,
   to: number,
   ord: (n: number) => string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   if (from === to) {
     return ord(from);
@@ -429,7 +430,7 @@ function formatSelectionBadge(
 function summarizeIntentWhoLegacy(
   draft: QualIntentDraft,
   locale: string,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   const from = parsePositiveInt(draft.positionFrom) ?? 0;
   const to = parsePositiveInt(draft.positionTo) ?? 0;

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import {
   confirmResolutionRelease,
@@ -159,13 +160,10 @@ export function StructureResolutionReleaseAction({
           <div>
             {causeKey ? (
               <p>
-                {t(
-                  causeKey,
-                  occupant?.indeterminacyCause === 'MatchNonJoue' &&
-                    occupant.actionMatchLabel?.trim()
-                    ? { match: occupant.actionMatchLabel.trim() }
-                    : undefined,
-                )}
+                {occupant?.indeterminacyCause === 'MatchNonJoue' &&
+                occupant.actionMatchLabel?.trim()
+                  ? t(causeKey, { match: occupant.actionMatchLabel.trim() })
+                  : t(causeKey)}
               </p>
             ) : null}
             {previewBody === null ? null : (
@@ -221,7 +219,9 @@ export function StructureResolutionReleaseAction({
                 'resolution.freshness.indeterminacy.MatchNonJoue.actionNamed' &&
               occupant?.actionMatchId
               ? t('resolution.freshness.indeterminacy.MatchNonJoue.action')
-              : t(secondaryNavigate.labelKey, secondaryNavigate.labelParams)
+              : secondaryNavigate.labelParams
+                ? t(secondaryNavigate.labelKey, secondaryNavigate.labelParams)
+                : t(secondaryNavigate.labelKey)
             : undefined
         }
         secondaryIcon={
@@ -256,7 +256,7 @@ export function StructureResolutionReleaseAction({
 }
 
 function detachedLabel(
-  t: (key: string, params?: Record<string, string>) => string,
+  t: DynamicTranslate,
   match: ResolutionReleaseDetachedMatch,
 ): string {
   const home = match.homeName?.trim();
@@ -275,7 +275,7 @@ function detachedLabel(
 }
 
 function affectedLabel(
-  t: (key: string, params?: Record<string, string>) => string,
+  t: DynamicTranslate,
   row: ResolutionReleaseAffectedOccupant,
   stageId: string,
 ): string {

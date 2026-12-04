@@ -49,7 +49,8 @@ import { MatchRulesPanel, StandingRulesPanel } from './regulationRulePanels';
 import { structureDeepLink } from '../structure/structureNavigation';
 import './regulation.css';
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
+type Translate = DynamicTranslate;
 
 function criterionLabel(criterion: RankingCriterion, t: Translate) {
   return t(`criteria.${criterion}`, { defaultValue: criterion });

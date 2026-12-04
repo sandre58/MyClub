@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import {
   confirmDefinitiveResolutionRelease,
@@ -151,8 +152,8 @@ function ReleaseBody({
   tErrors,
 }: {
   body: DefinitiveResolutionReleaseResponse;
-  t: (key: string, params?: Record<string, string>) => string;
-  tErrors: (key: string, params?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
+  tErrors: DynamicTranslate;
 }) {
   const places = primaryDefinitiveReleases(body);
   const populations = body.releases.filter((row) => row.sideEffect);
@@ -234,16 +235,13 @@ function ReleaseBody({
   );
 }
 
-function exclusionReason(
-  t: (key: string, params?: Record<string, unknown>) => string,
-  code: string,
-): string {
+function exclusionReason(t: DynamicTranslate, code: string): string {
   const label = t(code, { defaultValue: '' });
   return label.length > 0 ? label : code;
 }
 
 function detachedLabel(
-  t: (key: string, params?: Record<string, string>) => string,
+  t: DynamicTranslate,
   match: ResolutionReleaseDetachedMatch,
 ): string {
   const home = match.homeName?.trim();
@@ -262,7 +260,7 @@ function detachedLabel(
 }
 
 function affectedLabel(
-  t: (key: string, params?: Record<string, string>) => string,
+  t: DynamicTranslate,
   row: ResolutionReleaseAffectedOccupant,
 ): string {
   return t('resolution.release.affectedOccupantOtherPhase', {

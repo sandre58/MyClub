@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 /**
  * Readable lines for hub `drawCreateLaunch.blockDetail`.
  * Known fragments name a group, a pot, or teams already on the hub.
@@ -21,7 +22,7 @@ export type DrawCreateBlockDetailNames = {
   teamNameById: ReadonlyMap<string, string>;
 };
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+type Translate = DynamicTranslate;
 
 export function drawCreateBlockDetailNameIndex(input: {
   groups?: readonly { id: string; name: string }[] | null;

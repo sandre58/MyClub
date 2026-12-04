@@ -86,6 +86,7 @@ import {
 } from './structureNavigation';
 import './structure.css';
 
+import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
 /**
  * Structure hub — master-detail N1|N2 + graph mutations (dialogs).
  * Route `/structure`. Editing = dialogs only.
@@ -707,7 +708,7 @@ function outboundDestinations(stage: StructureStageHubSummary): string[] {
 
 function edgeLabelFromSource(
   source: StructureStageHubSummary,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   if (source.hasProgressionRules && source.progressionPathCount > 0) {
     return t('hub.edgeProgression', { count: source.progressionPathCount });

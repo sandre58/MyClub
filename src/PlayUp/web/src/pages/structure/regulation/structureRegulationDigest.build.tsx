@@ -25,7 +25,8 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+type Translate = DynamicTranslate;
 
 export type RegulationDigestToken = {
   key: string;

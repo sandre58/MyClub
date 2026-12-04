@@ -5,6 +5,7 @@
 // Backend supplies structural facts; SPA localizes side only (not RoundName).
 // -----------------------------------------------------------------------
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   SchematicCase,
   SchematicFormPosition,
@@ -12,10 +13,7 @@ import type {
   StructureFormatKind,
 } from '../../../types';
 
-export type PlaceTranslate = (
-  key: string,
-  opts?: Record<string, unknown>,
-) => string;
+export type PlaceTranslate = DynamicTranslate;
 
 /** Place destination grain: Cup SlotKey, Groups poule, or Forme. */
 export type PlaceGrain = 'slot' | 'group' | 'form';

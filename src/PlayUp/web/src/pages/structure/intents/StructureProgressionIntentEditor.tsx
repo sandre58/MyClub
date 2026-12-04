@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // -----------------------------------------------------------------------
 // Progression intent editor — round × outcome → destination place map.
 // Extracted from StructureProgressionDialog (C7, constant behavior).
@@ -99,7 +100,7 @@ function pairPlaceMapLabel(
 function fixturePlaceMapLabel(
   fixture: StageFixture,
   index: number,
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): PlaceMapSourceLabel {
   const primary = t('progression.matchOrdinal', { n: index + 1 });
   const a = fixture.slotAKey?.trim();

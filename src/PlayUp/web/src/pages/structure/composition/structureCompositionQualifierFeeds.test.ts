@@ -61,7 +61,7 @@ describe('compositionQualifierFeedGroups', () => {
     const groups = compositionQualifierFeedGroups({
       data,
       inbound,
-      t: (key, opts) =>
+      t: (key: string, opts?: Record<string, unknown>) =>
         key === 'fiche.rule.contextGroup' ? `Poule ${opts?.group}` : key,
       intentFallbackGroups: [],
     });
@@ -83,7 +83,7 @@ describe('compositionQualifierFeedGroups', () => {
     const groupsWithEntry = compositionQualifierFeedGroups({
       data,
       inbound: inboundWithEntry,
-      t: (key, opts) =>
+      t: (key: string, opts?: Record<string, unknown>) =>
         key === 'fiche.rule.contextGroup' ? `Poule ${opts?.group}` : key,
       intentFallbackGroups: [],
     });

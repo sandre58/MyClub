@@ -5,8 +5,9 @@ import {
 } from '../../../design-system/icons/contentIcons';
 import type { DrawReadinessChecklistItem } from './drawUi';
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 function readinessFactualLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
   item: DrawReadinessChecklistItem,
 ): string {
   const prefix = 'fiche.operational.draw.readiness';

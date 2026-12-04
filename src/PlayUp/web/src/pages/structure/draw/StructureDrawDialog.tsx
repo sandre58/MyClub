@@ -97,6 +97,7 @@ import {
 import { ApiError } from '../../../api/http';
 import { persistentStructureMutationSotHref } from '../../../persistentStructureMutationSot';
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 function resolveDrawKindForFormat(
   format: StructureFormatKind | null | undefined,
 ): 'Group' | 'Slot' | null {
@@ -1395,7 +1396,7 @@ function cancelledDrawReleaseReason(
   executionNumber: number,
   activeDraw: StageDraw | null,
   releaseHold: 'publishedDraw' | 'attachedMatches' | null,
-  tDraw: (key: string, options?: Record<string, unknown>) => string,
+  tDraw: DynamicTranslate,
 ): string {
   if (releaseHold === 'publishedDraw') {
     return tDraw('releaseBlockedByPublishedDraw');

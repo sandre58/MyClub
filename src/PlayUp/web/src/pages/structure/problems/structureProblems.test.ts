@@ -1,7 +1,7 @@
-import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '../../../api';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import i18n from '../../../i18n';
 import enErrors from '../../../i18n/locales/en/errors.json';
 import enStructure from '../../../i18n/locales/en/structure.json';
@@ -56,7 +56,7 @@ const t = (
   return opts?.defaultValue ?? '';
 };
 
-const tStructure: TFunction<'structure'> = t as TFunction<'structure'>;
+const tStructure = t as DynamicTranslate;
 
 describe('formatStructureMutationMessage', () => {
   it('lists ready downstream consumer phase names on D1 refusal', () => {

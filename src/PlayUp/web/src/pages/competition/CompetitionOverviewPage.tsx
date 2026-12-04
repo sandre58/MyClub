@@ -83,6 +83,7 @@ import {
   TeamsIcon,
 } from '../../design-system/icons/contentIcons';
 
+import type { DynamicTranslate } from '../../i18n/dynamicTranslate';
 /**
  * Competition Overview — GET /competitions/{id}/overview.
  * Composes Read facts (prominence, situations, actions); does not recompute domain rules.
@@ -973,7 +974,7 @@ function SportUnitPanel({
 
 function sportUnitSubtitle(
   unit: OverviewSportUnit,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string {
   const unitLabel =
     unit.unitKind === 'Matchday' && unit.matchdayNumber != null
@@ -1524,7 +1525,7 @@ function buildStructureCondensedMetrics({
   matchdayCount,
   swissRoundCount,
 }: {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   formatKind: string | undefined;
   stages: OverviewView['operationalFocus']['stages'];
   stageNames: string[];
@@ -1606,7 +1607,7 @@ function buildStructureCondensedMetrics({
 /** Text facts for In-progress Regulation (points rendered separately as chips). */
 function buildGameRegulationTextFacts(
   rules: OverviewReferenceStageGameRules,
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
 ): string[] {
   const facts: string[] = [];
   const push = (value: string | null | undefined) => {

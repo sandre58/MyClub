@@ -1,6 +1,7 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 /** PageHead readiness pill — short nominal status (no pause variants). */
 export function structureReadinessHintTitle(args: {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   severity: 'error' | 'warning';
 }): string {
   return args.severity === 'error'
@@ -10,7 +11,7 @@ export function structureReadinessHintTitle(args: {
 
 /** @deprecated Use structureReadinessHintTitle */
 export function structureAnomalyHintTitle(args: {
-  t: (key: string, options?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
 }): string {
   return structureReadinessHintTitle({ ...args, severity: 'error' });
 }

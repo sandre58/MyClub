@@ -1,6 +1,7 @@
 import { useQuery, useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
 import {
   previewDefinitiveResolutionRelease,
@@ -153,10 +154,7 @@ function bannerRow(
   return [{ sourceId, preview, count }];
 }
 
-function exclusionReason(
-  t: (key: string, params?: Record<string, unknown>) => string,
-  code: string,
-): string {
+function exclusionReason(t: DynamicTranslate, code: string): string {
   const label = t(code, { defaultValue: '' });
   return label.length > 0 ? label : code;
 }

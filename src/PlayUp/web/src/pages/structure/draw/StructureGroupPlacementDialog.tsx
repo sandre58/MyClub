@@ -1,3 +1,4 @@
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // Manual group placement dialog. Cup placement stays in StructureManualPlacementDialog.
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -85,7 +86,7 @@ function resolveDialogMode(place: SchematicCase | null): DialogMode {
 }
 
 function formatGroupPickerLabel(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: DynamicTranslate,
   baseLabel: string,
   suffix: GroupStatusSuffix,
 ): string {

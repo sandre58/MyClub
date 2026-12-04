@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
   SchematicCase,
   SchematicConnection,
@@ -56,7 +57,7 @@ import {
 } from '../resolution/structureResolutionOccupants';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
-type Translate = (key: string, opts?: Record<string, unknown>) => string;
+type Translate = DynamicTranslate;
 type SchematicDensity = 'full' | 'crest' | 'compact';
 
 type PairLabel = {

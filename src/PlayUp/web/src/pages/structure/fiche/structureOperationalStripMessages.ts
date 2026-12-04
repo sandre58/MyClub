@@ -11,13 +11,14 @@ import type { StripOperationalMessageKind } from './structureOperationalStripUi'
 import type { TopologyDrawExecutionBadge } from '../draw/drawUi';
 import { isPlacementDrawLaunchSignal } from '../draw/drawUi';
 
+import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 export type StripMeterCopy = {
   text: string;
   kind: StripOperationalMessageKind;
 };
 
 export function resolvePlaceOccupancyMeterCopy(input: {
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   occupancyReady: boolean;
   unknownCapacity: boolean;
   capacity: number | null;
@@ -146,7 +147,7 @@ export function resolvePlaceOccupancyMeterCopy(input: {
 }
 
 export function resolveCompositionPopulationMeterCopy(input: {
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   current: number;
   capacity: number;
   presentationContext?: StructureDiagnosticPresentationContext;
@@ -202,7 +203,7 @@ export function resolveCompositionPopulationMeterCopy(input: {
 }
 
 export function resolveDrawPoolMeterCopy(input: {
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   filled: number;
   capacity: number | null;
   unknownCapacity: boolean;
@@ -233,7 +234,7 @@ export function entryRoundPlacementMessageKind(
 }
 
 export function resolveGroupsPlacementMeterCopy(input: {
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   gaugeRatio: { filled: number; capacity: number };
   presentationKind?: StripMeterCopy['kind'];
 }): { text: string; kind: StripMeterCopy['kind'] } {
@@ -261,7 +262,7 @@ export function resolveGroupsPlacementMeterCopy(input: {
 }
 
 export function resolveEntryRoundPlacementMeterCopy(input: {
-  t: (key: string, opts?: Record<string, unknown>) => string;
+  t: DynamicTranslate;
   gaugeRatio: { filled: number; capacity: number };
   blocksPhaseStart?: boolean;
   presentationKind?: StripMeterCopy['kind'];
