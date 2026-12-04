@@ -5,7 +5,10 @@ import {
   configureCompetitionCupTree,
   createIsolatedCompetition,
 } from './hostSeed';
-import { expectSchematicCupRounds, scrollSchematicToEnd } from './cup-tree-e2e-ui';
+import {
+  expectSchematicCupRounds,
+  scrollSchematicToEnd,
+} from './cup-tree-e2e-ui';
 
 test.use({ ...devices['Pixel 7'] });
 
@@ -29,7 +32,10 @@ test.describe('Coupe multi-tours — schémas Pixel 7 (Host + PostgreSQL)', () =
     await expectCupSlotsTextVisible(page);
   });
 
-  test('Schéma multi-tours 8 × 4 lisible sur Pixel 7', async ({ page, request }) => {
+  test('Schéma multi-tours 8 × 4 lisible sur Pixel 7', async ({
+    page,
+    request,
+  }) => {
     const competitionId = await createIsolatedCompetition(request, 'PX7 multi');
     const shell = await configureCompetitionCupTree(
       request,

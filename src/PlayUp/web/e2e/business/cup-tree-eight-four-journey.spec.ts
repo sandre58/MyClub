@@ -34,10 +34,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
   let stageId = '';
 
   test.beforeAll(async ({ request }) => {
-    competitionId = await createIsolatedCompetition(
-      request,
-      'E2E 8×4 PF',
-    );
+    competitionId = await createIsolatedCompetition(request, 'E2E 8×4 PF');
     const shell = await configureCompetitionCupTree(
       request,
       competitionId,
@@ -116,7 +113,9 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
   }) => {
     await sendPrepare(request, competitionId, stageId);
 
-    await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
+    await page.goto(
+      `/competitions/${competitionId}/structure?stage=${stageId}`,
+    );
     await expectSchematicCupRounds(page, 4);
     await expect(
       page.locator('.schematic-cup').getByText('Petite finale'),
@@ -125,11 +124,13 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     await expectCupSlotsTextVisible(page);
 
     await clickCreateMatchesInMatchesTile(page);
-    expect((await findFixtureMatchIds(request, stageId, 'P1')).length).toBeGreaterThan(
-      0,
-    );
+    expect(
+      (await findFixtureMatchIds(request, stageId, 'P1')).length,
+    ).toBeGreaterThan(0);
 
-    await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
+    await page.goto(
+      `/competitions/${competitionId}/structure?stage=${stageId}`,
+    );
     await clickCreateMatchesInMatchesTile(page);
     expect(
       (await findFixtureMatchIds(request, stageId, 'T2-P1')).length,
@@ -140,7 +141,9 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
 
     const pfMatches = await findFixtureMatchIds(request, stageId, 'PF-P1');
     expect(pfMatches.length).toBeGreaterThan(0);
-    await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
+    await page.goto(
+      `/competitions/${competitionId}/structure?stage=${stageId}`,
+    );
     await scrollSchematicToEnd(page);
     await expect(
       page.locator('.schematic-cup').getByText('Petite finale'),

@@ -108,6 +108,9 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
     });
     await selectConfrontationTile(page, 8);
     await expect(submit).toBeEnabled();
-    await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Annuler' })
+      .click();
   });
 });

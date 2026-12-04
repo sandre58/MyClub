@@ -56,7 +56,10 @@ export async function selectRoundCountTile(
   await radiogroup.getByRole('radio', { name: String(roundCount) }).click();
 }
 
-export async function setThirdPlace(page: Page, enabled: boolean): Promise<void> {
+export async function setThirdPlace(
+  page: Page,
+  enabled: boolean,
+): Promise<void> {
   const toggle = page
     .getByRole('dialog')
     .getByRole('switch', { name: 'Petite finale' });
@@ -78,7 +81,12 @@ export async function clickCreateMatchesInMatchesTile(
   const matches = page.getByRole('region', { name: 'Matchs' });
   const create = matches
     .getByRole('button', { name: 'Créer les matchs', exact: true })
-    .or(matches.getByRole('button', { name: 'Compléter les matchs', exact: true }));
+    .or(
+      matches.getByRole('button', {
+        name: 'Compléter les matchs',
+        exact: true,
+      }),
+    );
   await expect(create).toBeEnabled();
   const materializeResponse = page.waitForResponse(
     (response) =>
@@ -139,7 +147,9 @@ export async function overrideRoundSingleLeg(
   const dialog = page.getByRole('dialog', {
     name: /Format de confrontation/,
   });
-  await dialog.getByRole('button', { name: new RegExp(roundTabName, 'i') }).click();
+  await dialog
+    .getByRole('button', { name: new RegExp(roundTabName, 'i') })
+    .click();
   const overrideSwitch = dialog.getByRole('switch', {
     name: 'Surcharger ce tour',
   });
@@ -186,9 +196,7 @@ export async function applyProgressionFromOverview(page: Page): Promise<void> {
       response.url().includes('/apply-progression') &&
       response.status() === 204,
   );
-  await page
-    .getByRole('button', { name: 'Appliquer la progression' })
-    .click();
+  await page.getByRole('button', { name: 'Appliquer la progression' }).click();
   await applyProgression;
 }
 

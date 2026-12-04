@@ -1338,7 +1338,11 @@ export async function seedCupTreeTeams(
   const entryIds: string[] = [];
   for (let i = 1; i <= teamCount; i++) {
     entryIds.push(
-      await addNamedEntry(request, competitionId, `Équipe ${String(i).padStart(2, '0')}`),
+      await addNamedEntry(
+        request,
+        competitionId,
+        `Équipe ${String(i).padStart(2, '0')}`,
+      ),
     );
   }
   return entryIds;
@@ -1373,10 +1377,17 @@ export async function wireTerminalWinnerSortiesToPeer(
 ): Promise<void> {
   const overview = await readStageOverview(request, cupStageId);
   const terminalRound = [...overview.rounds]
-    .filter((round) => round.cupTreeRoundNumber != null && round.cupTreeRoundNumber > 0)
-    .sort((a, b) => (b.cupTreeRoundNumber ?? 0) - (a.cupTreeRoundNumber ?? 0))[0];
+    .filter(
+      (round) =>
+        round.cupTreeRoundNumber != null && round.cupTreeRoundNumber > 0,
+    )
+    .sort(
+      (a, b) => (b.cupTreeRoundNumber ?? 0) - (a.cupTreeRoundNumber ?? 0),
+    )[0];
   if (!terminalRound?.id) {
-    throw new Error(`Cup stage ${cupStageId} has no competitive terminal round.`);
+    throw new Error(
+      `Cup stage ${cupStageId} has no competitive terminal round.`,
+    );
   }
   const intent: Record<string, unknown> = {
     intentId: crypto.randomUUID(),
@@ -1532,7 +1543,9 @@ export async function findFixtureMatchIds(
       (row) => row.slotAKey === pair.slotAKey && row.slotBKey === pair.slotBKey,
     );
   if (!fixture) {
-    throw new Error(`No fixture found for pair ${pairKey} on stage ${stageId}.`);
+    throw new Error(
+      `No fixture found for pair ${pairKey} on stage ${stageId}.`,
+    );
   }
   return fixture.attachments
     .sort((a, b) => a.legIndex - b.legIndex)
