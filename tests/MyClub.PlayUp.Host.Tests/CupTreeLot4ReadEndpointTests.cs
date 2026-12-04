@@ -168,7 +168,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Get_structure_after_stage_start_does_not_offer_later_round_materializeAsync()
+    public async Task Get_structure_after_stage_start_offers_later_round_materialize_when_eligibleAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
@@ -186,17 +186,21 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             .EnumerateArray()
             .Select(action => action.GetProperty("code").GetString())
             .ToArray();
-        codes.Should().NotContain(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+        codes.Should().Contain(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
 
         using var structure = await client.GetAsync($"/competitions/{competitionId}/structure");
         using var structureDoc = JsonDocument.Parse(await structure.Content.ReadAsStringAsync());
         var materialize = structureDoc.RootElement.GetProperty("stages")[0].GetProperty("materialize");
-        materialize.GetProperty("commandEnabled").GetBoolean().Should().BeFalse();
+        materialize.GetProperty("commandEnabled").GetBoolean().Should().BeTrue();
         materialize.GetProperty("confrontations")
             .EnumerateArray()
             .Any(row => row.GetProperty("cupTreeRoundNumber").GetInt32() > 1 && row.GetProperty("eligible").GetBoolean())
             .Should()
-            .BeFalse();
+            .BeTrue();
+
+        var presentation = structureDoc.RootElement.GetProperty("stages")[0].GetProperty("matchProductionPresentation");
+        presentation.GetProperty("materialize").GetProperty("enabled").GetBoolean().Should().BeTrue();
+        presentation.GetProperty("materialize").GetProperty("visible").GetBoolean().Should().BeTrue();
     }
 
     [IntegrationFact]

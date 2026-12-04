@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Matches.Events;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Stages.Events;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -388,6 +389,109 @@ public sealed class CupTreeLot2ApplicationTests
         StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
         StartStage.Execute(stage, _clock);
         stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    [Fact]
+    public void MaterializeCupFromOccupiedSlots_materializes_round2_after_start_with_only_round1_8_4()
+    {
+        var (competition, stage) = ConfigureCupTree(8, 4, thirdPlace: false);
+        FillEntryRoundSlots(competition, stage, 8);
+        PrepareStage.Execute(stage, [stage], _clock);
+
+        Track(MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true));
+        var round1FixtureCount = RequireRound(stage, 1).Fixtures.Count;
+        RequireRound(stage, 2).Fixtures.Should().BeEmpty();
+
+        StartStage.Execute(stage, _clock);
+        stage.Status.Should().Be(StageStatus.Running);
+        var actShape = () => ReplaceCupShape.Execute(
+            competition,
+            stage,
+            stage.CupShape!.RoundCount,
+            stage.CupShape.ThirdPlaceEnabled,
+            _clock,
+            [stage]);
+        actShape.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+
+        var materialized = Track(MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            _matches,
+            _clock,
+            [stage],
+            planEntireRound: true));
+
+        materialized.CreatedMatches.Should().HaveCount(4);
+        RequireRound(stage, 1).Fixtures.Should().HaveCount(round1FixtureCount);
+        RequireRound(stage, 2).Fixtures.Should().HaveCount(4);
+        RequireRound(stage, 3).Fixtures.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void MaterializeCupFromOccupiedSlots_rejects_championship_running_stage()
+    {
+        var situation = TestCompetition.Create("Ch-Run", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.Championship());
+        var stage = situation.PreparePrimaryStageForMaterialization();
+        situation.Competition.Prepare(_clock);
+        situation.Competition.Start(_clock);
+        StartStage.Execute(stage, _clock);
+        stage.Status.Should().Be(StageStatus.Running);
+
+        var act = () => MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+    }
+
+    [Theory]
+    [InlineData(StageStatus.Suspended)]
+    [InlineData(StageStatus.Completed)]
+    public void MaterializeCupFromOccupiedSlots_rejects_cup_tree_when_stage_not_ready_or_running(StageStatus blockedStatus)
+    {
+        var (competition, stage) = ConfigureCupTree(8, 4, thirdPlace: false);
+        FillEntryRoundSlots(competition, stage, 8);
+        PrepareStage.Execute(stage, [stage], _clock);
+        Track(MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true));
+
+        StartStage.Execute(stage, _clock);
+        switch (blockedStatus)
+        {
+            case StageStatus.Suspended:
+                stage.Suspend(_clock);
+                break;
+            case StageStatus.Completed:
+                stage.Complete(_clock);
+                break;
+        }
+
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            _matches,
+            _clock,
+            [stage],
+            planEntireRound: true);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
     [Theory]

@@ -330,7 +330,7 @@ public static class MaterializeCupFromOccupiedSlots
         IReadOnlyList<Stage> competitionStages)
     {
         StageMaterializeGuard.EnsureCupCompetition(competition);
-        StageMaterializeGuard.EnsureStageReadyForMaterialize(stage);
+        StageMaterializeGuard.EnsureCupStageMaterializable(stage);
         StructureMaterializeExecutionGate.EnsureCupStage(stage);
         StructureMaterializeAttributionGate.EnsureCupStage(stage, pairKeys, competitionStages);
         StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);

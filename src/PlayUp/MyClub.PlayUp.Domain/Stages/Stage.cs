@@ -4136,12 +4136,19 @@ public sealed class Stage : AggregateRoot<StageId>
 
     private void EnsureMatchProductionMutable()
     {
-        if (Status is not (StageStatus.Draft or StageStatus.Ready))
+        if (Status is StageStatus.Draft or StageStatus.Ready)
         {
-            throw new DomainException(
-                $"Match production cannot be modified when status is '{Status}'.",
-                StageErrorCodes.StructureLocked);
+            return;
         }
+
+        if (CupShape is not null && Status is StageStatus.Running)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Match production cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
     }
 
     private void EnsureCanAddGroup()

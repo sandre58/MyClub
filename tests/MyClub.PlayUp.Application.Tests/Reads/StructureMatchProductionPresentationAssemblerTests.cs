@@ -1064,6 +1064,50 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
+    public void Cup_tree_running_with_eligible_downstream_round_shows_actionable_materialize()
+    {
+        var competition = CreateCompetition.Execute("CupTree-Run-Matchs", _clock);
+        var configured = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(8, 4, thirdPlaceEnabled: false),
+            _clock,
+            []);
+        var stage = configured.Stage;
+        var entryCount = 16;
+        var entries = new List<EntryId>(entryCount);
+        for (var i = 0; i < entryCount; i++)
+        {
+            entries.Add(competition.AddEntry(TeamId.New(), $"Team {i + 1}", _clock).Id);
+        }
+
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entryCount; i++)
+        {
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
+        PrepareStage.Execute(stage, [stage], _clock);
+        MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        StartStage.Execute(stage, _clock);
+
+        var presentation = StructureViewAssembler.Assemble(competition, [stage]).Stages[0]
+            .MatchProductionPresentation!;
+
+        presentation.Materialize.Visible.Should().BeTrue();
+        presentation.Materialize.Enabled.Should().BeTrue();
+        presentation.FrozenPartial.Should().BeNull();
+        presentation.Materialize.DisabledReason.Should().BeNull();
+    }
+
+    [Fact]
     public void Suspended_with_matches_keeps_dematerialize_visible_but_disabled()
     {
         var situation = TestCompetition.Create("Cup", _clock)
