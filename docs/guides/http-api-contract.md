@@ -626,9 +626,9 @@ Removes a Draft/Ready stage (not the last stage; not when matches are attached).
 { "name": "SF", "numberOfLegs": 2, "aggregateScoring": true }
 ```
 
-`numberOfLegs` / `aggregateScoring` optional. Omit legs to leave the Round without an explicit TieFormat (stage regulation default may still apply at Domain add). **Effective contract:** null `Round.TieFormat` means **OneLeg** for materialize / draw / prepare / progression; **TwoLegs** only when explicit (`numberOfLegs: 2`). `numberOfLegs` must be `1` or `2` when set.
+`numberOfLegs` / `aggregateScoring` optional. Omit legs to store no round override (`Round.TieFormat` stays null). **Effective contract (live inheritance):** effective legs and rules for materialize / draw / prepare / progression come from `TieFormat.ResolveEffective` / `Stage.ResolveEffectiveTieFormat` — stored round TieFormat when set, otherwise the stage regulation default (`defaultTieFormat`), otherwise single leg (`TieFormat.DefaultOneLeg`). `numberOfLegs` must be `1` or `2` when set.
 
-Structure hub (`StructureViewDto.stages[]`) projects `confrontationSegments` when `hasTieFormat` and the stage has rounds: consecutive rounds that share the same effective TieFormat (legs + aggregate / away goals / tie ET / TAB) are grouped. Flat `numberOfLegs` / tie flags remain the **first** segment (or stage default when there are no rounds). `defaultTieFormat` projects the stage regulation TieFormat (AddRound copy source), independent of segments. SPA Règlement uses multiple segments for an aggregate Confrontation line; a single segment keeps the token row.
+Structure hub (`StructureViewDto.stages[]`) projects `confrontationSegments` when `hasTieFormat` and the stage has rounds: consecutive rounds that share the same effective TieFormat (legs + aggregate / away goals / tie ET / TAB) are grouped. Flat `numberOfLegs` / tie flags remain the **first** segment (or stage default when there are no rounds). `defaultTieFormat` projects the stage regulation TieFormat (inheritance source for rounds without an override; not copied when a round is added), independent of segments. SPA Règlement uses multiple segments for an aggregate Confrontation line; a single segment keeps the token row.
 
 ```json
 { "roundId": "<guid>", "name": "SF" }
@@ -648,19 +648,20 @@ Replaces or clears the **stage default** TieFormat (`clear: true` clears).
 }
 ```
 
-**Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+**Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
-| Draft | any | **204** | persisted; stays Draft |
+| Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
+| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
-| Running / Completed | any | **409** `Stage.StructureLocked` | unchanged |
+| Running, Suspended, or Completed | any | **409** `Stage.StructureLocked` | unchanged |
 
 #### `PUT /stages/{stageId}/rounds/{roundId}/tie-format` → 204 No Content
 
-Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** always; **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running / Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
+Replaces or clears a **Round** TieFormat (same body shape as stage default). **Draft** when the competition is not Running or Suspended; a Draft phase under a Running or Suspended competition → **409** `Application.StructureNotMutable`. **Ready** only when the effective default and every round's effective TieFormat stay unchanged (otherwise **409** `Stage.StructureLocked`). **Ready with attached matches** → **409** `Application.TieFormatFrozenByMatches` for any call, including no-effect payloads. **Running, Suspended, or Completed** → **409** `Stage.StructureLocked`. The Structure hub does not expose `ReplaceDefaultTieFormat` / `ReplaceRoundTieFormat` on **Ready** phases (Modifier is Draft-only).
 
 #### `PUT /stages/{stageId}/tie-format-edits` → 204 No Content
 
@@ -683,11 +684,12 @@ When `replaceDefault` is `true`, `default` is required (otherwise **400** `Appli
 
 | Phase | Edit | HTTP | Effect |
 |---|---|---|---|
-| Draft | any | **204** | persisted; stays Draft |
+| Draft, competition not Running/Suspended | any | **204** | persisted; stays Draft |
+| Draft, competition Running or Suspended | any | **409** `Application.StructureNotMutable` | unchanged |
 | Ready, no matches | no effective change | **204** | persisted; stays Ready; no `StageRevertedToDraft` |
 | Ready, no matches | effective change | **409** `Stage.StructureLocked` | unchanged |
 | Ready, with matches | any (including no-effect) | **409** `Application.TieFormatFrozenByMatches` | unchanged |
-| Running / Completed | any | **409** `Stage.StructureLocked` | unchanged |
+| Running, Suspended, or Completed | any | **409** `Stage.StructureLocked` | unchanged |
 
 A **no-effect** edit leaves the effective stage default and each round's effective TieFormat (per `Stage.ResolveEffectiveTieFormat`) unchanged — e.g. clearing a round override that matches the default, or replacing the default with an equivalent value.
 
@@ -1258,7 +1260,7 @@ ProblemDetails extensions:
 
 ### Other Application codes (400 by default)
 
-Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
+Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, `TieFormatFrozenByMatches`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
 
 Overview from-slots readiness is projected only when an opportunity exists (occupied uncovered slots). It does **not** leave a standing regulation blocker `InsufficientOccupiedSlots` when slots are still empty during early Cup construction.
 
