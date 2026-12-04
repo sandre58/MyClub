@@ -36,6 +36,15 @@ describe('compareNaturalStrings', () => {
     expect(compareNaturalStrings('p1', 'P1')).not.toBe(0);
   });
 
+  it('treats only ASCII digits as numeric runs', () => {
+    const fullwidthDigitOne = 'P\uFF11';
+    expect(compareBracketPairKeys('P1', fullwidthDigitOne)).not.toBe(0);
+    expect(compareBracketPairKeys('P2', fullwidthDigitOne)).not.toBe(0);
+    expect(compareBracketPairKeys('P9', 'P10')).toBeLessThan(0);
+    expect(compareBracketPairKeys('P10', 'P\u0662')).toBeLessThan(0);
+    expect(compareBracketPairKeys('P\uFF12', 'P10')).toBeGreaterThan(0);
+  });
+
   it('orders large digit runs without precision loss', () => {
     const fiftyNines = '9'.repeat(50);
     const oneAndZeros = `1${'0'.repeat(49)}`;

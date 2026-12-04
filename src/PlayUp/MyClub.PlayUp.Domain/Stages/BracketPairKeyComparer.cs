@@ -41,16 +41,16 @@ public static class BracketPairKeyComparer
             var charX = x[indexX];
             var charY = y[indexY];
 
-            if (char.IsDigit(charX) && char.IsDigit(charY))
+            if (IsAsciiDigit(charX) && IsAsciiDigit(charY))
             {
                 var startX = indexX;
-                while (indexX < x.Length && char.IsDigit(x[indexX]))
+                while (indexX < x.Length && IsAsciiDigit(x[indexX]))
                 {
                     indexX++;
                 }
 
                 var startY = indexY;
-                while (indexY < y.Length && char.IsDigit(y[indexY]))
+                while (indexY < y.Length && IsAsciiDigit(y[indexY]))
                 {
                     indexY++;
                 }
@@ -96,6 +96,8 @@ public static class BracketPairKeyComparer
 
         return left.CompareTo(right, StringComparison.Ordinal);
     }
+
+    private static bool IsAsciiDigit(char value) => value is >= '0' and <= '9';
 
     private static ReadOnlySpan<char> TrimLeadingZeros(ReadOnlySpan<char> digits)
     {

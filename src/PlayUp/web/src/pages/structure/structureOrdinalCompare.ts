@@ -11,3 +11,10 @@ export function compareOrdinal(a: string, b: string): number {
   }
   return 0;
 }
+
+/** Bracket-pair order for progression Expand (ordinal PairKey, same as the intent editor). */
+export function orderBracketPairsForProgressionExpand<
+  T extends { pairKey: string },
+>(bracketPairs: readonly T[]): T[] {
+  return [...bracketPairs].sort((a, b) => compareOrdinal(a.pairKey, b.pairKey));
+}

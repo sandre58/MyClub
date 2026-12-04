@@ -86,6 +86,17 @@ public sealed class BracketPairKeyComparerTests
     }
 
     [Fact]
+    public void Compare_treats_only_ascii_digits_as_numeric_runs()
+    {
+        const string fullwidthDigitOne = "P\uFF11";
+        BracketPairKeyComparer.Compare("P1", fullwidthDigitOne).Should().NotBe(0);
+        BracketPairKeyComparer.Compare("P2", fullwidthDigitOne).Should().NotBe(0);
+        BracketPairKeyComparer.Compare("P9", "P10").Should().BeNegative();
+        BracketPairKeyComparer.Compare("P10", "P\u0662").Should().BeNegative();
+        BracketPairKeyComparer.Compare("P\uFF12", "P10").Should().BePositive();
+    }
+
+    [Fact]
     public void Compare_handles_null_pair_keys()
     {
         BracketPairKeyComparer.Compare(null, "P1").Should().BeNegative();
