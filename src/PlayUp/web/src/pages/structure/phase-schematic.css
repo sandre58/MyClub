@@ -687,7 +687,7 @@
 }
 
 .schematic-cup__pair-ordinal-bg {
-  fill: var(--color-canvas);
+  fill: var(--color-surface-secondary);
 }
 
 .schematic-cup__pair-ordinal {

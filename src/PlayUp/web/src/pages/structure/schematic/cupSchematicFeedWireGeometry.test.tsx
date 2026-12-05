@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import i18n from '../../../i18n';
@@ -21,6 +24,11 @@ import {
 import { PhaseSchematic } from './phaseSchematic';
 
 await i18n.changeLanguage('fr');
+
+const phaseSchematicCss = readFileSync(
+  join(fileURLToPath(import.meta.url), '../../phase-schematic.css'),
+  'utf8',
+);
 
 const m = {
   slotH: 48,
@@ -118,7 +126,10 @@ describe('cupSchematicFeedWireGeometry', () => {
     expect(ds.size).toBe(feedDs.length + wireDs.length);
   });
 
-  it('places pair ordinals centered on the outgoing horizontal with canvas backing', () => {
+  it('places pair ordinals centered on the outgoing horizontal with schematic panel backing', () => {
+    expect(phaseSchematicCss).toMatch(
+      /\.schematic-cup__pair-ordinal-bg\s*\{[^}]*fill:\s*var\(--color-surface-secondary\)/,
+    );
     const schematic = hostFixture as StageSchematic;
     const { container } = render(
       <PhaseSchematic schematic={schematic} terminal />,
@@ -128,7 +139,7 @@ describe('cupSchematicFeedWireGeometry', () => {
       '.schematic-cup__pair-ordinal-wrap',
     )) {
       const text = wrap.querySelector('.schematic-cup__pair-ordinal');
-      const bg = wrap.querySelector('.schematic-cup__pair-ordinal-bg');
+      const bg = wrap.querySelector('rect.schematic-cup__pair-ordinal-bg');
       if (!text || !bg) {
         continue;
       }
