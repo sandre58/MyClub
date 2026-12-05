@@ -14,6 +14,7 @@ import {
   cupPairOrdinalLeftOfJunctionX,
   CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   cupPairWireExitEndX,
+  cupSchematicPairOrdinalShortLabel,
   cupSlotLeftX,
   cupSlotWireStartX,
   CUP_SLOT_WIRE_INSET,
@@ -41,13 +42,29 @@ const m = {
   slotColW: 148,
 };
 
-const mCompact = {
+const mCrest = {
   slotH: 34,
   pairGap: 5,
   groupGap: 12,
   colGap: 64,
   slotColW: 112,
 };
+
+const mCompact = {
+  slotH: 28,
+  pairGap: 4,
+  groupGap: 10,
+  colGap: 52,
+  slotColW: 88,
+};
+
+function cupOrdinalVisibleText(el: Element): string {
+  return [...el.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent ?? '')
+    .join('')
+    .trim();
+}
 
 describe('cupSchematicFeedWireGeometry', () => {
   it('renders feed wire endpoints on slot column edges, not inside slots', () => {
@@ -129,20 +146,24 @@ describe('cupSchematicFeedWireGeometry', () => {
     expect(ds.size).toBe(feedDs.length + wireDs.length);
   });
 
-  it('places pair ordinals left of the junction bar at outgoing wire height', () => {
+  it('shortens schematic wire ordinals to the within-round Pn label', () => {
+    expect(cupSchematicPairOrdinalShortLabel('P4')).toBe('P4');
+    expect(cupSchematicPairOrdinalShortLabel('T2-P1')).toBe('P1');
+    expect(cupSchematicPairOrdinalShortLabel('T4-P1')).toBe('P1');
+    expect(cupSchematicPairOrdinalShortLabel('PF-P1')).toBe('P1');
+  });
+
+  it('places every pair ordinal left of the junction bar at outgoing wire height', () => {
     expect(phaseSchematicCss).not.toMatch(/\.schematic-cup__pair-ordinal-bg/);
     const schematic = hostFixture as StageSchematic;
     const { container } = render(
       <PhaseSchematic schematic={schematic} terminal />,
     );
-    let checked = 0;
-    for (const text of container.querySelectorAll(
-      '.schematic-cup__pair-ordinal',
-    )) {
-      const content = text.textContent ?? '';
-      if (!/^T[23]-P\d+$/.test(content) && content !== 'PF-P1') {
-        continue;
-      }
+    const ordinals = container.querySelectorAll('.schematic-cup__pair-ordinal');
+    expect(ordinals.length).toBeGreaterThan(0);
+    for (const text of ordinals) {
+      const shortLabel = cupOrdinalVisibleText(text);
+      expect(shortLabel).toMatch(/^P\d+$/);
       const wire = text.parentElement
         ?.querySelector('.schematic-cup__wire-line')
         ?.getAttribute('d');
@@ -157,19 +178,31 @@ describe('cupSchematicFeedWireGeometry', () => {
       expect(text.getAttribute('text-anchor')).toBe('end');
       const wireStart = parseWirePath(wire!).find((seg) => seg.kind === 'M')?.x;
       expect(wireStart).toBeDefined();
-      const half = estimatePairOrdinalHalfWidth(content, 'full');
+      const compactTight = text.classList.contains(
+        'schematic-cup__pair-ordinal--compact-tight',
+      );
+      const density = compactTight
+        ? 'compact'
+        : ((container
+            .querySelector('.schematic-cup--multi')
+            ?.getAttribute('data-cup-density') as
+            'full' | 'crest' | 'compact') ?? 'full');
+      const half = estimatePairOrdinalHalfWidth(
+        shortLabel,
+        density,
+        compactTight,
+      );
+      expect(labelX).toBeCloseTo(cupPairOrdinalAnchorX(junctionX), 0);
+      expect(labelX).toBeLessThanOrEqual(
+        junctionX - CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+      );
       expect(labelX - half * 2).toBeGreaterThanOrEqual(wireStart!);
-      if (labelX <= junctionX) {
-        expect(labelX).toBeCloseTo(cupPairOrdinalLeftOfJunctionX(junctionX), 0);
-      }
       expect(labelY).toBeCloseTo(outgoing!.y, 0);
       expect(text.getAttribute('dominant-baseline')).toBe('middle');
-      expect(
-        container.querySelector('.schematic-cup__pair-ordinal-bg'),
-      ).toBeNull();
-      checked += 1;
+      const fullKey = text.querySelector('title')?.textContent?.trim();
+      expect(fullKey?.length).toBeGreaterThan(0);
+      expect(text.getAttribute('aria-label')).toBe(fullKey);
     }
-    expect(checked).toBeGreaterThan(0);
   });
 
   it('draws an outgoing horizontal for first-round pairs without a downstream column', () => {
@@ -206,21 +239,21 @@ describe('cupSchematicFeedWireGeometry', () => {
     }
   });
 
-  it('fits pair ordinals left of the junction at full, crest and compact metrics', () => {
+  it('fits short ordinals left of the junction at full, crest and compact metrics', () => {
     const densities = [
       { metrics: m, density: 'full' as const },
-      { metrics: mCompact, density: 'crest' as const },
+      { metrics: mCrest, density: 'crest' as const },
       { metrics: mCompact, density: 'compact' as const },
     ];
     for (const { metrics, density } of densities) {
       const junction = cupJunctionX(0, metrics);
       const wireStart = cupSlotWireStartX(0, metrics);
-      for (const pairKey of ['P1', 'T2-P1', 'T4-P1'] as const) {
+      for (const shortLabel of ['P1', 'P2', 'P4'] as const) {
         expect(
           cupPairOrdinalFitsLeftOfJunction(
             junction,
             wireStart,
-            pairKey,
+            shortLabel,
             density,
           ),
         ).toBe(true);
@@ -228,12 +261,24 @@ describe('cupSchematicFeedWireGeometry', () => {
     }
   });
 
-  it('anchors compact pair ordinals against the junction with margin', () => {
+  it('reports when an ordinal cannot fit the hook opening', () => {
+    expect(cupPairOrdinalFitsLeftOfJunction(30, 10, 'P999', 'full')).toBe(
+      false,
+    );
+    const junction = cupJunctionX(0, m);
+    const wireStart = cupSlotWireStartX(0, m);
+    expect(
+      cupPairOrdinalFitsLeftOfJunction(junction, wireStart, 'P1', 'full'),
+    ).toBe(true);
+  });
+
+  it('anchors compact pair ordinals on the junction without shifting right', () => {
     const junction = cupJunctionX(0, mCompact);
     const wireStart = cupSlotWireStartX(0, mCompact);
-    const labelX = cupPairOrdinalAnchorX(junction, wireStart, 'P1', 'compact');
-    expect(labelX).toBeLessThanOrEqual(
+    const labelX = cupPairOrdinalAnchorX(junction);
+    expect(labelX).toBeCloseTo(
       cupPairOrdinalLeftOfJunctionX(junction, CUP_PAIR_ORDINAL_JUNCTION_MARGIN),
+      0,
     );
     const half = estimatePairOrdinalHalfWidth('P1', 'compact');
     expect(labelX - half * 2).toBeGreaterThanOrEqual(wireStart);

@@ -34,7 +34,9 @@ import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
 import {
   buildOrthoFeedWirePath,
   cupPairOrdinalAnchorX,
-  cupPairOrdinalLeftOfJunctionX,
+  cupPairOrdinalFitsLeftOfJunction,
+  cupSchematicPairOrdinalShortLabel,
+  CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   cupPairWireExitEndX,
   cupSlotWireStartX,
   cupTerminalWireEndX,
@@ -1182,23 +1184,57 @@ function PairOrdinalText({
   y,
   textAnchor = 'start',
   productionState,
+  density,
+  wireStartX,
+  junctionX,
 }: {
   label: PairLabel;
   x: number;
   y: number;
   textAnchor?: 'start' | 'middle' | 'end';
   productionState?: CupPairOrdinalState;
+  density: SchematicDensity;
+  wireStartX: number;
+  junctionX: number;
 }) {
+  const shortLabel = cupSchematicPairOrdinalShortLabel(label.pairKey);
+  const compactTight =
+    density === 'compact' &&
+    !cupPairOrdinalFitsLeftOfJunction(
+      junctionX,
+      wireStartX,
+      shortLabel,
+      density,
+      CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+      2,
+      false,
+    ) &&
+    cupPairOrdinalFitsLeftOfJunction(
+      junctionX,
+      wireStartX,
+      shortLabel,
+      density,
+      CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+      2,
+      true,
+    );
   return (
     <text
       x={x}
       y={y}
       textAnchor={textAnchor}
       dominantBaseline="middle"
-      className="schematic-cup__pair-ordinal"
+      className={[
+        'schematic-cup__pair-ordinal',
+        compactTight ? 'schematic-cup__pair-ordinal--compact-tight' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-production-state={productionState}
+      aria-label={label.pairKey}
     >
-      {label.pairKey}
+      <title>{label.pairKey}</title>
+      {shortLabel}
     </text>
   );
 }
@@ -1327,7 +1363,8 @@ function CupMultiRoundSchematic({
       })}
     >
       <div
-        className="schematic-cup schematic-cup--multi"
+        className={`schematic-cup schematic-cup--multi schematic-cup--${density}`}
+        data-cup-density={density}
         style={{ height, width }}
       >
         {columns.map((colCases, col) => {
@@ -1496,14 +1533,12 @@ function CupMultiRoundSchematic({
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={cupPairOrdinalAnchorX(
-                            xMid,
-                            xWire,
-                            label.pairKey,
-                            density,
-                          )}
+                          x={cupPairOrdinalAnchorX(xMid)}
                           y={mid}
                           textAnchor="end"
+                          density={density}
+                          wireStartX={xWire}
+                          junctionX={xMid}
                           productionState={resolvePairOrdinalState(
                             conn,
                             label,
@@ -1530,10 +1565,6 @@ function CupMultiRoundSchematic({
                 const label = labelFromConnection(thirdPlaceConn);
                 const exitEndX =
                   pfColumnLeft + m.slotColW + m.colGap - CUP_SLOT_WIRE_INSET;
-                const labelX =
-                  label != null
-                    ? cupPairOrdinalAnchorX(xMid, xWire, label.pairKey, density)
-                    : cupPairOrdinalLeftOfJunctionX(xMid);
                 return (
                   <>
                     <path
@@ -1543,9 +1574,12 @@ function CupMultiRoundSchematic({
                     {label ? (
                       <PairOrdinalText
                         label={label}
-                        x={labelX}
+                        x={cupPairOrdinalAnchorX(xMid)}
                         y={mid}
                         textAnchor="end"
+                        density={density}
+                        wireStartX={xWire}
+                        junctionX={xMid}
                         productionState={resolvePairOrdinalState(
                           thirdPlaceConn,
                           label,

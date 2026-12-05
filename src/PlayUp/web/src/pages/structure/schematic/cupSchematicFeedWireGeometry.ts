@@ -36,37 +36,39 @@ export function cupPairOrdinalLeftOfJunctionX(
   return junctionX - margin;
 }
 
+/** Right edge of the on-wire ordinal (`textAnchor` end), flush left of the junction bar. */
 export function cupPairOrdinalAnchorX(
   junctionX: number,
-  wireStartX: number,
-  pairKey: string,
-  density: 'full' | 'crest' | 'compact',
   margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
-  wireClearance = 2,
 ): number {
-  const half = estimatePairOrdinalHalfWidth(pairKey, density);
-  const preferred = cupPairOrdinalLeftOfJunctionX(junctionX, margin);
-  const minRight = wireStartX + wireClearance + half * 2;
-  return Math.max(preferred, minRight);
+  return cupPairOrdinalLeftOfJunctionX(junctionX, margin);
+}
+
+/** Cup schematic wire label — short ordinal within the round (column shows the round). */
+export function cupSchematicPairOrdinalShortLabel(pairKey: string): string {
+  const trimmed = pairKey.trim();
+  const match = trimmed.match(/(?:^|-)P(\d+)$/i);
+  if (match) {
+    return `P${match[1]}`;
+  }
+  return trimmed;
 }
 
 export function cupPairOrdinalFitsLeftOfJunction(
   junctionX: number,
   wireStartX: number,
-  pairKey: string,
+  displayLabel: string,
   density: 'full' | 'crest' | 'compact',
   margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   wireClearance = 2,
+  compactTight = false,
 ): boolean {
-  const labelX = cupPairOrdinalAnchorX(
-    junctionX,
-    wireStartX,
-    pairKey,
+  const labelX = cupPairOrdinalAnchorX(junctionX, margin);
+  const half = estimatePairOrdinalHalfWidth(
+    displayLabel,
     density,
-    margin,
-    wireClearance,
+    compactTight,
   );
-  const half = estimatePairOrdinalHalfWidth(pairKey, density);
   const labelLeft = labelX - half * 2;
   return labelLeft >= wireStartX + wireClearance;
 }
@@ -111,11 +113,18 @@ const ORDINAL_CHAR_WIDTH: Record<'full' | 'crest' | 'compact', number> = {
   compact: 6.8,
 };
 
+const ORDINAL_CHAR_WIDTH_COMPACT_TIGHT = 5.4;
+
 export function estimatePairOrdinalHalfWidth(
-  pairKey: string,
+  displayLabel: string,
   density: 'full' | 'crest' | 'compact',
+  compactTight = false,
 ): number {
-  return (pairKey.length * ORDINAL_CHAR_WIDTH[density]) / 2;
+  const perChar =
+    density === 'compact' && compactTight
+      ? ORDINAL_CHAR_WIDTH_COMPACT_TIGHT
+      : ORDINAL_CHAR_WIDTH[density];
+  return (displayLabel.length * perChar) / 2;
 }
 
 export function countHorizontalSegmentsToX(

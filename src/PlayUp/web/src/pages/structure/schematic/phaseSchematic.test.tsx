@@ -13,7 +13,8 @@ import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
   cupPairOrdinalAnchorX,
   cupJunctionX,
-  cupSlotWireStartX,
+  cupSchematicPairOrdinalShortLabel,
+  CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   cupPairWireExitEndX,
   cupTerminalWireEndX,
   lastHorizontalWireSegment,
@@ -85,6 +86,20 @@ function renderFeedWireCount(
       '.schematic-cup__feed-wire[data-feed-outcome="Loser"]',
     ),
   ).toHaveLength(0);
+}
+
+function cupOrdinalVisibleText(el: Element): string {
+  return [...el.childNodes]
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent ?? '')
+    .join('')
+    .trim();
+}
+
+function cupWireOrdinal(pairKey: string): Element | null {
+  return document.querySelector(
+    `.schematic-cup__pair-ordinal[aria-label="${pairKey}"]`,
+  );
 }
 
 function cupSchematic(overrides?: Partial<StageSchematic>): StageSchematic {
@@ -191,8 +206,8 @@ describe('PhaseSchematic', () => {
       />,
     );
     expect(container.querySelector('.schematic-cup__trophy')).toBeNull();
-    expect(screen.getByText('P1')).toBeInTheDocument();
-    expect(screen.getByText('P4')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
+    expect(cupWireOrdinal('P4')).not.toBeNull();
     const wireDs = [
       ...container.querySelectorAll('.schematic-cup__wire-line'),
     ].map((el) => el.getAttribute('d') ?? '');
@@ -205,14 +220,11 @@ describe('PhaseSchematic', () => {
       const outgoing = lastHorizontalWireSegment(d);
       expect(outgoing?.x2).toBeCloseTo(exitEnd, 0);
     }
-    const p1 = screen.getByText('P1');
+    const p1 = cupWireOrdinal('P1')!;
+    expect(p1).not.toBeNull();
     const junction = cupJunctionX(0, metrics);
-    const wireStart = cupSlotWireStartX(0, metrics);
     const labelX = Number(p1.getAttribute('x'));
-    expect(labelX).toBeCloseTo(
-      cupPairOrdinalAnchorX(junction, wireStart, 'P1', 'full'),
-      0,
-    );
+    expect(labelX).toBeCloseTo(cupPairOrdinalAnchorX(junction), 0);
     expect(p1.getAttribute('text-anchor')).toBe('end');
     expect(p1.getAttribute('dominant-baseline')).toBe('middle');
   });
@@ -264,7 +276,7 @@ describe('PhaseSchematic', () => {
         })}
       />,
     );
-    expect(screen.getByText('P1')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
     expect(screen.queryByText('#7')).toBeNull();
     expect(
       document.querySelector(
@@ -291,7 +303,7 @@ describe('PhaseSchematic', () => {
       />,
     );
     expect(container.querySelector('.schematic-cup__match-n')).toBeNull();
-    expect(screen.getByText('P1')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
   });
 
   it('shows match number for pairing-draw sides without slot keys', () => {
@@ -323,7 +335,7 @@ describe('PhaseSchematic', () => {
         })}
       />,
     );
-    expect(screen.getByText('P1')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
     expect(screen.queryByText(/#3/)).toBeNull();
     expect(screen.getByText('Alpha')).toBeInTheDocument();
     expect(screen.getByText('Beta')).toBeInTheDocument();
@@ -427,6 +439,55 @@ describe('PhaseSchematic', () => {
     expect(hidden?.textContent).toMatch(/^Vainqueur de P1$/);
     expect(screen.getByText('T2-S1')).toBeInTheDocument();
     expect(t2Slot!.closest('.schematic-slot-tip')).not.toBeNull();
+    const tooltipModel = buildSchematicCaseTooltipModel({
+      address: 'T2-S1',
+      primary: null,
+      resolvedName: null,
+      constructionPathLabel: 'Vainqueur de P1',
+      feed: {
+        kind: 'Progression',
+        outcome: 'Winner',
+        sourcePairKey: 'P1',
+      },
+      crest: null,
+      canManualPlace: false,
+      action: null,
+      entryWithdrawn: false,
+      t: (key: string) => key,
+    });
+    expect(tooltipModel?.subject).toEqual({
+      kind: 'label',
+      name: 'Vainqueur de P1',
+    });
+  });
+
+  it('shows short wire ordinals with full pair keys in title and aria-label', () => {
+    const { container } = render(
+      <PhaseSchematic schematic={hostFixture as StageSchematic} terminal />,
+    );
+    const cases: Array<{ full: string; short: string }> = [
+      { full: 'T2-P1', short: 'P1' },
+      { full: 'T4-P1', short: 'P1' },
+      { full: 'PF-P1', short: 'P1' },
+    ];
+    for (const { full, short } of cases) {
+      expect(cupSchematicPairOrdinalShortLabel(full)).toBe(short);
+      const ordinal = container.querySelector(
+        `.schematic-cup__pair-ordinal[aria-label="${full}"]`,
+      );
+      expect(ordinal).not.toBeNull();
+      expect(ordinal?.querySelector('title')?.textContent).toBe(full);
+      expect(cupOrdinalVisibleText(ordinal!)).toBe(short);
+      const junctionMatch = ordinal?.parentElement
+        ?.querySelector('.schematic-cup__wire-line')
+        ?.getAttribute('d')
+        ?.match(/M\s+([\d.]+)\s+[\d.]+\s+V/);
+      const junctionX = Number(junctionMatch?.[1]);
+      const labelX = Number(ordinal?.getAttribute('x'));
+      expect(labelX).toBeLessThanOrEqual(
+        junctionX - CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+      );
+    }
   });
 
   it('cup slot shows progression origin with source match number', () => {
@@ -1075,8 +1136,8 @@ describe('PhaseSchematic', () => {
         })}
       />,
     );
-    expect(screen.getByText('P1')).toBeInTheDocument();
-    expect(screen.getByText('P2')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
+    expect(cupWireOrdinal('P2')).not.toBeNull();
     expect(container.querySelector('.schematic-cup__match-n')).toBeNull();
   });
 
@@ -1167,7 +1228,7 @@ describe('PhaseSchematic', () => {
     expect(
       container.querySelectorAll('.schematic-cup__wire-line'),
     ).toHaveLength(1);
-    expect(screen.getByText('P1')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
   });
 
   it('draws exactly two wires for connections P1 and P3', () => {
@@ -1206,8 +1267,8 @@ describe('PhaseSchematic', () => {
     expect(
       container.querySelectorAll('.schematic-cup__wire-line'),
     ).toHaveLength(2);
-    expect(screen.getByText('P1')).toBeInTheDocument();
-    expect(screen.getByText('P3')).toBeInTheDocument();
+    expect(cupWireOrdinal('P1')).not.toBeNull();
+    expect(cupWireOrdinal('P3')).not.toBeNull();
   });
 
   it('cup multi-round uses round hint from structure hub', () => {

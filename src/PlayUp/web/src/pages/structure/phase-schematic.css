@@ -694,6 +694,10 @@
   opacity: 0.85;
 }
 
+.schematic-cup__pair-ordinal--compact-tight {
+  font-size: 8px;
+}
+
 .schematic-slot--crest {
   display: inline-flex;
   align-items: center;
