@@ -154,6 +154,7 @@
   "schematic": {
     "bracket": "Tableau éliminatoire",
     "bracketRounds": "Tableau éliminatoire · {{rounds}} tours",
+    "bracketRoundNames": "Tableau éliminatoire · {{names}}",
     "groups": "{{count}} groupes",
     "championship": "Championnat · {{teams}} équipes",
     "swiss": "Système suisse · {{rounds}} tours",

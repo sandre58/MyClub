@@ -17,7 +17,8 @@ import {
   LoadingState,
   MatchStatusBadge,
 } from '../../ui';
-import { sideLabel, type MatchSummary } from '../../types';
+import { sideLabel, type MatchSummary, type StageOverview } from '../../types';
+import type { TFunction } from 'i18next';
 import {
   matchResultTypeLabel,
   matchScheduledLabel,
@@ -80,13 +81,22 @@ export function StageMatchesPage() {
 
       {pending && <LoadingState />}
       {error && <ErrorState error={error} />}
-      {matchesQuery.data && <MatchList matches={matchesQuery.data} />}
+      {matchesQuery.data && (
+        <MatchList matches={matchesQuery.data} stage={stageQuery.data} />
+      )}
     </main>
   );
 }
 
-function MatchList({ matches }: { matches: MatchSummary[] }) {
+function MatchList({
+  matches,
+  stage,
+}: {
+  matches: MatchSummary[];
+  stage?: StageOverview;
+}) {
   const { t } = useTranslation('matches');
+  const { t: tStructure } = useTranslation('structure');
 
   if (matches.length === 0) {
     return (
@@ -99,17 +109,36 @@ function MatchList({ matches }: { matches: MatchSummary[] }) {
   return (
     <div>
       {matches.map((match) => (
-        <StageMatchRow key={match.matchId} match={match} />
+        <StageMatchRow
+          key={match.matchId}
+          match={match}
+          stage={stage}
+          tStructure={tStructure}
+        />
       ))}
     </div>
   );
 }
 
-function StageMatchRow({ match }: { match: MatchSummary }) {
+function StageMatchRow({
+  match,
+  stage,
+  tStructure,
+}: {
+  match: MatchSummary;
+  stage?: StageOverview;
+  tStructure: TFunction<'structure'>;
+}) {
   const { t, i18n } = useTranslation('matches');
   const homeName = sideLabel(match.home);
   const awayName = sideLabel(match.away);
-  const sporting = matchSportingContext(match, t, 'stageList.matchday');
+  const sporting = matchSportingContext(
+    match,
+    t,
+    'stageList.matchday',
+    stage,
+    tStructure,
+  );
   const when = matchScheduledLabel(match, i18n.language);
   const resultKind = matchResultTypeLabel(match);
   const asideLabel = match.score

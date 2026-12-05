@@ -13,6 +13,10 @@ import type {
   StructureFormatKind,
 } from '../../../types';
 import { isSchematicPlacePlaceable } from '../schematic/schematicPlaceable';
+import {
+  competitiveRoundCountFromSchematic,
+  displayCupRoundLabelForFormPosition,
+} from '../schematic/cupRoundDisplayLabel';
 
 /** Place destination grain: Cup SlotKey, Groups poule, or Forme. */
 export type PlaceGrain = 'slot' | 'group' | 'form';
@@ -76,11 +80,17 @@ export function isCupPlaceTargetable(
 export function placeDisplayLabel(
   formPosition: SchematicFormPosition,
   t: DynamicTranslate,
+  schematic?: StageSchematic | null,
 ): string | null {
   if (!hasCupPlaceAddressFacts(formPosition)) {
     return placeChromeLabel(formPosition);
   }
-  const roundName = formPosition.roundName!.trim();
+  const roundName =
+    schematic != null &&
+    schematic.formatKind === 'Cup' &&
+    (competitiveRoundCountFromSchematic(schematic) ?? 0) > 1
+      ? displayCupRoundLabelForFormPosition(formPosition, schematic, t)
+      : formPosition.roundName!.trim();
   const side = normalizeSide(formPosition.side)!;
   const sideText = t('place.side', { side });
   const ordinal = formPosition.pairOrdinal;
@@ -155,7 +165,7 @@ export function listLabeledCupPlaces(
     if (seen.has(id)) continue;
     seen.add(id);
     const chrome = placeChromeLabel(c.formPosition) ?? id;
-    const long = placeDisplayLabel(c.formPosition, t);
+    const long = placeDisplayLabel(c.formPosition, t, schematic);
     out.push({
       apiIdentity: id,
       label: chrome,

@@ -154,6 +154,7 @@
   "schematic": {
     "bracket": "Knockout bracket",
     "bracketRounds": "Knockout bracket · {{rounds}} rounds",
+    "bracketRoundNames": "Knockout bracket · {{names}}",
     "groups": "{{count}} groups",
     "championship": "League · {{teams}} teams",
     "swiss": "Swiss system · {{rounds}} rounds",

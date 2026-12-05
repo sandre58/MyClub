@@ -2458,9 +2458,6 @@ internal static partial class ScenarioOrchestration
         var finalRound = CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, 3)
             ?? throw new InvalidOperationException("Cup tree round 3 is missing after materialization.");
 
-        stage.RenameRound(quarterRound.Id, "Quarts de finale");
-        stage.RenameRound(semiRound.Id, "Demis de finale");
-        stage.RenameRound(finalRound.Id, "Finale");
         stage.ReplaceDefaultTieFormat(defaultTie, context.Clock);
         stage.ReplaceRoundTieFormat(quarterRound.Id, quarterTie, context.Clock);
         stage.ReplaceRoundTieFormat(semiRound.Id, semiTie, context.Clock);

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from '../../../i18n';
 import type { SchematicFormPosition, StageSchematic } from '../../../types';
 import {
   areProgressionPlacesLabeled,
@@ -69,6 +70,48 @@ describe('structurePlaceLabel', () => {
     expect(placeChromeLabel(pairing)).toBeNull();
     expect(placeDisplayLabel(pairing, t)).toBe('Quart de finale 2 · côté A');
     expect(isCupPlaceTargetable(pairing)).toBe(false);
+  });
+
+  it('multi-round cup long labels use computed round names, not stored French', () => {
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Arbre',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [
+        {
+          formPosition: {
+            kind: 'CupSlot',
+            slotKey: 'S1',
+            roundName: 'Tour 1',
+            pairOrdinal: 1,
+            side: 'A',
+            roundOrder: 0,
+          },
+          entry: null,
+          assignment: null,
+          placeable: true,
+        },
+      ],
+      connections: [],
+    };
+    const sf = schematic.cases[0]!.formPosition;
+    const tFr = (key: string, opts?: Record<string, unknown>) => {
+      if (key === 'place.side') return `côté ${opts?.side}`;
+      if (key === 'place.cupWithOrdinal') {
+        return `${opts?.round} ${opts?.ordinal} · ${opts?.side}`;
+      }
+      return String(i18n.t(`structure:${key}`, opts as never));
+    };
+    expect(placeDisplayLabel(sf, tFr, schematic)).toBe(
+      'Quarts de finale 1 · côté A',
+    );
   });
 
   it('listLabeledCupPlaces hides non-placeable tour 2 and third-place slots', () => {

@@ -37,7 +37,7 @@ describe('cup schematic golden host fixture', () => {
     expect(schematic.cupShape?.roundCount).toBe(4);
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(4);
     expect(
-      container.querySelector('.schematic-cup__third-place-label'),
+      container.querySelector('.schematic-cup__round-header--third-place'),
     ).not.toBeNull();
     expect(screen.getByText('Petite finale')).toBeInTheDocument();
     expect(
@@ -113,7 +113,7 @@ describe('cup schematic golden host fixture', () => {
       <PhaseSchematic schematic={schematic} terminal />,
     );
     expect(
-      container.querySelector('.schematic-cup__third-place-label'),
+      container.querySelector('.schematic-cup__round-header--third-place'),
     ).toBeNull();
     const lines = container.querySelectorAll('.schematic-cup__wire-line');
     expect(
@@ -150,7 +150,7 @@ describe('cup schematic golden host fixture', () => {
     );
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(4);
     expect(
-      container.querySelector('.schematic-cup__third-place-label'),
+      container.querySelector('.schematic-cup__round-header--third-place'),
     ).not.toBeNull();
     expect(
       container.querySelector(

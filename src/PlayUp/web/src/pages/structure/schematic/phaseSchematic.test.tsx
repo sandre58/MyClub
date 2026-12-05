@@ -1424,6 +1424,39 @@ describe('PhaseSchematic', () => {
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
   });
 
+  it('cup multi-round renders localized column headers with accessibility text', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 3,
+            thirdPlace: false,
+          },
+          cases,
+          connections: [],
+        })}
+      />,
+    );
+    const headers = container.querySelectorAll('.schematic-cup__round-header');
+    expect(headers).toHaveLength(3);
+    expect(headers[0]?.textContent).toBe('Quarts de finale');
+    expect(headers[1]?.textContent).toBe('Demi-finales');
+    expect(headers[2]?.textContent).toBe('Finale');
+    expect(headers[0]?.getAttribute('title')).toBe('Quarts de finale');
+    expect(
+      container.querySelector('.regulation-schematic--cup'),
+    ).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('Quarts de finale'),
+    );
+  });
+
   it('buildCupColumnYsForColumns uses two Y values when a column has two slots', () => {
     const columns = [
       Array.from({ length: 8 }, () => null),

@@ -52,6 +52,10 @@ import {
   measureThirdPlaceBlockHeight,
   peelThirdPlaceColumn,
 } from './cupSchematicThirdPlace';
+import {
+  competitiveRoundCountFromSchematic,
+  displayCupRoundLabel,
+} from './cupRoundDisplayLabel';
 import { GroupsSchematicView } from './GroupsSchematicView';
 import { groupsSchematicFromStageSchematic } from './groupsSchematic';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
@@ -812,16 +816,38 @@ type CupMetrics = {
   groupGap: number;
   colGap: number;
   slotColW: number;
+  roundHeaderH: number;
 };
 
 function cupMetrics(density: SchematicDensity): CupMetrics {
   if (density === 'compact') {
-    return { slotH: 28, pairGap: 4, groupGap: 10, colGap: 52, slotColW: 88 };
+    return {
+      slotH: 28,
+      pairGap: 4,
+      groupGap: 10,
+      colGap: 52,
+      slotColW: 88,
+      roundHeaderH: 32,
+    };
   }
   if (density === 'crest') {
-    return { slotH: 34, pairGap: 5, groupGap: 12, colGap: 64, slotColW: 112 };
+    return {
+      slotH: 34,
+      pairGap: 5,
+      groupGap: 12,
+      colGap: 64,
+      slotColW: 112,
+      roundHeaderH: 28,
+    };
   }
-  return { slotH: 48, pairGap: 6, groupGap: 16, colGap: 88, slotColW: 148 };
+  return {
+    slotH: 48,
+    pairGap: 6,
+    groupGap: 16,
+    colGap: 88,
+    slotColW: 148,
+    roundHeaderH: 28,
+  };
 }
 
 const CUP_MIN_FIT_SCALE = 0.72;
@@ -973,6 +999,7 @@ function CupSchematic({
       feedWires={schematic.feedWires ?? []}
       thirdPlaceCases={thirdPlaceCases}
       competitiveRoundCount={Math.max(roundCount, multiRoundCount)}
+      schematic={schematic}
       t={t}
       terminal={terminal}
       density={density}
@@ -1046,6 +1073,7 @@ function measureCupMultiSize(
   const pairCount = Math.max(leafCount / 2, 1);
   const pairSpan = 2 * m.slotH + m.pairGap;
   const height =
+    m.roundHeaderH +
     pairCount * pairSpan +
     (pairCount - 1) * m.groupGap +
     (withThirdPlaceBlock ? measureThirdPlaceBlockHeight(m) : 0);
@@ -1283,6 +1311,7 @@ function CupMultiRoundSchematic({
   feedWires,
   thirdPlaceCases,
   competitiveRoundCount,
+  schematic,
   t,
   terminal,
   density,
@@ -1299,6 +1328,7 @@ function CupMultiRoundSchematic({
   feedWires: readonly SchematicFeedWire[];
   thirdPlaceCases: SchematicCase[] | null;
   competitiveRoundCount: number;
+  schematic: StageSchematic;
   t: DynamicTranslate;
   terminal: boolean;
   density: SchematicDensity;
@@ -1308,10 +1338,35 @@ function CupMultiRoundSchematic({
   onPlaceActivate?: (place: SchematicCase) => void;
   manualPlacementStages?: readonly ManualPlacementStage[];
 }) {
-  const columnYs = useMemo(
-    () => buildCupColumnYsForColumns(columns, m),
-    [columns, m],
-  );
+  const shapedRoundCount =
+    competitiveRoundCountFromSchematic(schematic) ?? competitiveRoundCount;
+  const showRoundHeaders = shapedRoundCount > 1;
+  const headerOffset = showRoundHeaders ? m.roundHeaderH : 0;
+
+  const columnLabels = useMemo(() => {
+    if (!showRoundHeaders) {
+      return [];
+    }
+    return columnRoundOrders.map((roundOrder, col) => {
+      const sample = columns[col]?.find((c) => c != null);
+      return displayCupRoundLabel(
+        {
+          competitiveRoundCount: shapedRoundCount,
+          cupTreeRoundNumber: roundOrder + 1,
+          storedRoundName: sample?.formPosition.roundName,
+        },
+        t,
+      );
+    });
+  }, [columnRoundOrders, columns, shapedRoundCount, showRoundHeaders, t]);
+
+  const columnYs = useMemo(() => {
+    const base = buildCupColumnYsForColumns(columns, m);
+    if (headerOffset === 0) {
+      return base;
+    }
+    return base.map((ys) => ys.map((y) => y + headerOffset));
+  }, [columns, m, headerOffset]);
   const leafCount = columns[0]?.length ?? 0;
   if (leafCount < 1 || (leafCount > 1 && leafCount % 2 !== 0)) {
     return (
@@ -1333,7 +1388,7 @@ function CupMultiRoundSchematic({
     thirdPlaceCases && thirdPlaceCases.length > 0
       ? measureThirdPlaceBlockHeight(m)
       : 0;
-  const height = mainBracketHeight + thirdPlaceExtra;
+  const height = headerOffset + mainBracketHeight + thirdPlaceExtra;
   const showTrophy = cupChampionPairTerminal(columns, terminal);
   const finalColIndex = columns.length - 1;
   const thirdPlaceLayout =
@@ -1341,7 +1396,7 @@ function CupMultiRoundSchematic({
       ? buildThirdPlaceLayout(
           thirdPlaceCases,
           finalColIndex,
-          mainBracketHeight,
+          headerOffset + mainBracketHeight,
           m,
         )
       : null;
@@ -1370,12 +1425,27 @@ function CupMultiRoundSchematic({
       : height / 2 - trophySize / 2;
   const width = lastWireEndX + (showTrophy ? trophySize + 12 : 0);
 
+  const bracketAriaLabel =
+    showRoundHeaders && columnLabels.length > 0
+      ? t('regulation:schematic.bracketRoundNames', {
+          names: columnLabels.join(', '),
+        })
+      : t('regulation:schematic.bracketRounds', {
+          rounds: roundCount,
+        });
+
+  const thirdPlaceHeaderLabel = displayCupRoundLabel(
+    {
+      competitiveRoundCount: shapedRoundCount,
+      cupTreeRoundNumber: 0,
+    },
+    t,
+  );
+
   return (
     <div
       className="regulation-schematic regulation-schematic--cup"
-      aria-label={t('regulation:schematic.bracketRounds', {
-        rounds: roundCount,
-      })}
+      aria-label={bracketAriaLabel}
     >
       <div
         className={`schematic-cup schematic-cup--multi schematic-cup--${density}`}
@@ -1391,6 +1461,15 @@ function CupMultiRoundSchematic({
               className="schematic-cup__round"
               style={{ left, width: m.slotColW, height }}
             >
+              {showRoundHeaders && columnLabels[col] ? (
+                <p
+                  className="schematic-cup__round-header"
+                  title={columnLabels[col]}
+                  aria-label={columnLabels[col]}
+                >
+                  {columnLabels[col]}
+                </p>
+              ) : null}
               {colCases.map((c, i) => {
                 const y = ys[i];
                 if (y == null) {
@@ -1430,14 +1509,22 @@ function CupMultiRoundSchematic({
         {thirdPlaceLayout ? (
           <>
             <p
-              className="schematic-cup__third-place-label"
+              className={
+                showRoundHeaders
+                  ? 'schematic-cup__round-header schematic-cup__round-header--third-place'
+                  : 'schematic-cup__third-place-label'
+              }
               style={{
                 left: thirdPlaceLayout.left,
-                top: thirdPlaceLayout.blockTop - 22,
+                top: showRoundHeaders
+                  ? thirdPlaceLayout.blockTop - m.roundHeaderH
+                  : thirdPlaceLayout.blockTop - 22,
                 width: thirdPlaceLayout.width,
               }}
+              title={thirdPlaceHeaderLabel}
+              aria-label={thirdPlaceHeaderLabel}
             >
-              {t('structure:cupShape.thirdPlace')}
+              {thirdPlaceHeaderLabel}
             </p>
             {thirdPlaceLayout.cases.map((c, i) => {
               const y = thirdPlaceLayout.ys[i];
