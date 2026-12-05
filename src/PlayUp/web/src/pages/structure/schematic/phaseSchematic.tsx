@@ -34,9 +34,8 @@ import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
 import {
   buildOrthoFeedWirePath,
   cupPairOrdinalAnchorX,
-  cupPairOrdinalFitsLeftOfJunction,
+  cupPairOrdinalFontTier,
   cupSchematicPairOrdinalShortLabel,
-  CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   cupPairWireExitEndX,
   cupSlotWireStartX,
   cupTerminalWireEndX,
@@ -1198,26 +1197,12 @@ function PairOrdinalText({
   junctionX: number;
 }) {
   const shortLabel = cupSchematicPairOrdinalShortLabel(label.pairKey);
-  const compactTight =
-    density === 'compact' &&
-    !cupPairOrdinalFitsLeftOfJunction(
-      junctionX,
-      wireStartX,
-      shortLabel,
-      density,
-      CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
-      2,
-      false,
-    ) &&
-    cupPairOrdinalFitsLeftOfJunction(
-      junctionX,
-      wireStartX,
-      shortLabel,
-      density,
-      CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
-      2,
-      true,
-    );
+  const fontTier = cupPairOrdinalFontTier(
+    density,
+    shortLabel,
+    junctionX,
+    wireStartX,
+  );
   return (
     <text
       x={x}
@@ -1226,7 +1211,9 @@ function PairOrdinalText({
       dominantBaseline="middle"
       className={[
         'schematic-cup__pair-ordinal',
-        compactTight ? 'schematic-cup__pair-ordinal--compact-tight' : '',
+        fontTier === 'compactTight'
+          ? 'schematic-cup__pair-ordinal--compact-tight'
+          : '',
       ]
         .filter(Boolean)
         .join(' ')}

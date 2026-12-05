@@ -11,9 +11,12 @@ import {
   cupJunctionX,
   cupPairOrdinalAnchorX,
   cupPairOrdinalFitsLeftOfJunction,
+  cupPairOrdinalHookTextMaxWidth,
   cupPairOrdinalLeftOfJunctionX,
+  cupPairOrdinalTextWidthPx,
   CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   cupPairWireExitEndX,
+  cupPairOrdinalFontTier,
   cupSchematicPairOrdinalShortLabel,
   cupSlotLeftX,
   cupSlotWireStartX,
@@ -181,17 +184,16 @@ describe('cupSchematicFeedWireGeometry', () => {
       const compactTight = text.classList.contains(
         'schematic-cup__pair-ordinal--compact-tight',
       );
-      const density = compactTight
-        ? 'compact'
-        : ((container
-            .querySelector('.schematic-cup--multi')
-            ?.getAttribute('data-cup-density') as
-            'full' | 'crest' | 'compact') ?? 'full');
-      const half = estimatePairOrdinalHalfWidth(
-        shortLabel,
-        density,
-        compactTight,
-      );
+      const density = (container
+        .querySelector('.schematic-cup--multi')
+        ?.getAttribute('data-cup-density') ?? 'full') as
+        'full' | 'crest' | 'compact';
+      const tier = compactTight
+        ? 'compactTight'
+        : density === 'compact'
+          ? 'compact'
+          : density;
+      const half = estimatePairOrdinalHalfWidth(shortLabel, tier);
       expect(labelX).toBeCloseTo(cupPairOrdinalAnchorX(junctionX), 0);
       expect(labelX).toBeLessThanOrEqual(
         junctionX - CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
@@ -249,16 +251,70 @@ describe('cupSchematicFeedWireGeometry', () => {
       const junction = cupJunctionX(0, metrics);
       const wireStart = cupSlotWireStartX(0, metrics);
       for (const shortLabel of ['P1', 'P2', 'P4'] as const) {
+        const tier = density === 'compact' ? 'compact' : density;
         expect(
           cupPairOrdinalFitsLeftOfJunction(
             junction,
             wireStart,
             shortLabel,
-            density,
+            tier,
           ),
         ).toBe(true);
       }
     }
+  });
+
+  it('fits P9, P10 and P16 within the hook at applied compact and crest sizes', () => {
+    const cases = [
+      { metrics: mCompact, tier: 'compact' as const },
+      { metrics: mCrest, tier: 'crest' as const },
+    ];
+    for (const { metrics, tier } of cases) {
+      const junction = cupJunctionX(0, metrics);
+      const wireStart = cupSlotWireStartX(0, metrics);
+      const maxWidth = cupPairOrdinalHookTextMaxWidth(junction, wireStart);
+      for (const label of ['P9', 'P10', 'P16'] as const) {
+        const appliedTier =
+          tier === 'compact'
+            ? cupPairOrdinalFontTier('compact', label, junction, wireStart)
+            : tier;
+        if (tier === 'compact') {
+          expect(appliedTier, `${label} compact tier`).toBe('compact');
+        }
+        expect(
+          cupPairOrdinalTextWidthPx(label, appliedTier),
+          `${label} ${appliedTier} width`,
+        ).toBeLessThanOrEqual(maxWidth);
+        expect(
+          cupPairOrdinalFitsLeftOfJunction(
+            junction,
+            wireStart,
+            label,
+            appliedTier,
+          ),
+          `${label} ${appliedTier} fit`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('uses 8px compact-tight only when 9px compact cannot fit', () => {
+    const junction = cupJunctionX(0, mCompact);
+    const wireStart = cupSlotWireStartX(0, mCompact);
+    expect(cupPairOrdinalFontTier('compact', 'P99', junction, wireStart)).toBe(
+      'compact',
+    );
+    expect(cupPairOrdinalFontTier('compact', 'P100', junction, wireStart)).toBe(
+      'compactTight',
+    );
+    expect(
+      cupPairOrdinalFitsLeftOfJunction(
+        junction,
+        wireStart,
+        'P100',
+        'compactTight',
+      ),
+    ).toBe(true);
   });
 
   it('reports when an ordinal cannot fit the hook opening', () => {

@@ -54,23 +54,73 @@ export function cupSchematicPairOrdinalShortLabel(pairKey: string): string {
   return trimmed;
 }
 
+/** Keep in sync with `phase-schematic.css` pair-ordinal font sizes. */
+export const CUP_PAIR_ORDINAL_FONT_SIZE_PX = {
+  full: 10,
+  crest: 10,
+  compact: 9,
+  compactTight: 8,
+} as const;
+
+export type CupPairOrdinalFontTier = keyof typeof CUP_PAIR_ORDINAL_FONT_SIZE_PX;
+
+export const CUP_PAIR_ORDINAL_WIRE_CLEARANCE = 2;
+
+/** Extra width factor so estimates stay above real tabular `Pn` rendering. */
+const ORDINAL_WIDTH_SAFETY = 1.06;
+
+function cupPairOrdinalWidthSafety(tier: CupPairOrdinalFontTier): number {
+  return tier === 'compact' || tier === 'compactTight'
+    ? 1
+    : ORDINAL_WIDTH_SAFETY;
+}
+
+export function cupPairOrdinalHookTextMaxWidth(
+  junctionX: number,
+  wireStartX: number,
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+  wireClearance = CUP_PAIR_ORDINAL_WIRE_CLEARANCE,
+): number {
+  return cupPairOrdinalAnchorX(junctionX, margin) - wireStartX - wireClearance;
+}
+
+export function cupPairOrdinalFontTier(
+  density: 'full' | 'crest' | 'compact',
+  displayLabel: string,
+  junctionX: number,
+  wireStartX: number,
+): Exclude<CupPairOrdinalFontTier, 'compactTight'> | 'compactTight' {
+  if (density !== 'compact') {
+    return density;
+  }
+  if (
+    cupPairOrdinalFitsLeftOfJunction(
+      junctionX,
+      wireStartX,
+      displayLabel,
+      'compact',
+    )
+  ) {
+    return 'compact';
+  }
+  return 'compactTight';
+}
+
 export function cupPairOrdinalFitsLeftOfJunction(
   junctionX: number,
   wireStartX: number,
   displayLabel: string,
-  density: 'full' | 'crest' | 'compact',
+  tier: CupPairOrdinalFontTier,
   margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
-  wireClearance = 2,
-  compactTight = false,
+  wireClearance = CUP_PAIR_ORDINAL_WIRE_CLEARANCE,
 ): boolean {
-  const labelX = cupPairOrdinalAnchorX(junctionX, margin);
-  const half = estimatePairOrdinalHalfWidth(
-    displayLabel,
-    density,
-    compactTight,
+  const maxWidth = cupPairOrdinalHookTextMaxWidth(
+    junctionX,
+    wireStartX,
+    margin,
+    wireClearance,
   );
-  const labelLeft = labelX - half * 2;
-  return labelLeft >= wireStartX + wireClearance;
+  return cupPairOrdinalTextWidthPx(displayLabel, tier) <= maxWidth;
 }
 
 export function cupSlotLeftX(col: number, m: CupColumnMetrics): number {
@@ -107,24 +157,30 @@ export function cupPairOrdinalLabelX(
   return Math.min(Math.max(center, clampedLow), clampedHigh);
 }
 
-const ORDINAL_CHAR_WIDTH: Record<'full' | 'crest' | 'compact', number> = {
-  full: 9.5,
-  crest: 8.2,
-  compact: 6.8,
-};
+/** Per-character width at weight 500 tabular — derived from tier font size. */
+export function cupPairOrdinalCharWidthPx(
+  tier: CupPairOrdinalFontTier,
+): number {
+  const fontSize =
+    tier === 'compactTight'
+      ? CUP_PAIR_ORDINAL_FONT_SIZE_PX.compactTight
+      : CUP_PAIR_ORDINAL_FONT_SIZE_PX[tier];
+  const factor = tier === 'compact' || tier === 'compactTight' ? 0.42 : 0.56;
+  return fontSize * factor * cupPairOrdinalWidthSafety(tier);
+}
 
-const ORDINAL_CHAR_WIDTH_COMPACT_TIGHT = 5.4;
+export function cupPairOrdinalTextWidthPx(
+  displayLabel: string,
+  tier: CupPairOrdinalFontTier,
+): number {
+  return displayLabel.length * cupPairOrdinalCharWidthPx(tier);
+}
 
 export function estimatePairOrdinalHalfWidth(
   displayLabel: string,
-  density: 'full' | 'crest' | 'compact',
-  compactTight = false,
+  tier: CupPairOrdinalFontTier,
 ): number {
-  const perChar =
-    density === 'compact' && compactTight
-      ? ORDINAL_CHAR_WIDTH_COMPACT_TIGHT
-      : ORDINAL_CHAR_WIDTH[density];
-  return (displayLabel.length * perChar) / 2;
+  return cupPairOrdinalTextWidthPx(displayLabel, tier) / 2;
 }
 
 export function countHorizontalSegmentsToX(

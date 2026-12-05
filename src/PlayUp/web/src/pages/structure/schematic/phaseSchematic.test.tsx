@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { TOOLTIP_DELAY_OPEN_MS } from '../../../design-system/components/Tooltip';
 import i18n from '../../../i18n';
 import type {
   StageSchematic,
@@ -428,7 +429,23 @@ describe('PhaseSchematic', () => {
     ).toBeNull();
   });
 
-  it('hides visible winner-feed copy on later cup rounds while keeping accessibility', () => {
+  it('hides visible winner-feed copy on later cup rounds while keeping accessibility', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      value: (query: string) => ({
+        matches:
+          query.includes('hover: hover') && query.includes('pointer: fine'),
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+        dispatchEvent: () => false,
+      }),
+    });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { container } = render(
       <PhaseSchematic schematic={hostFixture as StageSchematic} />,
     );
@@ -438,27 +455,17 @@ describe('PhaseSchematic', () => {
     const hidden = t2Slot!.querySelector('.ds-visually-hidden');
     expect(hidden?.textContent).toMatch(/^Vainqueur de P1$/);
     expect(screen.getByText('T2-S1')).toBeInTheDocument();
-    expect(t2Slot!.closest('.schematic-slot-tip')).not.toBeNull();
-    const tooltipModel = buildSchematicCaseTooltipModel({
-      address: 'T2-S1',
-      primary: null,
-      resolvedName: null,
-      constructionPathLabel: 'Vainqueur de P1',
-      feed: {
-        kind: 'Progression',
-        outcome: 'Winner',
-        sourcePairKey: 'P1',
-      },
-      crest: null,
-      canManualPlace: false,
-      action: null,
-      entryWithdrawn: false,
-      t: (key: string) => key,
+    const trigger = t2Slot!
+      .closest('.schematic-slot-tip')
+      ?.querySelector('.ds-tooltip-trigger');
+    expect(trigger).not.toBeNull();
+    await user.hover(trigger!);
+    await act(async () => {
+      vi.advanceTimersByTime(TOOLTIP_DELAY_OPEN_MS);
     });
-    expect(tooltipModel?.subject).toEqual({
-      kind: 'label',
-      name: 'Vainqueur de P1',
-    });
+    const tip = await screen.findByRole('tooltip');
+    expect(tip).toHaveTextContent('Vainqueur de P1');
+    vi.useRealTimers();
   });
 
   it('shows short wire ordinals with full pair keys in title and aria-label', () => {

@@ -694,6 +694,11 @@
   opacity: 0.85;
 }
 
+.schematic-cup--compact .schematic-cup__pair-ordinal:not(.schematic-cup__pair-ordinal--compact-tight) {
+  font-size: 9px;
+}
+
+/* Last resort when 9px compact still does not fit (e.g. P100+ in a narrow hook). */
 .schematic-cup__pair-ordinal--compact-tight {
   font-size: 8px;
 }
