@@ -315,6 +315,24 @@ describe('StructureManualPlacementDialog', () => {
     expect(within(dialog).queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('shows Stage.CupBeyondEntryRoundSlot via MutationError (F3)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(assignEntryToSlot).mockRejectedValueOnce(
+      new ApiError(409, 'conflict', 'detail', 'Stage.CupBeyondEntryRoundSlot'),
+    );
+    renderDialog({ initialSlotKey: 'A' });
+
+    await user.click(screen.getByRole('radio', { name: 'Alpha' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() =>
+      expect(within(dialog).getByRole('alert')).toHaveTextContent(
+        'Cette place est en dehors du 1er tour de l’arbre — affectez uniquement les places d’entrée.',
+      ),
+    );
+  });
+
   it('shows SlotEntryUniqueConflict via MutationError and keeps the dialog open', async () => {
     const user = userEvent.setup();
     const queryClient = new QueryClient({

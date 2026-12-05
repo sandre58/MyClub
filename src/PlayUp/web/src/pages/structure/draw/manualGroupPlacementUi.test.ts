@@ -571,6 +571,43 @@ describe('canShowManualPlacementTargetMenu', () => {
       ),
     ).toBe(false);
   });
+
+  it('hides Cup menu when schematic has only non-placeable slots', () => {
+    expect(
+      canShowManualPlacementTargetMenu(
+        {
+          formatKind: 'Cup',
+          status: 'Draft',
+          actions: ['AssignEntryToSlot'],
+        },
+        [
+          {
+            formPosition: { kind: 'CupSlot', slotKey: 'T2-P1-A' },
+            placeable: false,
+          },
+        ],
+      ),
+    ).toBe(false);
+  });
+
+  it('shows Cup menu when at least one placeable slot exists', () => {
+    expect(
+      canShowManualPlacementTargetMenu(
+        {
+          formatKind: 'Cup',
+          status: 'Draft',
+          actions: ['AssignEntryToSlot'],
+        },
+        [
+          { formPosition: { kind: 'CupSlot', slotKey: 'S1' } },
+          {
+            formPosition: { kind: 'CupSlot', slotKey: 'T2-P1-A' },
+            placeable: false,
+          },
+        ],
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('canOfferGroupManualPlacement', () => {

@@ -4,6 +4,7 @@ import type {
   SchematicFeedKind,
   StructureEntry,
 } from '../../../types';
+import { isSchematicPlacePlaceable } from '../schematic/schematicPlaceable';
 import { placeChromeLabel } from './structurePlaceLabel';
 
 /** How a Cup place responds to manual placement. */
@@ -39,6 +40,9 @@ export function resolveManualPlaceMode(
   stages?: readonly ManualPlacementStage[],
 ): ManualPlaceMode {
   if (place.formPosition.kind !== 'CupSlot' || !place.formPosition.slotKey) {
+    return 'unavailable';
+  }
+  if (!isSchematicPlacePlaceable(place)) {
     return 'unavailable';
   }
 
@@ -77,6 +81,9 @@ export function listCupManualPlaces(
   for (const place of cases) {
     const slotKey = place.formPosition.slotKey?.trim();
     if (place.formPosition.kind !== 'CupSlot' || !slotKey) {
+      continue;
+    }
+    if (!isSchematicPlacePlaceable(place)) {
       continue;
     }
     options.push({

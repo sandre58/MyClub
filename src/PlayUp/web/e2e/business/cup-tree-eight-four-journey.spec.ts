@@ -6,6 +6,7 @@ import {
   configureCompetitionCupTree,
   createIsolatedCompetition,
   fillCupTreeEntryRoundSlots,
+  seedCupTreeTeams,
   finishScheduledMatchViaApi,
   findFixtureMatchIds,
   openSportiveExploitation,
@@ -149,6 +150,65 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     const t2Home = afterPlay.slots.find((slot) => slot.slotKey === 'T2-S1');
     expect(t2Home?.entryId).toBe(p1HomeEntryId);
     expect(t2Home?.displayName).toBe(winnerDisplayName);
+  });
+
+  test('Tirage et placement manuel : 16 places tour 1 (8 confrontations) sur arbre 8×4 (PR2)', async ({
+    page,
+    request,
+  }) => {
+    const compId = await createIsolatedCompetition(
+      request,
+      'E2E 8×4 Placeable',
+    );
+    const shell = await configureCompetitionCupTree(
+      request,
+      compId,
+      shape,
+      'Phase finale',
+    );
+    const entryRoundSlots = shape.firstRoundConfrontations * 2;
+    const entries = await seedCupTreeTeams(request, compId, entryRoundSlots);
+    const affectation = await request.put(
+      `${playUpApiBase()}/stages/${shell.stageId}/affectation`,
+      { data: { entryIds: entries } },
+    );
+    expect(affectation.ok()).toBeTruthy();
+
+    const drawRules = await request.put(
+      `${playUpApiBase()}/stages/${shell.stageId}/draw-rules`,
+      { data: { clear: false, mode: 'Random' } },
+    );
+    expect(drawRules.ok()).toBeTruthy();
+
+    await page.goto(`/competitions/${compId}/structure?stage=${shell.stageId}`);
+    await expect(
+      page.getByRole('heading', { name: 'Structure' }),
+    ).toBeVisible();
+
+    const activateDraw = page.getByRole('button', {
+      name: /^Activer le tirage$/i,
+    });
+    await expect(activateDraw).toBeHidden();
+
+    const launchDraw = page.getByRole('button', {
+      name: 'Lancer le tirage',
+      exact: true,
+    });
+    await expect(launchDraw).toBeVisible();
+    await expect(launchDraw).toBeEnabled();
+
+    const manualCta = page.getByRole('button', { name: 'Placer manuellement' });
+    await expect(manualCta).toBeEnabled();
+    await manualCta.click();
+
+    await expect(page.getByRole('menuitem')).toHaveCount(entryRoundSlots);
+    for (let index = 1; index <= entryRoundSlots; index += 1) {
+      await expect(
+        page.getByRole('menuitem', { name: new RegExp(`S${index}\\b`) }),
+      ).toBeVisible();
+    }
+    await expect(page.getByRole('menuitem', { name: /T2-/ })).toHaveCount(0);
+    await expect(page.getByRole('menuitem', { name: /PF-/ })).toHaveCount(0);
   });
 
   test('Format 2 manches puis finale à 1 manche (tuile Format de confrontation)', async ({

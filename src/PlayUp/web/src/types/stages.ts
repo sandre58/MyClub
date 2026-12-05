@@ -42,6 +42,8 @@ export interface StageSlot {
   displayName: string | null;
   /** True when a complete Fixture already covers this slot (exclude from from-slots pairing). */
   coveredByCompleteFixture: boolean;
+  /** False on multi-round cup slots outside the entry round; omitted when placeable. */
+  placeable?: boolean | null;
 }
 
 export type DrawInputsIntent = 'Default' | 'Rerun' | 'Partial';
@@ -263,6 +265,8 @@ export interface SchematicCase {
   excess?: boolean | null;
   /** Member absent from the phase composition. Not a seat mode. */
   outsideComposition?: boolean | null;
+  /** False on multi-round cup slots outside the entry round; omitted when placeable. */
+  placeable?: boolean | null;
 }
 
 export interface SchematicConnection {

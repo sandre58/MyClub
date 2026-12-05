@@ -53,6 +53,7 @@ describe('structureEntryPlacementProjection', () => {
       },
       {
         formPosition: { kind: 'CupSlot', slotKey: 'C', roundOrder: 1 },
+        placeable: false,
         entry: { entryId: 'e2', displayName: 'Beta' },
       },
     ];

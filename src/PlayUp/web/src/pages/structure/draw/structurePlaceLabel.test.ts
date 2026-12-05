@@ -71,6 +71,32 @@ describe('structurePlaceLabel', () => {
     expect(isCupPlaceTargetable(pairing)).toBe(false);
   });
 
+  it('listLabeledCupPlaces hides non-placeable tour 2 and third-place slots', () => {
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Arbre',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cases: [
+        { formPosition: { kind: 'CupSlot', slotKey: 'S1' } },
+        { formPosition: { kind: 'CupSlot', slotKey: 'S8' } },
+        {
+          formPosition: { kind: 'CupSlot', slotKey: 'T2-P1-A' },
+          placeable: false,
+        },
+        {
+          formPosition: { kind: 'CupSlot', slotKey: 'PF-P1-A' },
+          placeable: false,
+        },
+      ],
+      connections: [],
+    };
+    expect(
+      listLabeledCupPlaces(schematic, t).map((row) => row.apiIdentity),
+    ).toEqual(['S1', 'S8']);
+  });
+
   it('lists targetable Cup places with long labels for dialog/rail', () => {
     const schematic: StageSchematic = {
       stageId: 's1',

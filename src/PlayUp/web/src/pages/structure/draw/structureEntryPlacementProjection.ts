@@ -1,4 +1,5 @@
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import { isSchematicPlacePlaceable } from '../schematic/schematicPlaceable';
 import { placeChromeLabel, placeDisplayLabel } from './structurePlaceLabel';
 import type {
   SchematicCase,
@@ -45,15 +46,11 @@ export function placedEntryIdsFromSchematic(
   }
 
   if (formatKind === 'Cup') {
-    const cupCases = cases.filter((c) => c.formPosition.kind === 'CupSlot');
-    if (cupCases.length === 0) {
-      return ids;
-    }
-    const entryRound = Math.min(
-      ...cupCases.map((c) => c.formPosition.roundOrder ?? 0),
-    );
-    for (const place of cupCases) {
-      if ((place.formPosition.roundOrder ?? 0) !== entryRound) {
+    for (const place of cases) {
+      if (place.formPosition.kind !== 'CupSlot') {
+        continue;
+      }
+      if (!isSchematicPlacePlaceable(place)) {
         continue;
       }
       const entryId = resolvedEntryId(place);
@@ -177,15 +174,11 @@ export function entryPlaceProjectionFromSchematic(
   }
 
   if (formatKind === 'Cup') {
-    const cupCases = cases.filter((c) => c.formPosition.kind === 'CupSlot');
-    if (cupCases.length === 0) {
-      return map;
-    }
-    const entryRound = Math.min(
-      ...cupCases.map((c) => c.formPosition.roundOrder ?? 0),
-    );
-    for (const place of cupCases) {
-      if ((place.formPosition.roundOrder ?? 0) !== entryRound) {
+    for (const place of cases) {
+      if (place.formPosition.kind !== 'CupSlot') {
+        continue;
+      }
+      if (!isSchematicPlacePlaceable(place)) {
         continue;
       }
       const entryId = resolvedEntryId(place);

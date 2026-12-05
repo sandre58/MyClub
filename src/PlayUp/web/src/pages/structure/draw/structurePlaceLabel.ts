@@ -12,6 +12,7 @@ import type {
   StageSchematic,
   StructureFormatKind,
 } from '../../../types';
+import { isSchematicPlacePlaceable } from '../schematic/schematicPlaceable';
 
 /** Place destination grain: Cup SlotKey, Groups poule, or Forme. */
 export type PlaceGrain = 'slot' | 'group' | 'form';
@@ -99,7 +100,10 @@ export function areProgressionPlacesLabeled(
 ): boolean {
   if (!schematic) return false;
   if (schematic.formatKind === 'Cup') {
-    return schematic.cases.some((c) => isCupPlaceTargetable(c.formPosition));
+    return schematic.cases.some(
+      (c) =>
+        isCupPlaceTargetable(c.formPosition) && isSchematicPlacePlaceable(c),
+    );
   }
   if (schematic.formatKind === 'Groups') {
     return schematic.cases.some((c) => !!c.formPosition.groupId?.trim());
@@ -146,6 +150,7 @@ export function listLabeledCupPlaces(
   const seen = new Set<string>();
   for (const c of schematic.cases) {
     if (!isCupPlaceTargetable(c.formPosition)) continue;
+    if (!isSchematicPlacePlaceable(c)) continue;
     const id = cupPlaceApiIdentity(c.formPosition)!;
     if (seen.has(id)) continue;
     seen.add(id);

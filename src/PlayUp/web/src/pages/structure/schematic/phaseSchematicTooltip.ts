@@ -46,6 +46,8 @@ export type SchematicCaseTooltipModel = {
   } | null;
   /** Forfeit line under the team name (icon + short label). */
   withdrawnNotice: string | null;
+  /** Cup slot outside entry round with no occupant yet. */
+  treeProgressionHint: string | null;
 };
 
 /**
@@ -61,6 +63,7 @@ export function buildSchematicCaseTooltipModel({
   canManualPlace = false,
   entryWithdrawn = false,
   action = null,
+  treeProgressionHint = null,
   t,
 }: {
   address: string | null;
@@ -78,6 +81,8 @@ export function buildSchematicCaseTooltipModel({
   entryWithdrawn?: boolean;
   /** Seat reason or invite. Groups pass this without the Cup manual-place origin. */
   action?: string | null;
+  /** Non-placeable empty cup slot (tours 2+). */
+  treeProgressionHint?: string | null;
   t: DynamicTranslate;
 }): SchematicCaseTooltipModel | null {
   const teamName = resolvedName?.trim() || null;
@@ -160,7 +165,15 @@ export function buildSchematicCaseTooltipModel({
       : null;
 
   const actionText = action?.trim() || null;
-  if (!subject && !resolvedTeam && !origin && !withdrawnNotice && !actionText) {
+  const treeHint = treeProgressionHint?.trim() || null;
+  if (
+    !subject &&
+    !resolvedTeam &&
+    !origin &&
+    !withdrawnNotice &&
+    !actionText &&
+    !treeHint
+  ) {
     // Address-only empty chrome — no construction story to tip.
     return null;
   }
@@ -173,5 +186,6 @@ export function buildSchematicCaseTooltipModel({
     action: actionText,
     withdrawnTeamRow,
     withdrawnNotice,
+    treeProgressionHint: treeHint,
   };
 }
