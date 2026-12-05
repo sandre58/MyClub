@@ -2440,32 +2440,38 @@ internal static partial class ScenarioOrchestration
             extraTimeRule: new ExtraTimeRule(),
             penaltyShootoutRule: new PenaltyShootoutRule());
 
-        var stage = Stage.Create(
-            competition.Id,
-            new StageName("Tableau"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
-            context.Ids.Stage("tableau"),
-            context.Clock);
-        stage.ReplaceDefaultTieFormat(defaultTie, context.Clock);
-        var quarter = stage.AddRound("Quarts de finale", quarterTie, context.Clock);
-        var semi = stage.AddRound("Demis de finale", semiTie, context.Clock);
-        var final = stage.AddRound("Finale", finalTie, context.Clock);
-        stage.ArrangeRounds([quarter.Id, semi.Id, final.Id]);
+        const int firstRoundConfrontations = 4;
+        const int competitiveRoundCount = 3;
+        var treeIntent = StructureIntent.CupTree(
+            firstRoundConfrontations,
+            competitiveRoundCount,
+            thirdPlaceEnabled: false,
+            stageName: "Tableau");
+        var situation = TestCompetition.For(competition, context.Clock)
+            .WithStructure(treeIntent, context.Ids.Stage("tableau"));
+        var stage = situation.RequirePrimaryStage();
 
-        foreach (var key in PairSlotKeys("QF", pairCount: 4)
-                     .Concat(PairSlotKeys("SF", pairCount: 2))
-                     .Concat(["F-A", "F-B"]))
-        {
-            stage.AddSlot(key);
-        }
+        var quarterRound = CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, 1)
+            ?? throw new InvalidOperationException("Cup tree round 1 is missing after materialization.");
+        var semiRound = CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, 2)
+            ?? throw new InvalidOperationException("Cup tree round 2 is missing after materialization.");
+        var finalRound = CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, 3)
+            ?? throw new InvalidOperationException("Cup tree round 3 is missing after materialization.");
+
+        stage.RenameRound(quarterRound.Id, "Quarts de finale");
+        stage.RenameRound(semiRound.Id, "Demis de finale");
+        stage.RenameRound(finalRound.Id, "Finale");
+        stage.ReplaceDefaultTieFormat(defaultTie, context.Clock);
+        stage.ReplaceRoundTieFormat(quarterRound.Id, quarterTie, context.Clock);
+        stage.ReplaceRoundTieFormat(semiRound.Id, semiTie, context.Clock);
+        stage.ReplaceRoundTieFormat(finalRound.Id, finalTie, context.Clock);
 
         // Fixtures required for Progression Expand / Tour × Outcome authoring.
-        AddFixturesToRound(stage, quarter.Id, count: 4, context.Clock);
-        AddFixturesToRound(stage, semi.Id, count: 2, context.Clock);
-        AddFixturesToRound(stage, final.Id, count: 1, context.Clock);
+        AddFixturesToRound(stage, quarterRound.Id, count: 4, context.Clock);
+        AddFixturesToRound(stage, semiRound.Id, count: 2, context.Clock);
+        AddFixturesToRound(stage, finalRound.Id, count: 1, context.Clock);
 
         AssignRootComposition(stage, entries, context.Clock);
-        competition.AddStage(stage.Id, context.Clock);
         context.Stages.Add(stage);
 
         // Aval peer — empty Sorties so the Progression dialog can be authored end-to-end.
