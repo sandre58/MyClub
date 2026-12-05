@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, fetchMatchHub, fetchStructureView } from '../../api';
+import i18n from '../../i18n';
 import type {
   CompetitionDetail,
   MatchHubView,
@@ -212,6 +213,42 @@ describe('MatchHubPage', () => {
     expect(screen.queryByText('Consultation')).not.toBeInTheDocument();
   });
 
+  it('does not fetch structure when hub matches use matchdays only', async () => {
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          matchdayNumber: 2,
+          roundId: null,
+          roundName: null,
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Journée 2')).toBeInTheDocument();
+    expect(vi.mocked(fetchStructureView)).not.toHaveBeenCalled();
+  });
+
+  it('keeps stored round names when structure read fails', async () => {
+    vi.mocked(fetchStructureView).mockRejectedValue(
+      new ApiError(500, 'Structure unavailable'),
+    );
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          roundId: 'semi',
+          roundName: 'Demis de finale',
+          status: 'Scheduled',
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Demis de finale')).toBeInTheDocument();
+  });
+
   it('shows computed cup round in sporting context for multi-round trees', async () => {
     const semiRoundId = 'semi';
     vi.mocked(fetchStructureView).mockResolvedValue(
@@ -231,6 +268,28 @@ describe('MatchHubPage', () => {
 
     expect(await screen.findByText('Demi-finales')).toBeInTheDocument();
     expect(screen.queryByText('Demis de finale')).not.toBeInTheDocument();
+  });
+
+  it('shows computed English cup round label for multi-round trees', async () => {
+    await i18n.changeLanguage('en');
+    const semiRoundId = 'semi';
+    vi.mocked(fetchStructureView).mockResolvedValue(
+      structureViewForCup() as never,
+    );
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          roundId: semiRoundId,
+          roundName: 'Demis de finale',
+          status: 'Scheduled',
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Semi-finals')).toBeInTheDocument();
+    await i18n.changeLanguage('fr');
   });
 
   it('prefers roundName from the Read over matchday formatting', async () => {

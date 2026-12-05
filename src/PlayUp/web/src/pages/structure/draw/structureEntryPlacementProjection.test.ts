@@ -112,6 +112,42 @@ describe('structureEntryPlacementProjection', () => {
     expect(map.get('e1')?.details[0]).toBe('Demi-finales 1 · côté A');
   });
 
+  it('uses computed English cup round in placement detail', async () => {
+    await i18n.changeLanguage('en');
+    const tEn = i18n.getFixedT('en', 'structure');
+    const schematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Bracket',
+      status: 'Draft' as const,
+      formatKind: 'Cup' as const,
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [] as SchematicCase[],
+      connections: [],
+    };
+    const cases: SchematicCase[] = [
+      {
+        formPosition: {
+          kind: 'CupSlot',
+          slotKey: 'SF-1-A',
+          roundName: 'Demis de finale',
+          pairOrdinal: 1,
+          side: 'A',
+          roundOrder: 1,
+        },
+        entry: { entryId: 'e1', displayName: 'Alpha' },
+      },
+    ];
+    schematic.cases = cases;
+    const map = entryPlaceProjectionFromSchematic(cases, 'Cup', tEn, schematic);
+    expect(map.get('e1')?.details[0]).toBe('Semi-finals 1 · side A');
+    await i18n.changeLanguage('fr');
+  });
+
   it('maps cup entry-round places to chrome labels', () => {
     const cases: SchematicCase[] = [
       {

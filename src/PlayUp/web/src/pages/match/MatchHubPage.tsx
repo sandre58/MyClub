@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { fetchMatchHub, fetchStructureView } from '../../api';
@@ -36,6 +37,7 @@ import {
   structureStageById,
 } from '../structure/schematic/cupRoundDisplayLabel';
 import {
+  matchHubNeedsStructureForCupLabels,
   matchResultTypeLabel,
   matchScheduledLabel,
   matchSportingContext,
@@ -56,12 +58,6 @@ export function MatchHubPage() {
     enabled: competitionId.length > 0,
   });
 
-  const structureQuery = useQuery({
-    queryKey: queryKeys.competitions.structure(competitionId),
-    queryFn: () => fetchStructureView(competitionId),
-    enabled: competitionId.length > 0,
-  });
-
   const detail = hubQuery.data?.detail;
   const stages: CompetitionStageSummary[] =
     detail?.stages ??
@@ -76,6 +72,17 @@ export function MatchHubPage() {
     stages,
     hubQuery.data?.stages.map((stage) => stage.matches),
   );
+
+  const needsStructureForCupLabels = useMemo(
+    () => matchHubNeedsStructureForCupLabels(rows.map((row) => row.match)),
+    [rows],
+  );
+
+  const structureQuery = useQuery({
+    queryKey: queryKeys.competitions.structure(competitionId),
+    queryFn: () => fetchStructureView(competitionId),
+    enabled: competitionId.length > 0 && needsStructureForCupLabels,
+  });
 
   return (
     <main id="main" className="page page--matches">

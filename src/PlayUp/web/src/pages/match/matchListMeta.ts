@@ -8,6 +8,13 @@ import type { MatchSummary, StageRound } from '../../types';
 /**
  * Sporting context from the Match Read — never rebuilds matchday/round rules.
  */
+/** Structure hub is only needed when matches carry a round id (cup rounds, not matchdays). */
+export function matchHubNeedsStructureForCupLabels(
+  matches: readonly Pick<MatchSummary, 'roundId'>[],
+): boolean {
+  return matches.some((match) => Boolean(match.roundId?.trim()));
+}
+
 export function matchSportingContext(
   match: MatchSummary,
   t: TFunction<'matches'>,

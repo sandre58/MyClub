@@ -147,9 +147,7 @@ export async function overrideRoundSingleLeg(
   const dialog = page.getByRole('dialog', {
     name: /Format de confrontation/,
   });
-  await dialog
-    .getByRole('button', { name: new RegExp(roundTabName, 'i') })
-    .click();
+  await dialog.getByRole('button', { name: roundTabName, exact: true }).click();
   const overrideSwitch = dialog.getByRole('switch', {
     name: 'Surcharger ce tour',
   });

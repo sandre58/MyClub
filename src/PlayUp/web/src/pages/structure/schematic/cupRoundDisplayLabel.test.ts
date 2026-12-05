@@ -212,6 +212,51 @@ describe('cupRoundDisplayLabel', () => {
     ).toBe('Tableau');
   });
 
+  it('English byDistance.6 parity key is not used beyond namedMax (Round N)', () => {
+    expect(
+      displayCupRoundLabel(
+        {
+          competitiveRoundCount: 8,
+          cupTreeRoundNumber: 2,
+          storedRoundName: 'Legacy',
+          language: 'en',
+        },
+        en,
+      ),
+    ).toBe('Round 2');
+  });
+
+  it('resolveOverviewSportUnitLabel uses computed round for sport units (English)', async () => {
+    await i18n.changeLanguage('en');
+    const tOverview = i18n.getFixedT('en', 'overview');
+    const tStructure = i18n.getFixedT('en', 'structure');
+    const unit = {
+      unitKind: 'Round',
+      unitKey: 'final',
+      roundName: 'Tour 4',
+      stageName: 'Cup',
+      matchdayNumber: null,
+    } as OverviewSportUnit;
+    const stage = {
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 4,
+        thirdPlace: false,
+      },
+      cupTreeRounds: [
+        {
+          roundId: 'final',
+          cupTreeRoundNumber: 4,
+          name: 'Tour 4',
+        },
+      ],
+    } as StructureStageHubSummary;
+    expect(
+      resolveOverviewSportUnitLabel(unit, stage, tOverview, tStructure),
+    ).toBe('Final');
+    await i18n.changeLanguage('fr');
+  });
+
   it('resolveOverviewSportUnitLabel uses computed round for sport units', () => {
     const tOverview = i18n.getFixedT('fr', 'overview');
     const unit = {

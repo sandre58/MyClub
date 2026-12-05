@@ -232,7 +232,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     await overrideRoundSingleLeg(page, 'Finale');
     const panel = page.locator('#tile-confrontation');
     await expect(panel).toContainText('Aller-retour');
-    await expect(panel).toContainText('Finale');
+    await expect(panel.getByText('Finale', { exact: true })).toBeVisible();
     await expect(panel).toContainText('Match unique');
   });
 

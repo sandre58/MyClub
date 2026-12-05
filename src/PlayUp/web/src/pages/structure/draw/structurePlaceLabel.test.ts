@@ -228,6 +228,43 @@ describe('structurePlaceLabel', () => {
     );
   });
 
+  it('placeLabelForDestinationSlotKey uses computed English cup round labels', async () => {
+    await i18n.changeLanguage('en');
+    const tEn = i18n.getFixedT('en', 'structure');
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Bracket',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [
+        {
+          formPosition: {
+            kind: 'CupSlot',
+            slotKey: 'SF-1-A',
+            roundName: 'Demis de finale',
+            pairOrdinal: 1,
+            side: 'A',
+            roundOrder: 1,
+          },
+          entry: null,
+          assignment: null,
+          placeable: true,
+        },
+      ],
+      connections: [],
+    };
+    expect(placeLabelForDestinationSlotKey(schematic, 'SF-1-A', tEn)).toBe(
+      'Semi-finals 1 · side A',
+    );
+    await i18n.changeLanguage('fr');
+  });
+
   it('lists Groups A1 places by stable groupId (label = localized Groupe A)', () => {
     const schematic: StageSchematic = {
       stageId: 'g1',

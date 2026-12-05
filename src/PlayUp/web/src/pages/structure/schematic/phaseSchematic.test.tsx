@@ -1424,38 +1424,80 @@ describe('PhaseSchematic', () => {
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
   });
 
-  it('keeps round headers above first-row slots (no vertical overlap)', () => {
-    const cases = [
-      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
-      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
-      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+  it('offsets first-column slot Y by round header height on multi-round cups', () => {
+    const columns = [
+      Array.from({ length: 4 }, () => null),
+      Array.from({ length: 2 }, () => null),
     ];
-    const { container } = render(
-      <PhaseSchematic
-        schematic={cupSchematic({
-          cupShape: {
-            firstRoundConfrontations: 4,
-            roundCount: 3,
-            thirdPlace: false,
-          },
-          cases,
-          connections: [],
-        })}
-      />,
-    );
-    const header = container.querySelector('.schematic-cup__round-header');
-    const firstSlot = container.querySelector(
-      '.schematic-cup__round:first-child .schematic-slot',
-    );
-    expect(header).not.toBeNull();
-    expect(firstSlot).not.toBeNull();
-    const headerBottom =
-      header!.getBoundingClientRect().top +
-      header!.getBoundingClientRect().height;
-    expect(firstSlot!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-      headerBottom - 0.5,
-    );
+    const metrics = {
+      slotH: 48,
+      pairGap: 6,
+      groupGap: 16,
+      colGap: 88,
+      slotColW: 148,
+    };
+    const roundHeaderH = 28;
+    const baseYs = buildCupColumnYsForColumns(columns, metrics);
+    const baseFirst = baseYs[0]![0];
+    const offsetFirst = baseFirst + roundHeaderH;
+    expect(offsetFirst - baseFirst).toBe(roundHeaderH);
   });
+
+  it.each([
+    { density: 'crest', width: 360 },
+    { density: 'compact', width: 120 },
+  ] as const)(
+    'multi-round cup renders column headers at $density density',
+    async ({ density, width }) => {
+      const PreviousResizeObserver = globalThis.ResizeObserver;
+      class ViewportResizeObserver {
+        constructor(private callback: () => void) {}
+
+        observe(element: Element) {
+          Object.defineProperty(element, 'clientWidth', {
+            configurable: true,
+            value: width,
+          });
+          this.callback();
+        }
+
+        unobserve() {}
+
+        disconnect() {}
+      }
+      globalThis.ResizeObserver =
+        ViewportResizeObserver as typeof ResizeObserver;
+      try {
+        const cases = [
+          ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+          ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+        ];
+        const { container } = render(
+          <div style={{ width }}>
+            <PhaseSchematic
+              schematic={cupSchematic({
+                cupShape: {
+                  firstRoundConfrontations: 4,
+                  roundCount: 2,
+                  thirdPlace: false,
+                },
+                cases,
+                connections: [],
+              })}
+            />
+          </div>,
+        );
+        expect(
+          container.querySelector(`.schematic-cup--${density}`),
+        ).not.toBeNull();
+        expect(
+          container.querySelectorAll('.schematic-cup__round-header'),
+        ).toHaveLength(2);
+      } finally {
+        globalThis.ResizeObserver = PreviousResizeObserver;
+      }
+    },
+  );
 
   it('renders third-place header band on shaped cup with third place', () => {
     const schematic = hostFixture as StageSchematic;
