@@ -12,6 +12,14 @@ export function cupSlotWireStartX(col: number, m: CupColumnMetrics): number {
   return cupSlotRightX(col, m) + CUP_SLOT_WIRE_INSET;
 }
 
+/** Full-density horizontal exit leg (includes destination 6px inset). */
+export const CUP_PAIR_EXIT_WIRE_LENGTH_FULL = 14;
+
+/** Scales the exit leg with column gap so crest and compact stay proportional. */
+export function cupPairExitWireLength(m: CupColumnMetrics): number {
+  return Math.round((CUP_PAIR_EXIT_WIRE_LENGTH_FULL * m.colGap) / 88);
+}
+
 /** Horizontal exit from a pair junction (trophy lane when `terminalTrophy`). */
 export function cupPairWireExitEndX(
   col: number,
@@ -25,11 +33,128 @@ export function cupPairWireExitEndX(
   return cupSlotLeftX(col + 1, m) - CUP_SLOT_WIRE_INSET;
 }
 
-export function cupPairOrdinalOnWireCenterX(
-  junctionX: number,
-  exitEndX: number,
+/**
+ * Junction vertical between pairs — close to the next column so the exit leg
+ * matches {@link cupPairExitWireLength}. Trophy terminals keep a centered junction.
+ */
+export function cupPairJunctionX(
+  col: number,
+  lastCol: number,
+  m: CupColumnMetrics,
+  terminalTrophy: boolean,
 ): number {
-  return (junctionX + exitEndX) / 2;
+  if (terminalTrophy) {
+    return cupSlotRightX(col, m) + m.colGap / 2;
+  }
+  return cupPairWireExitEndX(col, lastCol, m, false) - cupPairExitWireLength(m);
+}
+
+export function cupPairExitWireSpan(
+  col: number,
+  lastCol: number,
+  m: CupColumnMetrics,
+  terminalTrophy: boolean,
+): number {
+  const exitEnd = cupPairWireExitEndX(col, lastCol, m, terminalTrophy);
+  return exitEnd - cupPairJunctionX(col, lastCol, m, terminalTrophy);
+}
+
+/** Gap between the pair junction bar and the right edge of the pair ordinal label. */
+export const CUP_PAIR_ORDINAL_JUNCTION_MARGIN = 4;
+
+/** Pair ordinal anchor (textAnchor `end`) sits just left of the junction vertical. */
+export function cupPairOrdinalLeftOfJunctionX(
+  junctionX: number,
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+): number {
+  return junctionX - margin;
+}
+
+/** Right edge of the on-wire ordinal (`textAnchor` end), flush left of the junction bar. */
+export function cupPairOrdinalAnchorX(
+  junctionX: number,
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+): number {
+  return cupPairOrdinalLeftOfJunctionX(junctionX, margin);
+}
+
+/** Cup schematic wire label — short ordinal within the round (column shows the round). */
+export function cupSchematicPairOrdinalShortLabel(pairKey: string): string {
+  const trimmed = pairKey.trim();
+  const match = trimmed.match(/(?:^|-)P(\d+)$/i);
+  if (match) {
+    return `P${match[1]}`;
+  }
+  return trimmed;
+}
+
+/** Keep in sync with `phase-schematic.css` pair-ordinal font sizes. */
+export const CUP_PAIR_ORDINAL_FONT_SIZE_PX = {
+  full: 10,
+  crest: 10,
+  compact: 9,
+  compactTight: 8,
+} as const;
+
+export type CupPairOrdinalFontTier = keyof typeof CUP_PAIR_ORDINAL_FONT_SIZE_PX;
+
+export const CUP_PAIR_ORDINAL_WIRE_CLEARANCE = 2;
+
+/** Extra width factor so estimates stay above real tabular `Pn` rendering. */
+const ORDINAL_WIDTH_SAFETY = 1.06;
+
+function cupPairOrdinalWidthSafety(tier: CupPairOrdinalFontTier): number {
+  return tier === 'compact' || tier === 'compactTight'
+    ? 1
+    : ORDINAL_WIDTH_SAFETY;
+}
+
+export function cupPairOrdinalHookTextMaxWidth(
+  junctionX: number,
+  wireStartX: number,
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+  wireClearance = CUP_PAIR_ORDINAL_WIRE_CLEARANCE,
+): number {
+  return cupPairOrdinalAnchorX(junctionX, margin) - wireStartX - wireClearance;
+}
+
+export function cupPairOrdinalFontTier(
+  density: 'full' | 'crest' | 'compact',
+  displayLabel: string,
+  junctionX: number,
+  wireStartX: number,
+): Exclude<CupPairOrdinalFontTier, 'compactTight'> | 'compactTight' {
+  if (density !== 'compact') {
+    return density;
+  }
+  if (
+    cupPairOrdinalFitsLeftOfJunction(
+      junctionX,
+      wireStartX,
+      displayLabel,
+      'compact',
+    )
+  ) {
+    return 'compact';
+  }
+  return 'compactTight';
+}
+
+export function cupPairOrdinalFitsLeftOfJunction(
+  junctionX: number,
+  wireStartX: number,
+  displayLabel: string,
+  tier: CupPairOrdinalFontTier,
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+  wireClearance = CUP_PAIR_ORDINAL_WIRE_CLEARANCE,
+): boolean {
+  const maxWidth = cupPairOrdinalHookTextMaxWidth(
+    junctionX,
+    wireStartX,
+    margin,
+    wireClearance,
+  );
+  return cupPairOrdinalTextWidthPx(displayLabel, tier) <= maxWidth;
 }
 
 export function cupSlotLeftX(col: number, m: CupColumnMetrics): number {
@@ -66,17 +191,30 @@ export function cupPairOrdinalLabelX(
   return Math.min(Math.max(center, clampedLow), clampedHigh);
 }
 
-const ORDINAL_CHAR_WIDTH: Record<'full' | 'crest' | 'compact', number> = {
-  full: 9.5,
-  crest: 8.2,
-  compact: 6.8,
-};
+/** Per-character width at weight 500 tabular — derived from tier font size. */
+export function cupPairOrdinalCharWidthPx(
+  tier: CupPairOrdinalFontTier,
+): number {
+  const fontSize =
+    tier === 'compactTight'
+      ? CUP_PAIR_ORDINAL_FONT_SIZE_PX.compactTight
+      : CUP_PAIR_ORDINAL_FONT_SIZE_PX[tier];
+  const factor = tier === 'compact' || tier === 'compactTight' ? 0.42 : 0.56;
+  return fontSize * factor * cupPairOrdinalWidthSafety(tier);
+}
+
+export function cupPairOrdinalTextWidthPx(
+  displayLabel: string,
+  tier: CupPairOrdinalFontTier,
+): number {
+  return displayLabel.length * cupPairOrdinalCharWidthPx(tier);
+}
 
 export function estimatePairOrdinalHalfWidth(
-  pairKey: string,
-  density: 'full' | 'crest' | 'compact',
+  displayLabel: string,
+  tier: CupPairOrdinalFontTier,
 ): number {
-  return (pairKey.length * ORDINAL_CHAR_WIDTH[density]) / 2;
+  return cupPairOrdinalTextWidthPx(displayLabel, tier) / 2;
 }
 
 export function countHorizontalSegmentsToX(
@@ -182,9 +320,13 @@ export function isPointInsideSlotColumn(
   return x > left && x < right;
 }
 
-/** Junction between column `col` and the next column (center of the gap to the right). */
-export function cupJunctionX(col: number, m: CupColumnMetrics): number {
-  return cupSlotRightX(col, m) + m.colGap / 2;
+/** Junction for column `col` toward the next bracket column (non-trophy). */
+export function cupJunctionX(
+  col: number,
+  m: CupColumnMetrics,
+  lastCol: number,
+): number {
+  return cupPairJunctionX(col, lastCol, m, false);
 }
 
 /**
@@ -194,11 +336,29 @@ export function cupJunctionX(col: number, m: CupColumnMetrics): number {
 export function buildOrthoFeedWirePath(
   source: { x: number; y: number },
   target: { x: number; y: number },
-  m: CupColumnMetrics,
+  junctionX: number,
 ): string {
-  const junctionX = source.x + m.colGap / 2;
   const targetX = Math.max(junctionX, target.x - CUP_SLOT_WIRE_INSET);
   return `M ${junctionX} ${source.y} V ${target.y} H ${targetX}`;
+}
+
+export function resolveFeedWireSourceColumn(
+  connections: readonly SchematicConnection[],
+  columns: (SchematicCase | null)[][],
+  sourcePairKey: string,
+): number | null {
+  const conn = connections.find((c) => c.pairKey === sourcePairKey);
+  if (!conn) {
+    return null;
+  }
+  const colIndex = columns.findIndex((colCases) =>
+    colCases.some(
+      (c) =>
+        c?.formPosition.slotKey === conn.slotAKey ||
+        c?.formPosition.slotKey === conn.slotBKey,
+    ),
+  );
+  return colIndex >= 0 ? colIndex : null;
 }
 
 export type WireSegment =

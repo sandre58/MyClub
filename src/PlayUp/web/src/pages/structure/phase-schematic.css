@@ -686,16 +686,21 @@
   opacity: 1;
 }
 
-.schematic-cup__pair-ordinal-bg {
-  fill: var(--color-surface-secondary);
-}
-
 .schematic-cup__pair-ordinal {
   fill: var(--color-text-secondary);
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   opacity: 0.85;
+}
+
+.schematic-cup--compact .schematic-cup__pair-ordinal:not(.schematic-cup__pair-ordinal--compact-tight) {
+  font-size: 9px;
+}
+
+/* Last resort when 9px compact still does not fit (e.g. P100+ in a narrow hook). */
+.schematic-cup__pair-ordinal--compact-tight {
+  font-size: 8px;
 }
 
 .schematic-slot--crest {

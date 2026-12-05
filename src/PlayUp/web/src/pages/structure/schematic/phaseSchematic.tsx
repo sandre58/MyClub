@@ -33,14 +33,17 @@ import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
 import {
   buildOrthoFeedWirePath,
-  cupPairOrdinalOnWireCenterX,
+  cupPairJunctionX,
+  cupPairOrdinalAnchorX,
+  cupPairOrdinalFontTier,
+  cupSchematicPairOrdinalShortLabel,
   cupPairWireExitEndX,
+  cupPairExitWireLength,
   cupSlotWireStartX,
   cupTerminalWireEndX,
-  estimatePairOrdinalHalfWidth,
   resolveFeedWireSourceAnchor,
+  resolveFeedWireSourceColumn,
   resolveFeedWireTargetAnchor,
-  cupSlotRightX,
   CUP_SLOT_WIRE_INSET,
 } from './cupSchematicFeedWireGeometry';
 import {
@@ -198,6 +201,7 @@ function SlotBox({
   resolutionIndex,
   groupActions = [],
   manualPlacementStages,
+  cupEntryRoundOrder,
 }: {
   c?: SchematicCase | null;
   t: DynamicTranslate;
@@ -208,11 +212,22 @@ function SlotBox({
   resolutionIndex?: StructureResolutionOccupantIndex | null;
   groupActions?: readonly string[];
   manualPlacementStages?: readonly ManualPlacementStage[];
+  /** When set, cup multi-round defers visible winner-feed copy on later rounds. */
+  cupEntryRoundOrder?: number;
 }) {
   const address = c ? placeChromeLabel(c.formPosition) : null;
-  const { primary, secondary } = c
+  const rawLabels = c
     ? structureCaseLabels(c, t)
-    : { primary: null, secondary: null };
+    : { primary: null as string | null, secondary: null as string | null };
+  const hiddenWinnerFeedLabel =
+    c && cupEntryRoundOrder != null
+      ? cupSchematicHiddenWinnerFeedLabel(c, cupEntryRoundOrder, t)
+      : null;
+  const primary =
+    hiddenWinnerFeedLabel && rawLabels.primary === hiddenWinnerFeedLabel
+      ? null
+      : rawLabels.primary;
+  const secondary = rawLabels.secondary;
   const resolvedName =
     c?.assignment?.displayName?.trim() ||
     c?.assignment?.shortName?.trim() ||
@@ -221,7 +236,7 @@ function SlotBox({
   const withdrawn = isSchematicCaseWithdrawn(c);
   // Solid chrome when the case shows a label (occupant or structural WhoFeeds).
   // Dashed `--empty` = blank cell only — not "no EntryId".
-  const hasSurface = !!(primary || secondary);
+  const hasSurface = !!(primary || secondary || hiddenWinnerFeedLabel);
   const groupInteraction =
     c?.formPosition.kind === 'GroupPlace'
       ? resolveGroupSeatInteraction(c, { actions: groupActions })
@@ -329,7 +344,8 @@ function SlotBox({
   const cascade = useStructureCascadeReplace();
   const release = useStructureResolutionRelease();
   const withdrawnBadgeLabel = t('teams:withdrawnBadge');
-  const showFullBody = density === 'full' && (primary || showSlotCrest);
+  const showFullBody =
+    density === 'full' && (primary || showSlotCrest || !!hiddenWinnerFeedLabel);
   const freshnessBadge = slotResolutionOccupant ? (
     <span className="schematic-slot__freshness">
       <StructureResolutionFreshnessBadge
@@ -378,6 +394,11 @@ function SlotBox({
                   {freshnessInNameRow ? freshnessBadge : null}
                 </span>
               ) : null}
+              {hiddenWinnerFeedLabel ? (
+                <span className="ds-visually-hidden">
+                  {hiddenWinnerFeedLabel}
+                </span>
+              ) : null}
               {secondary && secondary !== primary ? (
                 <span className="schematic-slot__secondary">{secondary}</span>
               ) : null}
@@ -420,9 +441,16 @@ function SlotBox({
       <button
         type="button"
         className="schematic-slot__hit"
-        aria-label={
-          groupAccessibleName ?? address ?? c!.formPosition.slotKey ?? undefined
-        }
+        aria-label={(() => {
+          if (groupAccessibleName) {
+            return groupAccessibleName;
+          }
+          const parts = [address, hiddenWinnerFeedLabel].filter(Boolean);
+          if (parts.length > 0) {
+            return parts.join(' · ');
+          }
+          return c!.formPosition.slotKey ?? undefined;
+        })()}
         onClick={() => onActivate?.(c!)}
       />
       {slotInner}
@@ -1158,55 +1186,44 @@ function PairOrdinalText({
   textAnchor = 'start',
   productionState,
   density,
-  onWire = false,
+  wireStartX,
+  junctionX,
 }: {
   label: PairLabel;
   x: number;
   y: number;
   textAnchor?: 'start' | 'middle' | 'end';
   productionState?: CupPairOrdinalState;
-  density?: SchematicDensity;
-  onWire?: boolean;
+  density: SchematicDensity;
+  wireStartX: number;
+  junctionX: number;
 }) {
-  const halfWidth =
-    onWire && density
-      ? estimatePairOrdinalHalfWidth(label.pairKey, density)
-      : 0;
-  const padX = 3;
-  const padY = 2;
-  if (onWire && density) {
-    return (
-      <g className="schematic-cup__pair-ordinal-wrap">
-        <rect
-          className="schematic-cup__pair-ordinal-bg"
-          x={x - halfWidth - padX}
-          y={y - 6 - padY}
-          width={halfWidth * 2 + padX * 2}
-          height={12 + padY * 2}
-          rx={2}
-        />
-        <text
-          x={x}
-          y={y}
-          textAnchor={textAnchor}
-          dominantBaseline="middle"
-          className="schematic-cup__pair-ordinal"
-          data-production-state={productionState}
-        >
-          {label.pairKey}
-        </text>
-      </g>
-    );
-  }
+  const shortLabel = cupSchematicPairOrdinalShortLabel(label.pairKey);
+  const fontTier = cupPairOrdinalFontTier(
+    density,
+    shortLabel,
+    junctionX,
+    wireStartX,
+  );
   return (
     <text
       x={x}
       y={y}
       textAnchor={textAnchor}
-      className="schematic-cup__pair-ordinal"
+      dominantBaseline="middle"
+      className={[
+        'schematic-cup__pair-ordinal',
+        fontTier === 'compactTight'
+          ? 'schematic-cup__pair-ordinal--compact-tight'
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-production-state={productionState}
+      aria-label={label.pairKey}
     >
-      {label.pairKey}
+      <title>{label.pairKey}</title>
+      {shortLabel}
     </text>
   );
 }
@@ -1335,7 +1352,8 @@ function CupMultiRoundSchematic({
       })}
     >
       <div
-        className="schematic-cup schematic-cup--multi"
+        className={`schematic-cup schematic-cup--multi schematic-cup--${density}`}
+        data-cup-density={density}
         style={{ height, width }}
       >
         {columns.map((colCases, col) => {
@@ -1367,6 +1385,7 @@ function CupMultiRoundSchematic({
                     onActivate={placeActivate}
                     resolutionIndex={resolutionIndex}
                     manualPlacementStages={manualPlacementStages}
+                    cupEntryRoundOrder={entryRoundOrder}
                     style={{
                       position: 'absolute',
                       top: y - m.slotH / 2,
@@ -1409,6 +1428,7 @@ function CupMultiRoundSchematic({
                   density={density}
                   resolutionIndex={resolutionIndex}
                   manualPlacementStages={manualPlacementStages}
+                  cupEntryRoundOrder={entryRoundOrder}
                   style={{
                     position: 'absolute',
                     top: y - m.slotH / 2,
@@ -1448,13 +1468,27 @@ function CupMultiRoundSchematic({
                 wire.sourcePairKey,
                 m,
               );
-              if (!target || !source) {
+              const sourceCol = resolveFeedWireSourceColumn(
+                connections,
+                columns,
+                wire.sourcePairKey,
+              );
+              if (!target || !source || sourceCol == null) {
                 return null;
               }
+              const sourceYs = columnYs[sourceCol] ?? [];
+              const sourceTerminalTrophy =
+                sourceCol === lastCol && showTrophy && sourceYs.length === 2;
+              const junctionX = cupPairJunctionX(
+                sourceCol,
+                lastCol,
+                m,
+                sourceTerminalTrophy,
+              );
               return (
                 <path
                   key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
-                  d={buildOrthoFeedWirePath(source, target, m)}
+                  d={buildOrthoFeedWirePath(source, target, junctionX)}
                   className="schematic-cup__feed-wire"
                   data-feed-outcome={wire.outcome}
                   aria-hidden="true"
@@ -1464,7 +1498,6 @@ function CupMultiRoundSchematic({
           {columns.map((colCases, col) => {
             const ys = columnYs[col] ?? [];
             const xWire = cupSlotWireStartX(col, m);
-            const xMid = cupSlotRightX(col, m) + m.colGap / 2;
             const roundOrder = columnRoundOrders[col] ?? col;
             const roundConns =
               connectionsByRound.get(roundOrder) ??
@@ -1473,6 +1506,7 @@ function CupMultiRoundSchematic({
             const isLastCol = col === lastCol;
             const terminalSinglePair =
               isLastCol && showTrophy && ys.length === 2;
+            const xMid = cupPairJunctionX(col, lastCol, m, terminalSinglePair);
             return (
               <g key={`wire-col-${col}`}>
                 {Array.from({ length: ys.length / 2 }, (_, pair) => {
@@ -1493,7 +1527,6 @@ function CupMultiRoundSchematic({
                     terminalSinglePair,
                   );
                   const outgoingSegment = ` M ${xMid} ${mid} H ${exitEndX}`;
-                  const labelX = cupPairOrdinalOnWireCenterX(xMid, exitEndX);
                   return (
                     <g key={`w-${col}-${pair}`}>
                       <path
@@ -1503,11 +1536,12 @@ function CupMultiRoundSchematic({
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={labelX}
+                          x={cupPairOrdinalAnchorX(xMid)}
                           y={mid}
-                          textAnchor="middle"
+                          textAnchor="end"
                           density={density}
-                          onWire
+                          wireStartX={xWire}
+                          junctionX={xMid}
                           productionState={resolvePairOrdinalState(
                             conn,
                             label,
@@ -1527,14 +1561,13 @@ function CupMultiRoundSchematic({
                 const ys = thirdPlaceLayout.ys;
                 const pfColumnLeft = thirdPlaceLayout.left;
                 const xWire = pfColumnLeft + m.slotColW + CUP_SLOT_WIRE_INSET;
-                const xMid = pfColumnLeft + m.slotColW + m.colGap / 2;
+                const exitEndX =
+                  pfColumnLeft + m.slotColW + m.colGap - CUP_SLOT_WIRE_INSET;
+                const xMid = exitEndX - cupPairExitWireLength(m);
                 const y1 = ys[0]!;
                 const y2 = ys[1]!;
                 const mid = (y1 + y2) / 2;
                 const label = labelFromConnection(thirdPlaceConn);
-                const exitEndX =
-                  pfColumnLeft + m.slotColW + m.colGap - CUP_SLOT_WIRE_INSET;
-                const labelX = cupPairOrdinalOnWireCenterX(xMid, exitEndX);
                 return (
                   <>
                     <path
@@ -1544,11 +1577,12 @@ function CupMultiRoundSchematic({
                     {label ? (
                       <PairOrdinalText
                         label={label}
-                        x={labelX}
+                        x={cupPairOrdinalAnchorX(xMid)}
                         y={mid}
-                        textAnchor="middle"
+                        textAnchor="end"
                         density={density}
-                        onWire
+                        wireStartX={xWire}
+                        junctionX={xMid}
                         productionState={resolvePairOrdinalState(
                           thirdPlaceConn,
                           label,
@@ -1648,6 +1682,30 @@ function buildSingleColumnFromSchematic(
     return null;
   }
   return [ordered];
+}
+
+function cupSchematicHiddenWinnerFeedLabel(
+  c: SchematicCase,
+  entryRoundOrder: number,
+  t: DynamicTranslate,
+): string | null {
+  const roundOrder = c.formPosition.roundOrder ?? 0;
+  if (roundOrder <= entryRoundOrder) {
+    return null;
+  }
+  const feed = c.feedOrigin;
+  if (feed?.kind !== 'Progression' || feed.outcome === 'Loser') {
+    return null;
+  }
+  const occupant =
+    c.assignment?.displayName?.trim() ||
+    c.assignment?.shortName?.trim() ||
+    c.entry?.displayName?.trim() ||
+    null;
+  if (occupant) {
+    return null;
+  }
+  return feedOriginLabel(feed, t);
 }
 
 /**
