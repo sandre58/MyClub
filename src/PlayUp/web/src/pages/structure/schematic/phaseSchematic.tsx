@@ -30,8 +30,12 @@ import {
 } from '../draw/manualGroupPlacementUi';
 import '../phase-schematic.css';
 
-import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
-import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
+import {
+  cupColumnYsWithHeaderOffset,
+  cupMetrics,
+  measureCupMultiSize,
+  type CupLayoutMetrics,
+} from './cupSchematicCupMetrics';
 import {
   buildOrthoFeedWirePath,
   cupPairJunctionX,
@@ -810,45 +814,7 @@ function SwissSchematic({
 
 /* -- Cup: HTML slot columns + SVG bracket wires, shared pixel geometry. -- */
 
-type CupMetrics = {
-  slotH: number;
-  pairGap: number;
-  groupGap: number;
-  colGap: number;
-  slotColW: number;
-  roundHeaderH: number;
-};
-
-function cupMetrics(density: SchematicDensity): CupMetrics {
-  if (density === 'compact') {
-    return {
-      slotH: 28,
-      pairGap: 4,
-      groupGap: 10,
-      colGap: 52,
-      slotColW: 88,
-      roundHeaderH: 32,
-    };
-  }
-  if (density === 'crest') {
-    return {
-      slotH: 34,
-      pairGap: 5,
-      groupGap: 12,
-      colGap: 64,
-      slotColW: 112,
-      roundHeaderH: 28,
-    };
-  }
-  return {
-    slotH: 48,
-    pairGap: 6,
-    groupGap: 16,
-    colGap: 88,
-    slotColW: 148,
-    roundHeaderH: 28,
-  };
-}
+type CupMetrics = CupLayoutMetrics;
 
 const CUP_MIN_FIT_SCALE = 0.72;
 
@@ -1068,29 +1034,6 @@ function cupChampionPairTerminal(
   }
   const lastCol = columns[columns.length - 1];
   return (lastCol?.length ?? 0) === 2;
-}
-
-function measureCupMultiSize(
-  roundCount: number,
-  leafCount: number,
-  m: CupMetrics,
-  championPairTerminal: boolean,
-  withThirdPlaceBlock = false,
-  includeRoundHeaders = true,
-): { width: number; height: number } {
-  const pairCount = Math.max(leafCount / 2, 1);
-  const pairSpan = 2 * m.slotH + m.pairGap;
-  const height =
-    (includeRoundHeaders ? m.roundHeaderH : 0) +
-    pairCount * pairSpan +
-    (pairCount - 1) * m.groupGap +
-    (withThirdPlaceBlock ? measureThirdPlaceBlockHeight(m) : 0);
-  const width = measureCupSchematicLayoutWidth(
-    roundCount,
-    championPairTerminal,
-    m,
-  );
-  return { width, height };
 }
 
 /**
@@ -1368,13 +1311,10 @@ function CupMultiRoundSchematic({
     });
   }, [columnRoundOrders, columns, shapedRoundCount, showRoundHeaders, t]);
 
-  const columnYs = useMemo(() => {
-    const base = buildCupColumnYsForColumns(columns, m);
-    if (headerOffset === 0) {
-      return base;
-    }
-    return base.map((ys) => ys.map((y) => y + headerOffset));
-  }, [columns, m, headerOffset]);
+  const columnYs = useMemo(
+    () => cupColumnYsWithHeaderOffset(columns, m, showRoundHeaders),
+    [columns, m, showRoundHeaders],
+  );
   const leafCount = columns[0]?.length ?? 0;
   if (leafCount < 1 || (leafCount > 1 && leafCount % 2 !== 0)) {
     return (

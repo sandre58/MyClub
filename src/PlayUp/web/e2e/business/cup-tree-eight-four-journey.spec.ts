@@ -337,7 +337,10 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${competitionId}/structure?stage=${stageId}`,
     );
     await expectSchematicCupRounds(page, 4);
-    await expect(page.locator('.schematic-cup__round-header')).toHaveCount(4);
+    await expect(page.locator('.schematic-cup__round-header')).toHaveCount(5);
+    await expect(
+      page.locator('.schematic-cup__round-header--third-place'),
+    ).toBeVisible();
     await expect(
       page.locator('.schematic-cup').getByText('Huitièmes de finale'),
     ).toBeVisible();

@@ -23,6 +23,11 @@ import {
   pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
 import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
+import {
+  cupColumnYsWithHeaderOffset,
+  cupMetrics,
+  measureCupMultiSize,
+} from './cupSchematicCupMetrics';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
@@ -1424,23 +1429,27 @@ describe('PhaseSchematic', () => {
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
   });
 
-  it('offsets first-column slot Y by round header height on multi-round cups', () => {
+  it('cupColumnYsWithHeaderOffset shifts slot positions below the header band', () => {
     const columns = [
       Array.from({ length: 4 }, () => null),
       Array.from({ length: 2 }, () => null),
     ];
-    const metrics = {
-      slotH: 48,
-      pairGap: 6,
-      groupGap: 16,
-      colGap: 88,
-      slotColW: 148,
-    };
-    const roundHeaderH = 28;
-    const baseYs = buildCupColumnYsForColumns(columns, metrics);
-    const baseFirst = baseYs[0]![0];
-    const offsetFirst = baseFirst + roundHeaderH;
-    expect(offsetFirst - baseFirst).toBe(roundHeaderH);
+    const m = cupMetrics('full');
+    const withoutHeaders = cupColumnYsWithHeaderOffset(columns, m, false);
+    const withHeaders = cupColumnYsWithHeaderOffset(columns, m, true);
+    expect(withHeaders[0]![0]).toBe(withoutHeaders[0]![0]! + m.roundHeaderH);
+    expect(withHeaders[0]![0]).toBeGreaterThanOrEqual(m.roundHeaderH);
+  });
+
+  it('measureCupMultiSize adds roundHeaderH when includeRoundHeaders is true', () => {
+    const m = cupMetrics('full');
+    expect(
+      measureCupMultiSize(2, 4, m, false, false, true).height -
+        measureCupMultiSize(2, 4, m, false, false, false).height,
+    ).toBe(m.roundHeaderH);
+    expect(cupColumnYsWithHeaderOffset([[null, null]], m, false)).toEqual(
+      buildCupColumnYsForColumns([[null, null]], m),
+    );
   });
 
   it.each([

@@ -32,6 +32,10 @@ vi.mock('../../design-system/toastStore', () => ({
 
 const competitionId = 'comp-tie-dialog';
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function cupStage(
   overrides: Partial<StructureStageHubSummary> = {},
 ): StructureStageHubSummary {
@@ -170,13 +174,19 @@ describe.each(['fr', 'en'] as const)(
       );
 
       expect(
-        screen.getByRole('button', { name: labels.quarter }),
+        screen.getByRole('button', {
+          name: new RegExp(`^${escapeRegExp(labels.quarter)}`),
+        }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: labels.semi }),
+        screen.getByRole('button', {
+          name: new RegExp(`^${escapeRegExp(labels.semi)}`),
+        }),
       ).toBeInTheDocument();
       expect(
-        screen.queryByRole('button', { name: labels.stored }),
+        screen.queryByRole('button', {
+          name: (accessibleName) => accessibleName.trim() === labels.stored,
+        }),
       ).not.toBeInTheDocument();
     });
   },
