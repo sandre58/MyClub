@@ -33,13 +33,15 @@ import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
 import {
   buildOrthoFeedWirePath,
-  cupSlotLeftX,
-  cupPairOrdinalLabelX,
+  cupPairOrdinalOnWireCenterX,
+  cupPairWireExitEndX,
+  cupSlotWireStartX,
   cupTerminalWireEndX,
   estimatePairOrdinalHalfWidth,
   resolveFeedWireSourceAnchor,
   resolveFeedWireTargetAnchor,
   cupSlotRightX,
+  CUP_SLOT_WIRE_INSET,
 } from './cupSchematicFeedWireGeometry';
 import {
   buildThirdPlaceLayout,
@@ -765,7 +767,7 @@ function cupMetrics(density: SchematicDensity): CupMetrics {
   if (density === 'crest') {
     return { slotH: 34, pairGap: 5, groupGap: 12, colGap: 64, slotColW: 112 };
   }
-  return { slotH: 48, pairGap: 6, groupGap: 16, colGap: 76, slotColW: 148 };
+  return { slotH: 48, pairGap: 6, groupGap: 16, colGap: 88, slotColW: 148 };
 }
 
 const CUP_MIN_FIT_SCALE = 0.72;
@@ -1155,13 +1157,47 @@ function PairOrdinalText({
   y,
   textAnchor = 'start',
   productionState,
+  density,
+  onWire = false,
 }: {
   label: PairLabel;
   x: number;
   y: number;
   textAnchor?: 'start' | 'middle' | 'end';
   productionState?: CupPairOrdinalState;
+  density?: SchematicDensity;
+  onWire?: boolean;
 }) {
+  const halfWidth =
+    onWire && density
+      ? estimatePairOrdinalHalfWidth(label.pairKey, density)
+      : 0;
+  const padX = 3;
+  const padY = 2;
+  if (onWire && density) {
+    return (
+      <g className="schematic-cup__pair-ordinal-wrap">
+        <rect
+          className="schematic-cup__pair-ordinal-bg"
+          x={x - halfWidth - padX}
+          y={y - 6 - padY}
+          width={halfWidth * 2 + padX * 2}
+          height={12 + padY * 2}
+          rx={2}
+        />
+        <text
+          x={x}
+          y={y}
+          textAnchor={textAnchor}
+          dominantBaseline="middle"
+          className="schematic-cup__pair-ordinal"
+          data-production-state={productionState}
+        >
+          {label.pairKey}
+        </text>
+      </g>
+    );
+  }
   return (
     <text
       x={x}
@@ -1427,9 +1463,8 @@ function CupMultiRoundSchematic({
             })}
           {columns.map((colCases, col) => {
             const ys = columnYs[col] ?? [];
-            const x0 = cupSlotRightX(col, m);
-            const xMid = x0 + m.colGap / 2;
-            const nextColLeft = cupSlotLeftX(col + 1, m);
+            const xWire = cupSlotWireStartX(col, m);
+            const xMid = cupSlotRightX(col, m) + m.colGap / 2;
             const roundOrder = columnRoundOrders[col] ?? col;
             const roundConns =
               connectionsByRound.get(roundOrder) ??
@@ -1451,32 +1486,28 @@ function CupMultiRoundSchematic({
                   const y2 = ys[pair * 2 + 1]!;
                   const mid = (y1 + y2) / 2;
                   const label = labelFromConnection(conn);
-                  const outgoingSegment = terminalSinglePair
-                    ? ` M ${xMid} ${mid} H ${lastWireEndX}`
-                    : '';
-                  const labelTowardX = terminalSinglePair
-                    ? lastWireEndX
-                    : nextColLeft;
+                  const exitEndX = cupPairWireExitEndX(
+                    col,
+                    lastCol,
+                    m,
+                    terminalSinglePair,
+                  );
+                  const outgoingSegment = ` M ${xMid} ${mid} H ${exitEndX}`;
+                  const labelX = cupPairOrdinalOnWireCenterX(xMid, exitEndX);
                   return (
                     <g key={`w-${col}-${pair}`}>
                       <path
-                        d={`M ${x0} ${y1} H ${xMid} M ${x0} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2}${outgoingSegment}`}
+                        d={`M ${xWire} ${y1} H ${xMid} M ${xWire} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2}${outgoingSegment}`}
                         className="schematic-cup__wire-line"
                       />
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={cupPairOrdinalLabelX(
-                            xMid,
-                            labelTowardX,
-                            8,
-                            estimatePairOrdinalHalfWidth(
-                              label.pairKey,
-                              density,
-                            ),
-                          )}
-                          y={mid - 12}
+                          x={labelX}
+                          y={mid}
                           textAnchor="middle"
+                          density={density}
+                          onWire
                           productionState={resolvePairOrdinalState(
                             conn,
                             label,
@@ -1495,29 +1526,29 @@ function CupMultiRoundSchematic({
               {(() => {
                 const ys = thirdPlaceLayout.ys;
                 const pfColumnLeft = thirdPlaceLayout.left;
-                const x0 = pfColumnLeft + m.slotColW;
-                const xMid = x0 + m.colGap / 2;
+                const xWire = pfColumnLeft + m.slotColW + CUP_SLOT_WIRE_INSET;
+                const xMid = pfColumnLeft + m.slotColW + m.colGap / 2;
                 const y1 = ys[0]!;
                 const y2 = ys[1]!;
+                const mid = (y1 + y2) / 2;
                 const label = labelFromConnection(thirdPlaceConn);
-                const pfGapTowardX = pfColumnLeft + m.slotColW + m.colGap;
+                const exitEndX =
+                  pfColumnLeft + m.slotColW + m.colGap - CUP_SLOT_WIRE_INSET;
+                const labelX = cupPairOrdinalOnWireCenterX(xMid, exitEndX);
                 return (
                   <>
                     <path
-                      d={`M ${x0} ${y1} H ${xMid} M ${x0} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2}`}
+                      d={`M ${xWire} ${y1} H ${xMid} M ${xWire} ${y2} H ${xMid} M ${xMid} ${y1} V ${y2} M ${xMid} ${mid} H ${exitEndX}`}
                       className="schematic-cup__wire-line"
                     />
                     {label ? (
                       <PairOrdinalText
                         label={label}
-                        x={cupPairOrdinalLabelX(
-                          xMid,
-                          pfGapTowardX,
-                          8,
-                          estimatePairOrdinalHalfWidth(label.pairKey, density),
-                        )}
-                        y={Math.min(y1, y2) - 12}
+                        x={labelX}
+                        y={mid}
                         textAnchor="middle"
+                        density={density}
+                        onWire
                         productionState={resolvePairOrdinalState(
                           thirdPlaceConn,
                           label,

@@ -11,9 +11,10 @@ import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceCont
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
-  cupPairOrdinalLabelX,
+  cupPairOrdinalOnWireCenterX,
+  cupPairWireExitEndX,
   cupTerminalWireEndX,
-  estimatePairOrdinalHalfWidth,
+  lastHorizontalWireSegment,
   parseWirePath,
   pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
@@ -122,7 +123,7 @@ describe('PhaseSchematic', () => {
       slotH: 48,
       pairGap: 6,
       groupGap: 16,
-      colGap: 76,
+      colGap: 88,
       slotColW: 148,
     };
     const expectedEnd = cupTerminalWireEndX(0, metrics);
@@ -160,10 +161,11 @@ describe('PhaseSchematic', () => {
       slotH: 48,
       pairGap: 6,
       groupGap: 16,
-      colGap: 76,
+      colGap: 88,
       slotColW: 148,
     };
     const expectedEnd = cupTerminalWireEndX(0, metrics);
+    const exitEnd = cupPairWireExitEndX(0, 0, metrics, false);
     const cases = Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0));
     const connections = [
       cupConnection(0, 'S1', 'S2', 'P1'),
@@ -197,14 +199,18 @@ describe('PhaseSchematic', () => {
     expect(wireDs.length).toBe(4);
     for (const d of wireDs) {
       expect((d.match(/V/g) ?? []).length).toBe(1);
+      const outgoing = lastHorizontalWireSegment(d);
+      expect(outgoing?.x2).toBeCloseTo(exitEnd, 0);
     }
     const p1 = screen.getByText('P1');
     const junction = metrics.slotColW + metrics.colGap / 2;
-    const toward = metrics.slotColW + metrics.colGap;
-    const half = estimatePairOrdinalHalfWidth('P1', 'full');
     const labelX = Number(p1.getAttribute('x'));
-    expect(labelX).toBe(cupPairOrdinalLabelX(junction, toward, 8, half));
-    expect(Number(p1.getAttribute('y'))).toBeLessThan(metrics.slotH);
+    expect(labelX).toBeCloseTo(
+      cupPairOrdinalOnWireCenterX(junction, exitEnd),
+      0,
+    );
+    expect(p1.closest('.schematic-cup__pair-ordinal-wrap')).not.toBeNull();
+    expect(p1.getAttribute('dominant-baseline')).toBe('middle');
   });
 
   it('shows trophy wire only for a single terminal pair', () => {
@@ -212,7 +218,7 @@ describe('PhaseSchematic', () => {
       slotH: 48,
       pairGap: 6,
       groupGap: 16,
-      colGap: 76,
+      colGap: 88,
       slotColW: 148,
     };
     const expectedEnd = cupTerminalWireEndX(0, metrics);
@@ -1251,7 +1257,7 @@ describe('PhaseSchematic', () => {
       slotH: 48,
       pairGap: 6,
       groupGap: 16,
-      colGap: 76,
+      colGap: 88,
       slotColW: 148,
     });
     expect(ys[3]).toHaveLength(2);
