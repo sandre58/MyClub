@@ -158,10 +158,7 @@ public static class ApplyDraw
                     ApplicationErrorCodes.DrawApplyFailure);
             }
 
-            if (stage.Slots.Any(other =>
-                    !string.Equals(other.SlotKey, slot.SlotKey, StringComparison.Ordinal)
-                    && other.EntryId is { } occupied
-                    && occupied.Equals(instruction.EntryId)))
+            if (stage.IsEntryOccupiedOnAnotherPlaceableSlot(instruction.EntryId, slot.SlotKey))
             {
                 throw new ApplicationFailureException(
                     $"Entry '{instruction.EntryId}' already occupies another slot and a draw must not move it.",

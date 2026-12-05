@@ -72,9 +72,10 @@ public static class StageDrawBracketLaunchClassifier
         var feedInvalid = 0;
         var vacant = 0;
 
-        for (var index = 0; index < stage.Slots.Count; index++)
+        var placeableKeys = stage.PlaceableSlotKeys;
+        for (var index = 0; index < placeableKeys.Count; index++)
         {
-            var slot = stage.Slots[index];
+            var slot = stage.Slots.First(s => s.SlotKey == placeableKeys[index]);
             if (slotKeysTreatedAsVacant?.Contains(slot.SlotKey) == true)
             {
                 // Treated as vacant ahead of feed resolution: a slot the caller is about to free
@@ -112,7 +113,7 @@ public static class StageDrawBracketLaunchClassifier
         }
 
         return BuildFacts(
-            stage.Slots.Count,
+            stage.PlaceableSlotCount,
             occupiedByEntry,
             reservedByFeed,
             feedInvalid,

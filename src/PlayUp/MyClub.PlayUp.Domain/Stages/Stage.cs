@@ -700,6 +700,20 @@ public sealed class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(clock);
         EnsureOperationalExitRulesMutable();
         var draw = GetDraw(drawId);
+        if (draw.Kind == DrawResolutionKind.Slot
+            && resolution.State == DrawResolutionState.Resolved
+            && resolution.ResolvedKind == DrawResolutionKind.Slot)
+        {
+            foreach (var placement in resolution.SlotResults)
+            {
+                var key = Slot.NormalizeKey(placement.SlotKey);
+                if (FindSlot(key) is not null)
+                {
+                    EnsurePlaceableSlotTarget(key);
+                }
+            }
+        }
+
         draw.RecordResolution(resolution);
         Raise(new StageDrawResolutionRecorded(Id, drawId, resolution.State, clock));
     }
@@ -904,6 +918,8 @@ public sealed class Stage : AggregateRoot<StageId>
                         $"Slot '{slotKey}' already has a direct assignment.",
                         StageErrorCodes.SlotFeedConflict);
                 }
+
+                destinationStage.EnsurePlaceableSlotTarget(slotKey);
             }
         }
 
@@ -2551,7 +2567,7 @@ public sealed class Stage : AggregateRoot<StageId>
         EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
-        EnsureCupEntryRoundSlotAssignable(key);
+        EnsurePlaceableSlotTarget(key);
 
         if (_compositionEntries.All(entry => !entry.EntryId.Equals(entryId)))
         {
@@ -4480,6 +4496,44 @@ public sealed class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
+    /// Gets a value indicating whether this stage is a persisted multi-round cup tree.
+    /// </summary>
+    public bool IsMultiRoundCupTree => CupShape is { RoundCount: > 1 };
+
+    /// <summary>
+    /// Gets slot keys that accept draw, manual, or cross-phase placement (entry round only on multi-round trees).
+    /// </summary>
+    public IReadOnlyList<string> PlaceableSlotKeys
+    {
+        get
+        {
+            if (!IsMultiRoundCupTree)
+            {
+                return [.. Slots.Select(slot => slot.SlotKey)];
+            }
+
+            return Slots
+                .Where(slot => IsCupEntryRoundSlot(slot.SlotKey))
+                .Select(slot => slot.SlotKey)
+                .ToArray();
+        }
+    }
+
+    /// <summary>
+    /// Gets the structural place count exposed for hubs and draw metrics (entry round on multi-round trees).
+    /// </summary>
+    public int PlaceableSlotCount => !IsMultiRoundCupTree ? Slots.Count : CupShape!.EntrySlotCount;
+
+    /// <summary>
+    /// Returns whether <paramref name="slotKey"/> can receive draw, manual, or cross-phase placement.
+    /// </summary>
+    public bool IsPlaceableSlot(string slotKey)
+    {
+        var key = Slot.NormalizeKey(slotKey);
+        return FindSlot(key) is not null && (!IsMultiRoundCupTree || IsCupEntryRoundSlot(key));
+    }
+
+    /// <summary>
     /// Returns whether <paramref name="slotKey"/> belongs to the cup entry round (assignable / drawable).
     /// </summary>
     public bool IsCupEntryRoundSlot(string slotKey) =>
@@ -4765,6 +4819,39 @@ public sealed class Stage : AggregateRoot<StageId>
         return target is not null && slot.EntryUniquenessGroup == target.EntryUniquenessGroup;
     }
 
+    /// <summary>
+    /// Whether <paramref name="entryId"/> already occupies another placeable slot in the same uniqueness group.
+    /// </summary>
+    internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, string targetSlotKey)
+    {
+        foreach (var slotKey in PlaceableSlotKeys)
+        {
+            if (string.Equals(slotKey, targetSlotKey, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (FindSlot(slotKey) is not { EntryId: { } occupant })
+            {
+                continue;
+            }
+
+            if (!occupant.Equals(entryId))
+            {
+                continue;
+            }
+
+            if (FindSlot(targetSlotKey) is { } target
+                && FindSlot(slotKey) is { } other
+                && other.EntryUniquenessGroup == target.EntryUniquenessGroup)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;
 
     private bool IsFixturePlayable(Fixture fixture)
@@ -4925,17 +5012,15 @@ public sealed class Stage : AggregateRoot<StageId>
         }
     }
 
-    private void EnsureCupEntryRoundSlotAssignable(string slotKey)
+    /// <summary>
+    /// Rejects cross-phase feeds and placements that target a non-placeable cup slot.
+    /// </summary>
+    internal void EnsurePlaceableSlotTarget(string slotKey)
     {
-        if (CupShape is null)
-        {
-            return;
-        }
-
-        if (!CupShape.IsEntryRoundSlotKey(slotKey, CupShape.EntrySlotCount))
+        if (!IsPlaceableSlot(slotKey))
         {
             throw new DomainException(
-                $"Slot '{slotKey}' is not on the cup entry round.",
+                $"Slot '{Slot.NormalizeKey(slotKey)}' is not a placeable cup slot.",
                 StageErrorCodes.CupBeyondEntryRoundSlot);
         }
     }

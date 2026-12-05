@@ -60,7 +60,7 @@ internal static class CupEntryRoundResolvedTeamGauge
             .ToList();
         if (cupSlots.Count == 0)
         {
-            return stage.Slots.Count(slot => slot.EntryId is not null);
+            return stage.PlaceableSlotKeys.Count(slotKey => stage.FindSlot(slotKey)?.EntryId is not null);
         }
 
         var entryRound = cupSlots.Min(place => place.FormPosition.RoundOrder ?? 0);

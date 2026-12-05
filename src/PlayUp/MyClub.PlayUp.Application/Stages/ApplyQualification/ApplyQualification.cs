@@ -152,6 +152,10 @@ public static class ApplyQualification
                     ApplicationErrorCodes.DanglingFeedTarget);
             }
 
+            CupPlaceableSlotDestinationGuard.EnsureSlotDestination(
+                destination,
+                path.Destination.SlotKey!);
+
             SlotOccupancyConflictGuard.EnsureCompatible(
                 destination,
                 new SlotAssignmentInstruction(

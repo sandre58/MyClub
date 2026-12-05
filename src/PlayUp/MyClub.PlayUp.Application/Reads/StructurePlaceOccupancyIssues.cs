@@ -114,9 +114,7 @@ internal static class StructurePlaceOccupancyIssues
             return 0;
         }
 
-        var entryRound = cupCases.Min(c => c.FormPosition.RoundOrder ?? 0);
-        return cupCases.Count(c =>
-            (c.FormPosition.RoundOrder ?? 0) == entryRound && CasePlaceIsOccupied(c));
+        return cupCases.Count(c => c.Placeable != false && CasePlaceIsOccupied(c));
     }
 
     internal static bool IsSchematicCaseOccupied(SchematicCaseDto place) =>

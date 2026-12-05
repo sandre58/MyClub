@@ -1527,7 +1527,7 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var draw = stage.GetDraw(drawId);
                 IReadOnlyList<string>? slotTargets = draw.Kind == DrawResolutionKind.Slot
-                    ? stage.Slots.Select(slot => slot.SlotKey).ToArray()
+                    ? stage.PlaceableSlotKeys
                     : null;
                 IReadOnlyList<GroupId>? groupTargets = draw.Kind == DrawResolutionKind.Group
                     ? stage.Groups.Select(group => group.Id).ToArray()

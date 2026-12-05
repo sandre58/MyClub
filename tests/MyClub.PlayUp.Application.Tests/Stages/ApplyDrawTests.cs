@@ -622,4 +622,28 @@ public sealed class ApplyDrawTests
         stage.PublishDraw(draw.Id, _clock);
         return draw;
     }
+
+    [Fact]
+    public void Execute_applies_entry_round_draw_when_team_already_occupies_round_two_slot()
+    {
+        var stage = Stage.Create(_competitionId, new StageName("Tree"), SampleRegulations.Standard(), _clock);
+        stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlaceEnabled: false), _clock, [stage]);
+        var entries = Enumerable.Range(0, 8).Select(_ => EntryId.New()).ToArray();
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ApplyResolvedEntry("T2-S1", entries[0], _clock);
+        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));
+        var slotTargets = stage.PlaceableSlotKeys;
+        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets).IsResolved.Should().BeTrue();
+        PublishDraw.Execute(stage, draw.Id, _clock);
+
+        var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
+
+        act.Should().NotThrow();
+        stage.FindSlot("T2-S1")!.EntryId.Should().Be(entries[0]);
+        foreach (var key in stage.PlaceableSlotKeys)
+        {
+            stage.FindSlot(key)!.EntryId.Should().NotBeNull();
+        }
+    }
 }

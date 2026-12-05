@@ -738,6 +738,9 @@ Progression replace refusals (stable Domain codes on **409** unless noted):
 | **Q7** — `Rules.ProgressionThirdPlaceExitForbidden` | Any progression exit (Winner or Loser) from the third-place confrontation (`PF-P1` on a cup tree with third place) |
 | `Stage.SlotNotFound` | Cross-phase slot destination names a place that does not exist on the target phase (competition stages loaded) |
 | `Stage.SlotFeedConflict` | Cross-phase slot destination already has a direct assignment on the target phase |
+| `Stage.CupBeyondEntryRoundSlot` | Cross-phase slot destination targets a cup place outside the entry round (tours 2+, third place `PF-…`, included) on a multi-round tree |
+
+`POST /stages/{stageId}/fixtures/{fixtureId}/apply-progression` → **409** `Stage.CupBeyondEntryRoundSlot` when a resolved cross-phase path targets a cup slot outside the entry round on a multi-round tree.
 
 #### `PUT /stages/{stageId}/qualification-rules` → 204 No Content
 
@@ -770,6 +773,13 @@ Authoring body is `intents`. `sourceKind` is `SingleGroup` | `EachGroup` | `Over
 
 Optional: `groupId` (required for `SingleGroup`), `acrossGroupsPosition` (required for `AcrossGroups`), `minimumPoints`, `destinationSlotKeys`, `destinationGroupIds`, `destinationForm`. Exactly one destination among slot, group, form, or population (same exclusivity as progression). More than one → **400** `Application.InvalidStructureIntent`. Rejected while the stage is Running / Suspended / Completed (`StructureNotMutable`).
 
+Qualification replace refusals (stable Domain codes on **409** unless noted):
+
+| Refusal | When |
+| :--- | :--- |
+| `Stage.CupBeyondEntryRoundSlot` | A slot destination targets a cup place outside the entry round on a multi-round tree (tours 2+, third place `PF-…`, included) |
+| `Stage.SlotNotFound` | Cross-phase slot destination names a place that does not exist on the target phase |
+
 Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificationRules`, `ReplaceProgressionRules`, `RemoveStage`), `qualificationIntents` / `progressionIntents` (authoring read model; legacy path-list rules are synthesized into intents on GET), `structureIssues` (Draft-persistable graph validity), and `lifecycle` (see above). `qualificationPathCount` / `progressionPathCount` reflect expanded domain path counts for hub summaries. Competition `actions` includes `AddCompetitionStage`. Readiness may include blocker `StructureGraphInvalid`.
 
 **Cup-tree read (lot 4, persisted `CupShape` only):**
@@ -783,7 +793,7 @@ Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificati
 | `cupTreeRoundNumber` | `materialize.confrontations[]` | Per-pair round attribution on the workspace materialize rows. |
 | `matchProductionPresentation.primaryGauge.capacity` | `stages[]` | When `cupShape` is set, counts **match slots** for every planned confrontation across all competitive rounds plus third place when enabled, using each round's effective `tieFormat.numberOfLegs` (same unit as `current`). Legacy cups without shape keep the entry-round / materialize-derived capacity. |
 
-`GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). `GET /stages/{id}` (overview) exposes bracket-pair feeds (`slotAFeed` / `slotBFeed`) and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Legacy cups without shape keep prior wire shapes.
+`GET /stages/{id}/schematic` also exposes `cupShape` and schematic `feedWires[]` (intra-tree feeds). On multi-round cup trees, each schematic case may include `placeable: false` for slots outside the entry round (occupants remain on `entry` / `assignment`); omitted when the slot is placeable or the phase is not a multi-round tree. `GET /stages/{id}` (overview) exposes the same optional `placeable` on each slot row, bracket-pair feeds (`slotAFeed` / `slotBFeed`), and `round.cupTreeRoundNumber` on cup-tree phases but does not surface `cupShape` (use structure hub `stages[]`). Hub `slotCount`, topology `slotCount`, and draw `placeCount` metrics count entry-round places only on multi-round trees. Legacy cups without shape keep prior wire shapes.
 
 #### `PUT /stages/{stageId}/placement-award-rules` → 204 No Content
 
@@ -999,6 +1009,8 @@ Read-only preview of the definitive places on that destination whose source phas
 Confirms that preview. One save, under the same exclusive lock. The body is `versionToken` plus `places` (primary rows only, in preview order). A missing `places` array or a blank `versionToken` is **400** `Application.InvalidStructureIntent`. A stale token, a place that is no longer definitive, and any other change of the primary list return the same **409** codes as the source-scoped confirmation, and write nothing. A missing destination is **404**.
 
 ### `POST /stages/{stageId}/qualification/apply` → `QualificationApplyResponse`
+
+Refusals include **409** `Stage.CupBeyondEntryRoundSlot` when a resolved path targets a cup slot outside the entry round on a multi-round tree.
 
 ```json
 {

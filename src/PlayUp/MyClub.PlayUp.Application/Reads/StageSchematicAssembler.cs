@@ -152,7 +152,8 @@ public static class StageSchematicAssembler
                         PairOrdinal: hasAddress ? address.PairOrdinal : null),
                     MapFeedOrigin(stage, feed, slot.SlotKey, competitionStages),
                     MapEntry(occupantId, entries),
-                    MapAssignment(slot.EntryId, entries));
+                    MapAssignment(slot.EntryId, entries),
+                    Placeable: CupPlaceableWire(stage, slot.SlotKey));
             })
             .ToArray();
 
@@ -972,4 +973,7 @@ public static class StageSchematicAssembler
         var perGroup = stage.PlacesPerGroup;
         return perGroup is null or < 1 ? null : stage.Groups.Count * perGroup.Value;
     }
+
+    private static bool? CupPlaceableWire(Stage stage, string slotKey) =>
+        !stage.IsMultiRoundCupTree ? null : stage.IsPlaceableSlot(slotKey) ? null : false;
 }

@@ -125,5 +125,6 @@ public sealed class StructurePlaceOccupancyCountParityTests
                 RoundOrder: roundOrder),
             null,
             entryId is { } id ? new SchematicEntryRefDto(id, "Team") : null,
-            null);
+            null,
+            Placeable: roundOrder == 0 ? null : false);
 }

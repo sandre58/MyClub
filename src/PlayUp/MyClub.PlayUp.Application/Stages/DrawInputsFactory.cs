@@ -145,9 +145,10 @@ public static class DrawInputsFactory
     {
         var pool = entries.ToHashSet();
         var fixedPlacements = new List<SlotDrawPlacement>();
-        foreach (var slot in stage.Slots)
+        foreach (var slotKey in stage.PlaceableSlotKeys)
         {
-            if (slot.EntryId is { } entryId && pool.Contains(entryId))
+            var slot = stage.FindSlot(slotKey);
+            if (slot?.EntryId is { } entryId && pool.Contains(entryId))
             {
                 fixedPlacements.Add(new SlotDrawPlacement(entryId, slot.SlotKey));
             }

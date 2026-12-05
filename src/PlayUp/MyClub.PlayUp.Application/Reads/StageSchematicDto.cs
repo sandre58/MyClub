@@ -88,6 +88,7 @@ public sealed record SchematicGroupFeedDto(
 /// <param name="CanClear">Whether a manual clear of this Groups seat would succeed. Null outside Groups.</param>
 /// <param name="Excess">Whether this Groups member sits past <c>PlacesPerGroup</c>. Null outside Groups.</param>
 /// <param name="OutsideComposition">Whether this Groups member is absent from the phase composition. Null outside Groups.</param>
+/// <param name="Placeable">False when the cup slot is outside the entry round on a multi-round tree; omitted when placeable or not a cup slot.</param>
 public sealed record SchematicCaseDto(
     SchematicFormPositionDto FormPosition,
     SchematicFeedOriginDto? FeedOrigin,
@@ -96,7 +97,8 @@ public sealed record SchematicCaseDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SeatMode = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CanClear = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Excess = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? OutsideComposition = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? OutsideComposition = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Placeable = null);
 
 /// <summary>
 /// Discriminated form position (<c>Kind</c>: CupSlot | GroupPlace | RosterPlace).

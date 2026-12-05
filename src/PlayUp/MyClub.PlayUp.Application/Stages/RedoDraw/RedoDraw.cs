@@ -116,7 +116,7 @@ public static class RedoDraw
             rerunVacantSlotKeys);
 
         IReadOnlyList<string>? slotTargets = kind == DrawResolutionKind.Slot
-            ? stage.Slots.Select(slot => slot.SlotKey).ToArray()
+            ? stage.PlaceableSlotKeys
             : null;
         IReadOnlyList<GroupId>? groupTargets = kind == DrawResolutionKind.Group
             ? stage.Groups.Select(group => group.Id).ToArray()
