@@ -173,19 +173,27 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     );
     expect(affectation.ok()).toBeTruthy();
 
+    const drawRules = await request.put(
+      `${playUpApiBase()}/stages/${shell.stageId}/draw-rules`,
+      { data: { clear: false, mode: 'Random' } },
+    );
+    expect(drawRules.ok()).toBeTruthy();
+
     await page.goto(`/competitions/${compId}/structure?stage=${shell.stageId}`);
+    await expect(
+      page.getByRole('heading', { name: 'Structure' }),
+    ).toBeVisible();
 
     const activateDraw = page.getByRole('button', {
       name: /^Activer le tirage$/i,
     });
-    if (await activateDraw.isVisible()) {
-      await activateDraw.click();
-    }
+    await expect(activateDraw).toBeHidden();
 
     const launchDraw = page.getByRole('button', {
       name: 'Lancer le tirage',
       exact: true,
     });
+    await expect(launchDraw).toBeVisible();
     await expect(launchDraw).toBeEnabled();
 
     const manualCta = page.getByRole('button', { name: 'Placer manuellement' });

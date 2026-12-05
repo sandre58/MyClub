@@ -103,6 +103,30 @@ function cupWireOrdinal(pairKey: string): Element | null {
   );
 }
 
+/** Mirror server `placeable` on multi-round cup tree host fixtures. */
+function withCupPlaceableFlags(schematic: StageSchematic): StageSchematic {
+  return {
+    ...schematic,
+    cases: schematic.cases.map((place) => {
+      if (place.formPosition.kind !== 'CupSlot') {
+        return place;
+      }
+      const slotKey = place.formPosition.slotKey?.trim() ?? '';
+      if (/^S\d+$/.test(slotKey)) {
+        return place;
+      }
+      if (
+        slotKey.startsWith('T2-') ||
+        slotKey.startsWith('T3-') ||
+        slotKey.startsWith('PF-')
+      ) {
+        return { ...place, placeable: false };
+      }
+      return place;
+    }),
+  };
+}
+
 function cupSchematic(overrides?: Partial<StageSchematic>): StageSchematic {
   return {
     stageId: 's1',
@@ -429,7 +453,7 @@ describe('PhaseSchematic', () => {
     ).toBeNull();
   });
 
-  it('hides visible winner-feed copy on later cup rounds while keeping accessibility', async () => {
+  it('F2: non-placeable empty T2 slot stays dashed with tree tooltip and hidden winner', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     Object.defineProperty(window, 'matchMedia', {
       writable: true,
@@ -446,15 +470,14 @@ describe('PhaseSchematic', () => {
       }),
     });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const { container } = render(
-      <PhaseSchematic schematic={hostFixture as StageSchematic} />,
-    );
+    const schematic = withCupPlaceableFlags(hostFixture as StageSchematic);
+    const { container } = render(<PhaseSchematic schematic={schematic} />);
     const t2Slot = container.querySelector('[data-slot-key="T2-S1"]');
     expect(t2Slot).not.toBeNull();
+    expect(t2Slot).toHaveClass('schematic-slot--empty');
     expect(t2Slot!.querySelector('.schematic-slot__primary')).toBeNull();
     const hidden = t2Slot!.querySelector('.ds-visually-hidden');
     expect(hidden?.textContent).toMatch(/^Vainqueur de P1$/);
-    expect(screen.getByText('T2-S1')).toBeInTheDocument();
     const trigger = t2Slot!
       .closest('.schematic-slot-tip')
       ?.querySelector('.ds-tooltip-trigger');
@@ -464,8 +487,39 @@ describe('PhaseSchematic', () => {
       vi.advanceTimersByTime(TOOLTIP_DELAY_OPEN_MS);
     });
     const tip = await screen.findByRole('tooltip');
-    expect(tip).toHaveTextContent('Vainqueur de P1');
+    expect(tip).toHaveTextContent("Se remplit par la progression de l'arbre");
+    expect(tip).not.toHaveTextContent('Placer une équipe');
     vi.useRealTimers();
+  });
+
+  it('F1: non-placeable occupied T2 shows team name without placement affordance', () => {
+    const schematic = withCupPlaceableFlags(hostFixture as StageSchematic);
+    const occupied = {
+      ...schematic,
+      cases: schematic.cases.map((place) =>
+        place.formPosition.slotKey === 'T2-S1'
+          ? {
+              ...place,
+              placeable: false,
+              entry: { entryId: 'adv', displayName: 'Équipe qualifiée' },
+              assignment: {
+                entryId: 'adv',
+                displayName: 'Équipe qualifiée',
+              },
+            }
+          : place,
+      ),
+    };
+    const onPlaceActivate = vi.fn();
+    const { container } = render(
+      <PhaseSchematic schematic={occupied} onPlaceActivate={onPlaceActivate} />,
+    );
+    const t2Slot = container.querySelector('[data-slot-key="T2-S1"]');
+    expect(t2Slot).not.toBeNull();
+    expect(screen.getByText('Équipe qualifiée')).toBeInTheDocument();
+    expect(t2Slot).not.toHaveClass('schematic-slot--interactive');
+    expect(t2Slot!.querySelector('.schematic-slot__hit')).toBeNull();
+    expect(onPlaceActivate).not.toHaveBeenCalled();
   });
 
   it('shows short wire ordinals with full pair keys in title and aria-label', () => {

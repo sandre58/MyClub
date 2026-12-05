@@ -8,6 +8,7 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import { isSchematicPlacePlaceable } from '../schematic/schematicPlaceable';
 
 const assignEntryToGroupAction = 'AssignEntryToGroup';
 const assignEntriesToGroupAction = 'AssignEntriesToGroup';
@@ -628,7 +629,8 @@ export function canShowManualPlacementTargetMenu(
     }
     return cases.some(
       (place) =>
-        place.formPosition.kind === 'CupSlot' && place.placeable !== false,
+        place.formPosition.kind === 'CupSlot' &&
+        isSchematicPlacePlaceable(place),
     );
   }
   return false;

@@ -237,7 +237,7 @@ function SlotBox({
   const withdrawn = isSchematicCaseWithdrawn(c);
   // Solid chrome when the case shows a label (occupant or structural WhoFeeds).
   // Dashed `--empty` = blank cell only — not "no EntryId".
-  const hasSurface = !!(primary || secondary || hiddenWinnerFeedLabel);
+  const hasSurface = !!(primary || secondary);
   const groupInteraction =
     c?.formPosition.kind === 'GroupPlace'
       ? resolveGroupSeatInteraction(c, { actions: groupActions })
@@ -1385,11 +1385,6 @@ function CupMultiRoundSchematic({
         {columns.map((colCases, col) => {
           const ys = columnYs[col] ?? [];
           const left = col * (m.slotColW + m.colGap);
-          const roundOrder = columnRoundOrders[col] ?? col;
-          const placeActivate =
-            onPlaceActivate && roundOrder === entryRoundOrder
-              ? onPlaceActivate
-              : undefined;
           return (
             <div
               key={`col-${col}`}
@@ -1408,7 +1403,11 @@ function CupMultiRoundSchematic({
                     t={t}
                     ghost={!c}
                     density={density}
-                    onActivate={placeActivate}
+                    onActivate={
+                      onPlaceActivate && c && isSchematicPlacePlaceable(c)
+                        ? onPlaceActivate
+                        : undefined
+                    }
                     resolutionIndex={resolutionIndex}
                     manualPlacementStages={manualPlacementStages}
                     cupEntryRoundOrder={entryRoundOrder}
