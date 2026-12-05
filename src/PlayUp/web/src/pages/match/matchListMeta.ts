@@ -2,16 +2,33 @@ import type { TFunction } from 'i18next';
 import { DEFAULT_LOCALE } from '../../i18n/config';
 import { resultTypeLabel } from '../../i18n/enumLabels';
 import { toIntlLocale } from '../../i18n/intlLocale';
-import type { MatchSummary } from '../../types';
+import { resolveCupRoundLabelForMatch } from '../structure/schematic/cupRoundDisplayLabel';
+import type { MatchSummary, StageRound } from '../../types';
 
 /**
  * Sporting context from the Match Read — never rebuilds matchday/round rules.
  */
+/** Structure hub is only needed when matches carry a round id (cup rounds, not matchdays). */
+export function matchHubNeedsStructureForCupLabels(
+  matches: readonly Pick<MatchSummary, 'roundId'>[],
+): boolean {
+  return matches.some((match) => Boolean(match.roundId?.trim()));
+}
+
 export function matchSportingContext(
   match: MatchSummary,
   t: TFunction<'matches'>,
   matchdayKey: 'list.matchday' | 'stageList.matchday' = 'list.matchday',
+  stage?: { rounds: readonly StageRound[] } | null,
+  tStructure?: TFunction<'structure'>,
 ): string | null {
+  if (tStructure) {
+    const cupLabel = resolveCupRoundLabelForMatch(match, stage, tStructure);
+    if (cupLabel) {
+      return cupLabel;
+    }
+  }
+
   if (match.roundName?.trim()) {
     return match.roundName.trim();
   }

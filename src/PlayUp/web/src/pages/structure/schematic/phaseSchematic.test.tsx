@@ -23,6 +23,11 @@ import {
   pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
 import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
+import {
+  cupColumnYsWithHeaderOffset,
+  cupMetrics,
+  measureCupMultiSize,
+} from './cupSchematicCupMetrics';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
@@ -1422,6 +1427,133 @@ describe('PhaseSchematic', () => {
       />,
     );
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
+  });
+
+  it('cupColumnYsWithHeaderOffset shifts slot positions below the header band', () => {
+    const columns = [
+      Array.from({ length: 4 }, () => null),
+      Array.from({ length: 2 }, () => null),
+    ];
+    const m = cupMetrics('full');
+    const withoutHeaders = cupColumnYsWithHeaderOffset(columns, m, false);
+    const withHeaders = cupColumnYsWithHeaderOffset(columns, m, true);
+    expect(withHeaders[0]![0]).toBe(withoutHeaders[0]![0]! + m.roundHeaderH);
+    expect(withHeaders[0]![0]).toBeGreaterThanOrEqual(m.roundHeaderH);
+  });
+
+  it('measureCupMultiSize adds roundHeaderH when includeRoundHeaders is true', () => {
+    const m = cupMetrics('full');
+    expect(
+      measureCupMultiSize(2, 4, m, false, false, true).height -
+        measureCupMultiSize(2, 4, m, false, false, false).height,
+    ).toBe(m.roundHeaderH);
+    expect(cupColumnYsWithHeaderOffset([[null, null]], m, false)).toEqual(
+      buildCupColumnYsForColumns([[null, null]], m),
+    );
+  });
+
+  it.each([
+    { density: 'crest', width: 360 },
+    { density: 'compact', width: 120 },
+  ] as const)(
+    'multi-round cup renders column headers at $density density',
+    async ({ density, width }) => {
+      const PreviousResizeObserver = globalThis.ResizeObserver;
+      class ViewportResizeObserver {
+        private callback: ResizeObserverCallback;
+
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback;
+        }
+
+        observe(element: Element) {
+          Object.defineProperty(element, 'clientWidth', {
+            configurable: true,
+            value: width,
+          });
+          this.callback([], this);
+        }
+
+        unobserve() {}
+
+        disconnect() {}
+      }
+      globalThis.ResizeObserver =
+        ViewportResizeObserver as unknown as typeof ResizeObserver;
+      try {
+        const cases = [
+          ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+          ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+        ];
+        const { container } = render(
+          <div style={{ width }}>
+            <PhaseSchematic
+              schematic={cupSchematic({
+                cupShape: {
+                  firstRoundConfrontations: 4,
+                  roundCount: 2,
+                  thirdPlace: false,
+                },
+                cases,
+                connections: [],
+              })}
+            />
+          </div>,
+        );
+        expect(
+          container.querySelector(`.schematic-cup--${density}`),
+        ).not.toBeNull();
+        expect(
+          container.querySelectorAll('.schematic-cup__round-header'),
+        ).toHaveLength(2);
+      } finally {
+        globalThis.ResizeObserver = PreviousResizeObserver;
+      }
+    },
+  );
+
+  it('renders third-place header band on shaped cup with third place', () => {
+    const schematic = hostFixture as StageSchematic;
+    const { container } = render(
+      <PhaseSchematic schematic={schematic} terminal />,
+    );
+    expect(
+      container.querySelector('.schematic-cup__round-header--third-place'),
+    ).not.toBeNull();
+    expect(screen.getByText('Petite finale')).toBeInTheDocument();
+  });
+
+  it('cup multi-round renders localized column headers with accessibility text', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 3,
+            thirdPlace: false,
+          },
+          cases,
+          connections: [],
+        })}
+      />,
+    );
+    const headers = container.querySelectorAll('.schematic-cup__round-header');
+    expect(headers).toHaveLength(3);
+    expect(headers[0]?.textContent).toBe('Quarts de finale');
+    expect(headers[1]?.textContent).toBe('Demi-finales');
+    expect(headers[2]?.textContent).toBe('Finale');
+    expect(headers[0]?.getAttribute('title')).toBe('Quarts de finale');
+    expect(
+      container.querySelector('.regulation-schematic--cup'),
+    ).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('Quarts de finale'),
+    );
   });
 
   it('buildCupColumnYsForColumns uses two Y values when a column has two slots', () => {

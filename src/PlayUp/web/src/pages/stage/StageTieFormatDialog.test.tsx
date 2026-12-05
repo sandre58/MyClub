@@ -32,6 +32,10 @@ vi.mock('../../design-system/toastStore', () => ({
 
 const competitionId = 'comp-tie-dialog';
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function cupStage(
   overrides: Partial<StructureStageHubSummary> = {},
 ): StructureStageHubSummary {
@@ -123,6 +127,70 @@ async function openRoundOverrideTab(
         : enStructure.regulation.tieOverrideRound,
   });
 }
+
+describe.each(['fr', 'en'] as const)(
+  'TieFormatDialog cup round labels (%s)',
+  (lng) => {
+    const labels =
+      lng === 'fr'
+        ? { quarter: 'Quarts de finale', semi: 'Demi-finales', stored: 'Demis' }
+        : { quarter: 'Quarter-finals', semi: 'Semi-finals', stored: 'Demis' };
+
+    beforeEach(async () => {
+      await i18n.changeLanguage(lng);
+    });
+
+    afterEach(async () => {
+      await i18n.changeLanguage('fr');
+    });
+
+    it('shows computed round names for multi-round cup trees', () => {
+      renderDialog(
+        cupStage({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 3,
+            thirdPlace: false,
+          },
+          cupTreeRounds: [
+            {
+              roundId: 'qf',
+              cupTreeRoundNumber: 1,
+              name: 'Quarts',
+              tieFormat: cupStage().defaultTieFormat!,
+              materializeEligibleCount: 0,
+              materializeCommandEnabled: false,
+            },
+            {
+              roundId: 'sf',
+              cupTreeRoundNumber: 2,
+              name: 'Demis',
+              tieFormat: cupStage().defaultTieFormat!,
+              materializeEligibleCount: 0,
+              materializeCommandEnabled: false,
+            },
+          ],
+        }),
+      );
+
+      expect(
+        screen.getByRole('button', {
+          name: new RegExp(`^${escapeRegExp(labels.quarter)}`),
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: new RegExp(`^${escapeRegExp(labels.semi)}`),
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', {
+          name: new RegExp(`^${escapeRegExp(labels.stored)}`),
+        }),
+      ).not.toBeInTheDocument();
+    });
+  },
+);
 
 describe.each(['fr', 'en'] as const)(
   'TieFormatDialog override revert (%s)',

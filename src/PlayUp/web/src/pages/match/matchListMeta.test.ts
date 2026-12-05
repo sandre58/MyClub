@@ -36,6 +36,44 @@ describe('matchListMeta', () => {
     ).toBe('Quarts');
   });
 
+  it('computes multi-round cup labels from stage rounds and round id', () => {
+    const tStructure = i18n.getFixedT('fr', 'structure');
+    expect(
+      matchSportingContext(
+        {
+          ...base,
+          roundId: 'semi',
+          roundName: 'Demis de finale',
+        },
+        t,
+        'list.matchday',
+        {
+          rounds: [
+            {
+              id: 'quarter',
+              name: 'Quarts de finale',
+              fixtures: [],
+              cupTreeRoundNumber: 1,
+            },
+            {
+              id: 'semi',
+              name: 'Demis de finale',
+              fixtures: [],
+              cupTreeRoundNumber: 2,
+            },
+            {
+              id: 'final',
+              name: 'Finale',
+              fixtures: [],
+              cupTreeRoundNumber: 3,
+            },
+          ],
+        },
+        tStructure,
+      ),
+    ).toBe('Demi-finales');
+  });
+
   it('does not invent resultType when the Read omits it', () => {
     expect(matchResultTypeLabel(base)).toBeNull();
     expect(matchResultTypeLabel({ ...base, resultType: 'Played' })).toBe(

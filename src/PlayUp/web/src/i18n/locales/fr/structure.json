@@ -223,6 +223,18 @@
     "rebuildSubmit": "Reconstruire",
     "saveSubmit": "Enregistrer"
   },
+  "cupRound": {
+    "numbered": "Tour {{number}}",
+    "byDistance": {
+      "0": "Finale",
+      "1": "Demi-finales",
+      "2": "Quarts de finale",
+      "3": "Huitièmes de finale",
+      "4": "Seizièmes de finale",
+      "5": "32es de finale",
+      "6": "64es de finale"
+    }
+  },
   "skeleton": {
     "wizardIdentityLede": "Nommez la phase et choisissez son type.",
     "phaseType": "Type de phase",

@@ -73,7 +73,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${journeyCompetitionId}/structure?stage=${journeyShell.stageId}`,
     );
     await setStageDefaultTwoLegs(page);
-    await overrideRoundSingleLeg(page, 'Tour 4');
+    await overrideRoundSingleLeg(page, 'Finale');
     await sendPrepare(request, journeyCompetitionId, journeyShell.stageId);
 
     const hubReady = await readStructureStageHub(
@@ -229,10 +229,10 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${formatCompetitionId}/structure?stage=${formatShell.stageId}`,
     );
     await setStageDefaultTwoLegs(page);
-    await overrideRoundSingleLeg(page, 'Tour 4');
+    await overrideRoundSingleLeg(page, 'Finale');
     const panel = page.locator('#tile-confrontation');
     await expect(panel).toContainText('Aller-retour');
-    await expect(panel).toContainText('Tour 4');
+    await expect(panel.getByText('Finale', { exact: true })).toBeVisible();
     await expect(panel).toContainText('Match unique');
   });
 
@@ -337,6 +337,22 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${competitionId}/structure?stage=${stageId}`,
     );
     await expectSchematicCupRounds(page, 4);
+    await expect(page.locator('.schematic-cup__round-header')).toHaveCount(5);
+    await expect(
+      page.locator('.schematic-cup__round-header--third-place'),
+    ).toBeVisible();
+    await expect(
+      page.locator('.schematic-cup').getByText('Huitièmes de finale'),
+    ).toBeVisible();
+    await expect(
+      page.locator('.schematic-cup').getByText('Quarts de finale'),
+    ).toBeVisible();
+    await expect(
+      page.locator('.schematic-cup').getByText('Demi-finales'),
+    ).toBeVisible();
+    await expect(
+      page.locator('.schematic-cup').getByText('Finale', { exact: true }),
+    ).toBeVisible();
     await expect(
       page.locator('.schematic-cup').getByText('Petite finale'),
     ).toBeVisible();

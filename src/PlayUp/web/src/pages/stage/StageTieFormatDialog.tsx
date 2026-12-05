@@ -26,6 +26,7 @@ import type {
   StructureConfrontationSegment,
   StructureStageHubSummary,
 } from '../../types';
+import { displayCupRoundLabelForHubRound } from '../structure/schematic/cupRoundDisplayLabel';
 import { scheduleStructureRefresh } from '../structure/structureInvalidation';
 import {
   applyPhaseFormToInheritedRounds,
@@ -532,7 +533,12 @@ export function TieFormatDialog({
                           <span className="tie-format-editor__nav-item-row">
                             <ConfrontationIcon size="sm" aria-hidden />
                             <span className="tie-format-editor__nav-item-title">
-                              {round.name}
+                              {displayCupRoundLabelForHubRound(
+                                stage,
+                                round.roundId,
+                                round.name,
+                                t,
+                              )}
                             </span>
                           </span>
                           {customized ? (

@@ -88,4 +88,17 @@ public sealed class CupTreeMaterializerTests
         plan.BracketPairs.Where(p => !p.IsThirdPlace).Should().OnlyContain(
             p => p.RoundNumber >= 1 && p.RoundNumber <= 3);
     }
+
+    [Fact]
+    public void Plan_three_competitive_rounds_writes_default_french_round_names_by_distance()
+    {
+        var plan = CupTreeMaterializer.Plan(CupShape.Create(4, 3, thirdPlaceEnabled: false));
+
+        plan.Rounds
+            .Where(round => round.RoundNumber != CupShape.ThirdPlaceRoundNumber)
+            .OrderBy(round => round.RoundNumber)
+            .Select(round => round.RoundName)
+            .Should()
+            .Equal("Quarts de finale", "Demi-finales", "Finale");
+    }
 }

@@ -25,6 +25,7 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import { displayCupRoundLabelForHubRound } from '../schematic/cupRoundDisplayLabel';
 
 export type RegulationDigestToken = {
   key: string;
@@ -491,7 +492,17 @@ export function buildConfrontationDigestTokens(
     tokens.push(
       confrontationRowToken(
         `round-${round.roundId}`,
-        confrontationRowContent(roundNameLead(round.name), deltaChips),
+        confrontationRowContent(
+          roundNameLead(
+            displayCupRoundLabelForHubRound(
+              stage,
+              round.roundId,
+              round.name,
+              tStructure,
+            ),
+          ),
+          deltaChips,
+        ),
       ),
     );
   }

@@ -55,7 +55,7 @@ public sealed class ConfrontationMultiRoundScenarioTests(DevelopmentPostgresFixt
             .OrderBy(round => round.CupTreeRoundNumber)
             .Select(round => round.Name)
             .Should()
-            .Equal("Quarts de finale", "Demis de finale", "Finale");
+            .Equal("Quarts de finale", "Demi-finales", "Finale");
 
         var view = StructureViewAssembler.Assemble(competition, loaded);
         var hub = view.Stages.Single(stage => stage.Name == "Tableau");

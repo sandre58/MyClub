@@ -504,6 +504,7 @@ export function StructurePhaseFiche({
       schematicQuery.data.cases,
       stage.formatKind,
       t,
+      schematicQuery.data,
     );
   }, [stage, schematicQuery.isSuccess, schematicQuery.data, t]);
 

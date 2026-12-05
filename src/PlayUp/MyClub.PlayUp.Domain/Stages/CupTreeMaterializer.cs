@@ -27,7 +27,9 @@ public static class CupTreeMaterializer
 
         for (var roundNumber = 1; roundNumber <= shape.RoundCount; roundNumber++)
         {
-            roundLabels.Add((roundNumber, roundNumber == 1 ? "Tour 1" : $"Tour {roundNumber}"));
+            roundLabels.Add((
+                roundNumber,
+                CupTreeRoundNames.DefaultFrenchName(roundNumber, shape.RoundCount)));
             var confrontationCount = shape.ConfrontationsAtCompetitiveRound(roundNumber);
             for (var confrontationIndex = 1; confrontationIndex <= confrontationCount; confrontationIndex++)
             {

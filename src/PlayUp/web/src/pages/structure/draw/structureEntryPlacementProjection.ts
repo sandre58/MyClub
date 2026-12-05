@@ -4,6 +4,7 @@ import { placeChromeLabel, placeDisplayLabel } from './structurePlaceLabel';
 import type {
   SchematicCase,
   SchematicFormPosition,
+  StageSchematic,
   StructureFormatKind,
 } from '../../../types';
 
@@ -126,12 +127,13 @@ function groupPlaceWhereLabel(
 function cupPlaceLabels(
   formPosition: SchematicFormPosition,
   t: DynamicTranslate,
+  schematic?: StageSchematic | null,
 ): { short: string; detail: string | null } | null {
   const short = placeChromeLabel(formPosition);
   if (!short) {
     return null;
   }
-  const long = placeDisplayLabel(formPosition, t);
+  const long = placeDisplayLabel(formPosition, t, schematic);
   const detail = long && long !== short ? long : null;
   return { short, detail };
 }
@@ -167,6 +169,7 @@ export function entryPlaceProjectionFromSchematic(
   cases: readonly SchematicCase[],
   formatKind: StructureFormatKind | null | undefined,
   t: DynamicTranslate,
+  schematic?: StageSchematic | null,
 ): ReadonlyMap<string, EntryPlaceProjection> {
   const map = new Map<string, EntryPlaceProjection>();
   if (!showPerEntryPlacement(formatKind) || cases.length === 0) {
@@ -185,7 +188,7 @@ export function entryPlaceProjectionFromSchematic(
       if (!entryId) {
         continue;
       }
-      const labels = cupPlaceLabels(place.formPosition, t);
+      const labels = cupPlaceLabels(place.formPosition, t, schematic);
       if (!labels) {
         continue;
       }

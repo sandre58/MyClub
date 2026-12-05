@@ -648,6 +648,34 @@
   stroke-linejoin: round;
 }
 
+.schematic-cup__round-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  text-align: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.schematic-cup--compact .schematic-cup__round-header {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.schematic-cup__round-header--third-place {
+  display: block;
+}
+
 .schematic-cup__third-place-label {
   position: absolute;
   margin: 0;

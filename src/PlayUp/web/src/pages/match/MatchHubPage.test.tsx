@@ -3,7 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, fetchMatchHub } from '../../api';
+import { ApiError, fetchMatchHub, fetchStructureView } from '../../api';
+import i18n from '../../i18n';
 import type {
   CompetitionDetail,
   MatchHubView,
@@ -16,6 +17,7 @@ vi.mock('../../api', async (importOriginal) => {
   return {
     ...actual,
     fetchMatchHub: vi.fn(),
+    fetchStructureView: vi.fn(),
   };
 });
 
@@ -95,9 +97,66 @@ function renderMatchHub() {
   );
 }
 
+function structureViewForCup() {
+  return {
+    competitionId,
+    status: 'Ready',
+    participants: { entries: [] },
+    stages: [
+      {
+        stageId,
+        name: 'QF',
+        status: 'Running',
+        formatKind: 'Cup',
+        cupShape: {
+          firstRoundConfrontations: 4,
+          roundCount: 4,
+          thirdPlace: false,
+        },
+        cupTreeRounds: [
+          {
+            roundId: 'final',
+            cupTreeRoundNumber: 4,
+            name: 'Tour 4',
+            tieFormat: {
+              numberOfLegs: 1,
+              aggregateScoring: false,
+              hasAwayGoalsRule: false,
+              hasTieExtraTime: false,
+              hasTiePenaltyShootout: false,
+            },
+            materializeEligibleCount: 0,
+            materializeCommandEnabled: false,
+          },
+          {
+            roundId: 'semi',
+            cupTreeRoundNumber: 3,
+            name: 'Demis de finale',
+            tieFormat: {
+              numberOfLegs: 1,
+              aggregateScoring: false,
+              hasAwayGoalsRule: false,
+              hasTieExtraTime: false,
+              hasTiePenaltyShootout: false,
+            },
+            materializeEligibleCount: 0,
+            materializeCommandEnabled: false,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 describe('MatchHubPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(fetchStructureView).mockResolvedValue({
+      competitionId,
+      status: 'Draft',
+      participants: { entries: [] },
+      stages: [],
+    } as never);
   });
 
   it('shows loading while hub reads are pending', () => {
@@ -152,6 +211,85 @@ describe('MatchHubPage', () => {
     expect(screen.getByText('2–1')).toBeInTheDocument();
     expect(screen.getByText(/Joué|Played/i)).toBeInTheDocument();
     expect(screen.queryByText('Consultation')).not.toBeInTheDocument();
+  });
+
+  it('does not fetch structure when hub matches use matchdays only', async () => {
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          matchdayNumber: 2,
+          roundId: null,
+          roundName: null,
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Journée 2')).toBeInTheDocument();
+    expect(vi.mocked(fetchStructureView)).not.toHaveBeenCalled();
+  });
+
+  it('keeps stored round names when structure read fails', async () => {
+    vi.mocked(fetchStructureView).mockRejectedValue(
+      new ApiError(500, 'Structure unavailable'),
+    );
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          roundId: 'semi',
+          roundName: 'Demis de finale',
+          status: 'Scheduled',
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Demis de finale')).toBeInTheDocument();
+  });
+
+  it('shows computed cup round in sporting context for multi-round trees', async () => {
+    const semiRoundId = 'semi';
+    vi.mocked(fetchStructureView).mockResolvedValue(
+      structureViewForCup() as never,
+    );
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          roundId: semiRoundId,
+          roundName: 'Demis de finale',
+          status: 'Scheduled',
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Demi-finales')).toBeInTheDocument();
+    expect(screen.queryByText('Demis de finale')).not.toBeInTheDocument();
+  });
+
+  it('shows computed English cup round label for multi-round trees', async () => {
+    await i18n.changeLanguage('en');
+    const semiRoundId = 'semi';
+    vi.mocked(fetchStructureView).mockResolvedValue(
+      structureViewForCup() as never,
+    );
+    vi.mocked(fetchMatchHub).mockResolvedValue(
+      matchHubView({}, [
+        matchSummary({
+          roundId: semiRoundId,
+          roundName: 'Demis de finale',
+          status: 'Scheduled',
+        }),
+      ]),
+    );
+
+    renderMatchHub();
+
+    expect(await screen.findByText('Semi-finals')).toBeInTheDocument();
+    await i18n.changeLanguage('fr');
   });
 
   it('prefers roundName from the Read over matchday formatting', async () => {

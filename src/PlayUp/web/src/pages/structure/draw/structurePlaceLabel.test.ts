@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import i18n from '../../../i18n';
 import type { SchematicFormPosition, StageSchematic } from '../../../types';
 import {
   areProgressionPlacesLabeled,
@@ -69,6 +70,48 @@ describe('structurePlaceLabel', () => {
     expect(placeChromeLabel(pairing)).toBeNull();
     expect(placeDisplayLabel(pairing, t)).toBe('Quart de finale 2 · côté A');
     expect(isCupPlaceTargetable(pairing)).toBe(false);
+  });
+
+  it('multi-round cup long labels use computed round names, not stored French', () => {
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Arbre',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [
+        {
+          formPosition: {
+            kind: 'CupSlot',
+            slotKey: 'S1',
+            roundName: 'Tour 1',
+            pairOrdinal: 1,
+            side: 'A',
+            roundOrder: 0,
+          },
+          entry: null,
+          assignment: null,
+          placeable: true,
+        },
+      ],
+      connections: [],
+    };
+    const sf = schematic.cases[0]!.formPosition;
+    const tFr = (key: string, opts?: Record<string, unknown>) => {
+      if (key === 'place.side') return `côté ${opts?.side}`;
+      if (key === 'place.cupWithOrdinal') {
+        return `${opts?.round} ${opts?.ordinal} · ${opts?.side}`;
+      }
+      return String(i18n.t(`structure:${key}`, opts as never));
+    };
+    expect(placeDisplayLabel(sf, tFr, schematic)).toBe(
+      'Quarts de finale 1 · côté A',
+    );
   });
 
   it('listLabeledCupPlaces hides non-placeable tour 2 and third-place slots', () => {
@@ -142,6 +185,84 @@ describe('structurePlaceLabel', () => {
       'Demi-finale 1 · côté A',
     );
     expect(placeLabelForDestinationSlotKey(schematic, 'missing', t)).toBeNull();
+  });
+
+  it('placeLabelForDestinationSlotKey uses computed cup round on multi-round trees', () => {
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Arbre',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [
+        {
+          formPosition: {
+            kind: 'CupSlot',
+            slotKey: 'SF-1-A',
+            roundName: 'Tour 2',
+            pairOrdinal: 1,
+            side: 'A',
+            roundOrder: 1,
+          },
+          entry: null,
+          assignment: null,
+          placeable: true,
+        },
+      ],
+      connections: [],
+    };
+    const tFr = (key: string, opts?: Record<string, unknown>) => {
+      if (key === 'place.side') return `côté ${opts?.side}`;
+      if (key === 'place.cupWithOrdinal') {
+        return `${opts?.round} ${opts?.ordinal} · ${opts?.side}`;
+      }
+      return String(i18n.t(`structure:${key}`, opts as never));
+    };
+    expect(placeLabelForDestinationSlotKey(schematic, 'SF-1-A', tFr)).toBe(
+      'Demi-finales 1 · côté A',
+    );
+  });
+
+  it('placeLabelForDestinationSlotKey uses computed English cup round labels', async () => {
+    await i18n.changeLanguage('en');
+    const tEn = i18n.getFixedT('en', 'structure');
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Bracket',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [
+        {
+          formPosition: {
+            kind: 'CupSlot',
+            slotKey: 'SF-1-A',
+            roundName: 'Demis de finale',
+            pairOrdinal: 1,
+            side: 'A',
+            roundOrder: 1,
+          },
+          entry: null,
+          assignment: null,
+          placeable: true,
+        },
+      ],
+      connections: [],
+    };
+    expect(placeLabelForDestinationSlotKey(schematic, 'SF-1-A', tEn)).toBe(
+      'Semi-finals 1 · side A',
+    );
+    await i18n.changeLanguage('fr');
   });
 
   it('lists Groups A1 places by stable groupId (label = localized Groupe A)', () => {
