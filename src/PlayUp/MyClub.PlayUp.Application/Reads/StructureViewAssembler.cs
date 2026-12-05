@@ -549,7 +549,7 @@ public static class StructureViewAssembler
             stage.Rounds.Count,
             CountMatchdaysWithAttachedMatches(stage),
             StructureSkeleton.ResolveConfiguredMatchdayCount(stage, formatKind),
-            stage.Slots.Count,
+            stage.PlaceableSlotCount,
             match.Duration.NumberOfPeriods,
             match.Duration.DurationPerPeriod,
             HasExtraTime: match.ExtraTimePolicy is not null,
@@ -804,7 +804,7 @@ public static class StructureViewAssembler
             StructureFormatKind.Championship or StructureFormatKind.Swiss
                 => ChampionshipSwissPhasePlaces.ResolvePlacesN(competition, stage, competitionStages),
             StructureFormatKind.Groups => ResolveGroupsPlaces(stage),
-            _ => stage.Slots.Count > 0 ? stage.Slots.Count : null
+            _ => stage.Slots.Count > 0 ? stage.PlaceableSlotCount : null
         };
 
     /// <summary>
@@ -1261,7 +1261,7 @@ public static class StructureViewAssembler
         stage.Groups.Count > 0
             ? stage.Groups.SelectMany(group => group.EntryIds).Distinct().Count()
             : stage.Slots.Count > 0
-                ? stage.Slots.Count
+                ? stage.PlaceableSlotCount
                 : competition.Entries.Count;
 
     private static int CountAttachedMatches(Stage? primary) =>
@@ -1388,7 +1388,7 @@ public static class StructureViewAssembler
             primary.Groups.Count,
             primary.Rounds.Count,
             primary.Matchdays.Count,
-            primary.Slots.Count,
+            primary.PlaceableSlotCount,
             drawRules is not null,
             drawRules?.PotRules?.NumberOfPots,
             primary.MatchGenerationFormat,

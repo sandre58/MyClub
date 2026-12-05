@@ -81,7 +81,7 @@ public static class StructurePopulationVolume
         ArgumentNullException.ThrowIfNull(stage);
 
         return stage.Slots.Count > 0
-            ? stage.Slots.Count
+            ? stage.PlaceableSlotCount
             : stage.Groups.Count > 0 && stage.PlacesPerGroup is { } placesPerGroup ? stage.Groups.Count * placesPerGroup : null;
     }
 

@@ -84,6 +84,10 @@ public static class ReplaceStageQualificationRules
         if (competitionStages is not null)
         {
             StructureReadyConsumerFeedGate.EnsureQualificationReplaceAllowed(stage, afterRules, competitionStages);
+            if (afterRules is not null)
+            {
+                CupPlaceableSlotDestinationGuard.EnsureQualificationDestinations(afterRules, competitionStages);
+            }
         }
 
         StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, afterRules);

@@ -117,6 +117,11 @@ namespace MyClub.PlayUp.Application.Stages;
                     ApplicationErrorCodes.DanglingFeedTarget);
             }
 
+            if (instruction.TargetsSlot)
+            {
+                CupPlaceableSlotDestinationGuard.EnsureSlotDestination(destination, instruction.SlotKey!);
+            }
+
             if (instruction.TargetsGroup && destination.FindGroup(instruction.GroupId!.Value) is null)
             {
                 throw new ApplicationFailureException(

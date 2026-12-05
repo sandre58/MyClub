@@ -61,7 +61,8 @@ public static class StageOverviewAssembler
                 slot.SlotKey,
                 slot.EntryId?.Value,
                 slot.EntryId is { } entryId ? EntryDisplayNames.Resolve(names, entryId) : null,
-                covered.Contains(slot.SlotKey)))
+                covered.Contains(slot.SlotKey),
+                PlaceableWire(stage, slot.SlotKey)))
             .ToArray();
 
         var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, competitionStages);
@@ -250,4 +251,7 @@ public static class StageOverviewAssembler
 
     private static StageBracketPairSlotFeedDto? MapSlotFeed(BracketPairSlotFeed? feed) =>
         feed is null ? null : new StageBracketPairSlotFeedDto(feed.SourcePairKey, feed.Outcome);
+
+    private static bool? PlaceableWire(Stage stage, string slotKey) =>
+        !stage.IsMultiRoundCupTree || stage.IsPlaceableSlot(slotKey) ? null : false;
 }

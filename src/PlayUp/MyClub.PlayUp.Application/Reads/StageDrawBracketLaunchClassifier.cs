@@ -72,9 +72,12 @@ public static class StageDrawBracketLaunchClassifier
         var feedInvalid = 0;
         var vacant = 0;
 
-        for (var index = 0; index < stage.Slots.Count; index++)
+        var placeableKeys = stage.PlaceableSlotKeys;
+        for (var index = 0; index < placeableKeys.Count; index++)
         {
-            var slot = stage.Slots[index];
+            var slot = stage.FindSlot(placeableKeys[index])
+                           ?? throw new InvalidOperationException(
+                               $"Placeable slot '{placeableKeys[index]}' was not found on stage.");
             if (slotKeysTreatedAsVacant?.Contains(slot.SlotKey) == true)
             {
                 // Treated as vacant ahead of feed resolution: a slot the caller is about to free
@@ -112,7 +115,7 @@ public static class StageDrawBracketLaunchClassifier
         }
 
         return BuildFacts(
-            stage.Slots.Count,
+            stage.PlaceableSlotCount,
             occupiedByEntry,
             reservedByFeed,
             feedInvalid,

@@ -108,6 +108,11 @@ public static class CompetitionFlowAnalyzer
                 var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, stages);
                 foreach (var resolution in SlotFeedResolver.ResolveAll(snapshot))
                 {
+                    if (!stage.IsPlaceableSlot(resolution.SlotKey))
+                    {
+                        continue;
+                    }
+
                     var code = resolution.Status switch
                     {
                         FeedResolutionStatus.InvalidFeed => SlotFeedInvalid,

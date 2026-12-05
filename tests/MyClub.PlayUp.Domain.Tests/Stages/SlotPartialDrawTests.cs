@@ -171,6 +171,67 @@ public sealed class SlotPartialDrawTests
             [],
             []);
 
+    [Theory]
+    [InlineData(7, SlotPartialDrawRefusal.NotEnoughTeams)]
+    [InlineData(8, SlotPartialDrawRefusal.None)]
+    [InlineData(9, SlotPartialDrawRefusal.TooManyTeams)]
+    public void Compose_on_multi_round_tree_counts_only_entry_round_places(int teamCount, SlotPartialDrawRefusal expected)
+    {
+        var stage = CreateMultiRoundTree(thirdPlace: false);
+        AddPopulation(stage, teamCount);
+
+        var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
+
+        scope.Refusal.Should().Be(expected);
+        scope.VacantSlotKeys.Should().HaveCount(8);
+        if (expected == SlotPartialDrawRefusal.None)
+        {
+            scope.UnplacedEntries.Should().HaveCount(8);
+        }
+    }
+
+    [Fact]
+    public void Compose_on_multi_round_tree_with_third_place_still_has_eight_draw_places()
+    {
+        var stage = CreateMultiRoundTree(thirdPlace: true);
+        AddPopulation(stage, 8);
+
+        var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
+
+        scope.IsDrawable.Should().BeTrue();
+        scope.VacantSlotKeys.Should().HaveCount(8);
+        stage.PlaceableSlotCount.Should().Be(8);
+        stage.Slots.Count.Should().BeGreaterThan(8);
+    }
+
+    [Fact]
+    public void RecordDrawResolution_rejects_placement_on_round_two_slot()
+    {
+        var stage = CreateMultiRoundTree(thirdPlace: false);
+        var entries = AddPopulation(stage, 8);
+        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));
+
+        var act = () => stage.RecordDrawResolution(
+            draw.Id,
+            DrawResolution.ResolvedSlots([new SlotDrawPlacement(entries[0], "T2-S1")]),
+            _clock);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);
+    }
+
+    private Stage CreateMultiRoundTree(bool thirdPlace)
+    {
+        var stage = Stage.Create(
+            CompetitionId.New(),
+            new StageName("Cup tree"),
+            SampleRegulations.Standard(),
+            _clock);
+        stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlace), _clock, [stage]);
+        return stage;
+    }
+
     private Stage CreateCup(int slotCount)
     {
         var stage = Stage.Create(

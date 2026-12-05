@@ -60,13 +60,11 @@ internal static class CupEntryRoundResolvedTeamGauge
             .ToList();
         if (cupSlots.Count == 0)
         {
-            return stage.Slots.Count(slot => slot.EntryId is not null);
+            return stage.PlaceableSlotKeys.Count(slotKey => stage.FindSlot(slotKey)?.EntryId is not null);
         }
 
-        var entryRound = cupSlots.Min(place => place.FormPosition.RoundOrder ?? 0);
         return cupSlots.Count(place =>
-            (place.FormPosition.RoundOrder ?? 0) == entryRound
-            && IsCupSlotTeamResolved(stage, place));
+            place.Placeable != false && IsCupSlotTeamResolved(stage, place));
     }
 
     private static bool IsCupSlotTeamResolved(Stage stage, SchematicCaseDto place)

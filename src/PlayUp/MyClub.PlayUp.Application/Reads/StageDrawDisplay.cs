@@ -67,7 +67,7 @@ internal static class StageDrawDisplay
             scope.VacantSlotKeys,
             alreadyPlaced,
             stage.CompositionEntries.Count,
-            stage.Slots.Count);
+            stage.PlaceableSlotCount);
     }
 
     private static StageDrawSlotDisplayCellDto[] DraftCells(
@@ -136,10 +136,11 @@ internal static class StageDrawDisplay
         }
 
         var resolution = ResolutionBySlot(draw);
-        var cells = new StageDrawSlotDisplayCellDto[stage.Slots.Count];
-        for (var index = 0; index < stage.Slots.Count; index++)
+        var placeableKeys = stage.PlaceableSlotKeys;
+        var cells = new StageDrawSlotDisplayCellDto[placeableKeys.Count];
+        for (var index = 0; index < placeableKeys.Count; index++)
         {
-            var slotKey = stage.Slots[index].SlotKey;
+            var slotKey = placeableKeys[index];
             cells[index] = resolution.TryGetValue(slotKey, out var placement)
                 ? FromPlacement(placement, SlotDrawCellState.Drawn, DrawPlacementOrigin.Draw, entries)
                 : WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, origin: null);
@@ -158,10 +159,11 @@ internal static class StageDrawDisplay
         var factsByKey = SlotPartialDraw.Classify(stage, snapshot)
             .ToDictionary(fact => fact.SlotKey, StringComparer.Ordinal);
         var resolution = ResolutionBySlot(draw);
-        var cells = new StageDrawSlotDisplayCellDto[stage.Slots.Count];
-        for (var index = 0; index < stage.Slots.Count; index++)
+        var placeableKeys = stage.PlaceableSlotKeys;
+        var cells = new StageDrawSlotDisplayCellDto[placeableKeys.Count];
+        for (var index = 0; index < placeableKeys.Count; index++)
         {
-            var slotKey = stage.Slots[index].SlotKey;
+            var slotKey = placeableKeys[index];
             if (resolution.TryGetValue(slotKey, out var placement))
             {
                 cells[index] = FromPlacement(

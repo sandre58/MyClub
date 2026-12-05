@@ -31,10 +31,13 @@ public static class SlotPartialDraw
         ArgumentNullException.ThrowIfNull(snapshot);
 
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
+        var placeableKeys = stage.PlaceableSlotKeys;
+        var slotsByKey = stage.Slots.ToDictionary(slot => slot.SlotKey, StringComparer.Ordinal);
         List<SlotDrawPlaceFact> facts =
         [
-            with(stage.Slots.Count),
-            .. from slot in stage.Slots
+            with(placeableKeys.Count),
+            .. from slotKey in placeableKeys
+            let slot = slotsByKey[slotKey]
             let feed = SlotFeedResolver.Resolve(snapshot, slot.SlotKey)
             select new SlotDrawPlaceFact(slot.SlotKey, ClassifyOccupancy(slot.EntryId, composition, feed), slot.EntryId)
         ];
@@ -107,8 +110,10 @@ public static class SlotPartialDraw
         var placed = new HashSet<EntryId>();
         var anyLiberatedReservedByFeed = false;
 
-        foreach (var slot in stage.Slots)
+        foreach (var slotKey in stage.PlaceableSlotKeys)
         {
+            var slot = stage.FindSlot(slotKey)
+                             ?? throw new InvalidOperationException($"Placeable slot '{slotKey}' was not found on stage.");
             var feed = SlotFeedResolver.Resolve(snapshot, slot.SlotKey);
             var releasing = slotKeysToRelease.Contains(slot.SlotKey);
 

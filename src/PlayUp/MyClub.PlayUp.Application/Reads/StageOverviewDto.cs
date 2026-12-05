@@ -113,11 +113,13 @@ public sealed record StageFixtureAttachmentDto(Guid MatchId, int LegIndex);
 /// <param name="EntryId">Resolved occupant when set.</param>
 /// <param name="DisplayName">Occupant display name when known.</param>
 /// <param name="CoveredByCompleteFixture">True when a complete SlotA/B Fixture already covers this key (from-slots pairing excludes it).</param>
+/// <param name="Placeable">False when the cup slot is outside the entry round on a multi-round tree; omitted when placeable or not applicable.</param>
 public sealed record StageSlotDto(
     string SlotKey,
     Guid? EntryId,
     string? DisplayName,
-    bool CoveredByCompleteFixture);
+    bool CoveredByCompleteFixture,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Placeable = null);
 
 /// <summary>
 /// Draw summary for stage overview (no rules, inputs, or soft violations).
