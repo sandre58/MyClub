@@ -111,8 +111,14 @@ public sealed class CupMultiRoundPlaceableA2Tests
 
         CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
 
+        var quarterMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, matches, fixture);
+        var p2Fixture = stage.FindFixtureByBracketPairKey("P2")!;
+        var p2Match = CupTreeLot3TestScaffold.MatchForFixture(stage, matches, p2Fixture);
+
         stage.FindSlot("T2-S1")!.EntryId.Should().NotBeNull();
-        stage.Slots.Count(slot => slot.EntryId is not null && !stage.IsPlaceableSlot(slot.SlotKey))
-            .Should().BeGreaterThanOrEqualTo(2);
+        stage.FindSlot("T2-S1")!.EntryId.Should().Be(quarterMatch.HomeEntryId);
+        stage.FindSlot("T2-S2")!.EntryId.Should().Be(p2Match.HomeEntryId);
+        stage.FindSlot("PF-S1")!.EntryId.Should().BeNull();
+        stage.FindSlot("T3-S1")!.EntryId.Should().BeNull();
     }
 }
