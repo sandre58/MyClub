@@ -1487,12 +1487,6 @@ function CupMultiRoundSchematic({
                     terminalSinglePair,
                   );
                   const outgoingSegment = ` M ${xMid} ${mid} H ${exitEndX}`;
-                  const labelX = cupPairOrdinalAnchorX(
-                    xMid,
-                    xWire,
-                    label.pairKey,
-                    density,
-                  );
                   return (
                     <g key={`w-${col}-${pair}`}>
                       <path
@@ -1502,7 +1496,12 @@ function CupMultiRoundSchematic({
                       {label ? (
                         <PairOrdinalText
                           label={label}
-                          x={labelX}
+                          x={cupPairOrdinalAnchorX(
+                            xMid,
+                            xWire,
+                            label.pairKey,
+                            density,
+                          )}
                           y={mid}
                           textAnchor="end"
                           productionState={resolvePairOrdinalState(
