@@ -5,6 +5,7 @@ import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
 import type { StageSchematic } from '../../../types';
 import {
   cupTerminalWireEndX,
+  lastHorizontalWireSegment,
   pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
 import { PhaseSchematic } from './phaseSchematic';
@@ -13,7 +14,7 @@ const m = {
   slotH: 48,
   pairGap: 6,
   groupGap: 16,
-  colGap: 76,
+  colGap: 88,
   slotColW: 148,
 };
 
@@ -71,6 +72,18 @@ describe('cup schematic golden host fixture', () => {
       ),
     ).toBe(true);
     expect(screen.getByText('T4-P1')).toBeInTheDocument();
+    const finalOrdinal = screen
+      .getByText('T4-P1')
+      .closest('.schematic-cup__pair-ordinal-wrap');
+    expect(finalOrdinal).not.toBeNull();
+    const finalWire = finalOrdinal?.parentElement?.querySelector(
+      '.schematic-cup__wire-line',
+    );
+    const outgoing = lastHorizontalWireSegment(
+      finalWire?.getAttribute('d') ?? '',
+    );
+    expect(outgoing).not.toBeNull();
+    expect(outgoing!.x2).toBeCloseTo(terminalX, 0);
   });
 
   it('draws a terminal wire for 8-4 terminal cup without third place', () => {

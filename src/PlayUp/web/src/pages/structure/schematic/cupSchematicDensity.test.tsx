@@ -13,7 +13,7 @@ const fullMetrics = {
   slotH: 48,
   pairGap: 6,
   groupGap: 16,
-  colGap: 76,
+  colGap: 88,
   slotColW: 148,
 };
 

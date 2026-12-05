@@ -5,6 +5,33 @@ import {
   resolveThirdPlaceSlotCenter,
 } from './cupSchematicThirdPlace';
 
+/** Clearance between a slot box edge and where bracket wires start or end. */
+export const CUP_SLOT_WIRE_INSET = 6;
+
+export function cupSlotWireStartX(col: number, m: CupColumnMetrics): number {
+  return cupSlotRightX(col, m) + CUP_SLOT_WIRE_INSET;
+}
+
+/** Horizontal exit from a pair junction (trophy lane when `terminalTrophy`). */
+export function cupPairWireExitEndX(
+  col: number,
+  lastCol: number,
+  m: CupColumnMetrics,
+  terminalTrophy: boolean,
+): number {
+  if (terminalTrophy) {
+    return cupTerminalWireEndX(lastCol, m);
+  }
+  return cupSlotLeftX(col + 1, m) - CUP_SLOT_WIRE_INSET;
+}
+
+export function cupPairOrdinalOnWireCenterX(
+  junctionX: number,
+  exitEndX: number,
+): number {
+  return (junctionX + exitEndX) / 2;
+}
+
 export function cupSlotLeftX(col: number, m: CupColumnMetrics): number {
   return col * (m.slotColW + m.colGap);
 }
@@ -170,7 +197,8 @@ export function buildOrthoFeedWirePath(
   m: CupColumnMetrics,
 ): string {
   const junctionX = source.x + m.colGap / 2;
-  return `M ${junctionX} ${source.y} V ${target.y} H ${target.x}`;
+  const targetX = Math.max(junctionX, target.x - CUP_SLOT_WIRE_INSET);
+  return `M ${junctionX} ${source.y} V ${target.y} H ${targetX}`;
 }
 
 export type WireSegment =
@@ -183,6 +211,18 @@ export function pathHasHorizontalToX(d: string, x: number): boolean {
   return parseWirePath(d).some(
     (seg) => seg.kind === 'H' && Math.abs(seg.x2 - x) < 0.001,
   );
+}
+
+export function lastHorizontalWireSegment(
+  d: string,
+): Extract<WireSegment, { kind: 'H' }> | null {
+  let last: Extract<WireSegment, { kind: 'H' }> | null = null;
+  for (const seg of parseWirePath(d)) {
+    if (seg.kind === 'H') {
+      last = seg;
+    }
+  }
+  return last;
 }
 
 export function parseWirePath(d: string): WireSegment[] {
