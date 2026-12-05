@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import i18n from '../../../i18n';
 import type { SchematicCase } from '../../../types';
 import {
   entryPlaceProjectionFromSchematic,
@@ -75,6 +76,40 @@ describe('structureEntryPlacementProjection', () => {
     const placed = new Set(['e1']);
     expect(isEntryPlacedInPhase('e1', placed, 'Cup', false)).toBe(false);
     expect(isEntryPlacedInPhase('e1', placed, 'Cup', true)).toBe(true);
+  });
+
+  it('uses computed cup round in placement detail for multi-round trees', () => {
+    const tFr = i18n.getFixedT('fr', 'structure');
+    const schematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Arbre',
+      status: 'Draft' as const,
+      formatKind: 'Cup' as const,
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [] as SchematicCase[],
+      connections: [],
+    };
+    const cases: SchematicCase[] = [
+      {
+        formPosition: {
+          kind: 'CupSlot',
+          slotKey: 'SF-1-A',
+          roundName: 'Demis de finale',
+          pairOrdinal: 1,
+          side: 'A',
+          roundOrder: 1,
+        },
+        entry: { entryId: 'e1', displayName: 'Alpha' },
+      },
+    ];
+    schematic.cases = cases;
+    const map = entryPlaceProjectionFromSchematic(cases, 'Cup', tFr, schematic);
+    expect(map.get('e1')?.details[0]).toBe('Demi-finales 1 · côté A');
   });
 
   it('maps cup entry-round places to chrome labels', () => {

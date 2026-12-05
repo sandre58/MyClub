@@ -273,7 +273,7 @@ export function placeLabelForDestinationSlotKey(
   t: DynamicTranslate,
 ): string | null {
   const c = findCaseByPlaceIdentity(schematic, destinationSlotKey);
-  return c ? placeDisplayLabel(c.formPosition, t) : null;
+  return c ? placeDisplayLabel(c.formPosition, t, schematic) : null;
 }
 
 function normalizeSide(side: string | null | undefined): 'A' | 'B' | null {

@@ -1,9 +1,15 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import i18n from '../../../i18n';
+import type {
+  OverviewSportUnit,
+  StructureStageHubSummary,
+} from '../../../types';
 import {
   cupRoundDistanceToFinal,
   displayCupRoundLabel,
+  displayCupRoundLabelForHubRound,
+  resolveOverviewSportUnitLabel,
 } from './cupRoundDisplayLabel';
 
 describe('cupRoundDisplayLabel', () => {
@@ -169,6 +175,69 @@ describe('cupRoundDisplayLabel', () => {
         fr,
       ),
     ).toBe('Quarts de finale');
+  });
+
+  it('displayCupRoundLabelForHubRound replaces legacy stored names on hub rows', () => {
+    const stage = {
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 4,
+        thirdPlace: false,
+      },
+      cupTreeRounds: [
+        {
+          roundId: 'final',
+          cupTreeRoundNumber: 4,
+          name: 'Tour 4',
+        },
+      ],
+    } as StructureStageHubSummary;
+    expect(displayCupRoundLabelForHubRound(stage, 'final', 'Tour 4', fr)).toBe(
+      'Finale',
+    );
+    expect(
+      displayCupRoundLabelForHubRound(
+        {
+          ...stage,
+          cupShape: {
+            firstRoundConfrontations: 2,
+            roundCount: 1,
+            thirdPlace: false,
+          },
+        },
+        'final',
+        'Tableau',
+        fr,
+      ),
+    ).toBe('Tableau');
+  });
+
+  it('resolveOverviewSportUnitLabel uses computed round for sport units', () => {
+    const tOverview = i18n.getFixedT('fr', 'overview');
+    const unit = {
+      unitKind: 'Round',
+      unitKey: 'final',
+      roundName: 'Tour 4',
+      stageName: 'Coupe',
+      matchdayNumber: null,
+    } as OverviewSportUnit;
+    const stage = {
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 4,
+        thirdPlace: false,
+      },
+      cupTreeRounds: [
+        {
+          roundId: 'final',
+          cupTreeRoundNumber: 4,
+          name: 'Tour 4',
+        },
+      ],
+    } as StructureStageHubSummary;
+    expect(resolveOverviewSportUnitLabel(unit, stage, tOverview, fr)).toBe(
+      'Finale',
+    );
   });
 
   it('single-round cup keeps stored name', () => {

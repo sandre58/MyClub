@@ -1424,6 +1424,50 @@ describe('PhaseSchematic', () => {
     expect(container.querySelectorAll('.schematic-cup__round')).toHaveLength(2);
   });
 
+  it('keeps round headers above first-row slots (no vertical overlap)', () => {
+    const cases = [
+      ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
+      ...Array.from({ length: 4 }, (_, i) => cupSlot(`T2-S${i + 1}`, 1)),
+      ...Array.from({ length: 2 }, (_, i) => cupSlot(`T3-S${i + 1}`, 2)),
+    ];
+    const { container } = render(
+      <PhaseSchematic
+        schematic={cupSchematic({
+          cupShape: {
+            firstRoundConfrontations: 4,
+            roundCount: 3,
+            thirdPlace: false,
+          },
+          cases,
+          connections: [],
+        })}
+      />,
+    );
+    const header = container.querySelector('.schematic-cup__round-header');
+    const firstSlot = container.querySelector(
+      '.schematic-cup__round:first-child .schematic-slot',
+    );
+    expect(header).not.toBeNull();
+    expect(firstSlot).not.toBeNull();
+    const headerBottom =
+      header!.getBoundingClientRect().top +
+      header!.getBoundingClientRect().height;
+    expect(firstSlot!.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      headerBottom - 0.5,
+    );
+  });
+
+  it('renders third-place header band on shaped cup with third place', () => {
+    const schematic = hostFixture as StageSchematic;
+    const { container } = render(
+      <PhaseSchematic schematic={schematic} terminal />,
+    );
+    expect(
+      container.querySelector('.schematic-cup__round-header--third-place'),
+    ).not.toBeNull();
+    expect(screen.getByText('Petite finale')).toBeInTheDocument();
+  });
+
   it('cup multi-round renders localized column headers with accessibility text', () => {
     const cases = [
       ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),

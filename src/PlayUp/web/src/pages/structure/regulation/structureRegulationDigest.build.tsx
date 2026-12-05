@@ -25,10 +25,7 @@ import type {
   StructureStageHubSummary,
 } from '../../../types';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
-import {
-  competitiveRoundCountFromCupShape,
-  displayCupRoundLabel,
-} from '../schematic/cupRoundDisplayLabel';
+import { displayCupRoundLabelForHubRound } from '../schematic/cupRoundDisplayLabel';
 
 export type RegulationDigestToken = {
   key: string;
@@ -406,34 +403,6 @@ function roundNameLead(roundName: string): ReactNode {
   );
 }
 
-function confrontationRoundDisplayName(
-  stage: StructureStageHubSummary,
-  roundId: string,
-  storedName: string,
-  tStructure: DynamicTranslate,
-): string {
-  const competitiveRoundCount = competitiveRoundCountFromCupShape(
-    stage.cupShape,
-  );
-  if (competitiveRoundCount == null || competitiveRoundCount <= 1) {
-    return storedName;
-  }
-
-  const hubRound = stage.cupTreeRounds?.find((row) => row.roundId === roundId);
-  if (!hubRound) {
-    return storedName;
-  }
-
-  return displayCupRoundLabel(
-    {
-      competitiveRoundCount,
-      cupTreeRoundNumber: hubRound.cupTreeRoundNumber,
-      storedRoundName: storedName,
-    },
-    tStructure,
-  );
-}
-
 function confrontationRowToken(
   key: string,
   content: ReactNode,
@@ -525,7 +494,7 @@ export function buildConfrontationDigestTokens(
         `round-${round.roundId}`,
         confrontationRowContent(
           roundNameLead(
-            confrontationRoundDisplayName(
+            displayCupRoundLabelForHubRound(
               stage,
               round.roundId,
               round.name,

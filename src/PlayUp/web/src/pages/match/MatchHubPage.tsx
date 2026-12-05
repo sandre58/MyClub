@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { fetchMatchHub } from '../../api';
+import { fetchMatchHub, fetchStructureView } from '../../api';
 import {
   MatchRow,
   MatchRowScore,
@@ -31,10 +31,16 @@ import {
   type MatchSummary,
 } from '../../types';
 import {
+  resolveCupRoundLabelForMatch,
+  stageRoundsForSportingContext,
+  structureStageById,
+} from '../structure/schematic/cupRoundDisplayLabel';
+import {
   matchResultTypeLabel,
   matchScheduledLabel,
   matchSportingContext,
 } from './matchListMeta';
+import type { StructureView } from '../../types';
 import './matches.css';
 
 /**
@@ -47,6 +53,12 @@ export function MatchHubPage() {
   const hubQuery = useQuery({
     queryKey: queryKeys.competitions.matchHub(competitionId),
     queryFn: () => fetchMatchHub(competitionId),
+    enabled: competitionId.length > 0,
+  });
+
+  const structureQuery = useQuery({
+    queryKey: queryKeys.competitions.structure(competitionId),
+    queryFn: () => fetchStructureView(competitionId),
     enabled: competitionId.length > 0,
   });
 
@@ -74,6 +86,7 @@ export function MatchHubPage() {
           data={detail}
           rows={rows}
           stages={stages}
+          structure={structureQuery.data}
           matchesPending={false}
           matchesError={undefined}
         />
@@ -112,18 +125,21 @@ function MatchesView({
   data,
   rows,
   stages,
+  structure,
   matchesPending,
   matchesError,
 }: {
   data: CompetitionDetail;
   rows: MatchHubRow[];
   stages: CompetitionStageSummary[];
+  structure: StructureView | undefined;
   matchesPending: boolean;
   matchesError: unknown;
 }) {
   const { t } = useTranslation('matches');
+  const { t: tStructure } = useTranslation('structure');
   const classementsHref = `/competitions/${data.id}/classements`;
-  const buckets = groupMatchesBySportingBucket(rows, t);
+  const buckets = groupMatchesBySportingBucket(rows, t, tStructure, structure);
   const needsResult = rows.filter(
     (row) => row.match.status === 'Finished' && row.match.score == null,
   );
@@ -142,6 +158,7 @@ function MatchesView({
         <CalendarPanel
           buckets={buckets}
           stages={stages}
+          structure={structure}
           matchCount={rows.length}
         />
       ) : null}
@@ -187,10 +204,12 @@ function ContextBand({
 function CalendarPanel({
   buckets,
   stages,
+  structure,
   matchCount,
 }: {
   buckets: SportingBucket[];
   stages: CompetitionStageSummary[];
+  structure: StructureView | undefined;
   matchCount: number;
 }) {
   const { t } = useTranslation('matches');
@@ -221,14 +240,24 @@ function CalendarPanel({
         </EmptyState>
       ) : (
         buckets.map((bucket) => (
-          <MatchdaySection key={bucket.key} bucket={bucket} />
+          <MatchdaySection
+            key={bucket.key}
+            bucket={bucket}
+            structure={structure}
+          />
         ))
       )}
     </section>
   );
 }
 
-function MatchdaySection({ bucket }: { bucket: SportingBucket }) {
+function MatchdaySection({
+  bucket,
+  structure,
+}: {
+  bucket: SportingBucket;
+  structure: StructureView | undefined;
+}) {
   const { t } = useTranslation('matches');
   const status = journéeStatus(bucket.rows.map((row) => row.match.status));
   const breakdown = journéeBreakdown(
@@ -269,6 +298,7 @@ function MatchdaySection({ bucket }: { bucket: SportingBucket }) {
           key={match.matchId}
           match={match}
           stageName={stageName}
+          structure={structure}
         />
       ))}
     </MatchRound>
@@ -278,16 +308,26 @@ function MatchdaySection({ bucket }: { bucket: SportingBucket }) {
 function MatchResultRow({
   match,
   stageName,
+  structure,
 }: {
   match: MatchSummary;
   stageName: string;
+  structure: StructureView | undefined;
 }) {
   const { t, i18n } = useTranslation('matches');
+  const { t: tStructure } = useTranslation('structure');
   const homeName = sideLabel(match.home);
   const awayName = sideLabel(match.away);
   const when = matchScheduledLabel(match, i18n.language);
   const resultKind = matchResultTypeLabel(match);
-  const sporting = matchSportingContext(match, t);
+  const hubStage = structureStageById(structure, match.stageId);
+  const sporting = matchSportingContext(
+    match,
+    t,
+    'list.matchday',
+    stageRoundsForSportingContext(hubStage),
+    tStructure,
+  );
   const needsResult = match.status === 'Finished' && match.score == null;
 
   const asideLabel =
@@ -483,11 +523,19 @@ interface SportingBucket {
 function groupMatchesBySportingBucket(
   rows: MatchHubRow[],
   t: ReturnType<typeof useTranslation<'matches'>>['t'],
+  tStructure: ReturnType<typeof useTranslation<'structure'>>['t'],
+  structure: StructureView | undefined,
 ): SportingBucket[] {
   const map = new Map<string, SportingBucket>();
 
   for (const row of rows) {
-    const round = row.match.roundName?.trim();
+    const hubStage = structureStageById(structure, row.match.stageId);
+    const cupLabel = resolveCupRoundLabelForMatch(
+      row.match,
+      stageRoundsForSportingContext(hubStage),
+      tStructure,
+    );
+    const round = cupLabel ?? row.match.roundName?.trim();
     let key: string;
     let label: string;
     let sort: number;

@@ -899,6 +899,9 @@ function CupSchematic({
   const multiRoundCount = multiColumns?.length ?? 0;
   const multiLeafCount = multiColumns?.[0]?.length ?? 0;
   const championPairTerminal = cupChampionPairTerminal(multiColumns, terminal);
+  const shapedRoundCount =
+    competitiveRoundCountFromSchematic(schematic) ?? multiRoundCount;
+  const includeRoundHeaders = shapedRoundCount > 1;
   const [density, setDensity] = useState<SchematicDensity>('full');
   const [scale, setScale] = useState(1);
   const [scroll, setScroll] = useState(false);
@@ -914,6 +917,7 @@ function CupSchematic({
         metrics,
         championPairTerminal,
         hasThirdPlaceBlock,
+        includeRoundHeaders,
       )
     : { width: metrics.slotColW, height: metrics.slotH };
 
@@ -940,6 +944,7 @@ function CupSchematic({
               m,
               championPairTerminal,
               hasThirdPlaceBlock,
+              includeRoundHeaders,
             )
           : { width: m.slotColW, height: m.slotH };
         if (size.width <= avail + 1) {
@@ -958,6 +963,7 @@ function CupSchematic({
             compact,
             championPairTerminal,
             hasThirdPlaceBlock,
+            includeRoundHeaders,
           )
         : { width: compact.slotColW, height: compact.slotH };
       const raw = avail / compactSize.width;
@@ -988,6 +994,7 @@ function CupSchematic({
     hasThirdPlaceBlock,
     schematic.cases.length,
     championPairTerminal,
+    includeRoundHeaders,
   ]);
 
   const body = multiColumns ? (
@@ -1069,11 +1076,12 @@ function measureCupMultiSize(
   m: CupMetrics,
   championPairTerminal: boolean,
   withThirdPlaceBlock = false,
+  includeRoundHeaders = true,
 ): { width: number; height: number } {
   const pairCount = Math.max(leafCount / 2, 1);
   const pairSpan = 2 * m.slotH + m.pairGap;
   const height =
-    m.roundHeaderH +
+    (includeRoundHeaders ? m.roundHeaderH : 0) +
     pairCount * pairSpan +
     (pairCount - 1) * m.groupGap +
     (withThirdPlaceBlock ? measureThirdPlaceBlockHeight(m) : 0);

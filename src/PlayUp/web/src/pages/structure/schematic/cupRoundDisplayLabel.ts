@@ -3,11 +3,15 @@ import type { TFunction } from 'i18next';
 import i18n from '../../../i18n';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import type {
+  OverviewSportUnit,
   SchematicFormPosition,
   StageRound,
   StageSchematic,
   StructureCupShapeDto,
+  StructureStageHubSummary,
+  StructureView,
 } from '../../../types';
+import type { TFunction as OverviewTFunction } from 'i18next';
 const NAMED_DISTANCE_MAX = 6;
 
 export function cupRoundDistanceToFinal(
@@ -213,6 +217,90 @@ export function displayCupRoundLabelForStageRound(
     },
     t,
   );
+}
+
+export function displayCupRoundLabelForHubRound(
+  stage: StructureStageHubSummary | null | undefined,
+  roundId: string | null | undefined,
+  storedRoundName: string | null | undefined,
+  t: TFunction<'structure'> | DynamicTranslate,
+): string {
+  const stored = storedRoundName?.trim() || '';
+  const competitiveRoundCount = competitiveRoundCountFromCupShape(
+    stage?.cupShape,
+  );
+  if (competitiveRoundCount == null || competitiveRoundCount <= 1) {
+    return stored;
+  }
+
+  const id = roundId?.trim();
+  if (!id) {
+    return stored;
+  }
+
+  const hubRound = stage?.cupTreeRounds?.find((row) => row.roundId === id);
+  if (!hubRound) {
+    return stored;
+  }
+
+  return displayCupRoundLabel(
+    {
+      competitiveRoundCount,
+      cupTreeRoundNumber: hubRound.cupTreeRoundNumber,
+      storedRoundName: stored,
+    },
+    t,
+  );
+}
+
+export function stageRoundsForSportingContext(
+  structureStage: StructureStageHubSummary | undefined,
+): { rounds: readonly StageRound[] } | null {
+  const cupTreeRounds = structureStage?.cupTreeRounds;
+  if (!cupTreeRounds?.length) {
+    return null;
+  }
+
+  return {
+    rounds: cupTreeRounds.map((row) => ({
+      id: row.roundId,
+      name: row.name,
+      fixtures: [],
+      cupTreeRoundNumber: row.cupTreeRoundNumber,
+    })),
+  };
+}
+
+export function structureStageById(
+  structure: StructureView | undefined,
+  stageId: string,
+): StructureStageHubSummary | undefined {
+  return structure?.stages.find((stage) => stage.stageId === stageId);
+}
+
+export function resolveOverviewSportUnitLabel(
+  unit: OverviewSportUnit,
+  structureStage: StructureStageHubSummary | undefined,
+  tOverview: OverviewTFunction<'overview'>,
+  tStructure: TFunction<'structure'> | DynamicTranslate,
+): string {
+  if (unit.unitKind === 'Matchday' && unit.matchdayNumber != null) {
+    return tOverview('sport.unitMatchday', { number: unit.matchdayNumber });
+  }
+
+  if (unit.unitKind === 'Round') {
+    const roundLabel = displayCupRoundLabelForHubRound(
+      structureStage,
+      unit.unitKey,
+      unit.roundName,
+      tStructure,
+    );
+    if (roundLabel) {
+      return roundLabel;
+    }
+  }
+
+  return unit.roundName?.trim() || unit.stageName;
 }
 
 export function competitiveRoundCountFromStageRounds(

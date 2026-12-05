@@ -187,6 +187,47 @@ describe('structurePlaceLabel', () => {
     expect(placeLabelForDestinationSlotKey(schematic, 'missing', t)).toBeNull();
   });
 
+  it('placeLabelForDestinationSlotKey uses computed cup round on multi-round trees', () => {
+    const schematic: StageSchematic = {
+      stageId: 'cup-tree',
+      competitionId: 'c1',
+      name: 'Arbre',
+      status: 'Draft',
+      formatKind: 'Cup',
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cases: [
+        {
+          formPosition: {
+            kind: 'CupSlot',
+            slotKey: 'SF-1-A',
+            roundName: 'Tour 2',
+            pairOrdinal: 1,
+            side: 'A',
+            roundOrder: 1,
+          },
+          entry: null,
+          assignment: null,
+          placeable: true,
+        },
+      ],
+      connections: [],
+    };
+    const tFr = (key: string, opts?: Record<string, unknown>) => {
+      if (key === 'place.side') return `côté ${opts?.side}`;
+      if (key === 'place.cupWithOrdinal') {
+        return `${opts?.round} ${opts?.ordinal} · ${opts?.side}`;
+      }
+      return String(i18n.t(`structure:${key}`, opts as never));
+    };
+    expect(placeLabelForDestinationSlotKey(schematic, 'SF-1-A', tFr)).toBe(
+      'Demi-finales 1 · côté A',
+    );
+  });
+
   it('lists Groups A1 places by stable groupId (label = localized Groupe A)', () => {
     const schematic: StageSchematic = {
       stageId: 'g1',

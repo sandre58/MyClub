@@ -55,6 +55,8 @@ import type {
   OverviewView,
   StructureEntry,
   StructureFormatKind,
+  StructureStageHubSummary,
+  StructureView,
 } from '../../types';
 import {
   ErrorState,
@@ -62,6 +64,10 @@ import {
   MutationError,
   PendingLabel,
 } from '../../ui';
+import {
+  resolveOverviewSportUnitLabel,
+  structureStageById,
+} from '../structure/schematic/cupRoundDisplayLabel';
 import { closureBlockerLabel, closureHintHasContent } from './closureHintCopy';
 import {
   overviewActionKey,
@@ -307,6 +313,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
               kind="recent"
               unit={focus.recentUnit}
               matchesHref={matchesHref}
+              structure={orgQuery.data}
             />
           )}
           {showNextUnit && (
@@ -314,6 +321,7 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
               kind="next"
               unit={focus.nextUnit}
               matchesHref={matchesHref}
+              structure={orgQuery.data}
             />
           )}
         </div>
@@ -931,19 +939,29 @@ function SportUnitPanel({
   kind,
   unit,
   matchesHref,
+  structure,
 }: {
   kind: 'recent' | 'next';
   unit: OverviewSportUnit | null;
   matchesHref: string;
+  structure: StructureView | undefined;
 }) {
   const { t } = useTranslation('overview');
+  const { t: tStructure } = useTranslation('structure');
   const titleId =
     kind === 'recent' ? 'overview-recent-unit' : 'overview-next-unit';
   const title =
     kind === 'recent' ? t('sport.recentTitle') : t('sport.nextTitle');
   const empty =
     kind === 'recent' ? t('sport.recentEmpty') : t('sport.nextEmpty');
-  const subtitle = unit ? sportUnitSubtitle(unit, t) : null;
+  const subtitle = unit
+    ? sportUnitSubtitle(
+        unit,
+        t,
+        unit.stageId ? structureStageById(structure, unit.stageId) : undefined,
+        tStructure,
+      )
+    : null;
 
   return (
     <section className="ds-panel" aria-labelledby={titleId}>
@@ -972,11 +990,15 @@ function SportUnitPanel({
 function sportUnitSubtitle(
   unit: OverviewSportUnit,
   t: TFunction<'overview'>,
+  structureStage: StructureStageHubSummary | undefined,
+  tStructure: TFunction<'structure'>,
 ): string {
-  const unitLabel =
-    unit.unitKind === 'Matchday' && unit.matchdayNumber != null
-      ? t('sport.unitMatchday', { number: unit.matchdayNumber })
-      : unit.roundName?.trim() || unit.stageName;
+  const unitLabel = resolveOverviewSportUnitLabel(
+    unit,
+    structureStage,
+    t,
+    tStructure,
+  );
   const countLabel = t('sport.unitMatchCount', { count: unit.matchCount });
   return `${unitLabel} · ${countLabel}`;
 }

@@ -73,7 +73,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${journeyCompetitionId}/structure?stage=${journeyShell.stageId}`,
     );
     await setStageDefaultTwoLegs(page);
-    await overrideRoundSingleLeg(page, 'Tour 4');
+    await overrideRoundSingleLeg(page, 'Finale');
     await sendPrepare(request, journeyCompetitionId, journeyShell.stageId);
 
     const hubReady = await readStructureStageHub(
@@ -229,10 +229,10 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       `/competitions/${formatCompetitionId}/structure?stage=${formatShell.stageId}`,
     );
     await setStageDefaultTwoLegs(page);
-    await overrideRoundSingleLeg(page, 'Tour 4');
+    await overrideRoundSingleLeg(page, 'Finale');
     const panel = page.locator('#tile-confrontation');
     await expect(panel).toContainText('Aller-retour');
-    await expect(panel).toContainText('Tour 4');
+    await expect(panel).toContainText('Finale');
     await expect(panel).toContainText('Match unique');
   });
 
