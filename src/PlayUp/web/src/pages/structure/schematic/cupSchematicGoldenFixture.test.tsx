@@ -72,11 +72,9 @@ describe('cup schematic golden host fixture', () => {
       ),
     ).toBe(true);
     expect(screen.getByText('T4-P1')).toBeInTheDocument();
-    const finalOrdinal = screen
-      .getByText('T4-P1')
-      .closest('.schematic-cup__pair-ordinal-wrap');
-    expect(finalOrdinal).not.toBeNull();
-    const finalWire = finalOrdinal?.parentElement?.querySelector(
+    const finalOrdinal = screen.getByText('T4-P1');
+    expect(finalOrdinal.getAttribute('text-anchor')).toBe('end');
+    const finalWire = finalOrdinal.parentElement?.querySelector(
       '.schematic-cup__wire-line',
     );
     const outgoing = lastHorizontalWireSegment(

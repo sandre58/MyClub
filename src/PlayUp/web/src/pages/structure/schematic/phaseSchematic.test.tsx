@@ -11,13 +11,16 @@ import { CascadeReplaceContext } from '../resolution/structureCascadeReplaceCont
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
 import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import {
-  cupPairOrdinalOnWireCenterX,
+  cupPairOrdinalAnchorX,
+  cupJunctionX,
+  cupSlotWireStartX,
   cupPairWireExitEndX,
   cupTerminalWireEndX,
   lastHorizontalWireSegment,
   parseWirePath,
   pathHasHorizontalToX,
 } from './cupSchematicFeedWireGeometry';
+import hostFixture from './fixtures/cup-schematic-8-4-draft.host.json';
 import { PhaseSchematic } from './phaseSchematic';
 import { buildSchematicCaseTooltipModel } from './phaseSchematicTooltip';
 
@@ -203,13 +206,14 @@ describe('PhaseSchematic', () => {
       expect(outgoing?.x2).toBeCloseTo(exitEnd, 0);
     }
     const p1 = screen.getByText('P1');
-    const junction = metrics.slotColW + metrics.colGap / 2;
+    const junction = cupJunctionX(0, metrics);
+    const wireStart = cupSlotWireStartX(0, metrics);
     const labelX = Number(p1.getAttribute('x'));
     expect(labelX).toBeCloseTo(
-      cupPairOrdinalOnWireCenterX(junction, exitEnd),
+      cupPairOrdinalAnchorX(junction, wireStart, 'P1', 'full'),
       0,
     );
-    expect(p1.closest('.schematic-cup__pair-ordinal-wrap')).not.toBeNull();
+    expect(p1.getAttribute('text-anchor')).toBe('end');
     expect(p1.getAttribute('dominant-baseline')).toBe('middle');
   });
 
@@ -410,6 +414,19 @@ describe('PhaseSchematic', () => {
     expect(
       container.querySelector('.regulation-schematic__league-rank'),
     ).toBeNull();
+  });
+
+  it('hides visible winner-feed copy on later cup rounds while keeping accessibility', () => {
+    const { container } = render(
+      <PhaseSchematic schematic={hostFixture as StageSchematic} />,
+    );
+    const t2Slot = container.querySelector('[data-slot-key="T2-S1"]');
+    expect(t2Slot).not.toBeNull();
+    expect(t2Slot!.querySelector('.schematic-slot__primary')).toBeNull();
+    const hidden = t2Slot!.querySelector('.ds-visually-hidden');
+    expect(hidden?.textContent).toMatch(/^Vainqueur de P1$/);
+    expect(screen.getByText('T2-S1')).toBeInTheDocument();
+    expect(t2Slot!.closest('.schematic-slot-tip')).not.toBeNull();
   });
 
   it('cup slot shows progression origin with source match number', () => {

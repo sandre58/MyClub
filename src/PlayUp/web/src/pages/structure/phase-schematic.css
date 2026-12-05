@@ -686,10 +686,6 @@
   opacity: 1;
 }
 
-.schematic-cup__pair-ordinal-bg {
-  fill: var(--color-surface-secondary);
-}
-
 .schematic-cup__pair-ordinal {
   fill: var(--color-text-secondary);
   font-size: 10px;

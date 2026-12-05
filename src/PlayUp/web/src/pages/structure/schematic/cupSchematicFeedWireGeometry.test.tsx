@@ -9,7 +9,10 @@ import type { StageSchematic } from '../../../types';
 import {
   countHorizontalSegmentsToX,
   cupJunctionX,
-  cupPairOrdinalOnWireCenterX,
+  cupPairOrdinalAnchorX,
+  cupPairOrdinalFitsLeftOfJunction,
+  cupPairOrdinalLeftOfJunctionX,
+  CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
   cupPairWireExitEndX,
   cupSlotLeftX,
   cupSlotWireStartX,
@@ -126,40 +129,44 @@ describe('cupSchematicFeedWireGeometry', () => {
     expect(ds.size).toBe(feedDs.length + wireDs.length);
   });
 
-  it('places pair ordinals centered on the outgoing horizontal with schematic panel backing', () => {
-    expect(phaseSchematicCss).toMatch(
-      /\.schematic-cup__pair-ordinal-bg\s*\{[^}]*fill:\s*var\(--color-surface-secondary\)/,
-    );
+  it('places pair ordinals left of the junction bar at outgoing wire height', () => {
+    expect(phaseSchematicCss).not.toMatch(/\.schematic-cup__pair-ordinal-bg/);
     const schematic = hostFixture as StageSchematic;
     const { container } = render(
       <PhaseSchematic schematic={schematic} terminal />,
     );
     let checked = 0;
-    for (const wrap of container.querySelectorAll(
-      '.schematic-cup__pair-ordinal-wrap',
+    for (const text of container.querySelectorAll(
+      '.schematic-cup__pair-ordinal',
     )) {
-      const text = wrap.querySelector('.schematic-cup__pair-ordinal');
-      const bg = wrap.querySelector('rect.schematic-cup__pair-ordinal-bg');
-      if (!text || !bg) {
-        continue;
-      }
       const content = text.textContent ?? '';
       if (!/^T[23]-P\d+$/.test(content) && content !== 'PF-P1') {
         continue;
       }
-      const wire = wrap.parentElement
+      const wire = text.parentElement
         ?.querySelector('.schematic-cup__wire-line')
         ?.getAttribute('d');
       expect(wire).toBeTruthy();
       const outgoing = lastHorizontalWireSegment(wire!);
       expect(outgoing).not.toBeNull();
+      const junctionMatch = wire!.match(/M\s+([\d.]+)\s+[\d.]+\s+V/);
+      expect(junctionMatch).toBeTruthy();
+      const junctionX = Number(junctionMatch![1]);
       const labelX = Number(text.getAttribute('x'));
       const labelY = Number(text.getAttribute('y'));
-      const x1 = Math.min(outgoing!.x1, outgoing!.x2);
-      const x2 = Math.max(outgoing!.x1, outgoing!.x2);
-      expect(labelX).toBeCloseTo((x1 + x2) / 2, 0);
+      expect(text.getAttribute('text-anchor')).toBe('end');
+      const wireStart = parseWirePath(wire!).find((seg) => seg.kind === 'M')?.x;
+      expect(wireStart).toBeDefined();
+      const half = estimatePairOrdinalHalfWidth(content, 'full');
+      expect(labelX - half * 2).toBeGreaterThanOrEqual(wireStart!);
+      if (labelX <= junctionX) {
+        expect(labelX).toBeCloseTo(cupPairOrdinalLeftOfJunctionX(junctionX), 0);
+      }
       expect(labelY).toBeCloseTo(outgoing!.y, 0);
       expect(text.getAttribute('dominant-baseline')).toBe('middle');
+      expect(
+        container.querySelector('.schematic-cup__pair-ordinal-bg'),
+      ).toBeNull();
       checked += 1;
     }
     expect(checked).toBeGreaterThan(0);
@@ -199,12 +206,36 @@ describe('cupSchematicFeedWireGeometry', () => {
     }
   });
 
-  it('centers pair ordinals on wire exit under compact column metrics', () => {
+  it('fits pair ordinals left of the junction at full, crest and compact metrics', () => {
+    const densities = [
+      { metrics: m, density: 'full' as const },
+      { metrics: mCompact, density: 'crest' as const },
+      { metrics: mCompact, density: 'compact' as const },
+    ];
+    for (const { metrics, density } of densities) {
+      const junction = cupJunctionX(0, metrics);
+      const wireStart = cupSlotWireStartX(0, metrics);
+      for (const pairKey of ['P1', 'T2-P1', 'T4-P1'] as const) {
+        expect(
+          cupPairOrdinalFitsLeftOfJunction(
+            junction,
+            wireStart,
+            pairKey,
+            density,
+          ),
+        ).toBe(true);
+      }
+    }
+  });
+
+  it('anchors compact pair ordinals against the junction with margin', () => {
     const junction = cupJunctionX(0, mCompact);
-    const exitEnd = cupPairWireExitEndX(0, 0, mCompact, false);
-    const center = cupPairOrdinalOnWireCenterX(junction, exitEnd);
+    const wireStart = cupSlotWireStartX(0, mCompact);
+    const labelX = cupPairOrdinalAnchorX(junction, wireStart, 'P1', 'compact');
+    expect(labelX).toBeLessThanOrEqual(
+      cupPairOrdinalLeftOfJunctionX(junction, CUP_PAIR_ORDINAL_JUNCTION_MARGIN),
+    );
     const half = estimatePairOrdinalHalfWidth('P1', 'compact');
-    expect(center - half).toBeGreaterThan(junction);
-    expect(center + half).toBeLessThan(exitEnd);
+    expect(labelX - half * 2).toBeGreaterThanOrEqual(wireStart);
   });
 });

@@ -25,11 +25,50 @@ export function cupPairWireExitEndX(
   return cupSlotLeftX(col + 1, m) - CUP_SLOT_WIRE_INSET;
 }
 
-export function cupPairOrdinalOnWireCenterX(
+/** Gap between the pair junction bar and the right edge of the pair ordinal label. */
+export const CUP_PAIR_ORDINAL_JUNCTION_MARGIN = 4;
+
+/** Pair ordinal anchor (textAnchor `end`) sits just left of the junction vertical. */
+export function cupPairOrdinalLeftOfJunctionX(
   junctionX: number,
-  exitEndX: number,
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
 ): number {
-  return (junctionX + exitEndX) / 2;
+  return junctionX - margin;
+}
+
+export function cupPairOrdinalAnchorX(
+  junctionX: number,
+  wireStartX: number,
+  pairKey: string,
+  density: 'full' | 'crest' | 'compact',
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+  wireClearance = 2,
+): number {
+  const half = estimatePairOrdinalHalfWidth(pairKey, density);
+  const preferred = cupPairOrdinalLeftOfJunctionX(junctionX, margin);
+  const minRight = wireStartX + wireClearance + half * 2;
+  return Math.max(preferred, minRight);
+}
+
+export function cupPairOrdinalFitsLeftOfJunction(
+  junctionX: number,
+  wireStartX: number,
+  pairKey: string,
+  density: 'full' | 'crest' | 'compact',
+  margin = CUP_PAIR_ORDINAL_JUNCTION_MARGIN,
+  wireClearance = 2,
+): boolean {
+  const labelX = cupPairOrdinalAnchorX(
+    junctionX,
+    wireStartX,
+    pairKey,
+    density,
+    margin,
+    wireClearance,
+  );
+  const half = estimatePairOrdinalHalfWidth(pairKey, density);
+  const labelLeft = labelX - half * 2;
+  return labelLeft >= wireStartX + wireClearance;
 }
 
 export function cupSlotLeftX(col: number, m: CupColumnMetrics): number {
