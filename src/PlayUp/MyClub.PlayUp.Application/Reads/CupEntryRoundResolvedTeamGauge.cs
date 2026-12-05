@@ -63,10 +63,8 @@ internal static class CupEntryRoundResolvedTeamGauge
             return stage.PlaceableSlotKeys.Count(slotKey => stage.FindSlot(slotKey)?.EntryId is not null);
         }
 
-        var entryRound = cupSlots.Min(place => place.FormPosition.RoundOrder ?? 0);
         return cupSlots.Count(place =>
-            (place.FormPosition.RoundOrder ?? 0) == entryRound
-            && IsCupSlotTeamResolved(stage, place));
+            place.Placeable != false && IsCupSlotTeamResolved(stage, place));
     }
 
     private static bool IsCupSlotTeamResolved(Stage stage, SchematicCaseDto place)

@@ -75,7 +75,9 @@ public static class StageDrawBracketLaunchClassifier
         var placeableKeys = stage.PlaceableSlotKeys;
         for (var index = 0; index < placeableKeys.Count; index++)
         {
-            var slot = stage.Slots.First(s => s.SlotKey == placeableKeys[index]);
+            var slot = stage.FindSlot(placeableKeys[index])
+                           ?? throw new InvalidOperationException(
+                               $"Placeable slot '{placeableKeys[index]}' was not found on stage.");
             if (slotKeysTreatedAsVacant?.Contains(slot.SlotKey) == true)
             {
                 // Treated as vacant ahead of feed resolution: a slot the caller is about to free

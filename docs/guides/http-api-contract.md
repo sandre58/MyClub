@@ -778,7 +778,6 @@ Qualification replace refusals (stable Domain codes on **409** unless noted):
 | Refusal | When |
 | :--- | :--- |
 | `Stage.CupBeyondEntryRoundSlot` | A slot destination targets a cup place outside the entry round on a multi-round tree (tours 2+, third place `PF-…`, included) |
-| `Stage.SlotNotFound` | Cross-phase slot destination names a place that does not exist on the target phase |
 
 Structure hub `stages[]` also projects `actions` (per-phase: `ReplaceQualificationRules`, `ReplaceProgressionRules`, `RemoveStage`), `qualificationIntents` / `progressionIntents` (authoring read model; legacy path-list rules are synthesized into intents on GET), `structureIssues` (Draft-persistable graph validity), and `lifecycle` (see above). `qualificationPathCount` / `progressionPathCount` reflect expanded domain path counts for hub summaries. Competition `actions` includes `AddCompetitionStage`. Readiness may include blocker `StructureGraphInvalid`.
 

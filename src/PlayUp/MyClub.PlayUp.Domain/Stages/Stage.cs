@@ -5017,10 +5017,16 @@ public sealed class Stage : AggregateRoot<StageId>
     /// </summary>
     internal void EnsurePlaceableSlotTarget(string slotKey)
     {
-        if (!IsPlaceableSlot(slotKey))
+        var key = Slot.NormalizeKey(slotKey);
+        if (FindSlot(key) is null)
+        {
+            return;
+        }
+
+        if (!IsPlaceableSlot(key))
         {
             throw new DomainException(
-                $"Slot '{Slot.NormalizeKey(slotKey)}' is not a placeable cup slot.",
+                $"Slot '{key}' is not a placeable cup slot.",
                 StageErrorCodes.CupBeyondEntryRoundSlot);
         }
     }
