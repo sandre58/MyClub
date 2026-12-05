@@ -185,7 +185,7 @@ describe.each(['fr', 'en'] as const)(
       ).toBeInTheDocument();
       expect(
         screen.queryByRole('button', {
-          name: (accessibleName) => accessibleName.trim() === labels.stored,
+          name: new RegExp(`^${escapeRegExp(labels.stored)}`),
         }),
       ).not.toBeInTheDocument();
     });

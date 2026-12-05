@@ -1460,14 +1460,18 @@ describe('PhaseSchematic', () => {
     async ({ density, width }) => {
       const PreviousResizeObserver = globalThis.ResizeObserver;
       class ViewportResizeObserver {
-        constructor(private callback: () => void) {}
+        private callback: ResizeObserverCallback;
+
+        constructor(callback: ResizeObserverCallback) {
+          this.callback = callback;
+        }
 
         observe(element: Element) {
           Object.defineProperty(element, 'clientWidth', {
             configurable: true,
             value: width,
           });
-          this.callback();
+          this.callback([], this);
         }
 
         unobserve() {}
@@ -1475,7 +1479,7 @@ describe('PhaseSchematic', () => {
         disconnect() {}
       }
       globalThis.ResizeObserver =
-        ViewportResizeObserver as typeof ResizeObserver;
+        ViewportResizeObserver as unknown as typeof ResizeObserver;
       try {
         const cases = [
           ...Array.from({ length: 8 }, (_, i) => cupSlot(`S${i + 1}`, 0)),
