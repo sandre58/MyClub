@@ -12,6 +12,14 @@ export function cupSlotWireStartX(col: number, m: CupColumnMetrics): number {
   return cupSlotRightX(col, m) + CUP_SLOT_WIRE_INSET;
 }
 
+/** Full-density horizontal exit leg (includes destination 6px inset). */
+export const CUP_PAIR_EXIT_WIRE_LENGTH_FULL = 14;
+
+/** Scales the exit leg with column gap so crest and compact stay proportional. */
+export function cupPairExitWireLength(m: CupColumnMetrics): number {
+  return Math.round((CUP_PAIR_EXIT_WIRE_LENGTH_FULL * m.colGap) / 88);
+}
+
 /** Horizontal exit from a pair junction (trophy lane when `terminalTrophy`). */
 export function cupPairWireExitEndX(
   col: number,
@@ -23,6 +31,32 @@ export function cupPairWireExitEndX(
     return cupTerminalWireEndX(lastCol, m);
   }
   return cupSlotLeftX(col + 1, m) - CUP_SLOT_WIRE_INSET;
+}
+
+/**
+ * Junction vertical between pairs — close to the next column so the exit leg
+ * matches {@link cupPairExitWireLength}. Trophy terminals keep a centered junction.
+ */
+export function cupPairJunctionX(
+  col: number,
+  lastCol: number,
+  m: CupColumnMetrics,
+  terminalTrophy: boolean,
+): number {
+  if (terminalTrophy) {
+    return cupSlotRightX(col, m) + m.colGap / 2;
+  }
+  return cupPairWireExitEndX(col, lastCol, m, false) - cupPairExitWireLength(m);
+}
+
+export function cupPairExitWireSpan(
+  col: number,
+  lastCol: number,
+  m: CupColumnMetrics,
+  terminalTrophy: boolean,
+): number {
+  const exitEnd = cupPairWireExitEndX(col, lastCol, m, terminalTrophy);
+  return exitEnd - cupPairJunctionX(col, lastCol, m, terminalTrophy);
 }
 
 /** Gap between the pair junction bar and the right edge of the pair ordinal label. */
@@ -286,9 +320,13 @@ export function isPointInsideSlotColumn(
   return x > left && x < right;
 }
 
-/** Junction between column `col` and the next column (center of the gap to the right). */
-export function cupJunctionX(col: number, m: CupColumnMetrics): number {
-  return cupSlotRightX(col, m) + m.colGap / 2;
+/** Junction for column `col` toward the next bracket column (non-trophy). */
+export function cupJunctionX(
+  col: number,
+  m: CupColumnMetrics,
+  lastCol: number,
+): number {
+  return cupPairJunctionX(col, lastCol, m, false);
 }
 
 /**
@@ -298,11 +336,29 @@ export function cupJunctionX(col: number, m: CupColumnMetrics): number {
 export function buildOrthoFeedWirePath(
   source: { x: number; y: number },
   target: { x: number; y: number },
-  m: CupColumnMetrics,
+  junctionX: number,
 ): string {
-  const junctionX = source.x + m.colGap / 2;
   const targetX = Math.max(junctionX, target.x - CUP_SLOT_WIRE_INSET);
   return `M ${junctionX} ${source.y} V ${target.y} H ${targetX}`;
+}
+
+export function resolveFeedWireSourceColumn(
+  connections: readonly SchematicConnection[],
+  columns: (SchematicCase | null)[][],
+  sourcePairKey: string,
+): number | null {
+  const conn = connections.find((c) => c.pairKey === sourcePairKey);
+  if (!conn) {
+    return null;
+  }
+  const colIndex = columns.findIndex((colCases) =>
+    colCases.some(
+      (c) =>
+        c?.formPosition.slotKey === conn.slotAKey ||
+        c?.formPosition.slotKey === conn.slotBKey,
+    ),
+  );
+  return colIndex >= 0 ? colIndex : null;
 }
 
 export type WireSegment =

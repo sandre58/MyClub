@@ -223,7 +223,7 @@ describe('PhaseSchematic', () => {
     }
     const p1 = cupWireOrdinal('P1')!;
     expect(p1).not.toBeNull();
-    const junction = cupJunctionX(0, metrics);
+    const junction = cupJunctionX(0, metrics, 0);
     const labelX = Number(p1.getAttribute('x'));
     expect(labelX).toBeCloseTo(cupPairOrdinalAnchorX(junction), 0);
     expect(p1.getAttribute('text-anchor')).toBe('end');

@@ -33,15 +33,17 @@ import { buildCupColumnYsForColumns } from './cupSchematicColumnGeometry';
 import { measureCupSchematicLayoutWidth } from './cupSchematicLayoutWidth';
 import {
   buildOrthoFeedWirePath,
+  cupPairJunctionX,
   cupPairOrdinalAnchorX,
   cupPairOrdinalFontTier,
   cupSchematicPairOrdinalShortLabel,
   cupPairWireExitEndX,
+  cupPairExitWireLength,
   cupSlotWireStartX,
   cupTerminalWireEndX,
   resolveFeedWireSourceAnchor,
+  resolveFeedWireSourceColumn,
   resolveFeedWireTargetAnchor,
-  cupSlotRightX,
   CUP_SLOT_WIRE_INSET,
 } from './cupSchematicFeedWireGeometry';
 import {
@@ -1466,13 +1468,27 @@ function CupMultiRoundSchematic({
                 wire.sourcePairKey,
                 m,
               );
-              if (!target || !source) {
+              const sourceCol = resolveFeedWireSourceColumn(
+                connections,
+                columns,
+                wire.sourcePairKey,
+              );
+              if (!target || !source || sourceCol == null) {
                 return null;
               }
+              const sourceYs = columnYs[sourceCol] ?? [];
+              const sourceTerminalTrophy =
+                sourceCol === lastCol && showTrophy && sourceYs.length === 2;
+              const junctionX = cupPairJunctionX(
+                sourceCol,
+                lastCol,
+                m,
+                sourceTerminalTrophy,
+              );
               return (
                 <path
                   key={`${wire.sourcePairKey}-${wire.targetSlotKey}-${wire.outcome}`}
-                  d={buildOrthoFeedWirePath(source, target, m)}
+                  d={buildOrthoFeedWirePath(source, target, junctionX)}
                   className="schematic-cup__feed-wire"
                   data-feed-outcome={wire.outcome}
                   aria-hidden="true"
@@ -1482,7 +1498,6 @@ function CupMultiRoundSchematic({
           {columns.map((colCases, col) => {
             const ys = columnYs[col] ?? [];
             const xWire = cupSlotWireStartX(col, m);
-            const xMid = cupSlotRightX(col, m) + m.colGap / 2;
             const roundOrder = columnRoundOrders[col] ?? col;
             const roundConns =
               connectionsByRound.get(roundOrder) ??
@@ -1491,6 +1506,7 @@ function CupMultiRoundSchematic({
             const isLastCol = col === lastCol;
             const terminalSinglePair =
               isLastCol && showTrophy && ys.length === 2;
+            const xMid = cupPairJunctionX(col, lastCol, m, terminalSinglePair);
             return (
               <g key={`wire-col-${col}`}>
                 {Array.from({ length: ys.length / 2 }, (_, pair) => {
@@ -1545,13 +1561,13 @@ function CupMultiRoundSchematic({
                 const ys = thirdPlaceLayout.ys;
                 const pfColumnLeft = thirdPlaceLayout.left;
                 const xWire = pfColumnLeft + m.slotColW + CUP_SLOT_WIRE_INSET;
-                const xMid = pfColumnLeft + m.slotColW + m.colGap / 2;
+                const exitEndX =
+                  pfColumnLeft + m.slotColW + m.colGap - CUP_SLOT_WIRE_INSET;
+                const xMid = exitEndX - cupPairExitWireLength(m);
                 const y1 = ys[0]!;
                 const y2 = ys[1]!;
                 const mid = (y1 + y2) / 2;
                 const label = labelFromConnection(thirdPlaceConn);
-                const exitEndX =
-                  pfColumnLeft + m.slotColW + m.colGap - CUP_SLOT_WIRE_INSET;
                 return (
                   <>
                     <path

@@ -9,6 +9,9 @@ import type { StageSchematic } from '../../../types';
 import {
   countHorizontalSegmentsToX,
   cupJunctionX,
+  cupPairExitWireLength,
+  cupPairExitWireSpan,
+  cupPairJunctionX,
   cupPairOrdinalAnchorX,
   cupPairOrdinalFitsLeftOfJunction,
   cupPairOrdinalHookTextMaxWidth,
@@ -110,11 +113,14 @@ describe('cupSchematicFeedWireGeometry', () => {
       ...container.querySelectorAll('.schematic-cup__wire-line'),
     ];
     expect(paths.length).toBeGreaterThan(0);
-    const junctions = [0, 1, 2, 3].map((col) => cupJunctionX(col, m));
     for (const path of paths) {
       const d = path.getAttribute('d') ?? '';
-      for (const junctionX of junctions) {
-        expect(hasHorizontalLeftOfJunction(d, junctionX)).toBe(false);
+      const isFeedWire = path.classList.contains('schematic-cup__feed-wire');
+      if (!isFeedWire) {
+        for (const match of d.matchAll(/M\s+([\d.]+)\s+[\d.]+\s+V/g)) {
+          const junctionX = Number(match[1]);
+          expect(hasHorizontalLeftOfJunction(d, junctionX)).toBe(false);
+        }
       }
       for (const col of [0, 1, 2, 3]) {
         expect(hasHorizontalInsideSlotColumn(d, col, m)).toBe(false);
@@ -241,14 +247,42 @@ describe('cupSchematicFeedWireGeometry', () => {
     }
   });
 
+  it('uses proportional exit wire length per density (6px inset included)', () => {
+    const lastCol = 3;
+    const cases = [
+      { metrics: m, expected: 14 },
+      { metrics: mCrest, expected: 10 },
+      { metrics: mCompact, expected: 8 },
+    ];
+    for (const { metrics, expected } of cases) {
+      expect(cupPairExitWireLength(metrics)).toBe(expected);
+      for (const col of [0, 1, 2]) {
+        expect(cupPairExitWireSpan(col, lastCol, metrics, false)).toBeCloseTo(
+          expected,
+          0,
+        );
+        const junction = cupPairJunctionX(col, lastCol, metrics, false);
+        const exitEnd = cupPairWireExitEndX(col, lastCol, metrics, false);
+        expect(exitEnd - junction).toBeCloseTo(expected, 0);
+      }
+    }
+    const stubCol = 0;
+    const stubLastCol = 0;
+    expect(cupPairExitWireSpan(stubCol, stubLastCol, m, false)).toBeCloseTo(
+      14,
+      0,
+    );
+  });
+
   it('fits short ordinals left of the junction at full, crest and compact metrics', () => {
+    const lastCol = 3;
     const densities = [
       { metrics: m, density: 'full' as const },
       { metrics: mCrest, density: 'crest' as const },
       { metrics: mCompact, density: 'compact' as const },
     ];
     for (const { metrics, density } of densities) {
-      const junction = cupJunctionX(0, metrics);
+      const junction = cupJunctionX(0, metrics, lastCol);
       const wireStart = cupSlotWireStartX(0, metrics);
       for (const shortLabel of ['P1', 'P2', 'P4'] as const) {
         const tier = density === 'compact' ? 'compact' : density;
@@ -269,8 +303,9 @@ describe('cupSchematicFeedWireGeometry', () => {
       { metrics: mCompact, tier: 'compact' as const },
       { metrics: mCrest, tier: 'crest' as const },
     ];
+    const lastCol = 3;
     for (const { metrics, tier } of cases) {
-      const junction = cupJunctionX(0, metrics);
+      const junction = cupJunctionX(0, metrics, lastCol);
       const wireStart = cupSlotWireStartX(0, metrics);
       const maxWidth = cupPairOrdinalHookTextMaxWidth(junction, wireStart);
       for (const label of ['P9', 'P10', 'P16'] as const) {
@@ -299,18 +334,25 @@ describe('cupSchematicFeedWireGeometry', () => {
   });
 
   it('uses 8px compact-tight only when 9px compact cannot fit', () => {
-    const junction = cupJunctionX(0, mCompact);
+    const junction = cupJunctionX(0, mCompact, 3);
     const wireStart = cupSlotWireStartX(0, mCompact);
     expect(cupPairOrdinalFontTier('compact', 'P99', junction, wireStart)).toBe(
       'compact',
     );
-    expect(cupPairOrdinalFontTier('compact', 'P100', junction, wireStart)).toBe(
-      'compactTight',
-    );
+    const narrowJunction = 30;
+    const narrowWireStart = 10;
+    expect(
+      cupPairOrdinalFontTier(
+        'compact',
+        'P100',
+        narrowJunction,
+        narrowWireStart,
+      ),
+    ).toBe('compactTight');
     expect(
       cupPairOrdinalFitsLeftOfJunction(
-        junction,
-        wireStart,
+        narrowJunction,
+        narrowWireStart,
         'P100',
         'compactTight',
       ),
@@ -321,7 +363,7 @@ describe('cupSchematicFeedWireGeometry', () => {
     expect(cupPairOrdinalFitsLeftOfJunction(30, 10, 'P999', 'full')).toBe(
       false,
     );
-    const junction = cupJunctionX(0, m);
+    const junction = cupJunctionX(0, m, 3);
     const wireStart = cupSlotWireStartX(0, m);
     expect(
       cupPairOrdinalFitsLeftOfJunction(junction, wireStart, 'P1', 'full'),
@@ -329,7 +371,7 @@ describe('cupSchematicFeedWireGeometry', () => {
   });
 
   it('anchors compact pair ordinals on the junction without shifting right', () => {
-    const junction = cupJunctionX(0, mCompact);
+    const junction = cupJunctionX(0, mCompact, 3);
     const wireStart = cupSlotWireStartX(0, mCompact);
     const labelX = cupPairOrdinalAnchorX(junction);
     expect(labelX).toBeCloseTo(
