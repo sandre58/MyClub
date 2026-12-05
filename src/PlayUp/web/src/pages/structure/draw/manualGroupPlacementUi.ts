@@ -626,7 +626,10 @@ export function canShowManualPlacementTargetMenu(
     if (cases == null) {
       return true;
     }
-    return cases.some((place) => place.formPosition.kind === 'CupSlot');
+    return cases.some(
+      (place) =>
+        place.formPosition.kind === 'CupSlot' && place.placeable !== false,
+    );
   }
   return false;
 }

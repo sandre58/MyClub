@@ -85,6 +85,25 @@ describe('resolveManualPlaceMode', () => {
       resolveManualPlaceMode(cupCase('S1', { entry: { entryId: 'e1' } })),
     ).toBe('unavailable');
   });
+
+  it('blocks non-placeable slots even when empty and without feed', () => {
+    expect(
+      resolveManualPlaceMode(
+        cupCase('T2-P1-A', { placeable: false, feedOrigin: null }),
+      ),
+    ).toBe('unavailable');
+  });
+
+  it('blocks non-placeable occupied tour 2 occupants from manual mode', () => {
+    expect(
+      resolveManualPlaceMode(
+        cupCase('T2-P1-A', {
+          placeable: false,
+          entry: { entryId: 'e9', displayName: 'Advancer' },
+        }),
+      ),
+    ).toBe('unavailable');
+  });
 });
 
 describe('listCupManualPlaces / occupiedEntryIds', () => {
@@ -97,6 +116,23 @@ describe('listCupManualPlaces / occupiedEntryIds', () => {
     ]);
     expect(places).toHaveLength(1);
     expect(places[0]?.slotKey).toBe('S1');
+  });
+
+  it('lists only placeable tour-1 slots on a 4/2/1 tree', () => {
+    const cases: SchematicCase[] = [
+      ...Array.from({ length: 8 }, (_, index) => cupCase(`S${index + 1}`)),
+      cupCase('T2-P1-A', { placeable: false }),
+      cupCase('PF-P1-A', { placeable: false }),
+      {
+        formPosition: { kind: 'CupSlot', slotKey: 'T2-P1-B' },
+        placeable: false,
+        entry: { entryId: 'adv', displayName: 'Already in T2' },
+      },
+    ];
+    const places = listCupManualPlaces(cases);
+    expect(places).toHaveLength(8);
+    expect(places.map((p) => p.slotKey)).not.toContain('T2-P1-A');
+    expect(places.map((p) => p.entryId)).not.toContain('adv');
   });
 
   it('excludes current slot from occupied set', () => {

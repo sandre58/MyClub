@@ -23,6 +23,7 @@ import {
 import { compareBracketPairKeys } from '../structureNaturalCompare';
 import { placeChromeLabel } from '../draw/structurePlaceLabel';
 import { resolveManualPlaceMode } from '../draw/manualPlacementUi';
+import { isSchematicPlacePlaceable } from './schematicPlaceable';
 import {
   groupSeatCounter,
   resolveGroupSeatInteraction,
@@ -266,7 +267,14 @@ function SlotBox({
   const seatAddress = address ?? (c ? groupSeatAddress(c, t) : null);
   const groupManualTip =
     groupInteraction?.kind === 'place' || groupInteraction?.kind === 'edit';
-  const tipCanManualPlace = canManualPlace || groupManualTip;
+  const nonPlaceableCupSlot =
+    c?.formPosition.kind === 'CupSlot' && !isSchematicPlacePlaceable(c!);
+  const treeProgressionHint =
+    nonPlaceableCupSlot && !resolvedName
+      ? t('structure:fiche.schematicTooltipTreeProgression')
+      : null;
+  const tipCanManualPlace =
+    (canManualPlace || groupManualTip) && !nonPlaceableCupSlot;
   const tipAction = groupInteraction?.kind === 'locked' ? groupReason : null;
   const groupAccessibleName =
     groupInteractive && groupReason
@@ -291,20 +299,24 @@ function SlotBox({
     .filter(Boolean)
     .join(' ');
 
+  const emptyNonPlaceableCup = nonPlaceableCupSlot && !resolvedName;
   const constructionPathLabel =
-    c?.feedOrigin?.kind === 'Qualification' ||
-    c?.feedOrigin?.kind === 'Progression'
-      ? feedOriginLabel(c.feedOrigin, t)
-      : null;
+    emptyNonPlaceableCup ||
+    !(
+      c?.feedOrigin?.kind === 'Qualification' ||
+      c?.feedOrigin?.kind === 'Progression'
+    )
+      ? null
+      : feedOriginLabel(c.feedOrigin, t);
 
   const tip =
     !ghost && c
       ? buildSchematicCaseTooltip({
           address: groupTipAddress ?? address,
-          primary,
+          primary: emptyNonPlaceableCup ? null : primary,
           resolvedName,
           constructionPathLabel,
-          feed: c.feedOrigin,
+          feed: emptyNonPlaceableCup ? null : c.feedOrigin,
           crest: c.assignment
             ? {
                 logoMediaId: c.assignment.logoMediaId,
@@ -313,6 +325,7 @@ function SlotBox({
             : null,
           canManualPlace: tipCanManualPlace,
           action: tipAction,
+          treeProgressionHint,
           entryWithdrawn: withdrawn,
           t,
         })
@@ -622,9 +635,22 @@ function buildSchematicCaseTooltip(
           </p>
         </>
       ) : null}
-      {model.action ? (
+      {model.treeProgressionHint ? (
         <>
           {model.subject || model.resolvedTeam || model.origin ? (
+            <div className="schematic-case-tip__rule" aria-hidden="true" />
+          ) : null}
+          <p className="schematic-case-tip__primary">
+            {model.treeProgressionHint}
+          </p>
+        </>
+      ) : null}
+      {model.action ? (
+        <>
+          {model.subject ||
+          model.resolvedTeam ||
+          model.origin ||
+          model.treeProgressionHint ? (
             <div className="schematic-case-tip__rule" aria-hidden="true" />
           ) : null}
           <p className="schematic-case-tip__action">{model.action}</p>

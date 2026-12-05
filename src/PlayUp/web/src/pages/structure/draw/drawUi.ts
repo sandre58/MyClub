@@ -15,6 +15,7 @@ import type {
   StructureFormatKind,
   StageDrawBracketLaunchFacts,
 } from '../../../types';
+import { filterPlaceableCupSchematicCases } from '../schematic/schematicPlaceable';
 import { compareNaturalStrings } from '../structureNaturalCompare';
 
 export type GroupPlacementEntry = {
@@ -439,11 +440,13 @@ export function countBracketPlacesBlockingDraw(
           ? 'GroupPlace'
           : null;
     if (formKind) {
-      return schematicCases.filter(
-        (place) =>
-          place.formPosition.kind === formKind &&
-          schematicCaseBlocksDraw(place),
-      ).length;
+      const scoped =
+        formKind === 'CupSlot'
+          ? filterPlaceableCupSchematicCases(schematicCases)
+          : schematicCases.filter(
+              (place) => place.formPosition.kind === formKind,
+            );
+      return scoped.filter((place) => schematicCaseBlocksDraw(place)).length;
     }
   }
   return countOccupiedSlots(slots);
@@ -470,9 +473,12 @@ export function countVacantBracketPlaces(
           ? 'GroupPlace'
           : null;
     if (formKind) {
-      const places = schematicCases.filter(
-        (place) => place.formPosition.kind === formKind,
-      );
+      const places =
+        formKind === 'CupSlot'
+          ? filterPlaceableCupSchematicCases(schematicCases)
+          : schematicCases.filter(
+              (place) => place.formPosition.kind === formKind,
+            );
       if (places.length > 0) {
         return places.filter((place) => !schematicCaseBlocksDraw(place)).length;
       }

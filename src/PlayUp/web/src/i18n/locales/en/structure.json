@@ -720,6 +720,7 @@
     "schematicTooltipByAffectation": "Manual assignment",
     "schematicTooltipManualPlace": "Place a team manually",
     "schematicTooltipManualPlaceEdit": "Manual assignment · Edit",
+    "schematicTooltipTreeProgression": "Fills in as the bracket progresses",
     "teamsCount_one": "{{count}} team",
     "teamsCount_other": "{{count}} teams",
     "statsAria": "Phase facts",

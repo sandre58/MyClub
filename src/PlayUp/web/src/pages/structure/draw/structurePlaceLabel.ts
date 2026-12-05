@@ -99,7 +99,9 @@ export function areProgressionPlacesLabeled(
 ): boolean {
   if (!schematic) return false;
   if (schematic.formatKind === 'Cup') {
-    return schematic.cases.some((c) => isCupPlaceTargetable(c.formPosition));
+    return schematic.cases.some(
+      (c) => isCupPlaceTargetable(c.formPosition) && c.placeable !== false,
+    );
   }
   if (schematic.formatKind === 'Groups') {
     return schematic.cases.some((c) => !!c.formPosition.groupId?.trim());
@@ -146,6 +148,7 @@ export function listLabeledCupPlaces(
   const seen = new Set<string>();
   for (const c of schematic.cases) {
     if (!isCupPlaceTargetable(c.formPosition)) continue;
+    if (c.placeable === false) continue;
     const id = cupPlaceApiIdentity(c.formPosition)!;
     if (seen.has(id)) continue;
     seen.add(id);

@@ -1,4 +1,5 @@
 import type { SchematicCase, StructureFormatKind } from '../../../types';
+import { isSchematicPlacePlaceable } from './schematicPlaceable';
 
 function caseHasResolvedTeam(place: SchematicCase): boolean {
   return Boolean(
@@ -14,17 +15,12 @@ function casePlaceIsOccupied(place: SchematicCase): boolean {
   return Boolean(place.feedOrigin?.kind);
 }
 
-function countCupEntryRoundOccupied(cases: readonly SchematicCase[]): number {
-  const cupCases = cases.filter((c) => c.formPosition.kind === 'CupSlot');
-  if (cupCases.length === 0) {
-    return 0;
-  }
-  const entryRound = Math.min(
-    ...cupCases.map((c) => c.formPosition.roundOrder ?? 0),
-  );
-  return cupCases.filter(
+function countCupPlaceableOccupied(cases: readonly SchematicCase[]): number {
+  return cases.filter(
     (c) =>
-      (c.formPosition.roundOrder ?? 0) === entryRound && casePlaceIsOccupied(c),
+      c.formPosition.kind === 'CupSlot' &&
+      isSchematicPlacePlaceable(c) &&
+      casePlaceIsOccupied(c),
   ).length;
 }
 
@@ -35,7 +31,7 @@ function countGroupPlacesOccupied(cases: readonly SchematicCase[]): number {
 }
 
 /**
- * Occupied places vs Places N from schematic (entry round for Cup).
+ * Occupied places vs Places N from schematic (placeable cup slots for Cup).
  * Returns null when capacity is unknown; caller should gate on schematic success.
  */
 export function countSchematicOccupiedPlaces(
@@ -47,7 +43,7 @@ export function countSchematicOccupiedPlaces(
     return null;
   }
   if (formatKind === 'Cup') {
-    return countCupEntryRoundOccupied(cases);
+    return countCupPlaceableOccupied(cases);
   }
   if (formatKind === 'Groups') {
     return countGroupPlacesOccupied(cases);

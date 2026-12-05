@@ -685,6 +685,7 @@ describe('PhaseSchematic', () => {
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
+      treeProgressionHint: null,
     });
   });
 
@@ -725,7 +726,41 @@ describe('PhaseSchematic', () => {
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
+      treeProgressionHint: null,
     });
+  });
+
+  it('buildSchematicCaseTooltipModel tips empty non-placeable cup slot (F2)', () => {
+    const model = buildSchematicCaseTooltipModel({
+      address: 'T2-P1-A',
+      primary: null,
+      resolvedName: null,
+      feed: {
+        kind: 'Progression',
+        outcome: 'Winner',
+        sourceFixtureNumber: 1,
+      },
+      treeProgressionHint: "Se remplit par la progression de l'arbre",
+      t: (key: string) => key,
+    });
+    expect(model?.treeProgressionHint).toBe(
+      "Se remplit par la progression de l'arbre",
+    );
+    expect(model?.origin).toBeNull();
+  });
+
+  it('buildSchematicCaseTooltipModel omits manual invite on occupied non-placeable (F1)', () => {
+    const model = buildSchematicCaseTooltipModel({
+      address: 'T2-P1-A',
+      primary: 'Advancer',
+      resolvedName: 'Advancer',
+      feed: { kind: 'Progression', outcome: 'Winner', sourceFixtureNumber: 1 },
+      canManualPlace: false,
+      t: (key: string) => key,
+    });
+    expect(model?.subject?.name).toBe('Advancer');
+    expect(model?.origin?.kind).not.toBe('affectation');
+    expect(model?.action).toBeNull();
   });
 
   it('buildSchematicCaseTooltipModel skips address-only empty chrome', () => {
@@ -764,6 +799,7 @@ describe('PhaseSchematic', () => {
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
+      treeProgressionHint: null,
     });
   });
 
@@ -801,6 +837,7 @@ describe('PhaseSchematic', () => {
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
+      treeProgressionHint: null,
     });
   });
 
@@ -828,6 +865,7 @@ describe('PhaseSchematic', () => {
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
+      treeProgressionHint: null,
     });
   });
 
@@ -851,6 +889,7 @@ describe('PhaseSchematic', () => {
       action: null,
       withdrawnTeamRow: null,
       withdrawnNotice: null,
+      treeProgressionHint: null,
     });
   });
 

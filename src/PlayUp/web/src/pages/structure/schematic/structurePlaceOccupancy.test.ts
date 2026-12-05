@@ -18,11 +18,14 @@ function cupCase(
 }
 
 describe('countSchematicOccupiedPlaces', () => {
-  it('counts entry-round cup occupants only', () => {
+  it('counts placeable cup occupants only (ignores T2+ via placeable)', () => {
     const cases = [
       cupCase('S1', 0, 'e1'),
       cupCase('S2', 0),
-      cupCase('S3', 1, 'e3'),
+      {
+        ...cupCase('T2-P1-A', 1, 'e3'),
+        placeable: false,
+      },
     ];
     expect(countSchematicOccupiedPlaces(cases, 'Cup', 8)).toBe(1);
   });

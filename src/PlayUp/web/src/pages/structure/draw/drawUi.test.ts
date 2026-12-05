@@ -571,6 +571,30 @@ describe('draw readiness checklist', () => {
     });
   });
 
+  it('countVacantBracketPlaces ignores non-placeable cup schematic cases in fallback', () => {
+    const placeable = {
+      formPosition: { kind: 'CupSlot' as const, slotKey: 'S1' },
+    };
+    const blocked = {
+      formPosition: { kind: 'CupSlot' as const, slotKey: 'S2' },
+      feedOrigin: { kind: 'Direct' as const },
+    };
+    const tour2 = {
+      formPosition: { kind: 'CupSlot' as const, slotKey: 'T2-P1-A' },
+      placeable: false,
+    };
+    expect(
+      countVacantBracketPlaces('Cup', [], null, [placeable, blocked, tour2]),
+    ).toBe(1);
+    expect(
+      countBracketPlacesBlockingDraw('Cup', [], null, [
+        placeable,
+        blocked,
+        tour2,
+      ]),
+    ).toBe(1);
+  });
+
   it('countVacantBracketPlaces excludes reserved schematic feeds', () => {
     expect(
       countVacantBracketPlaces(
