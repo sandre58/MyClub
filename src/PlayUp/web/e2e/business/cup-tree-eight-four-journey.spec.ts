@@ -152,7 +152,7 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     expect(t2Home?.displayName).toBe(winnerDisplayName);
   });
 
-  test('Tirage et placement manuel : 8 places tour 1 sur arbre 8×4 (PR2)', async ({
+  test('Tirage et placement manuel : 16 places tour 1 (8 confrontations) sur arbre 8×4 (PR2)', async ({
     page,
     request,
   }) => {
@@ -166,7 +166,8 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
       shape,
       'Phase finale',
     );
-    const entries = await seedCupTreeTeams(request, compId, 8);
+    const entryRoundSlots = shape.firstRoundConfrontations * 2;
+    const entries = await seedCupTreeTeams(request, compId, entryRoundSlots);
     const affectation = await request.put(
       `${playUpApiBase()}/stages/${shell.stageId}/affectation`,
       { data: { entryIds: entries } },
@@ -200,8 +201,8 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     await expect(manualCta).toBeEnabled();
     await manualCta.click();
 
-    await expect(page.getByRole('menuitem')).toHaveCount(8);
-    for (let index = 1; index <= 8; index += 1) {
+    await expect(page.getByRole('menuitem')).toHaveCount(entryRoundSlots);
+    for (let index = 1; index <= entryRoundSlots; index += 1) {
       await expect(
         page.getByRole('menuitem', { name: new RegExp(`S${index}\\b`) }),
       ).toBeVisible();
