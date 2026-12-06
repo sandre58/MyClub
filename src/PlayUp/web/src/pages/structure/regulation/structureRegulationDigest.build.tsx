@@ -374,31 +374,45 @@ function confrontationRowContent(
   leading: ReactNode | null,
   chips: ConfrontationFactChip[],
 ): ReactNode {
+  const fullWidth = leading === null;
+  const rowClassName = fullWidth
+    ? 'structure-regulation-digest__confrontation-row structure-regulation-digest__confrontation-row--full'
+    : 'structure-regulation-digest__confrontation-row';
+
   return (
-    <span className="structure-regulation-digest__confrontation-row">
+    <span className={rowClassName}>
       {leading}
-      {chips.map((chip) => (
-        <span
-          key={chip.key}
-          className="structure-regulation-digest__confrontation-chip"
-        >
-          <span className="structure-regulation-digest__fact-icon" aria-hidden>
-            {chip.icon}
+      <span className="structure-regulation-digest__confrontation-row-chips">
+        {chips.map((chip) => (
+          <span
+            key={chip.key}
+            className="structure-regulation-digest__confrontation-chip"
+          >
+            <span
+              className="structure-regulation-digest__fact-icon"
+              aria-hidden
+            >
+              {chip.icon}
+            </span>
+            <span>{chip.content}</span>
           </span>
-          <span>{chip.content}</span>
-        </span>
-      ))}
+        ))}
+      </span>
     </span>
   );
 }
 
 function roundNameLead(roundName: string): ReactNode {
   return (
-    <span className="structure-regulation-digest__confrontation-chip">
-      <span className="structure-regulation-digest__fact-icon" aria-hidden>
-        <RoundsStatIcon size="sm" aria-hidden="true" />
+    <span className="structure-regulation-digest__confrontation-round-name">
+      <span className="structure-regulation-digest__confrontation-chip">
+        <span className="structure-regulation-digest__fact-icon" aria-hidden>
+          <RoundsStatIcon size="sm" aria-hidden="true" />
+        </span>
+        <span className="structure-regulation-digest__segment">
+          {roundName}
+        </span>
       </span>
-      <span className="structure-regulation-digest__segment">{roundName}</span>
     </span>
   );
 }
