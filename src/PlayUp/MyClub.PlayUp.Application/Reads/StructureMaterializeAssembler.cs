@@ -225,15 +225,12 @@ internal static class StructureMaterializeAssembler
         var materializedCount = rows.Count(row => row.Materialized);
         var eligibleCount = rows.Count(row => row.Eligible);
         var creatableRound = CupCreatableRoundRead.TryResolveCreatableRound(stage, pairContext);
-        var creatableRemaining = creatableRound is { } scope
-            ? CupCreatableRoundRead.CountRemainingMatchSlotsToCreate(
-                stage,
-                scope,
-                competition,
-                competitionStages,
-                mutable,
-                pairContext)
-            : 0;
+        var creatableRemaining = CupCreatableRoundRead.CountRemainingMatchSlotsOnCreatableRound(
+            stage,
+            competition,
+            competitionStages,
+            mutable,
+            pairContext);
         var hasCanonicalEntryRound = CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
             competition,
             stage,

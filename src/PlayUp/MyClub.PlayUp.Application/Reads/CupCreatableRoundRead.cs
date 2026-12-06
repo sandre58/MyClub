@@ -81,21 +81,12 @@ internal static class CupCreatableRoundRead
             return null;
         }
 
-        var entryPairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
-        if (entryPairs.Count > 0
-            && entryPairs.All(pair =>
-                CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
-        {
-            return new Scope(null, entryPairs);
-        }
-
         return null;
     }
 
     internal static int CountMaterializedMatchSlots(
         Stage stage,
-        Scope scope,
-        CupBracketPairMaterialization.ResolutionContext? pairContext = null) =>
+        Scope scope) =>
         scope.Pairs.Sum(pair =>
         {
             var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
@@ -104,8 +95,7 @@ internal static class CupCreatableRoundRead
 
     internal static int CountCapacityMatchSlots(
         Stage stage,
-        Scope scope,
-        CupBracketPairMaterialization.ResolutionContext? pairContext = null)
+        Scope scope)
     {
         var total = 0;
         foreach (var pair in scope.Pairs)
@@ -155,6 +145,60 @@ internal static class CupCreatableRoundRead
             remaining += StructureMatchProductionCapacity.ConfrontationsToMatchSlots(1, legs);
         }
 
+        return remaining;
+    }
+
+    /// <summary>
+    /// Match slots left on the primary creatable round, plus third place when its gate is open
+    /// but the primary creatable round is still a competitive round (PR 4 « il reste N »).
+    /// </summary>
+    internal static int CountRemainingMatchSlotsOnCreatableRound(
+        Stage stage,
+        Competition competition,
+        IReadOnlyList<Stage> competitionStages,
+        bool phaseMutable,
+        CupBracketPairMaterialization.ResolutionContext? pairContext)
+    {
+        if (TryResolveCreatableRound(stage, pairContext) is not { } primary)
+        {
+            return 0;
+        }
+
+        var remaining = CountRemainingMatchSlotsToCreate(
+            stage,
+            primary,
+            competition,
+            competitionStages,
+            phaseMutable,
+            pairContext);
+        if (stage.CupShape is not { ThirdPlaceEnabled: true }
+            || primary.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber)
+        {
+            return remaining;
+        }
+
+        if (!CupTreeMaterializationPrerequisites.AllowsMaterializingCupRound(
+                stage,
+                CupShape.ThirdPlaceRoundNumber,
+                pairContext))
+        {
+            return remaining;
+        }
+
+        var thirdPlacePairs = PairsInCupRound(stage, CupShape.ThirdPlaceRoundNumber);
+        if (thirdPlacePairs.Count == 0)
+        {
+            return remaining;
+        }
+
+        var thirdPlaceScope = new Scope(CupShape.ThirdPlaceRoundNumber, thirdPlacePairs);
+        remaining += CountRemainingMatchSlotsToCreate(
+            stage,
+            thirdPlaceScope,
+            competition,
+            competitionStages,
+            phaseMutable,
+            pairContext);
         return remaining;
     }
 

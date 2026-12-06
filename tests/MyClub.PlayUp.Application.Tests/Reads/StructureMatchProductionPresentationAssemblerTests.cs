@@ -915,7 +915,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Shaped_cup_one_leg_full_form_capacity_partial_until_all_rounds_materialized()
+    public void Shaped_cup_primary_gauge_targets_creatable_round_after_round_one_materialized()
     {
         var competition = CreateCompetition.Execute("Cup tree 4-3 PF", _clock);
         var stage = ConfigureStructure.Execute(
@@ -959,7 +959,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Shaped_cup_mixed_legs_per_round_sums_match_slots_across_form()
+    public void Shaped_cup_mixed_legs_primary_gauge_capacity_matches_entry_round_legs()
     {
         var competition = CreateCompetition.Execute("Cup mixed legs", _clock);
         var stage = ConfigureStructure.Execute(
@@ -1006,7 +1006,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Shaped_cup_12_6_3_no_third_place_capacity_21_partial_after_round_one_only()
+    public void Shaped_cup_12_6_3_primary_gauge_six_slots_after_round_one_materialized()
     {
         var competition = CreateCompetition.Execute("Cup 12-6-3", _clock);
         var stage = ConfigureStructure.Execute(

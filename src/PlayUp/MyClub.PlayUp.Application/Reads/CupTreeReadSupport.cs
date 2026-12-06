@@ -119,8 +119,8 @@ internal static class CupTreeReadSupport
                     MapTieFormat(tie),
                     eligible,
                     MaterializeCommandEnabled: mutable && eligible > 0,
-                    CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope, pairContext),
-                    CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope, pairContext),
+                    CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope),
+                    CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope),
                     pendingProgressionFixtures.Count == 0 ? null : pendingProgressionFixtures));
         }
 

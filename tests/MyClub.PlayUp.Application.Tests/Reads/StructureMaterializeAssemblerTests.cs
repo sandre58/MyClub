@@ -606,7 +606,7 @@ public sealed class StructureMaterializeAssemblerTests
     }
 
     [Fact]
-    public void Cup_after_partial_materialization_create_matches_stays_visible_but_disabled()
+    public void Cup_ready_partial_entry_materialization_keeps_create_matches_cta_disabled()
     {
         var competition = CreateCompetition.Execute("Cup SF partial", _clock);
         var hyeres = competition.AddEntry(TeamId.New(), "ES Hyères", _clock);

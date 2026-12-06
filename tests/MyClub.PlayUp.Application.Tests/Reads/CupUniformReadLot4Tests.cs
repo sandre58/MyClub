@@ -170,8 +170,41 @@ public sealed class CupUniformReadLot4Tests
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(2);
+        hub.Materialize.CreatableRoundCupTreeRoundNumber.Should().Be(2);
         hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(2);
         hub.MatchProductionPresentation.PrimaryGauge.Current.Should().Be(0);
+        hub.MatchProductionPresentation.PrimaryGauge.MessageCode.Should().Be(
+            StructureMatchProductionMessageCodes.Partial);
+    }
+
+    [Theory]
+    [InlineData("legacy", 4)]
+    [InlineData("mono-tree", 8)]
+    public void Partial_entry_materialization_exposes_il_reste_n_and_partial_primary_gauge(
+        string form,
+        int teamCount)
+    {
+        var (competition, stage) = CreateCupForm(form, teamCount);
+        SeedEntrySlots(competition, stage, teamCount);
+        stage.Prepare(_clock);
+        var firstPair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
+        MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [firstPair.PairKey],
+            [],
+            _clock,
+            [stage]);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var gaugeScope = CupCreatableRoundRead.TryResolveGaugeScope(stage)!.Value;
+        var expectedCapacity = CupCreatableRoundRead.CountCapacityMatchSlots(stage, gaugeScope);
+        var expectedCurrent = CupCreatableRoundRead.CountMaterializedMatchSlots(stage, gaugeScope);
+        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(expectedCapacity);
+        hub.MatchProductionPresentation.PrimaryGauge.Current.Should().Be(expectedCurrent);
+        hub.MatchProductionPresentation.PrimaryGauge.MessageCode.Should().Be(
+            StructureMatchProductionMessageCodes.Partial);
+        hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().BeGreaterThan(0);
     }
 
     [Fact]
@@ -196,7 +229,9 @@ public sealed class CupUniformReadLot4Tests
 
         CupCreatableRoundRead.TryResolveCreatableRound(stage)!.Value.CupTreeRoundNumber.Should().Be(3);
 
-        var materialize = StructureMaterializeAssembler.Assemble(competition, stage, [stage], [])!;
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var materialize = hub.Materialize!;
+        materialize.CreatableRoundRemainingMatchSlots.Should().Be(2, "final plus third place once semis are materialized");
         materialize.Confrontations.Single(row => row.Key == "PF-P1").Eligible.Should().BeTrue();
         materialize.Confrontations.Should().Contain(row => row.CupTreeRoundNumber == 3 && row.Eligible);
     }
@@ -238,6 +273,37 @@ public sealed class CupUniformReadLot4Tests
         var roundTwo = hub.CupTreeRounds!.Single(row => row.CupTreeRoundNumber == 2);
         roundTwo.MatchSlotCapacity.Should().Be(2);
         roundTwo.MaterializedMatchSlotCount.Should().Be(0);
+    }
+
+    [Fact]
+    public void Running_shaped_cup_incomplete_entry_match_surfaces_presented_issue_code()
+    {
+        var (competition, stage) = CreateMultiTreeCup(8);
+        SeedEntrySlots(competition, stage, 8);
+        var pair = CupTreeRoundPairs.PairsInCompetitiveRound(stage, 1)[0];
+        var round = stage.Rounds.First(candidate => candidate.CupTreeRoundNumber == 1);
+        var away = stage.FindSlot(pair.SlotBKey)!.EntryId!.Value;
+        var fixture = stage.AddFixture(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
+        var match = Match.Create(competition.Id, stage.Id, null, away, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.Prepare(_clock);
+        ForceStageStatus(stage, StageStatus.Running);
+        var summaries = new[]
+        {
+            new MatchSummaryRow(match.Id, stage.Id, MatchStatus.Scheduled, null, away, null)
+        };
+
+        var hub = StructureViewAssembler.Assemble(
+            competition,
+            [stage],
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+            {
+                [stage.Id] = summaries
+            }).Stages.Single();
+
+        hub.PresentedIssueCodes.Should().Contain(CupExploitationEntryIntegrityRead.PresentedCode);
+        hub.Lifecycle!.CupExploitationEntryIntegrity.Should().NotBeNull();
+        hub.Lifecycle.CupExploitationEntryIntegrity!.MaterializedEntryMatchesIncomplete.Should().BeTrue();
     }
 
     [Fact]
