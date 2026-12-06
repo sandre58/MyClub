@@ -253,5 +253,5 @@ public static class StageOverviewAssembler
         feed is null ? null : new StageBracketPairSlotFeedDto(feed.SourcePairKey, feed.Outcome);
 
     private static bool? PlaceableWire(Stage stage, string slotKey) =>
-        !stage.IsMultiRoundCupTree || stage.IsPlaceableSlot(slotKey) ? null : false;
+        stage.IsPlaceableSlot(slotKey) ? null : false;
 }

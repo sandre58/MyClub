@@ -27,18 +27,39 @@ internal static class CupTreeMaterializationPrerequisites
 
         if (pair.IsThirdPlace)
         {
+            return AllowsMaterializingCupRound(stage, CupShape.ThirdPlaceRoundNumber, context);
+        }
+
+        return AllowsMaterializingCupRound(stage, pair.RoundNumber, context);
+    }
+
+    /// <summary>
+    /// Whether bracket pairs in the given cup-tree round may be materialized now (round gates only).
+    /// </summary>
+    internal static bool AllowsMaterializingCupRound(
+        Stage stage,
+        int cupTreeRoundNumber,
+        CupBracketPairMaterialization.ResolutionContext? context)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        if (stage.CupShape is null)
+        {
+            return cupTreeRoundNumber <= 1;
+        }
+
+        if (cupTreeRoundNumber == 1)
+        {
+            return true;
+        }
+
+        if (cupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber)
+        {
             var semiRound = stage.CupShape.RoundCount - 1;
             return PairsInCompetitiveRound(stage, semiRound)
                 .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
         }
 
-        var cupRound = pair.RoundNumber;
-        if (cupRound <= 1)
-        {
-            return true;
-        }
-
-        var previousRound = cupRound - 1;
+        var previousRound = cupTreeRoundNumber - 1;
         return PairsInCompetitiveRound(stage, previousRound)
             .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
     }

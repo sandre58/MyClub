@@ -146,13 +146,13 @@ internal static class StructureMatchProductionCapacity
             or PhaseRosterPresentationKind.CompositionIncomplete);
 
     internal static int ResolveCreatableRoundMaterializedMatchSlots(Stage stage) =>
-        CupCreatableRoundRead.TryResolveCreatableRound(stage) is { } scope
+        CupCreatableRoundRead.TryResolveGaugeScope(stage) is { } scope
             ? CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope)
             : 0;
 
     internal static bool TryResolveCreatableRoundCapacityMatchSlots(Stage stage, out int capacity)
     {
-        if (CupCreatableRoundRead.TryResolveCreatableRound(stage) is not { } scope)
+        if (CupCreatableRoundRead.TryResolveGaugeScope(stage) is not { } scope)
         {
             capacity = 0;
             return false;

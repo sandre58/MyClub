@@ -11,7 +11,7 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Reads;
 
 /// <summary>
-/// Cup « tour créable maintenant » for read gauges (Q5, Q10) — mirrors
+/// Cup « tour créable maintenant » for read gauges (Q5, Q10) — uses
 /// <see cref="CupTreeMaterializationPrerequisites"/> round gates.
 /// </summary>
 internal static class CupCreatableRoundRead
@@ -29,7 +29,10 @@ internal static class CupCreatableRoundRead
         {
             foreach (var cupTreeRoundNumber in RoundNumbersInMaterializeOrder(shape))
             {
-                if (!IsRoundCreatable(stage, cupTreeRoundNumber, pairContext))
+                if (!CupTreeMaterializationPrerequisites.AllowsMaterializingCupRound(
+                        stage,
+                        cupTreeRoundNumber,
+                        pairContext))
                 {
                     continue;
                 }
@@ -53,26 +56,51 @@ internal static class CupCreatableRoundRead
         return entryPairs.Count == 0 ? null : new Scope(null, entryPairs);
     }
 
+    /// <summary>
+    /// Gauge scope: active creatable round, or full tree when every confrontation is already materialized.
+    /// </summary>
+    internal static Scope? TryResolveGaugeScope(
+        Stage stage,
+        CupBracketPairMaterialization.ResolutionContext? pairContext = null)
+    {
+        if (TryResolveCreatableRound(stage, pairContext) is { } active)
+        {
+            return active;
+        }
+
+        if (stage.CupShape is { } shape)
+        {
+            var pairs = AllBracketPairsOnTree(stage, shape);
+            if (pairs.Count > 0
+                && pairs.All(pair =>
+                    CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
+            {
+                return new Scope(null, pairs);
+            }
+
+            return null;
+        }
+
+        var entryPairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
+        if (entryPairs.Count > 0
+            && entryPairs.All(pair =>
+                CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
+        {
+            return new Scope(null, entryPairs);
+        }
+
+        return null;
+    }
+
     internal static int CountMaterializedMatchSlots(
         Stage stage,
         Scope scope,
-        CupBracketPairMaterialization.ResolutionContext? pairContext = null)
-    {
-        var total = 0;
-        foreach (var pair in scope.Pairs)
+        CupBracketPairMaterialization.ResolutionContext? pairContext = null) =>
+        scope.Pairs.Sum(pair =>
         {
             var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
-            if (fixture is null)
-            {
-                continue;
-            }
-
-            total += fixture.Attachments.Count;
-        }
-
-        _ = pairContext;
-        return total;
-    }
+            return fixture?.Attachments.Count ?? 0;
+        });
 
     internal static int CountCapacityMatchSlots(
         Stage stage,
@@ -86,7 +114,6 @@ internal static class CupCreatableRoundRead
             total += StructureMatchProductionCapacity.ConfrontationsToMatchSlots(1, legs);
         }
 
-        _ = pairContext;
         return total;
     }
 
@@ -131,28 +158,6 @@ internal static class CupCreatableRoundRead
         return remaining;
     }
 
-    private static bool IsRoundCreatable(
-        Stage stage,
-        int cupTreeRoundNumber,
-        CupBracketPairMaterialization.ResolutionContext? pairContext)
-    {
-        if (cupTreeRoundNumber == 1)
-        {
-            return true;
-        }
-
-        if (cupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber)
-        {
-            var semiRound = stage.CupShape!.RoundCount - 1;
-            return CupTreeRoundPairs.PairsInCompetitiveRound(stage, semiRound)
-                .All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext));
-        }
-
-        var previousRound = cupTreeRoundNumber - 1;
-        return CupTreeRoundPairs.PairsInCompetitiveRound(stage, previousRound)
-            .All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext));
-    }
-
     private static IEnumerable<int> RoundNumbersInMaterializeOrder(CupShape shape)
     {
         for (var roundNumber = 1; roundNumber <= shape.RoundCount; roundNumber++)
@@ -177,5 +182,21 @@ internal static class CupCreatableRoundRead
         }
 
         return CupTreeRoundPairs.PairsInCompetitiveRound(stage, cupTreeRoundNumber);
+    }
+
+    private static IReadOnlyList<BracketPair> AllBracketPairsOnTree(Stage stage, CupShape shape)
+    {
+        var pairs = new List<BracketPair>();
+        for (var roundNumber = 1; roundNumber <= shape.RoundCount; roundNumber++)
+        {
+            pairs.AddRange(CupTreeRoundPairs.PairsInCompetitiveRound(stage, roundNumber));
+        }
+
+        if (shape.ThirdPlaceEnabled)
+        {
+            pairs.AddRange(stage.BracketPairs.Where(pair => pair.IsThirdPlace));
+        }
+
+        return pairs;
     }
 }

@@ -34,6 +34,7 @@ export const STRUCTURE_DIAGNOSTIC_PAUSED_TITLE_CODES: ReadonlySet<string> =
     'ConfrontationUndecidable',
     'AuthoredAwardUnreachable',
     'ExpectedRankUnreachable',
+    'CupExploitationIncompleteEntry',
   ]);
 
 export type StructureDiagnosticIssueTitleVariant = 'long' | 'short';

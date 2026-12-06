@@ -193,6 +193,13 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
     tone: 'attention',
     titleKey: 'graph.issues.UnmaterializedConfrontations',
   },
+  CupExploitationIncompleteEntry: {
+    family: 'execution',
+    tile: 'places',
+    cta: 'places',
+    tone: 'attention',
+    titleKey: 'graph.issues.CupExploitationIncompleteEntry',
+  },
   PhaseRosterIncomplete: {
     family: 'capacity',
     tile: 'capacity',
