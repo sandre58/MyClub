@@ -335,4 +335,80 @@ describe('StructurePhaseRegulationStrip', () => {
       within(confrontationPanel).getByText('Match unique'),
     ).toBeInTheDocument();
   });
+
+  it('aligns confrontation round rows on a shared grid name column', () => {
+    const roundDefs = Array.from({ length: 7 }, (_, index) => ({
+      roundId: `r${index}`,
+      name: `Tour ${index}`,
+      sortOrder: index,
+      inheritsDefaultTieFormat: false,
+    }));
+
+    renderStrip({
+      stage: baseStage({
+        defaultTieFormat: {
+          numberOfLegs: 2,
+          aggregateScoring: true,
+          hasAwayGoalsRule: false,
+          hasTieExtraTime: false,
+          hasTiePenaltyShootout: false,
+        },
+        confrontationSegments: roundDefs.map((round) => ({
+          rounds: [round],
+          numberOfLegs: 1,
+          aggregateScoring: false,
+          hasAwayGoalsRule: false,
+          hasTieExtraTime: false,
+          hasTiePenaltyShootout: false,
+        })),
+      }),
+    });
+
+    const confrontationPanel = document.getElementById('tile-confrontation')!;
+    const facts = confrontationPanel.querySelector(
+      '.structure-regulation-digest__facts',
+    )!;
+
+    const fullRows = facts.querySelectorAll(
+      '.structure-regulation-digest__confrontation-row--full',
+    );
+    expect(fullRows.length).toBeGreaterThanOrEqual(2);
+
+    const phaseRow = fullRows[0]!;
+    expect(
+      phaseRow.querySelector(
+        '.structure-regulation-digest__confrontation-round-name',
+      ),
+    ).toBeNull();
+    expect(
+      phaseRow.querySelector(
+        '.structure-regulation-digest__confrontation-row-chips',
+      ),
+    ).toBeTruthy();
+
+    const roundRows = facts.querySelectorAll(
+      '.structure-regulation-digest__confrontation-row:not(.structure-regulation-digest__confrontation-row--full)',
+    );
+    expect(roundRows.length).toBeGreaterThanOrEqual(2);
+    for (const row of roundRows) {
+      expect(
+        row.querySelector(
+          '.structure-regulation-digest__confrontation-round-name',
+        ),
+      ).toBeTruthy();
+      expect(
+        row.querySelector(
+          '.structure-regulation-digest__confrontation-row-chips',
+        ),
+      ).toBeTruthy();
+    }
+
+    expect(
+      within(confrontationPanel).getByText('+ 2 tours'),
+    ).toBeInTheDocument();
+    const overflowFull = within(confrontationPanel)
+      .getByText('+ 2 tours')
+      .closest('.structure-regulation-digest__confrontation-row--full');
+    expect(overflowFull).toBeTruthy();
+  });
 });
