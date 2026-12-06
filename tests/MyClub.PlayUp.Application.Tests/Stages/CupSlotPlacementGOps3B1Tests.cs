@@ -52,6 +52,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             other,
             placement.EntryId,
             [stage],
+            _clock,
             null);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -82,6 +83,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             entryIds[0],
             stage.FindSlot(protectedSlot)!.EntryId,
             [stage],
+            _clock,
             null);
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(entryIds[0]);
@@ -146,6 +148,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             placement.EntryId,
             placement.EntryId,
             [stage],
+            _clock,
             null);
 
         act.Should().NotThrow();

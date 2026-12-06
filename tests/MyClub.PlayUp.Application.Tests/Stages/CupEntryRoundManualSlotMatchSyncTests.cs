@@ -24,6 +24,37 @@ namespace MyClub.PlayUp.Application.Tests.Stages;
 /// </summary>
 public sealed class CupEntryRoundManualSlotMatchSyncTests
 {
+    public enum CupShapeKind
+    {
+        BracketSize,
+        TreeSingleRound,
+        TreeMultiRoundEntry,
+    }
+
+    private static string[] DeferredPairSlotsForMatch(Stage stage, Match match)
+    {
+        foreach (var round in stage.Rounds)
+        {
+            foreach (var fixture in round.Fixtures)
+            {
+                if (fixture.Attachments.Any(a => a.MatchId.Equals(match.Id)))
+                {
+                    return [fixture.SlotAKey!, fixture.SlotBKey!];
+                }
+            }
+        }
+
+        throw new InvalidOperationException($"No fixture found for match '{match.Id}'.");
+    }
+
+    private static PartialMaterializeSeed BuildSeed(
+        Stage stage,
+        Match deferred,
+        IReadOnlyList<Match> matches,
+        IReadOnlyList<string> vacantSlots,
+        IReadOnlyList<EntryId> vacantEntries) =>
+        new(stage, deferred, matches, vacantSlots, vacantEntries);
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 6, 12, 0, 0, TimeSpan.Zero));
 
     [Theory]
@@ -126,13 +157,6 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         IReadOnlyList<string> DeferredPairSlotKeys,
         IReadOnlyList<EntryId> DeferredPairEntries);
 
-    public enum CupShapeKind
-    {
-        BracketSize,
-        TreeSingleRound,
-        TreeMultiRoundEntry,
-    }
-
     private PartialMaterializeSeed SeedPartiallyMaterializedEntryRound(CupShapeKind shape)
     {
         return shape switch
@@ -229,22 +253,6 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         }
     }
 
-    private static string[] DeferredPairSlotsForMatch(Stage stage, Match match)
-    {
-        foreach (var round in stage.Rounds)
-        {
-            foreach (var fixture in round.Fixtures)
-            {
-                if (fixture.Attachments.Any(a => a.MatchId.Equals(match.Id)))
-                {
-                    return [fixture.SlotAKey, fixture.SlotBKey];
-                }
-            }
-        }
-
-        throw new InvalidOperationException($"No fixture found for match '{match.Id}'.");
-    }
-
     private (Stage Stage, EntryId EntryA, EntryId EntryB, Match Match) SeedMaterializedCupPairWithDirectAssignment()
     {
         var competition = CreateCompetition.Execute("Cup-sync-live", _clock);
@@ -273,13 +281,4 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             MaterializedParticipantSnapshots.FromMatches([match]));
         return (stage, entryA.Id, entryB.Id, match);
     }
-
-    private static PartialMaterializeSeed BuildSeed(
-        Stage stage,
-        Match deferred,
-        IReadOnlyList<Match> matches,
-        IReadOnlyList<string> vacantSlots,
-        IReadOnlyList<EntryId> vacantEntries) =>
-        new(stage, deferred, matches, vacantSlots, vacantEntries);
-
 }

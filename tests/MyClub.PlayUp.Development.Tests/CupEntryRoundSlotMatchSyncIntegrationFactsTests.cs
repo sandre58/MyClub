@@ -21,6 +21,22 @@ namespace MyClub.PlayUp.Development.Tests;
 [Trait("Category", "Integration")]
 public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentPostgresFixture fixture)
 {
+    private static string[] DeferredPairSlots(Stage stage, Match match)
+    {
+        foreach (var round in stage.Rounds)
+        {
+            foreach (var fixture in round.Fixtures)
+            {
+                if (fixture.Attachments.Any(attachment => attachment.MatchId.Equals(match.Id)))
+                {
+                    return [fixture.SlotAKey!, fixture.SlotBKey!];
+                }
+            }
+        }
+
+        throw new InvalidOperationException($"No fixture found for match '{match.Id}'.");
+    }
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 6, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
@@ -135,22 +151,6 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
 
         await unitOfWork.SaveChangesAsync();
         return new Seed(stage.Id, deferred.Id, placements);
-    }
-
-    private static string[] DeferredPairSlots(Stage stage, Match match)
-    {
-        foreach (var round in stage.Rounds)
-        {
-            foreach (var fixture in round.Fixtures)
-            {
-                if (fixture.Attachments.Any(attachment => attachment.MatchId.Equals(match.Id)))
-                {
-                    return [fixture.SlotAKey!, fixture.SlotBKey!];
-                }
-            }
-        }
-
-        throw new InvalidOperationException($"No fixture found for match '{match.Id}'.");
     }
 
     private sealed record Placement(string SlotKey, EntryId EntryId);
