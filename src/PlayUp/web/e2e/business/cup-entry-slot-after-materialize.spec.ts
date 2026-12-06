@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { playUpApiBase } from './hostSeed';
+import {
+  createIsolatedCompetition,
+  playUpApiBase,
+  seedCupTreeTeams,
+} from './hostSeed';
 
 type StructureView = {
   format: { primaryStageId?: string | null };
@@ -36,29 +40,27 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     page,
     request,
   }) => {
-    const competitionId = (
-      await (
-        await request.post(`${playUpApiBase()}/competitions`, {
-          data: { name: `Cup E2E sync ${crypto.randomUUID()}` },
-        })
-      ).json()
-    ).id as string;
-
-    const stageResponse = await request.post(
-      `${playUpApiBase()}/competitions/${competitionId}/stages`,
-      {
-        data: { format: 'Cup', name: 'Tableau', bracketSize: 8 },
-      },
+    const competitionId = await createIsolatedCompetition(
+      request,
+      'Cup E2E sync',
     );
-    const stageId = ((await stageResponse.json()) as { id: string }).id;
+    const entryIds = await seedCupTreeTeams(request, competitionId, 8);
 
-    const entryIds: string[] = [];
-    for (let index = 1; index <= 8; index++) {
-      const created = await request.post(
-        `${playUpApiBase()}/competitions/${competitionId}/entries`,
-        { data: { name: `Équipe ${index}` } },
+    const structureCreate = await request.post(
+      `${playUpApiBase()}/competitions/${competitionId}/structure`,
+      { data: { format: 'Cup', bracketSize: 8 } },
+    );
+    if (!structureCreate.ok()) {
+      throw new Error(
+        `POST structure failed (${structureCreate.status()}): ${await structureCreate.text()}`,
       );
-      entryIds.push(((await created.json()) as { id: string }).id);
+    }
+    const configured = (await structureCreate.json()) as {
+      structure: { format: { primaryStageId?: string | null } };
+    };
+    const stageId = configured.structure.format.primaryStageId?.trim();
+    if (!stageId) {
+      throw new Error(`No primary stage for competition ${competitionId}`);
     }
 
     await apiOk(request, 'PUT', `/stages/${stageId}/affectation`, {

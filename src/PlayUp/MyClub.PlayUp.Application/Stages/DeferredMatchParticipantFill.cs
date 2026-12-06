@@ -93,7 +93,6 @@ internal static class DeferredMatchParticipantFill
                 continue;
             }
 
-            EnsureScheduledOrPostponed(match);
             match.ResolveParticipant(SideFor(attachment.LegIndex, onA), entryId, clock);
         }
     }
