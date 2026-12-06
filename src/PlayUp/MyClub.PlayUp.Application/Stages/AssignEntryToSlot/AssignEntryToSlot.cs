@@ -63,6 +63,14 @@ public static class AssignEntryToSlot
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
         StructureAppliedDrawSlotPlacementGate.EnsureAssignAllowed(stage, slotKey, entryId);
 
+        if (stageMatches is not null)
+        {
+            DeferredMatchParticipantFill.EnsureSlotMatchesAllowManualPlacement(
+                stage,
+                slotKey,
+                stageMatches);
+        }
+
         stage.AssignEntryToSlot(
             slotKey,
             entryId,

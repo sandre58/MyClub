@@ -1,14 +1,10 @@
 import { expect, test } from '@playwright/test';
 import {
   createIsolatedCompetition,
+  findFixtureMatchIds,
   playUpApiBase,
   seedCupTreeTeams,
 } from './hostSeed';
-
-type StructureView = {
-  format: { primaryStageId?: string | null };
-  stages: { stageId: string }[];
-};
 
 type MatchDetail = {
   home?: { entryId?: string | null };
@@ -38,21 +34,6 @@ async function readMatch(
   return (await response.json()) as MatchDetail;
 }
 
-async function findUnresolvedMatchId(
-  request: Parameters<Parameters<typeof test>[1]>[0]['request'],
-  matchIds: string[],
-): Promise<string> {
-  for (const matchId of matchIds) {
-    const { homeEntryId, awayEntryId } = matchEntryIds(
-      await readMatch(request, matchId),
-    );
-    if (!homeEntryId || !awayEntryId) {
-      return matchId;
-    }
-  }
-  throw new Error('Expected at least one match with unresolved participants.');
-}
-
 async function apiOk(
   request: Parameters<Parameters<typeof test>[1]>[0]['request'],
   method: 'GET' | 'PUT' | 'POST' | 'DELETE',
@@ -70,8 +51,8 @@ async function apiOk(
 }
 
 /**
- * Coupe 8 — une paire d'entrée matérialisée, une paire différée : placement manuel
- * et retrait synchronisent les participants du match (PR1).
+ * Coupe 8 — paire P2 (S3/S4) matérialisée à vide : placement et retrait manuels
+ * synchronisent le match (PR1).
  */
 test.describe('Play’Up business (Host + PostgreSQL)', () => {
   test('Cup — placer et retirer après création des matchs', async ({
@@ -114,31 +95,19 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     });
     await apiOk(request, 'POST', `/stages/${stageId}/prepare`);
     await apiOk(request, 'POST', `/competitions/${competitionId}/prepare`);
-    const materialize = await request.post(
-      `${playUpApiBase()}/stages/${stageId}/matches/materialize-from-slots`,
+    await apiOk(
+      request,
+      'POST',
+      `/stages/${stageId}/matches/materialize-from-slots`,
       { data: { planEntireRound: true } },
     );
-    expect(materialize.ok()).toBeTruthy();
-    const materializeBody = (await materialize.json()) as {
-      attachedMatchIds: string[];
-    };
-    const deferredMatchId = await findUnresolvedMatchId(
-      request,
-      materializeBody.attachedMatchIds,
-    );
 
-    await apiOk(request, 'PUT', `/stages/${stageId}/slots/S3/assignment`, {
-      entryId: entryIds[2],
-      expectedEntryId: null,
-    });
-    await apiOk(request, 'PUT', `/stages/${stageId}/slots/S4/assignment`, {
-      entryId: entryIds[3],
-      expectedEntryId: null,
-    });
-
-    const filled = matchEntryIds(await readMatch(request, deferredMatchId));
-    expect(filled.homeEntryId).toBeTruthy();
-    expect(filled.awayEntryId).toBeTruthy();
+    const deferredMatchId = (
+      await findFixtureMatchIds(request, stageId, 'P2')
+    )[0];
+    if (!deferredMatchId) {
+      throw new Error('Expected materialized match for bracket pair P2.');
+    }
 
     await page.goto(
       `/competitions/${competitionId}/structure?stage=${stageId}`,
@@ -146,24 +115,41 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     await expect(
       page.getByRole('heading', { name: 'Structure' }),
     ).toBeVisible();
+    await page.getByRole('button', { name: 'Placer manuellement' }).click();
+    await page.getByRole('menuitem', { name: /S3/ }).click();
+    const placeS3 = page.getByRole('dialog', {
+      name: /Placement — .* — S3/,
+    });
+    await placeS3.getByRole('radio', { name: 'Équipe 03' }).click();
+    await placeS3.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(placeS3).toHaveCount(0);
 
-    await apiOk(
-      request,
-      'DELETE',
-      `/stages/${stageId}/slots/S3/assignment?expectedEntryId=${entryIds[2]}`,
-    );
+    await page.getByRole('button', { name: 'Placer manuellement' }).click();
+    await page.getByRole('menuitem', { name: /S4/ }).click();
+    const placeS4 = page.getByRole('dialog', {
+      name: /Placement — .* — S4/,
+    });
+    await placeS4.getByRole('radio', { name: 'Équipe 04' }).click();
+    await placeS4.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(placeS4).toHaveCount(0);
+
+    const filled = matchEntryIds(await readMatch(request, deferredMatchId));
+    expect(filled.homeEntryId).toBe(entryIds[2]);
+    expect(filled.awayEntryId).toBe(entryIds[3]);
+
+    await page
+      .locator('.schematic-cup')
+      .getByRole('button', { name: /Équipe 03.*Libérer la place/ })
+      .click();
+    const release = page.getByRole('dialog', {
+      name: 'Libérer cette place ?',
+    });
+    await expect(release).toBeVisible();
+    await release.getByRole('button', { name: /^Libérer$/ }).click();
+    await expect(release).toHaveCount(0);
 
     const cleared = matchEntryIds(await readMatch(request, deferredMatchId));
     expect(cleared.homeEntryId).toBeNull();
-    expect(cleared.awayEntryId).toBeTruthy();
-
-    const structure = (await (
-      await request.get(
-        `${playUpApiBase()}/competitions/${competitionId}/structure`,
-      )
-    ).json()) as StructureView;
-    expect(structure.stages.some((stage) => stage.stageId === stageId)).toBe(
-      true,
-    );
+    expect(cleared.awayEntryId).toBe(entryIds[3]);
   });
 });

@@ -74,7 +74,7 @@ internal static class StructureOperationalExitEditGuard
     }
 
     /// <summary>
-    /// Cup mono-round: incomplete canonical entry round may still be completed while partial production exists.
+    /// Cup (bracket or tree): incomplete canonical entry round may still be completed while partial production exists.
     /// </summary>
     private static bool AllowsOperationalEditsDespiteAttachedProduction(Stage stage) =>
         StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup

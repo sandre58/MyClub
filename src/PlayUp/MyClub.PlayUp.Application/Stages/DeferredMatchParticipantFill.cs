@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
@@ -17,6 +16,25 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class DeferredMatchParticipantFill
 {
+    /// <summary>
+    /// Ensures every leg on fixtures referencing <paramref name="slotKey"/> is Scheduled or Postponed
+    /// before manual placement mutates the stage or match participants.
+    /// </summary>
+    public static void EnsureSlotMatchesAllowManualPlacement(
+        Stage stage,
+        string slotKey,
+        IEnumerable<Match> matches)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(slotKey);
+        ArgumentNullException.ThrowIfNull(matches);
+
+        foreach (var match in MatchesForSlot(stage, slotKey, matches))
+        {
+            EnsureScheduledOrPostponed(match);
+        }
+    }
+
     /// <summary>
     /// Clears every attached match side that still points at <paramref name="slotKey"/>.
     /// </summary>
@@ -31,16 +49,15 @@ internal static class DeferredMatchParticipantFill
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var byId = matches
-            .Where(match => match.StageId.Equals(stage.Id))
-            .ToDictionary(match => match.Id);
-
-        foreach (var round in stage.Rounds)
+        var legs = CollectSlotLegs(stage, slotKey, matches);
+        foreach (var leg in legs)
         {
-            foreach (var fixture in round.Fixtures)
-            {
-                ClearFixture(fixture, slotKey, byId, clock);
-            }
+            EnsureClearAllowed(leg.Match);
+        }
+
+        foreach (var leg in legs)
+        {
+            leg.Match.UnresolveParticipant(SideFor(leg.Attachment.LegIndex, leg.SlotA), clock);
         }
     }
 
@@ -97,28 +114,63 @@ internal static class DeferredMatchParticipantFill
         }
     }
 
-    private static void ClearFixture(
-        Fixture fixture,
+    private readonly record struct SlotLeg(Fixture Fixture, MatchAttachment Attachment, Match Match, bool SlotA);
+
+    private static List<SlotLeg> CollectSlotLegs(
+        Stage stage,
         string slotKey,
-        Dictionary<MatchId, Match> matches,
-        IClock clock)
+        IEnumerable<Match> matches)
     {
-        var onA = string.Equals(fixture.SlotAKey, slotKey, StringComparison.Ordinal);
-        var onB = string.Equals(fixture.SlotBKey, slotKey, StringComparison.Ordinal);
-        if (!onA && !onB)
+        var byId = matches
+            .Where(match => match.StageId.Equals(stage.Id))
+            .ToDictionary(match => match.Id);
+
+        var legs = new List<SlotLeg>();
+        foreach (var round in stage.Rounds)
         {
-            return;
+            foreach (var fixture in round.Fixtures)
+            {
+                var onA = string.Equals(fixture.SlotAKey, slotKey, StringComparison.Ordinal);
+                var onB = string.Equals(fixture.SlotBKey, slotKey, StringComparison.Ordinal);
+                if (!onA && !onB)
+                {
+                    continue;
+                }
+
+                foreach (var attachment in fixture.Attachments)
+                {
+                    if (byId.TryGetValue(attachment.MatchId, out var match))
+                    {
+                        legs.Add(new SlotLeg(fixture, attachment, match, onA));
+                    }
+                }
+            }
         }
 
-        foreach (var attachment in fixture.Attachments)
-        {
-            if (!matches.TryGetValue(attachment.MatchId, out var match))
-            {
-                continue;
-            }
+        return legs;
+    }
 
-            EnsureScheduledOrPostponed(match);
-            match.UnresolveParticipant(SideFor(attachment.LegIndex, onA), clock);
+    private static IEnumerable<Match> MatchesForSlot(
+        Stage stage,
+        string slotKey,
+        IEnumerable<Match> matches) =>
+        CollectSlotLegs(stage, slotKey, matches).Select(leg => leg.Match).Distinct();
+
+    private static void EnsureClearAllowed(Match match)
+    {
+        if (match.Status == MatchStatus.Cancelled)
+        {
+            throw new ApplicationFailureException(
+                "A cancelled match involves this slot.",
+                ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
+        }
+
+        // Pre-flight before any leg is mutated; live/finished refusal matches Match.UnresolveParticipant.
+        if (match.Status is MatchStatus.Live or MatchStatus.Finished)
+        {
+            throw new DomainException(
+                "A live or finished match participant cannot be cleared.",
+                MatchErrorCodes.ParticipantImmutable);
         }
     }
 

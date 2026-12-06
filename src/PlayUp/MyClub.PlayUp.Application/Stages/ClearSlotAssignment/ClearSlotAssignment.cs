@@ -61,6 +61,13 @@ public static class ClearSlotAssignment
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
         StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, slotKey);
 
+        var key = slot.SlotKey;
+        if (!stage.DirectAssignments.Any(assignment =>
+                string.Equals(assignment.SlotKey, key, StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
         if (stageMatches is not null)
         {
             DeferredMatchParticipantFill.ClearSlot(stage, slotKey, stageMatches, clock);

@@ -13,9 +13,9 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// with attached match opponents. Not a Confrontation aggregate.
 /// </summary>
 /// <remarks>
-/// Cup: BracketPair slot occupants vs attached Fixture matches (final simulated pair state).
-/// Groups draw removal still refuses an entry that appears on an attached match.
-/// Manual cup clear with match participant unresolve keeps pairs coherent; groups draw removal still refuses an entry on an attached match.
+/// Cup: BracketPair slot occupants vs attached fixture matches (final simulated pair state).
+/// Manual cup clear may unresolve match sides before freeing the slot; pairs must stay coherent.
+/// Groups: draw removal refuses an entry that still appears on an attached match.
 /// </remarks>
 public static class MaterializedOpponentCoherence
 {

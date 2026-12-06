@@ -31,7 +31,10 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         TreeMultiRoundEntry,
     }
 
-    private static string[] DeferredPairSlotsForMatch(Stage stage, Match match)
+    private static string[] DeferredPairSlotsForMatch(Stage stage, Match match) =>
+        [DeferredFixtureForMatch(stage, match).SlotAKey!, DeferredFixtureForMatch(stage, match).SlotBKey!];
+
+    private static Fixture DeferredFixtureForMatch(Stage stage, Match match)
     {
         foreach (var round in stage.Rounds)
         {
@@ -39,12 +42,24 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             {
                 if (fixture.Attachments.Any(a => a.MatchId.Equals(match.Id)))
                 {
-                    return [fixture.SlotAKey!, fixture.SlotBKey!];
+                    return fixture;
                 }
             }
         }
 
         throw new InvalidOperationException($"No fixture found for match '{match.Id}'.");
+    }
+
+    private static void AssertLegOneSides(
+        Match match,
+        Fixture fixture,
+        EntryId? slotAEntry,
+        EntryId? slotBEntry)
+    {
+        match.HomeEntryId.Should().Be(slotAEntry);
+        match.AwayEntryId.Should().Be(slotBEntry);
+        fixture.SlotAKey.Should().NotBeNull();
+        fixture.SlotBKey.Should().NotBeNull();
     }
 
     private static PartialMaterializeSeed BuildSeed(
@@ -67,9 +82,13 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var matches = seed.AllMatches;
         FillDeferredPairSlots(seed, matches);
 
+        var fixture = DeferredFixtureForMatch(seed.Stage, seed.DeferredMatch);
+        AssertLegOneSides(
+            seed.DeferredMatch,
+            fixture,
+            seed.DeferredPairEntries[0],
+            seed.DeferredPairEntries[1]);
         seed.DeferredMatch.ParticipantsResolved.Should().BeTrue();
-        seed.DeferredMatch.HomeEntryId.Should().NotBeNull();
-        seed.DeferredMatch.AwayEntryId.Should().NotBeNull();
     }
 
     [Theory]
@@ -87,6 +106,12 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         ClearSlotAssignment.Execute(seed.Stage, vacant, entry, _clock, matches).Should().BeTrue();
 
         seed.Stage.FindSlot(vacant)!.EntryId.Should().BeNull();
+        var fixture = DeferredFixtureForMatch(seed.Stage, seed.DeferredMatch);
+        AssertLegOneSides(
+            seed.DeferredMatch,
+            fixture,
+            seed.Stage.FindSlot(fixture.SlotAKey!)!.EntryId,
+            seed.Stage.FindSlot(fixture.SlotBKey!)!.EntryId);
         seed.DeferredMatch.ParticipantsResolved.Should().BeFalse();
         matches.Should().Contain(m => m.Id.Equals(seed.DeferredMatch.Id));
     }
@@ -148,6 +173,216 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);
+    }
+
+    [Theory]
+    [InlineData(CupShapeKind.BracketSize)]
+    [InlineData(CupShapeKind.TreeSingleRound)]
+    [InlineData(CupShapeKind.TreeMultiRoundEntry)]
+    public void Clear_refuses_when_entry_round_match_is_live(CupShapeKind shape)
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(shape);
+        var matches = seed.AllMatches;
+        FillDeferredPairSlots(seed, matches);
+        seed.DeferredMatch.Start(_clock);
+
+        var slot = seed.DeferredPairSlotKeys[0];
+        var entry = seed.DeferredPairEntries[0];
+        var act = () => ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, matches);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(MatchErrorCodes.ParticipantImmutable);
+        seed.Stage.FindSlot(slot)!.EntryId.Should().Be(entry);
+    }
+
+    [Theory]
+    [InlineData(CupShapeKind.BracketSize)]
+    [InlineData(CupShapeKind.TreeSingleRound)]
+    [InlineData(CupShapeKind.TreeMultiRoundEntry)]
+    public void Clear_refuses_when_entry_round_match_is_cancelled(CupShapeKind shape)
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(shape);
+        var matches = seed.AllMatches;
+        FillDeferredPairSlots(seed, matches);
+        seed.DeferredMatch.Cancel(_clock);
+
+        var slot = seed.DeferredPairSlotKeys[0];
+        var entry = seed.DeferredPairEntries[0];
+        var act = () => ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, matches);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
+        seed.Stage.FindSlot(slot)!.EntryId.Should().Be(entry);
+    }
+
+    [Theory]
+    [InlineData(CupShapeKind.BracketSize)]
+    [InlineData(CupShapeKind.TreeSingleRound)]
+    [InlineData(CupShapeKind.TreeMultiRoundEntry)]
+    public void Assign_refuses_when_deferred_match_is_cancelled(CupShapeKind shape)
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(shape);
+        var matches = seed.AllMatches;
+        seed.DeferredMatch.Cancel(_clock);
+
+        var slot = seed.DeferredPairSlotKeys[0];
+        var entry = seed.DeferredPairEntries[0];
+        var act = () => AssignEntryToSlot.Execute(
+            seed.Stage,
+            slot,
+            entry,
+            null,
+            [seed.Stage],
+            _clock,
+            matches);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
+        seed.Stage.FindSlot(slot)!.EntryId.Should().BeNull();
+        seed.DeferredMatch.HomeEntryId.Should().BeNull();
+        seed.DeferredMatch.AwayEntryId.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(CupShapeKind.BracketSize)]
+    [InlineData(CupShapeKind.TreeSingleRound)]
+    [InlineData(CupShapeKind.TreeMultiRoundEntry)]
+    public void Clear_refuses_when_match_is_finished_and_preserves_result(CupShapeKind shape)
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(shape);
+        var matches = seed.AllMatches;
+        FillDeferredPairSlots(seed, matches);
+        seed.DeferredMatch.Start(_clock);
+        var played = new MatchResult(ResultType.Played, new Score(2, 1));
+        seed.DeferredMatch.Finish(played, _clock);
+
+        var slot = seed.DeferredPairSlotKeys[0];
+        var entry = seed.DeferredPairEntries[0];
+        var act = () => ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, matches);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(MatchErrorCodes.ParticipantImmutable);
+        seed.Stage.FindSlot(slot)!.EntryId.Should().Be(entry);
+        seed.DeferredMatch.Result.Should().Be(played);
+        seed.DeferredMatch.Status.Should().Be(MatchStatus.Finished);
+    }
+
+    [Fact]
+    public void Two_leg_deferred_pair_manual_assign_and_clear_syncs_both_legs()
+    {
+        var competition = CreateCompetition.Execute("Cup-sync-2l", _clock);
+        var stage = CreateTwoLegSemiStage(competition);
+        var entries = Enumerable.Range(0, 4)
+            .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
+            .ToArray();
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock);
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock);
+        PrepareStage.Execute(stage, [stage], _clock);
+
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        var fixture = stage.FindFixtureByBracketPairKey("P2")
+                     ?? throw new InvalidOperationException("Expected P2 fixture.");
+        var matches = materialized.CreatedMatches;
+        var leg1 = matches.Single(match =>
+            fixture.Attachments.Any(a => a.LegIndex == 1 && a.MatchId.Equals(match.Id)));
+        var leg2 = matches.Single(match =>
+            fixture.Attachments.Any(a => a.LegIndex == 2 && a.MatchId.Equals(match.Id)));
+
+        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, [stage], _clock, matches);
+
+        leg1.HomeEntryId.Should().Be(entries[2]);
+        leg1.AwayEntryId.Should().BeNull();
+        leg2.HomeEntryId.Should().BeNull();
+        leg2.AwayEntryId.Should().Be(entries[2]);
+
+        ClearSlotAssignment.Execute(stage, "SF2-A", entries[2], _clock, matches).Should().BeTrue();
+
+        leg1.HomeEntryId.Should().BeNull();
+        leg1.AwayEntryId.Should().BeNull();
+        leg2.HomeEntryId.Should().BeNull();
+        leg2.AwayEntryId.Should().BeNull();
+
+        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, "SF2-B", entries[3], null, [stage], _clock, matches);
+
+        leg1.HomeEntryId.Should().Be(entries[2]);
+        leg1.AwayEntryId.Should().Be(entries[3]);
+        leg2.HomeEntryId.Should().Be(entries[3]);
+        leg2.AwayEntryId.Should().Be(entries[2]);
+    }
+
+    [Fact]
+    public void Manual_assign_matches_draw_apply_on_deferred_pair()
+    {
+        var manual = SeedDeferredSemiFinalPair();
+        AssignEntryToSlot.Execute(
+            manual.Stage,
+            manual.SlotA,
+            manual.EntryA,
+            null,
+            [manual.Stage],
+            _clock,
+            manual.Matches);
+        AssignEntryToSlot.Execute(
+            manual.Stage,
+            manual.SlotB,
+            manual.EntryB,
+            null,
+            [manual.Stage],
+            _clock,
+            manual.Matches);
+
+        var draw = SeedDeferredSemiFinalPair();
+        var drawEntity = CreateDraw.Execute(draw.Stage, DrawResolutionKind.Slot, _clock, [draw.Stage]);
+        ConfigureDrawInputs.Execute(
+            draw.Stage,
+            drawEntity.Id,
+            DrawInputs.ForSlot([draw.EntryA, draw.EntryB]),
+            [draw.Stage]);
+        var placements = new[]
+        {
+            new SlotDrawPlacement(draw.EntryA, draw.SlotA),
+            new SlotDrawPlacement(draw.EntryB, draw.SlotB),
+        };
+        draw.Stage.RecordDrawResolution(drawEntity.Id, DrawResolution.ResolvedSlots(placements), _clock);
+        PublishDraw.Execute(draw.Stage, drawEntity.Id, _clock);
+        ApplyDraw.Execute(draw.Stage, drawEntity.Id, _clock, draw.Matches);
+
+        manual.DeferredMatch.HomeEntryId.Should().Be(manual.EntryA);
+        manual.DeferredMatch.AwayEntryId.Should().Be(manual.EntryB);
+        draw.DeferredMatch.HomeEntryId.Should().Be(draw.EntryA);
+        draw.DeferredMatch.AwayEntryId.Should().Be(draw.EntryB);
+        manual.DeferredMatch.ParticipantsResolved.Should().BeTrue();
+        draw.DeferredMatch.ParticipantsResolved.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Entry_round_assign_does_not_touch_round_two_slots_on_multi_round_tree()
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(CupShapeKind.TreeMultiRoundEntry);
+        var roundTwoSlots = seed.Stage.BracketPairs
+            .Where(pair => pair.RoundNumber > 1)
+            .SelectMany(pair => new[] { pair.SlotAKey, pair.SlotBKey })
+            .ToArray();
+        roundTwoSlots.Should().NotBeEmpty();
+        var roundTwoSnapshot = roundTwoSlots.ToDictionary(
+            key => key,
+            key => seed.Stage.FindSlot(key)!.EntryId);
+
+        FillDeferredPairSlots(seed, seed.AllMatches);
+
+        foreach (var key in roundTwoSlots)
+        {
+            seed.Stage.FindSlot(key)!.EntryId.Should().Be(roundTwoSnapshot[key]);
+        }
     }
 
     private sealed record PartialMaterializeSeed(
@@ -280,5 +515,79 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [stage],
             MaterializedParticipantSnapshots.FromMatches([match]));
         return (stage, entryA.Id, entryB.Id, match);
+    }
+
+    private sealed record DeferredSemiSeed(
+        Stage Stage,
+        IReadOnlyList<Match> Matches,
+        Match DeferredMatch,
+        string SlotA,
+        string SlotB,
+        EntryId EntryA,
+        EntryId EntryB);
+
+    private DeferredSemiSeed SeedDeferredSemiFinalPair()
+    {
+        var competition = CreateCompetition.Execute("Cup-sync-parity", _clock);
+        var stage = CreateDeferredSemiFinalStage(competition);
+        var entries = Enumerable.Range(0, 4)
+            .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
+            .ToArray();
+        ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
+        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock);
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock);
+        PrepareStage.Execute(stage, [stage], _clock);
+
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        var deferred = materialized.CreatedMatches.Should().ContainSingle(match => !match.ParticipantsResolved).Subject;
+        return new DeferredSemiSeed(
+            stage,
+            materialized.CreatedMatches,
+            deferred,
+            "SF2-A",
+            "SF2-B",
+            entries[2],
+            entries[3]);
+    }
+
+    private Stage CreateDeferredSemiFinalStage(Competition competition)
+    {
+        var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(stage.Id, _clock);
+        stage.AddRound("Semi-Finals", _clock);
+        stage.AddSlot("SF1-A");
+        stage.AddSlot("SF1-B");
+        stage.AddSlot("SF2-A");
+        stage.AddSlot("SF2-B");
+        stage.SeedEntryRoundBracketPairs();
+        return stage;
+    }
+
+    private Stage CreateTwoLegSemiStage(Competition competition)
+    {
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("SF"),
+            SampleRegulations.Standard(),
+            _clock);
+        competition.AddStage(stage.Id, _clock);
+        stage.AddRound(
+            "Semi-Finals",
+            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true),
+            _clock);
+        stage.AddSlot("SF1-A");
+        stage.AddSlot("SF1-B");
+        stage.AddSlot("SF2-A");
+        stage.AddSlot("SF2-B");
+        stage.SeedEntryRoundBracketPairs();
+        return stage;
     }
 }
