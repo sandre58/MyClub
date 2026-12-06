@@ -155,6 +155,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         deferred.ParticipantsResolved.Should().BeTrue();
     }
 
+    // Entry-round Start guard (Q1): Running is only reached with every entry pair filled, so placement mutability is tested on a full cup.
     [Fact]
     public void Running_cup_rejects_manual_placement_and_draw_apply()
     {

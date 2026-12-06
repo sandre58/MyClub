@@ -860,7 +860,7 @@ public sealed class OverviewAssemblerTests
     }
 
     [Fact]
-    public void Assemble_from_slots_absent_from_regulation_gap_when_cup_slots_empty()
+    public void Assemble_from_slots_absent_after_full_cup_started_with_materialized_entry_round()
     {
         var competition = CreateCompetition.Execute("Cup-NoSlotsGap", _clock);
         AddEntry.Execute(competition, "A", _clock);

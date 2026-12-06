@@ -93,8 +93,7 @@ public sealed class CupEntryRoundStartParityTests
         FillAllEntrySlots(stage, situation.Competition, _clock);
         situation.PreparePrimaryStage();
 
-        StartStage.Execute(stage, _clock, []);
-        stage.Status.Should().Be(StageStatus.Running);
+        AssertSucceededByAllPaths(stage, situation, []);
     }
 
     [Fact]
@@ -114,15 +113,64 @@ public sealed class CupEntryRoundStartParityTests
             _clock,
             [stage],
             planEntireRound: true);
+        var snapshots = materialized.CreatedMatches
+            .Select(match => new MatchParticipantSnapshot(
+                match.Id,
+                match.HomeEntryId,
+                match.AwayEntryId))
+            .ToArray();
 
-        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
-        var actGuard = () => StageStartReadinessGuard.EnsureReadyToStart(
+        AssertSucceededByAllPaths(
             stage,
+            situation,
+            snapshots,
+            materialized.CreatedMatches,
+            executeStart: () => StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
+    }
+
+    [Fact]
+    public void Cup_tree_single_round_complete_without_materialized_succeeds()
+    {
+        var situation = TestCompetition.Create("tree1-ok-deferred", _clock)
+            .WithTeams(4)
+            .WithStructure(StructureIntent.CupTree(2, 1, thirdPlaceEnabled: false));
+        var stage = situation.RequirePrimaryStage();
+        FillAllEntrySlots(stage, situation.Competition, _clock);
+        situation.PreparePrimaryStage();
+
+        AssertSucceededByAllPaths(stage, situation, []);
+    }
+
+    [Fact]
+    public void Cup_tree_single_round_complete_with_materialized_succeeds()
+    {
+        var situation = TestCompetition.Create("tree1-ok-mat", _clock)
+            .WithTeams(4)
+            .WithStructure(StructureIntent.CupTree(2, 1, thirdPlaceEnabled: false));
+        var stage = situation.RequirePrimaryStage();
+        FillAllEntrySlots(stage, situation.Competition, _clock);
+        situation.PreparePrimaryStage();
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
-            StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches),
-            situation.Stages);
-        actGuard.Should().NotThrow();
-        stage.Status.Should().Be(StageStatus.Running);
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        var snapshots = materialized.CreatedMatches
+            .Select(match => new MatchParticipantSnapshot(
+                match.Id,
+                match.HomeEntryId,
+                match.AwayEntryId))
+            .ToArray();
+
+        AssertSucceededByAllPaths(
+            stage,
+            situation,
+            snapshots,
+            materialized.CreatedMatches,
+            executeStart: () => StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
     }
 
     [Fact]
@@ -135,8 +183,39 @@ public sealed class CupEntryRoundStartParityTests
         FillAllEntrySlots(stage, situation.Competition, _clock, slotPrefix: "S");
         situation.PreparePrimaryStage();
 
-        StartStage.Execute(stage, _clock, []);
-        stage.Status.Should().Be(StageStatus.Running);
+        AssertSucceededByAllPaths(stage, situation, []);
+    }
+
+    [Fact]
+    public void Cup_tree_multi_round_complete_with_materialized_entry_matches_succeeds()
+    {
+        var situation = TestCompetition.Create("tree2-ok-mat", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
+        var stage = situation.RequirePrimaryStage();
+        FillAllEntrySlots(stage, situation.Competition, _clock);
+        situation.PreparePrimaryStage();
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            situation.Competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        var snapshots = materialized.CreatedMatches
+            .Select(match => new MatchParticipantSnapshot(
+                match.Id,
+                match.HomeEntryId,
+                match.AwayEntryId))
+            .ToArray();
+
+        AssertSucceededByAllPaths(
+            stage,
+            situation,
+            snapshots,
+            materialized.CreatedMatches,
+            executeStart: () => StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches));
     }
 
     private static void FillAllEntrySlots(
@@ -153,6 +232,74 @@ public sealed class CupEntryRoundStartParityTests
             stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], clock);
             stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], clock);
         }
+    }
+
+    private static List<MatchSummaryRow> ToSummaryRows(
+        Stage stage,
+        IReadOnlyList<MatchParticipantSnapshot> snapshots) =>
+        snapshots
+            .Select(snapshot => new MatchSummaryRow(
+                snapshot.MatchId,
+                stage.Id,
+                MatchStatus.Scheduled,
+                snapshot.HomeEntryId,
+                snapshot.AwayEntryId,
+                null))
+            .ToList();
+
+    private static void AssertSucceededByAllPaths(
+        Stage stage,
+        TestCompetition situation,
+        IReadOnlyList<MatchParticipantSnapshot> snapshots,
+        IReadOnlyList<Match> materializedMatches,
+        Action executeStart)
+    {
+        var summaries = ToSummaryRows(stage, snapshots);
+        AssertEntryRoundStartGuardClear(stage, situation, summaries, snapshots);
+        var actGuard = () => StageStartReadinessGuard.EnsureReadyToStart(
+            stage,
+            situation.Competition,
+            summaries,
+            situation.Stages);
+        actGuard.Should().NotThrow();
+
+        executeStart();
+        stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    private void AssertSucceededByAllPaths(
+        Stage stage,
+        TestCompetition situation,
+        IReadOnlyList<MatchParticipantSnapshot> snapshots)
+    {
+        var summaries = ToSummaryRows(stage, snapshots);
+        AssertEntryRoundStartGuardClear(stage, situation, summaries, snapshots);
+        var actGuard = () => StageStartReadinessGuard.EnsureReadyToStart(
+            stage,
+            situation.Competition,
+            summaries,
+            situation.Stages);
+        actGuard.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
+
+        StartStage.Execute(stage, _clock, snapshots);
+        stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    private static void AssertEntryRoundStartGuardClear(
+        Stage stage,
+        TestCompetition situation,
+        IReadOnlyList<MatchSummaryRow> summaries,
+        IReadOnlyList<MatchParticipantSnapshot> snapshots)
+    {
+        CupEntryRoundStartRules.EnsureEntryRoundReady(stage, snapshots);
+        StageStartReadinessGuard.TryGetDisabledReasonCode(
+                stage,
+                situation.Competition,
+                summaries,
+                situation.Stages)
+            .Should()
+            .NotBe(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
 
     private void AssertRejectedByAllPaths(

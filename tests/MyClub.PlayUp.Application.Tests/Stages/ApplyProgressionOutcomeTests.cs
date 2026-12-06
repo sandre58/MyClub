@@ -339,6 +339,7 @@ public sealed class ApplyProgressionOutcomeTests
         leg.PenaltyShootoutScore.Should().Be(new PenaltyShootoutScore(4, 3));
     }
 
+    // Downstream phases use non-canonical slots so Start does not apply the Cup entry-round gate (empty slots in Running stay valid here).
     [Fact]
     public void Execute_applies_when_destination_suspended()
     {
@@ -374,6 +375,8 @@ public sealed class ApplyProgressionOutcomeTests
     {
         var competitionId = CompetitionId.New();
         var source = CreateKnockoutStage(competitionId, "QF", ["QF1-A", "QF1-B"]);
+
+        // Non-canonical downstream: progression into an empty slot is still allowed once Running under Q1 does not apply.
         var destination = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var home = EntryId.New();
         var away = EntryId.New();

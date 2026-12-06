@@ -53,7 +53,7 @@ public static class CupEntryRoundStartRules
         {
             return
             [
-                .. stage.BracketPairs.Where(pair => !pair.IsThirdPlace)
+                .. stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
             ];
         }
 
@@ -149,9 +149,6 @@ public static class CupEntryRoundStartRules
     public static bool IsPairPlacementComplete(Stage stage, BracketPair pair) =>
         IsSlotPlacementFilled(stage, pair.SlotAKey)
         && IsSlotPlacementFilled(stage, pair.SlotBKey);
-
-    private static bool IsMonoRoundKnockoutWithoutCupShape(Stage stage) =>
-        stage is { IsSwiss: false, Groups.Count: 0, CupShape: null, Rounds.Count: 1, Matchdays.Count: 0 };
 
     private static void EnsureMaterializedEntryMatchesResolved(
         Stage stage,

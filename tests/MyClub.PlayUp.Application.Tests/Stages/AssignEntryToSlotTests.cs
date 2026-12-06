@@ -42,6 +42,7 @@ public sealed class AssignEntryToSlotTests
         stage.FindSlot("S1")!.EntryId.Should().BeNull();
     }
 
+    // Cup Start (Q1) requires a full entry round before Running; these cases seed both slots then Start.
     [Fact]
     public void Assign_rejects_when_stage_running()
     {
