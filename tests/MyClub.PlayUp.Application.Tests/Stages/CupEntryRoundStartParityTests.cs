@@ -247,6 +247,22 @@ public sealed class CupEntryRoundStartParityTests
                 null))
             .ToList();
 
+    private static void AssertEntryRoundStartGuardClear(
+        Stage stage,
+        TestCompetition situation,
+        IReadOnlyList<MatchSummaryRow> summaries,
+        IReadOnlyList<MatchParticipantSnapshot> snapshots)
+    {
+        CupEntryRoundStartRules.EnsureEntryRoundReady(stage, snapshots);
+        StageStartReadinessGuard.TryGetDisabledReasonCode(
+                stage,
+                situation.Competition,
+                summaries,
+                situation.Stages)
+            .Should()
+            .NotBe(StageStartReadinessGuard.DisabledIncompleteEntryRound);
+    }
+
     private static void AssertSucceededByAllPaths(
         Stage stage,
         TestCompetition situation,
@@ -284,22 +300,6 @@ public sealed class CupEntryRoundStartParityTests
 
         StartStage.Execute(stage, _clock, snapshots);
         stage.Status.Should().Be(StageStatus.Running);
-    }
-
-    private static void AssertEntryRoundStartGuardClear(
-        Stage stage,
-        TestCompetition situation,
-        IReadOnlyList<MatchSummaryRow> summaries,
-        IReadOnlyList<MatchParticipantSnapshot> snapshots)
-    {
-        CupEntryRoundStartRules.EnsureEntryRoundReady(stage, snapshots);
-        StageStartReadinessGuard.TryGetDisabledReasonCode(
-                stage,
-                situation.Competition,
-                summaries,
-                situation.Stages)
-            .Should()
-            .NotBe(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
 
     private void AssertRejectedByAllPaths(
