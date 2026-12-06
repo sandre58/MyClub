@@ -3551,11 +3551,13 @@ internal static partial class ScenarioOrchestration
             .ConfigureAwait(false);
         await BuildCtrlO3MatS4SwissSuspendedAsync(context, cancellationToken)
             .ConfigureAwait(false);
-        await BuildCtrlO3MatS5CupSuspendedEmptyPlacementAsync(context, cancellationToken)
+        await BuildCtrlO3MatS5CupReadyEmptyPlacementAsync(context, cancellationToken)
             .ConfigureAwait(false);
-        await BuildCtrlO3MatS6CupSuspendedPartialPlacementAsync(context, cancellationToken)
+        await BuildCtrlO3MatS6CupReadyPartialPlacementAsync(context, cancellationToken)
             .ConfigureAwait(false);
-        await BuildCtrlO3MatS7CupSuspendedPopulationShortfallAsync(context, cancellationToken)
+        await BuildCtrlO3MatS7CupReadyPopulationShortfallAsync(context, cancellationToken)
+            .ConfigureAwait(false);
+        await BuildCtrlO3MatS8CupSuspendedCompleteEntryAsync(context, cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -3689,61 +3691,72 @@ internal static partial class ScenarioOrchestration
     }
 
     /// <summary>
-    /// Suspended cup, full composition, no bracket occupancy (0 / N).
+    /// Ready cup, full composition, no bracket occupancy (0 / N) — Δ-O3-1 placement gauge (not started).
     /// </summary>
-    private static async Task BuildCtrlO3MatS5CupSuspendedEmptyPlacementAsync(
+    private static async Task BuildCtrlO3MatS5CupReadyEmptyPlacementAsync(
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
-        var (competition, stage, entries) = await CreateRecetteCup8Async(
+        var (competition, stage, _) = await CreateRecetteCup8Async(
                 context,
-                "CTRL-O3-MAT S5 — Cup suspendu places vides (comp Running)",
+                "CTRL-O3-MAT S5 — Cup Ready places vides (comp Ready)",
                 "ctrl-o3-s5",
                 cancellationToken)
             .ConfigureAwait(false);
-        AssignRootComposition(stage, entries, context.Clock);
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
-        stage.Suspend(context.Clock);
+        SeedLifecycle.PrepareOnly(context, competition, stage, [stage]);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Suspended cup, partial bracket occupancy (2 / 8) via slot draw.
+    /// Ready cup, partial bracket occupancy (2 / 8) via slot draw — not started.
     /// </summary>
-    private static async Task BuildCtrlO3MatS6CupSuspendedPartialPlacementAsync(
+    private static async Task BuildCtrlO3MatS6CupReadyPartialPlacementAsync(
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
         var (competition, stage, entries) = await CreateRecetteCup8Async(
                 context,
-                "CTRL-O3-MAT S6 — Cup suspendu places partielles (comp Running)",
+                "CTRL-O3-MAT S6 — Cup Ready places partielles (comp Ready)",
                 "ctrl-o3-s6",
                 cancellationToken)
             .ConfigureAwait(false);
-        AssignRootComposition(stage, entries, context.Clock);
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), context.Clock);
         _ = PlaceRecetteCupBracketPairsViaSlotDraw(context, stage, entries, pairCount: 1);
-        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
-        stage.Suspend(context.Clock);
+        SeedLifecycle.PrepareOnly(context, competition, stage, [stage]);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Suspended cup, population shortfall on entries rail (5 / 8).
+    /// Ready cup, population shortfall on entries rail (5 / 8) — not started.
     /// </summary>
-    private static async Task BuildCtrlO3MatS7CupSuspendedPopulationShortfallAsync(
+    private static async Task BuildCtrlO3MatS7CupReadyPopulationShortfallAsync(
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
         var (competition, stage, entries) = await CreateRecetteCup8Async(
                 context,
-                "CTRL-O3-MAT S7 — Cup suspendu déficit population (comp Running)",
+                "CTRL-O3-MAT S7 — Cup Ready déficit population (comp Ready)",
                 "ctrl-o3-s7",
                 cancellationToken)
             .ConfigureAwait(false);
         AssignRootComposition(stage, entries, context.Clock, take: 5);
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), context.Clock);
+        SeedLifecycle.PrepareOnly(context, competition, stage, [stage]);
+        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Suspended cup after lawful start: entry round fully placed and entry matches materialized with both teams.
+    /// </summary>
+    private static async Task BuildCtrlO3MatS8CupSuspendedCompleteEntryAsync(
+        ScenarioContext context,
+        CancellationToken cancellationToken)
+    {
+        var (competition, stage, _) = await CreateRecetteCup8Async(
+                context,
+                "CTRL-O3-MAT S8 — Cup suspendu entrée complète (comp Running)",
+                "ctrl-o3-s8",
+                cancellationToken)
+            .ConfigureAwait(false);
+        _ = SeedSlotDraw.ApplyCupSlotDrawAndMaterialize(context, competition, stage);
         SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
         stage.Suspend(context.Clock);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

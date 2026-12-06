@@ -30,7 +30,7 @@ Manual / DevRunner UI pass still recommended after seed (Structure fiche → Asi
 dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios ctrl-o3-mat-recette
 ```
 
-Creates **seven** competitions (search workspace list for prefix `CTRL-O3-MAT`):
+Creates **eight** competitions (search workspace list for prefix `CTRL-O3-MAT`):
 
 | ID | Competition display name | Stage / competition | Production state |
 |----|--------------------------|---------------------|------------------|
@@ -38,19 +38,30 @@ Creates **seven** competitions (search workspace list for prefix `CTRL-O3-MAT`):
 | **S2** | `CTRL-O3-MAT S2 — Groups phase suspendue (comp Running)` | Groups · stage **Suspended** · competition **Running** | Same 3/6 — **isolated stage pause** (tableau groupes **plein** — lifecycle / production gate) |
 | **S3** | `CTRL-O3-MAT S3 — Championnat suspendu` | Qual→Forme champ · stage **Suspended** · competition **Running** | 6/6 materialized, Started then Suspended |
 | **S4** | `CTRL-O3-MAT S4 — Swiss suspendu` | Swiss 8×3 · stage **Suspended** · competition **Suspended** | Progressive rounds mid-run (Swiss exception path) |
-| **S5** | `CTRL-O3-MAT S5 — Cup suspendu places vides (comp Running)` | Cup 8 · stage **Suspended** · comp **Running** | Composition 8/8 · **0/8** bracket occupied (Δ-O3-1 jauge places vides) |
-| **S6** | `CTRL-O3-MAT S6 — Cup suspendu places partielles (comp Running)` | Cup 8 · stage **Suspended** · comp **Running** | Composition 8/8 · **2/8** bracket occupied (1 paire tirée) |
-| **S7** | `CTRL-O3-MAT S7 — Cup suspendu déficit population (comp Running)` | Cup 8 · stage **Suspended** · comp **Running** | Composition **5/8** · rail Équipes + `PopulationShortfall` |
+| **S5** | `CTRL-O3-MAT S5 — Cup Ready places vides (comp Ready)` | Cup 8 · stage **Ready** · comp **Ready** | Composition 8/8 · **0/8** bracket occupied (Δ-O3-1 jauge places vides, **non démarrée**) |
+| **S6** | `CTRL-O3-MAT S6 — Cup Ready places partielles (comp Ready)` | Cup 8 · stage **Ready** · comp **Ready** | Composition 8/8 · **2/8** bracket occupied (1 paire tirée, **non démarrée**) |
+| **S7** | `CTRL-O3-MAT S7 — Cup Ready déficit population (comp Ready)` | Cup 8 · stage **Ready** · comp **Ready** | Composition **5/8** · rail Équipes + `PopulationShortfall` (**non démarrée**) |
+| **S8** | `CTRL-O3-MAT S8 — Cup suspendu entrée complète (comp Running)` | Cup 8 · stage **Suspended** · comp **Running** | Tirage 8/8 + 4 matchs d'entrée matérialisés (2 équipes chacun), Started puis Suspended — **référence coupe en pause légale** |
 
-### Δ-O3-1 visual recette (S5–S7)
+### Cup suspendue (production gate) — **S8**
 
-After seed, open Structure → select competition → phase fiche. Assert **pause** copy (FR/EN per locale), **no** diagnostic ⚠️ on the gauge gap lines, **no** Materialize primary, **Resume phase** available.
+**S1–S4** and **S8** cover **Suspended** phases with lawful pre-pause exploitation. **S5–S7** intentionally stay **Ready** so seeds never start a mono-tour cup with empty entry slots (see `CupSeedEntryIntegrityIntegrationFactsTests`).
+
+After seed, open Structure → **S8** phase fiche. Assert **pause** copy (FR/EN per locale), **no** Materialize primary, **Resume phase** available, entry bracket **fully** occupied and entry matches present in read model.
+
+| Row | URL pattern | Placement gauge | Matchs d'entrée |
+|-----|-------------|-----------------|-----------------|
+| **S8** | `/competitions/{S8-competitionId}/structure` | `8/8 OCCUPIED` (entry round) | 4/4 matérialisés, phase **Suspended** |
+
+### Δ-O3-1 visual recette (S5–S7, Ready)
+
+After seed, open Structure → select competition → phase fiche. Assert Ready-state bracket / population copy (not Suspended pause strip), **no** diagnostic ⚠️ on the gauge gap lines where spec forbids it, drawer rows per Δ-drawer-1 when structure issues are present.
 
 | Row | URL pattern | Placement gauge | Population / TEAMS rail |
 |-----|-------------|-----------------|-------------------------|
-| **S5** | `/competitions/{S5-competitionId}/structure` | `0/8 OCCUPIED` · `emptyPaused` (no “fill the bracket now” tone) | 8/8 entries complete (not the shortfall row) |
-| **S6** | `/competitions/{S6-competitionId}/structure` | `2/8 OCCUPIED` · `partialPaused` | 8/8 entries complete |
-| **S7** | `/competitions/{S7-competitionId}/structure` | `0/8` or unschematic until draw — focus **TEAMS** meter `5/8` · `shortfallPaused` / `populationShortfallPaused` in strip, **no** diagnostic icon on paused gap |
+| **S5** | `/competitions/{S5-competitionId}/structure` | `0/8 OCCUPIED` · empty / partial tone (Ready) | 8/8 entries complete (not the shortfall row) |
+| **S6** | `/competitions/{S6-competitionId}/structure` | `2/8 OCCUPIED` · partial (Ready) | 8/8 entries complete |
+| **S7** | `/competitions/{S7-competitionId}/structure` | `0/8` or unschematic until draw — focus **TEAMS** meter `5/8` · shortfall copy on **Ready** | `PopulationShortfall` on rail |
 
 Competition IDs are **stable** for a given identity scope after `--reset` (S1–S4 unchanged). Example after seed:
 
@@ -63,8 +74,9 @@ Competition IDs are **stable** for a given identity scope after `--reset` (S1–
 | S5 | `2be391d0-3133-58b9-9028-aba9cd058501` (`ctrl-o3-s5`) |
 | S6 | `94073383-f111-5e18-a991-7c81aa62258e` (`ctrl-o3-s6`) |
 | S7 | `f56556d9-91fb-5b76-81e1-f087a182ce0a` (`ctrl-o3-s7`) |
+| S8 | *(deterministic from `ctrl-o3-s8` — query workspace list after `--reset` if pinning URLs)* |
 
-**S2** remains the reference for **Groups** suspended + production gate; **S5–S7** cover cup bracket + population pause copy without changing S1–S4 behaviour.
+**S2** remains the reference for **Groups** suspended + production gate; **S8** is the **Cup** suspended reference; **S5–S7** cover cup bracket + population **Ready** copy without illegal start.
 
 ### Legacy seeds (still valid for spot checks)
 
@@ -84,6 +96,7 @@ Competition IDs are **stable** for a given identity scope after `--reset` (S1–
 | Compétition **Suspended**, phase **Running** | Ne pas inférer depuis la compétition seule | Assert **hub** fields for the **displayed** stage | Use **S2** (comp Running, stage Suspended) + Cup domain tests (`competition.Suspend` blocks Cup materialize on Ready stage) |
 | **Running → Suspend** | Pas d’apparition d’un materialize invalide | Before/after: `commandEnabled` stays false on exploitation | Same as Suspended rows |
 | **Swiss** | Exception documentée (progressive round / demat scope) | **S4**: `materialize` hub **null** (no batch path); assert **no** Materialize primary in Matchs; demat scope may be `LastSwissRound` when exposed | Do not apply Ch/G “frozen partial” rule blindly |
+| **Cup Suspended** (entrée complète) | **S8** — pas de materialize primaire ; reprise phase | `commandEnabled === false` ; 4 matchs d'entrée ; places 8/8 | Resume + pas de primary materialize |
 
 ### Frozen vs hidden production block
 
@@ -95,7 +108,7 @@ When `presentation === 'frozen'` and `materializedCount < determinedCount`:
 ## Manual UI checklist (per seed row)
 
 1. Open Structure → select competition → phase fiche.
-2. Aside **Matchs**: confirm Resume (lifecycle header) per `stage.lifecycle`.
+2. Aside **Matchs**: confirm Resume (lifecycle header) per `stage.lifecycle` on **Suspended** rows (**S1–S4**, **S8**).
 3. Confirm **no** enabled button labelled Materialize / production primary.
 4. If dematerialize exposed: control present and opens confirm dialog; cancel safe.
 5. Optional: DevTools → attempt materialize API → expect refusal when `commandEnabled` false.
@@ -118,9 +131,10 @@ Proceed with **Δ-O3-1/2** only after this gate stays green in your target envir
 
 | Scenario | Drawer checks |
 |----------|----------------|
-| **S6** | Group **Bloquant** unchanged; row title pause (`SlotFeedMissing`); neutral lede when only presentable rows are structure on **Suspended** |
-| **S7** | Group **À traiter**; `PopulationShortfall` paused copy; neutral lede if A+B+C |
+| **S6** | Group **Bloquant** unchanged; row title pause (`SlotFeedMissing`) when applicable on **Ready** partial bracket |
+| **S7** | Group **À traiter**; `PopulationShortfall` copy on **Ready** |
 | **S2** | Paused row copy; neutral lede when single presentable structure row on suspended Groups |
+| **S8** | Paused row copy on **Suspended** cup with complete entry (structure consultative) |
 | **R1** (`c0408365-…` from `structure-materialize-recette`) | Action lede; short titles (no pause) |
 | **Draft** (`74598c06-…` from `cup-composition-partial`) | Action lede; short titles |
 
@@ -135,3 +149,4 @@ Proceed with **Δ-O3-1/2** only after this gate stays green in your target envir
 - `structureMatchsSectionUi.ts` — `shouldShowProductionInMatchsSection`
 - `structureMaterializeCopy.ts` — `classifyMaterializePresentation`, `isMaterializeStructureMutable`
 - `StructurePhaseOperationalStrip.tsx` — `showMaterializePrimary`
+- `CupSeedEntryIntegrityIntegrationFactsTests` — all scenario seeds + S5–S7 Ready cup facts

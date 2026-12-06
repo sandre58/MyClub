@@ -12,6 +12,8 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;
@@ -24,14 +26,14 @@ namespace MyClub.PlayUp.Development.Tests;
 public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture fixture)
 {
     [Fact]
-    public async Task Ctrl_o3_mat_recette_seeds_four_competitionsAsync()
+    public async Task Ctrl_o3_mat_recette_seeds_eight_competitionsAsync()
     {
         var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
         await runner.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
 
         using var scope = fixture.Services.CreateScope();
         var list = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().ListAsync();
-        list.Should().HaveCount(7);
+        list.Should().HaveCount(8);
         list.Should().OnlyContain(c => c.Name.Value.Contains("CTRL-O3-MAT", StringComparison.Ordinal));
     }
 
@@ -80,9 +82,43 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     }
 
     [Fact]
-    public async Task S5_cup_suspended_empty_bracket_placement_read_modelAsync()
+    public async Task S5_cup_ready_empty_bracket_placement_read_modelAsync()
     {
         var (competition, hub) = await LoadPrimaryStageHubWithCompetitionAsync("CTRL-O3-MAT S5");
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        hub.Status.Should().Be(StageStatus.Ready);
+        hub.FormatKind.Should().Be(StructureFormatKind.Cup);
+        hub.AffectationEntryCount.Should().Be(8);
+        hub.CompositionCapacity.Should().Be(8);
+        hub.Materialize.Should().NotBeNull();
+        hub.Materialize!.CommandEnabled.Should().BeTrue(
+            "Ready cup with full composition may expose materialize before bracket occupancy");
+    }
+
+    [Fact]
+    public async Task S6_cup_ready_partial_bracket_placement_read_modelAsync()
+    {
+        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S6");
+        hub.Status.Should().Be(StageStatus.Ready);
+        hub.AffectationEntryCount.Should().Be(8);
+        hub.CompositionCapacity.Should().Be(8);
+    }
+
+    [Fact]
+    public async Task S7_cup_ready_population_shortfall_on_railAsync()
+    {
+        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S7");
+        hub.Status.Should().Be(StageStatus.Ready);
+        hub.AffectationEntryCount.Should().Be(5);
+        hub.CompositionCapacity.Should().Be(8);
+        hub.StructureIssues.Should().Contain("PopulationShortfall");
+    }
+
+    [Fact]
+    public async Task S8_cup_suspended_complete_entry_materialize_not_command_enabledAsync()
+    {
+        var (competition, hub, stage, stageMatches) =
+            await LoadPrimaryStageHubWithCompetitionAndDomainAsync("CTRL-O3-MAT S8");
         competition.Status.Should().Be(CompetitionStatus.Running);
         hub.Status.Should().Be(StageStatus.Suspended);
         hub.FormatKind.Should().Be(StructureFormatKind.Cup);
@@ -90,26 +126,58 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         hub.CompositionCapacity.Should().Be(8);
         hub.Materialize.Should().NotBeNull();
         hub.Materialize!.CommandEnabled.Should().BeFalse();
+        hub.MatchCount.Should().Be(4);
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionResumeStage);
+
+        EntryRoundSlotKeys(stage).Should().HaveCount(8);
+        CountFilledEntrySlots(stage).Should().Be(8);
+        EntryRoundMatchesMissingParticipants(stage, stageMatches).Should().BeEmpty();
     }
 
-    [Fact]
-    public async Task S6_cup_suspended_partial_composition_poolAsync()
+    private static bool IsCupPhase(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
+
+    private static int CountFilledEntrySlots(Stage stage) =>
+        EntryRoundSlotKeys(stage).Count(key => stage.FindSlot(key)!.EntryId != null);
+
+    private static IEnumerable<string> EntryRoundSlotKeys(Stage stage)
     {
-        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S6");
-        hub.Status.Should().Be(StageStatus.Suspended);
-        hub.AffectationEntryCount.Should().Be(8);
-        hub.CompositionCapacity.Should().Be(8);
+        var pairs = stage.CupShape is not null
+            ? stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
+            : stage.BracketPairs;
+        foreach (var pair in pairs)
+        {
+            yield return pair.SlotAKey;
+            yield return pair.SlotBKey;
+        }
     }
 
-    [Fact]
-    public async Task S7_cup_suspended_population_shortfall_on_railAsync()
+    private static IReadOnlyList<Match> EntryRoundMatchesMissingParticipants(
+        Stage stage,
+        IReadOnlyList<Match> matches)
     {
-        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S7");
-        hub.Status.Should().Be(StageStatus.Suspended);
-        hub.AffectationEntryCount.Should().Be(5);
-        hub.CompositionCapacity.Should().Be(8);
-        hub.StructureIssues.Should().Contain("PopulationShortfall");
+        var fixtures = stage.Rounds
+            .SelectMany(round => round.Fixtures)
+            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey))
+            .Where(fixture => stage.BracketPairs.Any(pair =>
+                pair.PairKey == fixture.BracketPairKey && pair.RoundNumber == 1 && !pair.IsThirdPlace))
+            .ToArray();
+        if (fixtures.Length == 0 && IsCupPhase(stage))
+        {
+            fixtures = stage.Rounds.FirstOrDefault()?.Fixtures.ToArray() ?? [];
+        }
+
+        if (fixtures.Length == 0)
+        {
+            return [];
+        }
+
+        var matchIds = fixtures.SelectMany(fixture => fixture.MatchIds).ToHashSet();
+        return
+        [
+            .. matches.Where(match =>
+                matchIds.Contains(match.Id)
+                && (match.HomeEntryId == null || match.AwayEntryId == null))
+        ];
     }
 
     private static async Task<IReadOnlyList<MatchSummaryRow>> BuildMatchSummariesAsync(
@@ -167,6 +235,41 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
             });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         return (competition, hub);
+    }
+
+    private async Task<(
+        Competition Competition,
+        StructureStageHubSummaryDto Hub,
+        Stage Stage,
+        IReadOnlyList<Match> Matches)> LoadPrimaryStageHubWithCompetitionAndDomainAsync(string namePrefix)
+    {
+        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
+        await runner.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
+
+        using var scope = fixture.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+
+        var summary = (await competitions.ListAsync())
+            .Should()
+            .ContainSingle(c => c.Name.Value.StartsWith(namePrefix, StringComparison.Ordinal))
+            .Subject;
+        var competition = (await competitions.GetByIdForUpdateAsync(summary.Id))!;
+        var allStages = await stages.GetByIdsForUpdateAsync(competition.StageIds);
+        var stage = allStages.OrderBy(s => s.Id.Value).First();
+        var stageMatches = await matches.ListByStageForUpdateAsync(stage.Id);
+
+        var matchRows = await BuildMatchSummariesAsync(matches, stage.Id);
+        var view = StructureViewAssembler.Assemble(
+            competition,
+            allStages,
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+            {
+                [stage.Id] = matchRows
+            });
+        var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
+        return (competition, hub, stage, stageMatches);
     }
 
     private async Task<(Competition Competition, StructureStageHubSummaryDto Hub)> LoadChampionshipHubAsync(
