@@ -116,7 +116,7 @@ internal static class CupEntryRoundStartGate
 
     private static IEnumerable<Fixture> FixturesForEntryRoundPairs(
         Stage stage,
-        IReadOnlySet<string> entryPairKeys)
+        HashSet<string> entryPairKeys)
     {
         foreach (var round in stage.Rounds)
         {

@@ -42,6 +42,15 @@ public sealed class DraftUnderRunningAuthoringTests
         StructureViewAssembler.ActionReplaceSwissSettings
     ];
 
+    private static void FillCupEntryRound(Stage stage, EntryId[] entries, IClock clock)
+    {
+        var index = 0;
+        foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
+        {
+            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock);
+        }
+    }
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 27, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
@@ -53,7 +62,7 @@ public sealed class DraftUnderRunningAuthoringTests
             .ToArray();
         var quarter = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Quart de finale"), _clock);
         var semi = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Demi-finale"), _clock);
-        FillCupEntryRound(quarter, entries, _clock);
+        FillCupEntryRound(quarter, [..entries], _clock);
         quarter.Prepare(_clock);
         quarter.Start(_clock, []);
         competition.Prepare(_clock);
@@ -185,7 +194,7 @@ public sealed class DraftUnderRunningAuthoringTests
             .ToArray();
         var quarter = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Quart de finale"), _clock);
         var semi = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Demi-finale"), _clock);
-        FillCupEntryRound(quarter, entries, _clock);
+        FillCupEntryRound(quarter, [..entries], _clock);
         quarter.Prepare(_clock);
         quarter.Start(_clock, []);
         GoLive(competition, liveStatus);
@@ -324,15 +333,6 @@ public sealed class DraftUnderRunningAuthoringTests
         {
             act.Should().Throw<ApplicationFailureException>()
                 .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
-        }
-    }
-
-    private static void FillCupEntryRound(Stage stage, IReadOnlyList<EntryId> entries, IClock clock)
-    {
-        var index = 0;
-        foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
-        {
-            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock);
         }
     }
 }
