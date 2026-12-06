@@ -15,6 +15,32 @@ type MatchDetail = {
   awayEntryId: string | null;
 };
 
+async function readMatch(
+  request: Parameters<Parameters<typeof test>[1]>[0]['request'],
+  matchId: string,
+): Promise<MatchDetail> {
+  const response = await request.get(`${playUpApiBase()}/matches/${matchId}`);
+  if (!response.ok()) {
+    throw new Error(
+      `GET /matches/${matchId} failed (${response.status()}): ${await response.text()}`,
+    );
+  }
+  return (await response.json()) as MatchDetail;
+}
+
+async function findUnresolvedMatchId(
+  request: Parameters<Parameters<typeof test>[1]>[0]['request'],
+  matchIds: string[],
+): Promise<string> {
+  for (const matchId of matchIds) {
+    const detail = await readMatch(request, matchId);
+    if (!detail.homeEntryId || !detail.awayEntryId) {
+      return matchId;
+    }
+  }
+  throw new Error('Expected at least one match with unresolved participants.');
+}
+
 async function apiOk(
   request: Parameters<Parameters<typeof test>[1]>[0]['request'],
   method: 'GET' | 'PUT' | 'POST' | 'DELETE',
@@ -84,12 +110,10 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     const materializeBody = (await materialize.json()) as {
       attachedMatchIds: string[];
     };
-    const deferredMatchId = materializeBody.attachedMatchIds.at(-1);
-    if (!deferredMatchId) {
-      throw new Error(
-        'Expected at least one materialized match from partial cup.',
-      );
-    }
+    const deferredMatchId = await findUnresolvedMatchId(
+      request,
+      materializeBody.attachedMatchIds,
+    );
 
     await apiOk(request, 'PUT', `/stages/${stageId}/slots/S3/assignment`, {
       entryId: entryIds[2],
@@ -100,10 +124,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       expectedEntryId: null,
     });
 
-    const filled = await request.get(
-      `${playUpApiBase()}/matches/${deferredMatchId}`,
-    );
-    const filledBody = (await filled.json()) as MatchDetail;
+    const filledBody = await readMatch(request, deferredMatchId);
     expect(filledBody.homeEntryId).toBeTruthy();
     expect(filledBody.awayEntryId).toBeTruthy();
 
@@ -120,10 +141,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       `/stages/${stageId}/slots/S3/assignment?expectedEntryId=${entryIds[2]}`,
     );
 
-    const cleared = await request.get(
-      `${playUpApiBase()}/matches/${deferredMatchId}`,
-    );
-    const clearedBody = (await cleared.json()) as MatchDetail;
+    const clearedBody = await readMatch(request, deferredMatchId);
     expect(clearedBody.homeEntryId).toBeNull();
     expect(clearedBody.awayEntryId).toBeTruthy();
 
