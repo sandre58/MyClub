@@ -224,6 +224,16 @@ internal static class StructureMaterializeAssembler
         var determinedCount = rows.Count(row => row.Determined);
         var materializedCount = rows.Count(row => row.Materialized);
         var eligibleCount = rows.Count(row => row.Eligible);
+        var creatableRound = CupCreatableRoundRead.TryResolveCreatableRound(stage, pairContext);
+        var creatableRemaining = creatableRound is { } scope
+            ? CupCreatableRoundRead.CountRemainingMatchSlotsToCreate(
+                stage,
+                scope,
+                competition,
+                competitionStages,
+                mutable,
+                pairContext)
+            : 0;
         var hasCanonicalEntryRound = CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
             competition,
             stage,
@@ -245,7 +255,9 @@ internal static class StructureMaterializeAssembler
             rows,
             inboundComposition,
             canonicalEntryPairCount: canonicalCount,
-            undeterminedCanonicalEntryPairCount: undeterminedCanonicalCount);
+            undeterminedCanonicalEntryPairCount: undeterminedCanonicalCount,
+            creatableRoundRemainingMatchSlots: creatableRemaining,
+            creatableRoundCupTreeRoundNumber: creatableRound?.CupTreeRoundNumber);
     }
 
     private static StructureMaterializeDto Pack(
@@ -264,7 +276,9 @@ internal static class StructureMaterializeAssembler
         int undeterminedCanonicalEntryPairCount = 0,
         int groupsPlacementFilledCount = 0,
         int groupsPlacementCapacityCount = 0,
-        int prospectiveConfrontationCount = 0)
+        int prospectiveConfrontationCount = 0,
+        int creatableRoundRemainingMatchSlots = 0,
+        int? creatableRoundCupTreeRoundNumber = null)
     {
         if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage))
         {
@@ -295,7 +309,9 @@ internal static class StructureMaterializeAssembler
             undeterminedCanonicalEntryPairCount,
             groupsPlacementFilledCount,
             groupsPlacementCapacityCount,
-            prospectiveConfrontationCount);
+            prospectiveConfrontationCount,
+            creatableRoundRemainingMatchSlots,
+            creatableRoundCupTreeRoundNumber);
     }
 
     private static string? ResolveDisabledReason(

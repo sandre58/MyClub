@@ -300,7 +300,7 @@ public sealed class StructureMaterializeAssemblerTests
             [],
             inboundComposition: null)!;
 
-        materialize.CanonicalEntryPairCount.Should().Be(0, "explicit SF slot naming is not canonical entry-round");
+        materialize.CanonicalEntryPairCount.Should().Be(1, "shared entry-round pair selection uses bracket round-1 pairs without CupShape");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
             .Should()

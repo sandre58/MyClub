@@ -91,8 +91,16 @@ public static class StructureStageLifecycleAssembler
         var transition = ResolveTransition(input, matchProgress);
         var revert = ResolveRevertTransition(input);
         var cancelStart = ResolveCancelStartTransition(input);
+        var cupExploitationIntegrity = CupExploitationEntryIntegrityRead.TryAssemble(
+            input.Stage,
+            input.MatchSummaries);
 
-        return new StructureStageLifecycleDto(transition, matchProgress, revert, cancelStart);
+        return new StructureStageLifecycleDto(
+            transition,
+            matchProgress,
+            revert,
+            cancelStart,
+            cupExploitationIntegrity);
     }
 
     private static StructureStageLifecycleTransitionDto ResolveTransition(

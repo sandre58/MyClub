@@ -91,24 +91,10 @@ internal static class StructureMatchProductionCapacity
         {
             if (materialize.CommandCode != OverviewAssembler.ActionMaterializeFromOccupiedSlots)
                 return ConfrontationsToMatchSlots(determined, legsPerConfrontation);
-            if (formatKind == StructureFormatKind.Cup)
+            if (formatKind == StructureFormatKind.Cup
+                && TryResolveCreatableRoundCapacityMatchSlots(stage, out var creatableCapacity))
             {
-                if (stage.CupShape is not null)
-                {
-                    return ResolveShapedCupFormProductionCapacityMatchSlots(stage);
-                }
-
-                var canonical = materialize.CanonicalEntryPairCount;
-                if (canonical > 0)
-                {
-                    return ConfrontationsToMatchSlots(canonical, legsPerConfrontation);
-                }
-
-                var rows = materialize.Confrontations.Count;
-                if (rows > 0)
-                {
-                    return ConfrontationsToMatchSlots(rows, legsPerConfrontation);
-                }
+                return creatableCapacity;
             }
 
             var capacityConfrontations = Math.Max(determined, materialize.MaterializedCount);
@@ -116,21 +102,10 @@ internal static class StructureMatchProductionCapacity
         }
 
         if (formatKind == StructureFormatKind.Cup
-            && materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots)
+            && materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
+            && TryResolveCreatableRoundCapacityMatchSlots(stage, out var creatableOnlyCapacity))
         {
-            if (stage.CupShape is not null)
-            {
-                return ResolveShapedCupFormProductionCapacityMatchSlots(stage);
-            }
-
-            var canonical = materialize.CanonicalEntryPairCount;
-            if (canonical > 0)
-            {
-                return ConfrontationsToMatchSlots(canonical, legsPerConfrontation);
-            }
-
-            var rows = materialize.Confrontations.Count;
-            return rows > 0 ? ConfrontationsToMatchSlots(rows, legsPerConfrontation) : 0;
+            return creatableOnlyCapacity;
         }
 
         if (!IsGroupsPoolPlacementIncomplete(materialize))
@@ -169,6 +144,23 @@ internal static class StructureMatchProductionCapacity
         StageStatus status) => materialize?.DisabledReason == StructureMaterializeDisabledReasons.PhaseRosterIncomplete || (status == StageStatus.Ready
         && formatKind is StructureFormatKind.Championship or StructureFormatKind.Swiss && phaseRosterPresentation is PhaseRosterPresentationKind.AwaitingInboundQualification
             or PhaseRosterPresentationKind.CompositionIncomplete);
+
+    internal static int ResolveCreatableRoundMaterializedMatchSlots(Stage stage) =>
+        CupCreatableRoundRead.TryResolveCreatableRound(stage) is { } scope
+            ? CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope)
+            : 0;
+
+    internal static bool TryResolveCreatableRoundCapacityMatchSlots(Stage stage, out int capacity)
+    {
+        if (CupCreatableRoundRead.TryResolveCreatableRound(stage) is not { } scope)
+        {
+            capacity = 0;
+            return false;
+        }
+
+        capacity = CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope);
+        return capacity > 0;
+    }
 
     internal static (int Filled, int Capacity)? ResolveDeterminedConfrontationGauge(
         StructureMaterializeDto materialize)

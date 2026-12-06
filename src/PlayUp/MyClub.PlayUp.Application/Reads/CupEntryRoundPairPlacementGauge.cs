@@ -50,7 +50,7 @@ internal static class CupEntryRoundPairPlacementGauge
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        var pairs = ResolveCanonicalPairsForPlacement(stage);
+        var pairs = ResolveEntryRoundPairs(stage);
         if (pairs.Count == 0)
         {
             canonicalPairCount = 0;
@@ -110,7 +110,7 @@ internal static class CupEntryRoundPairPlacementGauge
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        var pairs = ResolveCanonicalPairsForPlacement(stage);
+        var pairs = ResolveEntryRoundPairs(stage);
         if (pairs.Count == 0)
         {
             canonicalPairCount = 0;
@@ -141,39 +141,8 @@ internal static class CupEntryRoundPairPlacementGauge
         IsCupSlotPlacementFilled(schematic, pair.SlotAKey)
         && IsCupSlotPlacementFilled(schematic, pair.SlotBKey);
 
-    private static IReadOnlyList<BracketPair> ResolveEntryRoundPairs(Stage stage)
-    {
-        if (stage.CupShape is not null)
-        {
-            var entryPairs = CupTreeRoundPairs.EntryRoundPairs(stage);
-            return entryPairs.Count > 0 ? entryPairs : [];
-        }
-
-        var canonical = ResolveCanonicalPairsForPlacement(stage);
-        return canonical.Count > 0 ? canonical : stage.BracketPairs.Count > 0 ? stage.BracketPairs : [];
-    }
-
-    /// <summary>
-    /// Canonical entry-round pairs for placement gauges; when topology is incomplete, only pairs already on the stage count.
-    /// </summary>
-    private static IReadOnlyList<BracketPair> ResolveCanonicalPairsForPlacement(Stage stage)
-    {
-        if (stage.CupShape is not null)
-        {
-            return CupTreeRoundPairs.EntryRoundPairs(stage);
-        }
-
-        var expected = CupBracketTopologyClassifier.ExpectedCanonicalPairs(stage);
-        if (expected.Count == 0 || CupBracketTopologyClassifier.Classify(stage) is not CupBracketTopologyKind.CanonicalIncomplete)
-        {
-            return expected;
-        }
-
-        var presentKeys = stage.BracketPairs
-            .Select(pair => pair.PairKey)
-            .ToHashSet(StringComparer.Ordinal);
-        return [.. expected.Where(pair => presentKeys.Contains(pair.PairKey))];
-    }
+    private static IReadOnlyList<BracketPair> ResolveEntryRoundPairs(Stage stage) =>
+        CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
 
     private static bool IsCupSlotPlacementFilled(StageSchematicDto schematic, string slotKey) => (from place in schematic.Cases where place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot && string.Equals(place.FormPosition.SlotKey, slotKey, StringComparison.Ordinal) select StructurePlaceOccupancyIssues.IsSchematicCaseOccupied(place)).FirstOrDefault();
 }

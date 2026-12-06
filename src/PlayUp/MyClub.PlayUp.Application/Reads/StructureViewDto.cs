@@ -380,6 +380,8 @@ public sealed record StructureCupShapeDto(
 /// <param name="TieFormat">Effective tie format for this round.</param>
 /// <param name="MaterializeEligibleCount">Bracket pairs the server would materialize now in this round.</param>
 /// <param name="MaterializeCommandEnabled">Whether materialize is allowed for this round (mirror write guard).</param>
+/// <param name="MatchSlotCapacity">Match-slot capacity for this round (legs included).</param>
+/// <param name="MaterializedMatchSlotCount">Attached match legs in this round.</param>
 /// <param name="ApplyProgressionFixtureIds">Finished fixtures in this round that still have unfilled intra-tree feeds.</param>
 public sealed record StructureCupTreeRoundReadDto(
     int CupTreeRoundNumber,
@@ -388,6 +390,8 @@ public sealed record StructureCupTreeRoundReadDto(
     StructureTieFormatSummaryDto TieFormat,
     int MaterializeEligibleCount,
     bool MaterializeCommandEnabled,
+    int MatchSlotCapacity = 0,
+    int MaterializedMatchSlotCount = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<Guid>? ApplyProgressionFixtureIds = null);
 
@@ -523,6 +527,8 @@ public sealed record StructureMatchProductionDematerializeActionDto(
 /// <param name="GroupsPlacementFilledCount">Groups: entries assigned across pools; zero when not applicable.</param>
 /// <param name="GroupsPlacementCapacityCount">Groups: groupCount × placesPerGroup; zero when not applicable.</param>
 /// <param name="ProspectiveConfrontationCount">Groups: round-robin pairs if every pool were filled to PlacesPerGroup; zero when not applicable.</param>
+/// <param name="CreatableRoundRemainingMatchSlots">Cup: match slots remaining on the creatable round (legs included).</param>
+/// <param name="CreatableRoundCupTreeRoundNumber">Cup: domain cup-tree round number for the creatable round; null when not applicable.</param>
 public sealed record StructureMaterializeDto(
     string CommandCode,
     string LabelVariant,
@@ -536,7 +542,10 @@ public sealed record StructureMaterializeDto(
     int UndeterminedCanonicalEntryPairCount = 0,
     int GroupsPlacementFilledCount = 0,
     int GroupsPlacementCapacityCount = 0,
-    int ProspectiveConfrontationCount = 0);
+    int ProspectiveConfrontationCount = 0,
+    int CreatableRoundRemainingMatchSlots = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    int? CreatableRoundCupTreeRoundNumber = null);
 
 /// <summary>
 /// Structure workspace dematerialization capability (sibling of materialize; not Overview).

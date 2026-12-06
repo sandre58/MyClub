@@ -975,5 +975,5 @@ public static class StageSchematicAssembler
     }
 
     private static bool? CupPlaceableWire(Stage stage, string slotKey) =>
-        !stage.IsMultiRoundCupTree ? null : stage.IsPlaceableSlot(slotKey) ? null : false;
+        stage.IsPlaceableSlot(slotKey) ? null : false;
 }

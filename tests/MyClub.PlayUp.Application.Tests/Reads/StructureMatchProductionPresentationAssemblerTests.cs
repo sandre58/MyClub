@@ -617,7 +617,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var presentation = hub.MatchProductionPresentation;
 
         presentation.Should().NotBeNull();
-        hub.Materialize!.CanonicalEntryPairCount.Should().Be(0);
+        hub.Materialize!.CanonicalEntryPairCount.Should().Be(2, "shared CupEntryRoundStartRules treats bracket round-1 pairs as entry round");
         presentation.PrerequisiteGauge.Should().NotBeNull();
         presentation.PrerequisiteGauge!.MessageCode.Should().Be(
             StructureMatchProductionMessageCodes.PrerequisiteCupEntryRound);
@@ -948,8 +948,10 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
         var presentation = hub.MatchProductionPresentation!;
 
-        presentation.PrimaryGauge.Capacity.Should().Be(8);
-        presentation.PrimaryGauge.Current.Should().Be(4);
+        presentation.PrimaryGauge.Capacity.Should().Be(2, "creatable round is semi-finals after round 1 is fully materialized");
+        presentation.PrimaryGauge.Current.Should().Be(0);
+        hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(2);
+        hub.Materialize.CreatableRoundCupTreeRoundNumber.Should().Be(2);
         presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
         presentation.PrimaryGauge.MessageKind.Should().NotBe(
             StructureMatchProductionPresentationAssembler.MessageKindSuccess);
@@ -1000,7 +1002,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         stage.Prepare(_clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
-        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(14);
+        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(8, "creatable round is entry (4 confrontations × 2 legs)");
     }
 
     [Fact]
@@ -1037,8 +1039,8 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var presentation = StructureViewAssembler.Assemble(competition, [stage]).Stages[0]
             .MatchProductionPresentation!;
 
-        presentation.PrimaryGauge.Capacity.Should().Be(21);
-        presentation.PrimaryGauge.Current.Should().Be(12);
+        presentation.PrimaryGauge.Capacity.Should().Be(6, "creatable round 2 after round 1 materialized");
+        presentation.PrimaryGauge.Current.Should().Be(0);
         presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
     }
 
