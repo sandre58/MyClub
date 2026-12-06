@@ -82,7 +82,9 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     };
     const deferredMatchId = materializeBody.attachedMatchIds.at(-1);
     if (!deferredMatchId) {
-      throw new Error('Expected at least one materialized match from partial cup.');
+      throw new Error(
+        'Expected at least one materialized match from partial cup.',
+      );
     }
 
     await apiOk(request, 'PUT', `/stages/${stageId}/slots/S3/assignment`, {
@@ -94,12 +96,16 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       expectedEntryId: null,
     });
 
-    const filled = await request.get(`${playUpApiBase()}/matches/${deferredMatchId}`);
+    const filled = await request.get(
+      `${playUpApiBase()}/matches/${deferredMatchId}`,
+    );
     const filledBody = (await filled.json()) as MatchDetail;
     expect(filledBody.homeEntryId).toBeTruthy();
     expect(filledBody.awayEntryId).toBeTruthy();
 
-    await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
+    await page.goto(
+      `/competitions/${competitionId}/structure?stage=${stageId}`,
+    );
     await expect(
       page.getByRole('heading', { name: 'Structure' }),
     ).toBeVisible();
@@ -110,14 +116,20 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       `/stages/${stageId}/slots/S3/assignment?expectedEntryId=${entryIds[2]}`,
     );
 
-    const cleared = await request.get(`${playUpApiBase()}/matches/${deferredMatchId}`);
+    const cleared = await request.get(
+      `${playUpApiBase()}/matches/${deferredMatchId}`,
+    );
     const clearedBody = (await cleared.json()) as MatchDetail;
     expect(clearedBody.homeEntryId).toBeNull();
     expect(clearedBody.awayEntryId).toBeTruthy();
 
     const structure = (await (
-      await request.get(`${playUpApiBase()}/competitions/${competitionId}/structure`)
+      await request.get(
+        `${playUpApiBase()}/competitions/${competitionId}/structure`,
+      )
     ).json()) as StructureView;
-    expect(structure.stages.some((stage) => stage.stageId === stageId)).toBe(true);
+    expect(structure.stages.some((stage) => stage.stageId === stageId)).toBe(
+      true,
+    );
   });
 });
