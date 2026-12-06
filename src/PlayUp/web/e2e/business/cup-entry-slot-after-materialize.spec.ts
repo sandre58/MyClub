@@ -11,9 +11,19 @@ type StructureView = {
 };
 
 type MatchDetail = {
+  home?: { entryId?: string | null };
+  away?: { entryId?: string | null };
+};
+
+function matchEntryIds(detail: MatchDetail): {
   homeEntryId: string | null;
   awayEntryId: string | null;
-};
+} {
+  return {
+    homeEntryId: detail.home?.entryId ?? null,
+    awayEntryId: detail.away?.entryId ?? null,
+  };
+}
 
 async function readMatch(
   request: Parameters<Parameters<typeof test>[1]>[0]['request'],
@@ -33,8 +43,10 @@ async function findUnresolvedMatchId(
   matchIds: string[],
 ): Promise<string> {
   for (const matchId of matchIds) {
-    const detail = await readMatch(request, matchId);
-    if (!detail.homeEntryId || !detail.awayEntryId) {
+    const { homeEntryId, awayEntryId } = matchEntryIds(
+      await readMatch(request, matchId),
+    );
+    if (!homeEntryId || !awayEntryId) {
       return matchId;
     }
   }
@@ -124,9 +136,9 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       expectedEntryId: null,
     });
 
-    const filledBody = await readMatch(request, deferredMatchId);
-    expect(filledBody.homeEntryId).toBeTruthy();
-    expect(filledBody.awayEntryId).toBeTruthy();
+    const filled = matchEntryIds(await readMatch(request, deferredMatchId));
+    expect(filled.homeEntryId).toBeTruthy();
+    expect(filled.awayEntryId).toBeTruthy();
 
     await page.goto(
       `/competitions/${competitionId}/structure?stage=${stageId}`,
@@ -141,9 +153,9 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       `/stages/${stageId}/slots/S3/assignment?expectedEntryId=${entryIds[2]}`,
     );
 
-    const clearedBody = await readMatch(request, deferredMatchId);
-    expect(clearedBody.homeEntryId).toBeNull();
-    expect(clearedBody.awayEntryId).toBeTruthy();
+    const cleared = matchEntryIds(await readMatch(request, deferredMatchId));
+    expect(cleared.homeEntryId).toBeNull();
+    expect(cleared.awayEntryId).toBeTruthy();
 
     const structure = (await (
       await request.get(
