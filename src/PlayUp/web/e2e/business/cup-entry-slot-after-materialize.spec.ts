@@ -99,7 +99,7 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       request,
       'POST',
       `/stages/${stageId}/matches/materialize-from-slots`,
-      { data: { planEntireRound: true } },
+      { planEntireRound: true },
     );
 
     const deferredMatchId = (
