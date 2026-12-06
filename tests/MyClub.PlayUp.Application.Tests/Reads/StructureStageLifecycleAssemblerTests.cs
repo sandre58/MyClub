@@ -709,7 +709,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
         PrepareStage.Execute(stage, [stage], _clock);
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         if (status != MatchStatus.Finished) return (competition, stage, match);
         match.Start(_clock);

@@ -51,7 +51,7 @@ public sealed class StartStageReadinessTests
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().NotThrow();
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
         stage.Status.Should().Be(StageStatus.Running);
     }
 
@@ -482,7 +482,7 @@ public sealed class StartStageReadinessTests
         stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
         stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
         situation.PreparePrimaryStage();
-        MaterializeCupFromOccupiedSlots.Execute(
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
             [],
@@ -490,7 +490,7 @@ public sealed class StartStageReadinessTests
             _clock,
             [stage],
             planEntireRound: true);
-        StartStage.Execute(stage, _clock);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
         stage.Status.Should().Be(StageStatus.Running);
 
         Stage.ResolveEffectiveTieFormat(futureRound, stage.Regulation).Should().Be(twoLegDefault);

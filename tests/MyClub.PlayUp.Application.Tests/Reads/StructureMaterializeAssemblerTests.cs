@@ -427,7 +427,7 @@ public sealed class StructureMaterializeAssemblerTests
             _clock,
             [stage],
             planEntireRound: true);
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
         stage.Status.Should().Be(StageStatus.Running);
 
         var materialize = StructureMaterializeAssembler.Assemble(
@@ -466,7 +466,7 @@ public sealed class StructureMaterializeAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var view = StructureViewAssembler.Assemble(
             competition,

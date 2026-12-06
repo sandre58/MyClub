@@ -57,7 +57,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         SuspendStage.Execute(stage, materialized.CreatedMatches, _clock);
 
@@ -74,7 +74,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         materialized.CreatedMatches[0].Finish(
             new MatchResult(ResultType.Played, new Score(1, 0)),
             _clock);
@@ -93,7 +93,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         materialized.CreatedMatches[0].Start(_clock);
 
         var act = () => SuspendStage.Execute(stage, materialized.CreatedMatches, _clock);
@@ -110,7 +110,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         materialized.CreatedMatches[0].Start(_clock);
         materialized.CreatedMatches[0].Finish(
             new MatchResult(ResultType.Played, new Score(1, 0)),
@@ -130,7 +130,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         RevertToReady.Execute(stage, materialized.CreatedMatches, _clock);
 
@@ -146,7 +146,7 @@ public sealed class RevertStageLifecycleTests
         var stage = situation.RequirePrimaryStage();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
         MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
 
         ResumeStage.Execute(stage, _clock);

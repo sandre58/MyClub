@@ -66,7 +66,7 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         stage.AddRound("R1", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => stage.CreateDraw(DrawResolutionKind.Slot, _clock);
 

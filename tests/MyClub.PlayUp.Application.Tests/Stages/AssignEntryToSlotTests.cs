@@ -46,7 +46,7 @@ public sealed class AssignEntryToSlotTests
     {
         var (stage, entryId) = SeedCupWithPopulation();
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => AssignEntryToSlot.Execute(stage, "S1", entryId, expectedEntryId: null, [stage], _clock, null);
 
@@ -60,7 +60,7 @@ public sealed class AssignEntryToSlotTests
         var (stage, entryId) = SeedCupWithPopulation();
         AssignEntryToSlot.Execute(stage, "S1", entryId, expectedEntryId: null, [stage], _clock, null);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ClearSlotAssignment.Execute(stage, "S1", entryId, _clock);
 

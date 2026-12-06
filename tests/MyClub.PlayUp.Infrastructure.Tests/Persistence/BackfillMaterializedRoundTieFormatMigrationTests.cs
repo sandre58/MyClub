@@ -332,7 +332,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         out RoundId materializedRoundId)
     {
         var seeded = SeedReadyCupMaterialized(competition, name, defaultTie, matches, clock, out materializedRoundId);
-        StartStage.Execute(seeded.Stage, clock);
+        StartStage.Execute(seeded.Stage, clock, []);
         return seeded;
     }
 

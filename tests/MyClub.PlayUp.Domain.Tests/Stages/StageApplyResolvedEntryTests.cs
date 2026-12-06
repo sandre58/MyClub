@@ -236,7 +236,7 @@ public sealed class StageApplyResolvedEntryTests
         var stage = CreateCupWithSlots(slotKeys);
         stage.AddRound("QF", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 }

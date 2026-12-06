@@ -106,7 +106,10 @@ public sealed partial class UseCaseExecutor
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
                 StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, competitionStages);
 
-                StartStage.Execute(stage, clock);
+                StartStage.Execute(
+                    stage,
+                    clock,
+                    MaterializedParticipantSnapshots.FromMatches(stageMatches));
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },

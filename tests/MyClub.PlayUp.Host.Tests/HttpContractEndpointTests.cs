@@ -291,7 +291,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         stage.AddMatchday(1, clock);
         competition.AddStage(stage.Id, clock);
         PrepareStage.Execute(stage, [stage], clock);
-        StartStage.Execute(stage, clock);
+        StartStage.Execute(stage, clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, clock);
         match.Start(clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), clock);
@@ -320,7 +320,7 @@ public sealed class HttpContractEndpointTests(HostPostgresFixture fixture)
         stage.AddMatchday(1, clock);
         competition.AddStage(stage.Id, clock);
         PrepareStage.Execute(stage, [stage], clock);
-        StartStage.Execute(stage, clock);
+        StartStage.Execute(stage, clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, clock);
         stages.Add(stage);
         matches.Add(match);

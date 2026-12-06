@@ -173,7 +173,7 @@ public sealed class MatchLifecycleStagePhaseExecutorTests
             return;
         }
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         switch (targetStatus)
         {
             case StageStatus.Running:

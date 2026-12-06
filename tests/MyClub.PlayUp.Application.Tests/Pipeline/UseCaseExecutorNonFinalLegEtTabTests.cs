@@ -152,7 +152,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage, first, second);

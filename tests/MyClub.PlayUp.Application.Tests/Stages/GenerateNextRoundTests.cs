@@ -109,7 +109,7 @@ public sealed class GenerateNextRoundTests
         AddEntry.Execute(competition, "B", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
-        configured.Stage.Start(_clock);
+        configured.Stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -156,7 +156,7 @@ public sealed class GenerateNextRoundTests
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage);

@@ -76,7 +76,7 @@ public sealed class StageRevertResumeEndpointTests(HostPostgresFixture fixture)
             situation.TrackMatch(match);
         }
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return stage.Id;
     }
@@ -95,7 +95,7 @@ public sealed class StageRevertResumeEndpointTests(HostPostgresFixture fixture)
             situation.TrackMatch(match);
         }
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return stage.Id;

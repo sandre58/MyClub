@@ -1151,7 +1151,7 @@ public sealed class ReleaseResolutionTests
 
         if (stage.Status == StageStatus.Ready)
         {
-            stage.Start(_clock);
+            stage.Start(_clock, []);
         }
 
         switch (status)

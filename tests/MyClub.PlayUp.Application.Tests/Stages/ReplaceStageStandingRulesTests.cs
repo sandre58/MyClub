@@ -91,7 +91,7 @@ public sealed class ReplaceStageStandingRulesTests
     private (Competition Competition, Stage Stage) CreateRunningChampionship()
     {
         var (competition, stage) = CreateReadyChampionship();
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return (competition, stage);
     }
 }

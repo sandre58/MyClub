@@ -99,7 +99,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock);

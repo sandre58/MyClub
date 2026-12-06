@@ -556,7 +556,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var attached = Match.Create(competition.Id, terminal.Id, entries[0], entries[1], _clock);
         terminal.AttachMatch(fixture.Id, attached.Id, 1, _clock);
         terminal.Prepare(_clock);
-        terminal.Start(_clock);
+        terminal.Start(_clock, []);
         Complete(league);
         return (ReleaseDefinitiveResolutions.Plan(
             competition, league.Id, null, [league, terminal], [match, attached], _clock), terminal);
@@ -638,7 +638,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
 
         if (stage.Status == StageStatus.Ready)
         {
-            stage.Start(_clock);
+            stage.Start(_clock, []);
         }
 
         stage.Complete(_clock);

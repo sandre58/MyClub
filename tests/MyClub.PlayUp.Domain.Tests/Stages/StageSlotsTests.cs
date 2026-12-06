@@ -275,7 +275,7 @@ public sealed class StageSlotsTests
         var stage = CreateCup();
         stage.AddRound("QF", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => stage.AddSlot("QF1-A");
 

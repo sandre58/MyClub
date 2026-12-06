@@ -117,7 +117,7 @@ public sealed class RoundTieFormatTests
         var stage = CreateCupStage(new TieFormat(2, true));
         var round = stage.AddRound("QF", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         // Act
         var act = () => stage.ReplaceRoundTieFormat(round.Id, new TieFormat(1, false), _clock);

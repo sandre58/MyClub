@@ -152,7 +152,7 @@ public sealed class DematerializeSwissLastRoundTests
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage);

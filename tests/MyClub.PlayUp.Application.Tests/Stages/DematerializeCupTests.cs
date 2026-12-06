@@ -183,7 +183,7 @@ public sealed class DematerializeCupTests
             _matches.Track(match);
         }
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => DematerializeCup.Execute(
             situation.Competition,

@@ -166,7 +166,7 @@ public sealed class ApplyDrawTests
         stage.AddRound("R1", _clock);
         var (draw, _) = PublishSlotDraw(stage, "A");
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -184,7 +184,7 @@ public sealed class ApplyDrawTests
         stage.AddRound("R1", _clock);
         var (draw, _) = PublishSlotDraw(stage, "A");
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
         stage.ClearDomainEvents();
 
@@ -203,7 +203,7 @@ public sealed class ApplyDrawTests
         stage.AddRound("R1", _clock);
         var (draw, _) = PublishSlotDraw(stage, "A");
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Complete(_clock);
         stage.ClearDomainEvents();
 
@@ -467,7 +467,7 @@ public sealed class ApplyDrawTests
         var draw = PublishGroupDraw(stage, entry, group.Id);
 
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);
@@ -492,7 +492,7 @@ public sealed class ApplyDrawTests
         var draw = PublishGroupDraw(stage, entry, group.Id);
 
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
         stage.ClearDomainEvents();
 

@@ -733,7 +733,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var hub = StructureViewAssembler.Assemble(
             competition,
@@ -789,7 +789,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
 
         var presentation = StructureViewAssembler.Assemble(
@@ -1096,7 +1096,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             _clock,
             [stage],
             planEntireRound: true);
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
 
         var presentation = StructureViewAssembler.Assemble(competition, [stage]).Stages[0]
             .MatchProductionPresentation!;
@@ -1126,7 +1126,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             _clock,
             [stage],
             planEntireRound: true);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];

@@ -638,7 +638,7 @@ internal static partial class ScenarioOrchestration
         }
 
         PrepareCompetition.Execute(competition, context.Clock);
-        StartStage.Execute(champ, context.Clock);
+        StartStage.ExecuteForLoadedMatches(champ, context.Clock, materialized.CreatedMatches);
         StartCompetition.Execute(competition, context.Clock);
 
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -860,6 +860,7 @@ internal static partial class ScenarioOrchestration
                 $"Expected 4 QF fixtures for prog-auto-place-mid, found {qfFixtures.Length}.");
         }
 
+        SeedLifecycle.RegisterMaterializedMatches(context, situation, qfMatches);
         situation
             .PrepareCompetition()
             .StartPrimaryStage()
@@ -1243,6 +1244,7 @@ internal static partial class ScenarioOrchestration
                 $"Expected 4 QF fixtures for cup-sf-running, found {qfFixtures.Length}.");
         }
 
+        SeedLifecycle.RegisterMaterializedMatches(context, situation, qfMatches);
         situation
             .PrepareCompetition()
             .StartPrimaryStage()
@@ -1261,7 +1263,8 @@ internal static partial class ScenarioOrchestration
             AdjacentPairKeys(pairCount: 2),
             situation.Stages,
             crossStageMatches: qfMatches);
-        SeedLifecycle.PrepareAndStartStage(context, competition, semi, situation.Stages);
+        SeedLifecycle.RegisterMaterializedMatches(context, situation, sfMatches);
+        SeedLifecycle.PrepareAndStartStage(context, competition, semi, situation.Stages, sfMatches);
         PlayMatches(context, competition, sfMatches, count: Math.Max(1, sfMatches.Count / 2));
 
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -1823,6 +1826,7 @@ internal static partial class ScenarioOrchestration
         }
 
         // SF stays Draft (from-slots opportunity). PrepareStage gates over situation.Stages.
+        SeedLifecycle.RegisterMaterializedMatches(context, situation, qfMatches);
         situation
             .PrepareCompetition()
             .StartPrimaryStage()
@@ -1914,7 +1918,7 @@ internal static partial class ScenarioOrchestration
                 $"Expected 16 R32 fixtures for coupe-de-france, found {r32Fixtures.Length}.");
         }
 
-        SeedLifecycle.PrepareAndStart(context, competition, roundOf32, allStages);
+        SeedLifecycle.PrepareAndStart(context, competition, roundOf32, allStages, r32Matches);
 
         PlayDecisiveMatches(context, competition, r32Matches);
         ApplyAllProgressions(context, roundOf32, r32Fixtures, r32Matches, allStages);
@@ -1963,7 +1967,7 @@ internal static partial class ScenarioOrchestration
             AdjacentPairKeys(pairCount: 1),
             allStages,
             crossStageMatches: semiMatches);
-        SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages);
+        SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages, finalMatches);
         PlayDecisiveMatches(context, competition, finalMatches);
 
         SeedLifecycle.CompleteAllRunning(context, competition, allStages);
@@ -2099,7 +2103,7 @@ internal static partial class ScenarioOrchestration
             AdjacentPairKeys(pairCount: 1),
             allStages,
             crossStageMatches: semiMatches);
-        SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages);
+        SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages, finalMatches);
         PlayDecisiveMatches(context, competition, finalMatches);
 
         SeedLifecycle.CompleteAllRunning(context, competition, allStages);
@@ -2222,7 +2226,7 @@ internal static partial class ScenarioOrchestration
             allStages,
             crossStageMatches: qfMatches);
         var sfFixtures = OrderedFixtures(semi, expectedCount: 2);
-        SeedLifecycle.PrepareAndStartStage(context, competition, semi, allStages);
+        SeedLifecycle.PrepareAndStartStage(context, competition, semi, allStages, sfMatches);
         PlayDecisiveMatches(context, competition, sfMatches);
         ApplyAllProgressions(context, semi, sfFixtures, sfMatches, allStages);
 
@@ -2240,8 +2244,8 @@ internal static partial class ScenarioOrchestration
             AdjacentPairKeys(pairCount: 1),
             allStages,
             crossStageMatches: sfMatches);
-        SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages);
-        SeedLifecycle.PrepareAndStartStage(context, competition, bronze, allStages);
+        SeedLifecycle.PrepareAndStartStage(context, competition, final, allStages, finalMatches);
+        SeedLifecycle.PrepareAndStartStage(context, competition, bronze, allStages, bronzeMatches);
         PlayDecisiveMatches(context, competition, finalMatches);
         PlayDecisiveMatches(context, competition, bronzeMatches);
 
@@ -2521,7 +2525,7 @@ internal static partial class ScenarioOrchestration
             crossStageMatches);
         var fixtures = OrderedFixtures(stage, expectedFixtures);
 
-        SeedLifecycle.PrepareAndStartStage(context, competition, stage, allStages);
+        SeedLifecycle.PrepareAndStartStage(context, competition, stage, allStages, matches);
         PlayDecisiveMatches(context, competition, matches);
         ApplyAllProgressions(context, stage, fixtures, matches, allStages);
         if (placeViaSlotDraw)
@@ -3643,7 +3647,7 @@ internal static partial class ScenarioOrchestration
         }
 
         PrepareCompetition.Execute(competition, context.Clock);
-        StartStage.Execute(champ, context.Clock);
+        StartStage.ExecuteForLoadedMatches(champ, context.Clock, materialized.CreatedMatches);
         StartCompetition.Execute(competition, context.Clock);
         champ.Suspend(context.Clock);
 
@@ -3756,8 +3760,8 @@ internal static partial class ScenarioOrchestration
                 "ctrl-o3-s8",
                 cancellationToken)
             .ConfigureAwait(false);
-        _ = SeedSlotDraw.ApplyCupSlotDrawAndMaterialize(context, competition, stage);
-        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
+        var matches = SeedSlotDraw.ApplyCupSlotDrawAndMaterialize(context, competition, stage);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage], matches);
         stage.Suspend(context.Clock);
         await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }

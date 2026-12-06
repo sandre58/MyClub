@@ -315,7 +315,7 @@ public sealed class ManualGroupSeatProjectionTests
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.MarkDrawNoSolution(draw.Id, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var seat = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         seat.SeatMode.Should().Be(GroupSeatModes.Editable);
@@ -332,7 +332,7 @@ public sealed class ManualGroupSeatProjectionTests
         var groupId = stage.Groups[0].Id;
         AssignEntryToGroup.Execute(stage, competition, groupId, entryId, [stage]);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var repeated = () => AssignEntryToGroup.Execute(stage, competition, groupId, entryId, [stage]);
         var error = repeated.Should().Throw<DomainException>().Which;

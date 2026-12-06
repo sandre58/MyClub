@@ -80,7 +80,7 @@ public sealed class StructureInboundCompositionAssemblerTests
 
         ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
         PrepareStage.Execute(champ, [source, champ], _clock);
-        StartStage.Execute(champ, _clock);
+        StartStage.Execute(champ, _clock, []);
 
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,

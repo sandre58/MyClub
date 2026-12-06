@@ -239,7 +239,7 @@ public sealed class StageFixtureTests
         stage.Prepare(_clock);
         if (locked is not StageStatus.Ready)
         {
-            stage.Start(_clock);
+            stage.Start(_clock, []);
         }
 
         switch (locked)

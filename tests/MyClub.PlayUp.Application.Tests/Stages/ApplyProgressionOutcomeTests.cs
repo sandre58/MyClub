@@ -358,7 +358,7 @@ public sealed class ApplyProgressionOutcomeTests
             _clock,
             [source, destination]);
         destination.Prepare(_clock);
-        destination.Start(_clock);
+        destination.Start(_clock, []);
         destination.Suspend(_clock);
 
         ApplyProgressionOutcome.Execute(source, fixtureId, [match], [source, destination], _clock);
@@ -388,7 +388,7 @@ public sealed class ApplyProgressionOutcomeTests
             _clock,
             [source, destination]);
         destination.Prepare(_clock);
-        destination.Start(_clock);
+        destination.Start(_clock, []);
         destination.Complete(_clock);
 
         var act = () => ApplyProgressionOutcome.Execute(

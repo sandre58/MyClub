@@ -186,7 +186,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var (draw, _) = PublishAndApplySlot(stage, "S1");
         stage.CancelDraw(draw.Id, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
 
@@ -203,7 +203,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var (draw, _) = PublishAndApplySlot(stage, "S1");
         stage.CancelDraw(draw.Id, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
 
         var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
@@ -372,7 +372,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var stage = CreateStage();
         var (draw, group, entry) = PublishApplyCancelGroup(stage, withMatchday: true);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
 

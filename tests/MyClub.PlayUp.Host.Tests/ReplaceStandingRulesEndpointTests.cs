@@ -173,7 +173,7 @@ public sealed class ReplaceStandingRulesEndpointTests(HostPostgresFixture fixtur
         var stage = Stage.Create(competition.Id, new StageName("Championship"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.AddStage(stage.Id, _clock);
 
         competitions.Add(competition);

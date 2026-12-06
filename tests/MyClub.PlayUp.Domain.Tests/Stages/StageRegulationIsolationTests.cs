@@ -239,7 +239,7 @@ public sealed class StageRegulationIsolationTests
     private Stage CreateRunning()
     {
         var stage = CreateReady();
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 }

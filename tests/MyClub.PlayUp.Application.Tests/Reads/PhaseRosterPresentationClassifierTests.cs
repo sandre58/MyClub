@@ -52,7 +52,7 @@ public sealed class PhaseRosterPresentationClassifierTests
         var (competition, groups, champ, stages) = BuildQualFormChampReadyPartial();
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, groups, stages, _clock);
         var materialized = MaterializeMatches.Execute(competition, groups, [], _clock, [groups]);
-        StartStage.Execute(groups, _clock);
+        StartStage.Execute(groups, _clock, []);
         groups.Status.Should().Be(StageStatus.Running);
 
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
@@ -76,7 +76,7 @@ public sealed class PhaseRosterPresentationClassifierTests
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         }
 
-        StartStage.Execute(groups, _clock);
+        StartStage.Execute(groups, _clock, []);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [groups.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)

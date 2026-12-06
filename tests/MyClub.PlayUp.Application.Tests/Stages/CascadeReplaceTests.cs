@@ -500,7 +500,7 @@ public sealed class CascadeReplaceTests
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddMatchday(1, _clock);
         PrepareStage.Execute(terminal, [league, terminal], _clock);
-        terminal.Start(_clock);
+        terminal.Start(_clock, []);
         terminal.Complete(_clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
 

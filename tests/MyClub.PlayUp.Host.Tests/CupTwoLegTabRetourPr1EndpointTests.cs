@@ -597,7 +597,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, Clock);
         stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, Clock);
         stage.Prepare(Clock);
-        stage.Start(Clock);
+        stage.Start(Clock, []);
         competition.Prepare(Clock);
         competition.Start(Clock);
 
@@ -624,7 +624,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         competition.AddStage(stage.Id, Clock);
         stage.AddMatchday(1, Clock);
         stage.Prepare(Clock);
-        stage.Start(Clock);
+        stage.Start(Clock, []);
         competition.Prepare(Clock);
         competition.Start(Clock);
         stages.Add(stage);
@@ -658,7 +658,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
             Clock);
         stage.AddMatchday(1, Clock);
         stage.Prepare(Clock);
-        stage.Start(Clock);
+        stage.Start(Clock, []);
         competition.Prepare(Clock);
         competition.Start(Clock);
         stages.Add(stage);
@@ -696,7 +696,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, Clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, Clock);
         stage.Prepare(Clock);
-        stage.Start(Clock);
+        stage.Start(Clock, []);
         competition.Prepare(Clock);
         competition.Start(Clock);
         stages.Add(stage);

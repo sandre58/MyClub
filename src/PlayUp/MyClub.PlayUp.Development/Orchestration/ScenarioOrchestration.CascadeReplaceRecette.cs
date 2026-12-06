@@ -204,7 +204,7 @@ internal static partial class ScenarioOrchestration
         terminal.AddResolvedPopulationEntry(side, context.Clock);
         terminal.AssignEntryToSlot("Finalist", side, [terminal]);
         PrepareStage.Execute(terminal, [league, terminal], context.Clock);
-        terminal.Start(context.Clock);
+        terminal.Start(context.Clock, []);
         terminal.Complete(context.Clock);
         leagueMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
         SeedLifecycle.PrepareAndStart(context, competition, league, [league, terminal]);

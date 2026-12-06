@@ -158,7 +158,7 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
             situation.TrackMatch(match);
         }
 
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return stage.Id;
     }

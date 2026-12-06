@@ -369,7 +369,7 @@ public sealed class RedoDrawTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         AssertBlocked(() => RedoDraw.Execute(stage, draw.Id, _clock, [stage]), StageErrorCodes.StructureLocked);
         stage.GetDraw(draw.Id).Status.Should().Be(DrawStatus.Published);

@@ -66,7 +66,7 @@ public sealed class GenerateNextRoundEndpointTests(HostPostgresFixture fixture)
         stage.SetSwissSettings(new SwissSettings(3));
         competition.AddStage(stage.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
 

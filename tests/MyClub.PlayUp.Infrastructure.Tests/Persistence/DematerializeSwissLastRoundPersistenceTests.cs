@@ -56,7 +56,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             }
 
             stage.Prepare(_clock);
-            stage.Start(_clock);
+            stage.Start(_clock, []);
             competition.Prepare(_clock);
             competition.Start(_clock);
             stageId = stage.Id;

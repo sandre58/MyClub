@@ -48,12 +48,14 @@ public sealed class DraftUnderRunningAuthoringTests
     public void Cup_qf_sf_aval_Draft_keeps_ready_operational_actions_while_competition_Running()
     {
         var competition = CreateCompetition.Execute("cup-qf-sf", _clock);
-        competition.AddEntry(TeamId.New(), "A", _clock);
-        competition.AddEntry(TeamId.New(), "B", _clock);
+        var entries = Enumerable.Range(0, 4)
+            .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
+            .ToArray();
         var quarter = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Quart de finale"), _clock);
         var semi = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Demi-finale"), _clock);
+        FillCupEntryRound(quarter, entries, _clock);
         quarter.Prepare(_clock);
-        quarter.Start(_clock);
+        quarter.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -99,7 +101,7 @@ public sealed class DraftUnderRunningAuthoringTests
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Poules"), _clock);
         var finale = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Finale"), _clock);
         groups.Prepare(_clock);
-        groups.Start(_clock);
+        groups.Start(_clock, []);
         groups.Complete(_clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -159,7 +161,7 @@ public sealed class DraftUnderRunningAuthoringTests
         competition.AddEntry(TeamId.New(), "A", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -178,12 +180,14 @@ public sealed class DraftUnderRunningAuthoringTests
     public void Downstream_cup_Draft_omits_extras_and_application_denies_them(CompetitionStatus liveStatus)
     {
         var competition = CreateCompetition.Execute($"cup-extras-{liveStatus}", _clock);
-        competition.AddEntry(TeamId.New(), "A", _clock);
-        competition.AddEntry(TeamId.New(), "B", _clock);
+        var entries = Enumerable.Range(0, 4)
+            .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
+            .ToArray();
         var quarter = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Quart de finale"), _clock);
         var semi = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Demi-finale"), _clock);
+        FillCupEntryRound(quarter, entries, _clock);
         quarter.Prepare(_clock);
-        quarter.Start(_clock);
+        quarter.Start(_clock, []);
         GoLive(competition, liveStatus);
 
         var view = StructureViewAssembler.Assemble(competition, [quarter, semi]);
@@ -208,7 +212,7 @@ public sealed class DraftUnderRunningAuthoringTests
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Poules"), _clock);
         var finale = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Finale"), _clock);
         groups.Prepare(_clock);
-        groups.Start(_clock);
+        groups.Start(_clock, []);
         groups.Complete(_clock);
         GoLive(competition, liveStatus);
 
@@ -255,7 +259,7 @@ public sealed class DraftUnderRunningAuthoringTests
         competition.AddEntry(TeamId.New(), "A", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
         competition.Suspend(_clock);
@@ -320,6 +324,15 @@ public sealed class DraftUnderRunningAuthoringTests
         {
             act.Should().Throw<ApplicationFailureException>()
                 .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        }
+    }
+
+    private static void FillCupEntryRound(Stage stage, IReadOnlyList<EntryId> entries, IClock clock)
+    {
+        var index = 0;
+        foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
+        {
+            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock);
         }
     }
 }

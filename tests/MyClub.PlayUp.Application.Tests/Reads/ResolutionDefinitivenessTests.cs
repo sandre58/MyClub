@@ -663,7 +663,7 @@ public sealed class ResolutionDefinitivenessTests
 
         if (stage.Status == StageStatus.Ready)
         {
-            stage.Start(Clock);
+            stage.Start(Clock, []);
         }
 
         switch (status)

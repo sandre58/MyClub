@@ -91,7 +91,7 @@ public sealed class RevertStageEndpointTests(HostPostgresFixture fixture)
             situation.TrackMatch(match);
         }
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return (stage.Id, materialized.CreatedMatches.Count);
     }

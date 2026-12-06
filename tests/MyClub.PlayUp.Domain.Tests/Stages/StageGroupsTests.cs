@@ -179,7 +179,7 @@ public sealed class StageGroupsTests
     public void AssignEntryToGroup_in_Running_is_rejected()
     {
         var stage = CreateReadyPoules();
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         var act = () => stage.AssignEntryToGroup(stage.Groups[0].Id, EntryId.New());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
@@ -195,7 +195,7 @@ public sealed class StageGroupsTests
         stage.AssignEntryToGroup(group.Id, EntryId.New());
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => stage.RemoveEntryFromGroup(group.Id, entryId);
 
@@ -250,7 +250,7 @@ public sealed class StageGroupsTests
         stage.AssignEntryToGroup(group.Id, EntryId.New());
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => stage.RemoveDrawEntryFromGroup(group.Id, entryId);
 

@@ -120,7 +120,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var hub = StructureViewAssembler.Assemble(
             competition,

@@ -25,7 +25,7 @@ public sealed class StageSwissDematerializationTests
         var stage = Stage.Create(competitionId, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3));
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var matchday = stage.AddSwissRoundMatchday(_clock);
         var fixture = stage.AddSwissRoundFixture(matchday.Id, _clock);
@@ -51,7 +51,7 @@ public sealed class StageSwissDematerializationTests
         var stage = Stage.Create(CompetitionId.New(), new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(2));
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Complete(_clock);
 
         var act = () => stage.RemoveSwissRoundMaterialization(1, _clock);

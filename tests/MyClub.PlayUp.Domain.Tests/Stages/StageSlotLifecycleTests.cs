@@ -62,7 +62,7 @@ public sealed class StageSlotLifecycleTests
         stage.AddFixture(stage.Rounds[0].Id, _clock, "QF1-A", "QF1-B", "P1");
         stage.Prepare(_clock);
 
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
@@ -79,7 +79,7 @@ public sealed class StageSlotLifecycleTests
         stage.AssignEntryToSlot("QF1-B", b, [stage]);
         stage.Prepare(_clock);
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         stage.Status.Should().Be(StageStatus.Running);
     }
@@ -105,7 +105,7 @@ public sealed class StageSlotLifecycleTests
         stage.AssignEntryToSlot("SF1-B", b, [stage]);
         stage.Prepare(_clock);
 
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
@@ -121,7 +121,7 @@ public sealed class StageSlotLifecycleTests
         stage.AddRound("QF", _clock);
         stage.Prepare(_clock);
 
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         stage.Status.Should().Be(StageStatus.Running);
     }

@@ -38,23 +38,20 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     }
 
     [Fact]
-    public void Domain_Start_mono_round_cup_without_slotted_fixtures_KnownDefect_allows_all_empty_entry_slots()
+    public void Domain_Start_mono_round_cup_without_slotted_fixtures_rejects_all_empty_entry_slots()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : refuser le démarrage tant qu'aucune paire du tour d'entrée n'est jouable
-        // (aligné sur la garde CupShape / StageStartReadinessGuard applicatif).
         var stage = CreateMonoRoundCupWithoutSlottedFixtures(bracketSize: 8);
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
         stage.Prepare(_clock);
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
-        act.Should().NotThrow();
-        stage.Status.Should().Be(StageStatus.Running);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
 
     [Fact]
-    public void Domain_Start_mono_round_cup_with_slotted_fixtures_allows_start_when_only_one_pair_is_playable()
+    public void Domain_Start_mono_round_cup_rejects_when_only_one_entry_pair_is_filled()
     {
         var stage = CreateMonoRoundCupWithoutSlottedFixtures(bracketSize: 8);
         var pair = stage.BracketPairs[0];
@@ -65,43 +62,40 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
         _ = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
-        stage.Status.Should().Be(StageStatus.Running);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
 
     [Fact]
-    public void Domain_Start_cup_tree_without_slotted_fixtures_KnownDefect_allows_all_empty_entry_slots()
+    public void Domain_Start_cup_tree_without_slotted_fixtures_rejects_all_empty_entry_slots()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : appliquer la règle CupShape même sans fixture positionnelle matérialisée.
         var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 1);
         stage.HasCupShape.Should().BeTrue();
         HasSlottedFixtures(stage).Should().BeFalse();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
         stage.Prepare(_clock);
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
-        act.Should().NotThrow();
-        stage.Status.Should().Be(StageStatus.Running);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
 
     [Fact]
-    public void Domain_Start_cup_tree_multi_round_without_slotted_fixtures_KnownDefect_allows_all_empty_entry_slots()
+    public void Domain_Start_cup_tree_multi_round_without_slotted_fixtures_rejects_all_empty_entry_slots()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : appliquer la règle CupShape même sans fixture positionnelle (indépendamment du nombre de tours).
         var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 2);
         stage.CupShape!.RoundCount.Should().Be(2);
         HasSlottedFixtures(stage).Should().BeFalse();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
         stage.Prepare(_clock);
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
-        act.Should().NotThrow();
-        stage.Status.Should().Be(StageStatus.Running);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
 
     [Fact]
@@ -113,7 +107,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
         stage.Prepare(_clock);
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.NotReady);

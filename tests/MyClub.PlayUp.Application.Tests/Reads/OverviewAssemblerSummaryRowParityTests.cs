@@ -153,7 +153,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         match.Start(_clock);
         match.Finish(

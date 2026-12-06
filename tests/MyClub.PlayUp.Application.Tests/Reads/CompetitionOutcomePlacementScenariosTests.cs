@@ -309,7 +309,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         scenario.Competition.Prepare(_clock);
         scenario.Competition.Start(_clock);
         scenario.Stage.Prepare(_clock);
-        scenario.Stage.Start(_clock);
+        scenario.Stage.Start(_clock, []);
     }
 
     private void CompleteCompetition(PlacementScenario scenario, bool completeStage = true)
@@ -323,7 +323,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         if (scenario.Stage.Status == StageStatus.Draft)
         {
             scenario.Stage.Prepare(_clock);
-            scenario.Stage.Start(_clock);
+            scenario.Stage.Start(_clock, []);
         }
 
         if (completeStage

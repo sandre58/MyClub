@@ -74,6 +74,20 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
+    public async Task Start_when_cup_entry_round_incomplete_returns_400_StartBlockedIncompleteEntryRoundAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var stageId = await SeedReadyCupWithEmptyEntrySlotsAsync(factory);
+
+        using var client = factory.CreateClient();
+        using var response = await client.PostAsync(StartUri(stageId), content: null);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        GetCode(problem!).Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
+    }
+
+    [IntegrationFact]
     public async Task Start_when_Draft_returns_409_ProblemDetailsAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -125,6 +139,17 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
 
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return stage.Id;
+    }
+
+    private async Task<StageId> SeedReadyCupWithEmptyEntrySlotsAsync(PlayUpWebApplicationFactory factory)
+    {
+        using var scope = factory.Services.CreateScope();
+        var situation = TestCompetition.Create("Coupe Start Incomplete", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.Cup(4))
+            .PreparePrimaryStage();
+        await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
+        return situation.RequirePrimaryStage().Id;
     }
 
     private async Task<StageId> SeedReadyUnmaterializedChampionshipAsync(PlayUpWebApplicationFactory factory)

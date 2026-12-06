@@ -28,7 +28,7 @@ public sealed class StageMaterializeGuardTests
             .WithStructure(StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
         var stage = situation.RequirePrimaryStage();
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.CupShape.Should().NotBeNull();
         stage.Status.Should().Be(StageStatus.Running);
 
@@ -49,7 +49,7 @@ public sealed class StageMaterializeGuardTests
         stage.AddSlot("SF1-B");
         stage.SeedEntryRoundBracketPairs();
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.CupShape.Should().BeNull();
 
         var act = () => StageMaterializeGuard.EnsureCupStageMaterializable(stage);

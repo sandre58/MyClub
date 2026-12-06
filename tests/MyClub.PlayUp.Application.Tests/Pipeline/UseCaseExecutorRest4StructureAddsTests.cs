@@ -105,7 +105,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     {
         var scenario = CreateDraftCupStage();
         PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
-        StartStage.Execute(scenario.Stage, _clock);
+        StartStage.Execute(scenario.Stage, _clock, []);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
         competitions
@@ -204,7 +204,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     {
         var scenario = CreateDraftChampionship();
         PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
-        StartStage.Execute(scenario.Stage, _clock);
+        StartStage.Execute(scenario.Stage, _clock, []);
         CompleteStage.Execute(scenario.Stage, [], _clock);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);

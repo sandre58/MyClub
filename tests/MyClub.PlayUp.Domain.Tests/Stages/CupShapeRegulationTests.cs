@@ -52,7 +52,7 @@ public sealed class CupShapeRegulationTests
         var pair = stage.BracketPairs.First(pair => pair.RoundNumber == 1);
         var fixture = stage.AddFixtureForMatchProduction(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => stage.RemoveFixtureForMatchProduction(fixture.Id, _clock);
 

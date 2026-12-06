@@ -335,7 +335,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             [],
             _clock,
             [stage]);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,

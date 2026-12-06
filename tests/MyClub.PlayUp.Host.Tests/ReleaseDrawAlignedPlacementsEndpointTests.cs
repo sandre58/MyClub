@@ -146,7 +146,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         if (running)
         {
             stage.Prepare(_clock);
-            stage.Start(_clock);
+            stage.Start(_clock, []);
         }
 
         competition.AddStage(stage.Id, _clock);
