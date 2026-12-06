@@ -75,8 +75,10 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       expectedEntryId: null,
     });
     await apiOk(request, 'POST', `/stages/${stageId}/prepare`);
+    await apiOk(request, 'POST', `/competitions/${competitionId}/prepare`);
     const materialize = await request.post(
       `${playUpApiBase()}/stages/${stageId}/matches/materialize-from-slots`,
+      { data: { planEntireRound: true } },
     );
     expect(materialize.ok()).toBeTruthy();
     const materializeBody = (await materialize.json()) as {
