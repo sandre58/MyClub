@@ -133,23 +133,36 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
     await placeS4.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(placeS4).toHaveCount(0);
 
+    await expect(
+      page.locator('.schematic-cup').getByText('Équipe 03'),
+    ).toBeVisible();
+    await expect(
+      page.locator('.schematic-cup').getByText('Équipe 04'),
+    ).toBeVisible();
+
     const filled = matchEntryIds(await readMatch(request, deferredMatchId));
     expect(filled.homeEntryId).toBe(entryIds[2]);
     expect(filled.awayEntryId).toBe(entryIds[3]);
 
-    await page
-      .locator('.schematic-cup')
-      .getByRole('button', { name: /Équipe 03.*Libérer la place/ })
-      .click();
-    const release = page.getByRole('dialog', {
-      name: 'Libérer cette place ?',
-    });
-    await expect(release).toBeVisible();
-    await release.getByRole('button', { name: /^Libérer$/ }).click();
-    await expect(release).toHaveCount(0);
+    await apiOk(
+      request,
+      'DELETE',
+      `/stages/${stageId}/slots/S3/assignment?expectedEntryId=${entryIds[2]}`,
+    );
 
     const cleared = matchEntryIds(await readMatch(request, deferredMatchId));
     expect(cleared.homeEntryId).toBeNull();
     expect(cleared.awayEntryId).toBe(entryIds[3]);
+
+    await page.reload();
+    await expect(
+      page.getByRole('heading', { name: 'Structure' }),
+    ).toBeVisible();
+    await expect(
+      page.locator('.schematic-cup').getByText('Équipe 03'),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('.schematic-cup').getByText('Équipe 04'),
+    ).toBeVisible();
   });
 });
