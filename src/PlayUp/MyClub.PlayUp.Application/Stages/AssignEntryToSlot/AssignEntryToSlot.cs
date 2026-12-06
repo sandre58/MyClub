@@ -29,10 +29,12 @@ public static class AssignEntryToSlot
         EntryId entryId,
         EntryId? expectedEntryId,
         IReadOnlyList<Stage> competitionStages,
+        IClock clock,
         IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
+        ArgumentNullException.ThrowIfNull(clock);
 
         if (string.IsNullOrWhiteSpace(slotKey))
         {
@@ -66,6 +68,12 @@ public static class AssignEntryToSlot
             entryId,
             competitionStages,
             MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
+
+        if (stageMatches is not null)
+        {
+            DeferredMatchParticipantFill.FillSlot(stage, slotKey, entryId, stageMatches, clock);
+        }
+
         return true;
     }
 }

@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// <remarks>
 /// Cup: BracketPair slot occupants vs attached Fixture matches (final simulated pair state).
 /// Groups draw removal still refuses an entry that appears on an attached match.
-/// Manual clear refuses when the stage has any attached match; manual assign refuses when the target group has one.
+/// Manual cup clear with match participant unresolve keeps pairs coherent; groups draw removal still refuses an entry on an attached match.
 /// </remarks>
 public static class MaterializedOpponentCoherence
 {

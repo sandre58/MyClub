@@ -9,9 +9,9 @@
 | Topic | Decision |
 |-------|----------|
 | **R0 complete** | Every canonical entry-round pair P* has two distinct `EntryId` (family A). Family B empty (no Cup BYE in scope). Family C for progression-only downstream, not entry-round gaps on upstream mono-tour. |
-| **Q1 Start** | **1a** — refuse `StartStage` while R0 is incomplete per above. |
-| **Q2 Mutability** | **2a** — confirm D2 (freeze when any match attached, including Ready). |
-| **Q3 Recovery** | Nominal: do not materialize before R0 ready. **Revert to Ready** supported (does not alone restore placement). **Dematerialize in Ready** supported (C2 backend + SPA validated). Revert to Draft not nominal recovery. |
+| **Q1 Start** | **1a** — refuse `StartStage` while R0 is incomplete per above. *(Domain `Stage.Start`, `StartStage.Execute`, seeds S5–S7: PR 3.)* |
+| **Q2 Mutability** | **2a** — confirm D2; **exception #231** — placement, clear, draw on incomplete **entry round** (cup tree included); match sync on placement/clear; freeze once a match has started. |
+| **Q3 Recovery** | Nominal: do not materialize before R0 ready. **Deferred entry matches** allowed while R0 incomplete (**écart assumé**, Stéphane 2026-12-06); **Start** still blocked until R0 complete. **Revert to Ready** supported (does not alone restore placement). **Dematerialize in Ready** supported (C2 backend + SPA validated). Revert to Draft not nominal recovery. |
 | **UX** | Warn before materialize + signal incomplete R0 (independent of Q1). |
 | **BYE** | Out of functional scope for this decision; no implicit BYE; future Cup BYE = separate arbitration. |
 

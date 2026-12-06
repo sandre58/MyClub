@@ -32,7 +32,8 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var act = () => ClearSlotAssignment.Execute(
             stage,
             protectedSlot,
-            stage.FindSlot(protectedSlot)!.EntryId);
+            stage.FindSlot(protectedSlot)!.EntryId,
+            _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
@@ -63,7 +64,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var placement = draw.Resolution.SlotResults.First(r => r.SlotKey == protectedSlot);
 
-        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId, [stage], null)
+        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId, [stage], _clock, null)
             .Should().BeFalse();
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(placement.EntryId);
@@ -93,7 +94,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         DrawAppliedState.IsApplied(draw, stage).Should().BeFalse();
         draw.Resolution.SlotResults.Should().Contain(r => r.SlotKey == protectedSlot);
 
-        ClearSlotAssignment.Execute(stage, protectedSlot, stage.FindSlot(protectedSlot)!.EntryId);
+        ClearSlotAssignment.Execute(stage, protectedSlot, stage.FindSlot(protectedSlot)!.EntryId, _clock);
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().BeNull();
     }
@@ -109,7 +110,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var appliedEntries = draw.Resolution.SlotResults.Select(r => r.EntryId).ToHashSet();
         var freeEntry = entryIds.First(id => !appliedEntries.Contains(id));
-        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, expectedEntryId: null, [stage], null);
+        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, expectedEntryId: null, [stage], _clock, null);
 
         stage.FindSlot(outsideSlot)!.EntryId.Should().Be(freeEntry);
     }
@@ -126,7 +127,8 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var act = () => ClearSlotAssignment.Execute(
             stage,
             protectedSlot,
-            stage.FindSlot(protectedSlot)!.EntryId);
+            stage.FindSlot(protectedSlot)!.EntryId,
+            _clock);
 
         act.Should().NotThrow<ApplicationFailureException>();
     }
@@ -176,7 +178,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, [stage], [match]);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, [stage], _clock, [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);

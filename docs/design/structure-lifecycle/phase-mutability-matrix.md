@@ -13,7 +13,7 @@
 | ID | Rule |
 |----|------|
 | **D1** | Upstream exit edits allowed in Ready only if no **Ready** consumer is made inconsistent; otherwise **block** and name phases to revert to Draft (**no auto-cascade**). |
-| **D2** | When **any match is materialized** on the stage, deny operational/structural edits that would desync production (explicit allow-list per capability). |
+| **D2** | When **any match is materialized** on the stage, deny operational/structural edits that would desync production (explicit allow-list per capability). **Cup Ready:** while the **entry round is incomplete**, **placement**, **clear**, and **draw** stay allowed; attached matches are updated on placement/clear; edits are refused once **any match has started** (Live/Finished). |
 | **D3** | **Integrity** stays blocking for Prepare and is revalidated after relevant mutations; **operational completeness** may warn in Draft and block at Materialize; **business (M)** codes classified explicitly (see Open #2). |
 | **D4** | Frozen in Ready: match / standing / confrontation rules. **Draw** remains operational (`DrawRules` + workflow). |
 
@@ -41,7 +41,7 @@ Capabilities are **orthogonal axes**; avoid a single guard “match exists ⇒ d
 |------------|-----------------|-------|----------------------------|--------------------|---------------|
 | `structuralAuthoring` | All | Allow | **Deny** (D4 form) | Deny | Deny (non-Swiss structure) |
 | `gameRegulation` | All | Allow | **Deny** (D4) | Deny | Standing exception after Start (existing) |
-| `operationalEntries` | All | Allow | **Allow** (target) | **Deny** (D2) | **Deny** (D2) |
+| `operationalEntries` | All | Allow | **Allow** (target) | **Deny** (D2); **Cup exception** while entry round incomplete (#231, extended to cup tree) | **Deny** (D2) |
 | `operationalExits` | All | Allow | **Allow** + D1 (target) | Deny | Deny |
 | `operationalAttribution` | KO/Cup | Allow | Allow (target) | Deny | Deny |
 | `operationalPlacement` | Cup (+ gates) | Allow | Allow (target) | Deny (+ F1 snapshots today) | Deny |
@@ -196,7 +196,7 @@ D2 unchanged for Cup / Championship / Groups. Swiss uses a **separate capability
 |------------|-----------------------------------|------------------|
 | `swissProgressiveRound` | **Allow** — `GenerateNextRoundAsync` ([`GenerateNextRound`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/GenerateNextRound/GenerateNextRound.cs): Running, `IsRosterComplete`, round ≤ K) | N/A |
 | `dematerializeSwissLastRound` | **Allow** in scope — [`DematerializeSwissLastRound`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/Dematerialization/DematerializeSwissLastRound.cs) + [`DematerializationCapability.EvaluateSwiss`](../../../src/PlayUp/MyClub.PlayUp.Application/Stages/Dematerialization/DematerializationCapability.cs) | Full-phase dematerialize per format |
-| `operationalEntries` / exits / placement / draw | **Deny** (structure locked Ready/Running except Swiss progressive APIs) | Deny when production present (D2) |
+| `operationalEntries` / exits / placement / draw | **Deny** (structure locked Ready/Running except Swiss progressive APIs) | Deny when production present (D2); **Cup Ready** allow-list for placement/clear/draw while entry round incomplete (matches synced; refuse when a match has started) |
 | `gameRegulation` after Start | Standing replace still allowed (existing) | Same |
 
 Tests to preserve: [`GenerateNextRoundTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/GenerateNextRoundTests.cs), [`DematerializeSwissLastRoundTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/DematerializeSwissLastRoundTests.cs).

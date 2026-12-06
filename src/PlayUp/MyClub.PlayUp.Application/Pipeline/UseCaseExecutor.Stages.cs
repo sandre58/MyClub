@@ -744,6 +744,7 @@ public sealed partial class UseCaseExecutor
                     entryId,
                     expectedEntryId,
                     competitionStages,
+                    clock,
                     stageMatches);
                 if (mutated)
                 {
@@ -775,7 +776,7 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var mutated = ClearSlotAssignment.Execute(stage, slotKey, expectedEntryId, stageMatches);
+                var mutated = ClearSlotAssignment.Execute(stage, slotKey, expectedEntryId, clock, stageMatches);
                 if (mutated)
                 {
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
