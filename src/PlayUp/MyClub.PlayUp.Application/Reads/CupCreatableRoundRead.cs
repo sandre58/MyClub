@@ -65,7 +65,7 @@ internal static class CupCreatableRoundRead
     {
         if (TryResolveCreatableRound(stage, pairContext) is { } active)
         {
-            return active;
+            return ExpandScopeWithParallelThirdPlaceWhenEligible(stage, active, pairContext);
         }
 
         if (stage.CupShape is { } shape)
@@ -164,17 +164,24 @@ internal static class CupCreatableRoundRead
             return 0;
         }
 
-        var remaining = CountRemainingMatchSlotsToCreate(
+        var scope = ExpandScopeWithParallelThirdPlaceWhenEligible(stage, primary, pairContext);
+        return CountRemainingMatchSlotsToCreate(
             stage,
-            primary,
+            scope,
             competition,
             competitionStages,
             phaseMutable,
             pairContext);
-        if (stage.CupShape is not { ThirdPlaceEnabled: true }
-            || primary.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber)
+    }
+
+    private static Scope ExpandScopeWithParallelThirdPlaceWhenEligible(
+        Stage stage,
+        Scope primary,
+        CupBracketPairMaterialization.ResolutionContext? pairContext)
+    {
+        if (stage.CupShape is not { ThirdPlaceEnabled: true } shape)
         {
-            return remaining;
+            return primary;
         }
 
         if (!CupTreeMaterializationPrerequisites.AllowsMaterializingCupRound(
@@ -182,24 +189,38 @@ internal static class CupCreatableRoundRead
                 CupShape.ThirdPlaceRoundNumber,
                 pairContext))
         {
-            return remaining;
+            return primary;
         }
 
         var thirdPlacePairs = PairsInCupRound(stage, CupShape.ThirdPlaceRoundNumber);
-        if (thirdPlacePairs.Count == 0)
+        var finalPairs = PairsInCupRound(stage, shape.RoundCount);
+        if (thirdPlacePairs.Count == 0 || finalPairs.Count == 0)
         {
-            return remaining;
+            return primary;
         }
 
-        var thirdPlaceScope = new Scope(CupShape.ThirdPlaceRoundNumber, thirdPlacePairs);
-        remaining += CountRemainingMatchSlotsToCreate(
-            stage,
-            thirdPlaceScope,
-            competition,
-            competitionStages,
-            phaseMutable,
-            pairContext);
-        return remaining;
+        if (primary.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber)
+        {
+            return MergeScopePairs(primary.CupTreeRoundNumber, finalPairs, thirdPlacePairs);
+        }
+
+        if (primary.CupTreeRoundNumber != shape.RoundCount)
+        {
+            return primary;
+        }
+
+        return MergeScopePairs(primary.CupTreeRoundNumber, primary.Pairs, thirdPlacePairs);
+    }
+
+    private static Scope MergeScopePairs(
+        int? cupTreeRoundNumber,
+        IReadOnlyList<BracketPair> first,
+        IReadOnlyList<BracketPair> second)
+    {
+        var pairs = new List<BracketPair>(first.Count + second.Count);
+        pairs.AddRange(first);
+        pairs.AddRange(second);
+        return new Scope(cupTreeRoundNumber, pairs);
     }
 
     private static IEnumerable<int> RoundNumbersInMaterializeOrder(CupShape shape)

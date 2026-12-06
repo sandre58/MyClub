@@ -582,7 +582,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Cup_explicit_topology_entry_round_gauge_counts_slot_resolved_pairs_not_skeleton_confrontations()
+    public void Cup_explicit_bracket_topology_prerequisite_gauge_uses_entry_round_pair_placement_progress()
     {
         var competition = CreateCompetition.Execute("SF explicit", _clock);
         for (var i = 0; i < 4; i++)

@@ -262,7 +262,7 @@ public sealed class StructureMaterializeAssemblerTests
     }
 
     [Fact]
-    public void Cup_does_not_flag_incomplete_entry_round_when_pair_placement_is_full_before_team_resolution()
+    public void Cup_SF_with_progression_fed_slot_reports_single_canonical_entry_pair_complete_for_start()
     {
         var competition = CreateCompetition.Execute("Cup SF placement", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
