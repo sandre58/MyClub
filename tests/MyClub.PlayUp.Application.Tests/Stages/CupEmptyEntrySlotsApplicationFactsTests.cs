@@ -93,21 +93,19 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
     }
 
     [Fact]
-    public void Manual_assign_after_deferred_materialize_KnownDefect_does_not_fill_match_participants()
+    public void Manual_assign_after_deferred_materialize_fills_match_participants()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : AssignEntryToSlot propage l'entrée vers les matchs matérialisés (comme ApplyDraw + DeferredMatchParticipantFill).
         var (stage, deferredMatch, slotA, slotB, entryA, entryB) = SeedDeferredSemiFinalPair();
         var matches = new List<Match> { deferredMatch };
 
-        AssignEntryToSlot.Execute(stage, slotA, entryA, expectedEntryId: null, [stage], matches);
-        AssignEntryToSlot.Execute(stage, slotB, entryB, expectedEntryId: null, [stage], matches);
+        AssignEntryToSlot.Execute(stage, slotA, entryA, expectedEntryId: null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, slotB, entryB, expectedEntryId: null, [stage], _clock, matches);
 
         stage.FindSlot(slotA)!.EntryId.Should().Be(entryA);
         stage.FindSlot(slotB)!.EntryId.Should().Be(entryB);
-        deferredMatch.HomeEntryId.Should().BeNull();
-        deferredMatch.AwayEntryId.Should().BeNull();
-        deferredMatch.ParticipantsResolved.Should().BeFalse();
+        deferredMatch.HomeEntryId.Should().Be(entryA);
+        deferredMatch.AwayEntryId.Should().Be(entryB);
+        deferredMatch.ParticipantsResolved.Should().BeTrue();
     }
 
     [Fact]
@@ -171,6 +169,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             entries[2],
             expectedEntryId: null,
             [stage],
+            _clock,
             null);
         actAssign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);

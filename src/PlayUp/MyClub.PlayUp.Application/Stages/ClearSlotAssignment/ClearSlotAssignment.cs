@@ -28,9 +28,11 @@ public static class ClearSlotAssignment
         Stage stage,
         string slotKey,
         EntryId? expectedEntryId,
+        IClock clock,
         IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(clock);
 
         if (string.IsNullOrWhiteSpace(slotKey))
         {
@@ -58,6 +60,18 @@ public static class ClearSlotAssignment
 
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
         StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, slotKey);
+
+        var key = slot.SlotKey;
+        if (!stage.DirectAssignments.Any(assignment =>
+                string.Equals(assignment.SlotKey, key, StringComparison.Ordinal)))
+        {
+            return false;
+        }
+
+        if (stageMatches is not null)
+        {
+            DeferredMatchParticipantFill.ClearSlot(stage, slotKey, stageMatches, clock);
+        }
 
         var before = slot.EntryId;
         stage.ClearSlotAssignment(
