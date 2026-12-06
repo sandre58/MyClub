@@ -23,7 +23,7 @@ public sealed class CtrlO3MatRecetteScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "S1–S4 competitions for materialize/dematerialize assertions when phase or competition is Suspended.";
+        "S1–S8 CTRL-O3-MAT recette: S1–S4 and S8 Suspended production gate; S5–S7 Cup Ready (bracket/population Δ-O3-1).";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Operational;

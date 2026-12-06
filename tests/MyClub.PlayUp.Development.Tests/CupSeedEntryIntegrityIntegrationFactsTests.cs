@@ -23,17 +23,35 @@ namespace MyClub.PlayUp.Development.Tests;
 [Trait("Category", "Integration")]
 public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgresFixture fixture)
 {
+    /// <summary>
+    /// Same cup predicate as <c>StructureSkeleton.InferFormat</c> (without referencing internal API).
+    /// </summary>
+    private static bool IsCupPhase(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
+
+    private static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage)
+    {
+        if (stage.CupShape is not null)
+        {
+            return
+            [
+                .. stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
+            ];
+        }
+
+        if (stage.BracketPairs.Count > 0)
+        {
+            return [.. stage.BracketPairs];
+        }
+
+        return [];
+    }
+
     private static int CountEmptyEntrySlots(Stage stage) =>
         EntryRoundSlotKeys(stage).Count(key => stage.FindSlot(key)!.EntryId == null);
 
     private static IReadOnlyList<Match> EntryRoundMatchesMissingParticipants(Stage stage, IReadOnlyList<Match> matches)
     {
-        var fixtures = stage.Rounds
-            .SelectMany(round => round.Fixtures)
-            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey))
-            .Where(fixture => stage.BracketPairs.Any(pair =>
-                pair.PairKey == fixture.BracketPairKey && pair.RoundNumber == 1 && !pair.IsThirdPlace))
-            .ToArray();
+        var fixtures = EntryRoundFixtures(stage).ToArray();
         if (fixtures.Length == 0)
         {
             return [];
@@ -48,15 +66,52 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         ];
     }
 
+    private static IEnumerable<Fixture> EntryRoundFixtures(Stage stage)
+    {
+        var bracketFixtures = stage.Rounds
+            .SelectMany(round => round.Fixtures)
+            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey))
+            .Where(fixture => EntryRoundPairs(stage).Any(pair => pair.PairKey == fixture.BracketPairKey));
+        var collected = bracketFixtures.ToArray();
+        if (collected.Length > 0)
+        {
+            return collected;
+        }
+
+        if (!IsCupPhase(stage))
+        {
+            return [];
+        }
+
+        var entryRound = stage.Rounds.FirstOrDefault();
+        return entryRound?.Fixtures ?? [];
+    }
+
     private static IEnumerable<string> EntryRoundSlotKeys(Stage stage)
     {
-        var pairs = stage.CupShape is not null
-            ? stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
-            : stage.BracketPairs;
-        foreach (var pair in pairs)
+        var pairs = EntryRoundPairs(stage);
+        if (pairs.Count > 0)
         {
-            yield return pair.SlotAKey;
-            yield return pair.SlotBKey;
+            foreach (var pair in pairs)
+            {
+                yield return pair.SlotAKey;
+                yield return pair.SlotBKey;
+            }
+
+            yield break;
+        }
+
+        if (!IsCupPhase(stage))
+        {
+            yield break;
+        }
+
+        foreach (var slot in stage.Slots)
+        {
+            if (stage.CupShape is null || stage.IsCupEntryRoundSlot(slot.SlotKey))
+            {
+                yield return slot.SlotKey;
+            }
         }
     }
 
@@ -65,7 +120,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         Dictionary<StageId, IReadOnlyList<Match>> matchesByStage,
         string scenarioId)
     {
-        foreach (var stage in stages.Where(item => item.BracketPairs.Count > 0))
+        foreach (var stage in stages.Where(IsCupPhase))
         {
             if (stage.Status is not StageStatus.Running and not StageStatus.Suspended)
             {
@@ -167,7 +222,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         var competition = (await competitions.GetByIdForUpdateAsync(summary.Id))!;
         var allStages = await stages.GetByIdsForUpdateAsync(competition.StageIds);
         var runningCup = allStages.Single(stage =>
-            stage.Status is StageStatus.Running && stage.BracketPairs.Count > 0);
+            stage.Status is StageStatus.Running && IsCupPhase(stage));
 
         CountEmptyEntrySlots(runningCup).Should().Be(0);
         var stageMatches = await matches.ListByStageForUpdateAsync(runningCup.Id);

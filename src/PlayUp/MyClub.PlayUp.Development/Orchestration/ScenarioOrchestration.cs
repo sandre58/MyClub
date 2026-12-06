@@ -3551,11 +3551,11 @@ internal static partial class ScenarioOrchestration
             .ConfigureAwait(false);
         await BuildCtrlO3MatS4SwissSuspendedAsync(context, cancellationToken)
             .ConfigureAwait(false);
-        await BuildCtrlO3MatS5CupSuspendedEmptyPlacementAsync(context, cancellationToken)
+        await BuildCtrlO3MatS5CupReadyEmptyPlacementAsync(context, cancellationToken)
             .ConfigureAwait(false);
-        await BuildCtrlO3MatS6CupSuspendedPartialPlacementAsync(context, cancellationToken)
+        await BuildCtrlO3MatS6CupReadyPartialPlacementAsync(context, cancellationToken)
             .ConfigureAwait(false);
-        await BuildCtrlO3MatS7CupSuspendedPopulationShortfallAsync(context, cancellationToken)
+        await BuildCtrlO3MatS7CupReadyPopulationShortfallAsync(context, cancellationToken)
             .ConfigureAwait(false);
         await BuildCtrlO3MatS8CupSuspendedCompleteEntryAsync(context, cancellationToken)
             .ConfigureAwait(false);
@@ -3693,7 +3693,7 @@ internal static partial class ScenarioOrchestration
     /// <summary>
     /// Ready cup, full composition, no bracket occupancy (0 / N) — Δ-O3-1 placement gauge (not started).
     /// </summary>
-    private static async Task BuildCtrlO3MatS5CupSuspendedEmptyPlacementAsync(
+    private static async Task BuildCtrlO3MatS5CupReadyEmptyPlacementAsync(
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
@@ -3710,7 +3710,7 @@ internal static partial class ScenarioOrchestration
     /// <summary>
     /// Ready cup, partial bracket occupancy (2 / 8) via slot draw — not started.
     /// </summary>
-    private static async Task BuildCtrlO3MatS6CupSuspendedPartialPlacementAsync(
+    private static async Task BuildCtrlO3MatS6CupReadyPartialPlacementAsync(
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
@@ -3728,7 +3728,7 @@ internal static partial class ScenarioOrchestration
     /// <summary>
     /// Ready cup, population shortfall on entries rail (5 / 8) — not started.
     /// </summary>
-    private static async Task BuildCtrlO3MatS7CupSuspendedPopulationShortfallAsync(
+    private static async Task BuildCtrlO3MatS7CupReadyPopulationShortfallAsync(
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
