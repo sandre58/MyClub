@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -152,7 +153,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, [first, second]);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage, first, second);

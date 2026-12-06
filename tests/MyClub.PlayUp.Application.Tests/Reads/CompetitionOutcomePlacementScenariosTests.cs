@@ -309,7 +309,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         scenario.Competition.Prepare(_clock);
         scenario.Competition.Start(_clock);
         scenario.Stage.Prepare(_clock);
-        scenario.Stage.Start(_clock, []);
+        StartCupStage(scenario.Stage, scenario.Matches);
     }
 
     private void CompleteCompetition(PlacementScenario scenario, bool completeStage = true)
@@ -323,7 +323,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         if (scenario.Stage.Status == StageStatus.Draft)
         {
             scenario.Stage.Prepare(_clock);
-            scenario.Stage.Start(_clock, []);
+            StartCupStage(scenario.Stage, scenario.Matches);
         }
 
         if (completeStage
@@ -337,6 +337,14 @@ public sealed class CompetitionOutcomePlacementScenariosTests
             scenario.Competition.Complete(CompletionMode.Normal, _clock);
         }
     }
+
+    private void StartCupStage(Stage stage, IReadOnlyList<Match> matches) =>
+        stage.Start(
+            _clock,
+            matches.Select(match => new MatchParticipantSnapshot(
+                match.Id,
+                match.HomeEntryId,
+                match.AwayEntryId)).ToArray());
 
     private sealed class PlacementScenario(
         Competition competition,

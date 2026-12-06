@@ -303,7 +303,7 @@ public sealed class ResolutionDefinitivenessTests
     {
         var (competition, source, destination, match) = Progression(finish: false);
         match.Cancel(Clock);
-        Move(source, completed ? StageStatus.Completed : StageStatus.Running);
+        Move(source, completed ? StageStatus.Completed : StageStatus.Running, [match]);
         AssertProgression(competition, source, destination, [match], completed, StructureResolutionIndeterminacyCause.MatchNonJoue);
     }
 
@@ -326,7 +326,7 @@ public sealed class ResolutionDefinitivenessTests
             finish: true,
             draw: true,
             tie: new TieFormat(TieFormat.SingleLeg, aggregateScoring: false, extraTimeRule: new ExtraTimeRule()));
-        Move(source, completed ? StageStatus.Completed : StageStatus.Running);
+        Move(source, completed ? StageStatus.Completed : StageStatus.Running, [match]);
         AssertProgression(competition, source, destination, [match], completed, StructureResolutionIndeterminacyCause.Egalite);
     }
 
@@ -336,7 +336,7 @@ public sealed class ResolutionDefinitivenessTests
     public void A_draw_without_a_shootout_is_definitive_only_when_the_source_is_completed(bool completed)
     {
         var (competition, source, destination, match) = Progression(finish: true, draw: true);
-        Move(source, completed ? StageStatus.Completed : StageStatus.Running);
+        Move(source, completed ? StageStatus.Completed : StageStatus.Running, [match]);
         AssertProgression(competition, source, destination, [match], completed, StructureResolutionIndeterminacyCause.Egalite);
     }
 
@@ -639,7 +639,7 @@ public sealed class ResolutionDefinitivenessTests
         return (competition, source, destination, match);
     }
 
-    private static void Move(Stage stage, StageStatus status)
+    private static void Move(Stage stage, StageStatus status, IReadOnlyList<Match>? materializedMatches = null)
     {
         if (status == StageStatus.Draft)
         {
@@ -663,7 +663,23 @@ public sealed class ResolutionDefinitivenessTests
 
         if (stage.Status == StageStatus.Ready)
         {
-            stage.Start(Clock, []);
+            IReadOnlyList<MatchParticipantSnapshot> snapshots;
+            if (materializedMatches is null or { Count: 0 })
+            {
+                snapshots = [];
+            }
+            else
+            {
+                snapshots =
+                [
+                    .. materializedMatches.Select(match => new MatchParticipantSnapshot(
+                        match.Id,
+                        match.HomeEntryId,
+                        match.AwayEntryId))
+                ];
+            }
+
+            stage.Start(Clock, snapshots);
         }
 
         switch (status)

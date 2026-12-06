@@ -1088,7 +1088,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         }
 
         PrepareStage.Execute(stage, [stage], _clock);
-        MaterializeCupFromOccupiedSlots.Execute(
+        var entryRoundMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
             null,
@@ -1096,7 +1096,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             _clock,
             [stage],
             planEntireRound: true);
-        StartStage.Execute(stage, _clock, []);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
 
         var presentation = StructureViewAssembler.Assemble(competition, [stage]).Stages[0]
             .MatchProductionPresentation!;
@@ -1118,7 +1118,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
         stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock);
         stage.Prepare(_clock);
-        MaterializeCupFromOccupiedSlots.Execute(
+        var cupMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
             [],
@@ -1126,7 +1126,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             _clock,
             [stage],
             planEntireRound: true);
-        stage.Start(_clock, []);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, cupMaterialized.CreatedMatches);
         stage.Suspend(_clock);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];

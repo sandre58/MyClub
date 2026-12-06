@@ -597,7 +597,12 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, Clock);
         stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, Clock);
         stage.Prepare(Clock);
-        stage.Start(Clock, []);
+        stage.Start(
+            Clock,
+            [
+                new MatchParticipantSnapshot(first.Id, first.HomeEntryId, first.AwayEntryId),
+                new MatchParticipantSnapshot(second.Id, second.HomeEntryId, second.AwayEntryId)
+            ]);
         competition.Prepare(Clock);
         competition.Start(Clock);
 

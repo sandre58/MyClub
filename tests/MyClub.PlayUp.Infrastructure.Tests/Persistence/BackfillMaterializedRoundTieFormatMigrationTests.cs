@@ -291,7 +291,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         return stage;
     }
 
-    private static (Stage Stage, StageId StageId) SeedReadyCupMaterialized(
+    private static (Stage Stage, StageId StageId, Match Match) SeedReadyCupMaterialized(
         Competition competition,
         string name,
         TieFormat defaultTie,
@@ -320,7 +320,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         stage.AttachMatchForMatchProduction(fixture.Id, match.Id, legIndex: 1, clock);
         stage.Prepare(clock);
         matches.Add(match);
-        return (stage, stage.Id);
+        return (stage, stage.Id, match);
     }
 
     private static (Stage Stage, StageId StageId) SeedRunningCupMaterialized(
@@ -332,8 +332,11 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         out RoundId materializedRoundId)
     {
         var seeded = SeedReadyCupMaterialized(competition, name, defaultTie, matches, clock, out materializedRoundId);
-        StartStage.Execute(seeded.Stage, clock, []);
-        return seeded;
+        StartStage.Execute(
+            seeded.Stage,
+            clock,
+            [new MatchParticipantSnapshot(seeded.Match.Id, seeded.Match.HomeEntryId, seeded.Match.AwayEntryId)]);
+        return (seeded.Stage, seeded.StageId);
     }
 
     private static async Task AssertThreePhasePostMigrationAsync(

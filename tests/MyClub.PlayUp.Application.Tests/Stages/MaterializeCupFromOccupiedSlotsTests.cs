@@ -325,17 +325,22 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var stage = CreateSemiStage(competition.Id);
         var a = EntryId.New();
         var b = EntryId.New();
+        var c = EntryId.New();
+        var d = EntryId.New();
         stage.ApplyResolvedEntry("SF1-A", a, _clock);
         stage.ApplyResolvedEntry("SF1-B", b, _clock);
+        stage.ApplyResolvedEntry("SF2-A", c, _clock);
+        stage.ApplyResolvedEntry("SF2-B", d, _clock);
         EnsureCupMaterializeReady(stage);
-        MaterializeCupFromOccupiedSlots.Execute(
+        var semiMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
-            ["P1"],
+            null,
             [],
             _clock,
-            [stage]);
-        stage.Start(_clock, []);
+            [stage],
+            planEntireRound: true);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, semiMaterialized.CreatedMatches);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,

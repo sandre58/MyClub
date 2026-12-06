@@ -466,7 +466,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], homeGoals: 2, awayGoals: 1);
-        StartStage.Execute(stage, _clock, []);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
         stage.Complete(_clock);
 
         var quarterFixture = stage.FindFixtureByBracketPairKey("P1")!;
@@ -549,7 +549,7 @@ public sealed class CupTreeLot3CascadeApplicationTests
             quarter.InvalidateFinishedResult(_clock);
         }
 
-        StartStage.Execute(stage, _clock, []);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
         var stages = new List<Stage> { stage };
         var summaries = CupTreeLot3TestScaffold.Summaries(_matches);
         var releasable = ResolutionFreshnessDetector

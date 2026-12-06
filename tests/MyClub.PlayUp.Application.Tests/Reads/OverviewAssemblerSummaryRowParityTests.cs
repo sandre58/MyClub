@@ -153,7 +153,9 @@ public sealed class OverviewAssemblerSummaryRowParityTests
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
-        stage.Start(_clock, []);
+        stage.Start(
+            _clock,
+            [new MatchParticipantSnapshot(match.Id, match.HomeEntryId, match.AwayEntryId)]);
 
         match.Start(_clock);
         match.Finish(

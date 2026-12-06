@@ -344,7 +344,7 @@ public sealed class ApplyProgressionOutcomeTests
     {
         var competitionId = CompetitionId.New();
         var source = CreateKnockoutStage(competitionId, "QF", ["QF1-A", "QF1-B"]);
-        var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
+        var destination = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, homeGoals: 1, awayGoals: 0);
@@ -374,7 +374,7 @@ public sealed class ApplyProgressionOutcomeTests
     {
         var competitionId = CompetitionId.New();
         var source = CreateKnockoutStage(competitionId, "QF", ["QF1-A", "QF1-B"]);
-        var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
+        var destination = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, homeGoals: 1, awayGoals: 0);

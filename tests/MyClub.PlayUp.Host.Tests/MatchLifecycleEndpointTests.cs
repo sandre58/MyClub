@@ -623,7 +623,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartCupStage(stage, first, second);
         competition.Prepare(_clock);
         competition.Start(_clock);
         first.Start(_clock);
@@ -669,7 +669,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
         stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartCupStage(stage, first, second);
         competition.Prepare(_clock);
         competition.Start(_clock);
         first.Start(_clock);
@@ -721,4 +721,13 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         await unitOfWork.SaveChangesAsync();
         return (stage.Id, match.Id, kickoff, resourceId);
     }
+
+    private void StartCupStage(Stage stage, Match first, Match second) =>
+        stage.Start(_clock, CupMatchSnapshots(first, second));
+
+    private static MatchParticipantSnapshot[] CupMatchSnapshots(Match first, Match second) =>
+    [
+        new(first.Id, first.HomeEntryId, first.AwayEntryId),
+        new(second.Id, second.HomeEntryId, second.AwayEntryId)
+    ];
 }

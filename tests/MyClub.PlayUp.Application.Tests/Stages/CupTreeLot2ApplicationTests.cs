@@ -363,7 +363,7 @@ public sealed class CupTreeLot2ApplicationTests
         RequireRound(stage, 3).Fixtures.Should().BeEmpty();
 
         StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
     }
 
@@ -387,7 +387,7 @@ public sealed class CupTreeLot2ApplicationTests
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
 
         StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
     }
 
@@ -409,7 +409,7 @@ public sealed class CupTreeLot2ApplicationTests
         var round1FixtureCount = RequireRound(stage, 1).Fixtures.Count;
         RequireRound(stage, 2).Fixtures.Should().BeEmpty();
 
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
         var actShape = () => ReplaceCupShape.Execute(
             competition,
@@ -543,7 +543,7 @@ public sealed class CupTreeLot2ApplicationTests
             planEntireRound: true));
         competition.Prepare(_clock);
         competition.Start(_clock);
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
         competition.Suspend(_clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -582,7 +582,7 @@ public sealed class CupTreeLot2ApplicationTests
             [stage],
             planEntireRound: true));
         var matchCount = _matches.Count;
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
 
         var firstRepeat = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -623,7 +623,7 @@ public sealed class CupTreeLot2ApplicationTests
             _clock,
             [stage],
             planEntireRound: true));
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
 
         Track(MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -673,7 +673,7 @@ public sealed class CupTreeLot2ApplicationTests
             [stage],
             planEntireRound: true));
 
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
         switch (blockedStatus)
         {
             case StageStatus.Suspended:
@@ -938,7 +938,7 @@ public sealed class CupTreeLot2ApplicationTests
 
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
         StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
-        StartStage.Execute(stage, _clock, []);
+        StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
     }
 
@@ -998,6 +998,9 @@ public sealed class CupTreeLot2ApplicationTests
             _clock);
         return (competition, stage);
     }
+
+    private void StartCupStage(Stage stage) =>
+        StartStage.ExecuteForLoadedMatches(stage, _clock, _matches);
 
     private MaterializeCupFromOccupiedSlotsResult Track(MaterializeCupFromOccupiedSlotsResult result)
     {

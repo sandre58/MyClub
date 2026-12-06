@@ -934,7 +934,7 @@ public sealed class OverviewAssemblerTests
         }
 
         PrepareStage.Execute(stage, [stage], _clock);
-        MaterializeCupFromOccupiedSlots.Execute(
+        var entryRoundMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
             null,
@@ -942,7 +942,7 @@ public sealed class OverviewAssemblerTests
             _clock,
             [stage],
             planEntireRound: true);
-        StartStage.Execute(stage, _clock, []);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -973,14 +973,14 @@ public sealed class OverviewAssemblerTests
         sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock);
         sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock);
         sf.Prepare(_clock);
-        MaterializeCupFromOccupiedSlots.Execute(
+        var sfMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             sf,
             ["P1"],
             [],
             _clock,
             [sf]);
-        sf.Start(_clock, []);
+        StartStage.ExecuteForLoadedMatches(sf, _clock, sfMaterialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1354,7 +1354,7 @@ public sealed class OverviewAssemblerTests
             _clock);
 
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartCupStage(stage, match);
         stage.Complete(_clock);
         competition.Complete(CompletionMode.Normal, _clock);
 
@@ -1376,6 +1376,8 @@ public sealed class OverviewAssemblerTests
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var a = competition.AddEntry(TeamId.New(), "A", _clock);
         var b = competition.AddEntry(TeamId.New(), "B", _clock);
+        var c = competition.AddEntry(TeamId.New(), "C", _clock);
+        var d = competition.AddEntry(TeamId.New(), "D", _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
         var round = stage.AddRound("Finals", _clock);
         stage.AddSlot("F-A");
@@ -1395,6 +1397,8 @@ public sealed class OverviewAssemblerTests
 
         stage.ApplyResolvedEntry("F-A", a.Id, _clock);
         stage.ApplyResolvedEntry("F-B", b.Id, _clock);
+        stage.ApplyResolvedEntry("B-A", c.Id, _clock);
+        stage.ApplyResolvedEntry("B-B", d.Id, _clock);
 
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
@@ -1411,7 +1415,7 @@ public sealed class OverviewAssemblerTests
             _clock);
 
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartCupStage(stage, finalMatch);
         stage.Complete(_clock);
         competition.Complete(CompletionMode.Normal, _clock);
 
@@ -1477,7 +1481,7 @@ public sealed class OverviewAssemblerTests
             _clock);
 
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartCupStage(stage, finalMatch, bronzeMatch);
         stage.Complete(_clock);
         competition.Complete(CompletionMode.Normal, _clock);
 
@@ -1741,7 +1745,7 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
+        StartCupStage(stage, match);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -2154,6 +2158,14 @@ public sealed class OverviewAssemblerTests
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         return match;
     }
+
+    private void StartCupStage(Stage stage, params Match[] matches) =>
+        stage.Start(
+            _clock,
+            matches.Select(match => new MatchParticipantSnapshot(
+                match.Id,
+                match.HomeEntryId,
+                match.AwayEntryId)).ToArray());
 
     private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgression()
     {
