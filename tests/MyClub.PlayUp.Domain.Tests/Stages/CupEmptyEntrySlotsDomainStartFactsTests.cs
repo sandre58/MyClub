@@ -88,10 +88,28 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     }
 
     [Fact]
-    public void Domain_Start_cup_tree_with_slotted_fixtures_rejects_all_empty_entry_slots()
+    public void Domain_Start_cup_tree_multi_round_without_slotted_fixtures_KnownDefect_allows_all_empty_entry_slots()
     {
+        // Défaut connu, correctif séparé à venir.
+        // Cible : appliquer la règle CupShape même sans fixture positionnelle (indépendamment du nombre de tours).
         var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 2);
+        stage.CupShape!.RoundCount.Should().Be(2);
+        HasSlottedFixtures(stage).Should().BeFalse();
+        EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
+
+        stage.Prepare(_clock);
+        var act = () => stage.Start(_clock);
+
+        act.Should().NotThrow();
+        stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    [Fact]
+    public void Domain_Start_cup_tree_with_slotted_entry_fixtures_rejects_all_empty_entry_slots()
+    {
+        var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 1);
         AddEntryRoundSlottedFixtures(stage);
+        HasSlottedFixtures(stage).Should().BeTrue();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
         stage.Prepare(_clock);

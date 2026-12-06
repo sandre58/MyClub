@@ -70,8 +70,8 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
 
         stage.Status.Should().Be(StageStatus.Suspended);
         CountEmptyEntrySlots(stage).Should().Be(8);
-        EntryRoundMatchesMissingParticipants(stage, matches).Should().BeEmpty(
-            "mono-tour sans matérialisation : pas de confrontations du tour d'entrée créées avant le Start seed");
+        matches.Should().BeEmpty();
+        EntryRoundMatchesMissingParticipants(stage, matches).Should().BeEmpty();
     }
 
     [Fact]
@@ -84,10 +84,8 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
 
         stage.Status.Should().Be(StageStatus.Suspended);
         CountEmptyEntrySlots(stage).Should().Be(6);
-        if (matches.Count > 0)
-        {
-            EntryRoundMatchesMissingParticipants(stage, matches).Should().NotBeEmpty();
-        }
+        matches.Should().BeEmpty();
+        EntryRoundMatchesMissingParticipants(stage, matches).Should().BeEmpty();
     }
 
     [Fact]

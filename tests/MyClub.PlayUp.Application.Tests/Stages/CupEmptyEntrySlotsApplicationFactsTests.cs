@@ -103,6 +103,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         AssignEntryToSlot.Execute(stage, slotA, entryA, expectedEntryId: null, [stage], matches);
         AssignEntryToSlot.Execute(stage, slotB, entryB, expectedEntryId: null, [stage], matches);
 
+        stage.FindSlot(slotA)!.EntryId.Should().Be(entryA);
+        stage.FindSlot(slotB)!.EntryId.Should().Be(entryB);
         deferredMatch.HomeEntryId.Should().BeNull();
         deferredMatch.AwayEntryId.Should().BeNull();
         deferredMatch.ParticipantsResolved.Should().BeFalse();
@@ -206,10 +208,9 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
     }
 
     [Fact]
-    public void StartStage_execute_without_readiness_guard_KnownDefect_allows_empty_entry_bracket()
+    public void StartStage_execute_is_unguarded_primitive_allows_empty_entry_bracket()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : SeedLifecycle / PrepareAndStart doit appeler la même garde que UseCaseExecutor.StartStageAsync.
+        // Fait : StartStage.Execute appelle uniquement Stage.Start — la garde vit dans UseCaseExecutor.StartStageAsync.
         var situation = TestCompetition.Create("Cup-seed-path", _clock)
             .WithTeams(8)
             .WithStructure(StructureIntent.Cup(8));
