@@ -48,6 +48,8 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        EnsureCupEntryRoundReadyForStart(stage, matchSummaries);
+
         if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
@@ -96,6 +98,11 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        if (TryGetCupEntryRoundStartBlockedReason(stage, matchSummaries) is { } entryRoundBlocked)
+        {
+            return entryRoundBlocked;
+        }
+
         if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
         {
             return DisabledIncompleteEntryRound;
@@ -300,5 +307,42 @@ internal static class StageStartReadinessGuard
         return slotA?.EntryId is { } home
                && slotB?.EntryId is { } away
                && !home.Equals(away);
+    }
+
+    private static void EnsureCupEntryRoundReadyForStart(
+        Stage stage,
+        IReadOnlyList<MatchSummaryRow> matchSummaries)
+    {
+        if (TryGetCupEntryRoundStartBlockedReason(stage, matchSummaries) is null)
+        {
+            return;
+        }
+
+        throw new ApplicationFailureException(
+            "Start is blocked because Cup entry-round places or materialized entry matches are incomplete.",
+            ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
+    }
+
+    private static string? TryGetCupEntryRoundStartBlockedReason(
+        Stage stage,
+        IReadOnlyList<MatchSummaryRow> matchSummaries)
+    {
+        if (!CupEntryRoundStartRules.AppliesTo(stage))
+        {
+            return null;
+        }
+
+        var snapshots = matchSummaries
+            .Where(row => row.StageId.Equals(stage.Id))
+            .Select(row => new MatchParticipantSnapshot(row.Id, row.HomeEntryId, row.AwayEntryId))
+            .ToArray();
+
+        if (CupEntryRoundStartRules.HasIncompletePlacement(stage)
+            || CupEntryRoundStartRules.HasIncompleteMaterializedEntryMatches(stage, snapshots))
+        {
+            return DisabledIncompleteEntryRound;
+        }
+
+        return null;
     }
 }

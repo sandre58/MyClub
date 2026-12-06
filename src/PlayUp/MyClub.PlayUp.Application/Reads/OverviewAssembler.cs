@@ -686,9 +686,8 @@ public static class OverviewAssembler
         }
 
         if (!stages.Any(stage =>
-                CupStageHasFromSlotsPlacement(stage)
-                && (TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)
-                    || TryDescribeCupTreeFromSlotsOpportunity(competition, stage, stages, matchesByStage))))
+                TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)
+                || TryDescribeCupTreeFromSlotsOpportunity(competition, stage, stages, matchesByStage)))
         {
             return;
         }
@@ -1908,9 +1907,6 @@ public static class OverviewAssembler
 
         return true;
     }
-
-    private static bool CupStageHasFromSlotsPlacement(Stage stage) =>
-        stage.Slots.Any(slot => slot.EntryId is not null) || stage.DirectAssignments.Count > 0;
 
     private static bool TryDescribeCupTreeFromSlotsOpportunity(
         Competition competition,

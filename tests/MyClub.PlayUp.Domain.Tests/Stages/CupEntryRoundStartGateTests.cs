@@ -32,7 +32,7 @@ public sealed class CupEntryRoundStartGateTests
     }
 
     [Fact]
-    public void Start_rejects_when_materialized_entry_match_lacks_away_participant()
+    public void Start_rejects_when_materialized_entry_match_lacks_home_participant()
     {
         var (stage, match, snapshots) = CreateMonoRoundWithPartialMatch();
         stage.Prepare(_clock);

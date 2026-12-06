@@ -58,7 +58,7 @@ internal static partial class ScenarioOrchestration
         cup.AttachMatch(cup.Rounds[0].Fixtures[0].Id, final.Id, legIndex: 1, context.Clock);
         leagueMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
         PrepareStage.Execute(cup, [league, cup], context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, league, [league, cup]);
+        SeedLifecycle.PrepareAndStart(context, competition, league, [league, cup], []);
         context.Stages.Add(league);
         context.Stages.Add(cup);
         context.Matches.Add(leagueMatch);
@@ -85,7 +85,7 @@ internal static partial class ScenarioOrchestration
         final.RecordGoal(scorer, Side.Home, context.Clock);
         leagueMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
         PrepareStage.Execute(cup, [league, cup], context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, league, [league, cup]);
+        SeedLifecycle.PrepareAndStart(context, competition, league, [league, cup], []);
         context.Stages.Add(league);
         context.Stages.Add(cup);
         context.Matches.Add(leagueMatch);
@@ -170,7 +170,7 @@ internal static partial class ScenarioOrchestration
         final.AttachMatch(final.Rounds[0].Fixtures[0].Id, finalMatch.Id, legIndex: 1, context.Clock);
         groupMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
         PrepareStage.Execute(final, stages, context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, groups, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, groups, stages, []);
         context.Stages.Add(groups);
         context.Stages.Add(middle);
         context.Stages.Add(final);
@@ -207,7 +207,7 @@ internal static partial class ScenarioOrchestration
         terminal.Start(context.Clock, []);
         terminal.Complete(context.Clock);
         leagueMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, league, [league, terminal]);
+        SeedLifecycle.PrepareAndStart(context, competition, league, [league, terminal], []);
         context.Stages.Add(league);
         context.Stages.Add(terminal);
         context.Matches.Add(leagueMatch);
@@ -235,7 +235,7 @@ internal static partial class ScenarioOrchestration
         stage.AssignEntryToSlot("Direct", entry, [stage]);
         stage.AddResolvedPopulationEntry(visitor, context.Clock);
         stage.AssignEntryToSlot("Visiteur", visitor, [stage]);
-        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage]);
+        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage], []);
         context.Stages.Add(stage);
     }
 

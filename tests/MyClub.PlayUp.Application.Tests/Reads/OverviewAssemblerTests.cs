@@ -868,7 +868,24 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
-        configured.Stage.Prepare(_clock);
+        var stage = configured.Stage;
+        var entries = competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entries.Length; i++)
+        {
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
+        PrepareStage.Execute(stage, [stage], _clock);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,

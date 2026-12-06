@@ -158,7 +158,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
     [Fact]
     public void Running_cup_rejects_manual_placement_and_draw_apply()
     {
-        var (stage, entries, draw) = SeedRunningCupWithOneFilledPair();
+        var (stage, entries, draw) = SeedRunningCupWithAllEntryPairsFilled();
 
         var occupiedSlot = stage.BracketPairs[0].SlotAKey;
         var currentEntry = stage.FindSlot(occupiedSlot)!.EntryId;
@@ -221,7 +221,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             .Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
 
-    private (Stage Stage, EntryId[] Entries, Draw Draw) SeedRunningCupWithOneFilledPair()
+    private (Stage Stage, EntryId[] Entries, Draw Draw) SeedRunningCupWithAllEntryPairsFilled()
     {
         var competition = CreateCompetition.Execute("Cup-running-mutable", _clock);
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
@@ -249,23 +249,6 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         StartStage.Execute(stage, _clock, []);
         stage.Status.Should().Be(StageStatus.Running);
         return (stage, entries, draw);
-    }
-
-    private (Draw Draw, DrawId DrawId) PublishVacantSlotDraw(Stage stage, EntryId[] entries)
-    {
-        var vacantSlots = stage.Slots
-            .Where(slot => slot.EntryId is null)
-            .Select(slot => slot.SlotKey)
-            .ToArray();
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(entries), [stage]);
-        var placements = vacantSlots
-            .Select((slot, index) => new SlotDrawPlacement(entries[entries.Length - vacantSlots.Length + index], slot))
-            .ToArray();
-        stage.RecordDrawResolution(draw.Id, DrawResolution.ResolvedSlots(placements), _clock);
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        return (draw, draw.Id);
     }
 
     private Stage CreateDeferredSemiFinalStage(Competition competition)

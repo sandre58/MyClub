@@ -25,8 +25,8 @@ public sealed class StageMaterializeGuardTests
     public void EnsureCupStageMaterializable_allows_registered_cup_tree_when_running()
     {
         var situation = TestCompetition.Create("CupTree", _clock)
-            .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.CupTree(2, 2, thirdPlaceEnabled: false));
+            .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
+            .WithStructure(StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
         var stage = situation.RequirePrimaryStage();
         var competition = situation.Competition;
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();

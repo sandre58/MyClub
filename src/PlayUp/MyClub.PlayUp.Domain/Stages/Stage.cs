@@ -4793,6 +4793,7 @@ public sealed class Stage : AggregateRoot<StageId>
             return;
         }
 
+        // Mono-round cups with bracket pairs rely on CupEntryRoundStartRules before Start.
         if (_bracketPairs.Count > 0)
         {
             return;
@@ -4847,8 +4848,6 @@ public sealed class Stage : AggregateRoot<StageId>
 
         return false;
     }
-
-    private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;
 
     private bool IsFixturePlayable(Fixture fixture)
     {

@@ -85,24 +85,19 @@ internal static class CupCanonicalEntryRoundStartGate
     {
         ArgumentNullException.ThrowIfNull(stage);
         canonicalPairCount = 0;
-        var pairs = CupBracketTopologyClassifier.ExpectedCanonicalPairs(stage);
+        var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
         if (pairs.Count == 0)
         {
-            placementIncompletePairCount = 0;
-            return false;
+            placementIncompletePairCount = CupEntryRoundStartRules.AppliesTo(stage) ? 1 : 0;
+            canonicalPairCount = 0;
+            return CupEntryRoundStartRules.AppliesTo(stage);
         }
 
         canonicalPairCount = pairs.Count;
-        placementIncompletePairCount = pairs.Count(pair => !IsPairPlacementComplete(stage, pair));
+        placementIncompletePairCount = pairs.Count(pair => !CupEntryRoundStartRules.IsPairPlacementComplete(stage, pair));
 
         return true;
     }
-
-    private static bool IsPairPlacementComplete(Stage stage, BracketPair pair) =>
-        IsSlotPlacementFilled(stage, pair.SlotAKey)
-        && IsSlotPlacementFilled(stage, pair.SlotBKey);
-
-    private static bool IsSlotPlacementFilled(Stage stage, string slotKey) => stage.FindSlot(slotKey)?.EntryId is not null || stage.DirectAssignments.Any(a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal));
 
     private static bool IsPairDetermined(Stage stage, BracketPair pair)
     {

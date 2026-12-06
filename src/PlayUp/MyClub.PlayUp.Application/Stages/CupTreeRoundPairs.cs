@@ -14,19 +14,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class CupTreeRoundPairs
 {
-    internal static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage)
-    {
-        ArgumentNullException.ThrowIfNull(stage);
-        if (stage.CupShape is null)
-        {
-            return [];
-        }
-
-        return
-        [
-            .. stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
-        ];
-    }
+    internal static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage) =>
+        CupBracketPairSelection.EntryRoundPairs(stage);
 
     internal static IReadOnlyList<BracketPair> PairsInCompetitiveRound(Stage stage, int roundNumber)
     {
