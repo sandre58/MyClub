@@ -362,6 +362,15 @@ export interface StructureStageLifecycle {
   revertTransition?: StructureStageLifecycleTransition | null;
   /** Running → Ready when no match has started; omitted when unavailable. */
   cancelStartTransition?: StructureStageLifecycleTransition | null;
+  cupExploitationEntryIntegrity?: StructureCupExploitationEntryIntegrity | null;
+}
+
+/** Running / Suspended cup entry integrity (read signal only). */
+export interface StructureCupExploitationEntryIntegrity {
+  placementIncomplete: boolean;
+  materializedEntryMatchesIncomplete: boolean;
+  revertToReadyPossible: boolean;
+  revertBlockedReasonCode?: string | null;
 }
 
 export type StructureStageLifecycleTransitionCode =
@@ -531,6 +540,8 @@ export interface StructureCupTreeRoundReadDto {
   tieFormat: StructureTieFormatSummary;
   materializeEligibleCount: number;
   materializeCommandEnabled: boolean;
+  matchSlotCapacity?: number;
+  materializedMatchSlotCount?: number;
   applyProgressionFixtureIds?: string[] | null;
 }
 
@@ -706,6 +717,10 @@ export interface StructureMaterialize {
   groupsPlacementCapacityCount?: number;
   /** Groups: confrontations if every pool were filled; omitted or zero when not applicable. */
   prospectiveConfrontationCount?: number;
+  /** Cup: match slots left on the creatable round (legs included). */
+  creatableRoundRemainingMatchSlots?: number;
+  /** Cup: domain cup-tree round number for the creatable round; omitted when not applicable. */
+  creatableRoundCupTreeRoundNumber?: number | null;
 }
 
 export interface StructureMaterializeConfrontation {

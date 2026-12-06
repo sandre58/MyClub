@@ -90,6 +90,7 @@ internal static class CupTreeReadSupport
                 .ToArray();
             var eligible = 0;
             var pendingProgressionFixtures = new List<Guid>();
+            var scope = new CupCreatableRoundRead.Scope(cupTreeRoundNumber, pairsInRound);
             foreach (var pair in pairsInRound)
             {
                 var evaluation = CupPairEvaluation.Evaluate(
@@ -118,6 +119,8 @@ internal static class CupTreeReadSupport
                     MapTieFormat(tie),
                     eligible,
                     MaterializeCommandEnabled: mutable && eligible > 0,
+                    CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope),
+                    CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope),
                     pendingProgressionFixtures.Count == 0 ? null : pendingProgressionFixtures));
         }
 

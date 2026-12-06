@@ -262,7 +262,7 @@ public sealed class StructureMaterializeAssemblerTests
     }
 
     [Fact]
-    public void Cup_does_not_flag_incomplete_entry_round_when_pair_placement_is_full_before_team_resolution()
+    public void Cup_SF_with_progression_fed_slot_reports_single_canonical_entry_pair_complete_for_start()
     {
         var competition = CreateCompetition.Execute("Cup SF placement", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
@@ -300,7 +300,7 @@ public sealed class StructureMaterializeAssemblerTests
             [],
             inboundComposition: null)!;
 
-        materialize.CanonicalEntryPairCount.Should().Be(0, "explicit SF slot naming is not canonical entry-round");
+        materialize.CanonicalEntryPairCount.Should().Be(1, "shared entry-round pair selection uses bracket round-1 pairs without CupShape");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
             .Should()
@@ -606,7 +606,7 @@ public sealed class StructureMaterializeAssemblerTests
     }
 
     [Fact]
-    public void Cup_after_partial_materialization_create_matches_stays_visible_but_disabled()
+    public void Cup_ready_partial_entry_materialization_keeps_create_matches_cta_disabled()
     {
         var competition = CreateCompetition.Execute("Cup SF partial", _clock);
         var hyeres = competition.AddEntry(TeamId.New(), "ES Hyères", _clock);

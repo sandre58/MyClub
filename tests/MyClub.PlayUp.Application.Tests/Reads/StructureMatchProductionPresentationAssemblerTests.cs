@@ -582,7 +582,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Cup_explicit_topology_entry_round_gauge_counts_slot_resolved_pairs_not_skeleton_confrontations()
+    public void Cup_explicit_bracket_topology_prerequisite_gauge_uses_entry_round_pair_placement_progress()
     {
         var competition = CreateCompetition.Execute("SF explicit", _clock);
         for (var i = 0; i < 4; i++)
@@ -617,7 +617,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var presentation = hub.MatchProductionPresentation;
 
         presentation.Should().NotBeNull();
-        hub.Materialize!.CanonicalEntryPairCount.Should().Be(0);
+        hub.Materialize!.CanonicalEntryPairCount.Should().Be(2, "shared CupEntryRoundStartRules treats bracket round-1 pairs as entry round");
         presentation.PrerequisiteGauge.Should().NotBeNull();
         presentation.PrerequisiteGauge!.MessageCode.Should().Be(
             StructureMatchProductionMessageCodes.PrerequisiteCupEntryRound);
@@ -915,7 +915,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Shaped_cup_one_leg_full_form_capacity_partial_until_all_rounds_materialized()
+    public void Shaped_cup_primary_gauge_targets_creatable_round_after_round_one_materialized()
     {
         var competition = CreateCompetition.Execute("Cup tree 4-3 PF", _clock);
         var stage = ConfigureStructure.Execute(
@@ -948,8 +948,10 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
         var presentation = hub.MatchProductionPresentation!;
 
-        presentation.PrimaryGauge.Capacity.Should().Be(8);
-        presentation.PrimaryGauge.Current.Should().Be(4);
+        presentation.PrimaryGauge.Capacity.Should().Be(2, "creatable round is semi-finals after round 1 is fully materialized");
+        presentation.PrimaryGauge.Current.Should().Be(0);
+        hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(2);
+        hub.Materialize.CreatableRoundCupTreeRoundNumber.Should().Be(2);
         presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
         presentation.PrimaryGauge.MessageKind.Should().NotBe(
             StructureMatchProductionPresentationAssembler.MessageKindSuccess);
@@ -957,7 +959,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Shaped_cup_mixed_legs_per_round_sums_match_slots_across_form()
+    public void Shaped_cup_mixed_legs_primary_gauge_capacity_matches_entry_round_legs()
     {
         var competition = CreateCompetition.Execute("Cup mixed legs", _clock);
         var stage = ConfigureStructure.Execute(
@@ -1000,11 +1002,11 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         stage.Prepare(_clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
-        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(14);
+        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(8, "creatable round is entry (4 confrontations × 2 legs)");
     }
 
     [Fact]
-    public void Shaped_cup_12_6_3_no_third_place_capacity_21_partial_after_round_one_only()
+    public void Shaped_cup_12_6_3_primary_gauge_six_slots_after_round_one_materialized()
     {
         var competition = CreateCompetition.Execute("Cup 12-6-3", _clock);
         var stage = ConfigureStructure.Execute(
@@ -1037,8 +1039,8 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         var presentation = StructureViewAssembler.Assemble(competition, [stage]).Stages[0]
             .MatchProductionPresentation!;
 
-        presentation.PrimaryGauge.Capacity.Should().Be(21);
-        presentation.PrimaryGauge.Current.Should().Be(12);
+        presentation.PrimaryGauge.Capacity.Should().Be(6, "creatable round 2 after round 1 materialized");
+        presentation.PrimaryGauge.Current.Should().Be(0);
         presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
     }
 

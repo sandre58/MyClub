@@ -60,6 +60,11 @@ public static class StructurePresentedStageDiagnostics
                 StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations);
         }
 
+        if (ReportsCupExploitationEntryIntegrityGap(stage))
+        {
+            AddDistinct(codes, CupExploitationEntryIntegrityRead.PresentedCode);
+        }
+
         foreach (var detail in view.Readiness.BlockerDetails)
         {
             if (detail.StageId is not { } ownerId || !ownerId.Equals(stage.StageId))
@@ -256,6 +261,10 @@ public static class StructurePresentedStageDiagnostics
         code is StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations
             or StructureStageLifecycleAssembler.DisabledNoDeterminedConfrontations
             or StructureStageLifecycleAssembler.DisabledGroupsNotReady;
+
+    private static bool ReportsCupExploitationEntryIntegrityGap(StructureStageHubSummaryDto stage) =>
+        stage.Status is StageStatus.Running or StageStatus.Suspended
+        && stage.Lifecycle?.CupExploitationEntryIntegrity is not null;
 
     private static bool ReportsCupEntryRoundPairGap(StructureStageHubSummaryDto stage)
     {

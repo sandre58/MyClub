@@ -4,6 +4,7 @@ import {
   isSlotFeedAwaitingDraw,
   projectPresentedIssueCodes,
   projectPresentedStageIssueCodes,
+  structureDiagnosticMeta,
   structureDiagnosticTile,
   structureDiagnosticTitleKey,
   structureDiagnosticTone,
@@ -196,5 +197,12 @@ describe('structureDiagnosticPresentation', () => {
         'exits',
       ),
     ).toEqual(['DuplicateProgressionRoundOutcome']);
+  });
+
+  it('does not surface CupExploitationIncompleteEntry in banners until PR 5 catalog entry', () => {
+    const code = 'CupExploitationIncompleteEntry';
+    expect(structureDiagnosticMeta(code)).toBeNull();
+    expect(structureIssueBannersForTile([code], 'places')).toEqual([]);
+    expect(countStructureIssuesByFamily([code]).execution).toBe(0);
   });
 });

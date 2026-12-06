@@ -223,7 +223,9 @@ internal static class StructureMatchProductionPresentationAssembler
             input.Competition,
             input.Stage,
             input.CompetitionStages);
-        var current = input.AttachedMatchCount;
+        var current = input.FormatKind == StructureFormatKind.Cup
+            ? StructureMatchProductionCapacity.ResolveCreatableRoundMaterializedMatchSlots(input.Stage)
+            : input.AttachedMatchCount;
         var (code, kind) = ResolveMaterializedMessage(
             input,
             materialize,
@@ -559,7 +561,9 @@ internal static class StructureMatchProductionPresentationAssembler
                 StructureMaterializeAssembler.LabelVariantIdle);
         }
 
-        var frozenRemaining = Math.Max(0, materialize.DeterminedCount - materialize.MaterializedCount);
+        var frozenRemaining = input.FormatKind == StructureFormatKind.Cup
+            ? Math.Max(0, materialize.CreatableRoundRemainingMatchSlots)
+            : Math.Max(0, materialize.DeterminedCount - materialize.MaterializedCount);
         var confrontationCapacity = ResolveConfrontationCapacityForCta(
             input,
             materialize,

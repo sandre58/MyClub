@@ -13,11 +13,13 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="MatchProgress">Match closure stats when the phase is in play; otherwise <see langword="null"/>.</param>
 /// <param name="RevertTransition">Optional secondary command (Ready → Draft, Running → Suspend, Suspended → Resume).</param>
 /// <param name="CancelStartTransition">Running → Ready when no match has started; omitted when unavailable.</param>
+/// <param name="CupExploitationEntryIntegrity">Running / Suspended cup entry gaps (read signal only).</param>
 public sealed record StructureStageLifecycleDto(
     StructureStageLifecycleTransitionDto Transition,
     StructureStageLifecycleMatchProgressDto? MatchProgress,
     StructureStageLifecycleTransitionDto? RevertTransition = null,
-    StructureStageLifecycleTransitionDto? CancelStartTransition = null);
+    StructureStageLifecycleTransitionDto? CancelStartTransition = null,
+    StructureCupExploitationEntryIntegrityDto? CupExploitationEntryIntegrity = null);
 
 /// <summary>
 /// Projected lifecycle transition (Overview action codes + CompleteStage).
