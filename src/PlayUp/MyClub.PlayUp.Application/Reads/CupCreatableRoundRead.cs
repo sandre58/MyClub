@@ -184,7 +184,7 @@ internal static class CupCreatableRoundRead
         return CupTreeRoundPairs.PairsInCompetitiveRound(stage, cupTreeRoundNumber);
     }
 
-    private static IReadOnlyList<BracketPair> AllBracketPairsOnTree(Stage stage, CupShape shape)
+    private static List<BracketPair> AllBracketPairsOnTree(Stage stage, CupShape shape)
     {
         var pairs = new List<BracketPair>();
         for (var roundNumber = 1; roundNumber <= shape.RoundCount; roundNumber++)

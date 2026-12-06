@@ -119,7 +119,7 @@ public sealed class CupUniformReadLot4Tests
 
         var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         overview.Slots
-            .Where(slot => slot.SlotKey.StartsWith('S'))
+            .Where(slot => slot.SlotKey.StartsWith('S', StringComparison.Ordinal))
             .Should()
             .HaveCount(entrySlots);
     }
@@ -378,6 +378,26 @@ public sealed class CupUniformReadLot4Tests
         CupCreatableRoundRead.TryResolveCreatableRound(stage).Should().NotBeNull();
     }
 
+    private static void ForceStageStatus(Stage stage, StageStatus status)
+    {
+        typeof(Stage).GetProperty(nameof(Stage.Status), BindingFlags.Instance | BindingFlags.Public)!
+            .SetValue(stage, status);
+    }
+
+    private static Stage CreateMonoRoundCupDomain(int bracketSize)
+    {
+        var clock = new FakeClock(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), clock);
+        stage.AddRound("R1", clock);
+        for (var index = 1; index <= bracketSize; index++)
+        {
+            stage.AddSlot($"S{index}");
+        }
+
+        stage.SeedEntryRoundBracketPairs();
+        return stage;
+    }
+
     private (Competition Competition, Stage Stage) CreateCupForm(string form, int teamCount)
     {
         return form switch
@@ -457,26 +477,6 @@ public sealed class CupUniformReadLot4Tests
                 break;
             }
         }
-    }
-
-    private static void ForceStageStatus(Stage stage, StageStatus status)
-    {
-        typeof(Stage).GetProperty(nameof(Stage.Status), BindingFlags.Instance | BindingFlags.Public)!
-            .SetValue(stage, status);
-    }
-
-    private static Stage CreateMonoRoundCupDomain(int bracketSize)
-    {
-        var clock = new FakeClock(new DateTimeOffset(2026, 12, 7, 10, 0, 0, TimeSpan.Zero));
-        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), clock);
-        stage.AddRound("R1", clock);
-        for (var index = 1; index <= bracketSize; index++)
-        {
-            stage.AddSlot($"S{index}");
-        }
-
-        stage.SeedEntryRoundBracketPairs();
-        return stage;
     }
 
     private void FillAllEntrySlots(Stage stage)
