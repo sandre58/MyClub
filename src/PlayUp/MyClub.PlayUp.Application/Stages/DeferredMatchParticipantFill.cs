@@ -17,21 +17,27 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class DeferredMatchParticipantFill
 {
     /// <summary>
-    /// Ensures every leg on fixtures referencing <paramref name="slotKey"/> is Scheduled or Postponed
-    /// before manual placement mutates the stage or match participants.
+    /// Pre-flight before <see cref="Stage.AssignEntryToSlot"/> and <see cref="FillSlot"/>:
+    /// match status and every leg must accept the same <see cref="Match.ResolveParticipant"/> rules as fill.
     /// </summary>
     public static void EnsureSlotMatchesAllowManualPlacement(
         Stage stage,
         string slotKey,
+        EntryId entryId,
         IEnumerable<Match> matches)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(slotKey);
         ArgumentNullException.ThrowIfNull(matches);
 
-        foreach (var match in MatchesForSlot(stage, slotKey, matches))
+        foreach (var leg in CollectSlotLegs(stage, slotKey, matches))
         {
-            EnsureScheduledOrPostponed(match);
+            EnsureCancelledMatchDoesNotInvolveSlot(leg.Match);
+            EnsureScheduledOrPostponedForPlacement(leg.Match);
+            EnsureResolveParticipantWouldSucceed(
+                leg.Match,
+                SideFor(leg.Attachment.LegIndex, leg.SlotA),
+                entryId);
         }
     }
 
@@ -52,7 +58,8 @@ internal static class DeferredMatchParticipantFill
         var legs = CollectSlotLegs(stage, slotKey, matches);
         foreach (var leg in legs)
         {
-            EnsureClearAllowed(leg.Match);
+            EnsureCancelledMatchDoesNotInvolveSlot(leg.Match);
+            EnsureParticipantClearAllowed(leg.Match);
         }
 
         foreach (var leg in legs)
@@ -150,13 +157,7 @@ internal static class DeferredMatchParticipantFill
         return legs;
     }
 
-    private static IEnumerable<Match> MatchesForSlot(
-        Stage stage,
-        string slotKey,
-        IEnumerable<Match> matches) =>
-        CollectSlotLegs(stage, slotKey, matches).Select(leg => leg.Match).Distinct();
-
-    private static void EnsureClearAllowed(Match match)
+    private static void EnsureCancelledMatchDoesNotInvolveSlot(Match match)
     {
         if (match.Status == MatchStatus.Cancelled)
         {
@@ -164,7 +165,10 @@ internal static class DeferredMatchParticipantFill
                 "A cancelled match involves this slot.",
                 ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
         }
+    }
 
+    private static void EnsureParticipantClearAllowed(Match match)
+    {
         // Pre-flight before any leg is mutated; live/finished refusal matches Match.UnresolveParticipant.
         if (match.Status is MatchStatus.Live or MatchStatus.Finished)
         {
@@ -174,20 +178,37 @@ internal static class DeferredMatchParticipantFill
         }
     }
 
-    private static void EnsureScheduledOrPostponed(Match match)
+    private static void EnsureScheduledOrPostponedForPlacement(Match match)
     {
-        if (match.Status == MatchStatus.Cancelled)
-        {
-            throw new ApplicationFailureException(
-                "A cancelled match involves this slot.",
-                ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
-        }
-
         if (match.Status is not (MatchStatus.Scheduled or MatchStatus.Postponed))
         {
             throw new DomainException(
-                "A live or finished match participant cannot be cleared.",
+                "A live or finished match participant cannot be assigned.",
                 MatchErrorCodes.ParticipantImmutable);
+        }
+    }
+
+    private static void EnsureResolveParticipantWouldSucceed(Match match, Side side, EntryId entryId)
+    {
+        var current = side == Side.Home ? match.HomeEntryId : match.AwayEntryId;
+        if (current is { } known)
+        {
+            if (known.Equals(entryId))
+            {
+                return;
+            }
+
+            throw new DomainException(
+                "A known match participant cannot be replaced.",
+                MatchErrorCodes.ParticipantAlreadyResolved);
+        }
+
+        var other = side == Side.Home ? match.AwayEntryId : match.HomeEntryId;
+        if (other is { } otherEntry && otherEntry.Equals(entryId))
+        {
+            throw new DomainException(
+                "Home and away entries must be different.",
+                MatchErrorCodes.SameParticipant);
         }
     }
 

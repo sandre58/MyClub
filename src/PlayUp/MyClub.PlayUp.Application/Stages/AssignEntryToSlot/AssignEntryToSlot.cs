@@ -63,11 +63,26 @@ public static class AssignEntryToSlot
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
         StructureAppliedDrawSlotPlacementGate.EnsureAssignAllowed(stage, slotKey, entryId);
 
+        if (!stage.IsPlaceableSlot(slot.SlotKey))
+        {
+            throw new DomainException(
+                $"Slot '{slot.SlotKey}' is not a placeable cup slot.",
+                StageErrorCodes.CupBeyondEntryRoundSlot);
+        }
+
+        var proposedOccupants = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        proposedOccupants[slot.SlotKey] = entryId;
+        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+            stage,
+            proposedOccupants,
+            MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
+
         if (stageMatches is not null)
         {
             DeferredMatchParticipantFill.EnsureSlotMatchesAllowManualPlacement(
                 stage,
                 slotKey,
+                entryId,
                 stageMatches);
         }
 

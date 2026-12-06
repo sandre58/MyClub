@@ -54,12 +54,45 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         Match match,
         Fixture fixture,
         EntryId? slotAEntry,
-        EntryId? slotBEntry)
+        EntryId? slotBEntry,
+        string expectedSlotAKey,
+        string expectedSlotBKey)
     {
         match.HomeEntryId.Should().Be(slotAEntry);
         match.AwayEntryId.Should().Be(slotBEntry);
-        fixture.SlotAKey.Should().NotBeNull();
-        fixture.SlotBKey.Should().NotBeNull();
+        fixture.SlotAKey.Should().Be(expectedSlotAKey);
+        fixture.SlotBKey.Should().Be(expectedSlotBKey);
+    }
+
+    private static Dictionary<MatchId, (EntryId? Home, EntryId? Away)> RoundTwoAndLaterMatchParticipants(
+        Stage stage,
+        IReadOnlyList<Match> matches)
+    {
+        var byId = matches.ToDictionary(match => match.Id);
+        var snapshot = new Dictionary<MatchId, (EntryId? Home, EntryId? Away)>();
+
+        foreach (var round in stage.Rounds)
+        {
+            if (round.CupTreeRoundNumber is not > 1)
+            {
+                continue;
+            }
+
+            foreach (var fixture in round.Fixtures)
+            {
+                foreach (var attachment in fixture.Attachments)
+                {
+                    if (!byId.TryGetValue(attachment.MatchId, out var match))
+                    {
+                        continue;
+                    }
+
+                    snapshot[match.Id] = (match.HomeEntryId, match.AwayEntryId);
+                }
+            }
+        }
+
+        return snapshot;
     }
 
     private static PartialMaterializeSeed BuildSeed(
@@ -87,7 +120,9 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             seed.DeferredMatch,
             fixture,
             seed.DeferredPairEntries[0],
-            seed.DeferredPairEntries[1]);
+            seed.DeferredPairEntries[1],
+            seed.DeferredPairSlotKeys[0],
+            seed.DeferredPairSlotKeys[1]);
         seed.DeferredMatch.ParticipantsResolved.Should().BeTrue();
     }
 
@@ -111,7 +146,9 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             seed.DeferredMatch,
             fixture,
             seed.Stage.FindSlot(fixture.SlotAKey!)!.EntryId,
-            seed.Stage.FindSlot(fixture.SlotBKey!)!.EntryId);
+            seed.Stage.FindSlot(fixture.SlotBKey!)!.EntryId,
+            seed.DeferredPairSlotKeys[0],
+            seed.DeferredPairSlotKeys[1]);
         seed.DeferredMatch.ParticipantsResolved.Should().BeFalse();
         matches.Should().Contain(m => m.Id.Equals(seed.DeferredMatch.Id));
     }
@@ -154,6 +191,31 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
+    }
+
+    [Fact]
+    public void Clear_returns_false_without_direct_assignment_and_leaves_matches_unchanged()
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(CupShapeKind.BracketSize);
+        var slot = seed.Stage.BracketPairs[0].SlotAKey;
+        var entry = seed.Stage.FindSlot(slot)!.EntryId;
+        entry.Should().NotBeNull();
+        var matchSnapshots = seed.AllMatches.ToDictionary(
+            match => match.Id,
+            match => (match.HomeEntryId, match.AwayEntryId));
+
+        ClearSlotAssignment.Execute(seed.Stage, slot, entry, _clock, seed.AllMatches).Should().BeFalse();
+
+        foreach (var match in seed.AllMatches)
+        {
+            var before = matchSnapshots[match.Id];
+            match.HomeEntryId.Should().Be(before.HomeEntryId);
+            match.AwayEntryId.Should().Be(before.AwayEntryId);
+        }
+
+        seed.Stage.FindSlot(slot)!.EntryId.Should().Be(entry);
+        seed.Stage.DirectAssignments.Should().NotContain(
+            assignment => string.Equals(assignment.SlotKey, slot, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -377,12 +439,42 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             key => key,
             key => seed.Stage.FindSlot(key)!.EntryId);
 
+        var roundTwoMatchSnapshot = RoundTwoAndLaterMatchParticipants(seed.Stage, seed.AllMatches);
+
         FillDeferredPairSlots(seed, seed.AllMatches);
 
         foreach (var key in roundTwoSlots)
         {
             seed.Stage.FindSlot(key)!.EntryId.Should().Be(roundTwoSnapshot[key]);
         }
+
+        foreach (var (matchId, participants) in roundTwoMatchSnapshot)
+        {
+            var match = seed.AllMatches.Single(m => m.Id.Equals(matchId));
+            match.HomeEntryId.Should().Be(participants.Home);
+            match.AwayEntryId.Should().Be(participants.Away);
+        }
+    }
+
+    [Fact]
+    public void Assign_refuses_slot_beyond_entry_round_before_cancelled_entry_round_match_check()
+    {
+        var seed = SeedPartiallyMaterializedEntryRound(CupShapeKind.TreeMultiRoundEntry);
+        seed.DeferredMatch.Cancel(_clock);
+        var roundTwoSlot = seed.Stage.BracketPairs.First(p => p.RoundNumber > 1).SlotAKey;
+        var entry = seed.DeferredPairEntries[0];
+
+        var act = () => AssignEntryToSlot.Execute(
+            seed.Stage,
+            roundTwoSlot,
+            entry,
+            null,
+            [seed.Stage],
+            _clock,
+            seed.AllMatches);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);
     }
 
     private sealed record PartialMaterializeSeed(
