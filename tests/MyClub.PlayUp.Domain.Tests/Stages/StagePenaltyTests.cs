@@ -97,7 +97,7 @@ public sealed class StagePenaltyTests
         var stage = CreateStage();
         stage.AddRound("R1", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var running = stage.AddPenalty(EntryId.New(), 1, _clock);
         stage.Penalties.Should().Contain(running);
@@ -113,7 +113,7 @@ public sealed class StagePenaltyTests
         var stage = CreateStage();
         stage.AddRound("R1", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         var penalty = stage.AddPenalty(EntryId.New(), 1, _clock);
         stage.Complete(_clock);
 

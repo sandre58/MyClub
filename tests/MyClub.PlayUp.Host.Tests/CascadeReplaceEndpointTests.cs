@@ -316,7 +316,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         }
 
         PrepareStage.Execute(league, [league, terminal], _clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
 
         stages.Add(league);
         stages.Add(terminal);

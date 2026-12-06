@@ -73,7 +73,7 @@ internal static partial class ScenarioOrchestration
         competition.AddStage(league.Id, context.Clock);
         league.ReplaceAffectationAuthoring(entries, context.Clock);
         var matches = RoundRobinFinished(context, league, entries);
-        SeedLifecycle.PrepareAndStart(context, competition, league, [league]);
+        SeedLifecycle.PrepareAndStart(context, competition, league, [league], []);
         competition.WithdrawEntry(entries[0], context.Clock);
         context.Stages.Add(league);
         foreach (var match in matches)
@@ -95,7 +95,7 @@ internal static partial class ScenarioOrchestration
         var (league, terminal, home, away, matches) = CreateLeagueTerminalPair(context, competition, "Champ");
         ApplyOverallQualToSlot(context, league, terminal, [home, away], matches, position: 1, slotKey: "Champ");
         var stages = new[] { league, terminal };
-        SeedLifecycle.PrepareAndStart(context, competition, league, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, league, stages, []);
         ReplaceStageQualificationRules.Execute(
             league,
             [
@@ -126,7 +126,7 @@ internal static partial class ScenarioOrchestration
         var (league, terminal, home, away, matches) = CreateLeagueTerminalPair(context, competition, "Champ");
         ApplyOverallQualToSlot(context, league, terminal, [home, away], matches, position: 1, slotKey: "Champ");
         var stages = new[] { league, terminal };
-        SeedLifecycle.PrepareAndStart(context, competition, league, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, league, stages, []);
         matches.Single().CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 3)), context.Clock);
         TrackLeagueTerminal(context, league, terminal, matches);
     }
@@ -211,7 +211,7 @@ internal static partial class ScenarioOrchestration
             context.Clock);
 
         groupMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, phaseA, [phaseA, phaseB, phaseC]);
+        SeedLifecycle.PrepareAndStart(context, competition, phaseA, [phaseA, phaseB, phaseC], []);
         context.Stages.Add(phaseA);
         context.Stages.Add(phaseB);
         context.Stages.Add(phaseC);
@@ -248,7 +248,7 @@ internal static partial class ScenarioOrchestration
             position: 3,
             slotKey: "Place");
         var stages = new[] { league, terminal };
-        SeedLifecycle.PrepareAndStart(context, competition, league, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, league, stages, []);
         WithdrawEntry.Execute(competition, e2.Id, stages, matches, context.Clock);
         TrackLeagueTerminal(context, league, terminal, matches);
     }
@@ -276,7 +276,7 @@ internal static partial class ScenarioOrchestration
         var match = Match.Create(competition.Id, league.Id, home.Id, away.Id, context.Clock);
         match.Start(context.Clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), context.Clock);
-        SeedLifecycle.PrepareAndStart(context, competition, league, [league, terminal]);
+        SeedLifecycle.PrepareAndStart(context, competition, league, [league, terminal], []);
         context.Stages.Add(league);
         context.Stages.Add(terminal);
         context.Matches.Add(match);
@@ -328,7 +328,7 @@ internal static partial class ScenarioOrchestration
             context.Clock);
         ApplyQualification.Execute(league, standing, [league, downstream], context.Clock);
         var stages = new[] { league, downstream };
-        SeedLifecycle.PrepareAndStart(context, competition, league, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, league, stages, []);
         ReplaceStageQualificationRules.Execute(
             league,
             [
@@ -395,7 +395,7 @@ internal static partial class ScenarioOrchestration
             [source, dest],
             context.Clock);
         var stages = new[] { source, dest };
-        SeedLifecycle.PrepareAndStart(context, competition, source, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, source, stages, []);
         ReplaceStageQualificationRules.Execute(
             source,
             [

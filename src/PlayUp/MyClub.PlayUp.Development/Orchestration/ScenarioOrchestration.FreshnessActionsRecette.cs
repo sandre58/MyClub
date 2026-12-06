@@ -199,7 +199,7 @@ internal static partial class ScenarioOrchestration
         StampQualified(context, poules, libre, genere, "Libre", nord);
         matches.Add(Schedule(context, genere, nord, est, "P1", "Libre", "Adversaire"));
 
-        SeedLifecycle.PrepareAndStart(context, competition, poules, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, poules, stages, []);
         WithdrawEntry.Execute(competition, centre, stages, matches, context.Clock);
         matches.Single(match => match.HomeEntryId.Equals(nord) && match.AwayEntryId.Equals(est) && match.StageId.Equals(poules.Id))
             .CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 4)), context.Clock);

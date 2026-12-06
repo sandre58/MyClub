@@ -168,7 +168,7 @@ public sealed class RegulationIntegrationTests
             _clock);
         league.AddMatchday(1, _clock);
         league.Prepare(_clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
         var standing = new StandingRules(
             new PointsPolicy(2, 1, 0),
             [RankingCriterion.Points, RankingCriterion.Wins]);
@@ -215,7 +215,7 @@ public sealed class RegulationIntegrationTests
             _clock);
         stage.AddRound("QF", _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 }

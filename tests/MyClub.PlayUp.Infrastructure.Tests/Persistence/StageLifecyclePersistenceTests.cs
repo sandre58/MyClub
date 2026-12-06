@@ -44,7 +44,7 @@ public sealed class StageLifecyclePersistenceTests(PostgresFixture fixture)
             var stage = Stage.Create(competition.Id, new StageName("Knockout"), regulation, _clock);
             stage.AddRound("Final", _clock);
             stage.Prepare(_clock);
-            stage.Start(_clock);
+            stage.Start(_clock, []);
             stage.Complete(_clock);
             stageId = stage.Id;
             stages.Add(stage);

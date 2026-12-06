@@ -106,7 +106,7 @@ public sealed class GroupReplaceBatchTests
         var (competition, stage, ids) = Groups(places: 2, entryCount: 2);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
 
@@ -291,7 +291,7 @@ public sealed class GroupReplaceBatchTests
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var replay = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
 
@@ -414,7 +414,7 @@ public sealed class GroupReplaceBatchTests
 
         SetPlacesPerGroup(stage, null);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         var running = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
         running.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Groups[0].EntryIds.Should().BeEmpty();

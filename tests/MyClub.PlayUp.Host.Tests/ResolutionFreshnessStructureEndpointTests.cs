@@ -145,7 +145,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
         if (startLeague)
         {
             PrepareStage.Execute(league, [league, terminal], _clock);
-            league.Start(_clock);
+            league.Start(_clock, []);
         }
 
         stages.Add(league);

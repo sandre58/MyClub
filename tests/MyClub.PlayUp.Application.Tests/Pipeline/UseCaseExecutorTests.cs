@@ -229,7 +229,7 @@ public sealed class UseCaseExecutorTests
     {
         var (competition, stage) = CreateDraftChampionshipOnCompetition();
         PrepareStage.Execute(stage, [stage], _clock);
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
         stage.Status.Should().Be(StageStatus.Running);
 
         var home = competition.AddEntry(TeamId.New(), "H", _clock);
@@ -271,7 +271,7 @@ public sealed class UseCaseExecutorTests
     {
         var (competition, stage) = CreateDraftChampionshipOnCompetition();
         PrepareStage.Execute(stage, [stage], _clock);
-        StartStage.Execute(stage, _clock);
+        StartStage.Execute(stage, _clock, []);
         var home = competition.AddEntry(TeamId.New(), "H", _clock);
         var away = competition.AddEntry(TeamId.New(), "A", _clock);
         var match = DomainMatch.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
@@ -1178,7 +1178,7 @@ public sealed class UseCaseExecutorTests
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         competition.AddStage(stage.Id, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -1372,7 +1372,7 @@ public sealed class UseCaseExecutorTests
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage);
@@ -1383,7 +1383,7 @@ public sealed class UseCaseExecutorTests
         var stage = Stage.Create(competitionId, new StageName("Matchday"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 

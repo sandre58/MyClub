@@ -530,7 +530,7 @@ public sealed class ApplyQualificationTests
             new QualificationRules([Path(1, SelectionMode.Position, 1, terminal.Id)]),
             _clock);
         terminal.Prepare(_clock);
-        terminal.Start(_clock);
+        terminal.Start(_clock, []);
         terminal.Suspend(_clock);
 
         ApplyQualification.Execute(league, standing, [league, terminal], _clock);
@@ -554,7 +554,7 @@ public sealed class ApplyQualificationTests
             new QualificationRules([Path(1, SelectionMode.Position, 1, terminal.Id)]),
             _clock);
         terminal.Prepare(_clock);
-        terminal.Start(_clock);
+        terminal.Start(_clock, []);
         terminal.Complete(_clock);
 
         var act = () => ApplyQualification.Execute(league, standing, [league, terminal], _clock);

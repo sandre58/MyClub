@@ -117,7 +117,7 @@ public sealed class UseCaseExecutorMatchLifecycleLogTests
         var stage = Stage.Create(competitionId, new StageName("MD1"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 

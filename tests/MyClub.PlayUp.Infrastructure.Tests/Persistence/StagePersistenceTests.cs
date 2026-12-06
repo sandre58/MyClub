@@ -36,7 +36,7 @@ public sealed class StagePersistenceTests
             var stage = Stage.Create(competitionId, new StageName("Knockout"), initial, _clock);
             stage.AddRound("Quarter-finals", _clock);
             stage.Prepare(_clock);
-            stage.Start(_clock);
+            stage.Start(_clock, []);
             stage.Complete(_clock);
             id = stage.Id;
 

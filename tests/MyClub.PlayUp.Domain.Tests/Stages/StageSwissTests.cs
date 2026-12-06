@@ -173,7 +173,7 @@ public sealed class StageSwissTests
     {
         var stage = CreateSwiss(3);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var entry = EntryId.New();
         stage.RecordSwissBye(1, entry);
@@ -198,7 +198,7 @@ public sealed class StageSwissTests
     {
         var stage = CreateSwiss(2);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var matchday = stage.AddSwissRoundMatchday(_clock);
 

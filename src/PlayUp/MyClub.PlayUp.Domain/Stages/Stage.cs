@@ -3670,10 +3670,13 @@ public sealed class Stage : AggregateRoot<StageId>
     /// Starts the stage (Ready to Running).
     /// </summary>
     /// <param name="clock">The clock used for domain events.</param>
-    public void Start(IClock clock)
+    /// <param name="materializedParticipants">Participant snapshots for matches attached to this stage.</param>
+    public void Start(IClock clock, IReadOnlyList<MatchParticipantSnapshot> materializedParticipants)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(materializedParticipants);
         EnsureStatus(StageStatus.Ready, "Stage can only be started from Ready.");
+        CupEntryRoundStartGate.EnsureEntryRoundReady(this, materializedParticipants);
         EnsureInitialRoundPlayableWhenPositional();
         Status = StageStatus.Running;
         Raise(new StageStarted(Id, clock));
@@ -4787,18 +4790,12 @@ public sealed class Stage : AggregateRoot<StageId>
 
         if (CupShape is not null)
         {
-            var entryPairs = _bracketPairs
-                .Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
-                .ToArray();
-            if (entryPairs.Length == 0
-                || entryPairs.Any(pair => !IsSlotPlayableForStart(pair.SlotAKey)
-                                          || !IsSlotPlayableForStart(pair.SlotBKey)))
-            {
-                throw new DomainException(
-                    "Cup entry-round places must all be filled before Start.",
-                    StageErrorCodes.NotReady);
-            }
+            return;
+        }
 
+        // Mono-round cups with bracket pairs rely on CupEntryRoundStartRules before Start.
+        if (_bracketPairs.Count > 0)
+        {
             return;
         }
 
@@ -4851,8 +4848,6 @@ public sealed class Stage : AggregateRoot<StageId>
 
         return false;
     }
-
-    private bool IsSlotPlayableForStart(string slotKey) => FindSlot(slotKey)?.EntryId is not null;
 
     private bool IsFixturePlayable(Fixture fixture)
     {

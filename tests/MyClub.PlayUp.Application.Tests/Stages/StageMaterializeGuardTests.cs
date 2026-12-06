@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
@@ -24,11 +25,27 @@ public sealed class StageMaterializeGuardTests
     public void EnsureCupStageMaterializable_allows_registered_cup_tree_when_running()
     {
         var situation = TestCompetition.Create("CupTree", _clock)
-            .WithTeams("A", "B", "C", "D")
+            .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
             .WithStructure(StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
         var stage = situation.RequirePrimaryStage();
+        var competition = situation.Competition;
+        var entries = competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entries.Length; i++)
+        {
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
         stage.CupShape.Should().NotBeNull();
         stage.Status.Should().Be(StageStatus.Running);
 
@@ -48,8 +65,12 @@ public sealed class StageMaterializeGuardTests
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.SeedEntryRoundBracketPairs();
+        var home = EntryId.New();
+        var away = EntryId.New();
+        stage.ApplyResolvedEntry("SF1-A", home, _clock);
+        stage.ApplyResolvedEntry("SF1-B", away, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.CupShape.Should().BeNull();
 
         var act = () => StageMaterializeGuard.EnsureCupStageMaterializable(stage);

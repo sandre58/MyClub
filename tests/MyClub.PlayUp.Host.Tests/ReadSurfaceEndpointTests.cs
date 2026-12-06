@@ -383,7 +383,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         competition.Prepare(_clock);
         competition.Start(_clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         stages.Add(stage);
         matches.Add(match);
@@ -412,7 +412,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         competition.Prepare(_clock);
         competition.Start(_clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         competition.Suspend(_clock);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         stages.Add(stage);

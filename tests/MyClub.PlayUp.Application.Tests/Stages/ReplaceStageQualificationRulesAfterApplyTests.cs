@@ -49,7 +49,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         ApplyPosition(league, terminal, entries, matches, 1);
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
         PrepareStage.Execute(league, [league, terminal], _clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
         league.Status.Should().Be(StageStatus.Running);
 
         var act = () => ReplacePosition(league, terminal, [league, terminal], matches, 2);
@@ -76,7 +76,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var (_, league, terminal, _, matches) = LeagueFeed();
         ReplacePosition(league, terminal, [league, terminal], [], 1);
         PrepareStage.Execute(league, [league, terminal], _clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
 
         var act = () => ReplacePosition(league, terminal, [league, terminal], matches, 2);
 
@@ -90,7 +90,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var (_, league, terminal, entries, matches) = LeagueFeed();
         ApplyPosition(league, terminal, entries, matches, 1);
         PrepareStage.Execute(league, [league, terminal], _clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
         CompleteStage.Execute(league, matches, _clock);
 
         var act = () => ReplacePosition(league, terminal, [league, terminal], matches, 2);
@@ -123,7 +123,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         terminal.CompositionEntries.Should().HaveCount(2);
         PrepareStage.Execute(league, [league, terminal], _clock);
         PrepareStage.Execute(terminal, [league, terminal], _clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
         terminal.Status.Should().Be(StageStatus.Ready);
 
         var act = () => ReplaceStageQualificationRules.Execute(
@@ -188,7 +188,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         PrepareStage.Execute(stage, [stage, downstream], _clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,

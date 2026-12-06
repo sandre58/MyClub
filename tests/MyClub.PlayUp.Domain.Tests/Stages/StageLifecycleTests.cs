@@ -124,7 +124,7 @@ public sealed class StageLifecycleTests
         stage.ClearDomainEvents();
 
         // Act
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         // Assert
         stage.Status.Should().Be(StageStatus.Running);
@@ -138,7 +138,7 @@ public sealed class StageLifecycleTests
         var stage = Stage.Create(_competitionId, new StageName("X"), SampleRegulations.Standard(), _clock);
 
         // Act
-        var act = () => stage.Start(_clock);
+        var act = () => stage.Start(_clock, []);
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
@@ -357,7 +357,7 @@ public sealed class StageLifecycleTests
     private Stage CreateRunning()
     {
         var stage = CreateReady();
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 }

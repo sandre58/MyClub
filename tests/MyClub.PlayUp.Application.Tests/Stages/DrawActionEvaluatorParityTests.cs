@@ -200,7 +200,7 @@ public sealed class DrawActionEvaluatorParityTests
             ApplyDraw.Execute(stage, draw.Id, _clock);
             stage.CancelDraw(draw.Id, _clock);
             stage.Prepare(_clock);
-            stage.Start(_clock);
+            stage.Start(_clock, []);
             if (suspend)
             {
                 stage.Suspend(_clock);

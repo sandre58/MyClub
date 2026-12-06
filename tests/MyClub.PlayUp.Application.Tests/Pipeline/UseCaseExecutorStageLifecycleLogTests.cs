@@ -95,7 +95,7 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
             case "Complete":
                 {
                     PrepareStage.Execute(stage, [stage], _clock);
-                    StartStage.Execute(stage, _clock);
+                    StartStage.Execute(stage, _clock, []);
                     var home = competition.Entries[0].Id;
                     var away = competition.Entries[1].Id;
                     var match = DomainMatch.Create(competition.Id, stage.Id, home, away, _clock);

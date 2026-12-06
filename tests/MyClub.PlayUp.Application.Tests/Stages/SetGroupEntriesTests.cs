@@ -152,7 +152,7 @@ public sealed class SetGroupEntriesTests
         var ready = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
         ready.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
 
-        groups.Start(_clock);
+        groups.Start(_clock, []);
         var running = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
         running.Actions.Should().NotContain(StructureViewAssembler.ActionSetGroupEntries);
     }

@@ -118,7 +118,7 @@ internal static partial class ScenarioOrchestration
             }
         }
 
-        SeedLifecycle.PrepareAndStart(context, competition, league, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, league, stages, []);
         context.Stages.Add(league);
         context.Stages.Add(cup);
         context.Matches.Add(played);
@@ -187,7 +187,7 @@ internal static partial class ScenarioOrchestration
             [],
             context.Clock,
             stages);
-        SeedLifecycle.PrepareAndStart(context, competition, groups, stages);
+        SeedLifecycle.PrepareAndStart(context, competition, groups, stages, []);
 
         context.Stages.Add(groups);
         context.Stages.Add(cup);

@@ -266,7 +266,7 @@ public sealed class ManualGroupPlacementTests
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionReplaceEntryInGroup);
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntriesToGroup);
 
-        producing.Start(_clock);
+        producing.Start(_clock, []);
         var running = StructureViewAssembler.Assemble(producingCompetition, [producing]).Stages.Single();
         running.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         running.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);

@@ -501,7 +501,7 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("C18 Suspended", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
-        configured.Stage.Start(_clock);
+        configured.Stage.Start(_clock, []);
         configured.Stage.Suspend(_clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [configured.Stage]).Stages.Single();
@@ -516,7 +516,7 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("C18 Completed", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
-        configured.Stage.Start(_clock);
+        configured.Stage.Start(_clock, []);
         configured.Stage.Complete(_clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [configured.Stage]).Stages.Single();
@@ -539,7 +539,7 @@ public sealed class StructureUseCaseTests
             _clock,
             [configured.Stage]);
         configured.Stage.Prepare(_clock);
-        configured.Stage.Start(_clock);
+        configured.Stage.Start(_clock, []);
         competition.Prepare(_clock);
         StartCompetition.Execute(competition, _clock);
         competition.Complete(CompletionMode.Administrative, _clock);
@@ -557,7 +557,7 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("RenameActions", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         configured.Stage.Prepare(_clock);
-        configured.Stage.Start(_clock);
+        configured.Stage.Start(_clock, []);
 
         var hub = StructureViewAssembler.Assemble(competition, [configured.Stage]).Stages.Single();
 

@@ -155,19 +155,19 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         deferred.ParticipantsResolved.Should().BeTrue();
     }
 
+    // Entry-round Start guard (Q1): Running is only reached with every entry pair filled, so placement mutability is tested on a full cup.
     [Fact]
     public void Running_cup_rejects_manual_placement_and_draw_apply()
     {
-        var (stage, entries, draw) = SeedRunningCupWithOneFilledPair();
+        var (stage, entries, draw) = SeedRunningCupWithAllEntryPairsFilled();
 
-        var vacantSlot = stage.BracketPairs
-            .SelectMany(pair => new[] { pair.SlotAKey, pair.SlotBKey })
-            .First(key => stage.FindSlot(key)!.EntryId is null);
+        var occupiedSlot = stage.BracketPairs[0].SlotAKey;
+        var currentEntry = stage.FindSlot(occupiedSlot)!.EntryId;
         var actAssign = () => AssignEntryToSlot.Execute(
             stage,
-            vacantSlot,
+            occupiedSlot,
             entries[2],
-            expectedEntryId: null,
+            expectedEntryId: currentEntry,
             [stage],
             _clock,
             null);
@@ -207,9 +207,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
     }
 
     [Fact]
-    public void StartStage_execute_is_unguarded_primitive_allows_empty_entry_bracket()
+    public void StartStage_execute_rejects_empty_entry_bracket_like_domain_gate()
     {
-        // Fait : StartStage.Execute appelle uniquement Stage.Start — la garde vit dans UseCaseExecutor.StartStageAsync.
         var situation = TestCompetition.Create("Cup-seed-path", _clock)
             .WithTeams(8)
             .WithStructure(StructureIntent.Cup(8));
@@ -217,12 +216,13 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         situation.PreparePrimaryStage();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
-        StartStage.Execute(stage, _clock);
+        var act = () => StartStage.Execute(stage, _clock, []);
 
-        stage.Status.Should().Be(StageStatus.Running);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
     }
 
-    private (Stage Stage, EntryId[] Entries, Draw Draw) SeedRunningCupWithOneFilledPair()
+    private (Stage Stage, EntryId[] Entries, Draw Draw) SeedRunningCupWithAllEntryPairsFilled()
     {
         var competition = CreateCompetition.Execute("Cup-running-mutable", _clock);
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
@@ -230,32 +230,26 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         ReplaceStageAffectationAuthoring.Execute(stage, competition, entries, _clock, [stage]);
-        var pair = stage.BracketPairs[0];
-        stage.ApplyResolvedEntry(pair.SlotAKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(pair.SlotBKey, entries[1], _clock);
-        _ = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
-        var (draw, _) = PublishVacantSlotDraw(stage, entries);
-        PrepareStage.Execute(stage, [stage], _clock);
-        StartStage.Execute(stage, _clock);
-        stage.Status.Should().Be(StageStatus.Running);
-        return (stage, entries, draw);
-    }
+        var entryIndex = 0;
+        foreach (var pair in stage.BracketPairs)
+        {
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock);
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock);
+            _ = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
+        }
 
-    private (Draw Draw, DrawId DrawId) PublishVacantSlotDraw(Stage stage, EntryId[] entries)
-    {
-        var vacantSlots = stage.Slots
-            .Where(slot => slot.EntryId is null)
-            .Select(slot => slot.SlotKey)
-            .ToArray();
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(entries), [stage]);
-        var placements = vacantSlots
-            .Select((slot, index) => new SlotDrawPlacement(entries[entries.Length - vacantSlots.Length + index], slot))
+        var placements = stage.Slots
+            .Select(slot => new SlotDrawPlacement(slot.EntryId!.Value, slot.SlotKey))
             .ToArray();
         stage.RecordDrawResolution(draw.Id, DrawResolution.ResolvedSlots(placements), _clock);
         PublishDraw.Execute(stage, draw.Id, _clock);
-        return (draw, draw.Id);
+        PrepareStage.Execute(stage, [stage], _clock);
+        StartStage.Execute(stage, _clock, []);
+        stage.Status.Should().Be(StageStatus.Running);
+        return (stage, entries, draw);
     }
 
     private Stage CreateDeferredSemiFinalStage(Competition competition)

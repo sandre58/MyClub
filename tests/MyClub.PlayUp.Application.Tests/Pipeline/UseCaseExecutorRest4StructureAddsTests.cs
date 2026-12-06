@@ -103,9 +103,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     [Fact]
     public async Task AddStageSlotAsync_when_running_refuses_without_saveAsync()
     {
-        var scenario = CreateDraftCupStage();
-        PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
-        StartStage.Execute(scenario.Stage, _clock);
+        var scenario = CreateRunningCupStage();
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
         competitions
@@ -204,7 +202,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     {
         var scenario = CreateDraftChampionship();
         PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
-        StartStage.Execute(scenario.Stage, _clock);
+        StartStage.Execute(scenario.Stage, _clock, []);
         CompleteStage.Execute(scenario.Stage, [], _clock);
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
@@ -425,6 +423,34 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         var competition = CreateCompetition.Execute("Cup add", _clock);
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         return new StageScenario(competition, stage);
+    }
+
+    private StageScenario CreateRunningCupStage()
+    {
+        var scenario = CreateDraftCupStage();
+        for (var i = 0; i < 4; i++)
+        {
+            AddEntry.Execute(scenario.Competition, $"T{i + 1}", _clock);
+        }
+
+        var entries = scenario.Competition.Entries.Select(entry => entry.Id).ToArray();
+        scenario.Stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entries.Length; i++)
+        {
+            scenario.Stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock);
+        }
+
+        PrepareStage.Execute(scenario.Stage, [scenario.Stage], _clock);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            scenario.Competition,
+            scenario.Stage,
+            null,
+            [],
+            _clock,
+            [scenario.Stage],
+            planEntireRound: true);
+        StartStage.ExecuteForLoadedMatches(scenario.Stage, _clock, materialized.CreatedMatches);
+        return scenario;
     }
 
     private StageScenario CreateDraftChampionship()

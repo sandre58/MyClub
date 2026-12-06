@@ -24,15 +24,17 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match> stageMatches)
     {
+        ArgumentNullException.ThrowIfNull(stageMatches);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
             competitionStages,
             context.Clock);
         PrepareCompetition.Execute(competition, context.Clock);
-        StartStage.Execute(stage, context.Clock);
+        StartStage.ExecuteForLoadedMatches(stage, context.Clock, stageMatches);
         StartCompetition.Execute(competition, context.Clock);
     }
 
@@ -43,14 +45,16 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match> stageMatches)
     {
+        ArgumentNullException.ThrowIfNull(stageMatches);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
             competitionStages,
             context.Clock);
-        StartStage.Execute(stage, context.Clock);
+        StartStage.ExecuteForLoadedMatches(stage, context.Clock, stageMatches);
     }
 
     /// <summary>
@@ -109,18 +113,18 @@ internal static class SeedLifecycle
                 PrepareOnly(context, competition, stage, [stage]);
                 return;
             case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage, [stage]);
+                PrepareAndStart(context, competition, stage, [stage], matches);
                 ApplyProgress(context, competition, stage, matches, SeedProgress.Running);
                 stage.Suspend(context.Clock);
                 competition.Suspend(context.Clock);
                 return;
             case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage, [stage]);
+                PrepareAndStart(context, competition, stage, [stage], matches);
                 ApplyProgress(context, competition, stage, matches, SeedProgress.Finished);
                 competition.Archive(context.Clock);
                 return;
             case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage, [stage]);
+                PrepareAndStart(context, competition, stage, [stage], matches);
                 ApplyProgress(context, competition, stage, matches, context.Progress);
                 return;
             default:
@@ -140,18 +144,18 @@ internal static class SeedLifecycle
                 PrepareOnly(context, competition, stage, [stage]);
                 return;
             case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage, [stage]);
+                PrepareAndStart(context, competition, stage, [stage], []);
                 ApplySwissProgress(context, competition, stage, SeedProgress.Running);
                 stage.Suspend(context.Clock);
                 competition.Suspend(context.Clock);
                 return;
             case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage, [stage]);
+                PrepareAndStart(context, competition, stage, [stage], []);
                 ApplySwissProgress(context, competition, stage, SeedProgress.Finished);
                 competition.Archive(context.Clock);
                 return;
             case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage, [stage]);
+                PrepareAndStart(context, competition, stage, [stage], []);
                 ApplySwissProgress(context, competition, stage, context.Progress);
                 return;
             default:
@@ -267,13 +271,30 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyList<Match> stageMatches)
     {
+        ArgumentNullException.ThrowIfNull(stageMatches);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
             competitionStages,
             context.Clock);
-        StartStage.Execute(stage, context.Clock);
+        StartStage.ExecuteForLoadedMatches(stage, context.Clock, stageMatches);
+    }
+
+    /// <summary>
+    /// Registers materialized matches on the situation so Start can pass participant snapshots.
+    /// </summary>
+    internal static void RegisterMaterializedMatches(
+        TestCompetition situation,
+        IEnumerable<Match> matches)
+    {
+        ArgumentNullException.ThrowIfNull(situation);
+        ArgumentNullException.ThrowIfNull(matches);
+        foreach (var match in matches)
+        {
+            situation.TrackMatch(match);
+        }
     }
 }

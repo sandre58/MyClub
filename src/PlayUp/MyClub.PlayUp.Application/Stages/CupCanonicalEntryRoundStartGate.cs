@@ -102,7 +102,10 @@ internal static class CupCanonicalEntryRoundStartGate
         IsSlotPlacementFilled(stage, pair.SlotAKey)
         && IsSlotPlacementFilled(stage, pair.SlotBKey);
 
-    private static bool IsSlotPlacementFilled(Stage stage, string slotKey) => stage.FindSlot(slotKey)?.EntryId is not null || stage.DirectAssignments.Any(a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal));
+    private static bool IsSlotPlacementFilled(Stage stage, string slotKey) =>
+        stage.FindSlot(slotKey)?.EntryId is not null
+        || stage.DirectAssignments.Any(assignment =>
+            string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal));
 
     private static bool IsPairDetermined(Stage stage, BracketPair pair)
     {

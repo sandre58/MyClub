@@ -317,7 +317,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
             _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         return stage;
     }
 }

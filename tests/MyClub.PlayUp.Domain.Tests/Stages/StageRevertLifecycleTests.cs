@@ -43,7 +43,7 @@ public sealed class StageRevertLifecycleTests
     public void RevertToReady_from_Running_sets_Ready_and_raises_event()
     {
         var stage = CreateReadyChampionship();
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.ClearDomainEvents();
 
         stage.RevertToReady(_clock);
@@ -56,7 +56,7 @@ public sealed class StageRevertLifecycleTests
     public void RevertToReady_from_Suspended_sets_Ready()
     {
         var stage = CreateReadyChampionship();
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Suspend(_clock);
 
         stage.RevertToReady(_clock);

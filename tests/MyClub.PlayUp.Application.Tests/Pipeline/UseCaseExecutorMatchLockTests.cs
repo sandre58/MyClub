@@ -146,7 +146,7 @@ public sealed class UseCaseExecutorMatchLockTests
             Competition.AddStage(Stage.Id, clock);
             Stage.AddMatchday(1, clock);
             Stage.Prepare(clock);
-            Stage.Start(clock);
+            Stage.Start(clock, []);
             Match = DomainMatch.Create(Competition.Id, Stage.Id, home.Id, away.Id, clock);
             PrepareMatchState(clock);
 

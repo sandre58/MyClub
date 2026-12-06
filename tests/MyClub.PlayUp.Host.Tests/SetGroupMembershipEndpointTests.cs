@@ -355,7 +355,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
         if (running)
         {
             stage.Prepare(_clock);
-            stage.Start(_clock);
+            stage.Start(_clock, []);
         }
 
         await SaveAsync(factory, competition, stage);

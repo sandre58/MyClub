@@ -208,7 +208,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         if (running)
         {
             terminal.Prepare(_clock);
-            terminal.Start(_clock);
+            terminal.Start(_clock, []);
         }
 
         await PersistAsync(factory, competition, [league, terminal], [match, attached]);
@@ -319,7 +319,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         var attached = Match.Create(competition.Id, terminal.Id, entries[0], entries[1], _clock);
         terminal.AttachMatch(addFixture.Id, attached.Id, 1, _clock);
         terminal.Prepare(_clock);
-        terminal.Start(_clock);
+        terminal.Start(_clock, []);
         if (status == StageStatus.Suspended)
         {
             terminal.Suspend(_clock);
@@ -372,7 +372,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         {
             terminal.AddMatchday(1, _clock);
             terminal.Prepare(_clock);
-            terminal.Start(_clock);
+            terminal.Start(_clock, []);
             terminal.Complete(_clock);
         }
 

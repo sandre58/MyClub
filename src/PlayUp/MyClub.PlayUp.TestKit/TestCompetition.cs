@@ -383,7 +383,11 @@ public sealed class TestCompetition
     /// <returns>This situation.</returns>
     public TestCompetition StartPrimaryStage()
     {
-        StartStage.Execute(EnsurePrimaryStage(), Clock);
+        var stage = EnsurePrimaryStage();
+        StartStage.ExecuteForLoadedMatches(
+            stage,
+            Clock,
+            _matches.Where(match => match.StageId.Equals(stage.Id)));
         return this;
     }
 

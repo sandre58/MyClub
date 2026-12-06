@@ -463,7 +463,7 @@ public sealed class StructureHubNextStepResolverContractTests
         }
 
         PrepareStage.Execute(running, [ready, running], _clock);
-        running.Start(_clock);
+        running.Start(_clock, []);
 
         return (competition, [ready, running]);
     }

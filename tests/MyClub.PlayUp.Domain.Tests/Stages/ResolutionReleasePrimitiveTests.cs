@@ -36,7 +36,7 @@ public sealed class ResolutionReleasePrimitiveTests
         stage.AddMatchday(1, _clock);
         stage.RecordFormPathResolution("Q|path", EntryId.New());
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
         stage.Complete(_clock);
 
         var act = () => stage.RemoveFormPathResolution("Q|path");

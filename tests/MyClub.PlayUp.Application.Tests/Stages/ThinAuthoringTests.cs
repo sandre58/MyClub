@@ -135,7 +135,7 @@ public sealed class ThinAuthoringTests
         var stage = AddEmptyStage(competition, "Locked");
         AddStageRound.Execute(stage, competition, "R1", null, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => AddStageRound.Execute(stage, competition, "R2", null, _clock);
 
@@ -150,7 +150,7 @@ public sealed class ThinAuthoringTests
         var stage = AddEmptyStage(competition, "Locked");
         AddStageRound.Execute(stage, competition, "R1", null, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => AddStageSlot.Execute(stage, competition, "X");
 
@@ -221,7 +221,7 @@ public sealed class ThinAuthoringTests
         stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock);
         stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ReplaceStagePlacementAwardRules.Execute(
             stage,
@@ -242,7 +242,7 @@ public sealed class ThinAuthoringTests
         var round = AddStageRound.Execute(stage, competition, "R1", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock);
+        stage.Start(_clock, []);
 
         var act = () => ReplaceStageProgressionRules.Execute(
             stage,

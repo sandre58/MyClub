@@ -161,7 +161,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         league.Prepare(_clock);
-        league.Start(_clock);
+        league.Start(_clock, []);
         league.Complete(_clock);
 
         using var scope = factory.Services.CreateScope();
