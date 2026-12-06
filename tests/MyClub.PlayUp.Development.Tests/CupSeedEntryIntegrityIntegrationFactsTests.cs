@@ -60,45 +60,98 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         }
     }
 
-    [Fact]
-    public async Task Ctrl_o3_mat_S5_KnownDefect_started_with_all_empty_entry_placesAsync()
+    private static void AssertCupEntryIntegrityForActiveStages(
+        IReadOnlyList<Stage> stages,
+        Dictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        string scenarioId)
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : SeedLifecycle ne doit pas démarrer une coupe 8 mono-tour tant que les places d'entrée sont vides.
+        foreach (var stage in stages.Where(item => item.BracketPairs.Count > 0))
+        {
+            if (stage.Status is not StageStatus.Running and not StageStatus.Suspended)
+            {
+                continue;
+            }
+
+            var emptySlots = CountEmptyEntrySlots(stage);
+            emptySlots.Should().Be(
+                0,
+                because: $"scenario '{scenarioId}' cup stage '{stage.Name.Value}' ({stage.Status}) must not run with empty entry slots");
+            matchesByStage.TryGetValue(stage.Id, out var stageMatches);
+            stageMatches ??= [];
+            EntryRoundMatchesMissingParticipants(stage, stageMatches).Should().BeEmpty(
+                because: $"scenario '{scenarioId}' cup stage '{stage.Name.Value}' must materialize entry matches with both teams");
+        }
+    }
+
+    [Fact]
+    public async Task Ctrl_o3_mat_S5_ready_with_all_empty_entry_places_and_no_matchesAsync()
+    {
         await SeedAsync("ctrl-o3-mat-recette");
         var (stage, matches) = await LoadCupStageAsync("CTRL-O3-MAT S5");
 
-        stage.Status.Should().Be(StageStatus.Suspended);
+        stage.Status.Should().Be(StageStatus.Ready);
         CountEmptyEntrySlots(stage).Should().Be(8);
         matches.Should().BeEmpty();
         EntryRoundMatchesMissingParticipants(stage, matches).Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Ctrl_o3_mat_S6_KnownDefect_started_with_partial_empty_entry_placesAsync()
+    public async Task Ctrl_o3_mat_S6_ready_with_partial_empty_entry_places_and_no_matchesAsync()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : ne pas démarrer avec des paires du tour d'entrée incomplètes (2 / 8 placées).
         await SeedAsync("ctrl-o3-mat-recette");
         var (stage, matches) = await LoadCupStageAsync("CTRL-O3-MAT S6");
 
-        stage.Status.Should().Be(StageStatus.Suspended);
+        stage.Status.Should().Be(StageStatus.Ready);
         CountEmptyEntrySlots(stage).Should().Be(6);
         matches.Should().BeEmpty();
         EntryRoundMatchesMissingParticipants(stage, matches).Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Ctrl_o3_mat_S7_KnownDefect_started_with_population_shortfall_and_empty_bracketAsync()
+    public async Task Ctrl_o3_mat_S7_ready_with_population_shortfall_and_empty_bracketAsync()
     {
-        // Défaut connu, correctif séparé à venir.
-        // Cible : composition 5/8 et places d'entrée vides ne doivent pas passer en Running via le seed.
         await SeedAsync("ctrl-o3-mat-recette");
-        var (stage, _) = await LoadCupStageAsync("CTRL-O3-MAT S7");
+        var (stage, matches) = await LoadCupStageAsync("CTRL-O3-MAT S7");
 
-        stage.Status.Should().Be(StageStatus.Suspended);
+        stage.Status.Should().Be(StageStatus.Ready);
         stage.CompositionEntries.Should().HaveCount(5);
         CountEmptyEntrySlots(stage).Should().Be(8);
+        matches.Should().BeEmpty();
+        EntryRoundMatchesMissingParticipants(stage, matches).Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task All_registered_scenario_seeds_never_run_or_suspend_cup_with_incomplete_entryAsync()
+    {
+        var catalog = fixture.Services.GetRequiredService<ScenarioCatalog>();
+        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
+
+        foreach (var scenario in catalog.All.OrderBy(item => item.Id, StringComparer.Ordinal))
+        {
+            await runner.ResetAndRunAsync([SeedSpec.Parse(scenario.Id)]);
+
+            using var scope = fixture.Services.CreateScope();
+            var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+            var matchRepository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+
+            var competitionSummaries = await competitions.ListAsync();
+            var allStages = new List<Stage>();
+            foreach (var summary in competitionSummaries)
+            {
+                var competition = await competitions.GetByIdForUpdateAsync(summary.Id);
+                competition.Should().NotBeNull();
+                allStages.AddRange(await stages.GetByIdsForUpdateAsync(competition!.StageIds));
+            }
+
+            var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>();
+            foreach (var stage in allStages)
+            {
+                matchesByStage[stage.Id] = await matchRepository.ListByStageForUpdateAsync(stage.Id);
+            }
+
+            AssertCupEntryIntegrityForActiveStages(allStages, matchesByStage, scenario.Id);
+        }
     }
 
     [Fact]

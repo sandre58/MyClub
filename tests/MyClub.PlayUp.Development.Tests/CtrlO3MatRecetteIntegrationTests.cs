@@ -31,7 +31,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
 
         using var scope = fixture.Services.CreateScope();
         var list = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().ListAsync();
-        list.Should().HaveCount(7);
+        list.Should().HaveCount(8);
         list.Should().OnlyContain(c => c.Name.Value.Contains("CTRL-O3-MAT", StringComparison.Ordinal));
     }
 
@@ -80,9 +80,42 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     }
 
     [Fact]
-    public async Task S5_cup_suspended_empty_bracket_placement_read_modelAsync()
+    public async Task S5_cup_ready_empty_bracket_placement_read_modelAsync()
     {
         var (competition, hub) = await LoadPrimaryStageHubWithCompetitionAsync("CTRL-O3-MAT S5");
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        hub.Status.Should().Be(StageStatus.Ready);
+        hub.FormatKind.Should().Be(StructureFormatKind.Cup);
+        hub.AffectationEntryCount.Should().Be(8);
+        hub.CompositionCapacity.Should().Be(8);
+        hub.Materialize.Should().NotBeNull();
+        hub.Materialize!.CommandEnabled.Should().BeTrue(
+            "Ready cup with full composition may expose materialize before bracket occupancy");
+    }
+
+    [Fact]
+    public async Task S6_cup_ready_partial_bracket_placement_read_modelAsync()
+    {
+        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S6");
+        hub.Status.Should().Be(StageStatus.Ready);
+        hub.AffectationEntryCount.Should().Be(8);
+        hub.CompositionCapacity.Should().Be(8);
+    }
+
+    [Fact]
+    public async Task S7_cup_ready_population_shortfall_on_railAsync()
+    {
+        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S7");
+        hub.Status.Should().Be(StageStatus.Ready);
+        hub.AffectationEntryCount.Should().Be(5);
+        hub.CompositionCapacity.Should().Be(8);
+        hub.StructureIssues.Should().Contain("PopulationShortfall");
+    }
+
+    [Fact]
+    public async Task S8_cup_suspended_complete_entry_materialize_not_command_enabledAsync()
+    {
+        var (competition, hub) = await LoadPrimaryStageHubWithCompetitionAsync("CTRL-O3-MAT S8");
         competition.Status.Should().Be(CompetitionStatus.Running);
         hub.Status.Should().Be(StageStatus.Suspended);
         hub.FormatKind.Should().Be(StructureFormatKind.Cup);
@@ -90,26 +123,8 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         hub.CompositionCapacity.Should().Be(8);
         hub.Materialize.Should().NotBeNull();
         hub.Materialize!.CommandEnabled.Should().BeFalse();
+        hub.MatchCount.Should().Be(4);
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionResumeStage);
-    }
-
-    [Fact]
-    public async Task S6_cup_suspended_partial_composition_poolAsync()
-    {
-        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S6");
-        hub.Status.Should().Be(StageStatus.Suspended);
-        hub.AffectationEntryCount.Should().Be(8);
-        hub.CompositionCapacity.Should().Be(8);
-    }
-
-    [Fact]
-    public async Task S7_cup_suspended_population_shortfall_on_railAsync()
-    {
-        var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S7");
-        hub.Status.Should().Be(StageStatus.Suspended);
-        hub.AffectationEntryCount.Should().Be(5);
-        hub.CompositionCapacity.Should().Be(8);
-        hub.StructureIssues.Should().Contain("PopulationShortfall");
     }
 
     private static async Task<IReadOnlyList<MatchSummaryRow>> BuildMatchSummariesAsync(
