@@ -197,13 +197,44 @@
 }
 
 #tile-confrontation .structure-regulation-digest__facts {
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--space-24);
+  row-gap: var(--space-8);
   align-items: flex-start;
-  gap: var(--space-8);
 }
 
 #tile-confrontation .structure-regulation-digest__fact {
   max-width: 100%;
+}
+
+#tile-confrontation .structure-regulation-digest__fact--row {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+#tile-confrontation
+  .structure-regulation-digest__fact--row:not(:has(.structure-regulation-digest__confrontation-row--full)) {
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+#tile-confrontation
+  .structure-regulation-digest__fact--row:not(:has(.structure-regulation-digest__confrontation-row--full))
+  .structure-regulation-digest__fact-content {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-width: 0;
+}
+
+#tile-confrontation
+  .structure-regulation-digest__confrontation-row:not(.structure-regulation-digest__confrontation-row--full) {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  min-width: 0;
 }
 
 .structure-regulation-digest__fact--row {
@@ -211,13 +242,34 @@
   width: 100%;
 }
 
-.structure-regulation-digest__confrontation-row {
+.structure-regulation-digest__confrontation-row--full {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8) var(--space-24);
   min-width: 0;
   max-width: 100%;
+}
+
+.structure-regulation-digest__confrontation-row-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-24);
+  min-width: 0;
+}
+
+.structure-regulation-digest__confrontation-round-name {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#tile-confrontation .structure-regulation-digest__confrontation-round-name {
+  white-space: normal;
+}
+
+#tile-confrontation .structure-regulation-digest__confrontation-round-name .structure-regulation-digest__segment {
+  overflow-wrap: anywhere;
 }
 
 .structure-regulation-digest__confrontation-chip {
