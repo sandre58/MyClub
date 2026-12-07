@@ -1,5 +1,127 @@
 import { expect, type Page } from '@playwright/test';
 
+import type { StructureStageHubRow } from './hostSeed';
+
+const THIRD_PLACE_ROUND_NUMBER = 0;
+
+function roundDisplayName(
+  round: NonNullable<StructureStageHubRow['cupTreeRounds']>[number],
+): string {
+  return round.name?.trim() || `Tour ${round.cupTreeRoundNumber}`;
+}
+
+function joinFrenchCreatableRoundNames(names: string[]): string {
+  if (names.length <= 1) {
+    return names[0] ?? '';
+  }
+  if (names.length === 2) {
+    return `${names[0]} et ${names[1]}`;
+  }
+  return names.join(', ');
+}
+
+function thirdPlaceRoundEligibleForParallelMaterialize(
+  stage: StructureStageHubRow,
+  materialize: NonNullable<StructureStageHubRow['materialize']>,
+): NonNullable<StructureStageHubRow['cupTreeRounds']>[number] | null {
+  const shape = stage.cupShape;
+  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
+  if (
+    shape?.thirdPlace !== true ||
+    creatableNumber == null ||
+    creatableNumber !== shape.roundCount
+  ) {
+    return null;
+  }
+  const thirdPlace = stage.cupTreeRounds?.find(
+    (row) => row.cupTreeRoundNumber === THIRD_PLACE_ROUND_NUMBER,
+  );
+  if (!thirdPlace || (thirdPlace.materializeEligibleCount ?? 0) <= 0) {
+    return null;
+  }
+  return thirdPlace;
+}
+
+/** French UI label for the next cup materialize CTA (matches SPA copy). */
+export function expectedCupMaterializeButtonLabel(
+  stage: StructureStageHubRow,
+): string {
+  const materialize = stage.materialize;
+  if (stage.formatKind !== 'Cup' || !materialize) {
+    const complete = materialize?.labelVariant === 'complete';
+    return complete ? 'Compléter les matchs' : 'Créer les matchs';
+  }
+
+  const rounds = stage.cupTreeRounds ?? [];
+  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
+  const primary =
+    creatableNumber == null
+      ? null
+      : rounds.find((row) => row.cupTreeRoundNumber === creatableNumber);
+
+  const names: string[] = [];
+  if (primary) {
+    names.push(roundDisplayName(primary));
+  } else if (rounds.length === 1) {
+    names.push(roundDisplayName(rounds[0]!));
+  }
+
+  const thirdPlace = thirdPlaceRoundEligibleForParallelMaterialize(
+    stage,
+    materialize,
+  );
+  if (
+    thirdPlace &&
+    !names.some((name) => name === roundDisplayName(thirdPlace))
+  ) {
+    names.push(roundDisplayName(thirdPlace));
+  }
+
+  const roundNames =
+    names.length > 0 ? joinFrenchCreatableRoundNames(names) : 'Tour principal';
+
+  const complete = materialize.labelVariant === 'complete';
+  const fromSlots = materialize.commandCode === 'MaterializeFromOccupiedSlots';
+  if (complete) {
+    return fromSlots
+      ? `Compléter les matchs : ${roundNames}`
+      : `Compléter les matchs : ${roundNames}`;
+  }
+  return fromSlots
+    ? `Créer les matchs : ${roundNames}`
+    : `Créer les matchs : ${roundNames}`;
+}
+
+export async function clickCupMaterializeButtonInMatchesTile(
+  page: Page,
+  expectedButtonLabel: string,
+): Promise<void> {
+  const matches = page.getByRole('region', { name: 'Matchs' });
+  const materialize = matches.getByRole('button', {
+    name: expectedButtonLabel,
+    exact: true,
+  });
+  await expect(materialize).toBeVisible();
+  await expect(materialize).toBeEnabled();
+  const materializeResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('/matches/materialize-from-slots'),
+  );
+  await materialize.click();
+  const dialog = page.getByRole('dialog');
+  if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    const confirm = dialog.getByRole('button', {
+      name: expectedButtonLabel,
+      exact: true,
+    });
+    await confirm.click();
+    await expect(dialog).toBeHidden();
+  }
+  const response = await materializeResponse;
+  expect(response.ok()).toBeTruthy();
+}
+
 export async function dismissToastIfVisible(
   page: Page,
   text: string | RegExp,

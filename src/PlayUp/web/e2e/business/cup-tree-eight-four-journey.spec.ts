@@ -17,7 +17,9 @@ import {
 } from './hostSeed';
 import {
   applyProgressionFromOverview,
+  clickCupMaterializeButtonInMatchesTile,
   clickCreateMatchesInMatchesTile,
+  expectedCupMaterializeButtonLabel,
   expectSchematicCupRounds,
   overrideRoundSingleLeg,
   scrollSchematicToEnd,
@@ -661,7 +663,9 @@ async function materializeNextCupRoundViaMatchesTile(
   samplePairKey: string,
 ): Promise<void> {
   await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
-  await clickCreateMatchesInMatchesTile(page);
+  const hub = await readStructureStageHub(request, competitionId, stageId);
+  const expectedLabel = expectedCupMaterializeButtonLabel(hub);
+  await clickCupMaterializeButtonInMatchesTile(page, expectedLabel);
   expect(
     (await findFixtureMatchIds(request, stageId, samplePairKey)).length,
   ).toBeGreaterThan(0);

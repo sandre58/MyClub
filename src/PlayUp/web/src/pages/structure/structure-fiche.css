@@ -773,6 +773,15 @@
   min-width: 0;
 }
 
+.structure-phase-rail__issue-actions {
+  display: flex;
+  margin-top: var(--ds-space-2);
+}
+
+.structure-phase-rail__issue-action {
+  flex-shrink: 0;
+}
+
 .structure-phase-rail__issue-description {
   font-weight: var(--font-weight-regular);
   color: var(--color-text-secondary);

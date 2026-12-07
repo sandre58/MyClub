@@ -174,6 +174,7 @@ import {
   shouldShowCompositionTeamsSection,
 } from '../composition/compositionTilePresentation';
 import { StructurePhaseRegulationStrip } from '../regulation/StructurePhaseRegulationStrip';
+import { useStructureStageLifecycleMutation } from './useStructureStageLifecycleMutation';
 
 type EditTarget =
   | 'qualification'
@@ -328,6 +329,11 @@ export function StructurePhaseFiche({
   useClearMutationsOnOpen(releaseConfirmOpen, releaseMutation);
   useClearMutationsOnOpen(staleRedoConfirmOpen, staleRedoMutation);
   useClearMutationsOnOpen(staleReleaseConfirmOpen, releaseMutation);
+
+  const stageLifecycleMutation = useStructureStageLifecycleMutation(
+    data.competitionId,
+    stage?.stageId ?? '',
+  );
 
   const initialNavigationKey = [
     stage?.stageId ?? '',
@@ -915,7 +921,18 @@ export function StructurePhaseFiche({
 
   const railIssueBanner = (codes: readonly string[]) =>
     codes.length === 0 ? undefined : (
-      <StructurePhaseRailIssueBanner codes={codes} data={data} stage={stage} />
+      <StructurePhaseRailIssueBanner
+        codes={codes}
+        data={data}
+        stage={stage}
+        onCancelStart={() =>
+          stageLifecycleMutation.mutate('RevertToReadyStage')
+        }
+        cancelStartPending={
+          stageLifecycleMutation.isPending &&
+          stageLifecycleMutation.variables === 'RevertToReadyStage'
+        }
+      />
     );
 
   const openCompose = (focusSearch = false) => {

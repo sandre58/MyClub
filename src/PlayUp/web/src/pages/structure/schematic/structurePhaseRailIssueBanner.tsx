@@ -9,16 +9,21 @@ import {
   resolveStructureDiagnosticIssueTitleKey,
 } from '../issues/structurePausedDiagnosticCopy';
 import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopulationShortfallPresentation';
+import { CupExploitationIncompleteEntryBannerAction } from '../issues/CupExploitationIncompleteEntryBannerAction';
 import { resolveCupExploitationIncompleteEntryDescription } from '../issues/cupExploitationIncompleteEntryPresentation';
 
 export function StructurePhaseRailIssueBanner({
   codes,
   data,
   stage,
+  onCancelStart,
+  cancelStartPending = false,
 }: {
   codes: readonly string[];
   data: StructureView;
   stage: StructureStageHubSummary;
+  onCancelStart?: () => void;
+  cancelStartPending?: boolean;
 }) {
   const { t } = useTranslation('structure');
 
@@ -74,6 +79,13 @@ export function StructurePhaseRailIssueBanner({
                 <span className="structure-phase-rail__issue-description">
                   {t(descriptionKey)}
                 </span>
+              ) : null}
+              {code === 'CupExploitationIncompleteEntry' && onCancelStart ? (
+                <CupExploitationIncompleteEntryBannerAction
+                  stage={stage}
+                  onCancelStart={onCancelStart}
+                  cancelStartPending={cancelStartPending}
+                />
               ) : null}
             </span>
           </li>
