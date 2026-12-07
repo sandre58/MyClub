@@ -108,7 +108,9 @@ describe('StructurePhaseRailIssueBanner', () => {
       />,
     );
 
-    const cancel = screen.getByRole('button', { name: /annuler le démarrage/i });
+    const cancel = screen.getByRole('button', {
+      name: /annuler le démarrage/i,
+    });
     expect(cancel).toBeEnabled();
     expect(
       screen.getByText(/annulez le démarrage pour compléter le tour d.entrée/i),
