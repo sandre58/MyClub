@@ -380,7 +380,9 @@
       "PhaseRosterIncompleteBandIncomplete": "Some composition seats still need to be filled before the phase can start.",
       "PhaseRosterIncompleteBandIncompletePaused": "Some composition seats still need to be filled before the phase can start (noted while paused).",
       "PhaseRosterIncompleteEligibilityGap": "All composition seats are filled, but there are not enough active, eligible teams to start the phase.",
-      "PhaseRosterIncompleteEligibilityGapPaused": "All composition seats are filled, but there are not enough active, eligible teams to start the phase (noted while paused)."
+      "PhaseRosterIncompleteEligibilityGapPaused": "All composition seats are filled, but there are not enough active, eligible teams to start the phase (noted while paused).",
+      "CupExploitationIncompleteEntryRevertPossible": "Cancel the start to complete the entry round while no match has begun.",
+      "CupExploitationIncompleteEntryRevertBlockedGeneric": "The entry round is still incomplete; returning to Ready is not possible after a match has started."
     }
   },
   "lifecycle": {
@@ -602,7 +604,8 @@
         "title": "Materialize before the bracket is complete?",
         "message": "Some entry pairs are not filled yet. You can create the determined matches, but starting the phase will stay blocked until every entry-bracket pair is complete.",
         "confirm": "Create matches"
-      }
+      },
+      "creatableRoundNamesPair": "{{first}} and {{second}}"
     },
     "dematerialize": {
       "hintFullPhase": "Removes produced matches on this phase. Structure is preserved.",
@@ -708,6 +711,10 @@
         "followUp": {
           "FollowUpExhausted": "All matches available for this scope have been created. More confrontations may appear later."
         },
+        "entryMaterializedMatchesIncompleteBeforeStart": "Some entry matches exist without both teams — start stays blocked until they are filled.",
+        "cupRoundLinesAria": "Progress by round",
+        "cupRoundLineMatches": "{{filled}} / {{capacity}} matches created",
+        "cupRoundLineAria": "Round {{round}} — matches created",
         "stateMessage": {
           "unavailable": "No matches to produce for this phase.",
           "complete": "All planned matches are created.",

@@ -375,6 +375,8 @@
     "issueDescriptions": {
       "PopulationShortfallFullComposition": "La composition est complète, mais la population promise par la structure reste inférieure au nombre de places configurées.",
       "PopulationShortfallFullCompositionPaused": "La composition est complète, mais la population promise par la structure reste inférieure au nombre de places configurées (constat en pause).",
+      "CupExploitationIncompleteEntryRevertPossible": "Annulez le démarrage pour compléter le tour d’entrée, tant qu’aucun match n’a commencé.",
+      "CupExploitationIncompleteEntryRevertBlockedGeneric": "Le tour d’entrée reste incomplet ; le retour en préparation n’est pas possible tant qu’un match a commencé.",
       "PhaseRosterIncompleteNeutral": "Complétez la composition de la phase avec suffisamment d’équipes actives éligibles avant de démarrer.",
       "PhaseRosterIncompleteNeutralPaused": "Complétez la composition de la phase avec suffisamment d’équipes actives éligibles avant de démarrer (constat en pause).",
       "PhaseRosterIncompleteBandIncomplete": "Certaines places de composition restent à renseigner avant de pouvoir démarrer la phase.",
@@ -602,7 +604,8 @@
         "title": "Matérialiser avant de compléter le tableau ?",
         "message": "Certaines paires d’entrée ne sont pas encore remplies. Vous pouvez créer les matchs déterminés, mais le démarrage de la phase restera bloqué jusqu’à ce que toutes les paires d’entrée soient complètes.",
         "confirm": "Créer les matchs"
-      }
+      },
+      "creatableRoundNamesPair": "{{first}} et {{second}}"
     },
     "dematerialize": {
       "hintFullPhase": "Retire les matchs produits sur cette phase. La structure est conservée.",
@@ -708,6 +711,10 @@
         "followUp": {
           "FollowUpExhausted": "Tous les matchs disponibles pour ce périmètre sont créés. D’autres confrontations pourront apparaître ensuite."
         },
+        "entryMaterializedMatchesIncompleteBeforeStart": "Des matchs d’entrée sont créés sans leurs deux équipes — le démarrage reste bloqué tant qu’ils ne sont pas complétés.",
+        "cupRoundLinesAria": "Avancement par tour",
+        "cupRoundLineMatches": "{{filled}} / {{capacity}} matchs créés",
+        "cupRoundLineAria": "Tour {{round}} — matchs créés",
         "stateMessage": {
           "unavailable": "Aucun match à produire pour cette phase.",
           "complete": "Tous les matchs prévus sont créés.",

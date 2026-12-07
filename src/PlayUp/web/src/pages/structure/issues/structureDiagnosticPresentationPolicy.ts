@@ -97,6 +97,7 @@ function resolveMatrixCell(
 
   if (
     code === 'IncompleteEntryRound' ||
+    code === 'CupExploitationIncompleteEntry' ||
     code === 'NoDeterminedConfrontations' ||
     code === 'UnmaterializedConfrontations' ||
     code === 'NoExploitableInitialConfrontations' ||

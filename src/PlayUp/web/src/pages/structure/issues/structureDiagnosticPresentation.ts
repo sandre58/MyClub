@@ -179,6 +179,13 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
     tone: 'danger',
     titleKey: 'graph.issues.IncompleteEntryRound',
   },
+  CupExploitationIncompleteEntry: {
+    family: 'execution',
+    tile: 'confrontation',
+    cta: 'places',
+    tone: 'danger',
+    titleKey: 'graph.issues.CupExploitationIncompleteEntry',
+  },
   NoDeterminedConfrontations: {
     family: 'execution',
     tile: 'confrontation',

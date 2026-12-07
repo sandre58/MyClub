@@ -80,13 +80,8 @@ export async function clickCreateMatchesInMatchesTile(
 ): Promise<void> {
   const matches = page.getByRole('region', { name: 'Matchs' });
   const create = matches
-    .getByRole('button', { name: 'Créer les matchs', exact: true })
-    .or(
-      matches.getByRole('button', {
-        name: 'Compléter les matchs',
-        exact: true,
-      }),
-    );
+    .getByRole('button', { name: /^Créer les matchs( :|$)/ })
+    .or(matches.getByRole('button', { name: /^Compléter les matchs( :|$)/ }));
   await expect(create).toBeEnabled();
   const materializeResponse = page.waitForResponse(
     (response) =>
@@ -97,13 +92,8 @@ export async function clickCreateMatchesInMatchesTile(
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
     const confirm = dialog
-      .getByRole('button', { name: 'Créer les matchs', exact: true })
-      .or(
-        dialog.getByRole('button', {
-          name: 'Compléter les matchs',
-          exact: true,
-        }),
-      );
+      .getByRole('button', { name: /^Créer les matchs( :|$)/ })
+      .or(dialog.getByRole('button', { name: /^Compléter les matchs( :|$)/ }));
     await confirm.click();
     await expect(dialog).toBeHidden();
   }

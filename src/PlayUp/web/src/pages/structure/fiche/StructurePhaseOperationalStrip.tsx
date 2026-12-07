@@ -66,6 +66,8 @@ import {
   scheduleQueryRefresh,
   scheduleStructureRefresh,
 } from '../structureInvalidation';
+import { CupMatchProductionRoundLines } from '../matchs/CupMatchProductionRoundLines';
+import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../matchs/cupMatchProductionPresentation';
 import { StructureMatchPhaseProgressGauge } from '../matchs/StructureMatchPhaseProgressGauge';
 import {
   StructurePhaseDraftMatchsPrepare,
@@ -1564,6 +1566,7 @@ function MatchesColumn({
               const label = matchProductionMaterializeActionLabel(
                 stage,
                 tActions,
+                t,
               );
               const disabled =
                 !matchProductionMaterializeEnabled(stage) ||
@@ -1646,6 +1649,21 @@ function MatchesColumn({
       </>
     ) : null;
 
+  const cupRoundLines = showProduction ? (
+    <CupMatchProductionRoundLines stage={stage} />
+  ) : null;
+
+  const entryMaterializedMatchesStartAlert =
+    shouldShowCupEntryMaterializedMatchesStartAlert(stage) ? (
+      <div className="structure-operational-strip__message-stack">
+        <StripOperationalMessage kind="danger">
+          {t(
+            'fiche.operational.production.entryMaterializedMatchesIncompleteBeforeStart',
+          )}
+        </StripOperationalMessage>
+      </div>
+    ) : null;
+
   const productionErrors =
     showProduction &&
     (materializeMutation.isError || dematerializeMutation.isError) ? (
@@ -1709,6 +1727,8 @@ function MatchesColumn({
       matchesContent = (
         <>
           {productionGauge}
+          {cupRoundLines}
+          {entryMaterializedMatchesStartAlert}
           {asideCompactProblemSlot}
           {productionErrors}
           {exploitationGauge}
@@ -1731,6 +1751,8 @@ function MatchesColumn({
       matchesContent = (
         <>
           {productionGauge}
+          {cupRoundLines}
+          {entryMaterializedMatchesStartAlert}
           {followUpMessage}
           {productionErrors}
           {exploitationGauge}

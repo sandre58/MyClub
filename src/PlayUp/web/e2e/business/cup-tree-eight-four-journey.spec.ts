@@ -663,7 +663,7 @@ async function materializeNextCupRoundViaMatchesTile(
   await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
   const matches = page.getByRole('region', { name: 'Matchs' });
   const create = matches
-    .getByRole('button', { name: 'Créer les matchs', exact: true })
+    .getByRole('button', { name: /^Créer les matchs( :|$)/ })
     .or(
       matches.getByRole('button', {
         name: 'Compléter les matchs',

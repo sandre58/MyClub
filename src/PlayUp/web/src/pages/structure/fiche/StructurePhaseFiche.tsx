@@ -110,6 +110,7 @@ import {
   structureIssuesForTile,
 } from '../issues/structureDiagnosticPresentation';
 import { structureDiagnosticContextFromStage } from '../issues/structureDiagnosticContext';
+import { stagePresentedIssueCodes } from '../issues/structureStagePresentedIssues';
 import { stageHasPopulationShortfall } from '../issues/structureReadinessSummary';
 import { outboundSortiesFeeds } from '../intents/structureSortiesIntentFeed';
 import {
@@ -855,7 +856,7 @@ export function StructurePhaseFiche({
   const canAddExit = data.stages.length >= 2;
   const canCreateExit = canAddExit && (canEditQualif || canEditProg);
   const canCreateAttribution = canEditPlacement;
-  const issueCodes = stage.structureIssues ?? [];
+  const issueCodes = stagePresentedIssueCodes(data, stage);
   const awaitingDraw = isSlotFeedAwaitingDraw(stage);
   const slotFeedMissingActive =
     issueCodes.includes('SlotFeedMissing') && !awaitingDraw;

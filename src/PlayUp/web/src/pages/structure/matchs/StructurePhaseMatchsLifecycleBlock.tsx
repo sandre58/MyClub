@@ -40,6 +40,7 @@ import {
   isLifecycleRevertCode,
 } from '../fiche/structurePhaseStatusBandModel';
 import { useStructureStageLifecycleMutation } from '../fiche/useStructureStageLifecycleMutation';
+import { shouldShowCupEntryMaterializedMatchesStartAlert } from './cupMatchProductionPresentation';
 
 const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';
 const secondaryBtn = 'ds-btn ds-btn--secondary ds-btn--sm';
@@ -475,12 +476,16 @@ function StructurePhaseMatchsLifecycleBlockBody({
     <div className="structure-operational-strip__message-stack">
       {showBlockMessage && disabledReason ? (
         <p className="structure-operational-strip__lifecycle-meta">
-          {resolveLifecycleAnticipatedMessage(
-            t,
-            disabledReason,
-            lifecycleProblem,
-            rosterCopyContext,
-          )}
+          {shouldShowCupEntryMaterializedMatchesStartAlert(stage)
+            ? t(
+                'fiche.operational.production.entryMaterializedMatchesIncompleteBeforeStart',
+              )
+            : resolveLifecycleAnticipatedMessage(
+                t,
+                disabledReason,
+                lifecycleProblem,
+                rosterCopyContext,
+              )}
           {showRemediationLink && remediationTarget
             ? (() => {
                 const label = resolveLifecycleRemediationLabel(

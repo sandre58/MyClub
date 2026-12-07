@@ -199,10 +199,19 @@ describe('structureDiagnosticPresentation', () => {
     ).toEqual(['DuplicateProgressionRoundOutcome']);
   });
 
-  it('does not surface CupExploitationIncompleteEntry in banners until PR 5 catalog entry', () => {
+  it('surfaces CupExploitationIncompleteEntry on the confrontation tile after catalog re-entry', () => {
     const code = 'CupExploitationIncompleteEntry';
-    expect(structureDiagnosticMeta(code)).toBeNull();
-    expect(structureIssueBannersForTile([code], 'places')).toEqual([]);
-    expect(countStructureIssuesByFamily([code]).execution).toBe(0);
+    const meta = structureDiagnosticMeta(code);
+    expect(meta).toEqual({
+      family: 'execution',
+      tile: 'confrontation',
+      cta: 'places',
+      tone: 'danger',
+      titleKey: 'graph.issues.CupExploitationIncompleteEntry',
+    });
+    expect(structureIssueBannersForTile([code], 'confrontation')).toEqual([
+      code,
+    ]);
+    expect(countStructureIssuesByFamily([code]).execution).toBe(1);
   });
 });
