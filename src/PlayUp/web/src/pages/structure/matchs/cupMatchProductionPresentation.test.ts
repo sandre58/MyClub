@@ -32,7 +32,7 @@ const tActions = ((key: string, options?: Record<string, unknown>) => {
     return `Créer les matchs : ${options.roundNames}`;
   }
   return key;
-}) as TFunction<'actions'>;
+}) as unknown as TFunction<'actions'>;
 
 function cupStage(
   partial: Partial<StructureStageHubSummary> = {},

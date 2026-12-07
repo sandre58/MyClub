@@ -661,16 +661,6 @@ async function materializeNextCupRoundViaMatchesTile(
   samplePairKey: string,
 ): Promise<void> {
   await page.goto(`/competitions/${competitionId}/structure?stage=${stageId}`);
-  const matches = page.getByRole('region', { name: 'Matchs' });
-  const create = matches
-    .getByRole('button', { name: /^Créer les matchs( :|$)/ })
-    .or(
-      matches.getByRole('button', {
-        name: 'Compléter les matchs',
-        exact: true,
-      }),
-    );
-  await expect(create).toBeVisible();
   await clickCreateMatchesInMatchesTile(page);
   expect(
     (await findFixtureMatchIds(request, stageId, samplePairKey)).length,
