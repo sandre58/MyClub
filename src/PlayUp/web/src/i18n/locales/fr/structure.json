@@ -376,7 +376,7 @@
       "PopulationShortfallFullComposition": "La composition est complète, mais la population promise par la structure reste inférieure au nombre de places configurées.",
       "PopulationShortfallFullCompositionPaused": "La composition est complète, mais la population promise par la structure reste inférieure au nombre de places configurées (constat en pause).",
       "CupExploitationIncompleteEntryRevertPossible": "Annulez le démarrage pour compléter le tour d’entrée, tant qu’aucun match n’a commencé.",
-      "CupExploitationIncompleteEntryRevertBlockedGeneric": "Le tour d’entrée reste incomplet ; le retour en préparation n’est pas possible tant qu’un match a commencé.",
+      "CupExploitationIncompleteEntryRevertBlockedGeneric": "Le tour d’entrée reste incomplet ; le retour en préparation n’est pas possible dès qu’un match a commencé.",
       "PhaseRosterIncompleteNeutral": "Complétez la composition de la phase avec suffisamment d’équipes actives éligibles avant de démarrer.",
       "PhaseRosterIncompleteNeutralPaused": "Complétez la composition de la phase avec suffisamment d’équipes actives éligibles avant de démarrer (constat en pause).",
       "PhaseRosterIncompleteBandIncomplete": "Certaines places de composition restent à renseigner avant de pouvoir démarrer la phase.",
@@ -489,7 +489,7 @@
       "GroupsNotReady": "Complétez l’affectation des groupes avant de démarrer la phase.",
       "NoExploitableInitialConfrontations": "Ajoutez suffisamment de participants pour établir des confrontations initiales avant de démarrer la phase.",
       "ProductionPresent": "Retirez les matchs rattachés avant de revenir en brouillon.",
-      "MatchLifecycleStarted": "Terminez ou annulez les matchs engagés avant d’annuler le démarrage ou de mettre la phase en pause.",
+      "MatchLifecycleStarted": "Un match a déjà commencé — l’annulation du démarrage et le retour en préparation ne sont plus possibles.",
       "MatchLiveInProgress": "Un match est en cours — terminez-le ou annulez-le avant de suspendre la phase.",
       "Attribution": "Les chemins d’attribution ne correspondent plus au tableau de cette phase — corrigez l’attribution avant de préparer.",
       "ReadyConsumerWouldBreak": "Cette modification de sortie casserait une phase aval déjà prête avec des équipes issues de la qualification.",
@@ -560,7 +560,7 @@
       "GroupsNotReady": "Complétez l’affectation des groupes avant de démarrer la phase.",
       "NoExploitableInitialConfrontations": "Ajoutez suffisamment de participants pour établir des confrontations initiales avant de démarrer la phase.",
       "ProductionPresent": "Retirez les matchs rattachés avant de revenir en brouillon.",
-      "MatchLifecycleStarted": "Terminez ou annulez les matchs engagés avant d’annuler le démarrage ou de mettre la phase en pause.",
+      "MatchLifecycleStarted": "Un match a déjà commencé — l’annulation du démarrage et le retour en préparation ne sont plus possibles.",
       "MatchLiveInProgress": "Un match est en cours — terminez-le ou annulez-le avant de suspendre la phase."
     },
     "mutation": {
@@ -605,7 +605,8 @@
         "message": "Certaines paires d’entrée ne sont pas encore remplies. Vous pouvez créer les matchs déterminés, mais le démarrage de la phase restera bloqué jusqu’à ce que toutes les paires d’entrée soient complètes.",
         "confirm": "Créer les matchs"
       },
-      "creatableRoundNamesPair": "{{first}} et {{second}}"
+      "creatableRoundNamesPair": "{{first}} et {{second}}",
+      "defaultCreatableCupRound": "Tour principal"
     },
     "dematerialize": {
       "hintFullPhase": "Retire les matchs produits sur cette phase. La structure est conservée.",

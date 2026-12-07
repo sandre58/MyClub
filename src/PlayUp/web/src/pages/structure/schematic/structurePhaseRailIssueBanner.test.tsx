@@ -148,7 +148,9 @@ describe('StructurePhaseRailIssueBanner', () => {
       screen.queryByRole('button', { name: /annuler le démarrage/i }),
     ).toBeNull();
     expect(
-      screen.getByText(/terminez ou annulez les matchs engagés/i),
+      screen.getByText(
+        /annulation du démarrage et le retour en préparation ne sont plus possibles/i,
+      ),
     ).toBeTruthy();
   });
 });

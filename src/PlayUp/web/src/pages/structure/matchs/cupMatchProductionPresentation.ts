@@ -37,39 +37,38 @@ function compareCupTreeRoundRows(
   return a.cupTreeRoundNumber - b.cupTreeRoundNumber;
 }
 
-function resolveMonoRoundCupLabel(stage: StructureStageHubSummary): string {
+function resolveMonoRoundCupLabel(
+  stage: StructureStageHubSummary,
+  t: DynamicTranslate,
+): string {
   const segmentRound =
     stage.confrontationSegments?.[0]?.rounds?.[0]?.name?.trim();
   if (segmentRound) {
     return segmentRound;
   }
-  return 'Tour principal';
+  return t('fiche.materialize.defaultCreatableCupRound');
 }
 
 function roundDisplayName(round: StructureCupTreeRoundReadDto): string {
   return round.name?.trim() || `Tour ${round.cupTreeRoundNumber}`;
 }
 
-function thirdPlaceRoundEligibleForParallelMaterialize(
+function parallelMaterializeCompanionRounds(
   stage: StructureStageHubSummary,
-  materialize: StructureMaterialize,
-): StructureCupTreeRoundReadDto | null {
-  const shape = stage.cupShape;
-  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
-  if (
-    shape?.thirdPlace !== true ||
-    creatableNumber == null ||
-    creatableNumber !== shape.roundCount
-  ) {
-    return null;
+  primary: StructureCupTreeRoundReadDto | null,
+): StructureCupTreeRoundReadDto[] {
+  if (primary == null) {
+    return [];
   }
-  const thirdPlace = stage.cupTreeRounds?.find(
-    (row) => row.cupTreeRoundNumber === THIRD_PLACE_ROUND_NUMBER,
-  );
-  if (!thirdPlace || thirdPlace.materializeEligibleCount <= 0) {
-    return null;
-  }
-  return thirdPlace;
+  const rounds = stage.cupTreeRounds ?? [];
+  return rounds
+    .filter(
+      (row) =>
+        row.cupTreeRoundNumber !== primary.cupTreeRoundNumber &&
+        row.materializeCommandEnabled &&
+        row.materializeEligibleCount > 0,
+    )
+    .sort(compareCupTreeRoundRows);
 }
 
 /** Round names for the creatable materialize scope (finale + petite finale when both are eligible). */
@@ -93,7 +92,7 @@ export function resolveCupMaterializeCreatableRoundNames(
 ): string {
   const rounds = stage.cupTreeRounds;
   if (!rounds?.length) {
-    return resolveMonoRoundCupLabel(stage);
+    return resolveMonoRoundCupLabel(stage, t);
   }
 
   const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
@@ -105,23 +104,21 @@ export function resolveCupMaterializeCreatableRoundNames(
   const names: string[] = [];
   if (primary) {
     names.push(roundDisplayName(primary));
+    for (const companion of parallelMaterializeCompanionRounds(
+      stage,
+      primary,
+    )) {
+      const label = roundDisplayName(companion);
+      if (!names.includes(label)) {
+        names.push(label);
+      }
+    }
   } else if (rounds.length === 1) {
     names.push(roundDisplayName(rounds[0]!));
   }
 
-  const thirdPlace = thirdPlaceRoundEligibleForParallelMaterialize(
-    stage,
-    materialize,
-  );
-  if (
-    thirdPlace &&
-    !names.some((name) => name === roundDisplayName(thirdPlace))
-  ) {
-    names.push(roundDisplayName(thirdPlace));
-  }
-
   if (names.length === 0) {
-    return resolveMonoRoundCupLabel(stage);
+    return resolveMonoRoundCupLabel(stage, t);
   }
   return joinRoundNames(names, t);
 }
@@ -154,14 +151,5 @@ export function shouldShowCupEntryMaterializedMatchesStartAlert(
   if (transition?.code !== 'StartStage' || transition.enabled) {
     return false;
   }
-  if (transition.disabledReasonCode !== 'IncompleteEntryRound') {
-    return false;
-  }
-  const materialize = stage.materialize;
-  if (!materialize || materialize.materializedCount <= 0) {
-    return false;
-  }
-  const canonical = materialize.canonicalEntryPairCount ?? 0;
-  const undetermined = materialize.undeterminedCanonicalEntryPairCount ?? 0;
-  return canonical > 0 && undetermined <= 0;
+  return transition.disabledReasonCode === 'IncompleteEntryRound';
 }

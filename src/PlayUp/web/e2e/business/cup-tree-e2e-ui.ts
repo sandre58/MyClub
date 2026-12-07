@@ -2,8 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 import type { StructureStageHubRow } from './hostSeed';
 
-const THIRD_PLACE_ROUND_NUMBER = 0;
-
 function roundDisplayName(
   round: NonNullable<StructureStageHubRow['cupTreeRounds']>[number],
 ): string {
@@ -20,26 +18,19 @@ function joinFrenchCreatableRoundNames(names: string[]): string {
   return names.join(', ');
 }
 
-function thirdPlaceRoundEligibleForParallelMaterialize(
+function parallelMaterializeCompanionRoundNames(
   stage: StructureStageHubRow,
-  materialize: NonNullable<StructureStageHubRow['materialize']>,
-): NonNullable<StructureStageHubRow['cupTreeRounds']>[number] | null {
-  const shape = stage.cupShape;
-  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
-  if (
-    shape?.thirdPlace !== true ||
-    creatableNumber == null ||
-    creatableNumber !== shape.roundCount
-  ) {
-    return null;
-  }
-  const thirdPlace = stage.cupTreeRounds?.find(
-    (row) => row.cupTreeRoundNumber === THIRD_PLACE_ROUND_NUMBER,
-  );
-  if (!thirdPlace || (thirdPlace.materializeEligibleCount ?? 0) <= 0) {
-    return null;
-  }
-  return thirdPlace;
+  primaryCupTreeRoundNumber: number,
+): string[] {
+  const rounds = stage.cupTreeRounds ?? [];
+  return rounds
+    .filter(
+      (row) =>
+        row.cupTreeRoundNumber !== primaryCupTreeRoundNumber &&
+        row.materializeCommandEnabled === true &&
+        (row.materializeEligibleCount ?? 0) > 0,
+    )
+    .map((row) => roundDisplayName(row));
 }
 
 /** French UI label for the next cup materialize CTA (matches SPA copy). */
@@ -62,19 +53,16 @@ export function expectedCupMaterializeButtonLabel(
   const names: string[] = [];
   if (primary) {
     names.push(roundDisplayName(primary));
+    for (const companion of parallelMaterializeCompanionRoundNames(
+      stage,
+      primary.cupTreeRoundNumber,
+    )) {
+      if (!names.includes(companion)) {
+        names.push(companion);
+      }
+    }
   } else if (rounds.length === 1) {
     names.push(roundDisplayName(rounds[0]!));
-  }
-
-  const thirdPlace = thirdPlaceRoundEligibleForParallelMaterialize(
-    stage,
-    materialize,
-  );
-  if (
-    thirdPlace &&
-    !names.some((name) => name === roundDisplayName(thirdPlace))
-  ) {
-    names.push(roundDisplayName(thirdPlace));
   }
 
   const roundNames =

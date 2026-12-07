@@ -449,13 +449,20 @@ function StructurePhaseMatchsLifecycleBlockBody({
       remediationTarget,
       remediationLabelKey,
     );
+  const cupEntryStartBannerActive =
+    shouldShowCupEntryMaterializedMatchesStartAlert(stage);
+
   const hasCopy =
-    (showBlockMessage && disabledReason) ||
+    (showBlockMessage && disabledReason && !cupEntryStartBannerActive) ||
     (showRevertParagraph && revertDisabledReason) ||
     transitionMutation.isError;
 
   const primaryDisabledTooltip =
-    showPrimaryButton && projectedAction && !actionEnabled && disabledReason
+    showPrimaryButton &&
+    projectedAction &&
+    !actionEnabled &&
+    disabledReason &&
+    !cupEntryStartBannerActive
       ? resolveLifecycleAnticipatedMessage(
           t,
           disabledReason,
@@ -474,18 +481,14 @@ function StructurePhaseMatchsLifecycleBlockBody({
 
   const messageStack = hasCopy ? (
     <div className="structure-operational-strip__message-stack">
-      {showBlockMessage && disabledReason ? (
+      {showBlockMessage && disabledReason && !cupEntryStartBannerActive ? (
         <p className="structure-operational-strip__lifecycle-meta">
-          {shouldShowCupEntryMaterializedMatchesStartAlert(stage)
-            ? t(
-                'fiche.operational.production.entryMaterializedMatchesIncompleteBeforeStart',
-              )
-            : resolveLifecycleAnticipatedMessage(
-                t,
-                disabledReason,
-                lifecycleProblem,
-                rosterCopyContext,
-              )}
+          {resolveLifecycleAnticipatedMessage(
+            t,
+            disabledReason,
+            lifecycleProblem,
+            rosterCopyContext,
+          )}
           {showRemediationLink && remediationTarget
             ? (() => {
                 const label = resolveLifecycleRemediationLabel(

@@ -1428,6 +1428,7 @@ export type StructureStageHubRow = {
         cupTreeRoundNumber: number;
         name: string;
         materializeEligibleCount?: number;
+        materializeCommandEnabled?: boolean;
       }[]
     | null;
   materialize?: {

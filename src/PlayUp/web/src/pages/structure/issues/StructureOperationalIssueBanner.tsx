@@ -6,17 +6,13 @@ import {
 } from './structurePausedDiagnosticCopy';
 import type { StructureDiagnosticSeverityContext } from './structureDiagnosticSeverity';
 import { StripOperationalDiagnosticMessage } from '../fiche/structureOperationalStripUi';
-import { resolveCupExploitationIncompleteEntryDescription } from './cupExploitationIncompleteEntryPresentation';
-import type { StructureStageHubSummary } from '../../../types';
 
 export function StructureOperationalIssueBanner({
   codes,
   diagnosticContext,
-  stage,
 }: {
   codes: string[];
   diagnosticContext?: StructureDiagnosticSeverityContext;
-  stage?: StructureStageHubSummary;
 }) {
   const { t } = useTranslation('structure');
 
@@ -44,19 +40,11 @@ export function StructureOperationalIssueBanner({
           stageStatus,
           copyContext,
         );
-        const cupExploitationDescription =
-          code === 'CupExploitationIncompleteEntry' && stage
-            ? resolveCupExploitationIncompleteEntryDescription(stage, t)
-            : null;
         return (
           <StripOperationalDiagnosticMessage key={code} tone={tone}>
             <span className="structure-operational-strip__diagnostic-copy">
               <span>{t(titleKey, { defaultValue: code })}</span>
-              {cupExploitationDescription ? (
-                <span className="structure-operational-strip__diagnostic-description">
-                  {cupExploitationDescription}
-                </span>
-              ) : descriptionKey ? (
+              {descriptionKey ? (
                 <span className="structure-operational-strip__diagnostic-description">
                   {t(descriptionKey)}
                 </span>

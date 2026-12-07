@@ -13,6 +13,9 @@ import type {
 import { matchProductionMaterializeActionLabel } from './structureMatchProductionPresentation';
 
 const tStructure = ((key: string, options?: Record<string, unknown>) => {
+  if (key === 'fiche.materialize.defaultCreatableCupRound') {
+    return 'Tour principal';
+  }
   if (
     key === 'fiche.materialize.creatableRoundNamesPair' &&
     options &&
@@ -183,25 +186,8 @@ describe('cupMatchProductionPresentation', () => {
     ).toBe('Créer les matchs : Finale et Petite finale');
   });
 
-  it('uses Tour principal when there is no cup tree read model', () => {
+  it('uses the default i18n label when there is no cup tree read model', () => {
     const stage = cupStage({
-      confrontationSegments: [
-        {
-          rounds: [
-            {
-              roundId: 'r',
-              name: 'Tour principal',
-              sortOrder: 0,
-              inheritsDefaultTieFormat: true,
-            },
-          ],
-          numberOfLegs: 1,
-          aggregateScoring: false,
-          hasAwayGoalsRule: false,
-          hasTieExtraTime: false,
-          hasTiePenaltyShootout: false,
-        },
-      ],
       materialize: materializeBase,
     });
     expect(
@@ -213,14 +199,120 @@ describe('cupMatchProductionPresentation', () => {
     ).toBe('Tour principal');
   });
 
-  it('detects materialized entry matches blocking start when pairs are complete', () => {
+  it('labels the Complete variant from the creatable round', () => {
     const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 2,
+          roundId: 'r2',
+          name: 'Quarts de finale',
+          tieFormat: {
+            numberOfLegs: 1,
+            aggregateScoring: false,
+            hasAwayGoalsRule: false,
+            hasTieExtraTime: false,
+            hasTiePenaltyShootout: false,
+          },
+          materializeEligibleCount: 1,
+          materializeCommandEnabled: true,
+        },
+      ],
       materialize: {
         ...materializeBase,
-        materializedCount: 2,
-        canonicalEntryPairCount: 4,
-        undeterminedCanonicalEntryPairCount: 0,
+        labelVariant: 'complete',
+        creatableRoundCupTreeRoundNumber: 2,
       },
+    });
+    expect(
+      matchProductionMaterializeActionLabel(stage, tActions, tStructure),
+    ).toBe('Compléter les matchs : Quarts de finale');
+  });
+
+  it('does not join a third-place round when the server has not enabled it', () => {
+    const stage = cupStage({
+      cupShape: {
+        firstRoundConfrontations: 8,
+        roundCount: 3,
+        thirdPlace: false,
+      },
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Quarts de finale',
+          tieFormat: {
+            numberOfLegs: 1,
+            aggregateScoring: false,
+            hasAwayGoalsRule: false,
+            hasTieExtraTime: false,
+            hasTiePenaltyShootout: false,
+          },
+          materializeEligibleCount: 2,
+          materializeCommandEnabled: true,
+        },
+        {
+          cupTreeRoundNumber: 2,
+          roundId: 'r2',
+          name: 'Demi-finales',
+          tieFormat: {
+            numberOfLegs: 1,
+            aggregateScoring: false,
+            hasAwayGoalsRule: false,
+            hasTieExtraTime: false,
+            hasTiePenaltyShootout: false,
+          },
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+        },
+      ],
+      materialize: {
+        ...materializeBase,
+        creatableRoundCupTreeRoundNumber: 1,
+      },
+    });
+    expect(
+      resolveCupMaterializeCreatableRoundNames(
+        stage,
+        stage.materialize!,
+        tStructure,
+      ),
+    ).toBe('Quarts de finale');
+  });
+
+  it('uses the single competitive round name on a one-round tree', () => {
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Finale directe',
+          tieFormat: {
+            numberOfLegs: 1,
+            aggregateScoring: false,
+            hasAwayGoalsRule: false,
+            hasTieExtraTime: false,
+            hasTiePenaltyShootout: false,
+          },
+          materializeEligibleCount: 1,
+          materializeCommandEnabled: true,
+        },
+      ],
+      materialize: {
+        ...materializeBase,
+        creatableRoundCupTreeRoundNumber: 1,
+      },
+    });
+    expect(
+      resolveCupMaterializeCreatableRoundNames(
+        stage,
+        stage.materialize!,
+        tStructure,
+      ),
+    ).toBe('Finale directe');
+  });
+
+  it('shows the entry start alert when the server blocks Start for IncompleteEntryRound', () => {
+    const stage = cupStage({
       lifecycle: {
         transition: {
           code: 'StartStage',
@@ -232,5 +324,20 @@ describe('cupMatchProductionPresentation', () => {
       },
     });
     expect(shouldShowCupEntryMaterializedMatchesStartAlert(stage)).toBe(true);
+  });
+
+  it('hides the entry start alert when Start is blocked for another reason', () => {
+    const stage = cupStage({
+      lifecycle: {
+        transition: {
+          code: 'StartStage',
+          enabled: false,
+          disabledReasonCode: 'UnmaterializedConfrontations',
+        },
+        cancelStartTransition: { code: null, enabled: false },
+        revertTransition: { code: null, enabled: false },
+      },
+    });
+    expect(shouldShowCupEntryMaterializedMatchesStartAlert(stage)).toBe(false);
   });
 });
