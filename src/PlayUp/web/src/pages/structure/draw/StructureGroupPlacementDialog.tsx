@@ -25,6 +25,7 @@ import { CloseIcon } from '../../../design-system/icons/shellIcons';
 import { TeamCrest } from '../../../design-system/TeamCrest';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
 import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
+import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
 import type {
   SchematicCase,
   StructureEntry,
@@ -150,14 +151,13 @@ export function StructureGroupPlacementDialog({
   const [membershipStaleFooter, setMembershipStaleFooter] = useState<
     string | null
   >(null);
-  const [seatBlocked, setSeatBlocked] = useState(false);
   const [placementBlocked, setPlacementBlocked] = useState(false);
   const [refusedEntryId, setRefusedEntryId] = useState<string | null>(null);
   /** Bumps on open / mode / group change so Dialog body focus is not reset on each toggle. */
   const [focusEpoch, setFocusEpoch] = useState(0);
-  const initialSelectionRef = useRef<string[] | string | null>(null);
-  const openSessionRef = useRef(false);
-  const membershipSeededRef = useRef(false);
+  const [baselineEditId, setBaselineEditId] = useState<string | null>(null);
+  const [membershipBatchSeeded, setMembershipBatchSeeded] = useState(false);
+  const [hubMembersSyncReady, setHubMembersSyncReady] = useState(false);
   const [editSubjectEntryId, setEditSubjectEntryId] = useState<string | null>(
     null,
   );
@@ -390,35 +390,47 @@ export function StructureGroupPlacementDialog({
 
   useClearMutationsOnOpen(open, saveMutation);
 
-  useEffect(() => {
-    if (!open) {
-      openSessionRef.current = false;
-      membershipSeededRef.current = false;
-      return;
-    }
-    if (openSessionRef.current) {
-      return;
-    }
-    openSessionRef.current = true;
+  const openSeedKey = open
+    ? [
+        mode,
+        fixedGroupId ?? '',
+        placeProp?.formPosition.groupId ??
+          placeProp?.formPosition.slotKey ??
+          'menu',
+        String(placeProp?.formPosition.index ?? ''),
+        occupantId(placeProp) ?? '',
+      ].join('|')
+    : '';
+
+  useOpenEdge(open, {
+    onClose: () => {
+      setMembershipBatchSeeded(false);
+      setHubMembersSyncReady(false);
+    },
+  });
+
+  useSyncWhen(open, openSeedKey, () => {
     const initialGroup =
       placeProp?.formPosition.kind === 'GroupPlace'
         ? (placeProp.formPosition.groupId?.trim() ?? null)
         : (fixedGroupId?.trim() ?? null);
     setGroupId(initialGroup);
-    setSeatBlocked(false);
     setPlacementBlocked(false);
     setRefusedEntryId(null);
     setLiveNote(null);
     setMembershipStaleFooter(null);
+    setHubMembersSyncReady(false);
 
     if (mode === 'edit') {
       const subjectId = occupantId(placeProp);
       setEditSubjectEntryId(subjectId);
       setSelectedId(subjectId);
-      initialSelectionRef.current = subjectId;
+      setBaselineEditId(subjectId);
+      setMembershipBatchSeeded(false);
     } else if (mode === 'singleEmpty') {
       setSelectedId(null);
-      initialSelectionRef.current = null;
+      setBaselineEditId(null);
+      setMembershipBatchSeeded(false);
     } else if (effectiveBatch && initialGroup) {
       const members = listGroupMemberEntries(
         stage,
@@ -428,16 +440,15 @@ export function StructureGroupPlacementDialog({
       ).map((row) => row.entryId);
       setExpectedEntryIds(members);
       setSelectedIds(members);
-      initialSelectionRef.current = members;
-      membershipSeededRef.current = true;
+      setMembershipBatchSeeded(true);
+      setBaselineEditId(null);
     } else if (mode === 'batch') {
       setSelectedId(null);
-      initialSelectionRef.current = null;
+      setBaselineEditId(null);
+      setMembershipBatchSeeded(false);
     }
-    saveMutation.reset();
     setFocusEpoch((value) => value + 1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open edge
-  }, [open, placeProp, mode, fixedGroupId]);
+  });
 
   const hubMemberEntryIds = useMemo(() => {
     if (!groupId) {
@@ -447,43 +458,77 @@ export function StructureGroupPlacementDialog({
       (row) => row.entryId,
     );
   }, [groupId, stage, cases, entries]);
-  const lastHubMembersRef = useRef<string[] | null>(null);
 
-  useEffect(() => {
-    if (!open || !effectiveBatch || !groupId || !membershipSeededRef.current) {
-      lastHubMembersRef.current = null;
-      return;
-    }
-    const previous = lastHubMembersRef.current;
-    if (previous != null && membershipSetsEqual(hubMemberEntryIds, previous)) {
-      return;
-    }
-    lastHubMembersRef.current = hubMemberEntryIds;
-    if (previous == null) {
-      return;
-    }
-    setExpectedEntryIds(hubMemberEntryIds);
-    setSelectedIds((selection) =>
-      reseedMembershipSelection(hubMemberEntryIds, selection, available),
-    );
-    setMembershipStaleFooter(t('groupPlacement.groupChanged'));
-  }, [open, effectiveBatch, groupId, hubMemberEntryIds, available, t]);
+  const hubMembersKey = useMemo(
+    () => (groupId != null ? hubMemberEntryIds.join('\0') : ''),
+    [groupId, hubMemberEntryIds],
+  );
 
-  useEffect(() => {
-    if (!open || mode !== 'edit') return;
-    if (subjectGone) {
-      setLiveNote(t('groupPlacement.seatChanged'));
-      setSeatBlocked(false);
-      return;
+  useSyncWhen(
+    open && effectiveBatch && groupId != null && membershipBatchSeeded,
+    hubMembersKey,
+    () => {
+      if (!hubMembersSyncReady) {
+        setHubMembersSyncReady(true);
+        return;
+      }
+      setExpectedEntryIds(hubMemberEntryIds);
+      setSelectedIds((selection) =>
+        reseedMembershipSelection(hubMemberEntryIds, selection, available),
+      );
+      setMembershipStaleFooter(t('groupPlacement.groupChanged'));
+    },
+  );
+
+  const seatBlocked =
+    open &&
+    mode === 'edit' &&
+    !subjectGone &&
+    subjectSeat != null &&
+    (subjectSeat.seatMode !== 'Editable' || subjectSeat.canClear !== true);
+
+  const seatChangedMsg = t('groupPlacement.seatChanged');
+  if (open && mode === 'edit' && subjectGone && liveNote !== seatChangedMsg) {
+    setLiveNote(seatChangedMsg);
+  }
+  if (open && mode === 'edit' && !subjectGone && liveNote === seatChangedMsg) {
+    setLiveNote(null);
+  }
+
+  if (open && mode === 'batch') {
+    if (effectiveBatch) {
+      const conserved = selectedIds.filter((id) =>
+        expectedEntryIds.includes(id),
+      );
+      const additions = selectedIds.filter(
+        (id) => !expectedEntryIds.includes(id),
+      );
+      const { ids: nextAdds, removedCount } = purgeUnavailableSelection(
+        additions,
+        available,
+      );
+      if (removedCount > 0) {
+        const nextIds = [...conserved, ...nextAdds];
+        if (!membershipSetsEqual(nextIds, selectedIds)) {
+          setSelectedIds(nextIds);
+          setLiveNote(
+            t('groupPlacement.selectionPurged', { count: removedCount }),
+          );
+        }
+      }
+    } else {
+      const { ids, removedCount } = purgeUnavailableSelection(
+        selectedIds,
+        available,
+      );
+      if (removedCount > 0 && !membershipSetsEqual(ids, selectedIds)) {
+        setSelectedIds(ids);
+        setLiveNote(
+          t('groupPlacement.selectionPurged', { count: removedCount }),
+        );
+      }
     }
-    setSeatBlocked(
-      subjectSeat != null &&
-        (subjectSeat.seatMode !== 'Editable' || subjectSeat.canClear !== true),
-    );
-    setLiveNote((current) =>
-      current === t('groupPlacement.seatChanged') ? null : current,
-    );
-  }, [open, mode, subjectGone, subjectSeat, t]);
+  }
 
   useEffect(() => {
     if (!open || mode !== 'edit' || !occupiedId) return;
@@ -519,37 +564,6 @@ export function StructureGroupPlacementDialog({
     cases.length,
   ]);
 
-  useEffect(() => {
-    if (!open || mode !== 'batch') return;
-    if (effectiveBatch) {
-      const conserved = selectedIds.filter((id) =>
-        expectedEntryIds.includes(id),
-      );
-      const additions = selectedIds.filter(
-        (id) => !expectedEntryIds.includes(id),
-      );
-      const { ids: nextAdds, removedCount } = purgeUnavailableSelection(
-        additions,
-        available,
-      );
-      if (removedCount > 0) {
-        setSelectedIds([...conserved, ...nextAdds]);
-        setLiveNote(
-          t('groupPlacement.selectionPurged', { count: removedCount }),
-        );
-      }
-      return;
-    }
-    const { ids, removedCount } = purgeUnavailableSelection(
-      selectedIds,
-      available,
-    );
-    if (removedCount > 0) {
-      setSelectedIds(ids);
-      setLiveNote(t('groupPlacement.selectionPurged', { count: removedCount }));
-    }
-  }, [open, mode, effectiveBatch, expectedEntryIds, available, selectedIds, t]);
-
   const groupLabel =
     groupId != null
       ? resolveGroupDisplayLabel(cases, groupId, (name) =>
@@ -582,7 +596,7 @@ export function StructureGroupPlacementDialog({
 
   const dirty =
     mode === 'edit'
-      ? (selectedId ?? null) !== (initialSelectionRef.current ?? null)
+      ? (selectedId ?? null) !== (baselineEditId ?? null)
       : multiSelect
         ? !membershipSetsEqual(expectedEntryIds, selectedIds)
         : selectedId != null;

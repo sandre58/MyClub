@@ -152,13 +152,17 @@ export function Select({
     open && activeOption ? `${listId}-opt-${activeOption.value}` : undefined;
   const classes = ['ds-select', className].filter(Boolean).join(' ');
 
-  useDismissLayer(open && !disabled, () => {
+  function closeList() {
     setOpen(false);
+    setActiveIndex(-1);
+  }
+
+  useDismissLayer(open && !disabled, () => {
+    closeList();
   });
 
   useLayoutEffect(() => {
     if (!present) {
-      setPlacement(undefined);
       return;
     }
 
@@ -226,23 +230,13 @@ export function Select({
       ) {
         return;
       }
-      setOpen(false);
+      closeList();
     }
 
     document.addEventListener('mousedown', onPointerDown);
     return () => {
       document.removeEventListener('mousedown', onPointerDown);
     };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) {
-      setActiveIndex(-1);
-      return;
-    }
-    setActiveIndex(initialActiveIndex(options, current));
-    // Only seed highlight when the list opens — not on every options identity change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open transition only
   }, [open]);
 
   function emit(next: string | null) {
@@ -254,11 +248,12 @@ export function Select({
 
   function selectOption(next: string) {
     emit(next);
-    setOpen(false);
+    closeList();
   }
 
   function openList() {
     if (!disabled) {
+      setActiveIndex(initialActiveIndex(options, current));
       setOpen(true);
     }
   }
@@ -271,6 +266,9 @@ export function Select({
       const next = !currentOpen;
       if (next) {
         setListNav('pointer');
+        setActiveIndex(initialActiveIndex(options, current));
+      } else {
+        setActiveIndex(-1);
       }
       return next;
     });
@@ -423,7 +421,7 @@ export function Select({
               onClick={(event) => {
                 event.stopPropagation();
                 emit(null);
-                setOpen(false);
+                closeList();
               }}
             >
               <CloseIcon size="sm" aria-hidden="true" />
