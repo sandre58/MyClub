@@ -71,4 +71,6 @@ Trois options étaient envisageables :
 | Tours et journées | `Stage.Rounds.cs` | Extrait |
 | Tours, journées, rencontres et placements de rencontres | `Stage.Fixtures.cs` | Extrait |
 | Groupes et placements manuels | `Stage.Groups.cs` | Extrait (commandes, refus manuels, gardes associées) |
-| Slots, résolutions, composition, cup tree, cycle de vie, règles héritées | — | À faire (`Stage.cs` garde ces membres) |
+| Cup tree et tableaux de paires | `Stage.CupTree.cs` | Extrait |
+| Slots, résolutions, composition, affectation | `Stage.Resolution.cs` | Extrait |
+| Création, cycle de vie, règles héritées et liaison à la compétition, requêtes | `Stage.cs` | Reste dans le fichier principal (noyau de l agrégat) ; découpage possible dans une étape ultérieure |
