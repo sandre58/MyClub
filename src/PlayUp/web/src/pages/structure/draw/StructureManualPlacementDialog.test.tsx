@@ -130,6 +130,93 @@ describe('StructureManualPlacementDialog', () => {
     ).toBeInTheDocument();
   });
 
+  it('does not show place-changed footer when closed then reopened on another slot', () => {
+    const stage = hubStage();
+    const dialogProps: Omit<
+      ComponentProps<typeof StructureManualPlacementDialog>,
+      'open' | 'initialSlotKey'
+    > = {
+      onClose: vi.fn(),
+      competitionId: 'comp-1',
+      stage,
+      entries: [entry('e1', 'Alpha'), entry('e2', 'Bravo')],
+      cases: [cupSlot('A'), cupSlot('B')],
+      structureStages: [stage],
+    };
+
+    const { rerender } = render(
+      <QueryClientProvider
+        client={
+          new QueryClient({
+            defaultOptions: {
+              queries: { retry: false },
+              mutations: { retry: false },
+            },
+          })
+        }
+      >
+        <MemoryRouter>
+          <StructureManualPlacementDialog
+            {...dialogProps}
+            open
+            initialSlotKey="A"
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({
+            defaultOptions: {
+              queries: { retry: false },
+              mutations: { retry: false },
+            },
+          })
+        }
+      >
+        <MemoryRouter>
+          <StructureManualPlacementDialog
+            {...dialogProps}
+            open={false}
+            initialSlotKey="A"
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({
+            defaultOptions: {
+              queries: { retry: false },
+              mutations: { retry: false },
+            },
+          })
+        }
+      >
+        <MemoryRouter>
+          <StructureManualPlacementDialog
+            {...dialogProps}
+            open
+            initialSlotKey="B"
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      screen.queryByText('La place a changé : sélection mise à jour.'),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('dialog', {
+        name: 'Placement — Finale — B',
+      }),
+    ).toBeInTheDocument();
+  });
+
   it('shows cup occupancy stats that follow the current selection', async () => {
     const user = userEvent.setup();
     renderDialog({ initialSlotKey: 'A' });

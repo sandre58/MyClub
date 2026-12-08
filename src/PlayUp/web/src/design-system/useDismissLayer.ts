@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { pushDismissLayer } from './dismissStack';
 
 export type UseDismissLayerOptions = {
@@ -20,15 +20,16 @@ export function useDismissLayer(
   options?: UseDismissLayerOptions,
 ) {
   const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
+  useLayoutEffect(() => {
+    onDismissRef.current = onDismiss;
+  });
 
   const enabled = options?.enabled !== false;
   const handleRef = useRef<ReturnType<typeof pushDismissLayer> | null>(null);
 
-  // Keep enabled in sync without re-pushing (preserves LIFO order).
-  if (handleRef.current) {
-    handleRef.current.setEnabled(enabled);
-  }
+  useLayoutEffect(() => {
+    handleRef.current?.setEnabled(enabled);
+  }, [enabled]);
 
   useEffect(() => {
     if (!active) {
