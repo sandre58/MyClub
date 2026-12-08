@@ -255,6 +255,69 @@ describe.each(['fr', 'en'] as const)(
       expectHeader(withPhase(copy.skeleton.editTitle), copy.skeleton.editLede);
     });
 
+    it('cup without tree keeps rebuild disabled until the form changes', () => {
+      const cupLegacy = {
+        ...stage,
+        formatKind: 'Cup' as const,
+        slotCount: 8,
+        cupShape: null,
+        matchCount: 0,
+      } as StructureStageHubSummary;
+      const cupData = {
+        ...data,
+        format: {
+          kind: 'Cup' as const,
+          primaryStageId: stageId,
+          primaryStageName: phaseName,
+          primaryStageStatus: 'Draft',
+        },
+      } as StructureView;
+
+      renderDialog(
+        <EditSkeletonDialog
+          data={cupData}
+          stage={cupLegacy}
+          open
+          onClose={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByRole('button', { name: copy.cupShape.rebuildSubmit }),
+      ).toBeDisabled();
+    });
+
+    it('championship edit keeps rebuild enabled when the form is pristine', () => {
+      const champStage = {
+        ...stage,
+        formatKind: 'Championship' as const,
+        matchdayCount: 2,
+        matchCount: 0,
+      } as StructureStageHubSummary;
+      const champData = {
+        ...data,
+        format: {
+          kind: 'Championship' as const,
+          primaryStageId: stageId,
+          primaryStageName: phaseName,
+          primaryStageStatus: 'Draft',
+        },
+      } as StructureView;
+
+      renderDialog(
+        <EditSkeletonDialog
+          data={champData}
+          stage={champStage}
+          open
+          onClose={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByRole('button', { name: copy.cupShape.rebuildSubmit }),
+      ).toBeEnabled();
+    });
+
     it('cup-shape draft edit shows save footer and locked tour 1 tiles', () => {
       const cupStage = {
         ...stage,

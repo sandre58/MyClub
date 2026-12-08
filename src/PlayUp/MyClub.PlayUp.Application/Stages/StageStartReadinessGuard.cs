@@ -276,11 +276,12 @@ internal static class StageStartReadinessGuard
             return true;
         }
 
-        if (stage.CupShape is not null)
+        var entryPairs = stage.CupShape is not null
+            ? CupTreeRoundPairs.EntryRoundPairs(stage)
+            : CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
+        if (entryPairs.Count > 0)
         {
-            var entryPairs = CupTreeRoundPairs.EntryRoundPairs(stage);
-            return entryPairs.Count > 0
-                   && entryPairs.All(pair => IsPairDetermined(stage, pair));
+            return entryPairs.All(pair => IsPairDetermined(stage, pair));
         }
 
         var initialRound = stage.Rounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1)

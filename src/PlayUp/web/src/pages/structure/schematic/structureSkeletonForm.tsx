@@ -1,6 +1,7 @@
 import type {
   MatchGenerationFormat,
   StructureFormatKind,
+  StructureStageHubSummary,
 } from '../../../types';
 import {
   defaultCupRoundCount,
@@ -18,6 +19,41 @@ export type SkeletonFormState = {
   cupRoundCount: number;
   thirdPlace: boolean;
 };
+
+/** Prefill for « Modifier la structure » from hub stage summary. */
+export function skeletonFromStage(
+  stage: StructureStageHubSummary,
+  matchGenerationFormat: MatchGenerationFormat | null | undefined,
+): SkeletonFormState {
+  const kind = (stage.formatKind ?? 'Championship') as StructureFormatKind;
+  const bracketSize = Math.max(2, stage.slotCount || 4);
+  const base: SkeletonFormState = {
+    ...defaultSkeletonForm(kind),
+    groupCount: Math.max(2, stage.groupCount || 2),
+    participantsPerGroup: Math.max(2, stage.placesPerGroup || 2),
+    bracketSize,
+    swissRoundCount: Math.max(1, stage.swissRoundCount || 3),
+    matchGenerationFormat: matchGenerationFormat ?? 'SingleRoundRobin',
+  };
+  if (stage.cupShape) {
+    return {
+      ...base,
+      firstRoundConfrontations: stage.cupShape.firstRoundConfrontations,
+      cupRoundCount: stage.cupShape.roundCount,
+      thirdPlace: stage.cupShape.thirdPlace,
+    };
+  }
+  if (kind === 'Cup') {
+    return {
+      ...base,
+      format: 'Cup',
+      firstRoundConfrontations: bracketSize / 2,
+      cupRoundCount: 1,
+      thirdPlace: false,
+    };
+  }
+  return base;
+}
 
 export function defaultSkeletonForm(
   format: StructureFormatKind = 'Championship',
