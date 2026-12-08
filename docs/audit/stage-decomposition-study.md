@@ -67,4 +67,8 @@ Trois options étaient envisageables :
 | Tirages | `Stage.Draws.cs` | Extrait |
 | Pénalités | `Stage.Penalties.cs` | Extrait (`AddPenalty`, `RemovePenalty`, `FindPenalty`, `EnsurePenaltiesMutable`) |
 | Système suisse | `Stage.Swiss.cs` | Extrait (commandes publiques et gardes privées associées) |
-| Règles de sortie, groupes, slots, cup tree, tours et rencontres | — | À faire |
+| Règles de sortie | `Stage.ExitRules.cs` | Extrait (qualification, progression, placement : Replace* publics et Apply*Replacement) |
+| Tours et journées | `Stage.Rounds.cs` | Extrait |
+| Tours, journées, rencontres et placements de rencontres | `Stage.Fixtures.cs` | Extrait |
+| Groupes et placements manuels | `Stage.Groups.cs` | Extrait (commandes, refus manuels, gardes associées) |
+| Slots, résolutions, composition, cup tree, cycle de vie, règles héritées | — | À faire (`Stage.cs` garde ces membres) |
