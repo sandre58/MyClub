@@ -56,15 +56,27 @@ const TeamsPage = lazyNamedPage(
   'TeamsPage',
 );
 
-const FoundationsPlayground = lazy(async () => {
-  const module = await import('./dev/FoundationsPlayground');
-  return { default: module.FoundationsPlayground };
-});
+/**
+ * Prototyping routes (`/dev/foundations`, `/design-lab`) exist in dev mode, and in
+ * builds that set `VITE_PLAYUP_DEV_ROUTES=true` (CI visual baselines). A production
+ * build leaves them out: the constant folds to `false` and the dynamic imports are dropped.
+ */
+const DEV_ROUTES_ENABLED =
+  import.meta.env.DEV || import.meta.env.VITE_PLAYUP_DEV_ROUTES === 'true';
 
-const DesignLabPage = lazy(async () => {
-  const module = await import('./design-lab/DesignLabPage');
-  return { default: module.DesignLabPage };
-});
+const FoundationsPlayground = DEV_ROUTES_ENABLED
+  ? lazy(async () => {
+      const module = await import('./dev/FoundationsPlayground');
+      return { default: module.FoundationsPlayground };
+    })
+  : null;
+
+const DesignLabPage = DEV_ROUTES_ENABLED
+  ? lazy(async () => {
+      const module = await import('./design-lab/DesignLabPage');
+      return { default: module.DesignLabPage };
+    })
+  : null;
 
 /**
  * Route table only.
@@ -90,22 +102,26 @@ function RouteFallback() {
 export default function App() {
   return (
     <Routes>
-      <Route
-        path="/dev/foundations"
-        element={
-          <Suspense fallback={<RouteFallback />}>
-            <FoundationsPlayground />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/design-lab"
-        element={
-          <Suspense fallback={<RouteFallback />}>
-            <DesignLabPage />
-          </Suspense>
-        }
-      />
+      {FoundationsPlayground && (
+        <Route
+          path="/dev/foundations"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <FoundationsPlayground />
+            </Suspense>
+          }
+        />
+      )}
+      {DesignLabPage && (
+        <Route
+          path="/design-lab"
+          element={
+            <Suspense fallback={<RouteFallback />}>
+              <DesignLabPage />
+            </Suspense>
+          }
+        />
+      )}
       <Route path="/" element={<HomePage />} />
       <Route path="/competitions" element={<Navigate to="/" replace />} />
       <Route element={<AppLayout />}>

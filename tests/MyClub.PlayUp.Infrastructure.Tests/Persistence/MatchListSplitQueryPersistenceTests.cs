@@ -28,7 +28,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 29, 12, 0, 0, TimeSpan.Zero));
 
-    [Theory]
+    [IntegrationTheory]
     [InlineData(nameof(IMatchRepository.ListByStageForUpdateAsync))]
     [InlineData(nameof(IMatchRepository.ListByStageIdsForUpdateAsync))]
     [InlineData(nameof(IMatchRepository.ListByStageIdsReadOnlyAsync))]
@@ -50,7 +50,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         await act.Should().NotThrowAsync();
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task ListByStageIdsReadOnlyAsync_preserves_owned_collection_order_after_splitAsync()
     {
         var (stageId, matchId, firstGoal, secondGoal, firstSub, secondSub) = await SeedOrderedSheetFactsAsync();
@@ -65,7 +65,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         loaded.RecordedSubstitutions.Select(sub => sub.Id).Should().Equal(firstSub, secondSub);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task GetByIdsForUpdateAsync_preserves_owned_collection_order_after_splitAsync()
     {
         var (_, matchId, firstGoal, secondGoal, _, _) = await SeedOrderedSheetFactsAsync();
@@ -79,7 +79,7 @@ public sealed class MatchListSplitQueryPersistenceTests(PostgresFixture fixture)
         loaded[0].RecordedGoals.Select(goal => goal.Id).Should().Equal(firstGoal, secondGoal);
     }
 
-    [Fact]
+    [IntegrationFact]
     public async Task ListByStageForUpdateAsync_issues_split_query_round_tripsAsync()
     {
         var stageId = await SeedMatchWithSheetFactsAsync();

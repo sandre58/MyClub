@@ -13,11 +13,15 @@ public sealed class IntegrationFactAttribute : FactAttribute
 {
     public IntegrationFactAttribute()
     {
-        if (!IsDockerAvailable())
+        // On CI the tests must run (and fail loudly if Docker is missing), never report a silent skip.
+        if (!IsDockerAvailable() && !IsContinuousIntegration())
         {
             Skip = "Docker is required for PostgreSQL integration tests.";
         }
     }
+
+    private static bool IsContinuousIntegration() =>
+        string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsDockerAvailable()
     {
