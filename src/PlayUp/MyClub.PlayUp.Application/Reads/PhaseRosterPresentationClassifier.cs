@@ -205,7 +205,7 @@ public static class PhaseRosterPresentationClassifier
         {
             standing = ResolveStanding(sourceStage, path, overall, groups, matches);
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return false;
         }
@@ -214,7 +214,7 @@ public static class PhaseRosterPresentationClassifier
         {
             instruction = QualificationApplier.Apply(path, standing);
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return false;
         }
