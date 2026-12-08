@@ -90,8 +90,9 @@ export function StructureManualPlacementDialog({
   );
   const [liveNote, setLiveNote] = useState<string | null>(null);
   const [teamFocusRestoreEpoch, setTeamFocusRestoreEpoch] = useState(0);
-  const seededSlotKeyRef = useRef<string | null>(null);
-  const lastHubOccupantRef = useRef<string | null | undefined>(undefined);
+  const [lastHubOccupant, setLastHubOccupant] = useState<
+    string | null | undefined
+  >(undefined);
 
   const selectedPlace = places.find((p) => p.slotKey === slotKey) ?? null;
   const mode: ManualPlaceMode | null = selectedPlace?.mode ?? null;
@@ -123,21 +124,19 @@ export function StructureManualPlacementDialog({
 
   useOpenEdge(open, {
     onClose: () => {
-      seededSlotKeyRef.current = null;
-      lastHubOccupantRef.current = undefined;
+      setLastHubOccupant(undefined);
     },
   });
 
   useSyncWhen(open, openSeedKey, () => {
     const preferred = initialSlotKey.trim();
-    seededSlotKeyRef.current = preferred;
     setSlotKey(preferred);
     const place = places.find((item) => item.slotKey === preferred);
     const occupant = place?.mode === 'editable' ? place.entryId : null;
     setEntryId(occupant);
     setExpectedEntryId(occupant);
     setPlaceChangedFooter(null);
-    lastHubOccupantRef.current = undefined;
+    setLastHubOccupant(undefined);
   });
 
   const hubOccupantKey = useMemo(() => {
@@ -149,16 +148,16 @@ export function StructureManualPlacementDialog({
   }, [open, slotKey, places]);
 
   useSyncWhen(open && slotKey != null, hubOccupantKey, () => {
-    if (slotKey !== seededSlotKeyRef.current) {
+    if (slotKey !== openSeedKey) {
       return;
     }
     const place = places.find((item) => item.slotKey === slotKey);
     const occupant = place?.entryId ?? null;
-    const previous = lastHubOccupantRef.current;
+    const previous = lastHubOccupant;
     if (previous !== undefined && previous === occupant) {
       return;
     }
-    lastHubOccupantRef.current = occupant;
+    setLastHubOccupant(occupant);
     if (previous === undefined) {
       return;
     }

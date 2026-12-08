@@ -132,14 +132,17 @@ describe('StructureManualPlacementDialog', () => {
 
   it('does not show place-changed footer when closed then reopened on another slot', () => {
     const stage = hubStage();
-    const dialogProps = {
+    const dialogProps: Omit<
+      ComponentProps<typeof StructureManualPlacementDialog>,
+      'open' | 'initialSlotKey'
+    > = {
       onClose: vi.fn(),
       competitionId: 'comp-1',
       stage,
       entries: [entry('e1', 'Alpha'), entry('e2', 'Bravo')],
       cases: [cupSlot('A'), cupSlot('B')],
       structureStages: [stage],
-    } as const;
+    };
 
     const { rerender } = render(
       <QueryClientProvider
