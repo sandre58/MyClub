@@ -1407,6 +1407,7 @@ export async function wireTerminalWinnerSortiesToPeer(
 export type StructureStageHubRow = {
   stageId: string;
   status: string;
+  formatKind?: string;
   roundCount?: number;
   cupShape?: {
     firstRoundConfrontations: number;
@@ -1422,7 +1423,19 @@ export type StructureStageHubRow = {
       }[]
     | null;
   progressionPathCount: number;
-  cupTreeRounds?: { cupTreeRoundNumber: number; name: string }[] | null;
+  cupTreeRounds?:
+    | {
+        cupTreeRoundNumber: number;
+        name: string;
+        materializeEligibleCount?: number;
+        materializeCommandEnabled?: boolean;
+      }[]
+    | null;
+  materialize?: {
+    commandCode: string;
+    labelVariant: 'create' | 'complete' | 'exhausted' | 'idle';
+    creatableRoundCupTreeRoundNumber?: number | null;
+  } | null;
 };
 
 export async function readStructureStageHub(

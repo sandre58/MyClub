@@ -1,5 +1,115 @@
 import { expect, type Page } from '@playwright/test';
 
+import type { StructureStageHubRow } from './hostSeed';
+
+function roundDisplayName(
+  round: NonNullable<StructureStageHubRow['cupTreeRounds']>[number],
+): string {
+  return round.name?.trim() || `Tour ${round.cupTreeRoundNumber}`;
+}
+
+function joinFrenchCreatableRoundNames(names: string[]): string {
+  if (names.length <= 1) {
+    return names[0] ?? '';
+  }
+  if (names.length === 2) {
+    return `${names[0]} et ${names[1]}`;
+  }
+  return names.join(', ');
+}
+
+function parallelMaterializeCompanionRoundNames(
+  stage: StructureStageHubRow,
+  primaryCupTreeRoundNumber: number,
+): string[] {
+  const rounds = stage.cupTreeRounds ?? [];
+  return rounds
+    .filter(
+      (row) =>
+        row.cupTreeRoundNumber !== primaryCupTreeRoundNumber &&
+        row.materializeCommandEnabled === true &&
+        (row.materializeEligibleCount ?? 0) > 0,
+    )
+    .map((row) => roundDisplayName(row));
+}
+
+/** French UI label for the next cup materialize CTA (matches SPA copy). */
+export function expectedCupMaterializeButtonLabel(
+  stage: StructureStageHubRow,
+): string {
+  const materialize = stage.materialize;
+  if (stage.formatKind !== 'Cup' || !materialize) {
+    const complete = materialize?.labelVariant === 'complete';
+    return complete ? 'Compléter les matchs' : 'Créer les matchs';
+  }
+
+  const rounds = stage.cupTreeRounds ?? [];
+  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
+  const primary =
+    creatableNumber == null
+      ? null
+      : rounds.find((row) => row.cupTreeRoundNumber === creatableNumber);
+
+  const names: string[] = [];
+  if (primary) {
+    names.push(roundDisplayName(primary));
+    for (const companion of parallelMaterializeCompanionRoundNames(
+      stage,
+      primary.cupTreeRoundNumber,
+    )) {
+      if (!names.includes(companion)) {
+        names.push(companion);
+      }
+    }
+  } else if (rounds.length === 1) {
+    names.push(roundDisplayName(rounds[0]!));
+  }
+
+  const roundNames =
+    names.length > 0 ? joinFrenchCreatableRoundNames(names) : 'Tour principal';
+
+  const complete = materialize.labelVariant === 'complete';
+  const fromSlots = materialize.commandCode === 'MaterializeFromOccupiedSlots';
+  if (complete) {
+    return fromSlots
+      ? `Compléter les matchs : ${roundNames}`
+      : `Compléter les matchs : ${roundNames}`;
+  }
+  return fromSlots
+    ? `Créer les matchs : ${roundNames}`
+    : `Créer les matchs : ${roundNames}`;
+}
+
+export async function clickCupMaterializeButtonInMatchesTile(
+  page: Page,
+  expectedButtonLabel: string,
+): Promise<void> {
+  const matches = page.getByRole('region', { name: 'Matchs' });
+  const materialize = matches.getByRole('button', {
+    name: expectedButtonLabel,
+    exact: true,
+  });
+  await expect(materialize).toBeVisible();
+  await expect(materialize).toBeEnabled();
+  const materializeResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      response.url().includes('/matches/materialize-from-slots'),
+  );
+  await materialize.click();
+  const dialog = page.getByRole('dialog');
+  if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    const confirm = dialog.getByRole('button', {
+      name: expectedButtonLabel,
+      exact: true,
+    });
+    await confirm.click();
+    await expect(dialog).toBeHidden();
+  }
+  const response = await materializeResponse;
+  expect(response.ok()).toBeTruthy();
+}
+
 export async function dismissToastIfVisible(
   page: Page,
   text: string | RegExp,
@@ -80,13 +190,8 @@ export async function clickCreateMatchesInMatchesTile(
 ): Promise<void> {
   const matches = page.getByRole('region', { name: 'Matchs' });
   const create = matches
-    .getByRole('button', { name: 'Créer les matchs', exact: true })
-    .or(
-      matches.getByRole('button', {
-        name: 'Compléter les matchs',
-        exact: true,
-      }),
-    );
+    .getByRole('button', { name: /^Créer les matchs( :|$)/ })
+    .or(matches.getByRole('button', { name: /^Compléter les matchs( :|$)/ }));
   await expect(create).toBeEnabled();
   const materializeResponse = page.waitForResponse(
     (response) =>
@@ -97,13 +202,8 @@ export async function clickCreateMatchesInMatchesTile(
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
     const confirm = dialog
-      .getByRole('button', { name: 'Créer les matchs', exact: true })
-      .or(
-        dialog.getByRole('button', {
-          name: 'Compléter les matchs',
-          exact: true,
-        }),
-      );
+      .getByRole('button', { name: /^Créer les matchs( :|$)/ })
+      .or(dialog.getByRole('button', { name: /^Compléter les matchs( :|$)/ }));
     await confirm.click();
     await expect(dialog).toBeHidden();
   }

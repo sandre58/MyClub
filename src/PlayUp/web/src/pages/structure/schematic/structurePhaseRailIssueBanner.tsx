@@ -9,15 +9,21 @@ import {
   resolveStructureDiagnosticIssueTitleKey,
 } from '../issues/structurePausedDiagnosticCopy';
 import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopulationShortfallPresentation';
+import { CupExploitationIncompleteEntryBannerAction } from '../issues/CupExploitationIncompleteEntryBannerAction';
+import { resolveCupExploitationIncompleteEntryDescription } from '../issues/cupExploitationIncompleteEntryPresentation';
 
 export function StructurePhaseRailIssueBanner({
   codes,
   data,
   stage,
+  onCancelStart,
+  cancelStartPending = false,
 }: {
   codes: readonly string[];
   data: StructureView;
   stage: StructureStageHubSummary;
+  onCancelStart?: () => void;
+  cancelStartPending?: boolean;
 }) {
   const { t } = useTranslation('structure');
 
@@ -42,6 +48,10 @@ export function StructurePhaseRailIssueBanner({
           diagnosticContext.stageStatus,
           issueCopyContext,
         );
+        const cupExploitationDescription =
+          code === 'CupExploitationIncompleteEntry'
+            ? resolveCupExploitationIncompleteEntryDescription(stage, t)
+            : null;
         return (
           <li
             key={code}
@@ -61,10 +71,21 @@ export function StructurePhaseRailIssueBanner({
                   defaultValue: code,
                 })}
               </span>
-              {descriptionKey ? (
+              {cupExploitationDescription ? (
+                <span className="structure-phase-rail__issue-description">
+                  {cupExploitationDescription}
+                </span>
+              ) : descriptionKey ? (
                 <span className="structure-phase-rail__issue-description">
                   {t(descriptionKey)}
                 </span>
+              ) : null}
+              {code === 'CupExploitationIncompleteEntry' && onCancelStart ? (
+                <CupExploitationIncompleteEntryBannerAction
+                  stage={stage}
+                  onCancelStart={onCancelStart}
+                  cancelStartPending={cancelStartPending}
+                />
               ) : null}
             </span>
           </li>

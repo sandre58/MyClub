@@ -1,7 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { StructureStageHubSummary, StructureView } from '../../../types';
+import { renderWithI18n } from '../../../test/renderWithI18n';
 import { StructurePhaseRailIssueBanner } from './structurePhaseRailIssueBanner';
 
 const stage: StructureStageHubSummary = {
@@ -78,5 +80,77 @@ describe('StructurePhaseRailIssueBanner', () => {
       />,
     );
     expect(screen.getByText(/constat en pause/i)).toBeTruthy();
+  });
+
+  it('shows cancel-start CTA on CupExploitationIncompleteEntry when revert is possible', async () => {
+    const user = userEvent.setup();
+    const onCancelStart = vi.fn();
+    const runningStage = {
+      ...stage,
+      status: 'Running' as const,
+      lifecycle: {
+        transition: { code: 'CompleteStage', enabled: false },
+        cupExploitationEntryIntegrity: {
+          placementIncomplete: true,
+          materializedEntryMatchesIncomplete: false,
+          revertToReadyPossible: true,
+        },
+        cancelStartTransition: { code: 'RevertToReadyStage', enabled: true },
+      },
+    } as StructureStageHubSummary;
+
+    renderWithI18n(
+      <StructurePhaseRailIssueBanner
+        codes={['CupExploitationIncompleteEntry']}
+        data={{ ...data, stages: [runningStage] }}
+        stage={runningStage}
+        onCancelStart={onCancelStart}
+      />,
+    );
+
+    const cancel = screen.getByRole('button', {
+      name: /annuler le démarrage/i,
+    });
+    expect(cancel).toBeEnabled();
+    expect(
+      screen.getByText(/annulez le démarrage pour compléter le tour d.entrée/i),
+    ).toBeTruthy();
+    await user.click(cancel);
+    expect(onCancelStart).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides cancel-start CTA when revert is blocked and shows blocked copy', () => {
+    const runningStage = {
+      ...stage,
+      status: 'Running' as const,
+      lifecycle: {
+        transition: { code: 'CompleteStage', enabled: true },
+        cupExploitationEntryIntegrity: {
+          placementIncomplete: false,
+          materializedEntryMatchesIncomplete: true,
+          revertToReadyPossible: false,
+          revertBlockedReasonCode: 'MatchLifecycleStarted',
+        },
+        cancelStartTransition: { code: 'RevertToReadyStage', enabled: false },
+      },
+    } as StructureStageHubSummary;
+
+    renderWithI18n(
+      <StructurePhaseRailIssueBanner
+        codes={['CupExploitationIncompleteEntry']}
+        data={{ ...data, stages: [runningStage] }}
+        stage={runningStage}
+        onCancelStart={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: /annuler le démarrage/i }),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        /annulation du démarrage et le retour en préparation ne sont plus possibles/i,
+      ),
+    ).toBeTruthy();
   });
 });

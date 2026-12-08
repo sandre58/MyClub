@@ -40,6 +40,7 @@ import {
   isLifecycleRevertCode,
 } from '../fiche/structurePhaseStatusBandModel';
 import { useStructureStageLifecycleMutation } from '../fiche/useStructureStageLifecycleMutation';
+import { shouldShowCupEntryMaterializedMatchesStartAlert } from './cupMatchProductionPresentation';
 
 const primaryBtn = 'ds-btn ds-btn--primary ds-btn--sm';
 const secondaryBtn = 'ds-btn ds-btn--secondary ds-btn--sm';
@@ -448,13 +449,20 @@ function StructurePhaseMatchsLifecycleBlockBody({
       remediationTarget,
       remediationLabelKey,
     );
+  const cupEntryStartBannerActive =
+    shouldShowCupEntryMaterializedMatchesStartAlert(stage);
+
   const hasCopy =
-    (showBlockMessage && disabledReason) ||
+    (showBlockMessage && disabledReason && !cupEntryStartBannerActive) ||
     (showRevertParagraph && revertDisabledReason) ||
     transitionMutation.isError;
 
   const primaryDisabledTooltip =
-    showPrimaryButton && projectedAction && !actionEnabled && disabledReason
+    showPrimaryButton &&
+    projectedAction &&
+    !actionEnabled &&
+    disabledReason &&
+    !cupEntryStartBannerActive
       ? resolveLifecycleAnticipatedMessage(
           t,
           disabledReason,
@@ -473,7 +481,7 @@ function StructurePhaseMatchsLifecycleBlockBody({
 
   const messageStack = hasCopy ? (
     <div className="structure-operational-strip__message-stack">
-      {showBlockMessage && disabledReason ? (
+      {showBlockMessage && disabledReason && !cupEntryStartBannerActive ? (
         <p className="structure-operational-strip__lifecycle-meta">
           {resolveLifecycleAnticipatedMessage(
             t,

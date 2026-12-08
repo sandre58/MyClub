@@ -1,4 +1,6 @@
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
+import type { TFunction } from 'i18next';
+
 import type {
   StructureMaterialize,
   StructureMatchProductionGauge,
@@ -16,6 +18,10 @@ import type { RatioMessageGaugeMessageKind } from '../../../design-system/compon
 import type { StripOperationalMessageKind } from '../fiche/structureOperationalStripUi';
 import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
 import { operationalStripPoolTone } from '../fiche/structureOperationalCopy';
+import {
+  formatCupMaterializeActionLabel,
+  resolveCupMaterializeCreatableRoundNames,
+} from './cupMatchProductionPresentation';
 export type MatchsProductionGaugeMode = 'materialized' | 'determined';
 const MATERIALIZE_DISABLED_REASONS = new Set([
   'StructureNotMutable',
@@ -276,7 +282,8 @@ export function matchProductionMaterializeCommandCode(
 
 export function matchProductionMaterializeActionLabel(
   stage: StructureStageHubSummary,
-  tActions: (key: string) => string,
+  tActions: TFunction<'actions'>,
+  tStructure: TFunction<'structure'>,
 ): string {
   const action = stage.matchProductionPresentation?.materialize;
   const materialize = stage.materialize;
@@ -284,6 +291,14 @@ export function matchProductionMaterializeActionLabel(
     action?.commandCode ?? materialize?.commandCode ?? 'MaterializeMatches';
   const labelVariant =
     action?.labelVariant ?? materialize?.labelVariant ?? 'create';
+  if (stage.formatKind === 'Cup' && materialize) {
+    const roundNames = resolveCupMaterializeCreatableRoundNames(
+      stage,
+      materialize,
+      tStructure,
+    );
+    return formatCupMaterializeActionLabel(tActions, materialize, roundNames);
+  }
   const complete = labelVariant === 'complete';
   if (commandCode === 'MaterializeFromOccupiedSlots') {
     return complete
