@@ -32,7 +32,6 @@ import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';
 import type {
-  MatchGenerationFormat,
   StageInsertPosition,
   StructureFormatKind,
   StructureStageHubSummary,
@@ -45,6 +44,7 @@ import { StructureProgressionDialog } from '../intents/StructureProgressionDialo
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
 import {
   defaultSkeletonForm,
+  skeletonFromStage,
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
@@ -445,7 +445,7 @@ export function EditSkeletonDialog({
               type="submit"
               form={formId}
               className="ds-btn ds-btn--primary"
-              disabled={!canSubmit || mutation.isPending}
+              disabled={!canSubmit || !dirty || mutation.isPending}
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('structure.configuring')}</PendingLabel>
@@ -474,7 +474,7 @@ export function EditSkeletonDialog({
           className="structure-edit-forme"
           onSubmit={(event: FormEvent) => {
             event.preventDefault();
-            if (!canSubmit || mutation.isPending) {
+            if (!canSubmit || !dirty || mutation.isPending) {
               return;
             }
             mutation.mutate();
@@ -531,30 +531,6 @@ export function EditSkeletonDialog({
       />
     </>
   );
-}
-
-function skeletonFromStage(
-  stage: StructureStageHubSummary,
-  matchGenerationFormat: MatchGenerationFormat | null | undefined,
-) {
-  const kind = (stage.formatKind ?? 'Championship') as StructureFormatKind;
-  const base = {
-    ...defaultSkeletonForm(kind),
-    groupCount: Math.max(2, stage.groupCount || 2),
-    participantsPerGroup: Math.max(2, stage.placesPerGroup || 2),
-    bracketSize: Math.max(2, stage.slotCount || 4),
-    swissRoundCount: Math.max(1, stage.swissRoundCount || 3),
-    matchGenerationFormat: matchGenerationFormat ?? 'SingleRoundRobin',
-  };
-  if (stage.cupShape) {
-    return {
-      ...base,
-      firstRoundConfrontations: stage.cupShape.firstRoundConfrontations,
-      cupRoundCount: stage.cupShape.roundCount,
-      thirdPlace: stage.cupShape.thirdPlace,
-    };
-  }
-  return base;
 }
 
 function skeletonFormEqual(
