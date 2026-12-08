@@ -23,7 +23,7 @@ Le fichier mélange neuf responsabilités. Les noms ci-dessous sont ceux des mé
 | **Système suisse** | `SetSwissSettings`, `RecordSwissBye`, `AddSwissRoundMatchday`, `AddSwissRoundFixture`, `AttachSwissRoundMatch`, `RemoveSwissRoundMaterialization` | Réservé aux compositions suisses (`EnsureNotSwiss`) |
 | **Tours, journées, rencontres** | `AddRound*`, `RemoveRound`, `AddMatchday*`, `AddFixture*`, `AttachMatch*`, `DetachMatch*`, `ApplyMatchPlacements`, `ReplaceFixtureSlots` | Numérotation, présence de rencontres attachées, mode production de matchs |
 
-Le fichier contient aussi plus de 40 méthodes `Ensure*` et `Find*Refusal`. Elles sont partagées entre plusieurs clusters : ce sont des gardes, pas une responsabilité propre.
+Le fichier contient aussi environ 40 méthodes `Ensure*` et plusieurs `Find*Refusal`. Elles sont partagées entre plusieurs clusters : ce sont des gardes, pas une responsabilité propre.
 
 ---
 
