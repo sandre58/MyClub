@@ -117,7 +117,7 @@ Re-seed after pulling DevRunner / Development scenario changes (`Winner` → slo
 
 First-time Playwright browser install (local): `npx playwright install chromium`.
 
-**Stub E2E** (`npm run test:e2e`) intercept Host JSON via Playwright routes — no Postgres / DevRunner (CI `web` job). The same run includes visual baselines of `/design-lab` and `/dev/foundations` (`e2e/stub/visual.spec.ts`). Regenerate the Linux screenshots with `npx playwright test e2e/stub/visual.spec.ts --update-snapshots` after `npm run build`. Details: [critical-paths.md](../../../docs/audit/critical-paths.md).
+**Stub E2E** (`npm run test:e2e`) intercept Host JSON via Playwright routes — no Postgres / DevRunner (CI `web` job). The same run includes visual baselines of `/design-lab` and `/dev/foundations` (`e2e/stub/visual.spec.ts`). Regenerate the Linux screenshots with `npx playwright test e2e/stub/visual.spec.ts --update-snapshots` after `npm run build`. The `/design-lab` and `/dev/foundations` routes exist only in dev mode or when the build sets `VITE_PLAYUP_DEV_ROUTES=true` (CI sets it on the `Build` step; for a local visual run, set it before `npm run build`). Details: [critical-paths.md](../../../docs/audit/critical-paths.md).
 
 **Host E2E** (`npm run test:e2e:host`) expects Postgres seeded (`dotnet run --project ../MyClub.PlayUp.DevRunner -- --reset --scenarios championship-ready,cup-composition-complete,structure-materialize-recette,resolution-freshness-qual-slot,freshness-actions-recette`), Host on `http://127.0.0.1:5287`, then runs Vite + `e2e/business/` (CI `e2e-integration` job). Readiness probe: `GET /health`. Matrix: [critical-paths.md](../../../docs/audit/critical-paths.md).
 

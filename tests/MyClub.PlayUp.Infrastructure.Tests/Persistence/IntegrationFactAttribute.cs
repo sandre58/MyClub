@@ -13,11 +13,36 @@ public sealed class IntegrationFactAttribute : FactAttribute
 {
     public IntegrationFactAttribute()
     {
-        if (!IsDockerAvailable())
-        {
-            Skip = "Docker is required for PostgreSQL integration tests.";
-        }
+        Skip = IntegrationTestGate.SkipReason();
     }
+}
+
+public sealed class IntegrationTheoryAttribute : TheoryAttribute
+{
+    public IntegrationTheoryAttribute()
+    {
+        Skip = IntegrationTestGate.SkipReason();
+    }
+}
+
+/// <summary>
+/// Decides whether PostgreSQL integration tests run. Locally they are skipped without Docker;
+/// on CI (<c>CI=true</c>) they always run, so a missing Docker fails the build instead of passing silently.
+/// </summary>
+internal static class IntegrationTestGate
+{
+    internal static string? SkipReason()
+    {
+        if (IsContinuousIntegration() || IsDockerAvailable())
+        {
+            return null;
+        }
+
+        return "Docker is required for PostgreSQL integration tests.";
+    }
+
+    private static bool IsContinuousIntegration() =>
+        string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
 
     private static bool IsDockerAvailable()
     {
