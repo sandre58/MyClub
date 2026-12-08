@@ -57,7 +57,7 @@ internal static class InboundQualificationSeatProjection
         {
             standing = ResolveStanding(sourceStage, path, overall, groups, matches);
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return null;
         }
@@ -67,7 +67,7 @@ internal static class InboundQualificationSeatProjection
         {
             instruction = QualificationApplier.Apply(path, standing);
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return null;
         }

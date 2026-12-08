@@ -271,7 +271,7 @@ internal static class CupTreeReadSupport
                     Stage.ResolveEffectiveTieFormat(round, stage.Regulation),
                     snapshot);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
             {
                 continue;
             }
@@ -485,7 +485,7 @@ internal static class CupTreeReadSupport
                 Stage.ResolveEffectiveTieFormat(round, stage.Regulation),
                 snapshot);
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return false;
         }

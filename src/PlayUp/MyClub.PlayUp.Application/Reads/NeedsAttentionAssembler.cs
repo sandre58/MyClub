@@ -211,7 +211,7 @@ public static class NeedsAttentionAssembler
             overall = BuildOverall(source, matches);
             groups = BuildGroups(source, matches);
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return;
         }
@@ -223,7 +223,7 @@ public static class NeedsAttentionAssembler
             {
                 standing = ResolveStanding(source, path, overall, groups, matches);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
             {
                 continue;
             }
@@ -233,7 +233,7 @@ public static class NeedsAttentionAssembler
             {
                 instruction = QualificationApplier.Apply(path, standing);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
             {
                 continue;
             }
@@ -359,7 +359,7 @@ public static class NeedsAttentionAssembler
                     Stage.ResolveEffectiveTieFormat(round, source.Regulation),
                     snapshot);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
             {
                 continue;
             }
@@ -371,7 +371,7 @@ public static class NeedsAttentionAssembler
                 {
                     instruction = ProgressionApplier.Apply(path, sourcePairKey, outcome);
                 }
-                catch (Exception)
+                catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
                 {
                     continue;
                 }

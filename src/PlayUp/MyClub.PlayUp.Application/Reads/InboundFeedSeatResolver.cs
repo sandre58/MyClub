@@ -306,7 +306,7 @@ internal static class InboundFeedSeatResolver
             var instruction = ProgressionApplier.Apply(path, path.SourcePairKey, outcome);
             return instruction.EntryId;
         }
-        catch (Exception)
+        catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
             return null;
         }
