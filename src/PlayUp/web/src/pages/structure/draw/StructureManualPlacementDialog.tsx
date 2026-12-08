@@ -90,7 +90,8 @@ export function StructureManualPlacementDialog({
   );
   const [liveNote, setLiveNote] = useState<string | null>(null);
   const [teamFocusRestoreEpoch, setTeamFocusRestoreEpoch] = useState(0);
-  const [hubOccupantSyncReady, setHubOccupantSyncReady] = useState(false);
+  const seededSlotKeyRef = useRef<string | null>(null);
+  const lastHubOccupantRef = useRef<string | null | undefined>(undefined);
 
   const selectedPlace = places.find((p) => p.slotKey === slotKey) ?? null;
   const mode: ManualPlaceMode | null = selectedPlace?.mode ?? null;
@@ -121,18 +122,22 @@ export function StructureManualPlacementDialog({
   const openSeedKey = open ? initialSlotKey.trim() : '';
 
   useOpenEdge(open, {
-    onClose: () => setHubOccupantSyncReady(false),
+    onClose: () => {
+      seededSlotKeyRef.current = null;
+      lastHubOccupantRef.current = undefined;
+    },
   });
 
   useSyncWhen(open, openSeedKey, () => {
     const preferred = initialSlotKey.trim();
+    seededSlotKeyRef.current = preferred;
     setSlotKey(preferred);
     const place = places.find((item) => item.slotKey === preferred);
     const occupant = place?.mode === 'editable' ? place.entryId : null;
     setEntryId(occupant);
     setExpectedEntryId(occupant);
     setPlaceChangedFooter(null);
-    setHubOccupantSyncReady(false);
+    lastHubOccupantRef.current = undefined;
   });
 
   const hubOccupantKey = useMemo(() => {
@@ -144,12 +149,19 @@ export function StructureManualPlacementDialog({
   }, [open, slotKey, places]);
 
   useSyncWhen(open && slotKey != null, hubOccupantKey, () => {
-    if (!hubOccupantSyncReady) {
-      setHubOccupantSyncReady(true);
+    if (slotKey !== seededSlotKeyRef.current) {
       return;
     }
     const place = places.find((item) => item.slotKey === slotKey);
     const occupant = place?.entryId ?? null;
+    const previous = lastHubOccupantRef.current;
+    if (previous !== undefined && previous === occupant) {
+      return;
+    }
+    lastHubOccupantRef.current = occupant;
+    if (previous === undefined) {
+      return;
+    }
     setExpectedEntryId(occupant);
     if (place?.mode === 'editable') {
       setEntryId(occupant);
