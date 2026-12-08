@@ -3,14 +3,7 @@
 // -----------------------------------------------------------------------
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assignEntryToSlot, clearSlotAssignment } from '../../../api';
 import { ApiError } from '../../../api';
@@ -18,6 +11,7 @@ import { Alert } from '../../../design-system/components/Alert';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
 import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
 import { Dialog } from '../../../design-system/components/Dialog';
+import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
 import {
   CheckIcon,
   DrawPendingIcon,
@@ -96,8 +90,9 @@ export function StructureManualPlacementDialog({
   );
   const [liveNote, setLiveNote] = useState<string | null>(null);
   const [teamFocusRestoreEpoch, setTeamFocusRestoreEpoch] = useState(0);
-  const occupantSeededRef = useRef(false);
-  const lastHubOccupantRef = useRef<string | null | undefined>(undefined);
+  const [lastHubOccupant, setLastHubOccupant] = useState<
+    string | null | undefined
+  >(undefined);
 
   const selectedPlace = places.find((p) => p.slotKey === slotKey) ?? null;
   const mode: ManualPlaceMode | null = selectedPlace?.mode ?? null;
@@ -125,35 +120,44 @@ export function StructureManualPlacementDialog({
     });
   };
 
-  useEffect(() => {
-    if (!open) {
-      occupantSeededRef.current = false;
-      lastHubOccupantRef.current = undefined;
-      return;
-    }
+  const openSeedKey = open ? initialSlotKey.trim() : '';
+
+  useOpenEdge(open, {
+    onClose: () => {
+      setLastHubOccupant(undefined);
+    },
+  });
+
+  useSyncWhen(open, openSeedKey, () => {
     const preferred = initialSlotKey.trim();
     setSlotKey(preferred);
-    const place = places.find((p) => p.slotKey === preferred);
+    const place = places.find((item) => item.slotKey === preferred);
     const occupant = place?.mode === 'editable' ? place.entryId : null;
     setEntryId(occupant);
     setExpectedEntryId(occupant);
     setPlaceChangedFooter(null);
-    occupantSeededRef.current = true;
-    lastHubOccupantRef.current = undefined;
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- open edge: seed from props once
-  }, [open, initialSlotKey]);
+    setLastHubOccupant(undefined);
+  });
 
-  useEffect(() => {
-    if (!open || !slotKey || !occupantSeededRef.current) {
+  const hubOccupantKey = useMemo(() => {
+    if (!open || slotKey == null) {
+      return '';
+    }
+    const place = places.find((item) => item.slotKey === slotKey);
+    return `${slotKey}\0${place?.entryId ?? ''}\0${place?.mode ?? ''}`;
+  }, [open, slotKey, places]);
+
+  useSyncWhen(open && slotKey != null, hubOccupantKey, () => {
+    if (slotKey !== openSeedKey) {
       return;
     }
     const place = places.find((item) => item.slotKey === slotKey);
     const occupant = place?.entryId ?? null;
-    const previous = lastHubOccupantRef.current;
+    const previous = lastHubOccupant;
     if (previous !== undefined && previous === occupant) {
       return;
     }
-    lastHubOccupantRef.current = occupant;
+    setLastHubOccupant(occupant);
     if (previous === undefined) {
       return;
     }
@@ -162,7 +166,7 @@ export function StructureManualPlacementDialog({
       setEntryId(occupant);
     }
     setPlaceChangedFooter(t('manualPlacement.placeChanged'));
-  }, [open, slotKey, places, t]);
+  });
 
   const occupied = useMemo(
     () => occupiedEntryIds(places, slotKey),
