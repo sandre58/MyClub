@@ -57,3 +57,14 @@ Trois options étaient envisageables :
 - Les tests `Stages` du domaine (43 fichiers) et de l'application (102 fichiers) sont le filet principal. Ils ne couvrent pas toutes les combinaisons de transitions. Avant l'étape 3, ajouter des tests de caractérisation sur les transitions du cycle de vie.
 - `Stage.cs` est référencé par la persistance (`Infrastructure/Persistence/Configurations`). Un découpage `partial` ne change pas le mapping EF, mais toute extraction de champ l'impacte. Vérifier la configuration avant chaque étape 3.
 - Le registre de dettes (AUD-0010, `UseCaseExecutor.Stages`) reste distinct. Le découpage de `Stage` n'en règle pas la taille.
+
+---
+
+## 5. Suivi des extractions
+
+| Cluster | Fichier | Statut |
+| --- | --- | --- |
+| Tirages | `Stage.Draws.cs` | Extrait |
+| Pénalités | `Stage.Penalties.cs` | Extrait (`AddPenalty`, `RemovePenalty`, `FindPenalty`, `EnsurePenaltiesMutable`) |
+| Système suisse | `Stage.Swiss.cs` | Extrait (commandes publiques et gardes privées associées) |
+| Règles de sortie, groupes, slots, cup tree, tours et rencontres | — | À faire |
