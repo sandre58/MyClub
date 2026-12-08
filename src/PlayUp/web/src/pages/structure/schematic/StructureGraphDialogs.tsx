@@ -386,6 +386,7 @@ export function EditSkeletonDialog({
   );
 
   const cupShapeEdit = stage.cupShape != null && stage.matchCount === 0;
+  const cupLegacyWithoutTreeEdit = format === 'Cup' && stage.cupShape == null;
 
   const mutation = useMutation({
     mutationFn: () =>
@@ -445,7 +446,11 @@ export function EditSkeletonDialog({
               type="submit"
               form={formId}
               className="ds-btn ds-btn--primary"
-              disabled={!canSubmit || !dirty || mutation.isPending}
+              disabled={
+                !canSubmit ||
+                (cupLegacyWithoutTreeEdit && !dirty) ||
+                mutation.isPending
+              }
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('structure.configuring')}</PendingLabel>
@@ -474,7 +479,11 @@ export function EditSkeletonDialog({
           className="structure-edit-forme"
           onSubmit={(event: FormEvent) => {
             event.preventDefault();
-            if (!canSubmit || !dirty || mutation.isPending) {
+            if (
+              !canSubmit ||
+              (cupLegacyWithoutTreeEdit && !dirty) ||
+              mutation.isPending
+            ) {
               return;
             }
             mutation.mutate();

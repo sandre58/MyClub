@@ -7,10 +7,7 @@ import {
   readCupTreeStructureStage,
   readStructureStageHub,
 } from './hostSeed';
-import {
-  selectConfrontationTile,
-  selectRoundCountTile,
-} from './cup-tree-e2e-ui';
+import { selectConfrontationTile } from './cup-tree-e2e-ui';
 
 test.describe('Coupe sans arbre — modifier la structure (Host + PostgreSQL)', () => {
   test('pré-remplit 4 confrontations / 1 tour puis reconstruit en arbre 1 tour', async ({
@@ -56,13 +53,14 @@ test.describe('Coupe sans arbre — modifier la structure (Host + PostgreSQL)', 
     const roundGroup = dialog.getByRole('radiogroup', {
       name: 'Nombre de tours',
     });
-    await expect(roundGroup.getByRole('radio', { name: '1' })).toBeChecked();
+    await expect(
+      roundGroup.getByRole('radio', { name: '1', exact: true }),
+    ).toBeChecked();
 
     const rebuild = dialog.getByRole('button', { name: 'Reconstruire' });
     await expect(rebuild).toBeDisabled();
 
     await selectConfrontationTile(page, 2);
-    await selectRoundCountTile(page, 1);
     await expect(rebuild).toBeEnabled();
     await rebuild.click();
     await expect(dialog).toBeHidden();

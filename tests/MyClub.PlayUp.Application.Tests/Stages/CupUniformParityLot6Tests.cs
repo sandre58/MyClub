@@ -4,7 +4,9 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Reflection;
 using FluentAssertions;
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -46,8 +48,8 @@ public sealed class CupUniformParityLot6Tests
     [Theory]
     [InlineData("legacy")]
     [InlineData("mono-tree")]
-    public void Partial_entry_placement_before_start_shares_start_disabled_reason(
-        string form)
+    [InlineData("multi-tree")]
+    public void Partial_entry_placement_before_start_shares_start_disabled_reason(string form)
     {
         var (competition, stage) = CreateCupForm(form, teamCount: 4);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
@@ -66,47 +68,86 @@ public sealed class CupUniformParityLot6Tests
             .Be(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
 
-    [Fact]
-    public void Initial_round_not_playable_read_motif_aligns_legacy_with_single_round_tree()
+    /// <summary>
+    /// Entry slots are filled and entry-round materialization is complete, but one pair no longer has
+    /// two distinct occupants. Domain placement APIs refuse assigning one <see cref="EntryId"/> to both
+    /// slots; reflection simulates the corrupt occupancy so <see cref="StageStartReadinessGuard.IsInitialRoundPlayable"/> is reached.
+    /// </summary>
+    [Theory]
+    [InlineData("legacy")]
+    [InlineData("mono-tree")]
+    [InlineData("multi-tree")]
+    public void Non_distinct_entry_pair_surfaces_initial_round_not_playable_on_all_forms(
+        string form)
     {
-        var legacy = CreateLegacyCup(4);
-        var mono = CreateMonoTreeCup(4);
-        SeedPartialSlottedEntryFixture(legacy.Competition, legacy.Stage);
-        SeedPartialSlottedEntryFixture(mono.Competition, mono.Stage);
+        var (competition, stage, summaries) = SeedReadyCupWithDuplicateEntryOnOnePair(form);
 
-        var legacyReason = StageStartReadinessGuard.TryGetDisabledReasonCode(
-            legacy.Stage,
-            legacy.Competition,
-            [],
-            [legacy.Stage]);
-        var monoReason = StageStartReadinessGuard.TryGetDisabledReasonCode(
-            mono.Stage,
-            mono.Competition,
-            [],
-            [mono.Stage]);
-
-        legacyReason.Should().Be(monoReason);
-        legacyReason.Should().BeOneOf(
-            StageStartReadinessGuard.DisabledIncompleteEntryRound,
-            StructureStageLifecycleAssembler.DisabledInitialRoundNotPlayable,
-            StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations);
+        CupEntryRoundStartRules.HasIncompletePlacement(stage).Should().BeFalse();
+        StageStartReadinessGuard.TryGetDisabledReasonCode(
+                stage,
+                competition,
+                summaries,
+                [stage])
+            .Should()
+            .Be(StructureStageLifecycleAssembler.DisabledInitialRoundNotPlayable);
     }
 
-    private void SeedPartialSlottedEntryFixture(Competition competition, Stage stage)
+    private (Competition Competition, Stage Stage, IReadOnlyList<MatchSummaryRow> Summaries)
+        SeedReadyCupWithDuplicateEntryOnOnePair(string form)
     {
+        var teamCount = form == "multi-tree" ? 8 : 4;
+        var (competition, stage) = CreateCupForm(form, teamCount);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        var pair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
-        stage.ApplyResolvedEntry(pair.SlotAKey, entries[0], _clock);
-        stage.ApplyResolvedEntry(pair.SlotBKey, entries[1], _clock);
+
+        var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
+        pairs.Should().HaveCountGreaterThan(1);
+
+        var first = pairs[0];
+        stage.ApplyResolvedEntry(first.SlotAKey, entries[0], _clock);
+        stage.ApplyResolvedEntry(first.SlotBKey, entries[1], _clock);
+
+        if (form == "multi-tree")
+        {
+            for (var index = 0; index < pairs.Count; index++)
+            {
+                var pair = pairs[index];
+                var home = entries[index * 2];
+                var away = entries[(index * 2) + 1];
+                stage.ApplyResolvedEntry(pair.SlotAKey, home, _clock);
+                stage.ApplyResolvedEntry(pair.SlotBKey, away, _clock);
+            }
+        }
+        else
+        {
+            var second = pairs[1];
+            stage.ApplyResolvedEntry(second.SlotAKey, entries[2], _clock);
+            stage.ApplyResolvedEntry(second.SlotBKey, entries[3], _clock);
+        }
+
         stage.Prepare(_clock);
-        _ = MaterializeCupFromOccupiedSlots.Execute(
+
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
-            [pair.PairKey],
+            [],
             [],
             _clock,
-            [stage]);
+            [stage],
+            planEntireRound: true);
+        materialized.CreatedMatches.Should().NotBeEmpty();
+
+        var collapsePair = pairs[1];
+        var collapsedEntryId = stage.FindSlot(collapsePair.SlotAKey)!.EntryId
+                                ?? throw new InvalidOperationException("Expected slot A to be filled.");
+        var collapsedSlotB = stage.FindSlot(collapsePair.SlotBKey)!;
+        typeof(Slot).GetMethod(
+                "SetEntry",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.InvokeMethod)!
+            .Invoke(collapsedSlotB, [collapsedEntryId, null]);
+
+        var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
+        return (competition, stage, summaries);
     }
 
     private (Competition Competition, Stage Stage) CreateCupForm(string form, int teamCount) =>

@@ -62,4 +62,30 @@ describe('skeletonFromStage cup without tree', () => {
       thirdPlace: false,
     });
   });
+
+  it('prefills one confrontation and one round for Cup(2)', () => {
+    expect(skeletonFromStage(cupStageWithoutTree(2), null)).toMatchObject({
+      format: 'Cup',
+      bracketSize: 2,
+      firstRoundConfrontations: 1,
+      cupRoundCount: 1,
+      thirdPlace: false,
+    });
+  });
+
+  it('uses persisted cupShape when present', () => {
+    const shaped = {
+      ...cupStageWithoutTree(8),
+      cupShape: {
+        firstRoundConfrontations: 8,
+        roundCount: 3,
+        thirdPlace: true,
+      },
+    } as StructureStageHubSummary;
+    expect(skeletonFromStage(shaped, 'SingleRoundRobin')).toMatchObject({
+      firstRoundConfrontations: 8,
+      cupRoundCount: 3,
+      thirdPlace: true,
+    });
+  });
 });

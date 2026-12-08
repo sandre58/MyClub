@@ -18,15 +18,19 @@ The without-tree form follows the same domain and application rules as a **singl
 
 ## « Edit structure » dialog (web)
 
-For a **Draft** Cup **without** `cupShape` and **zero matches**, opening **Edit structure** prefills **`N/2` confrontations**, **one round**, and **no third place** (not the default multi-round tree preset).
+For a Cup **without** `cupShape`, opening **Edit structure** prefills **`N/2` confrontations**, **one round**, and **no third place** (not the default multi-round tree preset). The hub `slotCount` supplies **N**; the dialog does not re-check lifecycle status or match count for prefill.
 
-- Saving unchanged does **not** call rebuild (dirty guard).
+- Saving unchanged does **not** call rebuild (dirty guard — **only** for this without-tree Cup case).
 - Saving after edits issues **rebuild** and produces a **single-round tree** of the chosen size (draft, no matches). That conversion on edit is intentional.
 - Phases that already have `cupShape` and no matches use **replace cup shape** instead of full rebuild when only tree parameters change.
 
 ## Hidden capability: manual extra rounds on without-tree
 
 `POST /stages/{id}/rounds` (`AddStageRound`) can append rounds to a without-tree Cup in seeds and API tests. The product UI does not expose this for shaped trees (rounds come from `CupShape`). No screen calls this for without-tree Cups in normal organizer flows.
+
+## Start read — `InitialRoundNotPlayable`
+
+When earlier Start guards pass, Cup phases use `StageStartReadinessGuard.IsInitialRoundPlayable`: **every canonical entry-round pair** must have two **distinct** occupants on its slots (same rule for without-tree and shaped trees). A single playable fixture is not enough. Domain `Stage.Start` rules are unchanged; only the lifecycle read motif is aligned.
 
 ## Related code
 
