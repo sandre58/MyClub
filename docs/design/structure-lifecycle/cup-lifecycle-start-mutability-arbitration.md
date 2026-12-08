@@ -22,7 +22,7 @@
 - **§ H Option A** — materialize all **determined eligible** confrontations before `StartStage` ([lifecycle UI guide](../../guides/structure-phase-lifecycle-ui.md) § H; Notion § H decision).
 - **D2** — operational/structural edits blocked when match production is attached ([phase-mutability-matrix.md](./phase-mutability-matrix.md) §1 D2).
 
-**Related Git (pre-implementation behaviour):** `StageStartReadinessGuard`, `StageConfrontationMaterializationState.CountCupEligible`, `StructureOperationalExitEditGuard`, [cup-materialize-recette-protocol.md](./cup-materialize-recette-protocol.md).
+**Related Git (pre-implementation behaviour):** `StageStartReadinessGuard`, `StageConfrontationMaterializationState.CountCupEligible`, `StructureOperationalExitEditGuard`, [cup-materialize-recette-protocol.md](./cup-materialize-recette-protocol.md). Cup structure shapes (without-tree vs tree): [cup-structure-forms.md](../../guides/cup-structure-forms.md).
 
 ---
 
