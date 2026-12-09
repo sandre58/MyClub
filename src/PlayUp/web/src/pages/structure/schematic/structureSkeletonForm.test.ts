@@ -73,6 +73,41 @@ describe('skeletonFromStage cup without tree', () => {
     });
   });
 
+  it('uses cupEntryRoundConfrontationCount when present on legacy cup', () => {
+    const legacyWithEntryCount = {
+      ...cupStageWithoutTree(12),
+      cupEntryRoundConfrontationCount: 2,
+    } as StructureStageHubSummary;
+    expect(skeletonFromStage(legacyWithEntryCount, null)).toMatchObject({
+      firstRoundConfrontations: 2,
+      cupRoundCount: 1,
+    });
+  });
+
+  it('falls back to floor(slotCount/2) minimum 1 when entry count absent', () => {
+    expect(
+      skeletonFromStage(cupStageWithoutTree(6), null).firstRoundConfrontations,
+    ).toBe(3);
+  });
+
+  it('leaves championship defaults unaffected', () => {
+    const championship = {
+      stageId: 'champ',
+      name: 'Phase',
+      status: 'Draft',
+      formatKind: 'Championship',
+      slotCount: 8,
+      matchCount: 0,
+    } as StructureStageHubSummary;
+    expect(skeletonFromStage(championship, 'SingleRoundRobin')).toMatchObject({
+      format: 'Championship',
+      bracketSize: 8,
+    });
+    expect(
+      skeletonFromStage(championship, 'SingleRoundRobin'),
+    ).not.toMatchObject({ format: 'Cup' });
+  });
+
   it('uses persisted cupShape when present', () => {
     const shaped = {
       ...cupStageWithoutTree(8),

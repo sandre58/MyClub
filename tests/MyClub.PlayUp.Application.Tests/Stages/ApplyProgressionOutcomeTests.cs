@@ -376,7 +376,7 @@ public sealed class ApplyProgressionOutcomeTests
         var competitionId = CompetitionId.New();
         var source = CreateKnockoutStage(competitionId, "QF", ["QF1-A", "QF1-B"]);
 
-        // Non-canonical downstream: progression into an empty slot is still allowed once Running under Q1 does not apply.
+        // Downstream has no bracket pairs: winner progression into the population is allowed while Running.
         var destination = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var home = EntryId.New();
         var away = EntryId.New();

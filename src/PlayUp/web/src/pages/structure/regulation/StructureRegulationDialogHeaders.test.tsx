@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchStageOverview } from '../../../api';
@@ -287,6 +288,43 @@ describe.each(['fr', 'en'] as const)(
       ).toBeDisabled();
     });
 
+    it('cup without tree re-enables rebuild after a confrontation change', async () => {
+      const user = userEvent.setup();
+      const cupLegacy = {
+        ...stage,
+        formatKind: 'Cup' as const,
+        slotCount: 8,
+        cupEntryRoundConfrontationCount: 4,
+        cupShape: null,
+        matchCount: 0,
+      } as StructureStageHubSummary;
+      const cupData = {
+        ...data,
+        format: {
+          kind: 'Cup' as const,
+          primaryStageId: stageId,
+          primaryStageName: phaseName,
+          primaryStageStatus: 'Draft',
+        },
+      } as StructureView;
+
+      renderDialog(
+        <EditSkeletonDialog
+          data={cupData}
+          stage={cupLegacy}
+          open
+          onClose={vi.fn()}
+        />,
+      );
+
+      const rebuild = screen.getByRole('button', {
+        name: copy.cupShape.rebuildSubmit,
+      });
+      expect(rebuild).toBeDisabled();
+      await user.click(screen.getByRole('radio', { name: /2 · 4/ }));
+      expect(rebuild).toBeEnabled();
+    });
+
     it('championship edit keeps rebuild enabled when the form is pristine', () => {
       const champStage = {
         ...stage,
@@ -351,6 +389,32 @@ describe.each(['fr', 'en'] as const)(
       for (const radio of within(confrontationGroup).getAllByRole('radio')) {
         expect(radio).toBeDisabled();
       }
+    });
+
+    it('cup-shape draft edit keeps save enabled without form changes', () => {
+      const cupStage = {
+        ...stage,
+        formatKind: 'Cup' as const,
+        cupShape: {
+          firstRoundConfrontations: 8,
+          roundCount: 3,
+          thirdPlace: false,
+        },
+        matchCount: 0,
+      } as StructureStageHubSummary;
+
+      renderDialog(
+        <EditSkeletonDialog
+          data={data}
+          stage={cupStage}
+          open
+          onClose={vi.fn()}
+        />,
+      );
+
+      expect(
+        screen.getByRole('button', { name: copy.cupShape.saveSubmit }),
+      ).toBeEnabled();
     });
   },
 );

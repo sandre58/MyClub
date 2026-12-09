@@ -539,6 +539,12 @@ public static class StructureViewAssembler
                 inboundComposition,
                 matchSummariesByStage));
 
+        int? cupEntryRoundConfrontationCount = null;
+        if (formatKind == StructureFormatKind.Cup && cupShape is null)
+        {
+            cupEntryRoundConfrontationCount = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage).Count;
+        }
+
         var summary = new StructureStageHubSummaryDto(
             stage.Id.Value,
             stage.Name.Value,
@@ -619,7 +625,8 @@ public static class StructureViewAssembler
             ResolutionOccupants: resolutionOccupants,
             CompositionEntryPots: BuildCompositionEntryPots(stage, formatKind),
             CupShape: cupShape,
-            CupTreeRounds: cupTreeRounds);
+            CupTreeRounds: cupTreeRounds,
+            CupEntryRoundConfrontationCount: cupEntryRoundConfrontationCount);
 
         // DrawCreateLaunch on summary is provisional until Evaluate runs here.
         return summary with

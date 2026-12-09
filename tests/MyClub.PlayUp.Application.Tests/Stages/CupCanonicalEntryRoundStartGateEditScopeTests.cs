@@ -30,7 +30,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Stage_only_gate_returns_false_when_no_canonical_pairs_explicit_topology()
     {
-        var stage = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: true);
+        var stage = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: false);
 
         CupCanonicalEntryRoundStartGate.TryGetCanonicalEntryRoundProgress(
                 stage,
@@ -56,7 +56,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Operational_exit_guard_denies_edits_when_attached_matches_on_non_canonical_topology()
     {
-        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: true);
+        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: false);
         AttachScheduledMatch(destination);
         PrepareStage.Execute(destination, [destination], _clock);
 

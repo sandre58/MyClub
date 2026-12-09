@@ -45,6 +45,24 @@ public sealed class CupUniformParityLot6Tests
             .BeGreaterThan(hub.MatchProductionPresentation.PrimaryGauge.Current);
     }
 
+    [Fact]
+    public void Primary_gauge_values_match_across_cup_forms_before_entry_materialization()
+    {
+        var gauges = new[] { "legacy", "mono-tree", "multi-tree" }
+            .Select(form =>
+            {
+                var (competition, stage) = CreateCupForm(form, teamCount: 8);
+                SeedEntrySlots(competition, stage, 8);
+                stage.Prepare(_clock);
+                var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+                return hub.MatchProductionPresentation!.PrimaryGauge;
+            })
+            .ToArray();
+
+        gauges.Select(gauge => gauge.Capacity).Distinct().Should().ContainSingle();
+        gauges.Select(gauge => gauge.Current).Distinct().Should().ContainSingle();
+    }
+
     [Theory]
     [InlineData("legacy")]
     [InlineData("mono-tree")]
