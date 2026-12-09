@@ -66,6 +66,19 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     }
 
     [Fact]
+    public void Operational_exit_guard_allows_edits_via_has_undetermined_bracket_pairs_on_explicit_topology()
+    {
+        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: false);
+        AttachScheduledMatch(destination);
+        PrepareStage.Execute(destination, [destination], _clock);
+
+        CupCanonicalEntryRoundStartGate.BlocksStart(destination, [destination]).Should().BeTrue();
+        StructureOperationalExitEditGuard.DenialCode(destination, hasAttachedMatches: true)
+            .Should()
+            .BeNull();
+    }
+
+    [Fact]
     public void Operational_exit_guard_allows_edits_when_attached_matches_on_canonical_incomplete_entry()
     {
         var competition = CreateCompetition.Execute("Cup-canonical-edit", _clock);

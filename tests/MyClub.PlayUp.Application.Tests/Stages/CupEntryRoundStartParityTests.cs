@@ -93,7 +93,7 @@ public sealed class CupEntryRoundStartParityTests
         FillAllEntrySlots(stage, situation.Competition, _clock);
         situation.PreparePrimaryStage();
 
-        AssertSucceededByAllPaths(stage, situation, []);
+        AssertAcceptedByDomainBlockedByUnmaterialized(stage, situation, []);
     }
 
     [Fact]
@@ -138,7 +138,7 @@ public sealed class CupEntryRoundStartParityTests
         FillAllEntrySlots(stage, situation.Competition, _clock);
         situation.PreparePrimaryStage();
 
-        AssertSucceededByAllPaths(stage, situation, []);
+        AssertAcceptedByDomainBlockedByUnmaterialized(stage, situation, []);
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public sealed class CupEntryRoundStartParityTests
         FillAllEntrySlots(stage, situation.Competition, _clock, slotPrefix: "S");
         situation.PreparePrimaryStage();
 
-        AssertSucceededByAllPaths(stage, situation, []);
+        AssertAcceptedByDomainBlockedByUnmaterialized(stage, situation, []);
     }
 
     [Fact]
@@ -283,7 +283,7 @@ public sealed class CupEntryRoundStartParityTests
         stage.Status.Should().Be(StageStatus.Running);
     }
 
-    private void AssertSucceededByAllPaths(
+    private void AssertAcceptedByDomainBlockedByUnmaterialized(
         Stage stage,
         TestCompetition situation,
         IReadOnlyList<MatchParticipantSnapshot> snapshots)

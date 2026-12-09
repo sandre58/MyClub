@@ -18,7 +18,14 @@ The without-tree form follows the same domain and application rules as a **singl
 
 ## « Edit structure » dialog (web)
 
-For a Cup **without** `cupShape`, opening **Edit structure** prefills **`N/2` confrontations**, **one round**, and **no third place** (not the default multi-round tree preset). The hub `slotCount` supplies **N**; the dialog does not re-check lifecycle status or match count for prefill.
+For a Cup **without** `cupShape`, opening **Edit structure** prefills the **entry-round confrontation count**, **one round**, and **no third place** (not the default multi-round tree preset).
+
+- When the hub exposes optional **`cupEntryRoundConfrontationCount`**, the web dialog uses that value. For legacy cups, the Host groups entry pairs (third place excluded) by `Stage.FindRoundForConfrontationKey` and takes the dominant round count; ties or an extra empty round with no bracket fixtures → **`null`**. Reordering rounds is only possible through seeds, TestKit (`ArrangeRounds`), or similar test setup — not through the product API; after a reorder, pairs without fixtures still resolve to `Rounds[0]` in the domain, so the count can be **wrong** (the web fallback is used only when the hub sends **`null`**). A durable fix would need a domain signal (for example a persisted entry round per pair).
+- When it is absent or null, the web falls back to **`floor(slotCount / 2)`**, minimum **1** (`slotCount` is still **N** place count).
+- Phases with extra rounds added manually (seeds / API only) keep **2** entry confrontations while `slotCount` can imply more; the hub field avoids over-counting.
+- Tree cups (`cupShape` set) and non-Cup phases do not send this field; prefill behaviour for trees is unchanged.
+
+The dialog does not re-check lifecycle status or match count for prefill.
 
 - Saving unchanged does **not** call rebuild (dirty guard — **only** for this without-tree Cup case).
 - Saving after edits issues **rebuild** and produces a **single-round tree** of the chosen size (draft, no matches). That conversion on edit is intentional.
@@ -30,7 +37,9 @@ For a Cup **without** `cupShape`, opening **Edit structure** prefills **`N/2` co
 
 ## Start read — `InitialRoundNotPlayable`
 
-When earlier Start guards pass, Cup phases use `StageStartReadinessGuard.IsInitialRoundPlayable`: **every canonical entry-round pair** must have two **distinct** occupants on its slots (same rule for without-tree and shaped trees). A single playable fixture is not enough. Domain `Stage.Start` rules are unchanged; only the lifecycle read motif is aligned.
+When earlier Start guards pass, Cup phases use `StageStartReadinessGuard.IsInitialRoundPlayable`: **every canonical entry-round pair** must have two **distinct** occupants on its slots (same rule for without-tree and shaped trees). A single playable fixture is not enough.
+
+The `entryPairs.All(...)` branch is the **Start button read motif** once earlier guards have cleared. Domain `Stage.Start` / `CupEntryRoundStartRules` already enforce placement and materialization; this path is **not reachable** through normal domain Start APIs when entry-round rules apply. Domain `Stage.Start` rules are unchanged; only the lifecycle read motif is aligned.
 
 ## Related code
 

@@ -4,7 +4,6 @@ import {
   createIsolatedCompetition,
   getPrimaryStageId,
   playUpApiBase,
-  readCupTreeStructureStage,
   readStructureStageHub,
 } from './hostSeed';
 import { selectConfrontationTile } from './cup-tree-e2e-ui';
@@ -65,12 +64,13 @@ test.describe('Coupe sans arbre — modifier la structure (Host + PostgreSQL)', 
     await rebuild.click();
     await expect(dialog).toBeHidden();
 
-    const structure = await readCupTreeStructureStage(
+    const hubAfter = await readStructureStageHub(
       request,
       competitionId,
       stageId,
     );
-    expect(structure.cupShape).toMatchObject({
+    expect(hubAfter.matchCount).toBe(0);
+    expect(hubAfter.cupShape).toMatchObject({
       firstRoundConfrontations: 2,
       roundCount: 1,
       thirdPlace: false,

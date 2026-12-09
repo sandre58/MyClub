@@ -268,6 +268,10 @@ export interface StructureStageHubSummary {
   dematerialize?: StructureDematerialize | null;
   /** Persisted multi-round cup tree shape; omitted on legacy mono-round cups. */
   cupShape?: StructureCupShapeDto | null;
+  /**
+   * Entry-round confrontation count for Cup without cupShape; omitted for tree cups and non-Cup phases.
+   */
+  cupEntryRoundConfrontationCount?: number | null;
   /** Per-round hub rows when cupShape is set. */
   cupTreeRounds?: StructureCupTreeRoundReadDto[] | null;
   /** Shared Matchs production projection (strip + aside tile). */

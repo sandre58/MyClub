@@ -44,10 +44,15 @@ export function skeletonFromStage(
     };
   }
   if (kind === 'Cup') {
+    const entryRoundConfrontations = stage.cupEntryRoundConfrontationCount;
+    const firstRoundConfrontations =
+      entryRoundConfrontations != null && entryRoundConfrontations > 0
+        ? entryRoundConfrontations
+        : Math.max(1, Math.floor(bracketSize / 2));
     return {
       ...base,
       format: 'Cup',
-      firstRoundConfrontations: bracketSize / 2,
+      firstRoundConfrontations,
       cupRoundCount: 1,
       thirdPlace: false,
     };
