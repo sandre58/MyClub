@@ -23,6 +23,16 @@ internal static class StageEndpoints
 {
     public static IEndpointRouteBuilder MapStageEndpoints(this IEndpointRouteBuilder app)
     {
+        MapStageStructureEndpoints(app);
+        MapStageRuleEndpoints(app);
+        MapStageReadAndLifecycleEndpoints(app);
+        MapStageResolutionEndpoints(app);
+        MapStageDrawAndScheduleEndpoints(app);
+        return app;
+    }
+
+    private static void MapStageStructureEndpoints(IEndpointRouteBuilder app)
+    {
         app.MapPost(
             "/stages/{stageId:guid}/rounds",
             async (
@@ -304,7 +314,10 @@ internal static class StageEndpoints
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });
+    }
 
+    private static void MapStageRuleEndpoints(IEndpointRouteBuilder app)
+    {
         app.MapPut(
             "/stages/{stageId:guid}/match-generation-format",
             async (
@@ -676,7 +689,10 @@ internal static class StageEndpoints
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });
+    }
 
+    private static void MapStageReadAndLifecycleEndpoints(IEndpointRouteBuilder app)
+    {
         app.MapGet(
             "/stages/{stageId:guid}",
             async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
@@ -762,7 +778,10 @@ internal static class StageEndpoints
                 await executor.RevertStageToReadyAsync(new StageId(stageId), cancellationToken).ConfigureAwait(false);
                 return Results.NoContent();
             });
+    }
 
+    private static void MapStageResolutionEndpoints(IEndpointRouteBuilder app)
+    {
         app.MapPost(
             "/stages/{stageId:guid}/fixtures/{fixtureId:guid}/apply-progression",
             async (Guid stageId, Guid fixtureId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
@@ -940,7 +959,10 @@ internal static class StageEndpoints
                             instruction.EntryId.Value))
                     ]));
             });
+    }
 
+    private static void MapStageDrawAndScheduleEndpoints(IEndpointRouteBuilder app)
+    {
         app.MapPost(
             "/stages/{stageId:guid}/draws/{drawId:guid}/publish",
             async (Guid stageId, Guid drawId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
@@ -1163,8 +1185,6 @@ internal static class StageEndpoints
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });
-
-        return app;
     }
 
     private static CascadeReplaceResponse ToCascadeReplaceResponse(CascadeReplaceResult result) =>
