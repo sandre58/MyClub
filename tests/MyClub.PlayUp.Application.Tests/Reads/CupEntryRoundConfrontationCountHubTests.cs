@@ -104,6 +104,49 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     }
 
     [Fact]
+    public void Hub_keeps_two_when_quarter_to_semi_seed_has_quarters_as_first_round()
+    {
+        var competition = CreateCompetition.Execute("natural-qf-semi", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(stage.Id, _clock);
+        InstallQuarterToSemiAsFirstRounds(stage);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(2);
+        stage.Rounds[0].Name.Should().Be("QF");
+    }
+
+    [Fact]
+    public void Hub_keeps_four_when_four_quarters_fully_materialized_with_semi_fixtures_natural_order()
+    {
+        var competition = CreateCompetition.Execute("natural-qf-full", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(stage.Id, _clock);
+        var (quarter, semi) = InstallFourQuarterToSemiAsFirstRounds(stage);
+        stage.AddFixture(quarter.Id, _clock, "QF-E", "QF-F", "Q3");
+        stage.AddFixture(quarter.Id, _clock, "QF-G", "QF-H", "Q4");
+        stage.AddFixture(semi.Id, _clock, "SF-C", "SF-D", "S2");
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(4);
+    }
+
+    [Fact]
+    public void Hub_keeps_four_when_four_quarters_partially_materialized_with_semi_fixture_natural_order()
+    {
+        var competition = CreateCompetition.Execute("natural-qf-partial", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        competition.AddStage(stage.Id, _clock);
+        InstallFourQuarterToSemiAsFirstRounds(stage, quarterFixtures: 1, includeSecondSemiPair: false);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(4);
+    }
+
+    [Fact]
     public void Hub_counts_first_round_fixtures_when_quarter_to_semi_added_without_round_numbers()
     {
         var situation = TestCompetition.Create("legacy-extra-rounds", _clock)
@@ -275,6 +318,75 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     {
         var stage = situation.RequirePrimaryStage();
         return StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages.Single();
+    }
+
+    private (Round Quarter, Round Semi) InstallQuarterToSemiAsFirstRounds(Stage cup)
+    {
+        var quarter = cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var semi = cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddSlot("QF-A");
+        cup.AddSlot("QF-B");
+        cup.AddSlot("QF-C");
+        cup.AddSlot("QF-D");
+        cup.AddSlot("SF-A");
+        cup.AddSlot("SF-B");
+        cup.ReplaceBracketPairs(
+        [
+            new BracketPair("Q1", "QF-A", "QF-B"),
+            new BracketPair("Q2", "QF-C", "QF-D"),
+            new BracketPair("S1", "SF-A", "SF-B")
+        ]);
+        cup.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
+        cup.AddFixture(quarter.Id, _clock, "QF-C", "QF-D", "Q2");
+        cup.AddFixture(semi.Id, _clock, "SF-A", "SF-B", "S1");
+        return (quarter, semi);
+    }
+
+    private (Round Quarter, Round Semi) InstallFourQuarterToSemiAsFirstRounds(
+        Stage cup,
+        int quarterFixtures = 2,
+        bool includeSecondSemiPair = true)
+    {
+        var quarter = cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var semi = cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddSlot("QF-A");
+        cup.AddSlot("QF-B");
+        cup.AddSlot("QF-C");
+        cup.AddSlot("QF-D");
+        cup.AddSlot("QF-E");
+        cup.AddSlot("QF-F");
+        cup.AddSlot("QF-G");
+        cup.AddSlot("QF-H");
+        cup.AddSlot("SF-A");
+        cup.AddSlot("SF-B");
+        cup.AddSlot("SF-C");
+        cup.AddSlot("SF-D");
+        var pairs = new List<BracketPair>
+        {
+            new("Q1", "QF-A", "QF-B"),
+            new("Q2", "QF-C", "QF-D"),
+            new("Q3", "QF-E", "QF-F"),
+            new("Q4", "QF-G", "QF-H"),
+            new("S1", "SF-A", "SF-B")
+        };
+        if (includeSecondSemiPair)
+        {
+            pairs.Add(new BracketPair("S2", "SF-C", "SF-D"));
+        }
+
+        cup.ReplaceBracketPairs(pairs);
+        if (quarterFixtures >= 1)
+        {
+            cup.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
+        }
+
+        if (quarterFixtures >= 2)
+        {
+            cup.AddFixture(quarter.Id, _clock, "QF-C", "QF-D", "Q2");
+        }
+
+        cup.AddFixture(semi.Id, _clock, "SF-A", "SF-B", "S1");
+        return (quarter, semi);
     }
 
     private (Round Quarter, Round Semi) InstallQuarterToSemiLikeSeed(Stage cup)

@@ -73,34 +73,74 @@ internal static class CupLegacyEntryRoundConfrontationCountRead
             return false;
         }
 
-        var fixturesOnFirst = false;
-        var fixturesOffFirst = false;
-        foreach (var pair in entryPairs)
+        var firstRoundId = stage.Rounds[0].Id;
+        var structuralOnFirst = entryPairs
+            .Where(pair => stage.FindFixtureByBracketPairKey(pair.PairKey) is null)
+            .Where(pair => stage.FindRoundForConfrontationKey(pair.PairKey)?.Id == firstRoundId)
+            .ToArray();
+        if (structuralOnFirst.Length == 0)
         {
-            if (stage.FindFixtureByBracketPairKey(pair.PairKey) is null)
+            return false;
+        }
+
+        foreach (var structural in structuralOnFirst)
+        {
+            var structuralPrefix = PlacePrefix(structural.SlotAKey);
+            if (structuralPrefix.Length == 0)
             {
                 continue;
             }
 
-            var fixtureRound = stage.Rounds.FirstOrDefault(round =>
-                round.Fixtures.Any(fixture =>
-                    string.Equals(fixture.BracketPairKey, pair.PairKey, StringComparison.Ordinal)));
-            if (fixtureRound is null)
+            foreach (var other in entryPairs)
             {
-                continue;
-            }
+                if (other.PairKey == structural.PairKey
+                    || stage.FindFixtureByBracketPairKey(other.PairKey) is null)
+                {
+                    continue;
+                }
 
-            if (fixtureRound.Id == stage.Rounds[0].Id)
-            {
-                fixturesOnFirst = true;
-            }
-            else
-            {
-                fixturesOffFirst = true;
+                if (!SharesPlacePrefix(structural, other))
+                {
+                    continue;
+                }
+
+                var otherRound = stage.FindRoundForConfrontationKey(other.PairKey);
+                if (otherRound is null
+                    || otherRound.Id == firstRoundId
+                    || !RoundNameMatchesPlacePrefix(otherRound.Name, structuralPrefix))
+                {
+                    continue;
+                }
+
+                return true;
             }
         }
 
-        return fixturesOnFirst && fixturesOffFirst;
+        return false;
+    }
+
+    private static bool RoundNameMatchesPlacePrefix(string roundName, string placePrefix) =>
+        roundName.StartsWith(placePrefix, StringComparison.OrdinalIgnoreCase)
+        || placePrefix.StartsWith(roundName, StringComparison.OrdinalIgnoreCase);
+
+    private static bool SharesPlacePrefix(BracketPair left, BracketPair right) =>
+        SharesPlacePrefix(left.SlotAKey, right.SlotAKey)
+        || SharesPlacePrefix(left.SlotAKey, right.SlotBKey)
+        || SharesPlacePrefix(left.SlotBKey, right.SlotAKey)
+        || SharesPlacePrefix(left.SlotBKey, right.SlotBKey);
+
+    private static bool SharesPlacePrefix(string left, string right)
+    {
+        var leftPrefix = PlacePrefix(left);
+        var rightPrefix = PlacePrefix(right);
+        return leftPrefix.Length > 0
+            && string.Equals(leftPrefix, rightPrefix, StringComparison.Ordinal);
+    }
+
+    private static string PlacePrefix(string slotKey)
+    {
+        var separator = slotKey.IndexOf('-', StringComparison.Ordinal);
+        return separator <= 0 ? string.Empty : slotKey[..separator];
     }
 
     private static bool IsAmbiguousManualExtraRoundWithoutFixtures(Stage stage) =>
