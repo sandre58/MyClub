@@ -134,6 +134,47 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     }
 
     [Fact]
+    public void Hub_omits_count_when_rounds_reordered_and_unfixture_pairs_attach_to_first_round()
+    {
+        var situation = TestCompetition.Create("legacy-reorder-mixed", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.Cup(8));
+        var stage = situation.RequirePrimaryStage();
+        var tourPrincipal = stage.Rounds[0];
+        var quarter = stage.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var semi = stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddSlot("QF-A");
+        stage.AddSlot("QF-B");
+        stage.AddSlot("QF-C");
+        stage.AddSlot("QF-D");
+        stage.AddSlot("QF-E");
+        stage.AddSlot("QF-F");
+        stage.AddSlot("QF-G");
+        stage.AddSlot("QF-H");
+        stage.AddSlot("SF-A");
+        stage.AddSlot("SF-B");
+        stage.AddSlot("SF-C");
+        stage.AddSlot("SF-D");
+        stage.ReplaceBracketPairs(
+        [
+            new BracketPair("Q1", "QF-A", "QF-B"),
+            new BracketPair("Q2", "QF-C", "QF-D"),
+            new BracketPair("Q3", "QF-E", "QF-F"),
+            new BracketPair("Q4", "QF-G", "QF-H"),
+            new BracketPair("S1", "SF-A", "SF-B"),
+            new BracketPair("S2", "SF-C", "SF-D")
+        ]);
+        stage.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
+        stage.AddFixture(semi.Id, _clock, "SF-A", "SF-B", "S1");
+        stage.AddFixture(semi.Id, _clock, "SF-C", "SF-D", "S2");
+        stage.ArrangeRounds([semi.Id, quarter.Id, tourPrincipal.Id]);
+
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().BeNull();
+    }
+
+    [Fact]
     public void Hub_omits_entry_round_confrontation_count_for_manual_extra_round_without_fixtures()
     {
         var situation = TestCompetition.Create("legacy-extra-empty", _clock)

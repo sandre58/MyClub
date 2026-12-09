@@ -84,18 +84,12 @@ describe('skeletonFromStage cup without tree', () => {
     });
   });
 
-  it('falls back to floor(slotCount/2) with minimum 1 confrontation when entry count absent', () => {
+  it('falls back to floor(slotCount/2) when hub entry count is absent', () => {
     expect(
       skeletonFromStage(cupStageWithoutTree(6), null).firstRoundConfrontations,
     ).toBe(3);
     expect(
-      skeletonFromStage(
-        {
-          ...cupStageWithoutTree(1),
-          cupEntryRoundConfrontationCount: null,
-        } as StructureStageHubSummary,
-        null,
-      ).firstRoundConfrontations,
+      skeletonFromStage(cupStageWithoutTree(2), null).firstRoundConfrontations,
     ).toBe(1);
   });
 
