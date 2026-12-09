@@ -36,13 +36,13 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     }
 
     [Fact]
-    public void Hub_sets_entry_round_confrontation_count_when_extra_rounds_added_manually()
+    public void Hub_counts_first_round_fixtures_when_quarter_to_semi_added_without_round_numbers()
     {
         var situation = TestCompetition.Create("legacy-extra-rounds", _clock)
             .WithTeams(8)
             .WithStructure(StructureIntent.Cup(8));
         var stage = situation.RequirePrimaryStage();
-        InstallQuarterToSemi(stage);
+        InstallQuarterToSemiLikeSeed(stage);
 
         var hub = Assemble(situation.Competition, stage);
 
@@ -81,7 +81,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     private static StructureStageHubSummaryDto Assemble(Competition competition, Stage stage) =>
         StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
 
-    private void InstallQuarterToSemi(Stage cup)
+    private void InstallQuarterToSemiLikeSeed(Stage cup)
     {
         var quarter = cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
         var semi = cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
@@ -93,9 +93,9 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         cup.AddSlot("SF-B");
         cup.ReplaceBracketPairs(
         [
-            new BracketPair("Q1", "QF-A", "QF-B", roundNumber: 1),
-            new BracketPair("Q2", "QF-C", "QF-D", roundNumber: 1),
-            new BracketPair("S1", "SF-A", "SF-B", roundNumber: 2)
+            new BracketPair("Q1", "QF-A", "QF-B"),
+            new BracketPair("Q2", "QF-C", "QF-D"),
+            new BracketPair("S1", "SF-A", "SF-B")
         ]);
         cup.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
         cup.AddFixture(quarter.Id, _clock, "QF-C", "QF-D", "Q2");

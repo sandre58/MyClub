@@ -78,9 +78,5 @@ internal static class StructureOperationalExitEditGuard
     /// </summary>
     private static bool AllowsOperationalEditsDespiteAttachedProduction(Stage stage) =>
         StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup
-        && CupCanonicalEntryRoundStartGate.TryGetCanonicalEntryRoundProgress(
-            stage,
-            out _,
-            out var placementIncomplete)
-        && placementIncomplete > 0;
+        && CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage]);
 }

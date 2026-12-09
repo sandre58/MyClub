@@ -539,11 +539,9 @@ public static class StructureViewAssembler
                 inboundComposition,
                 matchSummariesByStage));
 
-        int? cupEntryRoundConfrontationCount = null;
-        if (formatKind == StructureFormatKind.Cup && cupShape is null)
-        {
-            cupEntryRoundConfrontationCount = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage).Count;
-        }
+        int? cupEntryRoundConfrontationCount = formatKind == StructureFormatKind.Cup && cupShape is null
+            ? CupLegacyEntryRoundConfrontationCountRead.TryResolve(stage)
+            : null;
 
         var summary = new StructureStageHubSummaryDto(
             stage.Id.Value,

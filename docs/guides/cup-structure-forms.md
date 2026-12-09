@@ -20,7 +20,7 @@ The without-tree form follows the same domain and application rules as a **singl
 
 For a Cup **without** `cupShape`, opening **Edit structure** prefills the **entry-round confrontation count**, **one round**, and **no third place** (not the default multi-round tree preset).
 
-- When the hub exposes optional **`cupEntryRoundConfrontationCount`** (Host projection aligned with `CupEntryRoundStartRules.ResolveEntryRoundPairs`), the web dialog uses that value.
+- When the hub exposes optional **`cupEntryRoundConfrontationCount`**, the web dialog uses that value. For legacy cups **without** intra-tree `BracketPair` slot feeds, the count is the number of distinct confrontations materialized on the **first domain round** of the phase (same scope as entry-round fixtures in `CupEntryRoundStartRules`); when intra-tree feeds are present, only pairs without slot feeds are counted. If nothing reliable can be derived (no bracket fixtures on that round), the field is omitted and the web keeps its fallback.
 - When it is absent or null, the web falls back to **`floor(slotCount / 2)`**, minimum **1** (`slotCount` is still **N** place count).
 - Phases with extra rounds added manually (seeds / API only) keep **2** entry confrontations while `slotCount` can imply more; the hub field avoids over-counting.
 - Tree cups (`cupShape` set) and non-Cup phases do not send this field; prefill behaviour for trees is unchanged.

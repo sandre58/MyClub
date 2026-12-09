@@ -18,24 +18,40 @@ public sealed class CupEntryRoundStartRulesTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 9, 10, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void ResolveEntryRoundPairs_returns_only_round_one_pairs_on_explicit_two_round_topology()
+    public void ResolveEntryRoundPairs_allows_start_when_only_round_one_pairs_are_placement_complete()
     {
         var stage = CreateExplicitTwoRoundKnockout();
+        FillEntryPair(stage, stage.BracketPairs[0]);
+        FillEntryPair(stage, stage.BracketPairs[1]);
 
         var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
-
         pairs.Should().HaveCount(2);
         pairs.Select(pair => pair.PairKey).Should().Equal("Q1", "Q2");
         pairs.Should().OnlyContain(pair => pair.RoundNumber == 1);
+
+        stage.Prepare(_clock);
+        var act = () => CupEntryRoundStartRules.EnsureEntryRoundReady(stage, []);
+        act.Should().NotThrow();
     }
 
     [Fact]
-    public void ResolveEntryRoundPairs_has_incomplete_placement_when_no_round_one_pairs_exist()
+    public void ResolveEntryRoundPairs_rejects_start_when_no_round_one_pairs_exist()
     {
         var stage = CreateBracketOnlyRoundTwoTopology();
+        stage.Prepare(_clock);
 
         CupEntryRoundStartRules.ResolveEntryRoundPairs(stage).Should().BeEmpty();
         CupEntryRoundStartRules.HasIncompletePlacement(stage).Should().BeTrue();
+
+        var act = () => CupEntryRoundStartRules.EnsureEntryRoundReady(stage, []);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
+    }
+
+    private void FillEntryPair(Stage stage, BracketPair pair)
+    {
+        stage.ApplyResolvedEntry(pair.SlotAKey, EntryId.New(), _clock);
+        stage.ApplyResolvedEntry(pair.SlotBKey, EntryId.New(), _clock);
     }
 
     private Stage CreateExplicitTwoRoundKnockout()

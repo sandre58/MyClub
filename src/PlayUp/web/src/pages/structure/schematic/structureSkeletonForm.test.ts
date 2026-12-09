@@ -84,10 +84,13 @@ describe('skeletonFromStage cup without tree', () => {
     });
   });
 
-  it('falls back to floor(slotCount/2) minimum 1 when entry count absent', () => {
+  it('falls back to floor(slotCount/2) with minimum 1 confrontation when entry count absent', () => {
     expect(
       skeletonFromStage(cupStageWithoutTree(6), null).firstRoundConfrontations,
     ).toBe(3);
+    expect(
+      skeletonFromStage(cupStageWithoutTree(1), null).firstRoundConfrontations,
+    ).toBe(1);
   });
 
   it('leaves championship defaults unaffected', () => {
