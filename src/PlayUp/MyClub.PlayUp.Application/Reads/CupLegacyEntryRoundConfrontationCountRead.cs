@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -24,37 +25,106 @@ internal static class CupLegacyEntryRoundConfrontationCountRead
             return null;
         }
 
-        if (stage.BracketPairs.Any(HasIntraTreeSlotFeed))
+        if (IsAmbiguousManualExtraRoundWithoutFixtures(stage))
         {
-            var feedDerived = stage.BracketPairs.Count(pair => !HasIntraTreeSlotFeed(pair));
-            return feedDerived > 0 ? feedDerived : null;
+            return null;
         }
 
-        foreach (var round in stage.Rounds)
+        var entryPairs = stage.BracketPairs.Where(pair => !pair.IsThirdPlace).ToArray();
+        if (entryPairs.Length == 0)
         {
-            var confrontationCount = round.Fixtures
-                .Select(fixture => fixture.BracketPairKey)
-                .Where(key => key is not null)
-                .Distinct(StringComparer.Ordinal)
-                .Count();
-            if (confrontationCount > 0)
+            return null;
+        }
+
+        var firstDomainRound = stage.Rounds[0];
+        var hasStructuralOnFirstDomainRound = entryPairs.Any(pair =>
+            stage.FindFixtureByBracketPairKey(pair.PairKey) is null
+            && stage.FindRoundForConfrontationKey(pair.PairKey)?.Id == firstDomainRound.Id);
+
+        int count;
+        if (hasStructuralOnFirstDomainRound)
+        {
+            count = CountPairsOnRound(stage, entryPairs, firstDomainRound.Id);
+        }
+        else
+        {
+            var byOwningRound = entryPairs
+                .Select(pair => (pair, Round: stage.FindRoundForConfrontationKey(pair.PairKey)))
+                .Where(entry => entry.Round is not null)
+                .GroupBy(entry => entry.Round!.Id)
+                .Select(group => new
+                {
+                    RoundId = group.Key,
+                    Count = group.Count(),
+                    Order = IndexOfRound(stage.Rounds, group.Key)
+                })
+                .OrderByDescending(group => group.Count)
+                .ThenBy(group => group.Order)
+                .ToArray();
+
+            if (byOwningRound.Length == 0)
             {
-                return confrontationCount;
+                return null;
             }
-        }
 
-        if (stage.Rounds.Count == 1)
-        {
-            var canonical = CupBracketTopologyClassifier.ExpectedCanonicalPairs(stage);
-            if (canonical.Count > 0)
+            if (byOwningRound.Length > 1 && byOwningRound[1].Count == byOwningRound[0].Count)
             {
-                return canonical.Count;
+                return null;
             }
+
+            count = CountPairsOnRound(stage, entryPairs, byOwningRound[0].RoundId);
         }
 
-        return null;
+        return count > 0 ? count : null;
     }
 
-    private static bool HasIntraTreeSlotFeed(BracketPair pair) =>
-        pair.SlotAFeed is not null || pair.SlotBFeed is not null;
+    private static int CountPairsOnRound(
+        Stage stage,
+        IReadOnlyList<BracketPair> entryPairs,
+        RoundId entryRoundId)
+    {
+        var counted = 0;
+        foreach (var pair in entryPairs)
+        {
+            var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+            if (fixture is not null)
+            {
+                var fixtureRound = stage.Rounds.FirstOrDefault(round =>
+                    round.Fixtures.Any(candidate =>
+                        string.Equals(candidate.BracketPairKey, pair.PairKey, StringComparison.Ordinal)));
+                if (fixtureRound?.Id == entryRoundId)
+                {
+                    counted++;
+                }
+            }
+            else if (stage.FindRoundForConfrontationKey(pair.PairKey)?.Id == entryRoundId)
+            {
+                counted++;
+            }
+        }
+
+        return counted;
+    }
+
+    private static bool IsAmbiguousManualExtraRoundWithoutFixtures(Stage stage) =>
+        stage.Rounds.Count > 1
+        && stage.BracketPairs.Any(pair => !pair.IsThirdPlace)
+        && stage.BracketPairs.All(pair =>
+            pair.IsThirdPlace || stage.FindFixtureByBracketPairKey(pair.PairKey) is null)
+        && !stage.Rounds
+            .SelectMany(round => round.Fixtures)
+            .Any(fixture => fixture.BracketPairKey is not null);
+
+    private static int IndexOfRound(IReadOnlyList<Round> rounds, RoundId roundId)
+    {
+        for (var index = 0; index < rounds.Count; index++)
+        {
+            if (rounds[index].Id == roundId)
+            {
+                return index;
+            }
+        }
+
+        return int.MaxValue;
+    }
 }

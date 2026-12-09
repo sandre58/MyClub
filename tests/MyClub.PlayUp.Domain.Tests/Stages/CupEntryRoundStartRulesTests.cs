@@ -35,6 +35,21 @@ public sealed class CupEntryRoundStartRulesTests
     }
 
     [Fact]
+    public void ResolveEntryRoundPairs_rejects_start_when_round_one_placement_incomplete()
+    {
+        var stage = CreateExplicitTwoRoundKnockout();
+        FillEntryPair(stage, stage.BracketPairs[0]);
+        stage.Prepare(_clock);
+
+        var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
+        pairs.Should().HaveCount(2);
+
+        var act = () => CupEntryRoundStartRules.EnsureEntryRoundReady(stage, []);
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.NotReady);
+    }
+
+    [Fact]
     public void ResolveEntryRoundPairs_rejects_start_when_no_round_one_pairs_exist()
     {
         var stage = CreateBracketOnlyRoundTwoTopology();

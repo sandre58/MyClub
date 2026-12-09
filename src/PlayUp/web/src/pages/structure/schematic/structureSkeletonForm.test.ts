@@ -89,7 +89,13 @@ describe('skeletonFromStage cup without tree', () => {
       skeletonFromStage(cupStageWithoutTree(6), null).firstRoundConfrontations,
     ).toBe(3);
     expect(
-      skeletonFromStage(cupStageWithoutTree(1), null).firstRoundConfrontations,
+      skeletonFromStage(
+        {
+          ...cupStageWithoutTree(1),
+          cupEntryRoundConfrontationCount: null,
+        } as StructureStageHubSummary,
+        null,
+      ).firstRoundConfrontations,
     ).toBe(1);
   });
 

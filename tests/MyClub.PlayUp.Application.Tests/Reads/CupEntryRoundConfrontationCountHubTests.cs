@@ -9,7 +9,9 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
@@ -22,17 +24,83 @@ public sealed class CupEntryRoundConfrontationCountHubTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 9, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
+    public void Hub_sets_entry_round_confrontation_count_for_legacy_cup_four()
+    {
+        var situation = TestCompetition.Create("legacy-cup-4", _clock)
+            .WithTeams(4)
+            .WithStructure(StructureIntent.Cup(4));
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(2);
+    }
+
+    [Fact]
     public void Hub_sets_entry_round_confrontation_count_for_legacy_cup_without_tree()
     {
         var situation = TestCompetition.Create("legacy-cup", _clock)
             .WithTeams(8)
             .WithStructure(StructureIntent.Cup(8));
-        var stage = situation.RequirePrimaryStage();
 
-        var hub = Assemble(situation.Competition, stage);
+        var hub = Assemble(situation);
 
         hub.CupEntryRoundConfrontationCount.Should().Be(4);
         hub.CupShape.Should().BeNull();
+    }
+
+    [Fact]
+    public void Hub_keeps_four_entry_confrontations_after_partial_entry_round_materialization()
+    {
+        var situation = TestCompetition.Create("legacy-partial", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.Cup(8));
+        var stage = situation.RequirePrimaryStage();
+        var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var index = 0; index < 8; index++)
+        {
+            stage.ApplyResolvedEntry($"S{index + 1}", entries[index], _clock);
+        }
+
+        var pair = stage.BracketPairs[0];
+        var fixture = stage.AddFixtureForMatchProduction(
+            stage.Rounds[0].Id,
+            _clock,
+            pair.SlotAKey,
+            pair.SlotBKey,
+            pair.PairKey);
+        var match = Match.Create(
+            situation.Competition.Id,
+            stage.Id,
+            entries[0],
+            entries[1],
+            _clock);
+        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(4);
+    }
+
+    [Fact]
+    public void Hub_keeps_four_entry_confrontations_when_only_semi_final_has_fixture()
+    {
+        var situation = TestCompetition.Create("legacy-semi-only", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.Cup(8));
+        var stage = situation.RequirePrimaryStage();
+        var semi = stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddSlot("SF-A");
+        stage.AddSlot("SF-B");
+        stage.ReplaceBracketPairs(
+        [
+            .. stage.BracketPairs,
+            new BracketPair("S1", "SF-A", "SF-B")
+        ]);
+        stage.AddFixture(semi.Id, _clock, "SF-A", "SF-B", "S1");
+
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(4);
     }
 
     [Fact]
@@ -44,10 +112,96 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         var stage = situation.RequirePrimaryStage();
         InstallQuarterToSemiLikeSeed(stage);
 
-        var hub = Assemble(situation.Competition, stage);
+        var hub = Assemble(situation);
 
         hub.CupEntryRoundConfrontationCount.Should().Be(2);
         hub.SlotCount.Should().BeGreaterThan(4);
+    }
+
+    [Fact]
+    public void Hub_keeps_two_entry_confrontations_when_rounds_are_reordered()
+    {
+        var situation = TestCompetition.Create("legacy-reorder", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.Cup(8));
+        var stage = situation.RequirePrimaryStage();
+        var (quarter, semi) = InstallQuarterToSemiLikeSeed(stage);
+        stage.ArrangeRounds([semi.Id, quarter.Id, stage.Rounds[0].Id]);
+
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(2);
+    }
+
+    [Fact]
+    public void Hub_omits_entry_round_confrontation_count_for_manual_extra_round_without_fixtures()
+    {
+        var situation = TestCompetition.Create("legacy-extra-empty", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.Cup(8));
+        situation.RequirePrimaryStage().AddRound("Extension", _clock);
+
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().BeNull();
+    }
+
+    [Fact]
+    public void Hub_sets_three_for_three_pairs_on_single_round()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("KO"), SampleRegulations.Standard(), _clock);
+        var round = stage.AddRound("R1", _clock);
+        for (var index = 1; index <= 6; index++)
+        {
+            stage.AddSlot($"S{index}");
+        }
+
+        stage.ReplaceBracketPairs(
+        [
+            new BracketPair("P1", "S1", "S2"),
+            new BracketPair("P2", "S3", "S4"),
+            new BracketPair("P3", "S5", "S6")
+        ]);
+        stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
+        stage.AddFixture(round.Id, _clock, "S3", "S4", "P2");
+        stage.AddFixture(round.Id, _clock, "S5", "S6", "P3");
+        var competition = CreateCompetition.Execute("three-pairs", _clock);
+        competition.AddStage(stage.Id, _clock);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(3);
+    }
+
+    [Fact]
+    public void Hub_keeps_four_when_entry_round_fully_materialized()
+    {
+        var situation = TestCompetition.Create("legacy-full-mat", _clock)
+            .WithTeams(8)
+            .WithStructure(StructureIntent.Cup(8));
+        var stage = situation.RequirePrimaryStage();
+        var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        var entryIndex = 0;
+        foreach (var pair in CupEntryRoundStartRules.ResolveEntryRoundPairs(stage))
+        {
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], _clock);
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], _clock);
+        }
+
+        PrepareStage.Execute(stage, [stage], _clock);
+        _ = MaterializeCupFromOccupiedSlots.Execute(
+            situation.Competition,
+            stage,
+            [],
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+
+        var hub = Assemble(situation);
+
+        hub.CupEntryRoundConfrontationCount.Should().Be(4);
     }
 
     [Fact]
@@ -56,9 +210,8 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         var situation = TestCompetition.Create("tree-cup", _clock)
             .WithTeams(8)
             .WithStructure(StructureIntent.CupTree(4, roundCount: 2, thirdPlaceEnabled: false));
-        var stage = situation.RequirePrimaryStage();
 
-        var hub = Assemble(situation.Competition, stage);
+        var hub = Assemble(situation);
 
         hub.CupEntryRoundConfrontationCount.Should().BeNull();
         hub.CupShape.Should().NotBeNull();
@@ -70,18 +223,20 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         var situation = TestCompetition.Create("champ", _clock)
             .WithTeams(8)
             .WithStructure(StructureIntent.Championship());
-        var stage = situation.RequirePrimaryStage();
 
-        var hub = Assemble(situation.Competition, stage);
+        var hub = Assemble(situation);
 
         hub.CupEntryRoundConfrontationCount.Should().BeNull();
         hub.FormatKind.Should().NotBe(StructureFormatKind.Cup);
     }
 
-    private static StructureStageHubSummaryDto Assemble(Competition competition, Stage stage) =>
-        StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+    private static StructureStageHubSummaryDto Assemble(TestCompetition situation)
+    {
+        var stage = situation.RequirePrimaryStage();
+        return StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages.Single();
+    }
 
-    private void InstallQuarterToSemiLikeSeed(Stage cup)
+    private (Round Quarter, Round Semi) InstallQuarterToSemiLikeSeed(Stage cup)
     {
         var quarter = cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
         var semi = cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
@@ -100,5 +255,6 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         cup.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
         cup.AddFixture(quarter.Id, _clock, "QF-C", "QF-D", "Q2");
         cup.AddFixture(semi.Id, _clock, "SF-A", "SF-B", "S1");
+        return (quarter, semi);
     }
 }
