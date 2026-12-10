@@ -69,6 +69,36 @@ describe('resolveMatchProductionMeterText remaining count', () => {
     ).toBe('Il reste 2 matchs à créer.');
   });
 
+  it('uses primary gauge delta for shaped single-round cup', () => {
+    const gauge: StructureMatchProductionGauge = {
+      current: 2,
+      capacity: 4,
+      messageCode: 'Partial',
+      messageKind: 'info',
+    };
+    const stage = stageWithMeter(gauge, {
+      cupShape: {
+        firstRoundConfrontations: 4,
+        roundCount: 1,
+        thirdPlace: false,
+      },
+      materialize: {
+        commandCode: 'MaterializeFromOccupiedSlots',
+        labelVariant: 'create',
+        determinedCount: 4,
+        eligibleCount: 2,
+        materializedCount: 2,
+        commandEnabled: true,
+        confrontations: [],
+        creatableRoundRemainingMatchSlots: 5,
+      },
+    });
+
+    expect(
+      resolveMatchProductionMeterText(t, gauge, 'materialized', stage),
+    ).toBe('Il reste 2 matchs à créer.');
+  });
+
   it('keeps primary gauge delta for legacy cups without multi-round shape', () => {
     const gauge: StructureMatchProductionGauge = {
       current: 1,

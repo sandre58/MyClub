@@ -1139,6 +1139,15 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [stage]);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
+        var presentation = hub.MatchProductionPresentation!;
+        presentation.PrimaryGauge.Capacity.Should().Be(8);
+        presentation.PrimaryGauge.Current.Should().Be(1);
+        hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(3);
+        (presentation.PrimaryGauge.Capacity - presentation.PrimaryGauge.Current)
+            .Should()
+            .NotBe(
+                hub.Materialize.CreatableRoundRemainingMatchSlots,
+                "full-tree gauge progress must stay decoupled from creatable-round remaining slots");
         CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
             competition,
             stage,

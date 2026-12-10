@@ -20,6 +20,13 @@ const tStructure = ((key: string, options?: Record<string, unknown>) => {
     return 'Tour principal';
   }
   if (
+    key === 'fiche.operational.production.cupRoundFallbackName' &&
+    options &&
+    typeof options.roundNumber === 'number'
+  ) {
+    return `Round ${options.roundNumber}`;
+  }
+  if (
     key === 'fiche.materialize.creatableRoundNamesPair' &&
     options &&
     typeof options.first === 'string' &&

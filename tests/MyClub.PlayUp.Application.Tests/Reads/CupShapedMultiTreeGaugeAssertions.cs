@@ -18,17 +18,30 @@ internal static class CupShapedMultiTreeGaugeAssertions
     internal static void AssertFullTreePrimaryAndCreatableRemaining(
         Competition competition,
         Stage stage,
-        StructureStageHubSummaryDto hub)
+        StructureStageHubSummaryDto hub,
+        int expectedShapedFullTreeCapacity = 8,
+        int? expectedPrimaryCurrent = null,
+        int? expectedCreatableRoundRemaining = null)
     {
         var presentation = hub.MatchProductionPresentation!;
         var materialize = hub.Materialize!;
         hub.CupShape.Should().NotBeNull();
         hub.CupShape!.RoundCount.Should().BeGreaterThan(1);
 
+        presentation.PrimaryGauge.Capacity.Should().Be(expectedShapedFullTreeCapacity);
         presentation.PrimaryGauge.Capacity.Should()
             .Be(StructureMatchProductionCapacity.ResolveShapedCupFormProductionCapacityMatchSlots(stage));
         presentation.PrimaryGauge.Current.Should()
             .Be(CupCreatableRoundRead.CountFullTreeMaterializedMatchSlots(stage));
+        if (expectedPrimaryCurrent is int primaryCurrent)
+        {
+            presentation.PrimaryGauge.Current.Should().Be(primaryCurrent);
+        }
+
+        if (expectedCreatableRoundRemaining is int creatableRoundRemaining)
+        {
+            materialize.CreatableRoundRemainingMatchSlots.Should().Be(creatableRoundRemaining);
+        }
 
         var gaugeScope = CupCreatableRoundRead.TryResolveGaugeScope(stage);
         gaugeScope.Should().NotBeNull();

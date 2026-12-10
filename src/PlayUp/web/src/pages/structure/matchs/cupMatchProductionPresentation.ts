@@ -49,8 +49,16 @@ function resolveMonoRoundCupLabel(
   return t('fiche.materialize.defaultCreatableCupRound');
 }
 
-function roundDisplayName(round: StructureCupTreeRoundReadDto): string {
-  return round.name?.trim() || `Tour ${round.cupTreeRoundNumber}`;
+function roundDisplayName(
+  round: StructureCupTreeRoundReadDto,
+  t: DynamicTranslate,
+): string {
+  return (
+    round.name?.trim() ||
+    t('fiche.operational.production.cupRoundFallbackName', {
+      roundNumber: round.cupTreeRoundNumber,
+    })
+  );
 }
 
 function parallelMaterializeCompanionRounds(
@@ -103,18 +111,18 @@ export function resolveCupMaterializeCreatableRoundNames(
 
   const names: string[] = [];
   if (primary) {
-    names.push(roundDisplayName(primary));
+    names.push(roundDisplayName(primary, t));
     for (const companion of parallelMaterializeCompanionRounds(
       stage,
       primary,
     )) {
-      const label = roundDisplayName(companion);
+      const label = roundDisplayName(companion, t);
       if (!names.includes(label)) {
         names.push(label);
       }
     }
   } else if (rounds.length === 1) {
-    names.push(roundDisplayName(rounds[0]!));
+    names.push(roundDisplayName(rounds[0]!, t));
   }
 
   if (names.length === 0) {
