@@ -672,3 +672,100 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+
+/* ---------- Scrollbars board (layout harness only) ---------- */
+
+.dlab-scrollbars {
+  max-width: 56rem;
+}
+
+.dlab-scrollbar-theme.ds-root {
+  min-height: 0;
+  padding: var(--space-16);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-canvas);
+}
+
+.dlab-scrollbar-theme__label {
+  margin: 0 0 var(--space-8);
+}
+
+.dlab-scrollbar-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+@media (max-width: 51.999rem) {
+  .dlab-scrollbar-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dlab-scrollbar-tokens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  font-size: var(--text-label);
+}
+
+.dlab-scrollbar-tokens__swatch {
+  display: inline-block;
+  width: 2.5rem;
+  height: 0.5rem;
+  margin-right: var(--space-8);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.dlab-scrollbar-scroll {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.dlab-scrollbar-scroll--vertical {
+  max-height: 10rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.dlab-scrollbar-scroll--both {
+  max-width: 100%;
+  max-height: 10rem;
+  overflow: auto;
+}
+
+.dlab-scrollbar-list {
+  margin: 0;
+  padding: var(--space-8) var(--space-16);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.dlab-scrollbar-table {
+  min-width: 52rem;
+}
+
+.dlab-scrollbar-grid {
+  min-width: 48rem;
+  border-collapse: collapse;
+  font-size: var(--text-label);
+}
+
+.dlab-scrollbar-grid td {
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-width) solid var(--color-border);
+  white-space: nowrap;
+}
+
+.dlab-scrollbar-rail {
+  width: var(--shell-rail-width-expanded);
+  max-height: 16rem;
+}
