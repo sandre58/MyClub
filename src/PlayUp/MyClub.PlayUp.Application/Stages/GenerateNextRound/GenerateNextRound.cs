@@ -4,13 +4,12 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.Domain.Standings;
 
 namespace MyClub.PlayUp.Application.Stages;
 
@@ -31,13 +30,15 @@ public static class GenerateNextRound
     /// <param name="existingMatches">Matches already loaded for the stage.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">Competition competitionStages.</param>
+    /// <param name="previewFingerprint">Optional preview fingerprint; when stale, nothing is written.</param>
     /// <returns>Created matches and round metadata.</returns>
     public static GenerateNextRoundResult Execute(
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
         IClock clock,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        string? previewFingerprint = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
@@ -53,7 +54,6 @@ public static class GenerateNextRound
 
         EnsureSwissRunning(competition, stage);
 
-        var settings = stage.SwissSettings!;
         if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
@@ -73,6 +73,7 @@ public static class GenerateNextRound
             ? 1
             : stage.Matchdays.Max(matchday => matchday.Number) + 1;
 
+        var settings = stage.SwissSettings!;
         if (nextRound > settings.RoundCount)
         {
             throw new ApplicationFailureException(
@@ -91,33 +92,29 @@ public static class GenerateNextRound
             EnsurePreviousRoundFinished(stage, nextRound - 1, existingMatches);
         }
 
-        var attached = IndexAttachedMatches(stage, existingMatches);
-        var standingRules = stage.Regulation.StandingRules
-            ?? throw new ApplicationFailureException(
-                "Standing rules are required to generate a Swiss round.",
-                StandingErrorCodes.RulesRequired);
-        var standing = CalculateStanding.Execute(
-            participants,
-            attached.Values,
-            standingRules,
-            penalties: CalculateStanding.ToStandingPenalties(stage.Penalties));
-
-        var swissStandings = standing.Rows
-            .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))
-            .ToArray();
-
-        var playedPairs = CollectPlayedPairs(attached);
-        var byeCounts = participants.ToDictionary(id => id, stage.CountSwissByes);
-        var homeCounts = CollectHomeCounts(attached);
-
-        var pairing = SwissPairingEngine.BuildPairings(
-            new SwissPairingRequest(swissStandings, playedPairs, byeCounts, homeCounts));
+        var pairing = SwissNextRoundPlanning.BuildPairing(
+            competition,
+            stage,
+            existingMatches,
+            nextRound,
+            participants);
 
         if (pairing.IsNoSolution)
         {
             throw new ApplicationFailureException(
                 $"No complete legal Swiss pairing for round {nextRound}.",
                 ApplicationErrorCodes.SwissRoundGenerationFailure);
+        }
+
+        if (previewFingerprint is not null)
+        {
+            var expected = SwissNextRoundPlanning.ComputeFingerprint(nextRound, pairing);
+            if (!string.Equals(previewFingerprint, expected, StringComparison.Ordinal))
+            {
+                throw new ApplicationFailureException(
+                    "Swiss round preview is stale; reload the preview before creating the round.",
+                    ApplicationErrorCodes.SwissRoundPreviewStale);
+            }
         }
 
         var matchday = stage.AddSwissRoundMatchday(clock);
@@ -206,6 +203,11 @@ public static class GenerateNextRound
         int previousRound,
         IReadOnlyList<Match> existingMatches)
     {
+        if (SwissNextRoundPlanning.IsSwissRoundFullyFinished(stage, previousRound, existingMatches))
+        {
+            return;
+        }
+
         var matchday = stage.Matchdays.FirstOrDefault(candidate => candidate.Number == previousRound)
             ?? throw new ApplicationFailureException(
                 $"Swiss previous round {previousRound} is missing.",
@@ -245,29 +247,5 @@ public static class GenerateNextRound
         return existingMatches
             .Where(match => attachedIds.Contains(match.Id))
             .ToDictionary(match => match.Id);
-    }
-
-    private static List<(EntryId First, EntryId Second)> CollectPlayedPairs(
-        IReadOnlyDictionary<MatchId, Match> attached) =>
-    [
-        .. attached.Values
-            .Where(match => match.HomeEntryId is not null && match.AwayEntryId is not null)
-            .Select(match => (match.HomeEntryId!.Value, match.AwayEntryId!.Value))
-    ];
-
-    private static Dictionary<EntryId, int> CollectHomeCounts(IReadOnlyDictionary<MatchId, Match> attached)
-    {
-        var counts = new Dictionary<EntryId, int>();
-        foreach (var match in attached.Values)
-        {
-            if (match.HomeEntryId is not { } home)
-            {
-                continue;
-            }
-
-            counts[home] = counts.GetValueOrDefault(home) + 1;
-        }
-
-        return counts;
     }
 }

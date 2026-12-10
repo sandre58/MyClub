@@ -1098,10 +1098,17 @@ internal static class StageEndpoints
 
         app.MapPost(
             "/stages/{stageId:guid}/swiss/generate-next-round",
-            async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            async (
+                Guid stageId,
+                GenerateNextRoundRequest? request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
             {
                 var result = await executor
-                    .GenerateNextRoundAsync(new StageId(stageId), cancellationToken)
+                    .GenerateNextRoundAsync(
+                        new StageId(stageId),
+                        request?.PreviewFingerprint,
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Ok(new GenerateNextRoundResponse(
                     result.RoundIndex,
@@ -1109,6 +1116,16 @@ internal static class StageEndpoints
                     [.. result.CreatedMatches.Select(match => match.Id.Value)],
                     result.ByeEntryId?.Value,
                     result.AlreadyComplete));
+            });
+
+        app.MapGet(
+            "/stages/{stageId:guid}/swiss/next-round-preview",
+            async (Guid stageId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            {
+                var preview = await executor
+                    .GetSwissNextRoundPreviewAsync(new StageId(stageId), cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.Ok(preview);
             });
 
         app.MapPost(

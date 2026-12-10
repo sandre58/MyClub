@@ -282,6 +282,9 @@ public sealed record StructureReadinessDto(
 /// <param name="CupEntryRoundConfrontationCount">
 /// Entry-round confrontation count for Cup without <see cref="CupShape"/>; omitted for tree cups and non-Cup phases.
 /// </param>
+/// <param name="SwissGenerateNextRound">
+/// Swiss next-round readiness for this phase; omitted for non-Swiss formats.
+/// </param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -367,7 +370,9 @@ public sealed record StructureStageHubSummaryDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<StructureCupTreeRoundReadDto>? CupTreeRounds = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    int? CupEntryRoundConfrontationCount = null);
+    int? CupEntryRoundConfrontationCount = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    SwissGenerateNextRoundReadinessDto? SwissGenerateNextRound = null);
 
 /// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
 /// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>

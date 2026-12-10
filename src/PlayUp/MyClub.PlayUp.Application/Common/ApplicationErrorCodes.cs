@@ -389,6 +389,12 @@ public static class ApplicationErrorCodes
     public const string SwissRoundGenerationFailure = "Application.SwissRoundGenerationFailure";
 
     /// <summary>
+    /// Gets the code when an optional preview fingerprint no longer matches the recalculated pairing.
+    /// Mapped to HTTP 409.
+    /// </summary>
+    public const string SwissRoundPreviewStale = "Application.SwissRoundPreviewStale";
+
+    /// <summary>
     /// Gets the code when Start/Finish is refused because the Competition is Completed or Archived.
     /// </summary>
     public const string MatchOperationNotAllowed = "Application.MatchOperationNotAllowed";
