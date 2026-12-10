@@ -1254,7 +1254,7 @@
   font-size: var(--text-meta);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-tight);
-  color: var(--color-text-secondary);
+  color: color-mix(in srgb, currentColor 80%, transparent);
 }
 
 .structure-operational-strip__production-actions--tile-dual {

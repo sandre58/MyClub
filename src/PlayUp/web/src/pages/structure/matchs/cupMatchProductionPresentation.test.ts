@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import {
+  cupCreatableRoundHasMaterializedMatches,
   cupMatchProductionShowsPerRoundBreakdown,
   resolveCupMaterializeButtonCopy,
   resolveCupMaterializeCreatableRoundNames,
@@ -246,6 +247,64 @@ describe('cupMatchProductionPresentation', () => {
     hasTieExtraTime: false,
     hasTiePenaltyShootout: false,
   };
+
+  it('uses materializedCount when legacy cups omit cupTreeRounds', () => {
+    const materialize: StructureMaterialize = {
+      ...materializeBase,
+      materializedCount: 2,
+      creatableRoundCupTreeRoundNumber: null,
+    };
+    const stage = cupStage({
+      cupTreeRounds: undefined,
+      materialize,
+    });
+    expect(cupCreatableRoundHasMaterializedMatches(stage, materialize)).toBe(
+      true,
+    );
+    expect(
+      cupCreatableRoundHasMaterializedMatches(
+        cupStage({
+          cupTreeRounds: undefined,
+          materialize: { ...materialize, materializedCount: 0 },
+        }),
+        { ...materialize, materializedCount: 0 },
+      ),
+    ).toBe(false);
+  });
+
+  it('treats creatable round number null on multi-round cups as no creatable scope', () => {
+    const materialize: StructureMaterialize = {
+      ...materializeBase,
+      creatableRoundCupTreeRoundNumber: null,
+      materializedCount: 8,
+    };
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Huitièmes',
+          tieFormat,
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+          materializedMatchSlotCount: 8,
+        },
+        {
+          cupTreeRoundNumber: 2,
+          roundId: 'r2',
+          name: 'Quarts',
+          tieFormat,
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+          materializedMatchSlotCount: 0,
+        },
+      ],
+      materialize,
+    });
+    expect(cupCreatableRoundHasMaterializedMatches(stage, materialize)).toBe(
+      false,
+    );
+  });
 
   it('uses Create without round hint for a single-round cup with no materialized matches', () => {
     const stage = cupStage({
