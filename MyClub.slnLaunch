@@ -9,7 +9,7 @@
       },
       {
         "Path": "src\\PlayUp\\web\\MyClub.PlayUp.Web.esproj",
-        "Action": "StartWithoutDebugging"
+        "Action": "Start"
       }
     ]
   }

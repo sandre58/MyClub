@@ -7,7 +7,7 @@
     client with its own job).
   -->
   <PropertyGroup>
-    <StartupCommand>npm run dev -- --open</StartupCommand>
+    <StartupCommand>npm run dev</StartupCommand>
     <ShouldRunBuildScript>false</ShouldRunBuildScript>
     <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
     <EnableAnalyzers>false</EnableAnalyzers>
