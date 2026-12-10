@@ -90,7 +90,20 @@
     "scoreStepHomeUp": "Goal {{name}}",
     "scoreStepHomeDown": "Remove a goal {{name}}",
     "scoreStepAwayUp": "Goal {{name}}",
-    "scoreStepAwayDown": "Remove a goal {{name}}"
+    "scoreStepAwayDown": "Remove a goal {{name}}",
+    "confrontation": {
+      "heading": "Confrontation",
+      "legLineFirst": "First leg",
+      "legLineSecond": "Second leg",
+      "afterLeg": "After leg {{index}}",
+      "aggregateHeading": "Aggregate over both legs",
+      "legPending": "Not played",
+      "levelAtAggregate": "Level on aggregate",
+      "awayGoals": "Away goals tie-break: {{name}}",
+      "afterExtraTime": "After extra time",
+      "shootoutLine": "Penalty shoot-out {{score}}",
+      "unknownEntry": "Team"
+    }
   },
   "sheet": {
     "heading": "Team sheet",

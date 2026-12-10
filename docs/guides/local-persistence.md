@@ -199,6 +199,30 @@ Create the workspace DB once:
 docker exec -it myclub-postgres-1 psql -U myclub -d myclub -c "CREATE DATABASE myclub_dev;"
 ```
 
+### Without Docker (portable PostgreSQL, Windows)
+
+For a workstation without Docker or admin rights. No code change: only the connection string matters.
+
+1. Download the **Windows x64 binaries zip** for PostgreSQL 18.x from <https://www.enterprisedb.com/download-postgresql-binaries> (no installer, no Windows service) and extract it to `%LOCALAPPDATA%\pgsql18` (outside the repository).
+2. Initialise the cluster once (prompts for the `myclub` password):
+
+   ```powershell
+   $pg = "$env:LOCALAPPDATA\pgsql18\pgsql\bin"
+   & "$pg\initdb.exe" -D "$env:LOCALAPPDATA\pgsql18\data" -U myclub -A scram-sha-256 -E UTF8 --pwprompt
+   ```
+
+3. Start it (after each reboot; listens on `localhost:5432` only) and stop it when done:
+
+   ```powershell
+   & "$pg\pg_ctl.exe" -D "$env:LOCALAPPDATA\pgsql18\data" -l "$env:LOCALAPPDATA\pgsql18\pg.log" start
+   & "$pg\pg_ctl.exe" -D "$env:LOCALAPPDATA\pgsql18\data" stop
+   ```
+
+4. Create the workspace DB: `& "$pg\createdb.exe" -h localhost -U myclub myclub_dev`.
+5. Set the User Secrets as in **Configuration** above, then apply the migrations (**EF Core migrations** below).
+
+Limits: `Category=Integration` tests (Testcontainers) still need Docker; run `dotnet test --filter Category!=Integration` on such a workstation.
+
 ## DevRunner examples
 
 ```bash

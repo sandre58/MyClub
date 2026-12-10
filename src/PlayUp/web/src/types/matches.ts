@@ -120,6 +120,42 @@ export interface MatchSummary {
   resultType?: ResultType | null;
 }
 
+export interface MatchConfrontationLeg {
+  legIndex: number;
+  matchId: string;
+  score: MatchScore | null;
+  resultType: ResultType | null;
+  extraTimePlayed: boolean;
+  shootout: MatchScore | null;
+}
+
+export interface MatchConfrontationAggregateTie {
+  levelAtAggregate: boolean;
+  awayGoalsRuleActive: boolean;
+  awayGoalsFavorsEntryId: string | null;
+  decisiveLegExtraTimePlayed: boolean;
+  decisiveLegShootout: MatchScore | null;
+}
+
+export interface MatchConfrontationAggregate {
+  firstEntryId: string;
+  secondEntryId: string;
+  firstEntryDisplayName: string | null;
+  secondEntryDisplayName: string | null;
+  firstEntryGoals: number;
+  secondEntryGoals: number;
+  completedLegCount: number;
+  firstEntryAwayGoals: number | null;
+  secondEntryAwayGoals: number | null;
+  tie: MatchConfrontationAggregateTie | null;
+}
+
+export interface MatchConfrontation {
+  viewingLegIndex: number;
+  legs: MatchConfrontationLeg[];
+  aggregate: MatchConfrontationAggregate | null;
+}
+
 export interface MatchDetail {
   matchId: string;
   competitionId: string;
@@ -137,6 +173,7 @@ export interface MatchDetail {
   recordedGoals?: RecordedGoal[];
   recordedSubstitutions?: RecordedSubstitution[];
   recordedDisciplinaryEvents?: RecordedDisciplinaryEvent[];
+  confrontation?: MatchConfrontation | null;
 }
 
 /**

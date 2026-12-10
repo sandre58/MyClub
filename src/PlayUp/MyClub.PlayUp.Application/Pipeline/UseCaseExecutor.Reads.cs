@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Pipeline;
@@ -408,6 +409,37 @@ public sealed partial class UseCaseExecutor
 
         var stage = await stages.GetByIdReadOnlyAsync(match.StageId, StageLoadProfile.Structure, cancellationToken)
             .ConfigureAwait(false);
-        return MatchReadAssembler.AssembleDetail(match, competition, stage);
+
+        IReadOnlyList<Match>? fixtureMatches = null;
+        if (stage is not null)
+        {
+            var fixtureId = stage.FindFixtureIdContainingMatch(match.Id);
+            if (fixtureId is { } fid)
+            {
+                var fixture = stage.FindFixture(fid);
+                if (fixture is not null)
+                {
+                    var loaded = new List<Match> { match };
+                    foreach (var attachment in fixture.Attachments)
+                    {
+                        if (attachment.MatchId.Equals(match.Id))
+                        {
+                            continue;
+                        }
+
+                        var sibling = await matches.GetByIdReadOnlyAsync(attachment.MatchId, cancellationToken)
+                            .ConfigureAwait(false);
+                        if (sibling is not null)
+                        {
+                            loaded.Add(sibling);
+                        }
+                    }
+
+                    fixtureMatches = loaded;
+                }
+            }
+        }
+
+        return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
     }
 }
