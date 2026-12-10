@@ -171,8 +171,8 @@ public sealed class CupUniformReadLot4Tests
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(2);
         hub.Materialize.CreatableRoundCupTreeRoundNumber.Should().Be(2);
-        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(2);
-        hub.MatchProductionPresentation.PrimaryGauge.Current.Should().Be(0);
+        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(8);
+        hub.MatchProductionPresentation.PrimaryGauge.Current.Should().Be(4);
         hub.MatchProductionPresentation.PrimaryGauge.MessageCode.Should().Be(
             StructureMatchProductionMessageCodes.Partial);
     }
@@ -236,13 +236,13 @@ public sealed class CupUniformReadLot4Tests
         materialize.Confrontations.Should().Contain(row => row.CupTreeRoundNumber == 3 && row.Eligible);
 
         var gauge = hub.MatchProductionPresentation!.PrimaryGauge;
-        gauge.Current.Should().Be(0);
-        gauge.Capacity.Should().Be(2);
-        AssertCreatableRemainingMatchesPrimaryGauge(hub);
+        gauge.Current.Should().Be(6);
+        gauge.Capacity.Should().Be(8);
+        AssertCreatableRemainingMatchesCreatableRoundScope(hub);
     }
 
     [Fact]
-    public void After_semis_when_only_final_is_materialized_primary_gauge_is_one_of_two()
+    public void After_semis_when_only_final_is_materialized_primary_gauge_reflects_full_tree()
     {
         var (competition, stage) = CreateMultiTreeCup(8);
         SeedEntrySlots(competition, stage, 8);
@@ -257,9 +257,9 @@ public sealed class CupUniformReadLot4Tests
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(1);
         var gauge = hub.MatchProductionPresentation!.PrimaryGauge;
-        gauge.Current.Should().Be(1);
-        gauge.Capacity.Should().Be(2);
-        AssertCreatableRemainingMatchesPrimaryGauge(hub);
+        gauge.Current.Should().Be(7);
+        gauge.Capacity.Should().Be(8);
+        AssertCreatableRemainingMatchesCreatableRoundScope(hub);
     }
 
     [Theory]
@@ -307,7 +307,14 @@ public sealed class CupUniformReadLot4Tests
         }
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
-        AssertCreatableRemainingMatchesPrimaryGauge(hub);
+        if (form == "multi-tree")
+        {
+            AssertCreatableRemainingMatchesCreatableRoundScope(hub);
+        }
+        else
+        {
+            AssertCreatableRemainingMatchesPrimaryGauge(hub);
+        }
     }
 
     [Fact]
@@ -525,6 +532,19 @@ public sealed class CupUniformReadLot4Tests
         (presentation.PrimaryGauge.Capacity - presentation.PrimaryGauge.Current)
             .Should()
             .Be(remaining);
+    }
+
+    private static void AssertCreatableRemainingMatchesCreatableRoundScope(
+        StructureStageHubSummaryDto hub)
+    {
+        var remaining = hub.Materialize!.CreatableRoundRemainingMatchSlots;
+        remaining.Should().BeGreaterThan(0);
+        hub.CupShape.Should().NotBeNull();
+        hub.CupShape!.RoundCount.Should().BeGreaterThan(1);
+        (hub.MatchProductionPresentation!.PrimaryGauge.Capacity
+         - hub.MatchProductionPresentation.PrimaryGauge.Current)
+            .Should()
+            .BeGreaterThanOrEqualTo(remaining);
     }
 
     private static void ForceStageStatus(Stage stage, StageStatus status)

@@ -32,6 +32,9 @@ internal static class StructureMatchProductionCapacity
     /// Full-form match-slot capacity for a cup with persisted <see cref="CupShape"/>
     /// (every competitive confrontation plus third place when enabled, legs per round).
     /// </summary>
+    internal static bool UsesShapedMultiRoundCupFullTreePrimaryGauge(Stage stage) =>
+        stage.CupShape is { RoundCount: > 1 };
+
     internal static int ResolveShapedCupFormProductionCapacityMatchSlots(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);

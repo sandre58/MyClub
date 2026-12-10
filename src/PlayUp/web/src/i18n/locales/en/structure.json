@@ -714,6 +714,7 @@
         },
         "entryMaterializedMatchesIncompleteBeforeStart": "Some entry matches exist without both teams — start stays blocked until they are filled.",
         "cupRoundLinesAria": "Progress by round",
+        "cupRoundDetailsSummary": "Progress by round",
         "cupRoundLineMatches": "{{filled}} / {{capacity}} matches created",
         "cupRoundLineAria": "Round {{round}} — matches created",
         "stateMessage": {

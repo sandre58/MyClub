@@ -5,6 +5,7 @@ import {
   cupMatchProductionShowsPerRoundBreakdown,
   resolveCupMaterializeCreatableRoundNames,
   shouldShowCupEntryMaterializedMatchesStartAlert,
+  showsCupEntryPairsPrerequisiteGauge,
 } from './cupMatchProductionPresentation';
 import type {
   StructureMaterialize,
@@ -324,6 +325,54 @@ describe('cupMatchProductionPresentation', () => {
       },
     });
     expect(shouldShowCupEntryMaterializedMatchesStartAlert(stage)).toBe(true);
+  });
+
+  it('hides the entry start alert when the entry pairs prerequisite gauge is visible', () => {
+    const stage = cupStage({
+      lifecycle: {
+        transition: {
+          code: 'StartStage',
+          enabled: false,
+          disabledReasonCode: 'IncompleteEntryRound',
+        },
+        cancelStartTransition: { code: null, enabled: false },
+        revertTransition: { code: null, enabled: false },
+      },
+      matchProductionPresentation: {
+        productionVisible: true,
+        showPrimaryGauge: true,
+        primaryGaugeMode: 'materialized',
+        primaryGauge: {
+          current: 0,
+          capacity: 8,
+          messageCode: 'Partial',
+          messageKind: 'info',
+        },
+        prerequisiteGauge: {
+          current: 1,
+          capacity: 4,
+          messageCode: 'PrerequisiteCupEntryRound',
+          messageKind: 'danger',
+        },
+        frozenPartial: null,
+        followUp: null,
+        materialize: {
+          visible: true,
+          enabled: false,
+          commandCode: 'MaterializeFromOccupiedSlots',
+          labelVariant: 'create',
+          disabledReason: null,
+        },
+        dematerialize: {
+          visible: false,
+          enabled: false,
+          disabledReason: null,
+          scope: null,
+        },
+      },
+    });
+    expect(showsCupEntryPairsPrerequisiteGauge(stage)).toBe(true);
+    expect(shouldShowCupEntryMaterializedMatchesStartAlert(stage)).toBe(false);
   });
 
   it('hides the entry start alert when Start is blocked for another reason', () => {

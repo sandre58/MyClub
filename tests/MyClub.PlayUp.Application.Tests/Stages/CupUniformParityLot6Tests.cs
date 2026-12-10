@@ -59,8 +59,11 @@ public sealed class CupUniformParityLot6Tests
             })
             .ToArray();
 
-        gauges.Select(gauge => gauge.Capacity).Distinct().Should().ContainSingle();
-        gauges.Select(gauge => gauge.Current).Distinct().Should().ContainSingle();
+        gauges[0].Capacity.Should().Be(gauges[1].Capacity, "legacy and mono-tree entry scope stay aligned");
+        gauges[0].Current.Should().Be(gauges[1].Current);
+        gauges[2].Capacity.Should().Be(8, "multi-round tree counts every planned match slot");
+        gauges[2].Current.Should().Be(0);
+        gauges[2].Capacity.Should().BeGreaterThan(gauges[0].Capacity);
     }
 
     [Theory]

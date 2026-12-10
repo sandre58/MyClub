@@ -93,6 +93,17 @@ internal static class CupCreatableRoundRead
             return fixture?.Attachments.Count ?? 0;
         });
 
+    internal static int CountFullTreeMaterializedMatchSlots(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        if (stage.CupShape is not { } shape)
+        {
+            return 0;
+        }
+
+        return CountMaterializedMatchSlots(stage, new Scope(null, AllBracketPairsOnTree(stage, shape)));
+    }
+
     internal static int CountCapacityMatchSlots(
         Stage stage,
         Scope scope)

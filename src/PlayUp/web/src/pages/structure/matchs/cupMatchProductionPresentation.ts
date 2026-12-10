@@ -141,10 +141,22 @@ export function formatCupMaterializeActionLabel(
   return tActions(key, { roundNames });
 }
 
+export function showsCupEntryPairsPrerequisiteGauge(
+  stage: StructureStageHubSummary,
+): boolean {
+  return (
+    stage.matchProductionPresentation?.prerequisiteGauge?.messageCode ===
+    'PrerequisiteCupEntryRound'
+  );
+}
+
 export function shouldShowCupEntryMaterializedMatchesStartAlert(
   stage: StructureStageHubSummary,
 ): boolean {
   if (stage.status !== 'Ready' || stage.formatKind !== 'Cup') {
+    return false;
+  }
+  if (showsCupEntryPairsPrerequisiteGauge(stage)) {
     return false;
   }
   const transition = stage.lifecycle?.transition;
