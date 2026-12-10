@@ -6,7 +6,8 @@
 # fail CI. This script requests the documented machine-readable report
 # (`--format json --output-version 1`) of the same `--vulnerable --include-transitive`
 # query and fails unless that report is present, is version 1, and contains no
-# advisory and no NuGet problem. Feed names (`sources`) and projects with no
+# advisory and no NuGet problem (except on `.esproj` JavaScript projects, which
+# have no NuGet graph). Feed names (`sources`) and projects with no
 # vulnerability list are informational and do not fail the audit.
 set -euo pipefail
 
@@ -37,21 +38,23 @@ if [[ -s "$stdout_file" ]]; then
   cat "$stdout_file"
 fi
 
-if [[ "$cmd_exit" -ne 0 ]]; then
-  echo "ERROR: dotnet list package --vulnerable exited ${cmd_exit}. The audit did not complete; this is not a clean report." >&2
-  exit 1
-fi
-
+# A non-zero exit is only accepted when the JSON report explains it with problems
+# on `.esproj` projects alone (checked below); any other cause fails the audit.
 if [[ ! -s "$stdout_file" ]]; then
+  if [[ "$cmd_exit" -ne 0 ]]; then
+    echo "ERROR: dotnet list package --vulnerable exited ${cmd_exit}. The audit did not complete; this is not a clean report." >&2
+    exit 1
+  fi
   echo "ERROR: dotnet list package --vulnerable produced no report. The result is not interpretable." >&2
   exit 1
 fi
 
-python3 - "$stdout_file" <<'PY'
+python3 - "$stdout_file" "$cmd_exit" <<'PY'
 import json
 import sys
 
 path = sys.argv[1]
+cmd_exit = int(sys.argv[2])
 raw = open(path, encoding="utf-8-sig").read()
 if not raw.strip():
     print("ERROR: NuGet report is empty. The result is not interpretable.", file=sys.stderr)
@@ -79,14 +82,30 @@ if not isinstance(sources, list) or len(sources) == 0:
     fail("NuGet report has no vulnerability sources. The result is not interpretable.")
 
 problems = document.get("problems")
+skipped_problems = 0
 if problems is not None:
     if not isinstance(problems, list):
         fail("NuGet report field 'problems' is not a list. The result is not interpretable.")
-    if problems:
+    # JavaScript projects (`.esproj`, Microsoft.VisualStudio.JavaScript.Sdk) have no
+    # NuGet graph: `dotnet list package` reports them as "not a PackageReference
+    # project". Their npm dependencies are audited by the web job, so that problem
+    # is skipped. The match is on the project extension, not on the localized text.
+    blocking = []
+    for problem in problems:
+        project_path = problem.get("project", "") if isinstance(problem, dict) else ""
+        if isinstance(project_path, str) and project_path.lower().endswith(".esproj"):
+            print(f"NOTE: skipped NuGet problem for JavaScript project {project_path}.")
+            skipped_problems += 1
+            continue
+        blocking.append(problem)
+    if blocking:
         print("ERROR: NuGet reported problems while building the vulnerability report:", file=sys.stderr)
-        for problem in problems:
+        for problem in blocking:
             print(f"  - {problem}", file=sys.stderr)
         sys.exit(1)
+
+if cmd_exit != 0 and skipped_problems == 0:
+    fail(f"dotnet list package --vulnerable exited {cmd_exit}. The audit did not complete; this is not a clean report.")
 
 projects = document.get("projects")
 if not isinstance(projects, list) or len(projects) == 0:
