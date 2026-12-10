@@ -93,6 +93,8 @@
     "scoreStepAwayDown": "Remove a goal {{name}}",
     "confrontation": {
       "heading": "Confrontation",
+      "legLineFirst": "First leg",
+      "legLineSecond": "Second leg",
       "afterLeg": "After leg {{index}}",
       "aggregateHeading": "Aggregate over both legs",
       "legPending": "Not played",

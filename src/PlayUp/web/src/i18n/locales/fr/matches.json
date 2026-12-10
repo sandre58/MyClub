@@ -93,6 +93,8 @@
     "scoreStepAwayDown": "Retirer un but {{name}}",
     "confrontation": {
       "heading": "Confrontation",
+      "legLineFirst": "Aller",
+      "legLineSecond": "Retour",
       "afterLeg": "Après la manche {{index}}",
       "aggregateHeading": "Cumul sur les deux manches",
       "legPending": "Non jouée",

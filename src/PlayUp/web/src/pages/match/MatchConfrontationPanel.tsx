@@ -8,6 +8,31 @@ function entryLabel(name: string | null | undefined, fallback: string): string {
   return trimmed && trimmed.length > 0 ? trimmed : fallback;
 }
 
+function confrontationLegRowLabel(
+  legIndex: number,
+  t: ReturnType<typeof useTranslation<'matches'>>['t'],
+): string {
+  if (legIndex === 1) {
+    return t('detail.confrontation.legLineFirst');
+  }
+
+  if (legIndex === 2) {
+    return t('detail.confrontation.legLineSecond');
+  }
+
+  return t('detail.leg', { index: legIndex });
+}
+
+function latestCompletedLegIndex(confrontation: MatchConfrontation): number {
+  return confrontation.legs.reduce((max, leg) => {
+    if (leg.score == null) {
+      return max;
+    }
+
+    return Math.max(max, leg.legIndex);
+  }, 0);
+}
+
 export function MatchConfrontationPanel({
   confrontation,
 }: {
@@ -38,7 +63,7 @@ export function MatchConfrontationPanel({
         {confrontation.legs.map((leg) => (
           <li key={leg.matchId} className="match-detail__confrontation-leg">
             <span className="match-detail__confrontation-leg-label">
-              {t('detail.leg', { index: leg.legIndex })}
+              {confrontationLegRowLabel(leg.legIndex, t)}
             </span>
             {leg.score ? (
               <span className="match-detail__confrontation-leg-score ds-num-row-score">
@@ -79,7 +104,7 @@ export function MatchConfrontationPanel({
           <p className="match-detail__confrontation-phase">
             {aggregate.completedLegCount < 2
               ? t('detail.confrontation.afterLeg', {
-                  index: aggregate.completedLegCount,
+                  index: latestCompletedLegIndex(confrontation),
                 })
               : t('detail.confrontation.aggregateHeading')}
           </p>

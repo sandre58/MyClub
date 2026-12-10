@@ -425,13 +425,32 @@ describe('MatchPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Confrontation' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Manche 2').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Manche 2')).toBeInTheDocument();
+    expect(screen.getByText('Aller')).toBeInTheDocument();
     expect(screen.getByText(/Après la manche 1/)).toBeInTheDocument();
     const confrontationPanel = screen.getByRole('heading', {
       name: 'Confrontation',
     }).parentElement;
     expect(confrontationPanel).toHaveTextContent('2–0');
     expect(confrontationPanel).toHaveTextContent('Alpha');
+  });
+
+  it('shows leg badge for leg 2 when confrontation block is absent', async () => {
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      baseMatch({
+        legIndex: 2,
+        confrontation: null,
+        home: { entryId: 'away', displayName: 'Beta' },
+        away: { entryId: 'home', displayName: 'Alpha' },
+      }),
+    );
+
+    renderMatchPage();
+
+    expect(await screen.findByText('Manche 2')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Confrontation' }),
+    ).not.toBeInTheDocument();
   });
 
   it('does not show confrontation block when absent from the detail', async () => {

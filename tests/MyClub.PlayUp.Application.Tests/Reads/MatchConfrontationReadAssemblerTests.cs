@@ -22,6 +22,17 @@ public sealed class MatchConfrontationReadAssemblerTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 14, 22, 20, 0, TimeSpan.Zero));
 
     [Fact]
+    public void AssembleDetail_when_sibling_leg_not_provided_returns_null_confrontation()
+    {
+        var (stage, fixture, leg1, leg2, competition) = CreateTwoLegMatches(awayGoals: false);
+        Finish(leg1, 2, 0);
+
+        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, [leg1]);
+
+        detail.Confrontation.Should().BeNull();
+    }
+
+    [Fact]
     public void Championship_matchday_detail_has_no_confrontation_block()
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);

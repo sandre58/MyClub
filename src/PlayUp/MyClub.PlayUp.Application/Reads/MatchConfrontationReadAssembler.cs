@@ -45,6 +45,12 @@ internal static class MatchConfrontationReadAssembler
             return null;
         }
 
+        var loadedMatchIds = fixtureMatches.Select(match => match.Id).ToHashSet();
+        if (fixture.Attachments.Any(attachment => !loadedMatchIds.Contains(attachment.MatchId)))
+        {
+            return null;
+        }
+
         var snapshot = FixtureConfrontationSnapshotAssembler.Assemble(fixture, fixtureMatches);
         var legDtos = MapLegRows(snapshot.Legs, fixtureMatches);
         if (!TryResolveEntryPair(snapshot.Legs, out var entryA, out var entryB))

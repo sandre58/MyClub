@@ -242,6 +242,17 @@ public static class MatchReadAssembler
     private static MatchScoreDto? MapRunningScore(RunningScore? runningScore) =>
         runningScore is { } score ? new MatchScoreDto(score.HomeGoals, score.AwayGoals) : null;
 
+    private static bool FixtureMatchesAreComplete(Fixture fixture, IReadOnlyList<Match> fixtureMatches)
+    {
+        if (fixture.Attachments.Count == 0)
+        {
+            return false;
+        }
+
+        var loaded = fixtureMatches.Select(m => m.Id).ToHashSet();
+        return fixture.Attachments.All(attachment => loaded.Contains(attachment.MatchId));
+    }
+
     private static MatchConfrontationDto? TryAssembleConfrontation(
         Stage stage,
         FixtureId fixtureId,
@@ -261,6 +272,11 @@ public static class MatchReadAssembler
             : Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
 
         var matchesForFixture = fixtureMatches ?? [match];
+        if (!FixtureMatchesAreComplete(fixture, matchesForFixture))
+        {
+            return null;
+        }
+
         return MatchConfrontationReadAssembler.TryAssemble(
             stage,
             fixture,

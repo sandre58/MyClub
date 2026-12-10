@@ -257,9 +257,13 @@ function MatchDetailView({
                 {stageName}
               </MatchHeroMetaItem>
             ) : null}
-            {data.confrontation != null ? (
+            {data.confrontation != null ||
+            (data.legIndex != null && data.legIndex > 1) ? (
               <MatchHeroMetaItem icon={<CalendarIcon size="sm" />}>
-                {t('detail.leg', { index: data.confrontation.viewingLegIndex })}
+                {t('detail.leg', {
+                  index:
+                    data.confrontation?.viewingLegIndex ?? data.legIndex ?? 1,
+                })}
               </MatchHeroMetaItem>
             ) : null}
           </>
