@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <!--
+    Visual Studio project for the Play'Up web client (Vite + React).
+    Purpose: show the client in Solution Explorer and start `npm run dev` from the
+    "PlayUp Host + Web" launch profile (MyClub.slnLaunch). The npm scripts stay the
+    source of truth; `dotnet build MyClub.slnx` must not run npm (CI builds the web
+    client with its own job).
+  -->
+  <PropertyGroup>
+    <StartupCommand>npm run dev</StartupCommand>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <EnableAnalyzers>false</EnableAnalyzers>
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
+    <DefaultItemExcludes>$(DefaultItemExcludes);dist\**;coverage\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

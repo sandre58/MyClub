@@ -60,6 +60,13 @@ If the Build tool window shows **MSB3026 / MSB3027** (“file is locked by MyClu
 
 If Rider does not list the shared configs after pull: **File | Invalidate Caches** or reopen the solution; or **Run | Edit Configurations** and confirm the three `.run/*.run.xml` files were loaded.
 
+### Visual Studio (Host + Vite in one click)
+
+- **Solution Explorer:** this folder is loaded through [`MyClub.PlayUp.Web.esproj`](MyClub.PlayUp.Web.esproj) (JavaScript SDK). The esproj only starts `npm run dev`; it never runs `npm install` or `npm run build`, so `dotnet build MyClub.slnx` is unaffected. The local [`Directory.Build.props`](Directory.Build.props) is intentionally empty: it keeps the repo .NET props (analyzers, SourceLink, `net11.0`) away from the esproj.
+- **Launch profile:** [`MyClub.slnLaunch`](../../../MyClub.slnLaunch) defines **PlayUp Host + Web** (Host + Vite, both with debugger). Pick it in the startup dropdown, then F5. It is the counterpart of the Rider compound.
+- **Browser debugger:** Visual Studio reads [`.vscode/launch.json`](.vscode/launch.json) to open `http://127.0.0.1:5173` in Edge or Chrome (pick it in the debug target dropdown of `MyClub.PlayUp.Web`). Without it, VS reports _"Unable to launch the previously selected debugger"_.
+- **One-time (this machine):** Node.js 22 on `PATH` (same major as CI; the zip from nodejs.org works without admin rights), then `npm ci` in this folder.
+
 ### Navigation path (11.3.2)
 
 ```text
