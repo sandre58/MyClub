@@ -19,8 +19,8 @@ import type { StripOperationalMessageKind } from '../fiche/structureOperationalS
 import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
 import { operationalStripPoolTone } from '../fiche/structureOperationalCopy';
 import {
-  formatCupMaterializeActionLabel,
-  resolveCupMaterializeCreatableRoundNames,
+  type CupMaterializeButtonCopy,
+  resolveCupMaterializeButtonCopy,
 } from './cupMatchProductionPresentation';
 export type MatchsProductionGaugeMode = 'materialized' | 'determined';
 const MATERIALIZE_DISABLED_REASONS = new Set([
@@ -310,6 +310,23 @@ export function matchProductionMaterializeCommandCode(
   );
 }
 
+export function matchProductionCupMaterializeButtonCopy(
+  stage: StructureStageHubSummary,
+  tActions: TFunction<'actions'>,
+  tStructure: TFunction<'structure'>,
+): CupMaterializeButtonCopy | null {
+  const materialize = stage.materialize;
+  if (stage.formatKind !== 'Cup' || materialize == null) {
+    return null;
+  }
+  return resolveCupMaterializeButtonCopy(
+    stage,
+    materialize,
+    tActions,
+    tStructure,
+  );
+}
+
 export function matchProductionMaterializeActionLabel(
   stage: StructureStageHubSummary,
   tActions: TFunction<'actions'>,
@@ -321,13 +338,13 @@ export function matchProductionMaterializeActionLabel(
     action?.commandCode ?? materialize?.commandCode ?? 'MaterializeMatches';
   const labelVariant =
     action?.labelVariant ?? materialize?.labelVariant ?? 'create';
-  if (stage.formatKind === 'Cup' && materialize) {
-    const roundNames = resolveCupMaterializeCreatableRoundNames(
-      stage,
-      materialize,
-      tStructure,
-    );
-    return formatCupMaterializeActionLabel(tActions, materialize, roundNames);
+  const cupCopy = matchProductionCupMaterializeButtonCopy(
+    stage,
+    tActions,
+    tStructure,
+  );
+  if (cupCopy != null) {
+    return cupCopy.accessibleName;
   }
   const complete = labelVariant === 'complete';
   if (commandCode === 'MaterializeFromOccupiedSlots') {

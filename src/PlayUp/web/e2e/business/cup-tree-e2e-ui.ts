@@ -33,16 +33,31 @@ function parallelMaterializeCompanionRoundNames(
     .map((row) => roundDisplayName(row));
 }
 
-/** French UI label for the next cup materialize CTA (matches SPA copy). */
-export function expectedCupMaterializeButtonLabel(
+function creatableRoundHasMaterializedMatches(
   stage: StructureStageHubRow,
-): string {
-  const materialize = stage.materialize;
-  if (stage.formatKind !== 'Cup' || !materialize) {
-    const complete = materialize?.labelVariant === 'complete';
-    return complete ? 'Compléter les matchs' : 'Créer les matchs';
+  materialize: NonNullable<StructureStageHubRow['materialize']>,
+): boolean {
+  const rounds = stage.cupTreeRounds ?? [];
+  if (rounds.length === 0) {
+    return materialize.materializedCount > 0;
   }
+  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
+  const primary =
+    creatableNumber == null
+      ? rounds.length === 1
+        ? rounds[0]
+        : null
+      : rounds.find((row) => row.cupTreeRoundNumber === creatableNumber);
+  if (primary == null) {
+    return false;
+  }
+  return (primary.materializedMatchSlotCount ?? 0) > 0;
+}
 
+function resolveCreatableRoundNames(
+  stage: StructureStageHubRow,
+  materialize: NonNullable<StructureStageHubRow['materialize']>,
+): string {
   const rounds = stage.cupTreeRounds ?? [];
   const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
   const primary =
@@ -65,19 +80,30 @@ export function expectedCupMaterializeButtonLabel(
     names.push(roundDisplayName(rounds[0]!));
   }
 
-  const roundNames =
-    names.length > 0 ? joinFrenchCreatableRoundNames(names) : 'Tour principal';
+  return names.length > 0
+    ? joinFrenchCreatableRoundNames(names)
+    : 'Tour principal';
+}
 
-  const complete = materialize.labelVariant === 'complete';
-  const fromSlots = materialize.commandCode === 'MaterializeFromOccupiedSlots';
-  if (complete) {
-    return fromSlots
-      ? `Compléter les matchs : ${roundNames}`
-      : `Compléter les matchs : ${roundNames}`;
+/** French accessible name for the next cup materialize CTA (matches SPA copy). */
+export function expectedCupMaterializeButtonLabel(
+  stage: StructureStageHubRow,
+): string {
+  const materialize = stage.materialize;
+  if (stage.formatKind !== 'Cup' || !materialize) {
+    const complete = materialize?.labelVariant === 'complete';
+    return complete ? 'Compléter les matchs' : 'Créer les matchs';
   }
-  return fromSlots
-    ? `Créer les matchs : ${roundNames}`
-    : `Créer les matchs : ${roundNames}`;
+
+  const rounds = stage.cupTreeRounds ?? [];
+  const complete = creatableRoundHasMaterializedMatches(stage, materialize);
+  const label = complete ? 'Compléter les matchs' : 'Créer des matchs';
+  const multiRound = rounds.length > 1;
+  if (!multiRound) {
+    return label;
+  }
+  const roundNames = resolveCreatableRoundNames(stage, materialize);
+  return `${label}, ${roundNames}`;
 }
 
 export async function clickCupMaterializeButtonInMatchesTile(
@@ -190,8 +216,10 @@ export async function clickCreateMatchesInMatchesTile(
 ): Promise<void> {
   const matches = page.getByRole('region', { name: 'Matchs' });
   const create = matches
-    .getByRole('button', { name: /^Créer les matchs( :|$)/ })
-    .or(matches.getByRole('button', { name: /^Compléter les matchs( :|$)/ }));
+    .getByRole('button', {
+      name: /^(Créer des matchs|Compléter les matchs|Créer les matchs)(,|$)/,
+    })
+    .first();
   await expect(create).toBeEnabled();
   const materializeResponse = page.waitForResponse(
     (response) =>
@@ -202,8 +230,10 @@ export async function clickCreateMatchesInMatchesTile(
   const dialog = page.getByRole('dialog');
   if (await dialog.isVisible({ timeout: 3_000 }).catch(() => false)) {
     const confirm = dialog
-      .getByRole('button', { name: /^Créer les matchs( :|$)/ })
-      .or(dialog.getByRole('button', { name: /^Compléter les matchs( :|$)/ }));
+      .getByRole('button', {
+        name: /^(Créer des matchs|Compléter les matchs|Créer les matchs)(,|$)/,
+      })
+      .first();
     await confirm.click();
     await expect(dialog).toBeHidden();
   }

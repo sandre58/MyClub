@@ -123,22 +123,54 @@ export function resolveCupMaterializeCreatableRoundNames(
   return joinRoundNames(names, t);
 }
 
-export function formatCupMaterializeActionLabel(
-  tActions: TFunction<'actions'>,
+export function cupCreatableRoundHasMaterializedMatches(
+  stage: StructureStageHubSummary,
   materialize: StructureMaterialize,
-  roundNames: string,
-): string {
-  const complete = materialize.labelVariant === 'complete';
-  const commandCode = materialize.commandCode;
-  const fromSlots = commandCode === 'MaterializeFromOccupiedSlots';
-  const key = complete
-    ? fromSlots
-      ? 'MaterializeFromOccupiedSlotsCompleteWithRound'
-      : 'MaterializeMatchesCompleteWithRound'
-    : fromSlots
-      ? 'MaterializeFromOccupiedSlotsWithRound'
-      : 'MaterializeMatchesWithRound';
-  return tActions(key, { roundNames });
+): boolean {
+  const rounds = stage.cupTreeRounds ?? [];
+  if (rounds.length === 0) {
+    return materialize.materializedCount > 0;
+  }
+
+  const creatableNumber = materialize.creatableRoundCupTreeRoundNumber;
+  const primary =
+    creatableNumber == null
+      ? rounds.length === 1
+        ? rounds[0]
+        : null
+      : rounds.find((row) => row.cupTreeRoundNumber === creatableNumber);
+
+  if (primary == null) {
+    return false;
+  }
+  return (primary.materializedMatchSlotCount ?? 0) > 0;
+}
+
+export type CupMaterializeButtonCopy = {
+  label: string;
+  hint: string | null;
+  accessibleName: string;
+};
+
+export function resolveCupMaterializeButtonCopy(
+  stage: StructureStageHubSummary,
+  materialize: StructureMaterialize,
+  tActions: TFunction<'actions'>,
+  tStructure: DynamicTranslate,
+): CupMaterializeButtonCopy {
+  const complete = cupCreatableRoundHasMaterializedMatches(stage, materialize);
+  const label = complete
+    ? tActions('MaterializeCupTileComplete')
+    : tActions('MaterializeCupTileCreate');
+  const multiRound = cupMatchProductionShowsPerRoundBreakdown(stage);
+  const hint = multiRound
+    ? resolveCupMaterializeCreatableRoundNames(stage, materialize, tStructure)
+    : null;
+  const accessibleName =
+    hint != null && hint.length > 0
+      ? tActions('MaterializeCupTileAccessibleName', { label, hint })
+      : label;
+  return { label, hint, accessibleName };
 }
 
 export function showsCupEntryPairsPrerequisiteGauge(

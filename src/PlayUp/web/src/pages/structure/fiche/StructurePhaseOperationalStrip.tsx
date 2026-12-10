@@ -93,6 +93,7 @@ import {
   matchProductionDematerializeScope,
   matchProductionDematerializeVisible,
   matchProductionDematerializeDisabledCaption,
+  matchProductionCupMaterializeButtonCopy,
   matchProductionMaterializeActionLabel,
   matchProductionMaterializeCommandCode,
   matchProductionMaterializeDisabledCaption,
@@ -1564,7 +1565,9 @@ function MatchesColumn({
       <>
         {showMaterializeCta
           ? (() => {
-              const label = matchProductionMaterializeActionLabel(
+              const cupMaterializeCopy =
+                matchProductionCupMaterializeButtonCopy(stage, tActions, t);
+              const accessibleName = matchProductionMaterializeActionLabel(
                 stage,
                 tActions,
                 t,
@@ -1577,14 +1580,26 @@ function MatchesColumn({
                   type="button"
                   className={materializeBtnClass}
                   disabled={disabled}
+                  aria-label={accessibleName}
                   onClick={requestMaterialize}
                 >
                   {materializeMutation.isPending ? (
-                    <PendingLabel>{label}</PendingLabel>
+                    <PendingLabel>{accessibleName}</PendingLabel>
                   ) : (
                     <>
-                      <CreateMatchesIcon size="sm" />
-                      {label}
+                      <CreateMatchesIcon size="sm" aria-hidden="true" />
+                      {cupMaterializeCopy?.hint ? (
+                        <span className="structure-operational-strip__materialize-btn-copy">
+                          <span className="structure-operational-strip__materialize-btn-label">
+                            {cupMaterializeCopy.label}
+                          </span>
+                          <span className="structure-operational-strip__materialize-btn-hint">
+                            {cupMaterializeCopy.hint}
+                          </span>
+                        </span>
+                      ) : (
+                        (cupMaterializeCopy?.label ?? accessibleName)
+                      )}
                     </>
                   )}
                 </button>

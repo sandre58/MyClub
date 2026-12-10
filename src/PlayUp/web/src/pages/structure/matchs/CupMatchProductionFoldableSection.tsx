@@ -35,6 +35,9 @@ export function CupMatchProductionFoldableSection({
         aria-label={t('fiche.operational.production.cupProductionHeaderAria')}
         onClick={() => setOpen((value) => !value)}
       >
+        <div className="structure-phase-match-tile__cup-production-header-gauge">
+          {gauge}
+        </div>
         <span
           className={[
             'structure-phase-match-tile__cup-production-chevron',
@@ -48,9 +51,6 @@ export function CupMatchProductionFoldableSection({
         >
           <ChevronDownIcon size="sm" />
         </span>
-        <div className="structure-phase-match-tile__cup-production-header-gauge">
-          {gauge}
-        </div>
       </button>
       {open ? (
         <div
