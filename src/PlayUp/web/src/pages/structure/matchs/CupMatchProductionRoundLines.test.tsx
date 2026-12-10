@@ -85,7 +85,7 @@ describe('CupMatchProductionRoundLines', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders round name on the left and match count message with pool tone on the right', () => {
+  it('renders round name on the left and neutral match count message without pool tone on the right', () => {
     renderWithI18n(<CupMatchProductionRoundLines stage={multiRoundCupTree} />);
     expect(screen.getByRole('list')).toBeTruthy();
 
@@ -105,7 +105,13 @@ describe('CupMatchProductionRoundLines', () => {
       .getByText('2 / 4 matchs créés')
       .closest('.structure-phase-match-tile__cup-round-line-message');
     expect(huitiemesMessage?.getAttribute('data-kind')).toBe('info');
-    expect(huitiemesMessage?.getAttribute('data-pool-tone')).toBe('partial');
+    expect(huitiemesMessage?.getAttribute('data-pool-tone')).toBeNull();
+    const huitiemesMessageText = huitiemesMessage?.querySelector(
+      '.ds-ratio-message-gauge__message-text',
+    ) as HTMLElement;
+    expect(huitiemesMessageText).toBeTruthy();
+    expect(getComputedStyle(huitiemesMessageText).fontWeight).not.toBe('600');
+    expect(getComputedStyle(huitiemesMessageText).fontWeight).not.toBe('700');
 
     const quartsStatus = screen.getByLabelText('Tour Quarts — matchs créés');
     const quartsLine = quartsStatus.closest(
@@ -123,6 +129,12 @@ describe('CupMatchProductionRoundLines', () => {
       '.structure-phase-match-tile__cup-round-line-message',
     );
     expect(quartsMessage?.getAttribute('data-kind')).toBe('info');
-    expect(quartsMessage?.getAttribute('data-pool-tone')).toBe('neutral');
+    expect(quartsMessage?.getAttribute('data-pool-tone')).toBeNull();
+    const quartsMessageText = quartsMessage?.querySelector(
+      '.ds-ratio-message-gauge__message-text',
+    ) as HTMLElement;
+    expect(quartsMessageText).toBeTruthy();
+    expect(getComputedStyle(quartsMessageText).fontWeight).not.toBe('600');
+    expect(getComputedStyle(quartsMessageText).fontWeight).not.toBe('700');
   });
 });

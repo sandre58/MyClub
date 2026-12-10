@@ -5,11 +5,6 @@ import {
   InfoIcon,
 } from '../../../design-system/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
-import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
-import {
-  drawPoolToneToRatioGaugeTone,
-  operationalStripPoolTone,
-} from '../fiche/structureOperationalCopy';
 import {
   cupMatchProductionRoundRows,
   cupMatchProductionShowsPerRoundBreakdown,
@@ -75,12 +70,6 @@ export function CupMatchProductionRoundLines({
       {rows.map((round) => {
         const capacity = round.matchSlotCapacity ?? 0;
         const filled = round.materializedMatchSlotCount ?? 0;
-        const complete = capacity > 0 && filled >= capacity;
-        const poolTone = operationalStripPoolTone(
-          complete ? 'success' : 'info',
-          complete ? 'complete' : resolveDrawCtaPoolTone(filled, capacity),
-        );
-        const ratioTone = drawPoolToneToRatioGaugeTone(poolTone);
         const messageKind = roundLineMessageKind(filled, capacity);
         const trackTone = roundLineMeterTone(filled, capacity, messageKind);
         const roundName =
@@ -115,7 +104,6 @@ export function CupMatchProductionRoundLines({
               <div
                 className="structure-phase-match-tile__cup-round-line-message ds-ratio-message-gauge__message"
                 data-kind={messageKind}
-                data-pool-tone={ratioTone}
               >
                 <span
                   className="ds-ratio-message-gauge__message-icon"
