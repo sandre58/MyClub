@@ -715,9 +715,9 @@
         "entryMaterializedMatchesIncompleteBeforeStart": "Some entry matches exist without both teams — start stays blocked until they are filled.",
         "cupRoundLinesAria": "Progress by round",
         "cupProductionHeaderAria": "Show or hide per-round match creation progress",
-        "cupRoundCreatedCaption": "Created",
         "cupRoundFallbackName": "Round {{roundNumber}}",
-        "cupRoundLineMatches": "{{filled}} / {{capacity}} matches created",
+        "cupRoundLineMatches_one": "{{filled}} / {{capacity}} match created",
+        "cupRoundLineMatches_other": "{{filled}} / {{capacity}} matches created",
         "cupRoundLineAria": "Round {{round}} — matches created",
         "stateMessage": {
           "unavailable": "No matches to produce for this phase.",

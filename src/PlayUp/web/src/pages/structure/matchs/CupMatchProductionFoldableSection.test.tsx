@@ -109,7 +109,7 @@ describe('CupMatchProductionFoldableSection', () => {
     expect(header.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByTestId('cup-match-production-round-panel')).toBeTruthy();
     expect(screen.getByText('Huitièmes')).toBeTruthy();
-    expect(screen.getAllByText('Créés').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('2 / 4 matchs créés')).toBeTruthy();
 
     fireEvent.click(header);
     expect(header.getAttribute('aria-expanded')).toBe('false');

@@ -715,9 +715,9 @@
         "entryMaterializedMatchesIncompleteBeforeStart": "Des matchs d’entrée sont créés sans leurs deux équipes — le démarrage reste bloqué tant qu’ils ne sont pas complétés.",
         "cupRoundLinesAria": "Avancement par tour",
         "cupProductionHeaderAria": "Afficher ou masquer le détail par tour des matchs créés",
-        "cupRoundCreatedCaption": "Créés",
         "cupRoundFallbackName": "Tour {{roundNumber}}",
-        "cupRoundLineMatches": "{{filled}} / {{capacity}} matchs créés",
+        "cupRoundLineMatches_one": "{{filled}} / {{capacity}} match créé",
+        "cupRoundLineMatches_other": "{{filled}} / {{capacity}} matchs créés",
         "cupRoundLineAria": "Tour {{round}} — matchs créés",
         "stateMessage": {
           "unavailable": "Aucun match à produire pour cette phase.",

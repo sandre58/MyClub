@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
@@ -85,13 +85,44 @@ describe('CupMatchProductionRoundLines', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders round name with created caption and per-round ratio for each line', () => {
+  it('renders round name on the left and match count message with pool tone on the right', () => {
     renderWithI18n(<CupMatchProductionRoundLines stage={multiRoundCupTree} />);
     expect(screen.getByRole('list')).toBeTruthy();
-    expect(screen.getByText('Huitièmes')).toBeTruthy();
-    expect(screen.getByText('Quarts')).toBeTruthy();
-    expect(screen.getAllByText('Créés').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByLabelText('Tour Huitièmes — matchs créés')).toBeTruthy();
-    expect(screen.getByLabelText('Tour Quarts — matchs créés')).toBeTruthy();
+
+    const huitiemesStatus = screen.getByLabelText(
+      'Tour Huitièmes — matchs créés',
+    );
+    const huitiemesLine = huitiemesStatus.closest(
+      '.structure-phase-match-tile__cup-round-line',
+    ) as HTMLElement;
+    expect(huitiemesLine).toBeTruthy();
+    const huitiemesName = within(huitiemesLine).getByText('Huitièmes');
+    expect(
+      huitiemesName.classList.contains('ds-ratio-message-gauge__ratio-caption'),
+    ).toBe(true);
+    expect(within(huitiemesLine).getByText('2 / 4 matchs créés')).toBeTruthy();
+    const huitiemesMessage = within(huitiemesLine)
+      .getByText('2 / 4 matchs créés')
+      .closest('.structure-phase-match-tile__cup-round-line-message');
+    expect(huitiemesMessage?.getAttribute('data-kind')).toBe('info');
+    expect(huitiemesMessage?.getAttribute('data-pool-tone')).toBe('partial');
+
+    const quartsStatus = screen.getByLabelText('Tour Quarts — matchs créés');
+    const quartsLine = quartsStatus.closest(
+      '.structure-phase-match-tile__cup-round-line',
+    ) as HTMLElement;
+    const quartsName = quartsLine.querySelector(
+      '.structure-phase-match-tile__cup-round-name',
+    );
+    expect(quartsName?.textContent).toBe('Quarts');
+    expect(
+      quartsName?.classList.contains('ds-ratio-message-gauge__ratio-caption'),
+    ).toBe(true);
+    expect(quartsLine.textContent).toContain('0 / 2 matchs créés');
+    const quartsMessage = quartsLine.querySelector(
+      '.structure-phase-match-tile__cup-round-line-message',
+    );
+    expect(quartsMessage?.getAttribute('data-kind')).toBe('info');
+    expect(quartsMessage?.getAttribute('data-pool-tone')).toBe('neutral');
   });
 });
