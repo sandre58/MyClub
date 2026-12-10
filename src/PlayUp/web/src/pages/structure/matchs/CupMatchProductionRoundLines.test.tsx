@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
@@ -85,23 +85,13 @@ describe('CupMatchProductionRoundLines', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('keeps per-round detail collapsed by default and expands on summary activation', () => {
+  it('renders round name with created caption and per-round ratio for each line', () => {
     renderWithI18n(<CupMatchProductionRoundLines stage={multiRoundCupTree} />);
-    const details = screen.getByTestId(
-      'cup-match-production-round-details',
-    ) as HTMLDetailsElement;
-    expect(details.open).toBe(false);
-    fireEvent.click(screen.getByText('Détail par tour'));
-    expect(details.open).toBe(true);
-    expect(screen.getByText('Huitièmes')).toBeTruthy();
-    expect(screen.getByText('Quarts')).toBeTruthy();
-  });
-
-  it('renders one gauge row per cup round when multiple rounds exist', () => {
-    renderWithI18n(<CupMatchProductionRoundLines stage={multiRoundCupTree} />);
-    fireEvent.click(screen.getByText('Détail par tour'));
     expect(screen.getByRole('list')).toBeTruthy();
     expect(screen.getByText('Huitièmes')).toBeTruthy();
     expect(screen.getByText('Quarts')).toBeTruthy();
+    expect(screen.getAllByText('Créés').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByLabelText('Tour Huitièmes — matchs créés')).toBeTruthy();
+    expect(screen.getByLabelText('Tour Quarts — matchs créés')).toBeTruthy();
   });
 });
