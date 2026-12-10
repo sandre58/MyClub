@@ -39,8 +39,6 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            (matchday, participantCount) =>
-                IsExistingRoundComplete(stage, matchday, participantCount, existingMatches),
             participants => TryBuildPairing(competition, stage, existingMatches, participants));
     }
 
@@ -59,8 +57,6 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            (matchday, participantCount) =>
-                IsExistingRoundComplete(stage, matchday, participantCount, existingMatches),
             participants => TryBuildPairing(competition, stage, existingMatches, participants));
     }
 
@@ -69,7 +65,6 @@ public static class SwissNextRoundPlanning
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
         Func<int, bool> isPreviousRoundFinished,
-        Func<Matchday, int, bool> isExistingRoundComplete,
         Func<IReadOnlyList<EntryId>, SwissPairingResult> buildPairing)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -129,13 +124,6 @@ public static class SwissNextRoundPlanning
             }
         }
 
-        var existingRound = stage.Matchdays.FirstOrDefault(matchday => matchday.Number == nextRound);
-        if (existingRound is not null
-            && !isExistingRoundComplete(existingRound, participants.Count))
-        {
-            codes.Add(SwissGenerateNextRoundBlockers.AwaitingRoundResults);
-        }
-
         if (codes.Count == 0)
         {
             var pairing = buildPairing(participants);
@@ -154,13 +142,12 @@ public static class SwissNextRoundPlanning
     }
 
     /// <summary>
-    /// Builds the pairing plan for <paramref name="nextRound"/> after structural preconditions hold.
+    /// Builds the pairing plan after structural preconditions hold.
     /// </summary>
     public static SwissPairingResult BuildPairing(
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        int nextRound,
         IReadOnlyList<EntryId> participants)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -336,42 +323,6 @@ public static class SwissNextRoundPlanning
 
         return SwissPairingEngine.BuildPairings(
             new SwissPairingRequest(swissStandings, playedPairs, byeCounts, homeCounts));
-    }
-
-    private static bool IsExistingRoundComplete(
-        Stage stage,
-        Matchday matchday,
-        int participantCount,
-        IReadOnlyList<Match> existingMatches)
-    {
-        var expectedPairs = participantCount / 2;
-        var expectsBye = participantCount % 2 == 1;
-        var attached = IndexAttachedMatches(stage, existingMatches);
-        var completeFixtures = matchday.Fixtures.Count(fixture => fixture.Attachments.Count >= 1);
-        var byeRecorded = stage.SwissByeHistory.Any(bye => bye.RoundIndex == matchday.Number);
-
-        return completeFixtures == expectedPairs
-               && matchday.Fixtures.Count == expectedPairs
-               && expectsBye == byeRecorded
-               && matchday.Fixtures.All(fixture => fixture.MatchIds.All(attached.ContainsKey));
-    }
-
-    private static bool IsExistingRoundComplete(
-        Stage stage,
-        Matchday matchday,
-        int participantCount,
-        IReadOnlyList<MatchSummaryRow> existingMatches)
-    {
-        var expectedPairs = participantCount / 2;
-        var expectsBye = participantCount % 2 == 1;
-        var attached = IndexAttachedSummaryRows(stage, existingMatches);
-        var completeFixtures = matchday.Fixtures.Count(fixture => fixture.Attachments.Count >= 1);
-        var byeRecorded = stage.SwissByeHistory.Any(bye => bye.RoundIndex == matchday.Number);
-
-        return completeFixtures == expectedPairs
-               && matchday.Fixtures.Count == expectedPairs
-               && expectsBye == byeRecorded
-               && matchday.Fixtures.All(fixture => fixture.MatchIds.All(attached.ContainsKey));
     }
 
     private static Dictionary<MatchId, Match> IndexAttachedMatches(

@@ -60,7 +60,6 @@ public static class SwissNextRoundPreviewAssembler
             competition,
             stage,
             existingMatches,
-            evaluation.NextRoundIndex,
             participants);
 
         var names = EntryDisplayNames.ToMap(competition);

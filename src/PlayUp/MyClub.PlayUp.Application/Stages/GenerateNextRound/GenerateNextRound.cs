@@ -96,7 +96,6 @@ public static class GenerateNextRound
             competition,
             stage,
             existingMatches,
-            nextRound,
             participants);
 
         if (pairing.IsNoSolution)

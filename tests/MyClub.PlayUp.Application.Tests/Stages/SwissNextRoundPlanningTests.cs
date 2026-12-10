@@ -161,11 +161,9 @@ public sealed class SwissNextRoundPlanningTests
         string Format(Guid home, Guid away) => $"{home:D}:{away:D}";
         var previewPairs = preview.Pairs
             .Select(pair => Format(pair.HomeEntryId, pair.AwayEntryId))
-            .OrderBy(pair => pair, StringComparer.Ordinal)
             .ToArray();
         var createdPairs = created.CreatedMatches
             .Select(match => Format(match.HomeEntryId!.Value.Value, match.AwayEntryId!.Value.Value))
-            .OrderBy(pair => pair, StringComparer.Ordinal)
             .ToArray();
         previewPairs.Should().Equal(createdPairs);
     }

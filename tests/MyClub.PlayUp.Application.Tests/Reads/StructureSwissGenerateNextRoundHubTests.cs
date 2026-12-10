@@ -42,6 +42,36 @@ public sealed class StructureSwissGenerateNextRoundHubTests
     }
 
     [Fact]
+    public void Assemble_second_swiss_phase_hub_includes_generate_next_round_readiness()
+    {
+        var competition = CreateCompetition.Execute("Champ+Swiss", _clock);
+        for (var i = 0; i < 4; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, "Swiss"), _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
+            competition,
+            swiss,
+            [league.Stage, swiss],
+            _clock);
+        swiss.Prepare(_clock);
+        swiss.Start(_clock, []);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        var view = StructureViewAssembler.Assemble(competition, [league.Stage, swiss]);
+        var swissHub = view.Stages.Should().Contain(stage => stage.StageId == swiss.Id.Value).Subject;
+
+        swissHub.SwissGenerateNextRound.Should().NotBeNull();
+        swissHub.SwissGenerateNextRound!.Ready.Should().BeTrue();
+        swissHub.SwissGenerateNextRound.BlockerCodes.Should().BeEmpty();
+        swissHub.SwissGenerateNextRound.NextRoundIndex.Should().Be(1);
+    }
+
+    [Fact]
     public void Assemble_championship_hub_omits_generate_next_round_readiness()
     {
         var competition = CreateCompetition.Execute("League", _clock);
