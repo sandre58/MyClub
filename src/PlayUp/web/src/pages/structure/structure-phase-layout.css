@@ -1076,13 +1076,18 @@
   align-items: start;
   width: 100%;
   margin: 0;
-  padding: 0;
+  padding: var(--space-8);
   border: 0;
+  border-radius: var(--radius-control);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.structure-phase-match-tile__cup-production-header:hover {
+  background: var(--color-surface-secondary);
 }
 
 .structure-phase-match-tile__cup-production-header-gauge {
@@ -1101,6 +1106,10 @@
   transition:
     color var(--motion-duration) var(--motion-easing),
     transform var(--motion-duration) var(--motion-easing);
+}
+
+.structure-phase-match-tile__cup-production-header:hover .structure-phase-match-tile__cup-production-chevron {
+  color: var(--color-ink);
 }
 
 .structure-phase-match-tile__cup-production-chevron--open {
@@ -1173,6 +1182,10 @@
 .structure-phase-match-tile__cup-round-line-message .ds-ratio-message-gauge__message-text {
   color: var(--color-text-primary);
   font-weight: var(--font-weight-regular);
+}
+
+.structure-phase-match-tile__cup-round-main .ds-ratio-message-gauge__meter {
+  height: 0.175rem;
 }
 
 .structure-phase-match-tile__entry-round-gauge {
