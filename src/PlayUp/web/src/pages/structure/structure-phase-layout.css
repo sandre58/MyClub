@@ -1080,18 +1080,19 @@
 }
 
 .structure-phase-match-tile__cup-round-lines {
-  display: grid;
-  grid-template-columns: minmax(4.5rem, auto) minmax(3.25rem, auto) minmax(0, 1fr);
-  column-gap: var(--space-12);
-  row-gap: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   margin: var(--space-8) 0 0;
   padding: 0;
   list-style: none;
-  align-items: center;
 }
 
 .structure-phase-match-tile__cup-round-line {
-  display: contents;
+  display: grid;
+  grid-template-columns: minmax(4.5rem, auto) minmax(3.25rem, auto) minmax(0, 1fr);
+  column-gap: var(--space-12);
+  align-items: center;
   margin: 0;
 }
 
@@ -1101,16 +1102,15 @@
   min-width: 0;
 }
 
-.structure-phase-match-tile__cup-round-gauge {
-  display: contents;
-}
-
-.structure-phase-match-tile__cup-round-gauge .ds-ratio-message-gauge__aside {
-  grid-column: 2;
+.structure-phase-match-tile__cup-round-gauge.ds-ratio-message-gauge {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-width: 0;
 }
 
 .structure-phase-match-tile__cup-round-gauge .ds-ratio-message-gauge__main {
-  grid-column: 3;
   min-width: 0;
 }
 

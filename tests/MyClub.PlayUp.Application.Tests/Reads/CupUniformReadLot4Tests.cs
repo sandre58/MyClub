@@ -238,7 +238,10 @@ public sealed class CupUniformReadLot4Tests
         var gauge = hub.MatchProductionPresentation!.PrimaryGauge;
         gauge.Current.Should().Be(6);
         gauge.Capacity.Should().Be(8);
-        AssertCreatableRemainingMatchesCreatableRoundScope(hub);
+        CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
+            competition,
+            stage,
+            hub);
     }
 
     [Fact]
@@ -259,62 +262,48 @@ public sealed class CupUniformReadLot4Tests
         var gauge = hub.MatchProductionPresentation!.PrimaryGauge;
         gauge.Current.Should().Be(7);
         gauge.Capacity.Should().Be(8);
-        AssertCreatableRemainingMatchesCreatableRoundScope(hub);
+        CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
+            competition,
+            stage,
+            hub);
     }
 
     [Theory]
     [InlineData("legacy")]
     [InlineData("mono-tree")]
-    [InlineData("multi-tree")]
-    public void Primary_gauge_capacity_minus_current_equals_creatable_remaining(string form)
+    public void Primary_gauge_remaining_matches_creatable_round_for_non_multi_tree_forms(string form)
     {
         var (competition, stage) = CreateCupForm(form, teamCount: 8);
         SeedEntrySlots(competition, stage, 8);
         stage.Prepare(_clock);
 
-        switch (form)
-        {
-            case "multi-tree":
-                MaterializeCupFromOccupiedSlots.Execute(
-                    competition,
-                    stage,
-                    [],
-                    [],
-                    _clock,
-                    [stage],
-                    planEntireRound: true);
-                MaterializeCupFromOccupiedSlots.Execute(
-                    competition,
-                    stage,
-                    [],
-                    [],
-                    _clock,
-                    [stage],
-                    planEntireRound: true);
-                break;
-            default:
-            {
-                var firstPair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
-                MaterializeCupFromOccupiedSlots.Execute(
-                    competition,
-                    stage,
-                    [firstPair.PairKey],
-                    [],
-                    _clock,
-                    [stage]);
-                break;
-            }
-        }
+        var firstPair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
+        MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [firstPair.PairKey],
+            [],
+            _clock,
+            [stage]);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
-        if (form == "multi-tree")
-        {
-            AssertCreatableRemainingMatchesCreatableRoundScope(hub);
-        }
-        else
-        {
-            AssertCreatableRemainingMatchesPrimaryGauge(hub);
-        }
+        AssertCreatableRemainingMatchesPrimaryGauge(hub);
+    }
+
+    [Fact]
+    public void Multi_tree_primary_gauge_matches_full_tree_while_remaining_follows_creatable_round()
+    {
+        var (competition, stage) = CreateCupForm("multi-tree", teamCount: 8);
+        SeedEntrySlots(competition, stage, 8);
+        stage.Prepare(_clock);
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], planEntireRound: true);
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], planEntireRound: true);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
+            competition,
+            stage,
+            hub);
     }
 
     [Fact]
@@ -532,19 +521,6 @@ public sealed class CupUniformReadLot4Tests
         (presentation.PrimaryGauge.Capacity - presentation.PrimaryGauge.Current)
             .Should()
             .Be(remaining);
-    }
-
-    private static void AssertCreatableRemainingMatchesCreatableRoundScope(
-        StructureStageHubSummaryDto hub)
-    {
-        var remaining = hub.Materialize!.CreatableRoundRemainingMatchSlots;
-        remaining.Should().BeGreaterThan(0);
-        hub.CupShape.Should().NotBeNull();
-        hub.CupShape!.RoundCount.Should().BeGreaterThan(1);
-        (hub.MatchProductionPresentation!.PrimaryGauge.Capacity
-         - hub.MatchProductionPresentation.PrimaryGauge.Current)
-            .Should()
-            .BeGreaterThanOrEqualTo(remaining);
     }
 
     private static void ForceStageStatus(Stage stage, StageStatus status)

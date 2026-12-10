@@ -131,13 +131,37 @@ export function resolveMatchProductionFollowUpText(
   return t('fiche.operational.production.statusUnknown');
 }
 
+export function usesShapedMultiRoundCupCreatableRemainingForMeter(
+  stage: StructureStageHubSummary,
+): boolean {
+  return (
+    stage.formatKind === 'Cup' &&
+    (stage.cupShape?.roundCount ?? 0) > 1 &&
+    stage.materialize?.creatableRoundRemainingMatchSlots != null
+  );
+}
+
+export function resolveMatchProductionRemainingCountToCreate(
+  stage: StructureStageHubSummary,
+  gauge: StructureMatchProductionGauge,
+): number {
+  if (usesShapedMultiRoundCupCreatableRemainingForMeter(stage)) {
+    return Math.max(0, stage.materialize!.creatableRoundRemainingMatchSlots!);
+  }
+  return Math.max(0, gauge.capacity - gauge.current);
+}
+
 export function resolveMatchProductionMeterText(
   t: DynamicTranslate,
   gauge: StructureMatchProductionGauge,
   mode: MatchsProductionGaugeMode,
   stage?: Pick<
     StructureStageHubSummary,
-    'compositionEntryCount' | 'compositionCapacity'
+    | 'compositionEntryCount'
+    | 'compositionCapacity'
+    | 'formatKind'
+    | 'cupShape'
+    | 'materialize'
   > | null,
 ): string {
   const code = gauge.messageCode;
@@ -154,7 +178,13 @@ export function resolveMatchProductionMeterText(
   }
 
   const stateKey = `fiche.operational.production.stateMessage.${codeToStateSuffix(code, mode)}`;
-  const remaining = Math.max(0, gauge.capacity - gauge.current);
+  const remaining =
+    stage != null
+      ? resolveMatchProductionRemainingCountToCreate(
+          stage as StructureStageHubSummary,
+          gauge,
+        )
+      : Math.max(0, gauge.capacity - gauge.current);
   const msg = t(stateKey, {
     count: remaining,
     filled: gauge.current,

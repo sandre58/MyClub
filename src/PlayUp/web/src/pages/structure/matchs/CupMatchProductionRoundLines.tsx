@@ -49,7 +49,10 @@ export function CupMatchProductionRoundLines({
             complete ? 'complete' : resolveDrawCtaPoolTone(filled, capacity),
           );
           const roundName =
-            round.name?.trim() || `Tour ${round.cupTreeRoundNumber}`;
+            round.name?.trim() ||
+            t('fiche.operational.production.cupRoundFallbackName', {
+              roundNumber: round.cupTreeRoundNumber,
+            });
           return (
             <li
               key={round.roundId}

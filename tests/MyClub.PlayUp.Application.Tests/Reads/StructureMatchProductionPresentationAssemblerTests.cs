@@ -1139,13 +1139,10 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [stage]);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
-        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should().Be(8);
-        hub.MatchProductionPresentation.PrimaryGauge.Current.Should().Be(1);
-        hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().BeGreaterThan(0);
-        (hub.MatchProductionPresentation.PrimaryGauge.Capacity
-         - hub.MatchProductionPresentation.PrimaryGauge.Current)
-            .Should()
-            .BeGreaterThan(hub.Materialize.CreatableRoundRemainingMatchSlots);
+        CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
+            competition,
+            stage,
+            hub);
     }
 
     [Fact]
