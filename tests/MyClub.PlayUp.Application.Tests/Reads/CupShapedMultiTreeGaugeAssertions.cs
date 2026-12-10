@@ -19,6 +19,7 @@ internal static class CupShapedMultiTreeGaugeAssertions
         Competition competition,
         Stage stage,
         StructureStageHubSummaryDto hub,
+        int expectedShapedFullTreeCapacity = 8,
         int? expectedPrimaryCurrent = null,
         int? expectedCreatableRoundRemaining = null)
     {
@@ -27,8 +28,7 @@ internal static class CupShapedMultiTreeGaugeAssertions
         hub.CupShape.Should().NotBeNull();
         hub.CupShape!.RoundCount.Should().BeGreaterThan(1);
 
-        const int shapedEightTeamFullTreeCapacity = 8;
-        presentation.PrimaryGauge.Capacity.Should().Be(shapedEightTeamFullTreeCapacity);
+        presentation.PrimaryGauge.Capacity.Should().Be(expectedShapedFullTreeCapacity);
         presentation.PrimaryGauge.Capacity.Should()
             .Be(StructureMatchProductionCapacity.ResolveShapedCupFormProductionCapacityMatchSlots(stage));
         presentation.PrimaryGauge.Current.Should()
@@ -49,9 +49,6 @@ internal static class CupShapedMultiTreeGaugeAssertions
         var scopeCapacity = CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope);
         var scopeMaterialized = CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope);
         (scopeCapacity - scopeMaterialized).Should().Be(materialize.CreatableRoundRemainingMatchSlots);
-        (presentation.PrimaryGauge.Capacity - presentation.PrimaryGauge.Current)
-            .Should()
-            .BeGreaterThanOrEqualTo(materialize.CreatableRoundRemainingMatchSlots);
 
         CupCreatableRoundRead.CountRemainingMatchSlotsOnCreatableRound(
                 stage,

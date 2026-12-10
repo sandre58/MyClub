@@ -30,6 +30,7 @@ export function StructureOperationalRatioGauge({
   dense = false,
   layout = 'inline',
   fillVariant = 'default',
+  rootAs = 'div',
 }: {
   current: number;
   capacity: number | null;
@@ -41,7 +42,9 @@ export function StructureOperationalRatioGauge({
   /** `trackOnly` — progress track only; ratio and copy live outside (operational strip). */
   layout?: 'inline' | 'trackOnly';
   fillVariant?: 'default' | 'brand' | 'attention';
+  rootAs?: 'div' | 'span';
 }) {
+  const Root = rootAs;
   const gaugeClass = [
     'structure-operational-gauge',
     'structure-occupancy-meter--compact',
@@ -51,7 +54,7 @@ export function StructureOperationalRatioGauge({
     .join(' ');
   if (unknownCapacity || capacity == null || capacity <= 0) {
     return (
-      <div
+      <Root
         className="structure-operational-gauge structure-operational-gauge--unknown"
         aria-label={ariaLabel}
       >
@@ -65,7 +68,7 @@ export function StructureOperationalRatioGauge({
             {caption}
           </span>
         </OperationalGaugeReadiness>
-      </div>
+      </Root>
     );
   }
 
@@ -73,6 +76,7 @@ export function StructureOperationalRatioGauge({
 
   const meter = (
     <OccupancyMeter
+      as={rootAs}
       current={current}
       capacity={capacity}
       state={state}
@@ -112,9 +116,9 @@ export function StructureOperationalRatioGauge({
 
   if (layout === 'trackOnly') {
     return (
-      <div className={gaugeClass} data-pool-tone={poolTone}>
+      <Root className={gaugeClass} data-pool-tone={poolTone}>
         {meter}
-      </div>
+      </Root>
     );
   }
 

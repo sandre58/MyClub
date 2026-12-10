@@ -1,8 +1,5 @@
 type RatioMessageGaugeTrackMessageKind =
-  | 'info'
-  | 'success'
-  | 'attention'
-  | 'danger';
+  'info' | 'success' | 'attention' | 'danger';
 
 export function ratioMessageGaugeMeterTone(
   kind: RatioMessageGaugeTrackMessageKind,

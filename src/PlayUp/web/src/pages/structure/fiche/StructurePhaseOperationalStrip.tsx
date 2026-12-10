@@ -158,25 +158,27 @@ function RatioAside({
   label,
   poolTone,
   loading,
+  as: Root = 'div',
 }: {
   current: number | null;
   capacity: number | null;
   label: string;
   poolTone: DrawCtaPoolTone;
   loading?: boolean;
+  as?: 'div' | 'span';
 }) {
   if (loading) {
     return (
-      <div className="structure-operational-strip__aside">
+      <Root className="structure-operational-strip__aside">
         <PendingLabel>{label}</PendingLabel>
-      </div>
+      </Root>
     );
   }
 
   const unknown = capacity == null || capacity <= 0 || current == null;
 
   return (
-    <div
+    <Root
       className="structure-operational-strip__aside"
       data-pool-tone={poolTone}
     >
@@ -196,16 +198,24 @@ function RatioAside({
         </span>
       )}
       <span className="structure-operational-strip__ratio-label">{label}</span>
-    </div>
+    </Root>
   );
 }
 
-function MetricRow({ aside, meter }: { aside: ReactNode; meter: ReactNode }) {
+function MetricRow({
+  aside,
+  meter,
+  as: Root = 'div',
+}: {
+  aside: ReactNode;
+  meter: ReactNode;
+  as?: 'div' | 'span';
+}) {
   return (
-    <div className="structure-operational-strip__metric-row">
+    <Root className="structure-operational-strip__metric-row">
       {aside}
-      <div className="structure-operational-strip__metric-main">{meter}</div>
-    </div>
+      <Root className="structure-operational-strip__metric-main">{meter}</Root>
+    </Root>
   );
 }
 
@@ -214,15 +224,17 @@ function MetricGaugeBlock({
   messageKind = 'info',
   gauge,
   footer,
+  phrasingRoot = 'div',
 }: {
   message: ReactNode;
   messageKind?: StripOperationalMessageKind;
   gauge?: ReactNode;
   footer?: ReactNode;
+  phrasingRoot?: 'div' | 'span';
 }) {
   const messageNode =
     typeof message === 'string' ? (
-      <StripOperationalMessage kind={messageKind}>
+      <StripOperationalMessage kind={messageKind} as={phrasingRoot}>
         {message}
       </StripOperationalMessage>
     ) : (
@@ -1405,6 +1417,15 @@ function MatchesColumn({
     ? resolveSwissMatchsGuidance(stage)
     : null;
 
+  const productionGaugePhrasingRoot: 'div' | 'span' =
+    showProduction &&
+    frozenPartial == null &&
+    swissGuidanceOnly == null &&
+    gaugeRatio != null &&
+    cupMatchProductionShowsPerRoundBreakdown(stage)
+      ? 'span'
+      : 'div';
+
   if (showAsideProductionBody) {
     if (frozenPartial != null) {
       productionGauge = (
@@ -1453,8 +1474,10 @@ function MatchesColumn({
     } else if (canShowMetric && gaugeRatio != null) {
       productionGauge = (
         <MetricRow
+          as={productionGaugePhrasingRoot}
           aside={
             <RatioAside
+              as={productionGaugePhrasingRoot}
               current={gaugeRatio.filled}
               capacity={gaugeRatio.capacity}
               label={ratioLabel}
@@ -1463,6 +1486,7 @@ function MatchesColumn({
           }
           meter={
             <MetricGaugeBlock
+              phrasingRoot={productionGaugePhrasingRoot}
               message={matchMeter.text}
               messageKind={matchMeter.kind}
               gauge={
@@ -1473,6 +1497,7 @@ function MatchesColumn({
                   ariaLabel={t('fiche.operational.production.meterAria')}
                   poolTone={productionPoolTone}
                   layout="trackOnly"
+                  rootAs={productionGaugePhrasingRoot}
                 />
               }
             />

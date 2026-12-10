@@ -47,15 +47,18 @@ export function StripOperationalMessage({
   kind = 'info',
   icon,
   children,
+  as: Root = 'div',
 }: {
   kind?: StripOperationalMessageKind;
   icon?: ReactNode;
   children: ReactNode;
+  /** `span` keeps strip messages valid inside a phrasing-only parent (e.g. foldable header). */
+  as?: 'div' | 'span';
 }) {
   const role = kind === 'info' || kind === 'success' ? undefined : 'status';
 
   return (
-    <div
+    <Root
       className="structure-operational-strip__message"
       data-kind={kind}
       role={role}
@@ -69,7 +72,7 @@ export function StripOperationalMessage({
       <span className="structure-operational-strip__message-text">
         {children}
       </span>
-    </div>
+    </Root>
   );
 }
 
