@@ -1575,6 +1575,18 @@ function MatchesColumn({
               const disabled =
                 !matchProductionMaterializeEnabled(stage) ||
                 materializeMutation.isPending;
+              const materializeLabelContent = cupMaterializeCopy?.hint ? (
+                <span className="structure-operational-strip__materialize-btn-copy">
+                  <span className="structure-operational-strip__materialize-btn-label">
+                    {cupMaterializeCopy.label}
+                  </span>
+                  <span className="structure-operational-strip__materialize-btn-hint">
+                    {cupMaterializeCopy.hint}
+                  </span>
+                </span>
+              ) : (
+                (cupMaterializeCopy?.label ?? accessibleName)
+              );
               const button = (
                 <button
                   type="button"
@@ -1584,22 +1596,11 @@ function MatchesColumn({
                   onClick={requestMaterialize}
                 >
                   {materializeMutation.isPending ? (
-                    <PendingLabel>{accessibleName}</PendingLabel>
+                    <PendingLabel>{materializeLabelContent}</PendingLabel>
                   ) : (
                     <>
                       <CreateMatchesIcon size="sm" aria-hidden="true" />
-                      {cupMaterializeCopy?.hint ? (
-                        <span className="structure-operational-strip__materialize-btn-copy">
-                          <span className="structure-operational-strip__materialize-btn-label">
-                            {cupMaterializeCopy.label}
-                          </span>
-                          <span className="structure-operational-strip__materialize-btn-hint">
-                            {cupMaterializeCopy.hint}
-                          </span>
-                        </span>
-                      ) : (
-                        (cupMaterializeCopy?.label ?? accessibleName)
-                      )}
+                      {materializeLabelContent}
                     </>
                   )}
                 </button>

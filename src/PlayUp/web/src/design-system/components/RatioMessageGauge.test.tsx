@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { RatioMessageGauge } from './RatioMessageGauge';
+import { ratioMessageGaugeFillRatio } from './ratioMessageGaugeMeter';
 
 function meterTrack(container: HTMLElement): HTMLElement {
   const meter = container.querySelector('.ds-ratio-message-gauge__meter');
@@ -49,5 +50,10 @@ describe('RatioMessageGauge', () => {
       />,
     );
     expect(meterTrack(container).getAttribute('data-tone')).toBe('success');
+  });
+
+  it('ratioMessageGaugeFillRatio treats zero capacity with progress as full', () => {
+    expect(ratioMessageGaugeFillRatio(0, 0)).toBe(0);
+    expect(ratioMessageGaugeFillRatio(2, 0)).toBe(1);
   });
 });

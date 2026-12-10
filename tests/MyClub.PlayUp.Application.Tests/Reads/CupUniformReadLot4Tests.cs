@@ -241,7 +241,9 @@ public sealed class CupUniformReadLot4Tests
         CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
             competition,
             stage,
-            hub);
+            hub,
+            expectedPrimaryCurrent: 6,
+            expectedCreatableRoundRemaining: 2);
     }
 
     [Fact]
@@ -265,7 +267,9 @@ public sealed class CupUniformReadLot4Tests
         CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
             competition,
             stage,
-            hub);
+            hub,
+            expectedPrimaryCurrent: 7,
+            expectedCreatableRoundRemaining: 1);
     }
 
     [Theory]

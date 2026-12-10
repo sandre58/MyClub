@@ -106,12 +106,7 @@ describe('CupMatchProductionRoundLines', () => {
       .closest('.structure-phase-match-tile__cup-round-line-message');
     expect(huitiemesMessage?.getAttribute('data-kind')).toBe('info');
     expect(huitiemesMessage?.getAttribute('data-pool-tone')).toBeNull();
-    const huitiemesMessageText = huitiemesMessage?.querySelector(
-      '.ds-ratio-message-gauge__message-text',
-    ) as HTMLElement;
-    expect(huitiemesMessageText).toBeTruthy();
-    expect(getComputedStyle(huitiemesMessageText).fontWeight).not.toBe('600');
-    expect(getComputedStyle(huitiemesMessageText).fontWeight).not.toBe('700');
+    expect(huitiemesMessage?.closest('[data-pool-tone]')).toBeNull();
 
     const quartsStatus = screen.getByLabelText('Tour Quarts — matchs créés');
     const quartsLine = quartsStatus.closest(
@@ -130,11 +125,86 @@ describe('CupMatchProductionRoundLines', () => {
     );
     expect(quartsMessage?.getAttribute('data-kind')).toBe('info');
     expect(quartsMessage?.getAttribute('data-pool-tone')).toBeNull();
-    const quartsMessageText = quartsMessage?.querySelector(
-      '.ds-ratio-message-gauge__message-text',
+    expect(quartsMessage?.closest('[data-pool-tone]')).toBeNull();
+  });
+
+  it('renders singular match line when one slot is created', () => {
+    renderWithI18n(
+      <CupMatchProductionRoundLines
+        stage={cupStage({
+          cupTreeRounds: [
+            {
+              cupTreeRoundNumber: 1,
+              roundId: 'r1',
+              name: 'Finale',
+              tieFormat,
+              materializeEligibleCount: 0,
+              materializeCommandEnabled: false,
+              matchSlotCapacity: 1,
+              materializedMatchSlotCount: 1,
+            },
+            {
+              cupTreeRoundNumber: 2,
+              roundId: 'r2',
+              name: 'Petite finale',
+              tieFormat,
+              materializeEligibleCount: 0,
+              materializeCommandEnabled: false,
+              matchSlotCapacity: 1,
+              materializedMatchSlotCount: 0,
+            },
+          ],
+        })}
+      />,
+    );
+    const finaleStatus = screen.getByLabelText('Tour Finale — matchs créés');
+    const finaleLine = finaleStatus.closest(
+      '.structure-phase-match-tile__cup-round-line',
     ) as HTMLElement;
-    expect(quartsMessageText).toBeTruthy();
-    expect(getComputedStyle(quartsMessageText).fontWeight).not.toBe('600');
-    expect(getComputedStyle(quartsMessageText).fontWeight).not.toBe('700');
+    expect(within(finaleLine).getByText('1 / 1 match créé')).toBeTruthy();
+    const finaleMessage = finaleLine.querySelector(
+      '.structure-phase-match-tile__cup-round-line-message',
+    );
+    expect(finaleMessage?.getAttribute('data-kind')).toBe('success');
+    const meter = finaleLine.querySelector('.ds-ratio-message-gauge__meter');
+    expect(meter?.getAttribute('data-tone')).toBe('success');
+  });
+
+  it('uses attention meter tone when capacity is zero but slots were materialized', () => {
+    renderWithI18n(
+      <CupMatchProductionRoundLines
+        stage={cupStage({
+          cupTreeRounds: [
+            {
+              cupTreeRoundNumber: 1,
+              roundId: 'r1',
+              name: 'Huitièmes',
+              tieFormat,
+              materializeEligibleCount: 0,
+              materializeCommandEnabled: false,
+              matchSlotCapacity: 0,
+              materializedMatchSlotCount: 2,
+            },
+            {
+              cupTreeRoundNumber: 2,
+              roundId: 'r2',
+              name: 'Quarts',
+              tieFormat,
+              materializeEligibleCount: 0,
+              materializeCommandEnabled: false,
+              matchSlotCapacity: 2,
+              materializedMatchSlotCount: 0,
+            },
+          ],
+        })}
+      />,
+    );
+    const line = screen
+      .getByLabelText('Tour Huitièmes — matchs créés')
+      .closest('.structure-phase-match-tile__cup-round-line') as HTMLElement;
+    const meter = line.querySelector('.ds-ratio-message-gauge__meter');
+    expect(meter?.getAttribute('data-tone')).toBe('attention');
+    const fill = meter?.querySelector('.ds-meter__fill') as HTMLElement;
+    expect(fill.style.width).toBe('100%');
   });
 });
