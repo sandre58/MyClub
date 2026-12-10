@@ -90,7 +90,20 @@
     "scoreStepHomeUp": "But {{name}}",
     "scoreStepHomeDown": "Retirer un but {{name}}",
     "scoreStepAwayUp": "But {{name}}",
-    "scoreStepAwayDown": "Retirer un but {{name}}"
+    "scoreStepAwayDown": "Retirer un but {{name}}",
+    "confrontation": {
+      "heading": "Confrontation",
+      "legLineFirst": "Aller",
+      "legLineSecond": "Retour",
+      "afterLeg": "Après la manche {{index}}",
+      "aggregateHeading": "Cumul sur les deux manches",
+      "legPending": "Non jouée",
+      "levelAtAggregate": "Égalité au cumul",
+      "awayGoals": "Départage aux buts à l’extérieur : {{name}}",
+      "afterExtraTime": "Après prolongation",
+      "shootoutLine": "Tirs au but {{score}}",
+      "unknownEntry": "Équipe"
+    }
   },
   "sheet": {
     "heading": "Feuille de match",
