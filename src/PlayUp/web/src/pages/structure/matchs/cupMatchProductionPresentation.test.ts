@@ -2,9 +2,12 @@ import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import {
+  cupCreatableRoundHasMaterializedMatches,
   cupMatchProductionShowsPerRoundBreakdown,
+  resolveCupMaterializeButtonCopy,
   resolveCupMaterializeCreatableRoundNames,
   shouldShowCupEntryMaterializedMatchesStartAlert,
+  showsCupEntryPairsPrerequisiteGauge,
 } from './cupMatchProductionPresentation';
 import type {
   StructureMaterialize,
@@ -28,11 +31,19 @@ const tStructure = ((key: string, options?: Record<string, unknown>) => {
 }) as unknown as TFunction<'structure'>;
 
 const tActions = ((key: string, options?: Record<string, unknown>) => {
-  if (options && typeof options.roundNames === 'string') {
-    if (key.includes('Complete')) {
-      return `Compléter les matchs : ${options.roundNames}`;
-    }
-    return `Créer les matchs : ${options.roundNames}`;
+  if (key === 'MaterializeCupTileCreate') {
+    return 'Créer des matchs';
+  }
+  if (key === 'MaterializeCupTileComplete') {
+    return 'Compléter les matchs';
+  }
+  if (
+    key === 'MaterializeCupTileAccessibleName' &&
+    options &&
+    typeof options.label === 'string' &&
+    typeof options.hint === 'string'
+  ) {
+    return `${options.label}, ${options.hint}`;
   }
   return key;
 }) as unknown as TFunction<'actions'>;
@@ -183,7 +194,7 @@ describe('cupMatchProductionPresentation', () => {
     expect(roundNames).toBe('Finale et Petite finale');
     expect(
       matchProductionMaterializeActionLabel(stage, tActions, tStructure),
-    ).toBe('Créer les matchs : Finale et Petite finale');
+    ).toBe('Créer des matchs, Finale et Petite finale');
   });
 
   it('uses the default i18n label when there is no cup tree read model', () => {
@@ -199,7 +210,7 @@ describe('cupMatchProductionPresentation', () => {
     ).toBe('Tour principal');
   });
 
-  it('labels the Complete variant from the creatable round', () => {
+  it('labels the Complete variant from materialized matches on the creatable round', () => {
     const stage = cupStage({
       cupTreeRounds: [
         {
@@ -215,17 +226,218 @@ describe('cupMatchProductionPresentation', () => {
           },
           materializeEligibleCount: 1,
           materializeCommandEnabled: true,
+          materializedMatchSlotCount: 1,
         },
       ],
       materialize: {
         ...materializeBase,
-        labelVariant: 'complete',
+        labelVariant: 'create',
         creatableRoundCupTreeRoundNumber: 2,
       },
     });
     expect(
       matchProductionMaterializeActionLabel(stage, tActions, tStructure),
-    ).toBe('Compléter les matchs : Quarts de finale');
+    ).toBe('Compléter les matchs');
+  });
+
+  const tieFormat = {
+    numberOfLegs: 1,
+    aggregateScoring: false,
+    hasAwayGoalsRule: false,
+    hasTieExtraTime: false,
+    hasTiePenaltyShootout: false,
+  };
+
+  it('uses materializedCount when legacy cups omit cupTreeRounds', () => {
+    const materialize: StructureMaterialize = {
+      ...materializeBase,
+      materializedCount: 2,
+      creatableRoundCupTreeRoundNumber: null,
+    };
+    const stage = cupStage({
+      cupTreeRounds: undefined,
+      materialize,
+    });
+    expect(cupCreatableRoundHasMaterializedMatches(stage, materialize)).toBe(
+      true,
+    );
+    expect(
+      cupCreatableRoundHasMaterializedMatches(
+        cupStage({
+          cupTreeRounds: undefined,
+          materialize: { ...materialize, materializedCount: 0 },
+        }),
+        { ...materialize, materializedCount: 0 },
+      ),
+    ).toBe(false);
+  });
+
+  it('treats creatable round number null on multi-round cups as no creatable scope', () => {
+    const materialize: StructureMaterialize = {
+      ...materializeBase,
+      creatableRoundCupTreeRoundNumber: null,
+      materializedCount: 8,
+    };
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Huitièmes',
+          tieFormat,
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+          materializedMatchSlotCount: 8,
+        },
+        {
+          cupTreeRoundNumber: 2,
+          roundId: 'r2',
+          name: 'Quarts',
+          tieFormat,
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+          materializedMatchSlotCount: 0,
+        },
+      ],
+      materialize,
+    });
+    expect(cupCreatableRoundHasMaterializedMatches(stage, materialize)).toBe(
+      false,
+    );
+  });
+
+  it('uses Create without round hint for a single-round cup with no materialized matches', () => {
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Tour unique',
+          tieFormat,
+          materializeEligibleCount: 4,
+          materializeCommandEnabled: true,
+          materializedMatchSlotCount: 0,
+        },
+      ],
+      materialize: {
+        ...materializeBase,
+        creatableRoundCupTreeRoundNumber: 1,
+      },
+    });
+    const copy = resolveCupMaterializeButtonCopy(
+      stage,
+      stage.materialize!,
+      tActions,
+      tStructure,
+    );
+    expect(copy.label).toBe('Créer des matchs');
+    expect(copy.hint).toBeNull();
+    expect(copy.accessibleName).toBe('Créer des matchs');
+  });
+
+  it('uses Complete without round hint for a single-round cup with materialized matches', () => {
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Tour unique',
+          tieFormat,
+          materializeEligibleCount: 4,
+          materializeCommandEnabled: true,
+          materializedMatchSlotCount: 2,
+        },
+      ],
+      materialize: {
+        ...materializeBase,
+        creatableRoundCupTreeRoundNumber: 1,
+      },
+    });
+    const copy = resolveCupMaterializeButtonCopy(
+      stage,
+      stage.materialize!,
+      tActions,
+      tStructure,
+    );
+    expect(copy.label).toBe('Compléter les matchs');
+    expect(copy.hint).toBeNull();
+    expect(copy.accessibleName).toBe('Compléter les matchs');
+  });
+
+  it('uses Create with round hint for a multi-round cup with an empty creatable round', () => {
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Huitièmes',
+          tieFormat,
+          materializeEligibleCount: 4,
+          materializeCommandEnabled: true,
+          materializedMatchSlotCount: 0,
+        },
+        {
+          cupTreeRoundNumber: 2,
+          roundId: 'r2',
+          name: 'Quarts',
+          tieFormat,
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+          materializedMatchSlotCount: 0,
+        },
+      ],
+      materialize: {
+        ...materializeBase,
+        creatableRoundCupTreeRoundNumber: 1,
+      },
+    });
+    const copy = resolveCupMaterializeButtonCopy(
+      stage,
+      stage.materialize!,
+      tActions,
+      tStructure,
+    );
+    expect(copy.label).toBe('Créer des matchs');
+    expect(copy.hint).toBe('Huitièmes');
+    expect(copy.accessibleName).toBe('Créer des matchs, Huitièmes');
+  });
+
+  it('uses Complete with round hint for a multi-round cup with a started creatable round', () => {
+    const stage = cupStage({
+      cupTreeRounds: [
+        {
+          cupTreeRoundNumber: 1,
+          roundId: 'r1',
+          name: 'Huitièmes',
+          tieFormat,
+          materializeEligibleCount: 4,
+          materializeCommandEnabled: true,
+          materializedMatchSlotCount: 1,
+        },
+        {
+          cupTreeRoundNumber: 2,
+          roundId: 'r2',
+          name: 'Quarts',
+          tieFormat,
+          materializeEligibleCount: 0,
+          materializeCommandEnabled: false,
+          materializedMatchSlotCount: 0,
+        },
+      ],
+      materialize: {
+        ...materializeBase,
+        creatableRoundCupTreeRoundNumber: 1,
+      },
+    });
+    const copy = resolveCupMaterializeButtonCopy(
+      stage,
+      stage.materialize!,
+      tActions,
+      tStructure,
+    );
+    expect(copy.label).toBe('Compléter les matchs');
+    expect(copy.hint).toBe('Huitièmes');
+    expect(copy.accessibleName).toBe('Compléter les matchs, Huitièmes');
   });
 
   it('does not join a third-place round when the server has not enabled it', () => {
@@ -324,6 +536,54 @@ describe('cupMatchProductionPresentation', () => {
       },
     });
     expect(shouldShowCupEntryMaterializedMatchesStartAlert(stage)).toBe(true);
+  });
+
+  it('hides the entry start alert when the entry pairs prerequisite gauge is visible', () => {
+    const stage = cupStage({
+      lifecycle: {
+        transition: {
+          code: 'StartStage',
+          enabled: false,
+          disabledReasonCode: 'IncompleteEntryRound',
+        },
+        cancelStartTransition: { code: null, enabled: false },
+        revertTransition: { code: null, enabled: false },
+      },
+      matchProductionPresentation: {
+        productionVisible: true,
+        showPrimaryGauge: true,
+        primaryGaugeMode: 'materialized',
+        primaryGauge: {
+          current: 0,
+          capacity: 8,
+          messageCode: 'Partial',
+          messageKind: 'info',
+        },
+        prerequisiteGauge: {
+          current: 1,
+          capacity: 4,
+          messageCode: 'PrerequisiteCupEntryRound',
+          messageKind: 'danger',
+        },
+        frozenPartial: null,
+        followUp: null,
+        materialize: {
+          visible: true,
+          enabled: false,
+          commandCode: 'MaterializeFromOccupiedSlots',
+          labelVariant: 'create',
+          disabledReason: null,
+        },
+        dematerialize: {
+          visible: false,
+          enabled: false,
+          disabledReason: null,
+          scope: null,
+        },
+      },
+    });
+    expect(showsCupEntryPairsPrerequisiteGauge(stage)).toBe(true);
+    expect(shouldShowCupEntryMaterializedMatchesStartAlert(stage)).toBe(false);
   });
 
   it('hides the entry start alert when Start is blocked for another reason', () => {

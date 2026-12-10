@@ -1628,7 +1628,7 @@ describe('StructurePhaseOperationalStrip', () => {
         ).toBeInTheDocument();
         expect(
           within(matchesSection).getByRole('button', {
-            name: /Créer les matchs/i,
+            name: /Créer des matchs/i,
           }),
         ).toBeDisabled();
       });
@@ -1651,7 +1651,7 @@ describe('StructurePhaseOperationalStrip', () => {
         const matchesSection = document.getElementById('operational-matchs')!;
         expect(
           within(matchesSection).getByRole('button', {
-            name: /Créer les matchs/i,
+            name: /Compléter les matchs/i,
           }),
         ).toBeInTheDocument();
         expect(

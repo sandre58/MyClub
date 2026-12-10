@@ -19,8 +19,8 @@ import type { StripOperationalMessageKind } from '../fiche/structureOperationalS
 import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
 import { operationalStripPoolTone } from '../fiche/structureOperationalCopy';
 import {
-  formatCupMaterializeActionLabel,
-  resolveCupMaterializeCreatableRoundNames,
+  type CupMaterializeButtonCopy,
+  resolveCupMaterializeButtonCopy,
 } from './cupMatchProductionPresentation';
 export type MatchsProductionGaugeMode = 'materialized' | 'determined';
 const MATERIALIZE_DISABLED_REASONS = new Set([
@@ -131,13 +131,37 @@ export function resolveMatchProductionFollowUpText(
   return t('fiche.operational.production.statusUnknown');
 }
 
+export function usesShapedMultiRoundCupCreatableRemainingForMeter(
+  stage: StructureStageHubSummary,
+): boolean {
+  return (
+    stage.formatKind === 'Cup' &&
+    (stage.cupShape?.roundCount ?? 0) > 1 &&
+    stage.materialize?.creatableRoundRemainingMatchSlots != null
+  );
+}
+
+export function resolveMatchProductionRemainingCountToCreate(
+  stage: StructureStageHubSummary,
+  gauge: StructureMatchProductionGauge,
+): number {
+  if (usesShapedMultiRoundCupCreatableRemainingForMeter(stage)) {
+    return Math.max(0, stage.materialize!.creatableRoundRemainingMatchSlots!);
+  }
+  return Math.max(0, gauge.capacity - gauge.current);
+}
+
 export function resolveMatchProductionMeterText(
   t: DynamicTranslate,
   gauge: StructureMatchProductionGauge,
   mode: MatchsProductionGaugeMode,
   stage?: Pick<
     StructureStageHubSummary,
-    'compositionEntryCount' | 'compositionCapacity'
+    | 'compositionEntryCount'
+    | 'compositionCapacity'
+    | 'formatKind'
+    | 'cupShape'
+    | 'materialize'
   > | null,
 ): string {
   const code = gauge.messageCode;
@@ -154,7 +178,13 @@ export function resolveMatchProductionMeterText(
   }
 
   const stateKey = `fiche.operational.production.stateMessage.${codeToStateSuffix(code, mode)}`;
-  const remaining = Math.max(0, gauge.capacity - gauge.current);
+  const remaining =
+    stage != null
+      ? resolveMatchProductionRemainingCountToCreate(
+          stage as StructureStageHubSummary,
+          gauge,
+        )
+      : Math.max(0, gauge.capacity - gauge.current);
   const msg = t(stateKey, {
     count: remaining,
     filled: gauge.current,
@@ -280,6 +310,23 @@ export function matchProductionMaterializeCommandCode(
   );
 }
 
+export function matchProductionCupMaterializeButtonCopy(
+  stage: StructureStageHubSummary,
+  tActions: TFunction<'actions'>,
+  tStructure: TFunction<'structure'>,
+): CupMaterializeButtonCopy | null {
+  const materialize = stage.materialize;
+  if (stage.formatKind !== 'Cup' || materialize == null) {
+    return null;
+  }
+  return resolveCupMaterializeButtonCopy(
+    stage,
+    materialize,
+    tActions,
+    tStructure,
+  );
+}
+
 export function matchProductionMaterializeActionLabel(
   stage: StructureStageHubSummary,
   tActions: TFunction<'actions'>,
@@ -291,13 +338,13 @@ export function matchProductionMaterializeActionLabel(
     action?.commandCode ?? materialize?.commandCode ?? 'MaterializeMatches';
   const labelVariant =
     action?.labelVariant ?? materialize?.labelVariant ?? 'create';
-  if (stage.formatKind === 'Cup' && materialize) {
-    const roundNames = resolveCupMaterializeCreatableRoundNames(
-      stage,
-      materialize,
-      tStructure,
-    );
-    return formatCupMaterializeActionLabel(tActions, materialize, roundNames);
+  const cupCopy = matchProductionCupMaterializeButtonCopy(
+    stage,
+    tActions,
+    tStructure,
+  );
+  if (cupCopy != null) {
+    return cupCopy.accessibleName;
   }
   const complete = labelVariant === 'complete';
   if (commandCode === 'MaterializeFromOccupiedSlots') {

@@ -216,16 +216,29 @@ internal static class StructureMatchProductionPresentationAssembler
                 GaugeModeMaterialized);
         }
 
-        var capacity = StructureMatchProductionCapacity.ResolveProductionCapacityMatchSlots(
-            materialize,
-            input.FormatKind,
-            legs,
-            input.Competition,
-            input.Stage,
-            input.CompetitionStages);
-        var current = input.FormatKind == StructureFormatKind.Cup
-            ? StructureMatchProductionCapacity.ResolveCreatableRoundMaterializedMatchSlots(input.Stage)
-            : input.AttachedMatchCount;
+        int capacity;
+        int current;
+        if (input.FormatKind == StructureFormatKind.Cup
+            && StructureMatchProductionCapacity.UsesShapedMultiRoundCupFullTreePrimaryGauge(input.Stage))
+        {
+            capacity = StructureMatchProductionCapacity.ResolveShapedCupFormProductionCapacityMatchSlots(
+                input.Stage);
+            current = CupCreatableRoundRead.CountFullTreeMaterializedMatchSlots(input.Stage);
+        }
+        else
+        {
+            capacity = StructureMatchProductionCapacity.ResolveProductionCapacityMatchSlots(
+                materialize,
+                input.FormatKind,
+                legs,
+                input.Competition,
+                input.Stage,
+                input.CompetitionStages);
+            current = input.FormatKind == StructureFormatKind.Cup
+                ? StructureMatchProductionCapacity.ResolveCreatableRoundMaterializedMatchSlots(input.Stage)
+                : input.AttachedMatchCount;
+        }
+
         var (code, kind) = ResolveMaterializedMessage(
             input,
             materialize,

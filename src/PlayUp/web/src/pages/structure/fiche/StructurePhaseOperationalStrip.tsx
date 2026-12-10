@@ -66,7 +66,8 @@ import {
   scheduleQueryRefresh,
   scheduleStructureRefresh,
 } from '../structureInvalidation';
-import { CupMatchProductionRoundLines } from '../matchs/CupMatchProductionRoundLines';
+import { CupMatchProductionFoldableSection } from '../matchs/CupMatchProductionFoldableSection';
+import { cupMatchProductionShowsPerRoundBreakdown } from '../matchs/cupMatchProductionPresentation';
 import { shouldShowCupEntryMaterializedMatchesStartAlert } from '../matchs/cupMatchProductionPresentation';
 import { StructureMatchPhaseProgressGauge } from '../matchs/StructureMatchPhaseProgressGauge';
 import {
@@ -92,6 +93,7 @@ import {
   matchProductionDematerializeScope,
   matchProductionDematerializeVisible,
   matchProductionDematerializeDisabledCaption,
+  matchProductionCupMaterializeButtonCopy,
   matchProductionMaterializeActionLabel,
   matchProductionMaterializeCommandCode,
   matchProductionMaterializeDisabledCaption,
@@ -1563,7 +1565,9 @@ function MatchesColumn({
       <>
         {showMaterializeCta
           ? (() => {
-              const label = matchProductionMaterializeActionLabel(
+              const cupMaterializeCopy =
+                matchProductionCupMaterializeButtonCopy(stage, tActions, t);
+              const accessibleName = matchProductionMaterializeActionLabel(
                 stage,
                 tActions,
                 t,
@@ -1576,14 +1580,26 @@ function MatchesColumn({
                   type="button"
                   className={materializeBtnClass}
                   disabled={disabled}
+                  aria-label={accessibleName}
                   onClick={requestMaterialize}
                 >
                   {materializeMutation.isPending ? (
-                    <PendingLabel>{label}</PendingLabel>
+                    <PendingLabel>{accessibleName}</PendingLabel>
                   ) : (
                     <>
-                      <CreateMatchesIcon size="sm" />
-                      {label}
+                      <CreateMatchesIcon size="sm" aria-hidden="true" />
+                      {cupMaterializeCopy?.hint ? (
+                        <span className="structure-operational-strip__materialize-btn-copy">
+                          <span className="structure-operational-strip__materialize-btn-label">
+                            {cupMaterializeCopy.label}
+                          </span>
+                          <span className="structure-operational-strip__materialize-btn-hint">
+                            {cupMaterializeCopy.hint}
+                          </span>
+                        </span>
+                      ) : (
+                        (cupMaterializeCopy?.label ?? accessibleName)
+                      )}
                     </>
                   )}
                 </button>
@@ -1649,9 +1665,19 @@ function MatchesColumn({
       </>
     ) : null;
 
-  const cupRoundLines = showProduction ? (
-    <CupMatchProductionRoundLines stage={stage} />
-  ) : null;
+  const cupProductionFoldable =
+    showProduction &&
+    productionGauge != null &&
+    frozenPartial == null &&
+    swissGuidanceOnly == null &&
+    gaugeRatio != null &&
+    cupMatchProductionShowsPerRoundBreakdown(stage);
+
+  const productionGaugeBlock = cupProductionFoldable ? (
+    <CupMatchProductionFoldableSection stage={stage} gauge={productionGauge} />
+  ) : (
+    productionGauge
+  );
 
   const entryMaterializedMatchesStartAlert =
     shouldShowCupEntryMaterializedMatchesStartAlert(stage) ? (
@@ -1726,8 +1752,7 @@ function MatchesColumn({
     if (asideMatchsTile) {
       matchesContent = (
         <>
-          {productionGauge}
-          {cupRoundLines}
+          {productionGaugeBlock}
           {entryMaterializedMatchesStartAlert}
           {asideCompactProblemSlot}
           {productionErrors}
@@ -1750,8 +1775,7 @@ function MatchesColumn({
     } else {
       matchesContent = (
         <>
-          {productionGauge}
-          {cupRoundLines}
+          {productionGaugeBlock}
           {entryMaterializedMatchesStartAlert}
           {followUpMessage}
           {productionErrors}
