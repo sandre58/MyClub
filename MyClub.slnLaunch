@@ -1,0 +1,16 @@
+[
+  {
+    "Name": "PlayUp Host + Web",
+    "Projects": [
+      {
+        "Path": "src\\PlayUp\\MyClub.PlayUp.Host\\MyClub.PlayUp.Host.csproj",
+        "Action": "Start",
+        "DebugTarget": "MyClub.PlayUp.Host"
+      },
+      {
+        "Path": "src\\PlayUp\\web\\MyClub.PlayUp.Web.esproj",
+        "Action": "StartWithoutDebugging"
+      }
+    ]
+  }
+]
