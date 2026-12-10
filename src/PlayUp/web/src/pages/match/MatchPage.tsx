@@ -48,6 +48,7 @@ import { adjustRunningScore } from './matchGoalsHelpers';
 import { MatchGoalsPanel } from './MatchGoalsPanel';
 import { MatchSheetPanel } from './MatchSheetPanel';
 import { MatchSubstitutionsPanel } from './MatchSubstitutionsPanel';
+import { MatchConfrontationPanel } from './MatchConfrontationPanel';
 import './matches.css';
 
 /**
@@ -256,9 +257,9 @@ function MatchDetailView({
                 {stageName}
               </MatchHeroMetaItem>
             ) : null}
-            {data.legIndex != null && data.legIndex > 1 ? (
+            {data.confrontation != null ? (
               <MatchHeroMetaItem icon={<CalendarIcon size="sm" />}>
-                {t('detail.leg', { index: data.legIndex })}
+                {t('detail.leg', { index: data.confrontation.viewingLegIndex })}
               </MatchHeroMetaItem>
             ) : null}
           </>
@@ -284,6 +285,10 @@ function MatchDetailView({
         <p className="match-detail__caption">
           {t('detail.scoreCaptionOfficial')}
         </p>
+      ) : null}
+
+      {data.confrontation != null ? (
+        <MatchConfrontationPanel confrontation={data.confrontation} />
       ) : null}
 
       <div className="ds-grid-2 ds-grid-2--major">

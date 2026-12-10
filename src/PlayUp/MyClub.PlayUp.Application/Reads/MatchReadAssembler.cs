@@ -5,9 +5,11 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -121,8 +123,13 @@ public static class MatchReadAssembler
     /// <param name="match">Loaded match.</param>
     /// <param name="competition">Competition for display names.</param>
     /// <param name="stage">Owning stage when loaded; otherwise <see langword="null"/>.</param>
+    /// <param name="fixtureMatches">Sibling matches for the same fixture when loaded by the read pipeline.</param>
     /// <returns>The assembled detail.</returns>
-    public static MatchDetailDto AssembleDetail(Match match, Competition competition, Stage? stage)
+    public static MatchDetailDto AssembleDetail(
+        Match match,
+        Competition competition,
+        Stage? stage,
+        IReadOnlyList<Match>? fixtureMatches = null)
     {
         ArgumentNullException.ThrowIfNull(match);
         ArgumentNullException.ThrowIfNull(competition);
@@ -134,6 +141,7 @@ public static class MatchReadAssembler
         Guid? resourceId = null;
         Guid? fixtureId = null;
         int? legIndex = null;
+        MatchConfrontationDto? confrontation = null;
 
         if (stage is null)
         {
@@ -144,7 +152,8 @@ public static class MatchReadAssembler
                 legIndex,
                 scheduledAt,
                 resourceId,
-                origin);
+                origin,
+                confrontation);
         }
 
         ResolveCalendarPlacement(stage, match.Id, out scheduledAt, out resourceId);
@@ -158,11 +167,13 @@ public static class MatchReadAssembler
                 legIndex,
                 scheduledAt,
                 resourceId,
-                origin);
+                origin,
+                confrontation);
         }
 
         fixtureId = found.FixtureId.Value;
         legIndex = found.LegIndex;
+        confrontation = TryAssembleConfrontation(stage, found.FixtureId, match, entries, fixtureMatches);
 
         return BuildDetail(
             match,
@@ -171,7 +182,8 @@ public static class MatchReadAssembler
             legIndex,
             scheduledAt,
             resourceId,
-            origin);
+            origin,
+            confrontation);
     }
 
     /// <summary>
@@ -230,6 +242,34 @@ public static class MatchReadAssembler
     private static MatchScoreDto? MapRunningScore(RunningScore? runningScore) =>
         runningScore is { } score ? new MatchScoreDto(score.HomeGoals, score.AwayGoals) : null;
 
+    private static MatchConfrontationDto? TryAssembleConfrontation(
+        Stage stage,
+        FixtureId fixtureId,
+        Match match,
+        IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
+        IReadOnlyList<Match>? fixtureMatches)
+    {
+        var fixture = stage.FindFixture(fixtureId);
+        if (fixture is null)
+        {
+            return null;
+        }
+
+        var round = stage.Rounds.FirstOrDefault(r => r.Fixtures.Any(f => f.Id.Equals(fixture.Id)));
+        var tieFormat = round is null
+            ? Stage.ResolveEffectiveDefault(stage.Regulation)
+            : Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
+
+        var matchesForFixture = fixtureMatches ?? [match];
+        return MatchConfrontationReadAssembler.TryAssemble(
+            stage,
+            fixture,
+            match,
+            matchesForFixture,
+            tieFormat,
+            entries);
+    }
+
     private static MatchDetailDto BuildDetail(
         Match match,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
@@ -237,7 +277,8 @@ public static class MatchReadAssembler
         int? legIndex,
         DateTimeOffset? scheduledAt,
         Guid? resourceId,
-        MatchSlotOrigin origin = default) =>
+        MatchSlotOrigin origin = default,
+        MatchConfrontationDto? confrontation = null) =>
         new(
             match.Id.Value,
             match.CompetitionId.Value,
@@ -255,7 +296,8 @@ public static class MatchReadAssembler
             MapDeclaredParticipations(match, entries),
             MapRecordedGoals(match, entries),
             MapRecordedSubstitutions(match, entries),
-            MapRecordedDisciplinaryEvents(match, entries));
+            MapRecordedDisciplinaryEvents(match, entries),
+            confrontation);
 
     private static IReadOnlyList<DeclaredParticipationDto> MapDeclaredParticipations(
         Match match,

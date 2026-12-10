@@ -381,6 +381,73 @@ describe('MatchPage', () => {
     expect(fetchMatch.mock.calls.length).toBeGreaterThan(callsBeforeClick);
   });
 
+  it('two-leg confrontation shows leg badge and confrontation panel', async () => {
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      baseMatch({
+        confrontation: {
+          viewingLegIndex: 2,
+          legs: [
+            {
+              legIndex: 1,
+              matchId: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+              score: { homeGoals: 2, awayGoals: 0 },
+              resultType: 'Played',
+              extraTimePlayed: false,
+              shootout: null,
+            },
+            {
+              legIndex: 2,
+              matchId,
+              score: null,
+              resultType: null,
+              extraTimePlayed: false,
+              shootout: null,
+            },
+          ],
+          aggregate: {
+            firstEntryId: 'home',
+            secondEntryId: 'away',
+            firstEntryDisplayName: 'Alpha',
+            secondEntryDisplayName: 'Beta',
+            firstEntryGoals: 2,
+            secondEntryGoals: 0,
+            completedLegCount: 1,
+            firstEntryAwayGoals: null,
+            secondEntryAwayGoals: null,
+            tie: null,
+          },
+        },
+      }),
+    );
+
+    renderMatchPage();
+
+    expect(
+      await screen.findByRole('heading', { name: 'Confrontation' }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Manche 2').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/Après la manche 1/)).toBeInTheDocument();
+    const confrontationPanel = screen.getByRole('heading', {
+      name: 'Confrontation',
+    }).parentElement;
+    expect(confrontationPanel).toHaveTextContent('2–0');
+    expect(confrontationPanel).toHaveTextContent('Alpha');
+  });
+
+  it('does not show confrontation block when absent from the detail', async () => {
+    vi.mocked(fetchMatchDetail).mockResolvedValue(
+      baseMatch({ confrontation: null }),
+    );
+
+    renderMatchPage();
+
+    await screen.findByRole('heading', { name: 'Alpha vs Beta' });
+    expect(
+      screen.queryByRole('heading', { name: 'Confrontation' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Manche 1')).not.toBeInTheDocument();
+  });
+
   it('Finished: official score, no Cup progression, no GUIDs', async () => {
     vi.mocked(fetchMatchDetail).mockResolvedValue(
       baseMatch({

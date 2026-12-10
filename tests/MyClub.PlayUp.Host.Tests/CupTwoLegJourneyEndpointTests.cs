@@ -73,6 +73,30 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
             finishLeg1.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
+        using (var leg1DetailAfterFirstLeg = await client.GetAsync($"/matches/{legs.Leg1MatchId}"))
+        {
+            leg1DetailAfterFirstLeg.StatusCode.Should().Be(HttpStatusCode.OK);
+            var leg1Detail = await leg1DetailAfterFirstLeg.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
+            leg1Detail!.Confrontation.Should().NotBeNull();
+            leg1Detail.Confrontation!.ViewingLegIndex.Should().Be(1);
+            leg1Detail.Confrontation.Aggregate.Should().NotBeNull();
+            leg1Detail.Confrontation.Aggregate!.CompletedLegCount.Should().Be(1);
+            leg1Detail.Confrontation.Aggregate.FirstEntryGoals.Should().Be(2);
+            leg1Detail.Confrontation.Aggregate.SecondEntryGoals.Should().Be(0);
+            leg1Detail.Confrontation.Aggregate.Tie.Should().BeNull();
+        }
+
+        using (var leg2DetailBeforeReturn = await client.GetAsync($"/matches/{legs.Leg2MatchId}"))
+        {
+            leg2DetailBeforeReturn.StatusCode.Should().Be(HttpStatusCode.OK);
+            var leg2Open = await leg2DetailBeforeReturn.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
+            leg2Open!.Confrontation.Should().NotBeNull();
+            leg2Open.Confrontation!.ViewingLegIndex.Should().Be(2);
+            leg2Open.Confrontation.Aggregate!.CompletedLegCount.Should().Be(1);
+            leg2Open.Confrontation.Aggregate.FirstEntryGoals.Should().Be(2);
+            leg2Open.Confrontation.Aggregate.SecondEntryGoals.Should().Be(0);
+        }
+
         using (var startLeg2 = await client.PostAsync($"/matches/{legs.Leg2MatchId}/start", null))
         {
             startLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -84,6 +108,18 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
                    new FinishMatchRequest(ResultType.Played, 1, 0)))
         {
             finishLeg2.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using (var leg2DetailAfterReturn = await client.GetAsync($"/matches/{legs.Leg2MatchId}"))
+        {
+            leg2DetailAfterReturn.StatusCode.Should().Be(HttpStatusCode.OK);
+            var leg2Finished = await leg2DetailAfterReturn.Content.ReadFromJsonAsync<MatchDetailDto>(HostJson.Options);
+            var agg = leg2Finished!.Confrontation!.Aggregate;
+            agg.Should().NotBeNull();
+            agg!.CompletedLegCount.Should().Be(2);
+            agg.FirstEntryGoals.Should().Be(2);
+            agg.SecondEntryGoals.Should().Be(1);
+            agg.Tie.Should().BeNull();
         }
 
         using var progression = await client.PostAsync(
