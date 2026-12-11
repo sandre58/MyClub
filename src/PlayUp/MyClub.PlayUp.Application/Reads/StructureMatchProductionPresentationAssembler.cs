@@ -353,11 +353,45 @@ internal static class StructureMatchProductionPresentationAssembler
 
         if (input is { HasDrawRules: true, DrawExecutionBadge: StructureDrawExecutionBadge.Applied })
         {
-            return MessageKindDanger;
+            return input.FormatKind == StructureFormatKind.Cup
+                ? ResolveCupPartialMaterializationMessageKind(input, current)
+                : MessageKindDanger;
         }
 
         materialize ??= input.Materialize;
-        return StructurePlaceOccupancyIssues.IsSlotFeedAwaitingDraw(input.HasDrawRules, input.DrawExecutionBadge) && input.FormatKind == StructureFormatKind.Cup ? MessageKindInfo : input is { FormatKind: StructureFormatKind.Cup, Stage.Status: StageStatus.Ready } && materialize?.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots && capacity > current ? MessageKindDanger : current == 0 ? MessageKindInfo : MessageKindAttention;
+        if (StructurePlaceOccupancyIssues.IsSlotFeedAwaitingDraw(input.HasDrawRules, input.DrawExecutionBadge)
+            && input.FormatKind == StructureFormatKind.Cup)
+        {
+            return MessageKindInfo;
+        }
+
+        if (input is { FormatKind: StructureFormatKind.Cup, Stage.Status: StageStatus.Ready }
+            && materialize?.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
+            && capacity > current)
+        {
+            return ResolveCupPartialMaterializationMessageKind(input, current);
+        }
+
+        return current == 0 ? MessageKindInfo : MessageKindAttention;
+    }
+
+    private static string ResolveCupPartialMaterializationMessageKind(Input input, int current) =>
+        IsStartBlockedForMatchProductionSeverity(input.Lifecycle)
+            ? MessageKindDanger
+            : current == 0 ? MessageKindInfo : MessageKindAttention;
+
+    private static bool IsStartBlockedForMatchProductionSeverity(StructureStageLifecycleDto? lifecycle)
+    {
+        var transition = lifecycle?.Transition;
+        if (transition is not { Code: OverviewAssembler.ActionStartStage, Enabled: false })
+        {
+            return false;
+        }
+
+        var reason = transition.DisabledReasonCode;
+        return reason is not (
+            StructureStageLifecycleAssembler.DisabledCompetitionClosed
+            or StructureStageLifecycleAssembler.DisabledConstructionFrozen);
     }
 
     private static string ResolveNoDeterminedConfrontationsMessageKind(Input input) =>

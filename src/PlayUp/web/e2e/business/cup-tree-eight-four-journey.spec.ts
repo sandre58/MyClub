@@ -265,6 +265,15 @@ test.describe('Coupe multi-tours — parcours 8 × 4 (Host + PostgreSQL)', () =>
     );
     await clickCreateMatchesInMatchesTile(page);
 
+    const matchesRegion = page.getByRole('region', { name: 'Matchs' });
+    const matchesAside = matchesRegion.locator(
+      '.structure-operational-strip__aside[data-pool-tone]',
+    );
+    await expect(matchesAside).toHaveAttribute(
+      'data-pool-tone',
+      /^(attention|partial)$/,
+    );
+
     expect(
       (await findFixtureMatchIds(request, startShell.stageId, 'P1')).length,
     ).toBeGreaterThan(0);
