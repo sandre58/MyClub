@@ -863,7 +863,11 @@
       "pairingsAria": "Proposed pairings for the round",
       "createRound": "Create round",
       "creating": "Creating…",
-      "stalePairingsMessage": "Pairings changed since this preview. Review the updated preview before creating the round."
+      "stalePairingsMessage": "Pairings changed since this preview. Review the updated preview before creating the round.",
+      "standingRank": "#{{rank}}",
+      "standingPoints_one": "{{count}} pt",
+      "standingPoints_other": "{{count}} pts",
+      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}"
     },
     "swissGuidance": {
       "readyNoRounds": "Rounds will be created progressively after the stage starts.",

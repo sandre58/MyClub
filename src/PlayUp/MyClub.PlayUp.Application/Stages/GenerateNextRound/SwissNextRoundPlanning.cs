@@ -39,7 +39,7 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPairing(competition, stage, existingMatches, participants));
+            participants => TryBuildPlan(competition, stage, existingMatches, participants).Pairing);
     }
 
     /// <summary>
@@ -57,7 +57,7 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPairing(competition, stage, existingMatches, participants));
+            participants => TryBuildPlan(competition, stage, existingMatches, participants).Pairing);
     }
 
     private static SwissGenerateNextRoundEvaluation EvaluateCore(
@@ -142,9 +142,9 @@ public static class SwissNextRoundPlanning
     }
 
     /// <summary>
-    /// Builds the pairing plan after structural preconditions hold.
+    /// Builds pairing and standings from the same calculation after structural preconditions hold.
     /// </summary>
-    public static SwissPairingResult BuildPairing(
+    public static SwissNextRoundPlan BuildPlan(
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
@@ -155,8 +155,18 @@ public static class SwissNextRoundPlanning
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(participants);
 
-        return TryBuildPairing(competition, stage, existingMatches, participants);
+        return TryBuildPlan(competition, stage, existingMatches, participants);
     }
+
+    /// <summary>
+    /// Builds the pairing plan after structural preconditions hold.
+    /// </summary>
+    public static SwissPairingResult BuildPairing(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Match> existingMatches,
+        IReadOnlyList<EntryId> participants) =>
+        BuildPlan(competition, stage, existingMatches, participants).Pairing;
 
     /// <summary>
     /// Computes a deterministic fingerprint from round index and pairing content.
@@ -267,7 +277,7 @@ public static class SwissNextRoundPlanning
         return IsSwissRoundFullyFinished(stage, previousRound, attached);
     }
 
-    private static SwissPairingResult TryBuildPairing(
+    private static SwissNextRoundPlan TryBuildPlan(
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
@@ -288,15 +298,19 @@ public static class SwissNextRoundPlanning
             .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))
             .ToArray();
 
+        var hasFinishedMatches = attached.Values.Any(match => match.Status == MatchStatus.Finished);
+
         var playedPairs = CollectPlayedPairs(attached);
         var byeCounts = participants.ToDictionary(id => id, stage.CountSwissByes);
         var homeCounts = CollectHomeCounts(attached);
 
-        return SwissPairingEngine.BuildPairings(
+        var pairing = SwissPairingEngine.BuildPairings(
             new SwissPairingRequest(swissStandings, playedPairs, byeCounts, homeCounts));
+
+        return new SwissNextRoundPlan(pairing, swissStandings, hasFinishedMatches);
     }
 
-    private static SwissPairingResult TryBuildPairing(
+    private static SwissNextRoundPlan TryBuildPlan(
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> existingMatches,
@@ -317,12 +331,16 @@ public static class SwissNextRoundPlanning
             .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))
             .ToArray();
 
+        var hasFinishedMatches = attached.Values.Any(match => match.Status == MatchStatus.Finished);
+
         var playedPairs = CollectPlayedPairs(attached);
         var byeCounts = participants.ToDictionary(id => id, stage.CountSwissByes);
         var homeCounts = CollectHomeCounts(attached);
 
-        return SwissPairingEngine.BuildPairings(
+        var pairing = SwissPairingEngine.BuildPairings(
             new SwissPairingRequest(swissStandings, playedPairs, byeCounts, homeCounts));
+
+        return new SwissNextRoundPlan(pairing, swissStandings, hasFinishedMatches);
     }
 
     private static Dictionary<MatchId, Match> IndexAttachedMatches(

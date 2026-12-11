@@ -863,7 +863,11 @@
       "pairingsAria": "Appariements proposés pour le tour",
       "createRound": "Créer le tour",
       "creating": "Création…",
-      "stalePairingsMessage": "Les appariements ont changé depuis l’aperçu. Vérifiez le nouvel aperçu avant de créer le tour."
+      "stalePairingsMessage": "Les appariements ont changé depuis l’aperçu. Vérifiez le nouvel aperçu avant de créer le tour.",
+      "standingRank": "{{rank}}ᵉ",
+      "standingPoints_one": "{{count}} pt",
+      "standingPoints_other": "{{count}} pts",
+      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}"
     },
     "swissGuidance": {
       "readyNoRounds": "Les tours seront générés progressivement après le démarrage de la phase.",

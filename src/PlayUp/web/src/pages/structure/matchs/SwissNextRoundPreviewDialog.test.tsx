@@ -83,6 +83,34 @@ describe('SwissNextRoundPreviewDialog', () => {
     expect(create.querySelector('svg')).toBeTruthy();
   });
 
+  it('shows standings beside teams and on bye when provided', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue({
+      ...readyPreview,
+      standings: [
+        { entryId: 'h1', rank: 1, points: 6 },
+        { entryId: 'a1', rank: 2, points: 1 },
+        { entryId: 'e-bye', rank: 3, points: 0 },
+      ],
+    });
+    renderDialog();
+    await screen.findByText('Team A');
+    expect(
+      document.querySelectorAll('.structure-swiss-preview-standing-mark'),
+    ).toHaveLength(3);
+    expect(screen.getByText(/6\s*pts?/i)).toBeInTheDocument();
+    expect(screen.getByText(/1\s*pt/i)).toBeInTheDocument();
+    expect(screen.getByText(/0\s*pt/i)).toBeInTheDocument();
+  });
+
+  it('omits standings marks when preview has no standings', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
+    renderDialog();
+    await screen.findByText('Team A');
+    expect(
+      document.querySelector('.structure-swiss-preview-standing-mark'),
+    ).toBeNull();
+  });
+
   it('shows pairings, bye, and sends preview fingerprint on create', async () => {
     vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
     vi.mocked(generateNextSwissRound).mockResolvedValue({

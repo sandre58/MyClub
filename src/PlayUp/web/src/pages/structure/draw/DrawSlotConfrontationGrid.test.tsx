@@ -56,6 +56,44 @@ describe('DrawSlotConfrontationGrid', () => {
     );
   });
 
+  it('teamsOnly shows Swiss standing marks without changing draw variant', () => {
+    const standingRows: SlotConfrontationRow[] = [
+      {
+        key: '1',
+        sideA: {
+          slotKey: 'H',
+          entryId: 'e1',
+          displayName: 'Belgium',
+          standing: { rank: 1, points: 6 },
+        },
+        sideB: {
+          slotKey: 'A',
+          entryId: 'e2',
+          displayName: 'Poland',
+          standing: { rank: 2, points: 3 },
+        },
+      },
+    ];
+    const { container } = render(
+      <DrawSlotConfrontationGrid rows={standingRows} rowVariant="teamsOnly" />,
+    );
+
+    expect(
+      container.querySelector('.structure-swiss-preview-standing-mark'),
+    ).toBeTruthy();
+    expect(screen.getByText(/1ᵉ · 6 pts|#1 · 6 pts/i)).toBeInTheDocument();
+    expect(screen.getByText(/2ᵉ · 3 pts|#2 · 3 pts/i)).toBeInTheDocument();
+
+    const drawOnly = render(
+      <DrawSlotConfrontationGrid rows={rows} rowVariant="draw" />,
+    );
+    expect(
+      drawOnly.container.querySelector(
+        '.structure-swiss-preview-standing-mark',
+      ),
+    ).toBeNull();
+  });
+
   it('teamsOnly hides draw slot keys and pair index from the row chrome', () => {
     const { container } = render(
       <DrawSlotConfrontationGrid rows={rows} rowVariant="teamsOnly" />,

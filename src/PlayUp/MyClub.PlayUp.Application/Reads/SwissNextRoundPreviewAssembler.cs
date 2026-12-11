@@ -56,11 +56,12 @@ public static class SwissNextRoundPreviewAssembler
         }
 
         var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
-        var pairing = SwissNextRoundPlanning.BuildPairing(
+        var plan = SwissNextRoundPlanning.BuildPlan(
             competition,
             stage,
             existingMatches,
             participants);
+        var pairing = plan.Pairing;
 
         var names = EntryDisplayNames.ToMap(competition);
         var pairs = pairing.Pairings
@@ -79,6 +80,16 @@ public static class SwissNextRoundPreviewAssembler
 
         var fingerprint = SwissNextRoundPlanning.ComputeFingerprint(evaluation.NextRoundIndex, pairing);
 
+        IReadOnlyList<SwissNextRoundPreviewStandingDto>? standings = plan.HasFinishedMatches
+            ? plan.Standings
+                .OrderBy(row => row.Position)
+                .Select(row => new SwissNextRoundPreviewStandingDto(
+                    row.EntryId.Value,
+                    row.Position,
+                    row.Points))
+                .ToArray()
+            : null;
+
         return new SwissNextRoundPreviewDto(
             true,
             [],
@@ -87,6 +98,7 @@ public static class SwissNextRoundPreviewAssembler
             evaluation.PlannedRoundCount,
             pairs,
             bye,
-            fingerprint);
+            fingerprint,
+            standings);
     }
 }

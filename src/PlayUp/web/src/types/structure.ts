@@ -155,6 +155,12 @@ export interface SwissNextRoundPreviewBye {
   displayName: string;
 }
 
+export interface SwissNextRoundPreviewStanding {
+  entryId: string;
+  rank: number;
+  points: number;
+}
+
 /** GET /stages/{stageId}/swiss/next-round-preview */
 export interface SwissNextRoundPreview {
   ready: boolean;
@@ -165,6 +171,7 @@ export interface SwissNextRoundPreview {
   pairs: SwissNextRoundPreviewPair[];
   bye: SwissNextRoundPreviewBye | null;
   previewFingerprint?: string | null;
+  standings?: SwissNextRoundPreviewStanding[];
 }
 
 /** GET structure `stages[]` — Regulation hub stage row. */
