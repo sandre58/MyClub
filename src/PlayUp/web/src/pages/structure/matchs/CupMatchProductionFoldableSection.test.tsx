@@ -102,7 +102,8 @@ describe('CupMatchProductionFoldableSection', () => {
       name: /détail par tour des matchs créés/i,
     });
     expect(header.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByTestId('cup-match-production-round-panel')).toBeNull();
+    const panel = screen.getByTestId('cup-match-production-round-panel');
+    expect(panel.hasAttribute('hidden')).toBe(true);
     expect(screen.getByTestId('gauge-slot')).toBeTruthy();
 
     fireEvent.click(header);
@@ -113,7 +114,11 @@ describe('CupMatchProductionFoldableSection', () => {
 
     fireEvent.click(header);
     expect(header.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByTestId('cup-match-production-round-panel')).toBeNull();
+    expect(
+      screen
+        .getByTestId('cup-match-production-round-panel')
+        .hasAttribute('hidden'),
+    ).toBe(true);
   });
 
   it('toggles aria-expanded with keyboard Enter and Space', async () => {

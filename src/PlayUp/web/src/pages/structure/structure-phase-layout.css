@@ -1092,6 +1092,7 @@
 }
 
 .structure-phase-match-tile__cup-production-header-gauge {
+  display: block;
   grid-column: 1;
   width: 100%;
   min-width: 0;
@@ -1146,7 +1147,7 @@
 
 .structure-phase-match-tile__cup-round-lines {
   display: grid;
-  grid-template-columns: minmax(2rem, 3.25rem) minmax(0, 1fr);
+  grid-template-columns: minmax(3.25rem, 4rem) minmax(0, 1fr);
   column-gap: var(--space-8);
   row-gap: var(--space-8);
   margin: 0;
@@ -1162,12 +1163,18 @@
   margin: 0;
 }
 
+@supports not (grid-template-columns: subgrid) {
+  .structure-phase-match-tile__cup-round-line {
+    grid-template-columns: minmax(3.25rem, 4rem) minmax(0, 1fr);
+  }
+}
+
 .structure-phase-match-tile__cup-round-name.ds-ratio-message-gauge__ratio-caption {
   align-self: center;
   font-size: 0.525rem;
   letter-spacing: 0.05em;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .structure-phase-match-tile__cup-round-main {

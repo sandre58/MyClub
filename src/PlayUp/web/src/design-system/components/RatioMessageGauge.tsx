@@ -5,6 +5,10 @@ import {
   OverviewAttentionIcon,
   StructureIssueIcon,
 } from '../icons/contentIcons';
+import {
+  ratioMessageGaugeFillRatio,
+  ratioMessageGaugeMeterTone,
+} from './ratioMessageGaugeMeter';
 
 export type RatioMessageGaugeSize = 'default' | 'compact';
 export type RatioMessageGaugeMessageKind =
@@ -23,32 +27,6 @@ function messageIcon(kind: RatioMessageGaugeMessageKind) {
     default:
       return <InfoIcon size="sm" aria-hidden="true" />;
   }
-}
-
-function meterTone(
-  kind: RatioMessageGaugeMessageKind,
-  overCapacity: boolean,
-): 'brand' | 'success' | 'attention' | 'error' | 'neutral' {
-  if (overCapacity) {
-    return kind === 'danger' ? 'error' : 'attention';
-  }
-  switch (kind) {
-    case 'success':
-      return 'success';
-    case 'attention':
-      return 'attention';
-    case 'danger':
-      return 'error';
-    default:
-      return 'brand';
-  }
-}
-
-function fillRatio(current: number, capacity: number): number {
-  if (capacity <= 0) {
-    return current > 0 ? 1 : 0;
-  }
-  return Math.min(1, Math.max(0, current / capacity));
 }
 
 /**
@@ -86,8 +64,10 @@ export function RatioMessageGauge({
   const safeCapacity = capacity ?? 0;
   const overCapacity =
     !unknown && safeCapacity > 0 && safeCurrent > safeCapacity;
-  const trackTone = meterTone(messageKind, overCapacity);
-  const width = unknown ? 0 : fillRatio(safeCurrent, safeCapacity) * 100;
+  const trackTone = ratioMessageGaugeMeterTone(messageKind, overCapacity);
+  const width = unknown
+    ? 0
+    : ratioMessageGaugeFillRatio(safeCurrent, safeCapacity) * 100;
 
   const classes = [
     'ds-ratio-message-gauge',
