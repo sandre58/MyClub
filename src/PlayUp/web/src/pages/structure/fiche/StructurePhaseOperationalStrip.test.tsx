@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   dematerializePhase,
+  getSwissNextRoundPreview,
   materializeCupFromOccupiedSlots,
   materializeMatches,
 } from '../../../api';
@@ -26,6 +27,7 @@ vi.mock('../../../api', async (importOriginal) => {
     materializeMatches: vi.fn(),
     materializeCupFromOccupiedSlots: vi.fn(),
     dematerializePhase: vi.fn(),
+    getSwissNextRoundPreview: vi.fn(),
   };
 });
 
@@ -1377,6 +1379,60 @@ describe('StructurePhaseOperationalStrip', () => {
       expect(dematerializePhase).toHaveBeenCalledWith(leagueStageBase.stageId);
     });
 
+    it('opens LastSwissRound dematerialize confirm with Swiss-specific copy', async () => {
+      vi.mocked(dematerializePhase).mockResolvedValue({
+        removedMatchCount: 2,
+        removedRoundNumber: 2,
+      });
+      const user = userEvent.setup();
+      renderMatchesStrip(
+        {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          swissRoundCount: 3,
+          matchdayCount: 0,
+          matchCount: 4,
+          materialize: undefined,
+          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          lifecycle: {
+            transition: { code: 'CompleteStage', enabled: false },
+            matchProgress: {
+              total: 4,
+              finished: 4,
+              open: 0,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
+        'Running',
+        readyMatchProductionHub({
+          primaryCurrent: 4,
+          primaryCapacity: 4,
+          dematerializeVisible: true,
+          dematerializeEnabled: true,
+          dematerializeScope: 'LastSwissRound',
+        }),
+      );
+
+      await user.click(
+        screen.getByRole('button', {
+          name: /Retirer le dernier tour produit/i,
+        }),
+      );
+      const dialog = screen.getByRole('dialog');
+      expect(
+        within(dialog).getByText(/Retire uniquement le dernier tour produit/i),
+      ).toBeInTheDocument();
+      await user.click(
+        within(dialog).getByRole('button', {
+          name: /Retirer le dernier tour produit/i,
+        }),
+      );
+      expect(dematerializePhase).toHaveBeenCalledWith(leagueStageBase.stageId);
+    });
+
     it('keeps matches section content visible while materialize is pending', async () => {
       vi.mocked(materializeMatches).mockImplementation(
         () => new Promise(() => {}),
@@ -1536,6 +1592,105 @@ describe('StructurePhaseOperationalStrip', () => {
       expect(
         screen.queryByRole('button', { name: /Générer la prochaine ronde/i }),
       ).not.toBeInTheDocument();
+    });
+
+    it('opens Swiss next-round preview dialog from the generate CTA', async () => {
+      vi.mocked(getSwissNextRoundPreview).mockResolvedValue({
+        ready: true,
+        blockerCodes: [],
+        nextRoundIndex: 2,
+        generatedRoundCount: 1,
+        plannedRoundCount: 3,
+        pairs: [
+          {
+            homeEntryId: 'h1',
+            homeDisplayName: 'Club A',
+            awayEntryId: 'a1',
+            awayDisplayName: 'Club B',
+          },
+        ],
+        bye: null,
+        previewFingerprint: 'fp-test',
+      });
+      const user = userEvent.setup();
+      renderMatchesStrip(
+        {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          swissRoundCount: 3,
+          matchdayCount: 0,
+          materialize: undefined,
+          swissGenerateNextRound: {
+            ready: true,
+            blockerCodes: [],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'CompleteStage', enabled: false },
+            matchProgress: {
+              total: 4,
+              finished: 2,
+              open: 2,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
+        'Running',
+      );
+
+      const matchesSection = document.getElementById('operational-matchs')!;
+      await user.click(
+        within(matchesSection).getByRole('button', {
+          name: /Générer le tour 2 \/ 3/i,
+        }),
+      );
+
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Club A')).toBeInTheDocument();
+      expect(getSwissNextRoundPreview).toHaveBeenCalledWith(
+        leagueStageBase.stageId,
+      );
+    });
+
+    it('shows readyNoRounds guidance on Ready Swiss even when hub lists server blockers', () => {
+      renderMatchesStrip(
+        {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Ready',
+          swissRoundCount: 3,
+          matchdayCount: 0,
+          materialize: undefined,
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: ['SwissStageNotRunning'],
+            nextRoundIndex: 1,
+            generatedRoundCount: 0,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'StartStage', enabled: true },
+          },
+        },
+        'Running',
+        readyMatchProductionHub({ productionVisible: false }),
+      );
+
+      const matchesSection = document.getElementById('operational-matchs')!;
+      expect(
+        within(matchesSection).getByText(
+          /Les tours seront générés progressivement/i,
+        ),
+      ).toBeInTheDocument();
+      expect(
+        within(matchesSection).queryByTestId(
+          'structure-swiss-generate-next-round',
+        ),
+      ).toBeNull();
     });
 
     describe('aside-matchs lifecycle separation (omitLifecycle)', () => {

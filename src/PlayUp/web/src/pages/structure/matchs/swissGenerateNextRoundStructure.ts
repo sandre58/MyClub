@@ -10,9 +10,16 @@ export function swissGenerateNextRoundClusterVisible(
   );
 }
 
-export function swissServerBlockersTakePrecedence(
+/** Server blockers shown in the Matchs cluster (Running/Suspended, not ready). */
+export function swissServerBlockersDisplayedInMatchs(
   stage: StructureStageHubSummary,
 ): boolean {
-  const codes = stage.swissGenerateNextRound?.blockerCodes ?? [];
-  return codes.some((code) => code.trim().length > 0);
+  if (!swissGenerateNextRoundClusterVisible(stage)) {
+    return false;
+  }
+  const readiness = stage.swissGenerateNextRound;
+  if (readiness == null || readiness.ready) {
+    return false;
+  }
+  return readiness.blockerCodes.some((code) => code.trim().length > 0);
 }

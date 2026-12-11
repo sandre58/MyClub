@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useRef, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { generateNextSwissRound, getSwissNextRoundPreview } from '../../../api';
@@ -143,6 +144,143 @@ describe('SwissNextRoundPreviewDialog', () => {
     });
     expect(generateNextSwissRound).toHaveBeenCalledTimes(1);
     await screen.findByText('Team X');
+  });
+
+  it('reloads preview on generation failure without auto-retrying create', async () => {
+    vi.mocked(getSwissNextRoundPreview)
+      .mockResolvedValueOnce(readyPreview)
+      .mockResolvedValueOnce({
+        ...readyPreview,
+        previewFingerprint: 'fp-regenerated',
+      });
+    vi.mocked(generateNextSwissRound).mockRejectedValue(
+      new ApiError(
+        409,
+        'failed',
+        'failed',
+        'Application.SwissRoundGenerationFailure',
+      ),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    await screen.findByText('Team A');
+    await user.click(
+      screen.getByRole('button', { name: /Créer le tour|Create round/i }),
+    );
+
+    await screen.findByText(/appariements ont changé|Pairings changed/i);
+    await waitFor(() => {
+      expect(getSwissNextRoundPreview).toHaveBeenCalledTimes(2);
+    });
+    expect(generateNextSwissRound).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears stale notice when starting a new create attempt', async () => {
+    vi.mocked(getSwissNextRoundPreview)
+      .mockResolvedValueOnce(readyPreview)
+      .mockResolvedValueOnce({
+        ...readyPreview,
+        previewFingerprint: 'fp-new',
+      })
+      .mockResolvedValue(readyPreview);
+    vi.mocked(generateNextSwissRound)
+      .mockRejectedValueOnce(
+        new ApiError(
+          409,
+          'stale',
+          'stale',
+          'Application.SwissRoundPreviewStale',
+        ),
+      )
+      .mockResolvedValue({
+        roundIndex: 2,
+        createdCount: 4,
+        attachedMatchIds: ['m1'],
+        byeEntryId: 'e-bye',
+        alreadyComplete: false,
+      });
+    const user = userEvent.setup();
+    renderDialog();
+
+    await screen.findByText('Team A');
+    await user.click(
+      screen.getByRole('button', { name: /Créer le tour|Create round/i }),
+    );
+    await screen.findByText(/appariements ont changé|Pairings changed/i);
+
+    await user.click(
+      screen.getByRole('button', { name: /Créer le tour|Create round/i }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByText(/appariements ont changé|Pairings changed/i),
+      ).not.toBeInTheDocument();
+    });
+    expect(generateNextSwissRound).toHaveBeenCalledTimes(2);
+  });
+
+  it('closes on Escape and returns focus to the trigger ref', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
+
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      const triggerRef = useRef<HTMLButtonElement>(null);
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      return (
+        <QueryClientProvider client={client}>
+          <button ref={triggerRef} type="button" onClick={() => setOpen(true)}>
+            Ouvrir aperçu
+          </button>
+          <SwissNextRoundPreviewDialog
+            open={open}
+            competitionId={competitionId}
+            stageId={stageId}
+            onClose={() => setOpen(false)}
+            returnFocusRef={triggerRef}
+          />
+        </QueryClientProvider>
+      );
+    }
+
+    const user = userEvent.setup();
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'Ouvrir aperçu' });
+    await user.click(trigger);
+    await screen.findByRole('dialog');
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+    expect(trigger).toHaveFocus();
+  });
+
+  it('shows submit error when stale refetch fails instead of stale notice', async () => {
+    vi.mocked(getSwissNextRoundPreview)
+      .mockResolvedValueOnce(readyPreview)
+      .mockRejectedValueOnce(new ApiError(500, 'down', 'down', 'ServerError'));
+    vi.mocked(generateNextSwissRound).mockRejectedValue(
+      new ApiError(409, 'stale', 'stale', 'Application.SwissRoundPreviewStale'),
+    );
+    const user = userEvent.setup();
+    renderDialog();
+
+    await screen.findByText('Team A');
+    await user.click(
+      screen.getByRole('button', { name: /Créer le tour|Create round/i }),
+    );
+
+    await waitFor(() => {
+      expect(getSwissNextRoundPreview).toHaveBeenCalledTimes(2);
+    });
+    expect(
+      screen.queryByText(/appariements ont changé|Pairings changed/i),
+    ).not.toBeInTheDocument();
+    expect(generateNextSwissRound).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Team A')).toBeInTheDocument();
   });
 
   it('closes on alreadyComplete success', async () => {

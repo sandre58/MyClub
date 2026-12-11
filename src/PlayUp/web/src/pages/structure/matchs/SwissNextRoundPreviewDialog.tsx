@@ -74,11 +74,17 @@ export function SwissNextRoundPreviewDialog({
         error.code != null &&
         STALE_OR_REGENERATE_CODES.has(error.code)
       ) {
+        const refetch = await previewQuery.refetch();
+        if (refetch.isError) {
+          setStalePairingsNotice(false);
+          setSubmitError(resolveLifecycleMutationMessage(t, refetch.error));
+          return;
+        }
         setStalePairingsNotice(true);
         setSubmitError(null);
-        await previewQuery.refetch();
         return;
       }
+      setStalePairingsNotice(false);
       setSubmitError(resolveLifecycleMutationMessage(t, error));
     },
   });
@@ -144,7 +150,11 @@ export function SwissNextRoundPreviewDialog({
                 loading ||
                 !preview?.previewFingerprint
               }
-              onClick={() => createMutation.mutate()}
+              onClick={() => {
+                setStalePairingsNotice(false);
+                setSubmitError(null);
+                createMutation.mutate();
+              }}
             >
               {createMutation.isPending ? (
                 <PendingLabel>

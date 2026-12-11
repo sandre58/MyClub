@@ -112,7 +112,7 @@ import {
 } from '../matchs/swissMatchsGuidance';
 import { StructureSwissGenerateNextRoundBlock } from '../matchs/StructureSwissGenerateNextRoundBlock';
 import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDialog';
-import { swissServerBlockersTakePrecedence } from '../matchs/swissGenerateNextRoundStructure';
+import { swissServerBlockersDisplayedInMatchs } from '../matchs/swissGenerateNextRoundStructure';
 import {
   resolveDrawPoolMeterCopy,
   resolveGroupsPlacementMeterCopy,
@@ -1761,7 +1761,8 @@ function MatchesColumn({
   } else {
     const progress = stage.lifecycle?.matchProgress;
     const swissProgressCaption =
-      stage.formatKind === 'Swiss' && !swissServerBlockersTakePrecedence(stage)
+      stage.formatKind === 'Swiss' &&
+      !swissServerBlockersDisplayedInMatchs(stage)
         ? resolveSwissMatchsGuidance(stage)
         : null;
     const swissNextRoundBlock = asideStripContent.showSwissNextRoundCluster ? (

@@ -10,7 +10,7 @@ import { shouldShowMatchsLifecycle } from '../fiche/structurePhaseStatusBandMode
 import { resolveSwissMatchsGuidance } from './swissMatchsGuidance';
 import {
   swissGenerateNextRoundClusterVisible,
-  swissServerBlockersTakePrecedence,
+  swissServerBlockersDisplayedInMatchs,
 } from './swissGenerateNextRoundStructure';
 
 /** Mirrors `MatchesColumn` body/toolbar signals when `omitLifecycle` (aside-matchs). */
@@ -70,7 +70,7 @@ export function resolveAsideMatchsStripContent(
   const showProduction = hubProduction?.productionVisible === true;
   const gaugeRatio = resolveMatchProductionGaugeView(stage)?.ratio ?? null;
   const swissGuidance =
-    stage.formatKind === 'Swiss' && !swissServerBlockersTakePrecedence(stage)
+    stage.formatKind === 'Swiss' && !swissServerBlockersDisplayedInMatchs(stage)
       ? resolveSwissMatchsGuidance(stage)
       : null;
   const swissNextRoundCluster = swissGenerateNextRoundClusterVisible(stage);

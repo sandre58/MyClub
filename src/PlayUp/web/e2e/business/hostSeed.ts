@@ -1664,10 +1664,108 @@ export async function findSwiss8x3Competition(
   const hit = list.find((c) => c.name === SWISS_8X3_NAME);
   if (!hit) {
     throw new Error(
-      `Competition "${SWISS_8X3_NAME}" not found. Seed locally with DevRunner: --reset --scenarios swiss-8x3:prepared (or :running). Not seeded in CI workflow.`,
+      `Competition "${SWISS_8X3_NAME}" not found. Seed once with DevRunner: --scenarios swiss-8x3:running (brief) or swiss-8x3:prepared. Not seeded in CI workflow.`,
     );
   }
   return hit;
+}
+
+async function listMatchesOnStage(
+  request: APIRequestContext,
+  competitionId: string,
+  stageId: string,
+): Promise<{ matchId: string; status: string }[]> {
+  const response = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/matches-hub`,
+  );
+  if (!response.ok()) {
+    throw new Error(
+      `GET matches-hub failed (${response.status()}) for competition ${competitionId}`,
+    );
+  }
+  const hub = (await response.json()) as MatchHubView;
+  const stageRow = hub.stages.find((row) => row.stageId === stageId);
+  return stageRow?.matches ?? [];
+}
+
+async function finishAllScheduledMatchesOnStage(
+  request: APIRequestContext,
+  competitionId: string,
+  stageId: string,
+): Promise<void> {
+  const matches = await listMatchesOnStage(request, competitionId, stageId);
+  for (const match of matches) {
+    if (match.status === 'Scheduled') {
+      await finishScheduledMatchViaApi(request, match.matchId, 1, 0);
+    }
+  }
+}
+
+/**
+ * Restores a gate for Swiss next-round UI E2E without DevRunner --reset
+ * (same pattern as ensureGroupsMaterializePending).
+ */
+export async function ensureSwiss8x3ReadyForNextRoundGeneration(
+  request: APIRequestContext,
+): Promise<{
+  competitionId: string;
+  stageId: string;
+  generatedBefore: number;
+}> {
+  const competition = await findSwiss8x3Competition(request);
+  const load = async () =>
+    getSwissPrimaryStageFromStructure(request, competition.id);
+
+  let stage = await load();
+  let readiness = stage.swissGenerateNextRound;
+
+  if (!readiness?.ready) {
+    await finishAllScheduledMatchesOnStage(
+      request,
+      competition.id,
+      stage.stageId,
+    );
+    stage = await load();
+    readiness = stage.swissGenerateNextRound;
+  }
+
+  if (
+    !readiness?.ready &&
+    readiness?.blockerCodes?.includes('SwissRoundsComplete')
+  ) {
+    const response = await request.post(
+      `${playUpApiBase()}/stages/${stage.stageId}/matches/dematerialize`,
+    );
+    if (!response.ok()) {
+      const body = await response.text();
+      throw new Error(
+        `POST dematerialize failed (${response.status()}): ${body}`,
+      );
+    }
+    stage = await load();
+    readiness = stage.swissGenerateNextRound;
+    if (!readiness?.ready) {
+      await finishAllScheduledMatchesOnStage(
+        request,
+        competition.id,
+        stage.stageId,
+      );
+      stage = await load();
+      readiness = stage.swissGenerateNextRound;
+    }
+  }
+
+  if (!readiness?.ready) {
+    throw new Error(
+      `swissGenerateNextRound not ready after API prep (expect seed swiss-8x3:running). Blockers: ${readiness?.blockerCodes?.join(', ') ?? 'none'}`,
+    );
+  }
+
+  return {
+    competitionId: competition.id,
+    stageId: stage.stageId,
+    generatedBefore: readiness.generatedRoundCount,
+  };
 }
 
 export async function getSwissPrimaryStageFromStructure(

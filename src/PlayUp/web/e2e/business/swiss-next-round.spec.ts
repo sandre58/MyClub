@@ -1,61 +1,29 @@
-import { execSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 
 import {
-  findSwiss8x3Competition,
+  ensureSwiss8x3ReadyForNextRoundGeneration,
   getSwissPrimaryStageFromStructure,
 } from './hostSeed';
 
-const REPO_ROOT = '/agent/repos/myclub';
-
 /**
  * Host + PostgreSQL E2E — Swiss next-round preview (PR2 UI).
- * Requires local DevRunner seed: `swiss-8x3:prepared` (0 tours générés, prêt pour le tour 1).
- * This scenario is not listed in `.github/workflows/ci.yml` Host E2E seeds — run locally.
+ * One-time DevRunner seed: `swiss-8x3:running` (brief) or `swiss-8x3:prepared`.
+ * Each run finishes open matches / dematerializes last round via API when needed
+ * (no `--reset`, same approach as groups-materialize).
+ * Not seeded in `.github/workflows/ci.yml` — local only until Stéphane decides.
  */
 test.describe('Play’Up business — Swiss next round (Host + PostgreSQL)', () => {
-  test.beforeEach(async ({ request }) => {
-    execSync(
-      'dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios swiss-8x3:prepared',
-      {
-        cwd: REPO_ROOT,
-        env: {
-          ...process.env,
-          PATH: `${process.env.HOME}/.dotnet:${process.env.PATH}`,
-        },
-        stdio: 'pipe',
-      },
-    );
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      const ready = await request.get('http://127.0.0.1:5287/health/ready');
-      if (ready.ok()) {
-        return;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 500));
-    }
-    throw new Error('Host not ready after Swiss seed reset.');
-  });
+  test.describe.configure({ mode: 'serial' });
 
   test('Structure — preview then create round updates generated count', async ({
     page,
     request,
   }) => {
-    const competition = await findSwiss8x3Competition(request);
-    const before = await getSwissPrimaryStageFromStructure(
-      request,
-      competition.id,
-    );
-    const readiness = before.swissGenerateNextRound;
-    if (!readiness?.ready) {
-      throw new Error(
-        `Expected swissGenerateNextRound.ready before UI test (seed swiss-8x3:prepared). Blockers: ${readiness?.blockerCodes?.join(', ') ?? 'none'}`,
-      );
-    }
-
-    const generatedBefore = readiness.generatedRoundCount;
+    const { competitionId, stageId, generatedBefore } =
+      await ensureSwiss8x3ReadyForNextRoundGeneration(request);
 
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${encodeURIComponent(before.stageId)}`,
+      `/competitions/${competitionId}/structure?stage=${encodeURIComponent(stageId)}`,
     );
 
     const matches = page.getByRole('region', { name: 'Matchs' });
@@ -73,13 +41,10 @@ test.describe('Play’Up business — Swiss next round (Host + PostgreSQL)', () 
       .click();
 
     await expect(dialog).toBeHidden();
-    await expect(
-      matches.getByText(/1 \/ 3 tours générés|1 \/ 3 rounds generated/),
-    ).toBeVisible();
 
     const after = await getSwissPrimaryStageFromStructure(
       request,
-      competition.id,
+      competitionId,
     );
     const generatedAfter =
       after.swissGenerateNextRound?.generatedRoundCount ?? -1;
@@ -88,5 +53,10 @@ test.describe('Play’Up business — Swiss next round (Host + PostgreSQL)', () 
         `Expected generated round count to increase (${generatedBefore} → ${generatedAfter}).`,
       );
     }
+
+    const progressPattern = new RegExp(
+      `${generatedAfter}\\s*/\\s*${after.swissGenerateNextRound?.plannedRoundCount ?? 3}`,
+    );
+    await expect(matches.getByText(progressPattern)).toBeVisible();
   });
 });
