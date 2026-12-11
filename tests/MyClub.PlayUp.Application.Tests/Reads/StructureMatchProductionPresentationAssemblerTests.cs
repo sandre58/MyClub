@@ -828,7 +828,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Partial_with_draw_applied_and_unmaterialized_start_gate_uses_attention()
+    public void Partial_with_draw_applied_and_unmaterialized_start_gate_uses_danger()
     {
         var presentation = AssemblePartialPresentation(
             StructureDrawExecutionBadge.Applied,
@@ -1113,6 +1113,164 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
+    public void Shaped_multi_round_two_legs_entry_round_only_with_start_enabled_uses_attention_partial()
+    {
+        var competition = CreateCompetition.Execute("Cup 8 partial tree", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 8; i++)
+        {
+            _ = competition.AddEntry(TeamId.New(), $"T{i + 1}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        stage.ReplaceRegulation(
+            stage.Regulation.WithTieFormat(new TieFormat(TieFormat.TwoLegs, aggregateScoring: true)),
+            _clock);
+        for (var slot = 1; slot <= 8; slot++)
+        {
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+        }
+
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [],
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+        {
+            [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
+        };
+
+        var hub = StructureViewAssembler.Assemble(
+            competition,
+            [stage],
+            matchSummariesByStage: summaries).Stages[0];
+        var presentation = hub.MatchProductionPresentation!;
+
+        hub.CupTreeRounds!.Single(row => row.CupTreeRoundNumber == 1).MaterializedMatchSlotCount
+            .Should()
+            .Be(8);
+        hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
+        presentation.PrimaryGauge.Current.Should().Be(8);
+        presentation.PrimaryGauge.Capacity.Should().Be(16);
+        presentation.PrimaryGauge.MessageCode.Should().Be(StructureMatchProductionMessageCodes.Partial);
+        presentation.PrimaryGauge.MessageKind.Should().Be(
+            StructureMatchProductionPresentationAssembler.MessageKindAttention);
+    }
+
+    [Fact]
+    public void Cup_with_draw_applied_and_start_enabled_uses_attention_partial()
+    {
+        var competition = CreateCompetition.Execute("Cup draw applied tree", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 8; i++)
+        {
+            _ = competition.AddEntry(TeamId.New(), $"T{i + 1}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        for (var slot = 1; slot <= 8; slot++)
+        {
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+        }
+
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [],
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+        {
+            [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
+        };
+
+        var hub = StructureViewAssembler.Assemble(
+            competition,
+            [stage],
+            matchSummariesByStage: summaries).Stages[0];
+
+        var presentation = StructureMatchProductionPresentationAssembler.Assemble(
+            new StructureMatchProductionPresentationAssembler.Input(
+                competition,
+                stage,
+                [stage],
+                StructureFormatKind.Cup,
+                hub.Materialize,
+                null,
+                materialized.CreatedMatches.Count,
+                1,
+                null,
+                null,
+                0,
+                null,
+                hub.Lifecycle,
+                true,
+                StructureDrawExecutionBadge.Applied,
+                null,
+                summaries))!;
+
+        hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
+        presentation.PrimaryGauge.MessageKind.Should().Be(
+            StructureMatchProductionPresentationAssembler.MessageKindAttention);
+    }
+
+    [Fact]
+    public void Cup_with_draw_applied_and_start_blocked_uses_danger_partial()
+    {
+        var situation = TestCompetition.Create("Cup draw blocked", _clock)
+            .WithTeams(16)
+            .WithStructure(StructureIntent.Cup(16));
+        var stage = situation.RequirePrimaryStage();
+        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
+        var slotKeys = stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal).Select(slot => slot.SlotKey).ToArray();
+        var drawId = situation.CreateResolvedSlotDraw(stage, entries, slotKeys);
+        PublishDraw.Execute(stage, drawId, _clock);
+        ApplyDraw.Execute(stage, drawId, _clock);
+        situation.PreparePrimaryStage();
+        var firstPair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            situation.Competition,
+            stage,
+            [firstPair.PairKey],
+            [],
+            _clock,
+            [stage]);
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+        {
+            [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
+        };
+
+        var hub = StructureViewAssembler.Assemble(
+            situation.Competition,
+            [stage],
+            matchSummariesByStage: summaries).Stages[0];
+        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
+        hub.MatchProductionPresentation!.PrimaryGauge.MessageKind.Should().Be(
+            StructureMatchProductionPresentationAssembler.MessageKindDanger);
+    }
+
+    [Fact]
     public void Shaped_multi_round_partial_entry_primary_gauge_decouples_tree_total_from_creatable_remaining()
     {
         var competition = CreateCompetition.Execute("Cup partial entry gauge", _clock);
@@ -1139,6 +1297,15 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
             [stage]);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages[0];
+        var presentation = hub.MatchProductionPresentation!;
+        presentation.PrimaryGauge.Capacity.Should().Be(8);
+        presentation.PrimaryGauge.Current.Should().Be(1);
+        hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().Be(3);
+        (presentation.PrimaryGauge.Capacity - presentation.PrimaryGauge.Current)
+            .Should()
+            .NotBe(
+                hub.Materialize.CreatableRoundRemainingMatchSlots,
+                "full-tree gauge progress must stay decoupled from creatable-round remaining slots");
         CupShapedMultiTreeGaugeAssertions.AssertFullTreePrimaryAndCreatableRemaining(
             competition,
             stage,

@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -219,6 +220,88 @@ public sealed class StructurePresentedStageDiagnosticsTests
             StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations);
         hub.MatchProductionPresentation!.PrimaryGauge.MessageKind.Should().Be(
             StructureMatchProductionPresentationAssembler.MessageKindDanger);
+    }
+
+    [Fact]
+    public void Assemble_multi_round_cup_partial_tree_with_construction_frozen_does_not_surface_unmaterialized_presented_issue()
+    {
+        var competition = CreateCompetition.Execute("Cup frozen start", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 8; i++)
+        {
+            competition.AddEntry(TeamId.New(), $"T{i}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        for (var slot = 1; slot <= 8; slot++)
+        {
+            stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
+        }
+
+        stage.Prepare(_clock);
+        _ = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [],
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+
+        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
+        hub.Lifecycle.Transition.DisabledReasonCode.Should()
+            .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
+        hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should()
+            .BeGreaterThan(hub.MatchProductionPresentation.PrimaryGauge.Current);
+        hub.CupTreeRounds!.Single(row => row.CupTreeRoundNumber == 1).MaterializedMatchSlotCount.Should()
+            .Be(hub.CupTreeRounds!.Single(row => row.CupTreeRoundNumber == 1).MatchSlotCapacity);
+        hub.PresentedIssueCodes.Should().NotContain(
+            StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations);
+    }
+
+    [Fact]
+    public void Assemble_multi_round_cup_incomplete_entry_round_keeps_unmaterialized_when_start_blocked_for_entry()
+    {
+        var competition = CreateCompetition.Execute("Cup entry gap", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            _clock,
+            []).Stage;
+        for (var i = 0; i < 8; i++)
+        {
+            competition.AddEntry(TeamId.New(), $"T{i}", _clock);
+        }
+
+        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        stage.ApplyResolvedEntry("S1", competition.Entries[0].Id, _clock);
+        stage.ApplyResolvedEntry("S2", competition.Entries[1].Id, _clock);
+        stage.Prepare(_clock);
+        var firstPair = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage)[0];
+        MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            [firstPair.PairKey],
+            [],
+            _clock,
+            [stage]);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+
+        hub.Lifecycle!.Transition.DisabledReasonCode.Should()
+            .Be(StructureStageLifecycleAssembler.DisabledIncompleteEntryRound);
+        hub.PresentedIssueCodes.Should().Contain(
+            StructureStageLifecycleAssembler.DisabledIncompleteEntryRound);
     }
 
     [Fact]

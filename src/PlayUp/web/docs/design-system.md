@@ -150,6 +150,16 @@ Do not collapse them: pulse activity ≠ tone chip.
 - Selectable tiles (family **B**) move the halo to the tile container via `:has(.ds-selectable-tile__trigger:focus-visible)` — `foundations/selectable-tile.css`.
 - Do not page-local override focus chrome on `.ds-*` controls; adjust tokens or the foundation recipe instead.
 
+## Scrollbars
+
+- **Direction** — global foundation A « Fin discret » in `foundations/scrollbars.css` (imported from `design-system/index.css`). No utility class; all scrollable regions inherit the same recipe.
+- **Tokens** — `--color-scrollbar-thumb`, `--color-scrollbar-thumb-hover`, `--color-scrollbar-thumb-active` (`tokens/colors.css`, primitives in `palettes/slate.css`); geometry `--scrollbar-size` (12px track) in `tokens/geometry.css`. UI and pages consume `--color-scrollbar-*` only, never `--primitive-scrollbar-*`.
+- **WebKit** — transparent track; thumb via `border` inset on a 12px groove (6px visible at rest, 8px on hover/active). Brand blue on **active** only; rest and hover stay grey (theme-aware via `--primitive-text-secondary` / dark palette).
+- **Firefox** — `scrollbar-width: thin` and `scrollbar-color` only inside `@supports not selector(::-webkit-scrollbar)` so Chromium 121+ keeps full `::-webkit-scrollbar` styling.
+- **`forced-colors`** — entire custom block is under `@media (forced-colors: none)`; system scrollbars apply in high-contrast modes.
+- **Shell rail** — `.ds-shell-rail` overrides the three scrollbar color tokens for on-chrome thumb (35% / 55% / chrome accent); marine background never follows light/dark content theme.
+- **Lab** — `/design-lab` → **Scrollbars**: vertical list, horizontal standings wrap, bidirectional corner, rail specimen; light and dark via nested `.ds-root[data-theme]` harness (not product `applyTheme`).
+
 ## Meter
 
 - Capsule track + fill (+ optional marker): `Meter` + `.ds-meter`.

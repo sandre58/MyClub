@@ -321,11 +321,29 @@ public static class StructurePresentedStageDiagnostics
         }
 
         var materialize = stage.Materialize;
-        return materialize is not null && ((materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
-                                            && stage.MatchProductionPresentation?.PrimaryGauge is { } primary
-                                            && primary.Capacity > primary.Current) || ((materialize.EligibleCount != 0
-                || materialize.MaterializedCount < materialize.DeterminedCount)
-            && (materialize.EligibleCount > 0
-                || materialize.DeterminedCount > materialize.MaterializedCount)));
+        if (materialize is null)
+        {
+            return false;
+        }
+
+        if (stage is { FormatKind: StructureFormatKind.Cup, CupShape.RoundCount: > 1, CupTreeRounds: not null })
+        {
+            if (materialize.CommandCode != OverviewAssembler.ActionMaterializeFromOccupiedSlots)
+            {
+                return false;
+            }
+
+            var entryRound = stage.CupTreeRounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1);
+            return entryRound is not null
+                   && entryRound.MatchSlotCapacity > entryRound.MaterializedMatchSlotCount;
+        }
+
+        return (materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
+                && stage.MatchProductionPresentation?.PrimaryGauge is { } primary
+                && primary.Capacity > primary.Current)
+               || ((materialize.EligibleCount != 0
+                    || materialize.MaterializedCount < materialize.DeterminedCount)
+                   && (materialize.EligibleCount > 0
+                       || materialize.DeterminedCount > materialize.MaterializedCount));
     }
 }

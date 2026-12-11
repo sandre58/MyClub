@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
 import {
+  ratioMessageGaugeFillRatio,
+  ratioMessageGaugeMeterTone,
+} from '../../../design-system/components/ratioMessageGaugeMeter';
+import {
   CheckCircleIcon,
   InfoIcon,
 } from '../../../design-system/icons/contentIcons';
@@ -28,22 +32,8 @@ function roundLineMeterTone(
   if (capacity <= 0) {
     return filled > 0 ? 'attention' : 'neutral';
   }
-  if (filled > capacity) {
-    return 'attention';
-  }
-  switch (messageKind) {
-    case 'success':
-      return 'success';
-    default:
-      return 'brand';
-  }
-}
-
-function roundLineFillRatio(current: number, capacity: number): number {
-  if (capacity <= 0) {
-    return current > 0 ? 1 : 0;
-  }
-  return Math.min(1, Math.max(0, current / capacity));
+  const overCapacity = filled > capacity;
+  return ratioMessageGaugeMeterTone(messageKind, overCapacity);
 }
 
 export function CupMatchProductionRoundLines({
@@ -85,7 +75,7 @@ export function CupMatchProductionRoundLines({
             count: capacity,
           },
         );
-        const width = roundLineFillRatio(filled, capacity) * 100;
+        const width = ratioMessageGaugeFillRatio(filled, capacity) * 100;
         return (
           <li
             key={round.roundId}

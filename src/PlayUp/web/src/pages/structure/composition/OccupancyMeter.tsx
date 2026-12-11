@@ -12,6 +12,7 @@ import {
 } from './occupancyMeterMath';
 
 type OccupancyMeterProps = {
+  as?: 'div' | 'span';
   current: number;
   capacity: number;
   /** Defaults from current vs capacity. */
@@ -26,6 +27,7 @@ type OccupancyMeterProps = {
 
 /** Shared track + tone chrome for Places N occupancy. */
 export function OccupancyMeter({
+  as: Root = 'div',
   current,
   capacity,
   state: stateProp,
@@ -39,7 +41,7 @@ export function OccupancyMeter({
   const ratio = occupancyMeterRatio(current, capacity);
 
   return (
-    <div
+    <Root
       className={[
         'structure-occupancy-meter',
         `structure-occupancy-meter--${state}`,
@@ -63,6 +65,6 @@ export function OccupancyMeter({
         />
       </span>
       {footer}
-    </div>
+    </Root>
   );
 }
