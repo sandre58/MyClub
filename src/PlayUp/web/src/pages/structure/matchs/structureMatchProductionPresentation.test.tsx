@@ -94,6 +94,37 @@ describe('structureMatchProductionPresentation UI', () => {
     ).toBeInTheDocument();
   });
 
+  it('maps primary gauge messageKind to matchs tile pool tone', () => {
+    for (const [messageKind, poolTone] of [
+      ['attention', 'attention'],
+      ['danger', 'danger'],
+    ] as const) {
+      const stage = attachMatchProductionPresentation(
+        baseStage,
+        readyMatchProductionHub({
+          primaryCurrent: 8,
+          primaryCapacity: 16,
+          primaryMessageCode: 'Partial',
+          primaryMessageKind: messageKind,
+          materializeVisible: true,
+          materializeEnabled: true,
+        }),
+      );
+      const { container, unmount } = renderAside(stage);
+      const region = screen.getByRole('region', { name: 'Matchs' });
+      const aside = region.querySelector(
+        '.structure-operational-strip__aside[data-pool-tone]',
+      );
+      expect(aside).toBeTruthy();
+      expect(aside?.getAttribute('data-pool-tone')).toBe(poolTone);
+      const gauge = container.querySelector(
+        '.structure-operational-gauge[data-pool-tone]',
+      );
+      expect(gauge?.getAttribute('data-pool-tone')).toBe(poolTone);
+      unmount();
+    }
+  });
+
   it('shows dematerialize CTA disabled without legacy dematerialize DTO', () => {
     const stage = attachMatchProductionPresentation(
       { ...baseStage, dematerialize: undefined },
