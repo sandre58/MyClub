@@ -434,7 +434,7 @@ describe('PhaseSchematic', () => {
     ).toBeNull();
   });
 
-  it('swiss shows planned round count, distinct from championship', () => {
+  it('swiss shows place pool without a structural title caption', () => {
     const schematic: StageSchematic = {
       stageId: 's1',
       competitionId: 'c1',
@@ -452,7 +452,10 @@ describe('PhaseSchematic', () => {
     expect(
       container.querySelector('.regulation-schematic--swiss'),
     ).not.toBeNull();
-    expect(screen.getByText(/5\s*tours/i)).toBeInTheDocument();
+    expect(
+      container.querySelector('.regulation-schematic__swiss-caption'),
+    ).toBeNull();
+    expect(screen.queryByText(/Système suisse · 5 tours/i)).toBeNull();
     expect(
       container.querySelector('.regulation-schematic__league-rank'),
     ).toBeNull();

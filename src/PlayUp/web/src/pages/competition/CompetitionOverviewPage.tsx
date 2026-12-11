@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchCompetitionOverview, fetchStructureView } from '../../api';
@@ -40,6 +40,7 @@ import { structureFormatKindLabel } from '../../i18n/enumLabels';
 import { toIntlLocale } from '../../i18n/intlLocale';
 import type { TFunction } from 'i18next';
 import { queryKeys } from '../../queryKeys';
+import { SwissNextRoundPreviewDialog } from '../structure/matchs/SwissNextRoundPreviewDialog';
 import { overviewActionInvalidatesStageReads } from '../structure/structureInvalidation';
 import type {
   OverviewAction,
@@ -513,6 +514,16 @@ function OverviewViewBody({ data }: { data: OverviewView }) {
       {actionRunner.mutation.isError && (
         <MutationError error={actionRunner.mutation.error} />
       )}
+
+      {actionRunner.swissPreviewStageId && (
+        <SwissNextRoundPreviewDialog
+          open
+          competitionId={data.competitionId}
+          stageId={actionRunner.swissPreviewStageId}
+          onClose={actionRunner.closeSwissPreview}
+          returnFocusRef={actionRunner.swissPreviewReturnRef}
+        />
+      )}
     </div>
   );
 }
@@ -539,6 +550,10 @@ function useOverviewActionRunner(data: OverviewView) {
     useState<OverviewAction | null>(null);
   const [materializeFollowUp, setMaterializeFollowUp] =
     useState<MaterializeFollowUp | null>(null);
+  const [swissPreviewStageId, setSwissPreviewStageId] = useState<string | null>(
+    null,
+  );
+  const swissPreviewReturnRef = useRef<HTMLElement | null>(null);
 
   const mutation = useMutation({
     mutationFn: async (action: OverviewAction) => {
@@ -601,6 +616,11 @@ function useOverviewActionRunner(data: OverviewView) {
       void navigate(intent.to);
       return;
     }
+    if (intent.kind === 'openSwissNextRoundPreview') {
+      swissPreviewReturnRef.current = document.activeElement as HTMLElement;
+      setSwissPreviewStageId(intent.stageId);
+      return;
+    }
     if (intent.kind !== 'execute') {
       return;
     }
@@ -635,6 +655,9 @@ function useOverviewActionRunner(data: OverviewView) {
     activeKey,
     materializeFollowUp,
     clearMaterializeFollowUp: () => setMaterializeFollowUp(null),
+    swissPreviewStageId,
+    swissPreviewReturnRef,
+    closeSwissPreview: () => setSwissPreviewStageId(null),
   };
 }
 
@@ -1741,6 +1764,18 @@ function ActionButtons({
             >
               {label}
             </Link>
+          );
+        }
+        if (intent.kind === 'openSwissNextRoundPreview') {
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`ds-btn ${variant}`}
+              onClick={() => actionRunner.onActionClick(action)}
+            >
+              {label}
+            </button>
           );
         }
         return (

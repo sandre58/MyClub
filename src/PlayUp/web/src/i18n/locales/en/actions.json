@@ -20,7 +20,7 @@
   "MaterializeCupTileAccessibleName": "{{label}}, {{hint}}",
   "DematerializePhase": "Remove matches",
   "DematerializeLastSwissRound": "Remove last produced round",
-  "GenerateNextRound": "Generate Swiss round {{roundIndex}} / {{plannedRounds}}",
+  "GenerateNextRound": "Generate round {{roundIndex}} / {{plannedRounds}}",
   "GenerateSchedule": "Generate a schedule",
   "ApplySchedule": "Apply a schedule",
   "StartMatch": "Start a match",

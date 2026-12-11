@@ -5,7 +5,6 @@ import {
   applyQualification,
   archiveCompetition,
   completeCompetition,
-  generateNextSwissRound,
   materializeCupFromOccupiedSlots,
   materializeMatches,
   prepareCompetition,
@@ -28,6 +27,7 @@ import { structureDeepLink } from '../structure/structureNavigation';
  */
 export type OverviewActionIntent =
   | { kind: 'execute'; run: () => Promise<unknown> }
+  | { kind: 'openSwissNextRoundPreview'; stageId: string }
   | { kind: 'navigate'; to: string }
   | { kind: 'unsupported' };
 
@@ -105,7 +105,7 @@ export function resolveOverviewActionIntent(
 
     case 'GenerateNextRound':
       return stageId
-        ? { kind: 'execute', run: () => generateNextSwissRound(stageId) }
+        ? { kind: 'openSwissNextRoundPreview', stageId }
         : { kind: 'unsupported' };
 
     case 'MaterializeFromOccupiedSlots':
