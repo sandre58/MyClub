@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -156,6 +157,129 @@ public sealed class SwissNextRoundPlanningTests
         created.CreatedMatches.Should().HaveCount(2);
     }
 
+    [Fact]
+    public void Preview_first_round_has_no_standings()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3, fillComposition: true);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
+
+        preview.Ready.Should().BeTrue();
+        preview.Standings.Should().BeNull();
+    }
+
+    [Fact]
+    public void Preview_standings_match_calculate_standing_and_generation_plan()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3, fillComposition: true);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        FinishAll(round1.CreatedMatches);
+
+        var matches = round1.CreatedMatches;
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, matches, [stage]);
+        preview.Standings.Should().NotBeNull().And.HaveCount(4);
+
+        var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var plan = SwissNextRoundPlanning.BuildPlan(competition, stage, matches, participants);
+        AssertPreviewStandingsMatchPlan(preview, plan);
+
+        var rules = stage.Regulation.StandingRules!;
+        var engineStanding = CalculateStanding.Execute(
+            participants,
+            matches,
+            rules,
+            penalties: CalculateStanding.ToStandingPenalties(stage.Penalties));
+        var engineRows = engineStanding.Rows.OrderBy(row => row.Position).ToArray();
+        preview.Standings!.Select(row => row.Rank).Should().Equal(engineRows.Select(row => row.Position));
+        preview.Standings!.Select(row => row.Points).Should().Equal(engineRows.Select(row => row.Points));
+    }
+
+    [Fact]
+    public void Preview_standings_include_bye_team_when_odd_participants()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 3, roundCount: 2, fillComposition: true);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        FinishAll(round1.CreatedMatches);
+
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(
+            competition,
+            stage,
+            round1.CreatedMatches,
+            [stage]);
+
+        preview.Bye.Should().NotBeNull();
+        preview.Standings.Should().NotBeNull().And.HaveCount(3);
+        preview.Standings!.Should().Contain(row => row.EntryId == preview.Bye!.EntryId);
+    }
+
+    [Fact]
+    public void Preview_standings_use_distinct_ranks_when_points_tie()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2, fillComposition: true);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var ordered = round1.CreatedMatches.OrderBy(m => m.HomeEntryId!.Value.Value).ToArray();
+        FinishWithResult(ordered[0], homeGoals: 1, awayGoals: 0);
+        FinishWithResult(ordered[1], homeGoals: 1, awayGoals: 0);
+
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(
+            competition,
+            stage,
+            round1.CreatedMatches,
+            [stage]);
+
+        preview.Standings.Should().NotBeNull();
+        var winners = preview.Standings!.Where(row => row.Points == 3).Select(row => row.Rank).ToArray();
+        winners.Should().HaveCount(2);
+        winners.Should().OnlyHaveUniqueItems();
+        winners.Should().BeEquivalentTo([1, 2]);
+    }
+
+    [Fact]
+    public void Preview_standings_reflect_phase_penalties()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2, fillComposition: true);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        FinishAll(round1.CreatedMatches);
+
+        var penalized = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage)[0];
+        stage.AddPenalty(penalized, 3, _clock);
+
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(
+            competition,
+            stage,
+            round1.CreatedMatches,
+            [stage]);
+
+        preview.Standings.Should().NotBeNull();
+        var line = preview.Standings!.Single(row => row.EntryId == penalized.Value);
+        line.Points.Should().BeLessThan(3);
+    }
+
+    [Fact]
+    public void Preview_not_ready_omits_standings()
+    {
+        var (competition, stage, matches) = CreateSwissAwaitingResults();
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, matches, [stage]);
+
+        preview.Ready.Should().BeFalse();
+        preview.Standings.Should().BeNull();
+        preview.PreviewFingerprint.Should().BeNull();
+    }
+
+    private static void AssertPreviewStandingsMatchPlan(
+        SwissNextRoundPreviewDto preview,
+        SwissNextRoundPlan plan)
+    {
+        preview.Standings.Should().NotBeNull();
+        var expected = plan.Standings
+            .OrderBy(row => row.Position)
+            .Select(row => (row.EntryId.Value, row.Position, row.Points))
+            .ToArray();
+        var actual = preview.Standings!
+            .Select(row => (row.EntryId, row.Rank, row.Points))
+            .ToArray();
+        actual.Should().Equal(expected);
+    }
+
     private static void AssertPairingsMatch(SwissNextRoundPreviewDto preview, GenerateNextRoundResult created)
     {
         string Format(Guid home, Guid away) => $"{home:D}:{away:D}";
@@ -246,5 +370,13 @@ public sealed class SwissNextRoundPlanningTests
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         }
+    }
+
+    private void FinishWithResult(Match match, int homeGoals, int awayGoals)
+    {
+        match.Start(_clock);
+        match.Finish(
+            new MatchResult(ResultType.Played, new Score(homeGoals, awayGoals)),
+            _clock);
     }
 }

@@ -45,6 +45,8 @@ export type SlotConfrontationSide = {
   ariaLabel?: string;
   /** When set, the grid shows the « Déjà placée » status beside the team. */
   alreadyPlacedLabel?: string;
+  /** Swiss next-round preview: engine rank and points beside the team name. */
+  standing?: { rank: number; points: number };
   /** State label (free, reserved, withdrawn, outside) — muted, not a team name. */
   muted?: boolean;
 };

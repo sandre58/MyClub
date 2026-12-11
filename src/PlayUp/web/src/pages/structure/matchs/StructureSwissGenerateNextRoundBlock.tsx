@@ -2,7 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { StructureStageHubSummary } from '../../../types';
-import { NextActionIcon } from '../../../design-system/icons/contentIcons';
+import { CreateMatchesIcon } from '../../../design-system/icons/contentIcons';
 import { StripOperationalMessage } from '../fiche/structureOperationalStripUi';
 import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBlockerLabel';
 
@@ -31,20 +31,20 @@ export function StructureSwissGenerateNextRoundBlock({
         className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile"
         data-testid="structure-swiss-generate-next-round"
       >
-        <div className="structure-operational-tile__action-wrap">
+        <span className="structure-operational-tile__action-wrap structure-operational-strip__materialize-action-wrap">
           <button
             ref={buttonRef}
             type="button"
             className="ds-btn ds-btn--primary ds-btn--sm"
             onClick={() => onOpenPreview(buttonRef)}
           >
-            <NextActionIcon size="sm" aria-hidden="true" />
+            <CreateMatchesIcon size="sm" aria-hidden="true" />
             {tActions('GenerateNextRound', {
               roundIndex: readiness.nextRoundIndex,
               plannedRounds: readiness.plannedRoundCount,
             })}
           </button>
-        </div>
+        </span>
       </div>
     );
   }

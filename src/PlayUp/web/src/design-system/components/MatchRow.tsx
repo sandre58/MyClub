@@ -15,6 +15,7 @@ export function MatchRow({
   ariaLabel,
   scoreMuted = false,
   density,
+  variant = 'default',
 }: {
   home: { name: ReactNode; crest: ReactNode; mark?: ReactNode };
   away: { name: ReactNode; crest: ReactNode; mark?: ReactNode };
@@ -26,7 +27,10 @@ export function MatchRow({
   scoreMuted?: boolean;
   /** Optional compact type. Omitted density keeps the default row. */
   density?: 'compact';
+  /** Teams-only rows omit score and aside (e.g. Swiss next-round preview). */
+  variant?: 'default' | 'teamsOnly';
 }) {
+  const teamsOnly = variant === 'teamsOnly';
   const classes = ['ds-match-row', to && 'ds-interactive-row', className]
     .filter(Boolean)
     .join(' ');
@@ -38,16 +42,18 @@ export function MatchRow({
         {home.crest}
       </span>
 
-      <span
-        className={
-          scoreMuted
-            ? 'ds-match-row__score'
-            : 'ds-match-row__score ds-num ds-num-row-score'
-        }
-        data-muted={scoreMuted ? 'true' : undefined}
-      >
-        {score}
-      </span>
+      {teamsOnly ? null : (
+        <span
+          className={
+            scoreMuted
+              ? 'ds-match-row__score'
+              : 'ds-match-row__score ds-num ds-num-row-score'
+          }
+          data-muted={scoreMuted ? 'true' : undefined}
+        >
+          {score}
+        </span>
+      )}
 
       <span className="ds-match-row__team ds-match-row__team--away">
         {away.crest}
@@ -55,7 +61,7 @@ export function MatchRow({
         {away.mark}
       </span>
 
-      {aside ? (
+      {teamsOnly ? null : aside ? (
         <span className="ds-match-row__aside">{aside}</span>
       ) : (
         <span

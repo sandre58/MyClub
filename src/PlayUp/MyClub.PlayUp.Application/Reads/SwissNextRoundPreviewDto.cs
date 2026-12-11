@@ -20,4 +20,6 @@ public sealed record SwissNextRoundPreviewDto(
     IReadOnlyList<SwissNextRoundPreviewPairDto> Pairs,
     SwissNextRoundPreviewByeDto? Bye,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    string? PreviewFingerprint);
+    string? PreviewFingerprint,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<SwissNextRoundPreviewStandingDto>? Standings = null);

@@ -1055,11 +1055,20 @@ Read-only pairing plan for the **next** Swiss round. Uses the same calculation a
     }
   ],
   "bye": null,
-  "previewFingerprint": "<sha256-hex>"
+  "previewFingerprint": "<sha256-hex>",
+  "standings": [
+    {
+      "entryId": "<guid>",
+      "rank": 1,
+      "points": 6
+    }
+  ]
 }
 ```
 
 `previewFingerprint` is omitted when `ready` is false. It is deterministic from `nextRoundIndex`, home/away pair order, and optional bye (no timestamp).
+
+`standings` is optional. Omitted when `ready` is false or when no match of the phase is finished yet (first round preview). When present, one row per team in the phase composition (pairings and optional bye), sorted by ascending `rank`, with engine rank and points (phase penalties included). Distinct ranks even when points tie.
 
 ### `POST /stages/{stageId}/swiss/generate-next-round` → `GenerateNextRoundResponse`
 

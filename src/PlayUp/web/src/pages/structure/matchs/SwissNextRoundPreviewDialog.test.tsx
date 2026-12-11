@@ -63,6 +63,54 @@ describe('SwissNextRoundPreviewDialog', () => {
     vi.mocked(generateNextSwissRound).mockReset();
   });
 
+  it('uses edit-dialog chrome: subtitle, footer icons, large panel', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
+    renderDialog();
+
+    await screen.findByText('Team A');
+    expect(
+      screen.getByText(
+        /Vérifiez les appariements proposés|Review the proposed pairings/i,
+      ),
+    ).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.closest('.ds-dialog')?.getAttribute('data-size')).toBe('lg');
+    const cancel = screen.getByRole('button', { name: /Annuler|Cancel/i });
+    const create = screen.getByRole('button', {
+      name: /Créer le tour|Create round/i,
+    });
+    expect(cancel.querySelector('svg')).toBeTruthy();
+    expect(create.querySelector('svg')).toBeTruthy();
+  });
+
+  it('shows standings beside teams and on bye when provided', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue({
+      ...readyPreview,
+      standings: [
+        { entryId: 'h1', rank: 1, points: 6 },
+        { entryId: 'a1', rank: 2, points: 1 },
+        { entryId: 'e-bye', rank: 3, points: 0 },
+      ],
+    });
+    renderDialog();
+    await screen.findByText('Team A');
+    expect(
+      document.querySelectorAll('.structure-swiss-preview-standing-mark'),
+    ).toHaveLength(3);
+    expect(screen.getByText(/6\s*pts?/i)).toBeInTheDocument();
+    expect(screen.getByText(/1\s*pt/i)).toBeInTheDocument();
+    expect(screen.getByText(/0\s*pt/i)).toBeInTheDocument();
+  });
+
+  it('omits standings marks when preview has no standings', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
+    renderDialog();
+    await screen.findByText('Team A');
+    expect(
+      document.querySelector('.structure-swiss-preview-standing-mark'),
+    ).toBeNull();
+  });
+
   it('shows pairings, bye, and sends preview fingerprint on create', async () => {
     vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
     vi.mocked(generateNextSwissRound).mockResolvedValue({
@@ -78,6 +126,17 @@ describe('SwissNextRoundPreviewDialog', () => {
     await screen.findByText('Team A');
     expect(screen.getByText('Team B')).toBeInTheDocument();
     expect(document.querySelector('.draw-slot-rows')).toBeInTheDocument();
+    expect(screen.queryByText(/H vs A/i)).not.toBeInTheDocument();
+    expect(
+      document.querySelector(
+        '.structure-swiss-preview-dialog__pairings .ds-match-row__score',
+      ),
+    ).toBeNull();
+    expect(
+      screen.getByText(
+        /Vérifiez les appariements proposés|Review the proposed pairings/i,
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Team C/)).toBeInTheDocument();
     expect(screen.getByText(/Exempt/i)).toBeInTheDocument();
 
@@ -103,7 +162,9 @@ describe('SwissNextRoundPreviewDialog', () => {
     });
     renderDialog();
 
-    await screen.findByText(/n’est pas possible|cannot be generated/i);
+    await screen.findByText(
+      /conditions listées ci-dessous|conditions listed below/i,
+    );
     expect(
       screen.getByText(/résultats du tour en cours|current Swiss round/i),
     ).toBeInTheDocument();
