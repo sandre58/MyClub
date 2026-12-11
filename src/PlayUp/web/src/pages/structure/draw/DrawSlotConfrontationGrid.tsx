@@ -1,5 +1,8 @@
 import type { ReactElement, ReactNode } from 'react';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MatchRow } from '../../../design-system/components/MatchRow';
+import { formatSwissPreviewStandingLabel } from '../matchs/swissPreviewStandingLabel';
 import { AlreadyPlacedStatus } from '../../../design-system/components/Status';
 import { TeamCrest } from '../../../design-system/TeamCrest';
 import type { SlotConfrontationRow, SlotConfrontationSide } from './drawUi';
@@ -32,14 +35,30 @@ function sideName(side: SlotConfrontationSide): ReactNode {
   return side.displayName;
 }
 
-function sideMark(side: SlotConfrontationSide): ReactNode {
-  if (!side.alreadyPlacedLabel) {
-    return null;
+function sideMark(
+  side: SlotConfrontationSide,
+  teamsOnly: boolean,
+  formatStanding: (rank: number, points: number) => string,
+): ReactNode {
+  if (side.alreadyPlacedLabel) {
+    return <AlreadyPlacedStatus label={side.alreadyPlacedLabel} />;
   }
-  return <AlreadyPlacedStatus label={side.alreadyPlacedLabel} />;
+  if (teamsOnly && side.standing) {
+    return (
+      <span className="ds-meta structure-swiss-preview-standing-mark">
+        {formatStanding(side.standing.rank, side.standing.points)}
+      </span>
+    );
+  }
+  return null;
 }
 
-function rowAria(row: SlotConfrontationRow): string {
+function rowAria(row: SlotConfrontationRow, teamsOnly: boolean): string {
+  if (teamsOnly && !row.sideA.cellState && !row.sideB.cellState) {
+    const home = row.sideA.ariaLabel ?? row.sideA.displayName;
+    const away = row.sideB.ariaLabel ?? row.sideB.displayName;
+    return `${home} vs ${away}`;
+  }
   if (row.sideA.cellState || row.sideB.cellState) {
     const home = row.sideA.ariaLabel ?? row.sideA.displayName;
     const away = row.sideB.ariaLabel ?? row.sideB.displayName;
@@ -58,25 +77,27 @@ function unpairedAria(side: SlotConfrontationSide): string {
 function ConfrontationMatchRow({
   row,
   rowVariant,
+  formatStanding,
 }: {
   row: SlotConfrontationRow;
   rowVariant: 'draw' | 'teamsOnly';
+  formatStanding: (rank: number, points: number) => string;
 }): ReactElement {
   const teamsOnly = rowVariant === 'teamsOnly';
   const aside = teamsOnly
     ? undefined
     : `${row.sideA.slotKey} vs ${row.sideB.slotKey}`;
   return (
-    <li aria-label={rowAria(row)}>
+    <li aria-label={rowAria(row, teamsOnly)}>
       <MatchRow
         home={{
           name: sideName(row.sideA),
-          mark: sideMark(row.sideA),
+          mark: sideMark(row.sideA, teamsOnly, formatStanding),
           crest: crestFor(row.sideA),
         }}
         away={{
           name: sideName(row.sideB),
-          mark: sideMark(row.sideB),
+          mark: sideMark(row.sideB, teamsOnly, formatStanding),
           crest: crestFor(row.sideB),
         }}
         score={row.key}
@@ -91,15 +112,17 @@ function ConfrontationMatchRow({
 
 function UnpairedMatchRow({
   side,
+  formatStanding,
 }: {
   side: SlotConfrontationSide;
+  formatStanding: (rank: number, points: number) => string;
 }): ReactElement {
   return (
     <li aria-label={unpairedAria(side)}>
       <MatchRow
         home={{
           name: sideName(side),
-          mark: sideMark(side),
+          mark: sideMark(side, false, formatStanding),
           crest: crestFor(side),
         }}
         away={{ name: '', crest: <span aria-hidden="true" /> }}
@@ -127,6 +150,13 @@ export function DrawSlotConfrontationGrid({
   /** `draw` shows bracket slot keys and pair index; `teamsOnly` hides them (Swiss preview). */
   rowVariant?: 'draw' | 'teamsOnly';
 }): ReactElement {
+  const { t } = useTranslation('structure');
+  const formatStanding = useCallback(
+    (rank: number, points: number) =>
+      formatSwissPreviewStandingLabel(t, rank, points),
+    [t],
+  );
+
   return (
     <div className="draw-slot-results">
       {rows.length > 0 ? (
@@ -139,6 +169,7 @@ export function DrawSlotConfrontationGrid({
               key={row.key}
               row={row}
               rowVariant={rowVariant}
+              formatStanding={formatStanding}
             />
           ))}
         </ul>
@@ -151,7 +182,11 @@ export function DrawSlotConfrontationGrid({
             : {})}
         >
           {unpaired.map((side) => (
-            <UnpairedMatchRow key={side.slotKey} side={side} />
+            <UnpairedMatchRow
+              key={side.slotKey}
+              side={side}
+              formatStanding={formatStanding}
+            />
           ))}
         </ul>
       ) : null}

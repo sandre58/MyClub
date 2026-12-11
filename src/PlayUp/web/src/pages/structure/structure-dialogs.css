@@ -1381,6 +1381,12 @@
   margin-right: var(--space-8);
 }
 
+.structure-swiss-preview-standing-mark {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .structure-swiss-generate-block {
   display: flex;
   flex-direction: column;

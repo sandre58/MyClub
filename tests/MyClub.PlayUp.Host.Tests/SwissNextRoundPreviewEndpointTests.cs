@@ -6,6 +6,7 @@
 
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,6 +52,39 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
 
         var matchdayCountAfter = await CountMatchdaysAsync(factory, stageId);
         matchdayCountAfter.Should().Be(matchdayCountBefore + 1);
+    }
+
+    [IntegrationFact]
+    public async Task Preview_json_omits_standings_on_first_round_and_includes_camelCase_after_resultsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        var stageId = await SeedRunningSwissAsync(factory, participantCount: 4);
+
+        using var client = factory.CreateClient();
+        using var roundOnePreview = await client.GetAsync(PreviewUri(stageId));
+        roundOnePreview.StatusCode.Should().Be(HttpStatusCode.OK);
+        using (var roundOneDoc = JsonDocument.Parse(await roundOnePreview.Content.ReadAsStringAsync()))
+        {
+            roundOneDoc.RootElement.TryGetProperty("standings", out _).Should().BeFalse();
+            roundOneDoc.RootElement.GetProperty("ready").GetBoolean().Should().BeTrue();
+        }
+
+        using var roundOne = await client.PostAsync(GenerateNextRoundUri(stageId), content: null);
+        roundOne.StatusCode.Should().Be(HttpStatusCode.OK);
+        await FinishRoundOneAsync(factory, stageId);
+
+        using var roundTwoPreview = await client.GetAsync(PreviewUri(stageId));
+        roundTwoPreview.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var roundTwoDoc = JsonDocument.Parse(await roundTwoPreview.Content.ReadAsStringAsync());
+        var standings = roundTwoDoc.RootElement.GetProperty("standings");
+        standings.ValueKind.Should().Be(JsonValueKind.Array);
+        standings.GetArrayLength().Should().Be(4);
+        var first = standings[0];
+        first.TryGetProperty("entryId", out var entryId).Should().BeTrue();
+        entryId.GetString().Should().NotBeNullOrEmpty();
+        first.GetProperty("rank").GetInt32().Should().BeGreaterThan(0);
+        first.GetProperty("points").GetInt32().Should().BeGreaterThanOrEqualTo(0);
+        roundTwoDoc.RootElement.GetProperty("previewFingerprint").GetString().Should().NotBeNullOrEmpty();
     }
 
     [IntegrationFact]

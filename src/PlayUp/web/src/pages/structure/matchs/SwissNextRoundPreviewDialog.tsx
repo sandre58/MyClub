@@ -16,6 +16,7 @@ import { DrawSlotConfrontationGrid } from '../draw/DrawSlotConfrontationGrid';
 import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBlockerLabel';
 import { refreshAfterSwissNextRoundCreated } from './swissNextRoundPreviewRefresh';
 import { swissPreviewPairsToDrawRows } from './swissNextRoundPreviewDrawProjection';
+import { formatSwissPreviewStandingLabel } from './swissPreviewStandingLabel';
 
 const STALE_OR_REGENERATE_CODES = new Set([
   'Application.SwissRoundPreviewStale',
@@ -122,6 +123,14 @@ export function SwissNextRoundPreviewDialog({
   const blockers =
     preview?.blockerCodes?.filter((code) => code.trim().length > 0) ?? [];
 
+  const standingSuffix = (rank: number, points: number) =>
+    formatSwissPreviewStandingLabel(t, rank, points);
+
+  const byeStanding =
+    preview?.bye && preview.standings
+      ? preview.standings.find((line) => line.entryId === preview.bye?.entryId)
+      : undefined;
+
   const footerStatus = stalePairingsNotice ? (
     <Alert tone="warning" role="status">
       {t('fiche.swissNextRoundPreview.stalePairingsMessage')}
@@ -211,6 +220,8 @@ export function SwissNextRoundPreviewDialog({
             rows={swissPreviewPairsToDrawRows(
               preview.pairs,
               tCommon('unknownEntry'),
+              preview.standings,
+              standingSuffix,
             )}
             ariaLabel={t('fiche.swissNextRoundPreview.pairingsAria')}
             rowVariant="teamsOnly"
@@ -221,6 +232,12 @@ export function SwissNextRoundPreviewDialog({
                 {t('fiche.swissNextRoundPreview.bye')}
               </span>
               {preview.bye.displayName}
+              {byeStanding ? (
+                <span className="ds-meta structure-swiss-preview-standing-mark">
+                  {' '}
+                  {standingSuffix(byeStanding.rank, byeStanding.points)}
+                </span>
+              ) : null}
             </p>
           ) : null}
         </div>
