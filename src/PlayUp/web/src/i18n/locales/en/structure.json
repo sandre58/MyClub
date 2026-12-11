@@ -853,6 +853,8 @@
     "swissNextRoundPreview": {
       "title": "Round {{roundIndex}} / {{planned}}",
       "titleLoading": "Round preview",
+      "description": "Review the proposed pairings before creating the round and its matches.",
+      "descriptionNotReady": "Generation stays blocked until the conditions listed below are met.",
       "loading": "Loading preview…",
       "notReady": "The round cannot be generated right now.",
       "home": "Home",

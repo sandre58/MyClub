@@ -43,6 +43,11 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
     );
 
     expect(screen.queryByText(/tours générés|rounds generated/)).toBeNull();
+    expect(
+      document.querySelector(
+        '.structure-operational-strip__materialize-action-wrap',
+      ),
+    ).toBeInTheDocument();
     const button = screen.getByRole('button', {
       name: /Générer le tour 1 \/ 3|Generate round 1 \/ 3/i,
     });

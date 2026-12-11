@@ -56,6 +56,17 @@ describe('DrawSlotConfrontationGrid', () => {
     );
   });
 
+  it('teamsOnly hides draw slot keys and pair index from the row chrome', () => {
+    const { container } = render(
+      <DrawSlotConfrontationGrid rows={rows} rowVariant="teamsOnly" />,
+    );
+
+    expect(screen.getByText('Belgium')).toBeInTheDocument();
+    expect(screen.queryByText('P1')).not.toBeInTheDocument();
+    expect(screen.queryByText('S1 vs S2')).not.toBeInTheDocument();
+    expect(container.querySelector('.ds-match-row__score')).toBeNull();
+  });
+
   it('T2 exposes Déjà placée and Place libre, including under RTL', () => {
     const projection = buildCupDrawDisplayFromDto(
       [

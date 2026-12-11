@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup>
+    <PackageJsonName Condition="$(PackageJsonName) == ''">playup-web</PackageJsonName>
+    <PackageJsonPrivate Condition="$(PackageJsonPrivate) == ''">true</PackageJsonPrivate>
+    <PackageJsonVersion Condition="$(PackageJsonVersion) == ''">0.0.0</PackageJsonVersion>
+    <PackageJsonType Condition="$(PackageJsonType) == ''">module</PackageJsonType>
+    <PackageJsonScriptsDev Condition="$(PackageJsonScriptsDev) == ''">vite</PackageJsonScriptsDev>
+    <PackageJsonScriptsBuild Condition="$(PackageJsonScriptsBuild) == ''">tsc -b &amp;&amp; vite build</PackageJsonScriptsBuild>
+    <PackageJsonScriptsLint Condition="$(PackageJsonScriptsLint) == ''">oxlint --deny-warnings</PackageJsonScriptsLint>
+    <PackageJsonScriptsLintCss Condition="$(PackageJsonScriptsLintCss) == ''">stylelint "src/**/*.css"</PackageJsonScriptsLintCss>
+    <PackageJsonScriptsTypecheckTests Condition="$(PackageJsonScriptsTypecheckTests) == ''">tsc -p tsconfig.vitest.json --noEmit</PackageJsonScriptsTypecheckTests>
+    <PackageJsonScriptsI18nCheck Condition="$(PackageJsonScriptsI18nCheck) == ''">vitest run src/i18n/localeParity.test.ts</PackageJsonScriptsI18nCheck>
+    <PackageJsonScriptsI18nAudit Condition="$(PackageJsonScriptsI18nAudit) == ''">node scripts/audit-structure-i18n.mjs</PackageJsonScriptsI18nAudit>
+    <PackageJsonScriptsI18nAuditRepo Condition="$(PackageJsonScriptsI18nAuditRepo) == ''">node scripts/i18n-key-audit.mjs</PackageJsonScriptsI18nAuditRepo>
+    <PackageJsonScriptsI18nAuditQualify Condition="$(PackageJsonScriptsI18nAuditQualify) == ''">node scripts/i18n-key-audit-qualify.mjs</PackageJsonScriptsI18nAuditQualify>
+    <PackageJsonScriptsTileCheck Condition="$(PackageJsonScriptsTileCheck) == ''">node scripts/tile-family-check.mjs</PackageJsonScriptsTileCheck>
+    <PackageJsonScriptsCssAudit Condition="$(PackageJsonScriptsCssAudit) == ''">node scripts/audit-structure-fiche-css.mjs</PackageJsonScriptsCssAudit>
+    <PackageJsonScriptsFrontendAudit Condition="$(PackageJsonScriptsFrontendAudit) == ''">node scripts/frontend-audit.mjs</PackageJsonScriptsFrontendAudit>
+    <PackageJsonScriptsFrontendModuleGraph Condition="$(PackageJsonScriptsFrontendModuleGraph) == ''">node scripts/frontend-module-graph-audit.mjs</PackageJsonScriptsFrontendModuleGraph>
+    <PackageJsonScriptsFrontendCssQualify Condition="$(PackageJsonScriptsFrontendCssQualify) == ''">node scripts/frontend-css-audit-qualify.mjs</PackageJsonScriptsFrontendCssQualify>
+    <PackageJsonScriptsCssAuditRider Condition="$(PackageJsonScriptsCssAuditRider) == ''">node scripts/css-audit-rider.mjs</PackageJsonScriptsCssAuditRider>
+    <PackageJsonScriptsFormat Condition="$(PackageJsonScriptsFormat) == ''">prettier --write .</PackageJsonScriptsFormat>
+    <PackageJsonScriptsFormatCheck Condition="$(PackageJsonScriptsFormatCheck) == ''">prettier --check .</PackageJsonScriptsFormatCheck>
+    <PackageJsonScriptsTypecheck Condition="$(PackageJsonScriptsTypecheck) == ''">tsc -p tsconfig.app.json --noEmit &amp;&amp; tsc -p tsconfig.node.json --noEmit</PackageJsonScriptsTypecheck>
+    <PackageJsonScriptsPreview Condition="$(PackageJsonScriptsPreview) == ''">vite preview</PackageJsonScriptsPreview>
+    <PackageJsonScriptsTest Condition="$(PackageJsonScriptsTest) == ''">vitest</PackageJsonScriptsTest>
+    <PackageJsonScriptsTestRun Condition="$(PackageJsonScriptsTestRun) == ''">vitest run</PackageJsonScriptsTestRun>
+    <PackageJsonScriptsTestCoverage Condition="$(PackageJsonScriptsTestCoverage) == ''">vitest run --coverage</PackageJsonScriptsTestCoverage>
+    <PackageJsonScriptsTestE2e Condition="$(PackageJsonScriptsTestE2e) == ''">npm run build &amp;&amp; playwright test</PackageJsonScriptsTestE2e>
+    <PackageJsonScriptsTestE2eStub Condition="$(PackageJsonScriptsTestE2eStub) == ''">npm run build &amp;&amp; playwright test</PackageJsonScriptsTestE2eStub>
+    <PackageJsonScriptsTestE2eHost Condition="$(PackageJsonScriptsTestE2eHost) == ''">playwright test -c playwright.host.config.ts</PackageJsonScriptsTestE2eHost>
+    <PackageJsonScriptsTestE2eUi Condition="$(PackageJsonScriptsTestE2eUi) == ''">npm run build &amp;&amp; playwright test --ui</PackageJsonScriptsTestE2eUi>
+    <PackageJsonDependenciesFontsourceIbmPlexSans Condition="$(PackageJsonDependenciesFontsourceIbmPlexSans) == ''">^5.3.0</PackageJsonDependenciesFontsourceIbmPlexSans>
+    <PackageJsonDependenciesTanstackReactQuery Condition="$(PackageJsonDependenciesTanstackReactQuery) == ''">^5.108.4</PackageJsonDependenciesTanstackReactQuery>
+    <PackageJsonDependenciesI18next Condition="$(PackageJsonDependenciesI18next) == ''">^27.2.10</PackageJsonDependenciesI18next>
+    <PackageJsonDependenciesLucideReact Condition="$(PackageJsonDependenciesLucideReact) == ''">^1.87.0</PackageJsonDependenciesLucideReact>
+    <PackageJsonDependenciesReact Condition="$(PackageJsonDependenciesReact) == ''">^19.3.1</PackageJsonDependenciesReact>
+    <PackageJsonDependenciesReactDom Condition="$(PackageJsonDependenciesReactDom) == ''">^19.3.1</PackageJsonDependenciesReactDom>
+    <PackageJsonDependenciesReactI18next Condition="$(PackageJsonDependenciesReactI18next) == ''">^18.0.3</PackageJsonDependenciesReactI18next>
+    <PackageJsonDependenciesReactRouterDom Condition="$(PackageJsonDependenciesReactRouterDom) == ''">^7.18.7</PackageJsonDependenciesReactRouterDom>
+    <PackageJsonDevdependenciesPlaywrightTest Condition="$(PackageJsonDevdependenciesPlaywrightTest) == ''">1.65.2</PackageJsonDevdependenciesPlaywrightTest>
+    <PackageJsonDevdependenciesTestingLibraryJestDom Condition="$(PackageJsonDevdependenciesTestingLibraryJestDom) == ''">^7.0.1</PackageJsonDevdependenciesTestingLibraryJestDom>
+    <PackageJsonDevdependenciesTestingLibraryReact Condition="$(PackageJsonDevdependenciesTestingLibraryReact) == ''">^16.3.3</PackageJsonDevdependenciesTestingLibraryReact>
+    <PackageJsonDevdependenciesTestingLibraryUserEvent Condition="$(PackageJsonDevdependenciesTestingLibraryUserEvent) == ''">^14.6.14</PackageJsonDevdependenciesTestingLibraryUserEvent>
+    <PackageJsonDevdependenciesTypesNode Condition="$(PackageJsonDevdependenciesTypesNode) == ''">^26.6.11</PackageJsonDevdependenciesTypesNode>
+    <PackageJsonDevdependenciesTypesReact Condition="$(PackageJsonDevdependenciesTypesReact) == ''">^19.3.3</PackageJsonDevdependenciesTypesReact>
+    <PackageJsonDevdependenciesTypesReactDom Condition="$(PackageJsonDevdependenciesTypesReactDom) == ''">^19.3.0</PackageJsonDevdependenciesTypesReactDom>
+    <PackageJsonDevdependenciesVitejsPluginReact Condition="$(PackageJsonDevdependenciesVitejsPluginReact) == ''">^6.3.1</PackageJsonDevdependenciesVitejsPluginReact>
+    <PackageJsonDevdependenciesVitestCoverageV8 Condition="$(PackageJsonDevdependenciesVitestCoverageV8) == ''">^5.1.2</PackageJsonDevdependenciesVitestCoverageV8>
+    <PackageJsonDevdependenciesJsdom Condition="$(PackageJsonDevdependenciesJsdom) == ''">^30.1.3</PackageJsonDevdependenciesJsdom>
+    <PackageJsonDevdependenciesOxlint Condition="$(PackageJsonDevdependenciesOxlint) == ''">^1.96.0</PackageJsonDevdependenciesOxlint>
+    <PackageJsonDevdependenciesPrettier Condition="$(PackageJsonDevdependenciesPrettier) == ''">^3.10.2</PackageJsonDevdependenciesPrettier>
+    <PackageJsonDevdependenciesStylelint Condition="$(PackageJsonDevdependenciesStylelint) == ''">^17.16.0</PackageJsonDevdependenciesStylelint>
+    <PackageJsonDevdependenciesStylelintConfigStandard Condition="$(PackageJsonDevdependenciesStylelintConfigStandard) == ''">^40.0.0</PackageJsonDevdependenciesStylelintConfigStandard>
+    <PackageJsonDevdependenciesTypescript Condition="$(PackageJsonDevdependenciesTypescript) == ''">~7.0.2</PackageJsonDevdependenciesTypescript>
+    <PackageJsonDevdependenciesVite Condition="$(PackageJsonDevdependenciesVite) == ''">^8.4.1</PackageJsonDevdependenciesVite>
+    <PackageJsonDevdependenciesVitest Condition="$(PackageJsonDevdependenciesVitest) == ''">^5.0.5</PackageJsonDevdependenciesVitest>
+  </PropertyGroup>
+</Project>

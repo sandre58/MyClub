@@ -853,6 +853,8 @@
     "swissNextRoundPreview": {
       "title": "Tour {{roundIndex}} / {{planned}}",
       "titleLoading": "Aperçu du tour",
+      "description": "Vérifiez les appariements proposés avant de créer le tour et les matchs.",
+      "descriptionNotReady": "La génération n’est pas possible tant que les conditions listées ci-dessous ne sont pas remplies.",
       "loading": "Chargement de l’aperçu…",
       "notReady": "La génération du tour n’est pas possible pour le moment.",
       "home": "Domicile",

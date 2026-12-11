@@ -6,6 +6,8 @@ import { generateNextSwissRound, getSwissNextRoundPreview } from '../../../api';
 import { ApiError } from '../../../api/http';
 import { Alert } from '../../../design-system/components/Alert';
 import { Dialog } from '../../../design-system/components/Dialog';
+import { CheckIcon } from '../../../design-system/icons/contentIcons';
+import { CloseIcon } from '../../../design-system/icons/shellIcons';
 import { PendingLabel } from '../../../ui';
 import { queryKeys } from '../../../queryKeys';
 import { apiErrorLabel } from '../../../i18n/apiErrorLabel';
@@ -109,6 +111,13 @@ export function SwissNextRoundPreviewDialog({
         })
       : t('fiche.swissNextRoundPreview.titleLoading');
 
+  const description =
+    preview != null && preview.ready
+      ? t('fiche.swissNextRoundPreview.description')
+      : preview != null && !preview.ready
+        ? t('fiche.swissNextRoundPreview.descriptionNotReady')
+        : undefined;
+
   const ready = preview?.ready === true;
   const blockers =
     preview?.blockerCodes?.filter((code) => code.trim().length > 0) ?? [];
@@ -128,7 +137,8 @@ export function SwissNextRoundPreviewDialog({
       open={open}
       onClose={handleClose}
       title={title}
-      size="md"
+      description={description}
+      size="lg"
       closeLabel={tCommon('close')}
       returnFocusRef={returnFocusRef}
       closeDisabled={createMutation.isPending}
@@ -141,6 +151,7 @@ export function SwissNextRoundPreviewDialog({
             disabled={createMutation.isPending}
             onClick={handleClose}
           >
+            <CloseIcon size="sm" />
             {tCommon('cancel')}
           </button>
           {ready ? (
@@ -163,7 +174,10 @@ export function SwissNextRoundPreviewDialog({
                   {t('fiche.swissNextRoundPreview.creating')}
                 </PendingLabel>
               ) : (
-                t('fiche.swissNextRoundPreview.createRound')
+                <>
+                  <CheckIcon size="sm" />
+                  {t('fiche.swissNextRoundPreview.createRound')}
+                </>
               )}
             </button>
           ) : null}
@@ -182,9 +196,6 @@ export function SwissNextRoundPreviewDialog({
       ) : null}
       {preview && !ready ? (
         <div className="structure-swiss-preview-dialog__blockers">
-          <p className="structure-swiss-preview-dialog__blockers-lede">
-            {t('fiche.swissNextRoundPreview.notReady')}
-          </p>
           <ul>
             {blockers.map((code) => (
               <li key={code}>
@@ -202,6 +213,7 @@ export function SwissNextRoundPreviewDialog({
               tCommon('unknownEntry'),
             )}
             ariaLabel={t('fiche.swissNextRoundPreview.pairingsAria')}
+            rowVariant="teamsOnly"
           />
           {preview.bye ? (
             <p className="structure-swiss-preview-dialog__bye">

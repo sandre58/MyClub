@@ -57,10 +57,15 @@ function unpairedAria(side: SlotConfrontationSide): string {
 
 function ConfrontationMatchRow({
   row,
+  rowVariant,
 }: {
   row: SlotConfrontationRow;
+  rowVariant: 'draw' | 'teamsOnly';
 }): ReactElement {
-  const aside = `${row.sideA.slotKey} vs ${row.sideB.slotKey}`;
+  const teamsOnly = rowVariant === 'teamsOnly';
+  const aside = teamsOnly
+    ? undefined
+    : `${row.sideA.slotKey} vs ${row.sideB.slotKey}`;
   return (
     <li aria-label={rowAria(row)}>
       <MatchRow
@@ -78,6 +83,7 @@ function ConfrontationMatchRow({
         scoreMuted
         aside={aside}
         density="compact"
+        variant={teamsOnly ? 'teamsOnly' : 'default'}
       />
     </li>
   );
@@ -112,11 +118,14 @@ export function DrawSlotConfrontationGrid({
   unpaired = [],
   ariaLabel,
   unpairedLabel,
+  rowVariant = 'draw',
 }: {
   rows: readonly SlotConfrontationRow[];
   unpaired?: readonly SlotConfrontationSide[];
   ariaLabel?: string;
   unpairedLabel?: string;
+  /** `draw` shows bracket slot keys and pair index; `teamsOnly` hides them (Swiss preview). */
+  rowVariant?: 'draw' | 'teamsOnly';
 }): ReactElement {
   return (
     <div className="draw-slot-results">
@@ -126,7 +135,11 @@ export function DrawSlotConfrontationGrid({
           {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         >
           {rows.map((row) => (
-            <ConfrontationMatchRow key={row.key} row={row} />
+            <ConfrontationMatchRow
+              key={row.key}
+              row={row}
+              rowVariant={rowVariant}
+            />
           ))}
         </ul>
       ) : null}
