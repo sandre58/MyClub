@@ -461,6 +461,102 @@ describe('PhaseSchematic', () => {
     ).toBeNull();
   });
 
+  it('swiss with current-round pairs uses group cards and a bye card', () => {
+    const schematic: StageSchematic = {
+      stageId: 's1',
+      competitionId: 'c1',
+      name: 'Suisse',
+      status: 'Draft',
+      formatKind: 'Swiss',
+      swissRoundCount: 3,
+      connections: [],
+      cases: [
+        {
+          formPosition: { kind: 'RosterPlace', index: 1 },
+          entry: { entryId: 'e1', displayName: 'Alpha' },
+          assignment: { entryId: 'e1', displayName: 'Alpha' },
+        },
+        {
+          formPosition: { kind: 'RosterPlace', index: 2 },
+          entry: { entryId: 'e2', displayName: 'Beta' },
+          assignment: { entryId: 'e2', displayName: 'Beta' },
+        },
+        {
+          formPosition: { kind: 'RosterPlace', index: 3 },
+          entry: { entryId: 'e3', displayName: 'Gamma' },
+          assignment: { entryId: 'e3', displayName: 'Gamma' },
+        },
+      ],
+    };
+    const { container } = render(
+      <PhaseSchematic
+        schematic={schematic}
+        swissCurrentRoundPairs={{
+          currentRoundNumber: 1,
+          pairs: [[schematic.cases[0]!, schematic.cases[1]!]],
+          bye: schematic.cases[2]!,
+        }}
+      />,
+    );
+    expect(
+      container.querySelector('.regulation-schematic--swiss-pairs'),
+    ).not.toBeNull();
+    expect(
+      container.querySelectorAll('.regulation-schematic__card'),
+    ).toHaveLength(2);
+    expect(
+      container.querySelector('.regulation-schematic__swiss-places'),
+    ).toBeNull();
+    expect(screen.getByText('Alpha')).toBeInTheDocument();
+    expect(screen.getByText('Beta')).toBeInTheDocument();
+    expect(screen.getByText('Gamma')).toBeInTheDocument();
+    expect(screen.getByText(/Exempt/i)).toBeInTheDocument();
+    expect(
+      container.querySelector('[aria-label*="tour 1 en cours"]'),
+    ).not.toBeNull();
+  });
+
+  it('swiss falls back to the place grid without a generated round', () => {
+    const schematic: StageSchematic = {
+      stageId: 's1',
+      competitionId: 'c1',
+      name: 'Suisse',
+      status: 'Draft',
+      formatKind: 'Swiss',
+      swissRoundCount: 3,
+      connections: [],
+      cases: [
+        { formPosition: { kind: 'RosterPlace', index: 1 } },
+        { formPosition: { kind: 'RosterPlace', index: 2 } },
+      ],
+    };
+    const { container } = render(<PhaseSchematic schematic={schematic} />);
+    expect(
+      container.querySelector('.regulation-schematic__swiss-places'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('.regulation-schematic--swiss-pairs'),
+    ).toBeNull();
+  });
+
+  it('swiss falls back to the place grid when pair projection is null', () => {
+    const schematic: StageSchematic = {
+      stageId: 's1',
+      competitionId: 'c1',
+      name: 'Suisse',
+      status: 'Draft',
+      formatKind: 'Swiss',
+      connections: [],
+      cases: [{ formPosition: { kind: 'RosterPlace', index: 1 } }],
+    };
+    const { container } = render(
+      <PhaseSchematic schematic={schematic} swissCurrentRoundPairs={null} />,
+    );
+    expect(
+      container.querySelector('.regulation-schematic__swiss-places'),
+    ).not.toBeNull();
+  });
+
   it('F2: non-placeable empty T2 slot stays dashed with tree tooltip and hidden winner', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     Object.defineProperty(window, 'matchMedia', {

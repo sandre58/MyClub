@@ -158,7 +158,9 @@
     "groups": "{{count}} groupes",
     "championship": "Championnat · {{teams}} équipes",
     "swiss": "Système suisse · {{rounds}} tours",
-    "swissGeneric": "Système suisse"
+    "swissGeneric": "Système suisse",
+    "swissCurrentRound": "Système suisse · {{rounds}} tours · tour {{round}} en cours",
+    "swissCurrentRoundGeneric": "Système suisse · tour {{round}} en cours"
   },
   "title": "Règlement",
   "tokens": {
