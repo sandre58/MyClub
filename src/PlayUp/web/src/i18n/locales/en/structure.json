@@ -610,7 +610,7 @@
     },
     "dematerialize": {
       "hintFullPhase": "Removes produced matches on this phase. Structure is preserved.",
-      "hintLastSwissRound": "Removes only the last produced Swiss round (matches, fixtures, and any bye).",
+      "hintLastSwissRound": "Removes only the last produced Swiss round (matches, fixtures, and any bye). The engine does not randomize pairings: if no results changed, generating again will produce the same pairings.",
       "blockedGeneric": "Removing matches is not available right now.",
       "submitting": "Removing…",
       "successRemoved": "{{count}} match(es) removed.",
@@ -849,6 +849,18 @@
       "swissRoundsGeneratedCaption": "rounds generated",
       "swissRoundsCompleted_one": "round",
       "swissRoundsCompleted_other": "rounds"
+    },
+    "swissNextRoundPreview": {
+      "title": "Round {{roundIndex}} / {{planned}}",
+      "titleLoading": "Round preview",
+      "loading": "Loading preview…",
+      "notReady": "The round cannot be generated right now.",
+      "home": "Home",
+      "away": "Away",
+      "bye": "Bye",
+      "createRound": "Create round",
+      "creating": "Creating…",
+      "stalePairingsMessage": "Pairings changed since this preview. Review the updated preview before creating the round."
     },
     "swissGuidance": {
       "readyNoRounds": "Rounds will be created progressively after the stage starts.",

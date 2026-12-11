@@ -73,6 +73,7 @@ export {
   resumeStage,
   materializeMatches,
   dematerializePhase,
+  getSwissNextRoundPreview,
   generateNextSwissRound,
   materializeCupFromOccupiedSlots,
   applyQualification,

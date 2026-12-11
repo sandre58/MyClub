@@ -134,6 +134,39 @@ export interface StructureReadiness {
   nextConstructionStepHint?: StructureNextConstructionStepHint;
 }
 
+/** Shared Swiss next-round readiness (Structure hub, Overview, preview). */
+export interface SwissGenerateNextRoundReadiness {
+  ready: boolean;
+  blockerCodes: string[];
+  nextRoundIndex: number;
+  generatedRoundCount: number;
+  plannedRoundCount: number;
+}
+
+export interface SwissNextRoundPreviewPair {
+  homeEntryId: string;
+  homeDisplayName: string;
+  awayEntryId: string;
+  awayDisplayName: string;
+}
+
+export interface SwissNextRoundPreviewBye {
+  entryId: string;
+  displayName: string;
+}
+
+/** GET /stages/{stageId}/swiss/next-round-preview */
+export interface SwissNextRoundPreview {
+  ready: boolean;
+  blockerCodes: string[];
+  nextRoundIndex: number;
+  generatedRoundCount: number;
+  plannedRoundCount: number;
+  pairs: SwissNextRoundPreviewPair[];
+  bye: SwissNextRoundPreviewBye | null;
+  previewFingerprint?: string | null;
+}
+
 /** GET structure `stages[]` — Regulation hub stage row. */
 export interface StructureStageHubSummary {
   stageId: string;
@@ -276,6 +309,10 @@ export interface StructureStageHubSummary {
   cupTreeRounds?: StructureCupTreeRoundReadDto[] | null;
   /** Shared Matchs production projection (strip + aside tile). */
   matchProductionPresentation?: StructureMatchProductionPresentation | null;
+  /**
+   * Swiss next-round readiness for this phase; omitted for non-Swiss formats.
+   */
+  swissGenerateNextRound?: SwissGenerateNextRoundReadiness | null;
   /** Phase lifecycle band (Prepare / Start / Complete). */
   lifecycle?: StructureStageLifecycle | null;
   /**

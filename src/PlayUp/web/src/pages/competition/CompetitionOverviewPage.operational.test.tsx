@@ -5,6 +5,7 @@ import {
   archiveCompetition,
   completeCompetition,
   fetchCompetitionOverview,
+  getSwissNextRoundPreview,
   resumeCompetition,
   suspendCompetition,
 } from '../../api';
@@ -36,6 +37,8 @@ vi.mock('../../api', async (importOriginal) => {
     completeCompetition: vi.fn(),
     archiveCompetition: vi.fn(),
     materializeMatches: vi.fn(),
+    getSwissNextRoundPreview: vi.fn(),
+    generateNextSwissRound: vi.fn(),
   };
 });
 
@@ -1189,6 +1192,52 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     });
     expect(apply.className).toMatch(/ds-btn--primary/);
     expect(materialize.className).toMatch(/ds-btn--secondary/);
+  });
+
+  it('opens Swiss preview dialog for the action stageId', async () => {
+    const otherStageId = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+    const user = userEvent.setup();
+    vi.mocked(getSwissNextRoundPreview).mockResolvedValue({
+      ready: true,
+      blockerCodes: [],
+      nextRoundIndex: 1,
+      generatedRoundCount: 0,
+      plannedRoundCount: 3,
+      pairs: [
+        {
+          homeEntryId: 'h',
+          homeDisplayName: 'Home FC',
+          awayEntryId: 'a',
+          awayDisplayName: 'Away FC',
+        },
+      ],
+      bye: null,
+      previewFingerprint: 'fp-test',
+    });
+    vi.mocked(fetchCompetitionOverview).mockResolvedValue(
+      inProgressLayoutBase({
+        naturalProgression: { code: 'GenerateNextRound' },
+        availableActions: [
+          {
+            code: 'GenerateNextRound',
+            guaranteed: false,
+            stageId: otherStageId,
+            params: { roundIndex: '1', plannedRounds: '3' },
+          },
+        ],
+      }),
+    );
+
+    renderOverviewPage();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: /Générer le tour .* du système suisse/i,
+      }),
+    );
+    await screen.findByRole('dialog');
+    expect(getSwissNextRoundPreview).toHaveBeenCalledWith(otherStageId);
+    expect(screen.getByText('Home FC')).toBeInTheDocument();
   });
 
   it('renders Suspend competition beside a structural tip and confirms before the Host command', async () => {

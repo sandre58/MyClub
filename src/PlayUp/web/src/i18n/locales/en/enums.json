@@ -104,6 +104,8 @@
     "SwissAwaitingRoundResults": "Awaiting results for the current Swiss round",
     "SwissRoundsComplete": "All planned Swiss rounds are generated",
     "SwissInsufficientParticipants": "Insufficient participants for a Swiss round",
+    "SwissPhaseRosterIncomplete": "Phase roster incomplete for Swiss play",
+    "SwissNoLegalPairing": "No legal pairing for the next Swiss round",
     "CompetitionSuspended": "Competition suspended"
   },
   "attentionDescription": {

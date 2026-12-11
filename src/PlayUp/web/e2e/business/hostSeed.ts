@@ -1637,3 +1637,54 @@ async function readFirstTwoLegFixture(
     leg1HomeEntryId: leg1Body.home.entryId,
   };
 }
+
+const SWISS_8X3_NAME = 'Swiss 8×3';
+
+type SwissHubStage = {
+  stageId: string;
+  formatKind?: string | null;
+  swissGenerateNextRound?: {
+    ready: boolean;
+    generatedRoundCount: number;
+    plannedRoundCount: number;
+  } | null;
+};
+
+export async function findSwiss8x3Competition(
+  request: APIRequestContext,
+): Promise<CompetitionListItem> {
+  const response = await request.get(`${playUpApiBase()}/competitions`);
+  if (!response.ok()) {
+    throw new Error(
+      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+    );
+  }
+
+  const list = (await response.json()) as CompetitionListItem[];
+  const hit = list.find((c) => c.name === SWISS_8X3_NAME);
+  if (!hit) {
+    throw new Error(
+      `Competition "${SWISS_8X3_NAME}" not found. Seed locally with DevRunner: --reset --scenarios swiss-8x3:prepared (or :running). Not seeded in CI workflow.`,
+    );
+  }
+  return hit;
+}
+
+export async function getSwissPrimaryStageFromStructure(
+  request: APIRequestContext,
+  competitionId: string,
+): Promise<SwissHubStage> {
+  const response = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!response.ok()) {
+    const body = await response.text();
+    throw new Error(`GET structure failed (${response.status()}): ${body}`);
+  }
+  const view = (await response.json()) as { stages: SwissHubStage[] };
+  const swiss = view.stages.find((s) => s.formatKind === 'Swiss');
+  if (!swiss) {
+    throw new Error('No Swiss stage on structure view.');
+  }
+  return swiss;
+}
