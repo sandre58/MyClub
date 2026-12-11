@@ -42,11 +42,9 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
       />,
     );
 
-    expect(
-      screen.getByText(/0 \/ 3 tours générés|0 \/ 3 rounds generated/),
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/tours générés|rounds generated/)).toBeNull();
     const button = screen.getByRole('button', {
-      name: /Générer le tour 1 \/ 3|Generate Swiss round 1 \/ 3/i,
+      name: /Générer le tour 1 \/ 3|Generate round 1 \/ 3/i,
     });
     await user.click(button);
     expect(onOpenPreview).toHaveBeenCalled();

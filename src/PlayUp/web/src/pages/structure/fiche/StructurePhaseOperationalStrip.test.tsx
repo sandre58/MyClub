@@ -1425,6 +1425,9 @@ describe('StructurePhaseOperationalStrip', () => {
       expect(
         within(dialog).getByText(/Retire uniquement le dernier tour produit/i),
       ).toBeInTheDocument();
+      expect(
+        within(dialog).getByText(/Le moteur ne tire pas au sort/i),
+      ).toBeInTheDocument();
       await user.click(
         within(dialog).getByRole('button', {
           name: /Retirer le dernier tour produit/i,
@@ -1592,6 +1595,60 @@ describe('StructurePhaseOperationalStrip', () => {
       expect(
         screen.queryByRole('button', { name: /Générer la prochaine ronde/i }),
       ).not.toBeInTheDocument();
+    });
+
+    it('places Swiss generate CTA under the Terminés counter without round progress line', async () => {
+      vi.mocked(getSwissNextRoundPreview).mockResolvedValue({
+        ready: true,
+        blockerCodes: [],
+        nextRoundIndex: 2,
+        generatedRoundCount: 1,
+        plannedRoundCount: 3,
+        pairs: [],
+        bye: null,
+        previewFingerprint: 'fp',
+      });
+      renderMatchesStrip(
+        {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          swissRoundCount: 3,
+          matchdayCount: 2,
+          materialize: undefined,
+          swissGenerateNextRound: {
+            ready: true,
+            blockerCodes: [],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'CompleteStage', enabled: false },
+            matchProgress: {
+              total: 4,
+              finished: 2,
+              open: 2,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
+        'Running',
+      );
+
+      const matchesSection = document.getElementById('operational-matchs')!;
+      expect(
+        within(matchesSection).queryByText(/tours générés/i),
+      ).not.toBeInTheDocument();
+      const terminesLabel = within(matchesSection).getByText(/^Terminés$/i);
+      const generate = within(matchesSection).getByRole('button', {
+        name: /Générer le tour 2 \/ 3/i,
+      });
+      expect(
+        terminesLabel.compareDocumentPosition(generate) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
 
     it('opens Swiss next-round preview dialog from the generate CTA', async () => {

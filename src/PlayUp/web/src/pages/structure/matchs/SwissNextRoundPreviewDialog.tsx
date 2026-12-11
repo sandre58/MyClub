@@ -10,8 +10,10 @@ import { PendingLabel } from '../../../ui';
 import { queryKeys } from '../../../queryKeys';
 import { apiErrorLabel } from '../../../i18n/apiErrorLabel';
 import { resolveLifecycleMutationMessage } from '../problems/resolveStructureProblemMessage';
+import { DrawSlotConfrontationGrid } from '../draw/DrawSlotConfrontationGrid';
 import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBlockerLabel';
 import { refreshAfterSwissNextRoundCreated } from './swissNextRoundPreviewRefresh';
+import { swissPreviewPairsToDrawRows } from './swissNextRoundPreviewDrawProjection';
 
 const STALE_OR_REGENERATE_CODES = new Set([
   'Application.SwissRoundPreviewStale',
@@ -194,33 +196,13 @@ export function SwissNextRoundPreviewDialog({
       ) : null}
       {preview && ready ? (
         <div className="structure-swiss-preview-dialog__pairings">
-          <ul className="structure-swiss-preview-dialog__pairs">
-            {preview.pairs.map((pair) => (
-              <li
-                key={`${pair.homeEntryId}:${pair.awayEntryId}`}
-                className="structure-swiss-preview-dialog__pair"
-              >
-                <span className="structure-swiss-preview-dialog__side">
-                  <span className="structure-swiss-preview-dialog__role">
-                    {t('fiche.swissNextRoundPreview.home')}
-                  </span>
-                  <span>{pair.homeDisplayName}</span>
-                </span>
-                <span
-                  className="structure-swiss-preview-dialog__vs"
-                  aria-hidden="true"
-                >
-                  —
-                </span>
-                <span className="structure-swiss-preview-dialog__side">
-                  <span className="structure-swiss-preview-dialog__role">
-                    {t('fiche.swissNextRoundPreview.away')}
-                  </span>
-                  <span>{pair.awayDisplayName}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <DrawSlotConfrontationGrid
+            rows={swissPreviewPairsToDrawRows(
+              preview.pairs,
+              tCommon('unknownEntry'),
+            )}
+            ariaLabel={t('fiche.swissNextRoundPreview.pairingsAria')}
+          />
           {preview.bye ? (
             <p className="structure-swiss-preview-dialog__bye">
               <span className="structure-swiss-preview-dialog__bye-label">

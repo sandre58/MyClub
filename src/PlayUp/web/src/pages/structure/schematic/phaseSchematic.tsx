@@ -793,11 +793,6 @@ function SwissSchematic({
           : t('regulation:schematic.swissGeneric')
       }
     >
-      <p className="regulation-schematic__swiss-caption">
-        {rounds
-          ? t('regulation:schematic.swiss', { rounds })
-          : t('regulation:schematic.swissGeneric')}
-      </p>
       <div className="regulation-schematic__swiss-places">
         {schematic.cases.map((c, i) => (
           <SlotBox

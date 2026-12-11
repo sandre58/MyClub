@@ -1045,7 +1045,7 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole('button', {
-        name: /Générer le tour .* du système suisse/i,
+        name: /Générer le tour \d+ \/ \d+/i,
       }),
     ).toBeInTheDocument();
 
@@ -1232,7 +1232,7 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
 
     await user.click(
       await screen.findByRole('button', {
-        name: /Générer le tour .* du système suisse/i,
+        name: /Générer le tour \d+ \/ \d+/i,
       }),
     );
     await screen.findByRole('dialog');
@@ -1266,7 +1266,7 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
     );
     expect(
       within(progression).getByRole('button', {
-        name: /Générer le tour .* du système suisse/i,
+        name: /Générer le tour \d+ \/ \d+/i,
       }),
     ).toBeInTheDocument();
     const suspend = within(progression).getByRole('button', {

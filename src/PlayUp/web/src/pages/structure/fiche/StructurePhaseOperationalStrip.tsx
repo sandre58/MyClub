@@ -1788,11 +1788,11 @@ function MatchesColumn({
       matchesContent = (
         <>
           {productionGaugeBlock}
-          {swissNextRoundBlock}
           {entryMaterializedMatchesStartAlert}
           {asideCompactProblemSlot}
           {productionErrors}
           {exploitationGauge}
+          {swissNextRoundBlock}
           {productionLeadingActions ? (
             <div
               className={
@@ -1812,11 +1812,11 @@ function MatchesColumn({
       matchesContent = (
         <>
           {productionGaugeBlock}
-          {swissNextRoundBlock}
           {entryMaterializedMatchesStartAlert}
           {followUpMessage}
           {productionErrors}
           {exploitationGauge}
+          {swissNextRoundBlock}
           {omitLifecycle && productionLeadingActions ? (
             <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile">
               {productionLeadingActions}

@@ -858,6 +858,7 @@
       "home": "Home",
       "away": "Away",
       "bye": "Bye",
+      "pairingsAria": "Proposed pairings for the round",
       "createRound": "Create round",
       "creating": "Creating…",
       "stalePairingsMessage": "Pairings changed since this preview. Review the updated preview before creating the round."

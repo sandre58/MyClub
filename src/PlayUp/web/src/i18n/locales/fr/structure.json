@@ -858,6 +858,7 @@
       "home": "Domicile",
       "away": "Extérieur",
       "bye": "Exempt",
+      "pairingsAria": "Appariements proposés pour le tour",
       "createRound": "Créer le tour",
       "creating": "Création…",
       "stalePairingsMessage": "Les appariements ont changé depuis l’aperçu. Vérifiez le nouvel aperçu avant de créer le tour."

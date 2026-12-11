@@ -77,6 +77,7 @@ describe('SwissNextRoundPreviewDialog', () => {
 
     await screen.findByText('Team A');
     expect(screen.getByText('Team B')).toBeInTheDocument();
+    expect(document.querySelector('.draw-slot-rows')).toBeInTheDocument();
     expect(screen.getByText(/Team C/)).toBeInTheDocument();
     expect(screen.getByText(/Exempt/i)).toBeInTheDocument();
 

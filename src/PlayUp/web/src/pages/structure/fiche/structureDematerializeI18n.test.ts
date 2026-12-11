@@ -19,8 +19,23 @@ describe('Swiss last-round dematerialize copy', () => {
     expect(frStructure.fiche.dematerialize.hintLastSwissRound).toMatch(
       /dernier tour produit/i,
     );
+    expect(frStructure.fiche.dematerialize.hintLastSwissRound).toMatch(
+      /ne tire pas au sort/i,
+    );
     expect(enStructure.fiche.dematerialize.hintLastSwissRound).toMatch(
       /last produced Swiss round/i,
+    );
+  });
+});
+
+describe('Swiss generate round action label', () => {
+  it('uses a short round index label in French and English', () => {
+    expect(frActions.GenerateNextRound).toBe(
+      'Générer le tour {{roundIndex}} / {{plannedRounds}}',
+    );
+    expect(frActions.GenerateNextRound).not.toMatch(/système suisse/i);
+    expect(enActions.GenerateNextRound).toBe(
+      'Generate round {{roundIndex}} / {{plannedRounds}}',
     );
   });
 });
