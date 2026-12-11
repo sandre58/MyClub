@@ -104,6 +104,8 @@
     "SwissAwaitingRoundResults": "En attente des résultats du tour en cours (système suisse)",
     "SwissRoundsComplete": "Tous les tours planifiés sont générés",
     "SwissInsufficientParticipants": "Participants insuffisants pour un tour du système suisse",
+    "SwissPhaseRosterIncomplete": "Composition de phase incomplète pour le système suisse",
+    "SwissNoLegalPairing": "Aucun appariement légal pour le prochain tour",
     "CompetitionSuspended": "Compétition suspendue"
   },
   "attentionDescription": {

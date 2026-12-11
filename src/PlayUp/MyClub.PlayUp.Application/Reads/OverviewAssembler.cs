@@ -85,16 +85,22 @@ public static class OverviewAssembler
     public const string TransitionDraw = "Draw";
 
     /// <summary>Blocker: Swiss stage is not Running yet.</summary>
-    public const string BlockerSwissStageNotRunning = "SwissStageNotRunning";
+    public const string BlockerSwissStageNotRunning = SwissGenerateNextRoundBlockers.StageNotRunning;
 
     /// <summary>Blocker: previous Swiss round matches are not all Finished.</summary>
-    public const string BlockerSwissAwaitingRoundResults = "SwissAwaitingRoundResults";
+    public const string BlockerSwissAwaitingRoundResults = SwissGenerateNextRoundBlockers.AwaitingRoundResults;
 
     /// <summary>Blocker: all planned Swiss rounds already generated.</summary>
-    public const string BlockerSwissRoundsComplete = "SwissRoundsComplete";
+    public const string BlockerSwissRoundsComplete = SwissGenerateNextRoundBlockers.RoundsComplete;
 
     /// <summary>Blocker: fewer than two active entries for Swiss pairing.</summary>
-    public const string BlockerSwissInsufficientParticipants = "SwissInsufficientParticipants";
+    public const string BlockerSwissInsufficientParticipants = SwissGenerateNextRoundBlockers.InsufficientParticipants;
+
+    /// <summary>Blocker: phase composition roster is incomplete.</summary>
+    public const string BlockerSwissPhaseRosterIncomplete = SwissGenerateNextRoundBlockers.PhaseRosterIncomplete;
+
+    /// <summary>Blocker: no complete legal Swiss pairing exists.</summary>
+    public const string BlockerSwissNoLegalPairing = SwissGenerateNextRoundBlockers.NoLegalPairing;
 
     /// <summary>Source: competition suspended.</summary>
     public const string SourceCompetitionSuspended = "CompetitionSuspended";
@@ -639,33 +645,61 @@ public static class OverviewAssembler
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         List<OverviewTransitionReadinessDto> readiness)
     {
-        if (structureView.Format.Kind is not StructureFormatKind.Swiss)
-        {
-            return;
-        }
-
         if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
         {
             return;
         }
 
-        var evaluation = TryEvaluateSwissGenerateNextRound(
-            competition,
-            structureView,
-            stages,
-            matchesByStage,
-            out _,
-            out var blockers);
-        if (evaluation is null)
+        var swissStages = stages.Where(stage => stage.IsSwiss && stage.SwissSettings is not null).ToArray();
+        if (swissStages.Length == 0)
         {
             return;
         }
 
+        if (structureView.Format.Kind is StructureFormatKind.Swiss
+            && structureView.Format.PrimaryStageId is { } primaryId)
+        {
+            var primary = swissStages.FirstOrDefault(stage => stage.Id.Value == primaryId);
+            if (primary is not null)
+            {
+                AppendSwissGenerateNextRoundReadinessForStage(
+                    competition,
+                    primary,
+                    stages,
+                    matchesByStage,
+                    readiness);
+            }
+
+            return;
+        }
+
+        foreach (var stage in swissStages)
+        {
+            AppendSwissGenerateNextRoundReadinessForStage(
+                competition,
+                stage,
+                stages,
+                matchesByStage,
+                readiness);
+        }
+    }
+
+    private static void AppendSwissGenerateNextRoundReadinessForStage(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        List<OverviewTransitionReadinessDto> readiness)
+    {
+        var loaded = matchesByStage.TryGetValue(stage.Id, out var matches)
+            ? matches
+            : [];
+        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, loaded, stages);
         readiness.Add(
             new OverviewTransitionReadinessDto(
                 TransitionGenerateNextRound,
-                evaluation.Value.Ready,
-                blockers));
+                evaluation.Ready,
+                evaluation.BlockerCodes));
     }
 
     /// <summary>
@@ -1507,29 +1541,26 @@ public static class OverviewAssembler
             }
         }
 
-        if (TryEvaluateSwissGenerateNextRound(
-                competition,
-                structureView,
-                stages,
-                matchesByStage,
-                out var swissStageId,
-                out _) is { Ready: true }
-            && swissStageId is { } generateStageId)
+        foreach (var stage in stages.Where(candidate => candidate.IsSwiss && candidate.SwissSettings is not null))
         {
-            var stage = stages.First(candidate => candidate.Id.Value == generateStageId);
-            var nextRound = stage.Matchdays.Count == 0
-                ? 1
-                : stage.Matchdays.Max(matchday => matchday.Number) + 1;
+            var loaded = matchesByStage.TryGetValue(stage.Id, out var matches)
+                ? matches
+                : [];
+            var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, loaded, stages);
+            if (!evaluation.Ready)
+            {
+                continue;
+            }
+
             actions.Add(new OverviewActionDto(
                 ActionGenerateNextRound,
                 Guaranteed: false,
-                generateStageId,
+                stage.Id.Value,
                 Params: new Dictionary<string, string>
                 {
                     ["stageName"] = stage.Name.Value,
-                    ["roundIndex"] = nextRound.ToString(CultureInfo.InvariantCulture),
-                    ["plannedRounds"] = (stage.SwissSettings?.RoundCount ?? 0)
-                        .ToString(CultureInfo.InvariantCulture)
+                    ["roundIndex"] = evaluation.NextRoundIndex.ToString(CultureInfo.InvariantCulture),
+                    ["plannedRounds"] = evaluation.PlannedRoundCount.ToString(CultureInfo.InvariantCulture)
                 }));
         }
 
@@ -1807,106 +1838,6 @@ public static class OverviewAssembler
         (from code in InProgressStructuralProgressionPriority
          where actions.Any(action => action.Code == code)
          select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
-
-    /// <summary>
-    /// Evaluates whether Swiss <see cref="ActionGenerateNextRound"/> is an opportunity.
-    /// Mirrors GenerateNextRound preconditions without inventing pairing rules.
-    /// </summary>
-    private static (bool Ready, Guid StageId)? TryEvaluateSwissGenerateNextRound(
-        Competition competition,
-        StructureViewDto structureView,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        out Guid? stageId,
-        out IReadOnlyList<string> blockers)
-    {
-        stageId = null;
-        blockers = [];
-        if (structureView.Format.Kind is not StructureFormatKind.Swiss
-            || structureView.Format.PrimaryStageId is not { } primaryId)
-        {
-            return null;
-        }
-
-        var stage = stages.FirstOrDefault(candidate => candidate.Id.Value == primaryId);
-        if (stage?.IsSwiss != true || stage.SwissSettings is null)
-        {
-            return null;
-        }
-
-        stageId = stage.Id.Value;
-        var codes = new List<string>();
-        var activeCount = competition.Entries.Count(entry => entry.Status == EntryStatus.Active);
-        if (activeCount < 2)
-        {
-            codes.Add(BlockerSwissInsufficientParticipants);
-        }
-
-        if (stage.Status is not StageStatus.Running)
-        {
-            codes.Add(BlockerSwissStageNotRunning);
-        }
-
-        var planned = stage.SwissSettings.RoundCount;
-        var generated = stage.Matchdays.Count;
-        if (generated >= planned)
-        {
-            codes.Add(BlockerSwissRoundsComplete);
-        }
-        else if (generated > 0)
-        {
-            var previous = stage.Matchdays.Max(matchday => matchday.Number);
-            if (!IsSwissRoundFullyFinished(stage, previous, matchesByStage))
-            {
-                codes.Add(BlockerSwissAwaitingRoundResults);
-            }
-        }
-
-        if (competition.Status is CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
-        {
-            codes.Add(BlockerSwissStageNotRunning);
-        }
-
-        var ready = codes.Count == 0;
-        blockers = codes;
-        return (ready, stage.Id.Value);
-    }
-
-    private static bool IsSwissRoundFullyFinished(
-        Stage stage,
-        int roundIndex,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
-    {
-        var matchday = stage.Matchdays.FirstOrDefault(candidate => candidate.Number == roundIndex);
-        if (matchday is null)
-        {
-            return false;
-        }
-
-        var attached = matchesByStage.TryGetValue(stage.Id, out var list)
-            ? list.ToDictionary(match => match.Id)
-            : [];
-
-        foreach (var fixture in matchday.Fixtures)
-        {
-            if (fixture.Attachments.Count == 0)
-            {
-                return false;
-            }
-
-            foreach (var matchId in fixture.MatchIds)
-            {
-                if (!attached.TryGetValue(matchId, out var match) || match.Status != MatchStatus.Finished)
-                {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
 
     private static bool TryDescribeCupTreeFromSlotsOpportunity(
         Competition competition,

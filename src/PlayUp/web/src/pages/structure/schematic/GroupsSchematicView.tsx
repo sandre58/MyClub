@@ -54,21 +54,26 @@ export function GroupsSchematicView({
         {groups.map((group, index) => {
           const seatCount = Math.max(group.capacity, group.entries.length);
           const summary = seatSummary?.(group);
+          const showCardHead = group.name.trim().length > 0 || summary != null;
           return (
             <div
               key={group.id || `group-${index}`}
               className={`regulation-schematic__card regulation-schematic__card--${index % 4}`}
             >
-              <div className="regulation-schematic__card-head">
-                <span className="regulation-schematic__card-label">
-                  {group.name}
-                </span>
-                {summary ? (
-                  <span className="regulation-schematic__card-feed">
-                    {summary}
-                  </span>
-                ) : null}
-              </div>
+              {showCardHead ? (
+                <div className="regulation-schematic__card-head">
+                  {group.name.trim().length > 0 ? (
+                    <span className="regulation-schematic__card-label">
+                      {group.name}
+                    </span>
+                  ) : null}
+                  {summary ? (
+                    <span className="regulation-schematic__card-feed">
+                      {summary}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
               <ul className="regulation-schematic__card-slots">
                 {Array.from({ length: seatCount }, (_, seat) => {
                   const custom = renderSeat?.(group, seat);

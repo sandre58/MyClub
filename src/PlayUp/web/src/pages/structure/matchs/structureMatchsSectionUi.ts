@@ -8,6 +8,10 @@ import {
 } from './structureMatchProductionPresentation';
 import { shouldShowMatchsLifecycle } from '../fiche/structurePhaseStatusBandModel';
 import { resolveSwissMatchsGuidance } from './swissMatchsGuidance';
+import {
+  swissGenerateNextRoundClusterVisible,
+  swissServerBlockersDisplayedInMatchs,
+} from './swissGenerateNextRoundStructure';
 
 /** Mirrors `MatchesColumn` body/toolbar signals when `omitLifecycle` (aside-matchs). */
 export type AsideMatchsStripContent = {
@@ -16,6 +20,8 @@ export type AsideMatchsStripContent = {
   showExploitationProgress: boolean;
   /** Swiss sport guidance without classic match production projection. */
   showSwissGuidanceOnly: boolean;
+  /** Swiss next-round readiness + generate CTA (server SoT). */
+  showSwissNextRoundCluster: boolean;
   /** Toolbar link when the hub exposes attached matches (any non-Draft status). */
   showViewMatchesLink: boolean;
 };
@@ -33,6 +39,7 @@ export function resolveAsideMatchsStripContent(
     showProductionLeadingActions: false,
     showExploitationProgress: false,
     showSwissGuidanceOnly: false,
+    showSwissNextRoundCluster: false,
     showViewMatchesLink: false,
   };
 
@@ -63,9 +70,14 @@ export function resolveAsideMatchsStripContent(
   const showProduction = hubProduction?.productionVisible === true;
   const gaugeRatio = resolveMatchProductionGaugeView(stage)?.ratio ?? null;
   const swissGuidance =
-    stage.formatKind === 'Swiss' ? resolveSwissMatchsGuidance(stage) : null;
+    stage.formatKind === 'Swiss' && !swissServerBlockersDisplayedInMatchs(stage)
+      ? resolveSwissMatchsGuidance(stage)
+      : null;
+  const swissNextRoundCluster = swissGenerateNextRoundClusterVisible(stage);
   const showSwissGuidanceOnly =
-    swissGuidance != null && hubProduction?.productionVisible !== true;
+    swissGuidance != null &&
+    hubProduction?.productionVisible !== true &&
+    !swissNextRoundCluster;
   const hubExploitationOnly =
     hubProduction?.productionVisible === true &&
     hubProduction.showPrimaryGauge === false;
@@ -74,6 +86,7 @@ export function resolveAsideMatchsStripContent(
     hubProduction?.frozenPartial != null ||
     hubProduction?.prerequisiteGauge != null ||
     showSwissGuidanceOnly ||
+    swissNextRoundCluster ||
     (!hubExploitationOnly &&
       showProduction &&
       (materialize != null || dematerialize != null));
@@ -87,6 +100,7 @@ export function resolveAsideMatchsStripContent(
     showProductionLeadingActions,
     showExploitationProgress,
     showSwissGuidanceOnly,
+    showSwissNextRoundCluster: swissNextRoundCluster,
     showViewMatchesLink,
   };
 }
@@ -103,6 +117,7 @@ export function hasUsefulAsideMatchsContent(
     content.showProductionBody ||
     content.showProductionLeadingActions ||
     content.showExploitationProgress ||
+    content.showSwissNextRoundCluster ||
     content.showViewMatchesLink
   );
 }
@@ -123,6 +138,7 @@ export function shouldShowMatchsSection(
     return (
       shouldShowMatchsLifecycle(stage) ||
       stage.matchProductionPresentation?.productionVisible === true ||
+      swissGenerateNextRoundClusterVisible(stage) ||
       Boolean(stage.materialize ?? stage.dematerialize)
     );
   }

@@ -610,7 +610,7 @@
     },
     "dematerialize": {
       "hintFullPhase": "Retire les matchs produits sur cette phase. La structure est conservée.",
-      "hintLastSwissRound": "Retire uniquement le dernier tour produit du système suisse (matchs, confrontations et éventuel bye).",
+      "hintLastSwissRound": "Retire uniquement le dernier tour produit du système suisse (matchs, confrontations et éventuel bye). Le moteur ne tire pas au sort : si aucun résultat n’a changé, une nouvelle génération redonnera les mêmes paires.",
       "blockedGeneric": "Le retrait des matchs n’est pas disponible pour le moment.",
       "submitting": "Retrait…",
       "successRemoved": "{{count}} match(s) retiré(s).",
@@ -849,6 +849,25 @@
       "swissRoundsGeneratedCaption": "tours générés",
       "swissRoundsCompleted_one": "tour",
       "swissRoundsCompleted_other": "tours"
+    },
+    "swissNextRoundPreview": {
+      "title": "Tour {{roundIndex}} / {{planned}}",
+      "titleLoading": "Aperçu du tour",
+      "description": "Vérifiez les appariements proposés avant de créer le tour et les matchs.",
+      "descriptionNotReady": "La génération n’est pas possible tant que les conditions listées ci-dessous ne sont pas remplies.",
+      "loading": "Chargement de l’aperçu…",
+      "notReady": "La génération du tour n’est pas possible pour le moment.",
+      "home": "Domicile",
+      "away": "Extérieur",
+      "bye": "Exempt",
+      "pairingsAria": "Appariements proposés pour le tour",
+      "createRound": "Créer le tour",
+      "creating": "Création…",
+      "stalePairingsMessage": "Les appariements ont changé depuis l’aperçu. Vérifiez le nouvel aperçu avant de créer le tour.",
+      "standingRank": "{{rank}}ᵉ",
+      "standingPoints_one": "{{count}} pt",
+      "standingPoints_other": "{{count}} pts",
+      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}"
     },
     "swissGuidance": {
       "readyNoRounds": "Les tours seront générés progressivement après le démarrage de la phase.",

@@ -4,7 +4,7 @@ import {
   type UseMutationResult,
 } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -110,6 +110,9 @@ import {
   formatSwissMatchProgressCaption,
   resolveSwissMatchsGuidance,
 } from '../matchs/swissMatchsGuidance';
+import { StructureSwissGenerateNextRoundBlock } from '../matchs/StructureSwissGenerateNextRoundBlock';
+import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDialog';
+import { swissServerBlockersDisplayedInMatchs } from '../matchs/swissGenerateNextRoundStructure';
 import {
   resolveDrawPoolMeterCopy,
   resolveGroupsPlacementMeterCopy,
@@ -310,6 +313,17 @@ export function StructurePhaseOperationalStrip({
   const [dematerializeConfirmOpen, setDematerializeConfirmOpen] =
     useState(false);
   const [materializeConfirmOpen, setMaterializeConfirmOpen] = useState(false);
+  const [swissPreviewOpen, setSwissPreviewOpen] = useState(false);
+  const swissPreviewReturnRef = useRef<HTMLElement | null>(null);
+
+  const openSwissPreview = (returnFocusRef: RefObject<HTMLElement | null>) => {
+    swissPreviewReturnRef.current = returnFocusRef.current;
+    setSwissPreviewOpen(true);
+  };
+
+  const closeSwissPreview = () => {
+    setSwissPreviewOpen(false);
+  };
 
   const materialize = stage.materialize;
   const dematerialize = stage.dematerialize;
@@ -440,6 +454,7 @@ export function StructurePhaseOperationalStrip({
       setDematerializeConfirmOpen={setDematerializeConfirmOpen}
       materializeConfirmOpen={materializeConfirmOpen}
       setMaterializeConfirmOpen={setMaterializeConfirmOpen}
+      onOpenSwissPreview={openSwissPreview}
       omitLifecycle={asideMatchsLayout || omitLifecycle}
       hideSectionHead={asideMatchsLayout}
       placement={placement}
@@ -550,6 +565,15 @@ export function StructurePhaseOperationalStrip({
               setDematerializeConfirmOpen(false);
             }
           }}
+        />
+      ) : null}
+      {swissPreviewOpen ? (
+        <SwissNextRoundPreviewDialog
+          open
+          competitionId={competitionId}
+          stageId={stage.stageId}
+          onClose={closeSwissPreview}
+          returnFocusRef={swissPreviewReturnRef}
         />
       ) : null}
     </>
@@ -1286,6 +1310,7 @@ function MatchesColumn({
   setDematerializeConfirmOpen,
   materializeConfirmOpen: _materializeConfirmOpen,
   setMaterializeConfirmOpen,
+  onOpenSwissPreview,
   omitLifecycle = false,
   hideSectionHead = false,
   placement: _placement = null,
@@ -1303,6 +1328,7 @@ function MatchesColumn({
   setDematerializeConfirmOpen: (open: boolean) => void;
   materializeConfirmOpen: boolean;
   setMaterializeConfirmOpen: (open: boolean) => void;
+  onOpenSwissPreview: (returnFocusRef: RefObject<HTMLElement | null>) => void;
   omitLifecycle?: boolean;
   hideSectionHead?: boolean;
   placement?: StructurePlacementOperationalSectionProps | null;
@@ -1761,7 +1787,16 @@ function MatchesColumn({
   } else {
     const progress = stage.lifecycle?.matchProgress;
     const swissProgressCaption =
-      stage.formatKind === 'Swiss' ? resolveSwissMatchsGuidance(stage) : null;
+      stage.formatKind === 'Swiss' &&
+      !swissServerBlockersDisplayedInMatchs(stage)
+        ? resolveSwissMatchsGuidance(stage)
+        : null;
+    const swissNextRoundBlock = asideStripContent.showSwissNextRoundCluster ? (
+      <StructureSwissGenerateNextRoundBlock
+        stage={stage}
+        onOpenPreview={onOpenSwissPreview}
+      />
+    ) : null;
     const exploitationGauge =
       asideStripContent.showExploitationProgress && progress ? (
         <StructureMatchPhaseProgressGauge
@@ -1783,6 +1818,7 @@ function MatchesColumn({
           {asideCompactProblemSlot}
           {productionErrors}
           {exploitationGauge}
+          {swissNextRoundBlock}
           {productionLeadingActions ? (
             <div
               className={
@@ -1806,6 +1842,7 @@ function MatchesColumn({
           {followUpMessage}
           {productionErrors}
           {exploitationGauge}
+          {swissNextRoundBlock}
           {omitLifecycle && productionLeadingActions ? (
             <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile">
               {productionLeadingActions}

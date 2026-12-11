@@ -194,7 +194,7 @@ Contract notes:
 - Structure readiness / construction blockers (`MissingStage`, `MissingStructure`, `MissingPotRules`, `CupBracketInvalid`, `StructureGraphInvalid`, capacity/execution readiness blockers, …) stay on Structure readiness / Config / Teams surfaces — **not** Overview situations / `attentionSummary`. `InsufficientParticipants` reaches Attention only via Needs Attention (not a second org-blocker merge).
 - `constructionDimensions.regulation` (Phase 16.4): factual Competition summary (`competition`) + optional Stage regulation flags (`stage`) + `competitionRegulationMutable` + `transitionReadiness[]`. **No** global `isValid` / `isSatisfactory`.
 - `transitionReadiness[].transition`: `Draw` | `MaterializeMatches` | `MaterializeFromOccupiedSlots` | `GenerateNextRound`. `Draw` / `MaterializeMatches` reuse Structure readiness (construction). `MaterializeFromOccupiedSlots` is a **distinct** Cup opportunity (occupied slots not yet covered by complete SlotA/B fixtures) and may appear while competition is Draft/Ready/**Running** when a target Cup stage is still Draft/Ready. **Championship** and **Swiss** omit `Draw`. **Cup** omits `MaterializeMatches` (`ReadyForMaterialization` is always false — Cup fixtures come only from `materialize-from-slots` via BracketPair). **Swiss** omits `MaterializeMatches` and projects `GenerateNextRound` instead (ready when stage Running, previous round Finished, rounds remaining).
-- `transitionReadiness` for Draw / MaterializeMatches reuses Structure readiness (`ReadyForDraw` / `ReadyForMaterialization`) and the same blocker codes as Structure / Situations — not a parallel validation system. **Cup** never uses the MaterializeMatches skeleton path; use `MaterializeFromOccupiedSlots` after Slot draw/apply. From-slots uses its own opportunity check; the Overview projects that transition **only when ready** (no standing `InsufficientOccupiedSlots` regulation gap during early Cup construction). Swiss `GenerateNextRound` blockers: `SwissStageNotRunning` | `SwissAwaitingRoundResults` | `SwissRoundsComplete` | `SwissInsufficientParticipants`.
+- `transitionReadiness` for Draw / MaterializeMatches reuses Structure readiness (`ReadyForDraw` / `ReadyForMaterialization`) and the same blocker codes as Structure / Situations — not a parallel validation system. **Cup** never uses the MaterializeMatches skeleton path; use `MaterializeFromOccupiedSlots` after Slot draw/apply. From-slots uses its own opportunity check; the Overview projects that transition **only when ready** (no standing `InsufficientOccupiedSlots` regulation gap during early Cup construction). Swiss `GenerateNextRound` blockers: `SwissStageNotRunning` | `SwissAwaitingRoundResults` | `SwissRoundsComplete` | `SwissInsufficientParticipants` | `SwissPhaseRosterIncomplete` | `SwissNoLegalPairing`.
 - Structure facts may include `swissRoundCount` / `swissByeCount` when Kind is Swiss. `operationalFocus.swissByes[]` lists recorded bye pairing events (`roundIndex`, `entryId`, `entryDisplayName`) — **not** fixtures/matches.
 - `operationalFocus.recentUnit` / `nextUnit`: temporal sport units on **ReferenceStage** only (Championship/Groups/Swiss → Matchday; Cup → Round). Full unit, **no** silent truncation.
   - `recentUnit` = highest-order unit with ≥1 `Live` or `Finished` match (includes that unit’s `Scheduled` matches). Null → SPA empty state « Dernières » (card still shown in En cours).
@@ -566,6 +566,8 @@ When every group already holds exactly `PlacesPerGroup` members that are still i
   ]
 }
 ```
+
+Swiss phases expose optional `swissGenerateNextRound` on each `stages[]` hub row (`ready`, `blockerCodes`, `nextRoundIndex`, `generatedRoundCount`, `plannedRoundCount`). Omitted for non-Swiss phases. Same readiness rules and blocker codes as Overview `GenerateNextRound` and `GET …/swiss/next-round-preview`.
 
 #### `POST /competitions/{competitionId}/stages` → 201 `AddCompetitionStageResponse`
 
@@ -1033,9 +1035,54 @@ Creates Fixtures/Matches for Championship / Groups round-robin. No request body.
 }
 ```
 
+### `GET /stages/{stageId}/swiss/next-round-preview` → `SwissNextRoundPreviewDto`
+
+Read-only pairing plan for the **next** Swiss round. Uses the same calculation as `POST …/swiss/generate-next-round` but **writes nothing** (no Matchday, Fixture, Match, or bye). When generation is not possible, returns `ready: false` with `blockerCodes` (HTTP 200), not 5xx.
+
+```json
+{
+  "ready": true,
+  "blockerCodes": [],
+  "nextRoundIndex": 2,
+  "generatedRoundCount": 1,
+  "plannedRoundCount": 8,
+  "pairs": [
+    {
+      "homeEntryId": "<guid>",
+      "homeDisplayName": "Team A",
+      "awayEntryId": "<guid>",
+      "awayDisplayName": "Team B"
+    }
+  ],
+  "bye": null,
+  "previewFingerprint": "<sha256-hex>",
+  "standings": [
+    {
+      "entryId": "<guid>",
+      "rank": 1,
+      "points": 6
+    }
+  ]
+}
+```
+
+`previewFingerprint` is omitted when `ready` is false. It is deterministic from `nextRoundIndex`, home/away pair order, and optional bye (no timestamp).
+
+`standings` is optional. Omitted when `ready` is false or when no match of the phase is finished yet (first round preview). When present, one row per team in the phase composition (pairings and optional bye), sorted by ascending `rank`, with engine rank and points (phase penalties included). Distinct ranks even when points tie.
+
 ### `POST /stages/{stageId}/swiss/generate-next-round` → `GenerateNextRoundResponse`
 
 Generates the next Swiss round (pairings + Matchday + Matches, optional bye). Stage must be **Running**. Distinct from `…/matches/materialize` (Championship / Groups RR).
+
+Optional request body:
+
+```json
+{
+  "previewFingerprint": "<sha256-hex from GET …/next-round-preview>"
+}
+```
+
+When omitted, behaviour is unchanged from earlier API versions. When provided and the recalculated preview (under the competition lock) no longer matches, the server refuses without writing — **`Application.SwissRoundPreviewStale`** (HTTP 409).
 
 ```json
 {

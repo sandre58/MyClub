@@ -132,6 +132,7 @@
     "StructureFormatImmutable": "The structure format can no longer be changed.",
     "StructureNotMutable": "The structure can no longer be changed while the competition is in progress or closed.",
     "SwissRoundGenerationFailure": "Unable to generate the Swiss round.",
+    "SwissRoundPreviewStale": "The round preview has changed in the meantime. Reload the preview, then try again.",
     "TieFormatRequired": "A tie format (TieFormat) is required."
   },
   "Competition": {

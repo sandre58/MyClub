@@ -153,6 +153,7 @@ export function collectStructureInvalidationDescriptors(
 const STAGE_READ_OVERVIEW_ACTIONS = new Set([
   'MaterializeMatches',
   'MaterializeFromOccupiedSlots',
+  'GenerateNextRound',
   'PrepareStage',
   'StartStage',
   'ApplyDraw',

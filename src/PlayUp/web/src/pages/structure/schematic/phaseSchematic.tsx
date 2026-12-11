@@ -62,6 +62,7 @@ import {
 } from './cupRoundDisplayLabel';
 import { GroupsSchematicView } from './GroupsSchematicView';
 import { groupsSchematicFromStageSchematic } from './groupsSchematic';
+import type { SwissCurrentRoundPairs } from './swissCurrentRoundPairs';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
 import { useStructureResolutionRelease } from '../resolution/structureResolutionReleaseContext';
 import { StructureResolutionFreshnessBadge } from '../resolution/StructureResolutionFreshnessBadge';
@@ -112,6 +113,7 @@ export function PhaseSchematic({
   groupActions,
   placesPerGroup,
   manualPlacementStages,
+  swissCurrentRoundPairs: swissCurrentRoundPairsProjection,
 }: {
   schematic: StageSchematic;
   terminal?: boolean;
@@ -123,6 +125,11 @@ export function PhaseSchematic({
   groupActions?: readonly string[];
   placesPerGroup?: number | null;
   manualPlacementStages?: readonly ManualPlacementStage[];
+  /**
+   * Undefined: keep default Swiss grid (no round, matches loading/error).
+   * Null: inconsistent pair data — fall back to default grid.
+   */
+  swissCurrentRoundPairs?: SwissCurrentRoundPairs | null;
 }): ReactElement {
   const { t } = useTranslation(['regulation', 'structure']);
   const format = schematic.formatKind;
@@ -173,6 +180,7 @@ export function PhaseSchematic({
         schematic={schematic}
         t={t}
         resolutionIndex={resolutionIndex}
+        currentRoundPairs={swissCurrentRoundPairsProjection}
       />
     );
   }
@@ -777,12 +785,79 @@ function SwissSchematic({
   schematic,
   t,
   resolutionIndex,
+  currentRoundPairs,
 }: {
   schematic: StageSchematic;
   t: DynamicTranslate;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
+  currentRoundPairs?: SwissCurrentRoundPairs | null;
 }) {
   const rounds = schematic.swissRoundCount ?? null;
+  const pairLayout =
+    currentRoundPairs != null && currentRoundPairs.pairs.length > 0
+      ? currentRoundPairs
+      : null;
+
+  if (pairLayout) {
+    const { currentRoundNumber, pairs, bye } = pairLayout;
+    const pairCasesByGroupId = new Map<
+      string,
+      readonly [SchematicCase, SchematicCase]
+    >(pairs.map((pair, index) => [`pair-${index}`, pair]));
+    const groups = [
+      ...pairs.map((_, index) => ({
+        id: `pair-${index}`,
+        name: '',
+        capacity: 2,
+        entries: [],
+      })),
+      ...(bye
+        ? [
+            {
+              id: 'bye',
+              name: t('structure:fiche.swissNextRoundPreview.bye'),
+              capacity: 1,
+              entries: [],
+            },
+          ]
+        : []),
+    ];
+    const byeCase = bye;
+
+    const ariaLabel =
+      rounds != null
+        ? t('regulation:schematic.swissCurrentRound', {
+            round: currentRoundNumber,
+            rounds,
+          })
+        : t('regulation:schematic.swissCurrentRoundGeneric', {
+            round: currentRoundNumber,
+          });
+
+    return (
+      <div
+        className="regulation-schematic regulation-schematic--swiss regulation-schematic--swiss-pairs"
+        aria-label={ariaLabel}
+      >
+        <GroupsSchematicView
+          groups={groups}
+          renderSeat={(group, seat) => {
+            if (group.id === 'bye') {
+              return seat === 0 && byeCase ? (
+                <SlotBox c={byeCase} t={t} resolutionIndex={resolutionIndex} />
+              ) : undefined;
+            }
+            const pair = pairCasesByGroupId.get(group.id);
+            const place = pair?.[seat];
+            return place ? (
+              <SlotBox c={place} t={t} resolutionIndex={resolutionIndex} />
+            ) : undefined;
+          }}
+        />
+      </div>
+    );
+  }
+
   // Cases = ExpectedFormParticipants bag projected into N cells (no alimentation zone).
   return (
     <div
@@ -793,11 +868,6 @@ function SwissSchematic({
           : t('regulation:schematic.swissGeneric')
       }
     >
-      <p className="regulation-schematic__swiss-caption">
-        {rounds
-          ? t('regulation:schematic.swiss', { rounds })
-          : t('regulation:schematic.swissGeneric')}
-      </p>
       <div className="regulation-schematic__swiss-places">
         {schematic.cases.map((c, i) => (
           <SlotBox
