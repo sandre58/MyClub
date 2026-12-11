@@ -32,4 +32,7 @@
   --primitive-on-chrome: #e8ecf5;
   --primitive-chrome-border: color-mix(in srgb, #e8ecf5 14%, transparent);
   --primitive-chrome-accent: var(--primitive-brand-bright);
+  --primitive-scrollbar-thumb: color-mix(in srgb, var(--primitive-text-secondary) 50%, transparent);
+  --primitive-scrollbar-thumb-hover: color-mix(in srgb, var(--primitive-text-secondary) 75%, transparent);
+  --primitive-scrollbar-thumb-active: var(--primitive-brand);
 }

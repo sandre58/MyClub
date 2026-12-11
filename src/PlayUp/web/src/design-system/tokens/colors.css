@@ -2,7 +2,7 @@
  * Semantic color roles. Foundations and UI must use these names only.
  * Values come from palette primitives — never from a hardcoded hex here.
  *
- * Public color API: 24 / ceiling 70
+ * Public color API: 27 / ceiling 70
  *   content 20 · chrome 4 (Shell rail only)
  *
  * Chrome roles (--color-chrome*): dark product chrome only — not content.
@@ -35,4 +35,7 @@
   --color-on-chrome: var(--primitive-on-chrome);
   --color-chrome-border: var(--primitive-chrome-border);
   --color-chrome-accent: var(--primitive-chrome-accent);
+  --color-scrollbar-thumb: var(--primitive-scrollbar-thumb);
+  --color-scrollbar-thumb-hover: var(--primitive-scrollbar-thumb-hover);
+  --color-scrollbar-thumb-active: var(--primitive-scrollbar-thumb-active);
 }

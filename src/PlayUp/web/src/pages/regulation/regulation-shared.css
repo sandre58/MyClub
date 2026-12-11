@@ -867,7 +867,6 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
   }
 
   .tie-format-editor__nav-label {

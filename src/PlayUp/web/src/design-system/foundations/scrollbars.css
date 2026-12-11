@@ -1,0 +1,50 @@
+/* Scrollbars — direction A « Fin discret ». Une seule apparence pour toutes les zones qui défilent. */
+@media (forced-colors: none) {
+  /* Chromium (Chrome, Edge) et Safari */
+  *::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-track,
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    min-width: 40px;
+    min-height: 40px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--color-scrollbar-thumb);
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: var(--color-scrollbar-thumb-hover);
+  }
+
+  *::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--color-scrollbar-thumb-active);
+  }
+
+  /* Firefox : propriétés standard, SEULEMENT là où ::-webkit-scrollbar n'existe pas.
+     Chromium 121+ ignore tout le style ::-webkit-scrollbar dès qu'une de ces
+     propriétés est posée sur le même élément. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar-thumb-hover) transparent;
+    }
+  }
+}
+
+/* Rail de navigation (fond marine fixe, jamais clair) */
+.ds-shell-rail {
+  --color-scrollbar-thumb: color-mix(in srgb, var(--color-on-chrome) 35%, transparent);
+  --color-scrollbar-thumb-hover: color-mix(in srgb, var(--color-on-chrome) 55%, transparent);
+  --color-scrollbar-thumb-active: var(--color-chrome-accent);
+}
