@@ -90,10 +90,13 @@ export function resolveAsideMatchsStripContent(
     (!hubExploitationOnly &&
       showProduction &&
       (materialize != null || dematerialize != null));
+  const swissDematerializeLeading =
+    stage.formatKind === 'Swiss' && stage.dematerialize != null;
   const showProductionLeadingActions =
-    showProduction &&
-    (matchProductionMaterializeVisible(stage) ||
-      matchProductionDematerializeVisible(stage));
+    swissDematerializeLeading ||
+    (showProduction &&
+      (matchProductionMaterializeVisible(stage) ||
+        matchProductionDematerializeVisible(stage)));
 
   return {
     showProductionBody,

@@ -36,9 +36,9 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         hub.SwissGenerateNextRound.Should().NotBeNull();
-        hub.SwissGenerateNextRound!.Ready.Should().BeFalse();
-        hub.SwissGenerateNextRound.BlockerCodes.Should()
-            .Contain(SwissGenerateNextRoundBlockers.StageNotRunning);
+        hub.SwissGenerateNextRound!.Ready.Should().BeTrue();
+        hub.SwissGenerateNextRound.BlockerCodes.Should().BeEmpty();
+        hub.SwissGenerateNextRound.NextRoundIndex.Should().Be(1);
     }
 
     [Fact]

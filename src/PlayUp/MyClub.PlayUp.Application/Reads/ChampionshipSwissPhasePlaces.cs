@@ -100,8 +100,31 @@ internal static class ChampionshipSwissPhasePlaces
             return false;
         }
 
+        if (StructureSkeleton.InferFormat(stage) == StructureFormatKind.Swiss)
+        {
+            return CountSwissCompositionPlacesOccupied(competition, stage) >= places.Value;
+        }
+
         var roster = ResolveCompositionRoster(competition, stage);
         return roster.Count >= places.Value;
+    }
+
+    /// <summary>
+    /// Swiss composition seats filled by active or withdrawn entries (Q5 — no resolution release).
+    /// </summary>
+    internal static int CountSwissCompositionPlacesOccupied(Competition competition, Stage stage)
+    {
+        var count = 0;
+        foreach (var compositionEntry in stage.CompositionEntries)
+        {
+            var entry = competition.Entries.FirstOrDefault(candidate => candidate.Id.Equals(compositionEntry.EntryId));
+            if (entry?.Status is EntryStatus.Active or EntryStatus.Withdrawn)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     /// <summary>

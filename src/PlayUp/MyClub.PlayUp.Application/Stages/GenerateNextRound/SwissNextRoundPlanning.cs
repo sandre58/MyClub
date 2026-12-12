@@ -99,21 +99,18 @@ public static class SwissNextRoundPlanning
             codes.Add(SwissGenerateNextRoundBlockers.PhaseRosterIncomplete);
         }
 
-        if (stage.Status is not StageStatus.Running)
+        if (SwissRoundOperationLifecycle.TryGetGenerateBlocker(competition, stage, nextRound) is { } lifecycleBlocker)
         {
-            codes.Add(SwissGenerateNextRoundBlockers.StageNotRunning);
-        }
-
-        if (competition.Status is CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
-        {
-            codes.Add(SwissGenerateNextRoundBlockers.StageNotRunning);
+            codes.Add(lifecycleBlocker);
         }
 
         if (generated >= planned)
         {
             codes.Add(SwissGenerateNextRoundBlockers.RoundsComplete);
+        }
+        else if (stage.Status == StageStatus.Ready && generated >= 1)
+        {
+            codes.Add(SwissGenerateNextRoundBlockers.StartPhaseForNextRound);
         }
         else if (nextRound > 1)
         {

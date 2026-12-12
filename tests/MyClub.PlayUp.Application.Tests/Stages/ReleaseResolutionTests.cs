@@ -290,10 +290,10 @@ public sealed class ReleaseResolutionTests
     }
 
     /// <summary>
-    /// MYC-84 lot C prerequisite: non-root composition after withdrawal must be Indetermine for release (Q5).
+    /// MYC-84 lot C prerequisite: after withdrawal, non-root population occupant stays Perime (Q5 without release).
     /// </summary>
     [Fact]
-    public void Withdrawn_club_in_non_root_phase_population_is_indeterminate_for_release()
+    public void Withdrawn_club_in_non_root_phase_population_is_stale_not_releasable()
     {
         var (competition, league, terminal, entries, match) = Pair();
         var path = PopulationPath(league, terminal, position: 1);
@@ -322,8 +322,8 @@ public sealed class ReleaseResolutionTests
 
         occupants.Should().ContainSingle();
         var occupant = occupants[0];
-        occupant.State.Should().Be(StructureResolutionFreshness.Indetermine);
-        occupant.Releasable.Should().BeTrue();
+        occupant.State.Should().Be(StructureResolutionFreshness.Perime);
+        occupant.Releasable.Should().BeFalse();
         var subject = new ResolutionReleaseSubject(
             occupant.Target,
             occupant.EntryId,
@@ -332,7 +332,8 @@ public sealed class ReleaseResolutionTests
             occupant.IndeterminacyCause,
             occupant.SlotKey,
             occupant.GroupId);
-        ResolutionReleaseRules.Refusal(terminal, subject, []).Should().BeNull();
+        ResolutionReleaseRules.Refusal(terminal, subject, [])
+            .Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
     }
 
     [Fact]

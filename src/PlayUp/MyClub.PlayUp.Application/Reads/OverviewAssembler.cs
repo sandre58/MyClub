@@ -102,6 +102,14 @@ public static class OverviewAssembler
     /// <summary>Blocker: no complete legal Swiss pairing exists.</summary>
     public const string BlockerSwissNoLegalPairing = SwissGenerateNextRoundBlockers.NoLegalPairing;
 
+    public const string BlockerSwissStageSuspended = SwissGenerateNextRoundBlockers.StageSuspended;
+
+    public const string BlockerSwissCompetitionLifecycleBlocked =
+        SwissGenerateNextRoundBlockers.CompetitionLifecycleBlocked;
+
+    public const string BlockerSwissStartPhaseForNextRound =
+        SwissGenerateNextRoundBlockers.StartPhaseForNextRound;
+
     /// <summary>Source: competition suspended.</summary>
     public const string SourceCompetitionSuspended = "CompetitionSuspended";
 
@@ -1552,16 +1560,22 @@ public static class OverviewAssembler
                 continue;
             }
 
+            var generateParams = new Dictionary<string, string>
+            {
+                ["stageName"] = stage.Name.Value,
+                ["roundIndex"] = evaluation.NextRoundIndex.ToString(CultureInfo.InvariantCulture),
+                ["plannedRounds"] = evaluation.PlannedRoundCount.ToString(CultureInfo.InvariantCulture)
+            };
+            if (evaluation.NextRoundIndex == 1)
+            {
+                generateParams["labelVariant"] = "roundOne";
+            }
+
             actions.Add(new OverviewActionDto(
                 ActionGenerateNextRound,
                 Guaranteed: false,
                 stage.Id.Value,
-                Params: new Dictionary<string, string>
-                {
-                    ["stageName"] = stage.Name.Value,
-                    ["roundIndex"] = evaluation.NextRoundIndex.ToString(CultureInfo.InvariantCulture),
-                    ["plannedRounds"] = evaluation.PlannedRoundCount.ToString(CultureInfo.InvariantCulture)
-                }));
+                Params: generateParams));
         }
 
         foreach (var stage in stages)
@@ -1775,6 +1789,7 @@ public static class OverviewAssembler
     [
         ActionApplyProgression,
         ActionMaterializeFromOccupiedSlots,
+        ActionGenerateNextRound,
         ActionPrepareStage,
         ActionStartStage,
         ActionMaterializeMatches,

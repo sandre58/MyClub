@@ -25,8 +25,9 @@ public static class StructureHubNextStepResolver
         ApplyDraw = 3,
         RunDraw = 4,
         Materialize = 5,
-        Start = 6,
-        Complete = 7
+        GenerateSwissRound = 6,
+        Start = 7,
+        Complete = 8
     }
 
     /// <summary>
@@ -118,6 +119,12 @@ public static class StructureHubNextStepResolver
             return true;
         }
 
+        if (TryGenerateSwissRound(hub, out decision))
+        {
+            tier = HubNextStepTier.GenerateSwissRound;
+            return true;
+        }
+
         if (TryStart(hub, out decision))
         {
             tier = HubNextStepTier.Start;
@@ -203,6 +210,21 @@ public static class StructureHubNextStepResolver
         if (hub.Materialize is { CommandEnabled: true })
         {
             decision = Pack(hub, hub.Materialize.CommandCode);
+            return true;
+        }
+
+        decision = null!;
+        return false;
+    }
+
+    private static bool TryGenerateSwissRound(
+        StructureStageHubSummaryDto hub,
+        out StructureHubNextStepDto decision)
+    {
+        var readiness = hub.SwissGenerateNextRound;
+        if (readiness is { Ready: true } && hub.Status == StageStatus.Ready)
+        {
+            decision = Pack(hub, OverviewAssembler.ActionGenerateNextRound);
             return true;
         }
 

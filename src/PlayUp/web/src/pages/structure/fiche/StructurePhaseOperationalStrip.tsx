@@ -1344,7 +1344,8 @@ function MatchesColumn({
   const productionGaugeMode = gaugeView?.mode ?? null;
   const productionPoolTone = resolveMatchProductionPoolTone(gaugeView);
   const showMaterializeCta = matchProductionMaterializeVisible(stage);
-  const showDematerializeCta = matchProductionDematerializeVisible(stage);
+  const showDematerializeCta =
+    matchProductionDematerializeVisible(stage) || stage.dematerialize != null;
   const asideStripContent = resolveAsideMatchsStripContent(stage, presentation);
   const showViewMatchesLink = asideStripContent.showViewMatchesLink;
 

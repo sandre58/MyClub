@@ -1713,7 +1713,7 @@ describe('StructurePhaseOperationalStrip', () => {
       );
     });
 
-    it('shows readyNoRounds guidance on Ready Swiss even when hub lists server blockers', () => {
+    it('shows readyNoRounds guidance and generate cluster on Ready Swiss with hub readiness', () => {
       renderMatchesStrip(
         {
           ...leagueStageBase,
@@ -1723,8 +1723,8 @@ describe('StructurePhaseOperationalStrip', () => {
           matchdayCount: 0,
           materialize: undefined,
           swissGenerateNextRound: {
-            ready: false,
-            blockerCodes: ['SwissStageNotRunning'],
+            ready: true,
+            blockerCodes: [],
             nextRoundIndex: 1,
             generatedRoundCount: 0,
             plannedRoundCount: 3,
@@ -1739,15 +1739,13 @@ describe('StructurePhaseOperationalStrip', () => {
 
       const matchesSection = document.getElementById('operational-matchs')!;
       expect(
-        within(matchesSection).getByText(
-          /Les tours seront générés progressivement/i,
-        ),
+        within(matchesSection).getByRole('button', {
+          name: /Générer le tour 1 \/ 3/i,
+        }),
       ).toBeInTheDocument();
       expect(
-        within(matchesSection).queryByTestId(
-          'structure-swiss-generate-next-round',
-        ),
-      ).toBeNull();
+        within(matchesSection).getByTestId('structure-swiss-generate-next-round'),
+      ).toBeInTheDocument();
     });
 
     describe('aside-matchs lifecycle separation (omitLifecycle)', () => {

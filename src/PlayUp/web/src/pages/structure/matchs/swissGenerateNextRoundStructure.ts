@@ -6,7 +6,9 @@ export function swissGenerateNextRoundClusterVisible(
   return (
     stage.formatKind === 'Swiss' &&
     stage.swissGenerateNextRound != null &&
-    (stage.status === 'Running' || stage.status === 'Suspended')
+    (stage.status === 'Ready' ||
+      stage.status === 'Running' ||
+      stage.status === 'Suspended')
   );
 }
 
