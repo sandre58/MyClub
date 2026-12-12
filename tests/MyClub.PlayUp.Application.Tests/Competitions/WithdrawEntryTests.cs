@@ -54,10 +54,11 @@ public sealed class WithdrawEntryTests
     public void WithdrawEntry_blocked_when_entry_on_swiss_ready_round_one()
     {
         var (competition, stage) = CreateReadySwiss();
-        var entry = competition.Entries[0].Id;
-        _ = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var matches = round1.CreatedMatches.ToList();
+        var entry = matches[0].HomeEntryId!.Value;
 
-        var act = () => WithdrawEntry.Execute(competition, entry, [stage], [], _clock);
+        var act = () => WithdrawEntry.Execute(competition, entry, [stage], matches, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.EntryWithdrawBlockedBySwissReadyRound);
