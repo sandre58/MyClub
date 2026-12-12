@@ -100,7 +100,7 @@
     "SourcePopulationShortfall": "Source population too low",
     "AuthoredAwardUnreachable": "Award source unreachable",
     "ExpectedRankUnreachable": "Standing rank unreachable",
-    "SwissStageNotRunning": "Swiss stage not started yet",
+    "SwissStageNotRunning": "The stage is not active (suspended, completed or not started)",
     "SwissAwaitingRoundResults": "Awaiting results for the current Swiss round",
     "SwissRoundsComplete": "All planned Swiss rounds are generated",
     "SwissInsufficientParticipants": "Insufficient participants for a Swiss round",

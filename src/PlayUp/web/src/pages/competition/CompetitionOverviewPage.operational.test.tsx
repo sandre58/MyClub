@@ -317,7 +317,7 @@ describe('CompetitionOverviewPage — En cours / Terminée', () => {
       await screen.findByRole('heading', { name: 'Prochaine action' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Générez le prochain tour du système suisse/),
+      screen.getByText(/Générez le prochain tour \(appariements \+ matchs\)/),
     ).toBeInTheDocument();
   });
 

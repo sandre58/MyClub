@@ -77,7 +77,7 @@
       "MaterializeMatchesComplete": "Des confrontations déterminées n’ont pas encore de match — complétez le calendrier.",
       "MaterializeFromOccupiedSlots": "Des emplacements occupés peuvent produire des matchs.",
       "MaterializeFromOccupiedSlotsComplete": "Des confrontations déterminées n’ont pas encore de match — complétez le calendrier.",
-      "GenerateNextRound": "Générez le prochain tour du système suisse (appariements + matchs) — après résultats du tour courant si besoin.",
+      "GenerateNextRound": "Générez le prochain tour (appariements + matchs) — après résultats du tour courant si besoin.",
       "PublishDraw": "Publiez le tirage pour figer la composition.",
       "PublishAndApplyDraw": "Publiez et appliquez le tirage pour peupler la phase.",
       "ApplyDraw": "Appliquez le tirage publié pour placer les équipes.",

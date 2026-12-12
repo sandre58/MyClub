@@ -505,6 +505,15 @@ describe('PhaseSchematic', () => {
       container.querySelectorAll('.regulation-schematic__card'),
     ).toHaveLength(2);
     expect(
+      container.querySelector('.regulation-schematic__cards--pairs'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('.regulation-schematic__pair-row'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('.regulation-schematic__pair-vs'),
+    ).toHaveAttribute('aria-hidden', 'true');
+    expect(
       container.querySelector('.regulation-schematic__swiss-places'),
     ).toBeNull();
     expect(screen.getByText('Alpha')).toBeInTheDocument();

@@ -40,4 +40,43 @@ describe('GroupsSchematicView', () => {
     ).not.toBeNull();
     expect(screen.getByText('Groupe A')).toBeInTheDocument();
   });
+
+  it('pairs layout renders one row per unnamed pair with a decorative vs', () => {
+    const { container } = render(
+      <GroupsSchematicView
+        layout="pairs"
+        groups={[
+          group({ id: 'pair-0', name: '', capacity: 2 }),
+          group({
+            id: 'bye',
+            name: 'Exempt',
+            capacity: 1,
+          }),
+        ]}
+        renderSeat={(g, seat) => (
+          <span>
+            {g.id}-{seat}
+          </span>
+        )}
+      />,
+    );
+    expect(
+      container.querySelector('.regulation-schematic__cards--pairs'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('.regulation-schematic__pair-row'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('.regulation-schematic__pair-vs'),
+    ).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('pair-0-0')).toBeInTheDocument();
+    expect(screen.getByText('pair-0-1')).toBeInTheDocument();
+    expect(screen.getByText('bye-0')).toBeInTheDocument();
+    expect(screen.getByText('Exempt')).toBeInTheDocument();
+    expect(
+      container.querySelector(
+        '.regulation-schematic__card--pair.regulation-schematic__card--0',
+      ),
+    ).toBeNull();
+  });
 });
