@@ -489,8 +489,9 @@
 
 .regulation-schematic__card--pair {
   container-type: inline-size;
-  border-color: color-mix(in srgb, var(--color-brand) 18%, var(--color-border));
-  background: color-mix(in srgb, var(--color-brand) 8%, var(--color-surface));
+  padding: var(--space-4);
+  border-color: transparent;
+  background: transparent;
 }
 
 .regulation-schematic__pair-row {

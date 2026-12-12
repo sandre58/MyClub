@@ -19,7 +19,7 @@
   "MaterializeCupTileComplete": "Compléter les matchs",
   "MaterializeCupTileAccessibleName": "{{label}}, {{hint}}",
   "DematerializePhase": "Retirer les matchs",
-  "DematerializeLastSwissRound": "Retirer le dernier tour produit",
+  "DematerializeLastSwissRound": "Retirer le dernier tour",
   "GenerateNextRound": "Générer le tour {{roundIndex}} / {{plannedRounds}}",
   "GenerateSchedule": "Générer un calendrier",
   "ApplySchedule": "Appliquer un calendrier",

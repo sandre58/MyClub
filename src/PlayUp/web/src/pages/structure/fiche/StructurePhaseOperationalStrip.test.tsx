@@ -1385,15 +1385,21 @@ describe('StructurePhaseOperationalStrip', () => {
         removedRoundNumber: 2,
       });
       const user = userEvent.setup();
-      renderMatchesStrip(
-        {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
           ...leagueStageBase,
           formatKind: 'Swiss',
           status: 'Running',
           swissRoundCount: 3,
-          matchdayCount: 0,
+          matchdayCount: 2,
           matchCount: 4,
           materialize: undefined,
+          matchProductionPresentation: undefined,
           dematerialize: { enabled: true, scope: 'LastSwissRound' },
           lifecycle: {
             transition: { code: 'CompleteStage', enabled: false },
@@ -1406,34 +1412,93 @@ describe('StructurePhaseOperationalStrip', () => {
             },
           },
         },
-        'Running',
-        readyMatchProductionHub({
-          primaryCurrent: 4,
-          primaryCapacity: 4,
-          dematerializeVisible: true,
-          dematerializeEnabled: true,
-          dematerializeScope: 'LastSwissRound',
-        }),
-      );
+      });
 
       await user.click(
         screen.getByRole('button', {
-          name: /Retirer le dernier tour produit/i,
+          name: /Retirer le dernier tour/i,
         }),
       );
       const dialog = screen.getByRole('dialog');
       expect(
-        within(dialog).getByText(/Retire uniquement le dernier tour produit/i),
+        within(dialog).getByText(/Retire le dernier tour/i),
       ).toBeInTheDocument();
       expect(
         within(dialog).getByText(/Le moteur ne tire pas au sort/i),
       ).toBeInTheDocument();
       await user.click(
         within(dialog).getByRole('button', {
-          name: /Retirer le dernier tour produit/i,
+          name: /Retirer le dernier tour/i,
         }),
       );
       expect(dematerializePhase).toHaveBeenCalledWith(leagueStageBase.stageId);
+    });
+
+    it('shows Swiss last-round dematerialize when server enables stage.dematerialize only', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          swissRoundCount: 3,
+          materialize: undefined,
+          matchProductionPresentation: undefined,
+          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+        },
+      });
+
+      expect(
+        screen.getByRole('button', { name: /Retirer le dernier tour/i }),
+      ).toBeEnabled();
+    });
+
+    it('hides Swiss last-round dematerialize when stage.dematerialize.enabled is false', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          materialize: undefined,
+          matchProductionPresentation: undefined,
+          dematerialize: { enabled: false, scope: 'LastSwissRound' },
+        },
+      });
+
+      expect(
+        screen.queryByRole('button', { name: /Retirer le dernier tour/i }),
+      ).not.toBeInTheDocument();
+    });
+
+    it('hides Swiss last-round dematerialize when stage.dematerialize is absent', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          materialize: undefined,
+          matchProductionPresentation: undefined,
+          dematerialize: undefined,
+        },
+      });
+
+      expect(
+        screen.queryByRole('button', { name: /Retirer le dernier tour/i }),
+      ).not.toBeInTheDocument();
     });
 
     it('keeps matches section content visible while materialize is pending', async () => {

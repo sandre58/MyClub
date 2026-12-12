@@ -108,10 +108,6 @@ public static class SwissNextRoundPlanning
         {
             codes.Add(SwissGenerateNextRoundBlockers.RoundsComplete);
         }
-        else if (stage.Status == StageStatus.Ready && generated >= 1)
-        {
-            codes.Add(SwissGenerateNextRoundBlockers.StartPhaseForNextRound);
-        }
         else if (nextRound > 1)
         {
             var previous = nextRound - 1;

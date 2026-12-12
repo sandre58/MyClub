@@ -614,7 +614,7 @@
     },
     "dematerialize": {
       "hintFullPhase": "Retire les matchs produits sur cette phase. La structure est conservée.",
-      "hintLastSwissRound": "Retire uniquement le dernier tour produit (matchs, confrontations et éventuel bye). Le moteur ne tire pas au sort : si aucun résultat n’a changé, une nouvelle génération redonnera les mêmes paires.",
+      "hintLastSwissRound": "Retire le dernier tour (matchs, confrontations et éventuel bye). Le moteur ne tire pas au sort : si aucun résultat n’a changé, une nouvelle génération redonnera les mêmes paires.",
       "blockedGeneric": "Le retrait des matchs n’est pas disponible pour le moment.",
       "submitting": "Retrait…",
       "successRemoved": "{{count}} match(s) retiré(s).",

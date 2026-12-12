@@ -91,7 +91,7 @@ export function resolveAsideMatchsStripContent(
       showProduction &&
       (materialize != null || dematerialize != null));
   const swissDematerializeLeading =
-    stage.formatKind === 'Swiss' && stage.dematerialize != null;
+    stage.formatKind === 'Swiss' && stage.dematerialize?.enabled === true;
   const showProductionLeadingActions =
     swissDematerializeLeading ||
     (showProduction &&

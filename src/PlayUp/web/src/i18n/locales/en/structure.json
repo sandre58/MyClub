@@ -614,7 +614,7 @@
     },
     "dematerialize": {
       "hintFullPhase": "Removes produced matches on this phase. Structure is preserved.",
-      "hintLastSwissRound": "Removes only the last produced Swiss round (matches, fixtures, and any bye). The engine does not randomize pairings: if no results changed, generating again will produce the same pairings.",
+      "hintLastSwissRound": "Removes the last Swiss round (matches, fixtures, and any bye). The engine does not randomize pairings: if no results changed, generating again will produce the same pairings.",
       "blockedGeneric": "Removing matches is not available right now.",
       "submitting": "Removing…",
       "successRemoved": "{{count}} match(es) removed.",

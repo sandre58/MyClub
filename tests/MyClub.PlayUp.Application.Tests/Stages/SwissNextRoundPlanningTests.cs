@@ -65,6 +65,36 @@ public sealed class SwissNextRoundPlanningTests
     }
 
     [Fact]
+    public void Evaluate_ready_with_round_one_lists_start_phase_blocker_once()
+    {
+        var competition = CreateCompetition.Execute("Swiss", _clock);
+        for (var i = 0; i < 4; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(3));
+        competition.AddStage(stage.Id, _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var evaluation = SwissNextRoundPlanning.Evaluate(
+            competition,
+            stage,
+            round1.CreatedMatches,
+            [stage]);
+
+        evaluation.BlockerCodes
+            .Count(code => code == SwissGenerateNextRoundBlockers.StartPhaseForNextRound)
+            .Should()
+            .Be(1);
+    }
+
+    [Fact]
     public void Evaluate_reports_phase_roster_incomplete()
     {
         var (competition, stage) = CreateSwissStage(participantCount: 4, roundCount: 2, fillComposition: false);
