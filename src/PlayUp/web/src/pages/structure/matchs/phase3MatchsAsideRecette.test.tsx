@@ -127,7 +127,9 @@ function stripHasUsefulProductionBody(section: HTMLElement): boolean {
     ),
   );
   const hasSwissGenerate = Boolean(
-    section.querySelector('[data-testid="structure-swiss-generate-next-round"]'),
+    section.querySelector(
+      '[data-testid="structure-swiss-generate-next-round"]',
+    ),
   );
   return (
     hasPrimaryMaterialize ||

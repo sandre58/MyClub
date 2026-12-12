@@ -54,7 +54,7 @@ public sealed class WithdrawEntryTests
     public void WithdrawEntry_blocked_when_entry_on_swiss_ready_round_one()
     {
         var (competition, stage) = CreateReadySwiss();
-        var entry = competition.Entries.First().Id;
+        var entry = competition.Entries[0].Id;
         _ = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
         var act = () => WithdrawEntry.Execute(competition, entry, [stage], [], _clock);

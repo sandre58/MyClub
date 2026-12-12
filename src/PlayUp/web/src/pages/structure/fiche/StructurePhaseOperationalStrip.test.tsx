@@ -1744,7 +1744,9 @@ describe('StructurePhaseOperationalStrip', () => {
         }),
       ).toBeInTheDocument();
       expect(
-        within(matchesSection).getByTestId('structure-swiss-generate-next-round'),
+        within(matchesSection).getByTestId(
+          'structure-swiss-generate-next-round',
+        ),
       ).toBeInTheDocument();
     });
 

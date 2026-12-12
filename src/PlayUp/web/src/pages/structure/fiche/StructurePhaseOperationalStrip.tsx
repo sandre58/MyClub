@@ -326,10 +326,8 @@ export function StructurePhaseOperationalStrip({
   };
 
   const materialize = stage.materialize;
-  const dematerialize = stage.dematerialize;
   const dematerializeScope = matchProductionDematerializeScope(stage);
-  const showDematerializeDialog =
-    matchProductionDematerializeVisible(stage) || dematerialize != null;
+  const showDematerializeDialog = matchProductionDematerializeVisible(stage);
 
   const materializeMutation = useMutation({
     mutationFn: () => {
@@ -1344,8 +1342,7 @@ function MatchesColumn({
   const productionGaugeMode = gaugeView?.mode ?? null;
   const productionPoolTone = resolveMatchProductionPoolTone(gaugeView);
   const showMaterializeCta = matchProductionMaterializeVisible(stage);
-  const showDematerializeCta =
-    matchProductionDematerializeVisible(stage) || stage.dematerialize != null;
+  const showDematerializeCta = matchProductionDematerializeVisible(stage);
   const asideStripContent = resolveAsideMatchsStripContent(stage, presentation);
   const showViewMatchesLink = asideStripContent.showViewMatchesLink;
 
