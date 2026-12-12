@@ -289,6 +289,52 @@ public sealed class ReleaseResolutionTests
         terminal.CompositionEntries.Should().Contain(entry => entry.EntryId.Equals(entries[0]));
     }
 
+    /// <summary>
+    /// MYC-84 lot C prerequisite: non-root composition after withdrawal must be Indetermine for release (Q5).
+    /// </summary>
+    [Fact]
+    public void Withdrawn_club_in_non_root_phase_population_is_indeterminate_for_release()
+    {
+        var (competition, league, terminal, entries, match) = Pair();
+        var path = PopulationPath(league, terminal, position: 1);
+        var winner = entries[0];
+        var provenance = new ResolutionProvenance(
+            ResolutionProvenanceKind.Qualification,
+            ResolutionPathIdentifier.ForQualification(league.Id, path),
+            "seed");
+        terminal.AddResolvedPopulationEntry(winner, _clock, provenance);
+        terminal.RecordFormPathResolution(
+            FormPathResolutionKey.FromQualification(league.Id, path),
+            winner);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        WithdrawEntry.Execute(competition, winner, [league, terminal], [match], _clock);
+
+        var occupants = ResolutionFreshnessDetector.Evaluate(
+                competition,
+                [league, terminal],
+                Summaries(league, match))
+            .SelectMany(pair => pair.Value)
+            .Where(occupant =>
+                occupant.Target == StructureResolutionOccupantTarget.Population
+                && occupant.EntryId == winner.Value)
+            .ToArray();
+
+        occupants.Should().ContainSingle();
+        var occupant = occupants[0];
+        occupant.State.Should().Be(StructureResolutionFreshness.Indetermine);
+        occupant.Releasable.Should().BeTrue();
+        var subject = new ResolutionReleaseSubject(
+            occupant.Target,
+            occupant.EntryId,
+            occupant.ProvenanceKind,
+            occupant.State,
+            occupant.IndeterminacyCause,
+            occupant.SlotKey,
+            occupant.GroupId);
+        ResolutionReleaseRules.Refusal(terminal, subject, []).Should().BeNull();
+    }
+
     [Fact]
     public void Releasing_a_population_removes_the_witness_and_a_later_apply_writes_it_again()
     {
