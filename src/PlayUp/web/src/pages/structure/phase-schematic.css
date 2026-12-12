@@ -479,6 +479,59 @@
   width: 100%;
 }
 
+.regulation-schematic__cards--pairs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: 100%;
+  min-width: 0;
+}
+
+.regulation-schematic__card--pair {
+  container-type: inline-size;
+  border-color: color-mix(in srgb, var(--color-brand) 18%, var(--color-border));
+  background: color-mix(in srgb, var(--color-brand) 8%, var(--color-surface));
+}
+
+.regulation-schematic__pair-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4) var(--space-8);
+  width: 100%;
+  min-width: 0;
+}
+
+.regulation-schematic__pair-seat {
+  flex: 1 1 9rem;
+  min-width: min(9rem, 100%);
+}
+
+@container (max-width: 24rem) {
+  .regulation-schematic__pair-seat {
+    flex-basis: 100%;
+  }
+
+  .regulation-schematic__pair-vs {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+.regulation-schematic__pair-seat > .schematic-slot,
+.regulation-schematic__pair-seat > .schematic-slot-tip {
+  width: 100%;
+}
+
+.regulation-schematic__pair-vs {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
 /* -- Championship -- */
 .regulation-schematic--championship {
   flex-direction: column;

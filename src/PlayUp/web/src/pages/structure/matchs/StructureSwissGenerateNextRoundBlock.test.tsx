@@ -55,8 +55,8 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
     expect(onOpenPreview).toHaveBeenCalled();
   });
 
-  it('shows server blocker copy when not ready', () => {
-    render(
+  it('shows disabled generate button and blocker copy when not ready', () => {
+    const { container } = render(
       <StructureSwissGenerateNextRoundBlock
         stage={{
           ...baseStage,
@@ -75,6 +75,37 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
     expect(
       screen.getByText(/résultats du tour en cours|current Swiss round/i),
     ).toBeInTheDocument();
+    const button = screen.getByRole('button', {
+      name: /Générer le tour 2 \/ 3|Generate round 2 \/ 3/i,
+    });
+    expect(button).toBeDisabled();
+    const describedBy = button.getAttribute('aria-describedby');
+    expect(describedBy).toBeTruthy();
+    expect(container.querySelector(`#${CSS.escape(describedBy!)}`)).toHaveClass(
+      'structure-operational-strip__message-stack',
+    );
+  });
+
+  it('omits generate button when all planned rounds are generated', () => {
+    render(
+      <StructureSwissGenerateNextRoundBlock
+        stage={{
+          ...baseStage,
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: ['SwissRoundsComplete'],
+            nextRoundIndex: 4,
+            generatedRoundCount: 3,
+            plannedRoundCount: 3,
+          },
+        }}
+        onOpenPreview={vi.fn()}
+      />,
+    );
+
     expect(screen.queryByRole('button')).toBeNull();
+    expect(
+      screen.getByText(/tours planifiés|planned Swiss rounds/i),
+    ).toBeInTheDocument();
   });
 });
