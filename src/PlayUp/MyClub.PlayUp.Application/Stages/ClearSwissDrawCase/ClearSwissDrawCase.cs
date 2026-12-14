@@ -58,6 +58,8 @@ public static class ClearSwissDrawCase
                 ApplicationErrorCodes.DrawGenerationFailure);
         }
 
+        SwissDrawCaseKeyGuard.EnsureKnownForDraw(draw, caseKey);
+
         if (!SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(draw, competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
@@ -65,23 +67,50 @@ public static class ClearSwissDrawCase
                 ApplicationErrorCodes.DrawObsoleteForConsumption);
         }
 
-        if (draw.Resolution.State != DrawResolutionState.Resolved)
+        if (draw.Resolution.State == DrawResolutionState.Resolved
+            && draw.Resolution.SwissMetadata?.Origin == SwissDrawOrigin.Random)
         {
-            SwissDrawLineSupport.EnsureManualDraftShell(stage, draw, competition, clock);
-            draw = stage.GetDraw(drawId);
-        }
+            var currentOnRandom = draw.TryGetSwissCaseEntry(caseKey);
+            if (currentOnRandom != expectedEntryId)
+            {
+                throw new ApplicationFailureException(
+                    "The expected Swiss case occupant is no longer current.",
+                    ApplicationErrorCodes.SlotAssignmentStale);
+            }
 
-        var current = draw.TryGetSwissCaseEntry(caseKey);
-        if (current != expectedEntryId)
-        {
-            throw new ApplicationFailureException(
-                "The expected Swiss case occupant is no longer current.",
-                ApplicationErrorCodes.SlotAssignmentStale);
-        }
+            if (currentOnRandom is null)
+            {
+                return false;
+            }
 
-        if (current is null)
+            draw = SwissDrawLineSupport.ReplaceRandomDraftWithManualLine(
+                stage,
+                competition,
+                competitionStages,
+                clock,
+                stageMatches);
+            drawId = draw.Id;
+        }
+        else
         {
-            return false;
+            if (draw.Resolution.State != DrawResolutionState.Resolved)
+            {
+                SwissDrawLineSupport.EnsureManualDraftShell(stage, draw, competition, clock);
+                draw = stage.GetDraw(drawId);
+            }
+
+            var current = draw.TryGetSwissCaseEntry(caseKey);
+            if (current != expectedEntryId)
+            {
+                throw new ApplicationFailureException(
+                    "The expected Swiss case occupant is no longer current.",
+                    ApplicationErrorCodes.SlotAssignmentStale);
+            }
+
+            if (current is null)
+            {
+                return false;
+            }
         }
 
         var cases = draw.Resolution.SwissCases

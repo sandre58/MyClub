@@ -73,13 +73,23 @@ public sealed class SwissRoundOneDrawD2ObsoleteGatesTests
     }
 
     [Fact]
-    public void Start_gate_reports_DrawObsoleteForConsumption()
+    public void Start_gate_consumed_draw_not_obsolete_after_withdraw()
     {
         var (competition, stage, matches, _) = CreateRunningWithRoundOneThenWithdraw();
+        matches.Should().NotBeEmpty();
+        StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, competition, [stage])
+            .Should().BeFalse();
+        var act = () => StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, competition, [stage]);
+        act.Should().NotThrow();
+    }
+
+    [Fact]
+    public void Start_gate_reports_DrawObsoleteForConsumption_when_draw_not_consumed()
+    {
+        var (competition, stage, _) = CreateRunningWithoutRoundOneThenWithdraw();
         var act = () => StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, competition, [stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
-        matches.Should().NotBeEmpty();
     }
 
     [Fact]

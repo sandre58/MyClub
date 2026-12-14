@@ -60,11 +60,52 @@ internal static class SwissHostTestSeed
         return stage.Id;
     }
 
+    internal static async Task<(StageId StageId, Guid DrawId, Guid CompetitionId, Guid[] EntryIds)>
+        SeedReadySwissWithDraftRandomDrawAsync(
+            PlayUpWebApplicationFactory factory,
+            FakeClock clock,
+            int participantCount = 4,
+            int roundCount = 3,
+            int seed = 100)
+    {
+        var (competition, stage) = BuildReadySwissCore(
+            competitionName: "Swiss draft host",
+            clock,
+            participantCount,
+            roundCount,
+            publishDraw: false);
+        SwissRoundOneDrawTestSupport.CreateDraftRandomDraw(competition, stage, [stage], clock, seed: seed);
+        var draw = stage.Draws.Single(candidate =>
+            candidate is { Kind: DrawResolutionKind.Swiss, Status: DrawStatus.Draft });
+        var entryIds = competition.Entries.Select(entry => entry.Id.Value).ToArray();
+
+        competition.Prepare(clock);
+        competition.Start(clock);
+
+        using var scope = factory.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        competitions.Add(competition);
+        stages.Add(stage);
+        await unitOfWork.SaveChangesAsync();
+        return (stage.Id, draw.Id.Value, competition.Id.Value, entryIds);
+    }
+
     private static (Competition Competition, Stage Stage) BuildReadySwiss(
         string competitionName,
         FakeClock clock,
         int participantCount,
-        int roundCount)
+        int roundCount) =>
+        BuildReadySwissCore(competitionName, clock, participantCount, roundCount, publishDraw: true);
+
+    private static (Competition Competition, Stage Stage) BuildReadySwissCore(
+        string competitionName,
+        FakeClock clock,
+        int participantCount,
+        int roundCount,
+        bool publishDraw)
     {
         var competition = CreateCompetition.Execute(competitionName, clock);
         for (var i = 0; i < participantCount; i++)
@@ -76,7 +117,11 @@ internal static class SwissHostTestSeed
         stage.SetSwissSettings(new SwissSettings(roundCount));
         competition.AddStage(stage.Id, clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], clock);
-        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], clock);
+        if (publishDraw)
+        {
+            SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], clock);
+        }
+
         return (competition, stage);
     }
 }

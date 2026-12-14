@@ -301,6 +301,7 @@
     "StandingRulesLocked": "Les règles de classement ne peuvent pas être modifiées tant que la phase est prête.",
     "StructureLocked": "La structure est verrouillée.",
     "SwissDrawPairingInvalid": "Le placement doit couvrir exactement les équipes de la phase.",
+    "SwissDrawCaseKeyUnknown": "Cette case de tirage n’existe pas pour la phase.",
     "SwissByeInvalid": "L’attribution d’exempt est invalide.",
     "SwissPairingInvalid": "La demande d’appariement est invalide.",
     "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides."

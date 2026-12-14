@@ -37,6 +37,22 @@ public sealed class PlayUpExceptionHandlerSwissRoundOneDrawTests
     }
 
     [Fact]
+    public async Task Stage_SwissDrawCaseKeyUnknown_maps_to_409_not_400Async()
+    {
+        var handler = new PlayUpExceptionHandler(NullLogger<PlayUpExceptionHandler>.Instance);
+        var context = new DefaultHttpContext { Response = { Body = new MemoryStream() } };
+
+        var handled = await handler.TryHandleAsync(
+            context,
+            new DomainException("detail", StageErrorCodes.SwissDrawCaseKeyUnknown),
+            CancellationToken.None);
+
+        handled.Should().BeTrue();
+        context.Response.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+        context.Response.StatusCode.Should().NotBe(StatusCodes.Status400BadRequest);
+    }
+
+    [Fact]
     public async Task Stage_SwissDrawPairingInvalid_maps_to_409_not_400Async()
     {
         var handler = new PlayUpExceptionHandler(NullLogger<PlayUpExceptionHandler>.Instance);

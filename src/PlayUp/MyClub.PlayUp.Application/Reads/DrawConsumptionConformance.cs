@@ -35,6 +35,11 @@ public static class DrawConsumptionConformance
         if (draw.Kind == DrawResolutionKind.Swiss
             && draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved })
         {
+            if (DrawAppliedState.IsApplied(draw, stage))
+            {
+                return false;
+            }
+
             if (competition is not null && competitionStages is not null
                 && !SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(
                     draw,
@@ -43,11 +48,6 @@ public static class DrawConsumptionConformance
                     competitionStages))
             {
                 return true;
-            }
-
-            if (DrawAppliedState.IsApplied(draw, stage))
-            {
-                return false;
             }
         }
 

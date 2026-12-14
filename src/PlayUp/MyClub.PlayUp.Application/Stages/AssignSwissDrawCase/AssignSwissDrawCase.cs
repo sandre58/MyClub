@@ -59,6 +59,8 @@ public static class AssignSwissDrawCase
                 ApplicationErrorCodes.DrawGenerationFailure);
         }
 
+        SwissDrawCaseKeyGuard.EnsureKnownForDraw(draw, caseKey);
+
         if (!SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(draw, competition, stage, competitionStages))
         {
             throw new ApplicationFailureException(
@@ -66,9 +68,18 @@ public static class AssignSwissDrawCase
                 ApplicationErrorCodes.DrawObsoleteForConsumption);
         }
 
+        var forkedToManual = false;
         if (draw.Resolution.State == DrawResolutionState.Resolved
             && draw.Resolution.SwissMetadata?.Origin == SwissDrawOrigin.Random)
         {
+            var currentOnRandom = draw.TryGetSwissCaseEntry(caseKey);
+            if (currentOnRandom != expectedEntryId)
+            {
+                throw new ApplicationFailureException(
+                    "The expected Swiss case occupant is no longer current.",
+                    ApplicationErrorCodes.SlotAssignmentStale);
+            }
+
             draw = SwissDrawLineSupport.ReplaceRandomDraftWithManualLine(
                 stage,
                 competition,
@@ -76,25 +87,25 @@ public static class AssignSwissDrawCase
                 clock,
                 stageMatches);
             drawId = draw.Id;
-            expectedEntryId = draw.TryGetSwissCaseEntry(caseKey);
+            forkedToManual = true;
         }
         else
         {
             SwissDrawLineSupport.EnsureManualDraftShell(stage, draw, competition, clock);
             draw = stage.GetDraw(drawId);
+            var current = draw.TryGetSwissCaseEntry(caseKey);
+            if (current != expectedEntryId)
+            {
+                throw new ApplicationFailureException(
+                    "The expected Swiss case occupant is no longer current.",
+                    ApplicationErrorCodes.SlotAssignmentStale);
+            }
         }
 
-        var current = draw.TryGetSwissCaseEntry(caseKey);
-        if (current != expectedEntryId)
+        var occupant = draw.TryGetSwissCaseEntry(caseKey);
+        if (occupant == entryId)
         {
-            throw new ApplicationFailureException(
-                "The expected Swiss case occupant is no longer current.",
-                ApplicationErrorCodes.SlotAssignmentStale);
-        }
-
-        if (current == entryId)
-        {
-            return false;
+            return forkedToManual;
         }
 
         if (entryId is { } assigned && !draw.Inputs!.Entries.Contains(assigned))

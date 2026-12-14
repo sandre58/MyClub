@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Security.Cryptography;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -36,16 +37,7 @@ public static class GenerateSwissDrawResolution
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
 
         var draw = stage.GetDraw(drawId);
-        if (draw.Resolution.State == DrawResolutionState.Resolved)
-        {
-            draw = SwissDrawLineSupport.ReplaceWithFreshSwissDraftLine(
-                stage,
-                competition,
-                competitionStages,
-                clock,
-                stageMatches);
-            drawId = draw.Id;
-        }
+        var requiresFreshLine = draw.Resolution.State == DrawResolutionState.Resolved;
 
         if (draw.Kind != DrawResolutionKind.Swiss)
         {
@@ -75,7 +67,25 @@ public static class GenerateSwissDrawResolution
                 ApplicationErrorCodes.DrawObsoleteForConsumption);
         }
 
-        var resolvedSeed = seed ?? Environment.TickCount;
+        if (requiresFreshLine)
+        {
+            draw = SwissDrawLineSupport.ReplaceWithFreshSwissDraftLine(
+                stage,
+                competition,
+                competitionStages,
+                clock,
+                stageMatches);
+            drawId = draw.Id;
+        }
+
+        if (draw.Inputs is null)
+        {
+            throw new ApplicationFailureException(
+                $"Draw '{draw.Id}' requires configured inputs before generation.",
+                ApplicationErrorCodes.DrawGenerationFailure);
+        }
+
+        var resolvedSeed = seed ?? RandomNumberGenerator.GetInt32(int.MinValue, int.MaxValue);
         randomSource ??= new SeededRandomSource(resolvedSeed);
         var (cases, metadata) = SwissDrawGenerator.GenerateRandom(
             draw.Inputs.Entries,

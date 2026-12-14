@@ -301,6 +301,7 @@
     "StandingRulesLocked": "Ranking rules cannot be changed while the phase is ready.",
     "StructureLocked": "The structure is locked.",
     "SwissDrawPairingInvalid": "Placement must cover exactly the teams in the phase.",
+    "SwissDrawCaseKeyUnknown": "This draw case does not exist for the phase.",
     "SwissByeInvalid": "The bye assignment is invalid.",
     "SwissPairingInvalid": "The pairing request is invalid.",
     "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase."
