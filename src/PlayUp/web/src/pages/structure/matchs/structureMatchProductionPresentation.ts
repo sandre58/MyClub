@@ -54,6 +54,10 @@ export function matchProductionMaterializeVisible(
 export function matchProductionDematerializeVisible(
   stage: StructureStageHubSummary,
 ): boolean {
+  if (stage.formatKind === 'Swiss') {
+    return stage.dematerialize?.enabled === true;
+  }
+
   return stage.matchProductionPresentation?.dematerialize.visible === true;
 }
 
@@ -66,6 +70,10 @@ export function matchProductionMaterializeEnabled(
 export function matchProductionDematerializeEnabled(
   stage: StructureStageHubSummary,
 ): boolean {
+  if (stage.formatKind === 'Swiss') {
+    return stage.dematerialize?.enabled === true;
+  }
+
   return stage.matchProductionPresentation?.dematerialize.enabled === true;
 }
 

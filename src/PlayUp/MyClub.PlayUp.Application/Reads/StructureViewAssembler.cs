@@ -626,6 +626,11 @@ public static class StructureViewAssembler
             CupTreeRounds: cupTreeRounds,
             CupEntryRoundConfrontationCount: cupEntryRoundConfrontationCount);
 
+        SwissGenerateNextRoundReadinessDto? swissGenerate = formatKind == StructureFormatKind.Swiss
+            ? SwissNextRoundPreviewAssembler.ToReadinessDto(
+                SwissNextRoundPlanning.Evaluate(competition, stage, summaries, competitionStages))
+            : null;
+
         // DrawCreateLaunch on summary is provisional until Evaluate runs here.
         return summary with
         {
@@ -635,7 +640,8 @@ public static class StructureViewAssembler
                 competitionStages,
                 summary,
                 drawExecutionBadge,
-                summaries)
+                summaries),
+            SwissGenerateNextRound = swissGenerate
         };
     }
 

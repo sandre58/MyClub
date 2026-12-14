@@ -1,8 +1,10 @@
-import type { UseQueryResult } from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { fetchMatchesByStage } from '../../../api';
+import { queryKeys } from '../../../queryKeys';
 import { GradientSeparator } from '../../../design-system/components/GradientSeparator';
 import { Tooltip } from '../../../design-system/components/Tooltip';
 import {
@@ -33,6 +35,7 @@ import type { MaterializePresentation } from '../fiche/structureMaterializeCopy'
 import type { StructurePlacementOperationalSectionProps } from '../fiche/structurePlacementOperationalProps';
 import { buildStructureResolutionOccupantIndex } from '../resolution/structureResolutionOccupants';
 import { useStructureSlotFocus } from '../useStructureSlotFocus';
+import { swissCurrentRoundPairs } from './swissCurrentRoundPairs';
 
 export function StructurePhaseSchematicAndAside({
   showHeroStats,
@@ -118,6 +121,29 @@ export function StructurePhaseSchematicAndAside({
 }) {
   const { t } = useTranslation('structure');
   const showHeroChrome = showHeroStats || canRebuild;
+  const swissMatchesForPairs =
+    stage.formatKind === 'Swiss' &&
+    (stage.swissGenerateNextRound?.generatedRoundCount ?? 0) > 0;
+  const matchesQuery = useQuery({
+    queryKey: queryKeys.matches.byStage(stage.stageId),
+    queryFn: () => fetchMatchesByStage(stage.stageId),
+    enabled: swissMatchesForPairs,
+  });
+  const swissCurrentRoundPairsProjection = useMemo(() => {
+    if (!swissMatchesForPairs || !matchesQuery.isSuccess) {
+      return undefined;
+    }
+    const schematic = schematicQuery.data;
+    if (!schematic) {
+      return undefined;
+    }
+    return swissCurrentRoundPairs(schematic.cases, matchesQuery.data);
+  }, [
+    swissMatchesForPairs,
+    matchesQuery.isSuccess,
+    matchesQuery.data,
+    schematicQuery.data,
+  ]);
   const resolutionIndex = useMemo(
     () => buildStructureResolutionOccupantIndex(stage.resolutionOccupants),
     [stage.resolutionOccupants],
@@ -202,6 +228,7 @@ export function StructurePhaseSchematicAndAside({
                 onGroupPlaceActivate={onGroupPlaceActivate}
                 groupActions={groupActions}
                 placesPerGroup={placesPerGroup}
+                swissCurrentRoundPairs={swissCurrentRoundPairsProjection}
               />
             )}
           </StructureSchematicViewport>

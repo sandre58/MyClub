@@ -131,7 +131,10 @@
     "StructureCycleDetected": "Les liaisons entre phases forment un cycle.",
     "StructureFormatImmutable": "Le format de structure ne peut plus être changé.",
     "StructureNotMutable": "La structure ne peut plus être modifiée tant que la compétition est en cours / close.",
-    "SwissRoundGenerationFailure": "Impossible de générer le tour du système suisse.",
+    "SwissRoundGenerationFailure": "Impossible de générer le tour.",
+    "SwissRoundPreviewStale": "L'aperçu du tour a changé entre-temps. Rechargez l'aperçu puis réessayez.",
+    "SwissRoundAlreadyGenerated": "Ce tour existe déjà. Rechargez l'aperçu si vous souhaitez le rejouer.",
+    "EntryWithdrawBlockedBySwissReadyRound": "Retirez d'abord le tour 1 de la phase prête : l'abandon toucherait aussi les matchs d'autres phases.",
     "TieFormatRequired": "Un format de confrontation (TieFormat) est requis."
   },
   "Competition": {
@@ -296,7 +299,7 @@
     "StructureLocked": "La structure est verrouillée.",
     "SwissByeInvalid": "L’attribution d’exempt est invalide.",
     "SwissPairingInvalid": "La demande d’appariement est invalide.",
-    "SwissSettingsInvalid": "Les paramètres du système suisse sont invalides pour cette phase."
+    "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides."
   },
   "Standing": {
     "MatchFilterInvalid": "Le filtre de matchs du classement est invalide.",

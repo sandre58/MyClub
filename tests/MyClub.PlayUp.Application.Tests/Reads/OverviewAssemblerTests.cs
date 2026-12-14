@@ -1909,6 +1909,37 @@ public sealed class OverviewAssemblerTests
     }
 
     [Fact]
+    public void Assemble_second_swiss_phase_projects_generate_next_round_action()
+    {
+        var competition = CreateCompetition.Execute("Champ+Swiss", _clock);
+        for (var i = 0; i < 4; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, "Swiss"), _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
+            competition,
+            swiss,
+            [league.Stage, swiss],
+            _clock);
+        swiss.Prepare(_clock);
+        swiss.Start(_clock, []);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        var view = OverviewAssembler.Assemble(
+            competition,
+            [league.Stage, swiss],
+            new Dictionary<StageId, IReadOnlyList<Match>>());
+
+        view.AvailableActions.Should().Contain(action =>
+            action.Code == OverviewAssembler.ActionGenerateNextRound
+            && action.StageId == swiss.Id.Value);
+    }
+
+    [Fact]
     public void Assemble_swiss_without_next_round_next_unit_null()
     {
         var competition = CreateCompetition.Execute("Swiss-Next", _clock);

@@ -100,10 +100,15 @@
     "SourcePopulationShortfall": "Population source insuffisante",
     "AuthoredAwardUnreachable": "Attribution source introuvable",
     "ExpectedRankUnreachable": "Rang de classement inaccessible",
-    "SwissStageNotRunning": "Phase en système suisse pas encore démarrée",
-    "SwissAwaitingRoundResults": "En attente des résultats du tour en cours (système suisse)",
+    "SwissStageNotRunning": "La phase est encore en brouillon.",
+    "SwissStageSuspended": "La phase est suspendue.",
+    "SwissCompetitionLifecycleBlocked": "La compétition ne permet pas de générer un tour dans cet état.",
+    "SwissStartPhaseForNextRound": "Démarrez la phase pour générer le tour suivant.",
+    "SwissAwaitingRoundResults": "En attente des résultats du tour en cours",
     "SwissRoundsComplete": "Tous les tours planifiés sont générés",
-    "SwissInsufficientParticipants": "Participants insuffisants pour un tour du système suisse",
+    "SwissInsufficientParticipants": "Participants insuffisants pour générer un tour",
+    "SwissPhaseRosterIncomplete": "Composition de phase incomplète",
+    "SwissNoLegalPairing": "Aucun appariement légal pour le prochain tour",
     "CompetitionSuspended": "Compétition suspendue"
   },
   "attentionDescription": {

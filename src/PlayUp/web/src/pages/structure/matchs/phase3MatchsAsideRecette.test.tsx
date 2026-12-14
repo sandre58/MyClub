@@ -126,6 +126,11 @@ function stripHasUsefulProductionBody(section: HTMLElement): boolean {
       '.structure-phase-match-tile__roster-resolution-gauge',
     ),
   );
+  const hasSwissGenerate = Boolean(
+    section.querySelector(
+      '[data-testid="structure-swiss-generate-next-round"]',
+    ),
+  );
   return (
     hasPrimaryMaterialize ||
     hasDemat ||
@@ -133,6 +138,7 @@ function stripHasUsefulProductionBody(section: HTMLElement): boolean {
     hasProductionEmpty ||
     hasGauge ||
     hasRosterResolutionGauge ||
+    hasSwissGenerate ||
     text.length > 40
   );
 }
@@ -293,20 +299,25 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
     expect(stripHasUsefulProductionBody(section)).toBe(true);
   });
 
-  it('5 — Swiss Ready (seed swiss-ready): guidance-only aside body, no classic production', () => {
+  it('5 — Swiss Ready (seed swiss-ready): generate cluster aside body, no classic production', () => {
     const stage = baseStage({
       formatKind: 'Swiss',
       swissRoundCount: 3,
       matchdayCount: 0,
       materialize: undefined,
+      swissGenerateNextRound: {
+        ready: true,
+        blockerCodes: [],
+        nextRoundIndex: 1,
+        generatedRoundCount: 0,
+        plannedRoundCount: 3,
+      },
     });
     expect(shouldShowAsideMatchsTile(stage, null)).toBe(true);
     renderAsideStrip(stage, 'Ready');
     const section = matchsSection()!;
     expect(
-      within(section).getByText(
-        /Les tours seront générés progressivement après le démarrage de la phase/i,
-      ),
+      within(section).getByRole('button', { name: /Générer le tour 1 \/ 3/i }),
     ).toBeInTheDocument();
     expect(
       within(section).queryByRole('button', { name: /Créer les matchs/i }),

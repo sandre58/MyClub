@@ -17,6 +17,7 @@ import type {
   ReplaceStageStandingRulesRequest,
   StageOverview,
   StageSchematic,
+  SwissNextRoundPreview,
 } from '../types';
 import { getJson, postNoContent, sendJson, sendNoContent } from './http';
 
@@ -304,15 +305,31 @@ export function materializeMatches(stageId: string): Promise<{
   return sendJson('POST', `/stages/${stageId}/matches/materialize`);
 }
 
+/** GET /stages/{stageId}/swiss/next-round-preview → SwissNextRoundPreviewDto */
+export function getSwissNextRoundPreview(
+  stageId: string,
+): Promise<SwissNextRoundPreview> {
+  return getJson<SwissNextRoundPreview>(
+    `/stages/${stageId}/swiss/next-round-preview`,
+  );
+}
+
 /** POST /stages/{stageId}/swiss/generate-next-round → GenerateNextRoundResponse */
-export function generateNextSwissRound(stageId: string): Promise<{
+export function generateNextSwissRound(
+  stageId: string,
+  previewFingerprint?: string | null,
+): Promise<{
   roundIndex: number;
   createdCount: number;
   attachedMatchIds: string[];
   byeEntryId: string | null;
   alreadyComplete: boolean;
 }> {
-  return sendJson('POST', `/stages/${stageId}/swiss/generate-next-round`);
+  const body =
+    previewFingerprint != null && previewFingerprint.length > 0
+      ? { previewFingerprint }
+      : undefined;
+  return sendJson('POST', `/stages/${stageId}/swiss/generate-next-round`, body);
 }
 
 /** POST /stages/{stageId}/matches/dematerialize → DematerializePhaseResponse */

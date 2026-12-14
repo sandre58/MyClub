@@ -389,6 +389,22 @@ public static class ApplicationErrorCodes
     public const string SwissRoundGenerationFailure = "Application.SwissRoundGenerationFailure";
 
     /// <summary>
+    /// Gets the code when an optional preview fingerprint no longer matches the recalculated pairing.
+    /// Mapped to HTTP 409.
+    /// </summary>
+    public const string SwissRoundPreviewStale = "Application.SwissRoundPreviewStale";
+
+    /// <summary>
+    /// Swiss round generation refused without preview fingerprint when the target round already exists.
+    /// </summary>
+    public const string SwissRoundAlreadyGenerated = "Application.SwissRoundAlreadyGenerated";
+
+    /// <summary>
+    /// Withdraw refused while the entry appears on a Swiss Ready stage round.
+    /// </summary>
+    public const string EntryWithdrawBlockedBySwissReadyRound = "Application.EntryWithdrawBlockedBySwissReadyRound";
+
+    /// <summary>
     /// Gets the code when Start/Finish is refused because the Competition is Completed or Archived.
     /// </summary>
     public const string MatchOperationNotAllowed = "Application.MatchOperationNotAllowed";

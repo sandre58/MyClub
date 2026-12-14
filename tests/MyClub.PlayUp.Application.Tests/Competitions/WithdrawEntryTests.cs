@@ -6,6 +6,8 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -49,6 +51,21 @@ public sealed class WithdrawEntryTests
     }
 
     [Fact]
+    public void WithdrawEntry_blocked_when_entry_on_swiss_ready_round_one()
+    {
+        var (competition, stage) = CreateReadySwiss();
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var matches = round1.CreatedMatches.ToList();
+        var entry = matches[0].HomeEntryId!.Value;
+
+        var act = () => WithdrawEntry.Execute(competition, entry, [stage], matches, _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.EntryWithdrawBlockedBySwissReadyRound);
+        competition.GetEntry(entry).Status.Should().Be(EntryStatus.Active);
+    }
+
+    [Fact]
     public void WithdrawEntries_forfeits_remaining_for_each_active_entry()
     {
         var (competition, stage, home, away, match) = CreateRunningWithMatch();
@@ -59,6 +76,24 @@ public sealed class WithdrawEntryTests
         competition.GetEntry(away.Id).Status.Should().Be(EntryStatus.Withdrawn);
         match.Status.Should().Be(MatchStatus.Finished);
         match.Result!.Type.Should().Be(ResultType.Forfeit);
+    }
+
+    private (Competition Competition, Stage Stage) CreateReadySwiss()
+    {
+        var competition = CreateCompetition.Execute("Swiss withdraw", _clock);
+        for (var i = 0; i < 4; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(2));
+        competition.AddStage(stage.Id, _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+        return (competition, stage);
     }
 
     private (

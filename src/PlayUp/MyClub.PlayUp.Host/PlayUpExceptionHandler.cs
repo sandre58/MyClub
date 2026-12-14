@@ -136,6 +136,8 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Group membership stale", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.SlotAssignmentStale } application =>
                 (StatusCodes.Status409Conflict, "Slot assignment stale", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundPreviewStale } application =>
+                (StatusCodes.Status409Conflict, "Swiss round preview stale", application.Code),
             GroupPlacementRejectedException rejected => MapPlacementRejection(rejected),
             ApplicationFailureException { Code: ApplicationErrorCodes.DrawObsoleteForConsumption } application =>
                 (StatusCodes.Status409Conflict, "Draw obsolete for consumption", application.Code),

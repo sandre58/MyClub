@@ -158,7 +158,9 @@
     "groups": "{{count}} groups",
     "championship": "League · {{teams}} teams",
     "swiss": "Swiss system · {{rounds}} rounds",
-    "swissGeneric": "Swiss system"
+    "swissGeneric": "Swiss system",
+    "swissCurrentRound": "Swiss system · {{rounds}} rounds · round {{round}} in progress",
+    "swissCurrentRoundGeneric": "Swiss system · round {{round}} in progress"
   },
   "title": "Regulations",
   "tokens": {

@@ -29,6 +29,8 @@ export const queryKeys = {
       ] as const,
     definitiveDeletedReleasePreview: (destinationId: string) =>
       ['stages', destinationId, 'definitive-deleted-release-preview'] as const,
+    swissNextRoundPreview: (stageId: string) =>
+      ['stages', stageId, 'swiss-next-round-preview'] as const,
   },
   matches: {
     detail: (matchId: string) => ['matches', matchId] as const,

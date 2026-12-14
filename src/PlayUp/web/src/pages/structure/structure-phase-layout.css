@@ -1269,8 +1269,13 @@
   flex-direction: row;
   align-items: stretch;
   gap: var(--space-8);
+  width: 100%;
+  min-width: 0;
 }
 
+.structure-operational-strip__production-actions--tile-dual > .structure-operational-tile__action-wrap,
+.structure-operational-strip__production-actions--tile-dual
+  > .structure-operational-tile__action-wrap.structure-operational-strip__materialize-action-wrap,
 .structure-operational-strip__production-actions--tile-dual > .structure-operational-strip__materialize-action-wrap,
 .structure-operational-strip__production-actions--tile-dual
   > .ds-tooltip-trigger:has(.structure-operational-strip__materialize-action-wrap) {
@@ -1284,6 +1289,15 @@
   .structure-operational-strip__materialize-action-wrap
   .ds-btn {
   width: 100%;
+  min-width: 0;
+}
+
+.structure-operational-strip__production-actions--tile-dual
+  .structure-operational-strip__materialize-action-wrap
+  .ds-btn {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .structure-operational-strip__production-actions--tile-dual
@@ -1301,8 +1315,13 @@
 
 .structure-operational-strip__production-actions--tile-dual > .structure-operational-strip__dematerialize-icon-wrap,
 .structure-operational-strip__production-actions--tile-dual
-  > .ds-tooltip-trigger:has(.structure-operational-strip__dematerialize-btn--icon) {
-  flex: none;
+  > .ds-tooltip-trigger:has(.structure-operational-strip__dematerialize-btn--icon),
+.structure-operational-strip__production-actions--tile-dual
+  > .ds-tooltip-trigger:has(.structure-operational-strip__dematerialize-icon-wrap) {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  max-width: none;
   display: inline-flex;
   align-self: stretch;
 }

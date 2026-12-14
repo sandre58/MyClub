@@ -965,6 +965,7 @@ public sealed partial class UseCaseExecutor
     /// </summary>
     public async Task<GenerateNextRoundResult> GenerateNextRoundAsync(
         StageId stageId,
+        string? previewFingerprint = null,
         CancellationToken cancellationToken = default)
     {
         GenerateNextRoundResult? result = null;
@@ -978,7 +979,13 @@ public sealed partial class UseCaseExecutor
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
-                result = GenerateNextRound.Execute(competition, stage, existing, clock, competitionStages);
+                result = GenerateNextRound.Execute(
+                    competition,
+                    stage,
+                    existing,
+                    clock,
+                    competitionStages,
+                    previewFingerprint);
                 foreach (var created in result.CreatedMatches)
                 {
                     matches.Add(created);
@@ -988,6 +995,34 @@ public sealed partial class UseCaseExecutor
             },
             cancellationToken).ConfigureAwait(false);
         return result ?? throw new InvalidOperationException("Swiss next round generation did not run.");
+    }
+
+    /// <summary>
+    /// Projects the next Swiss round pairings without persistence.
+    /// </summary>
+    public async Task<SwissNextRoundPreviewDto> GetSwissNextRoundPreviewAsync(
+        StageId stageId,
+        CancellationToken cancellationToken = default)
+    {
+        SwissNextRoundPreviewDto? preview = null;
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
+            async innerToken =>
+            {
+                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var competitionStages =
+                    await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
+                preview = SwissNextRoundPreviewAssembler.AssemblePreview(
+                    competition,
+                    stage,
+                    existing,
+                    competitionStages);
+            },
+            cancellationToken).ConfigureAwait(false);
+        return preview ?? throw new InvalidOperationException("Swiss next round preview did not run.");
     }
 
     /// <summary>

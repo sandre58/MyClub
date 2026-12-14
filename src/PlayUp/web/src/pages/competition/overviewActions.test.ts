@@ -96,12 +96,15 @@ describe('resolveOverviewActionIntent', () => {
     expect(intent.kind).toBe('execute');
   });
 
-  it('executes GenerateNextRound when stageId is provided', () => {
+  it('opens Swiss preview when GenerateNextRound has stageId', () => {
     const intent = resolveOverviewActionIntent(
       { code: 'GenerateNextRound', guaranteed: false, stageId },
       overviewView(),
     );
-    expect(intent.kind).toBe('execute');
+    expect(intent).toEqual({
+      kind: 'openSwissNextRoundPreview',
+      stageId,
+    });
   });
 
   it('builds a stable action key from Host ids', () => {

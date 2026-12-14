@@ -100,10 +100,15 @@
     "SourcePopulationShortfall": "Source population too low",
     "AuthoredAwardUnreachable": "Award source unreachable",
     "ExpectedRankUnreachable": "Standing rank unreachable",
-    "SwissStageNotRunning": "Swiss stage not started yet",
+    "SwissStageNotRunning": "The stage is still in draft.",
+    "SwissStageSuspended": "The stage is suspended.",
+    "SwissCompetitionLifecycleBlocked": "The competition does not allow generating a round in this state.",
+    "SwissStartPhaseForNextRound": "Start the stage to generate the next round.",
     "SwissAwaitingRoundResults": "Awaiting results for the current Swiss round",
     "SwissRoundsComplete": "All planned Swiss rounds are generated",
     "SwissInsufficientParticipants": "Insufficient participants for a Swiss round",
+    "SwissPhaseRosterIncomplete": "Phase roster incomplete for Swiss play",
+    "SwissNoLegalPairing": "No legal pairing for the next Swiss round",
     "CompetitionSuspended": "Competition suspended"
   },
   "attentionDescription": {

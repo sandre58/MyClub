@@ -156,6 +156,7 @@ describe('structureInvalidation', () => {
   });
 
   it('overview commands that change stage reads invalidate the stages prefix', () => {
+    expect(overviewActionInvalidatesStageReads('GenerateNextRound')).toBe(true);
     expect(overviewActionInvalidatesStageReads('ApplyDraw')).toBe(true);
     expect(overviewActionInvalidatesStageReads('PublishAndApplyDraw')).toBe(
       true,
