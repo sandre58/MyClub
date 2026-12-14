@@ -541,7 +541,7 @@ export function StructurePhaseOperationalStrip({
           }
           message={
             dematerializeScope === 'LastSwissRound'
-              ? t('fiche.dematerialize.hintLastSwissRound')
+              ? `${t('fiche.dematerialize.hintLastSwissRound')} ${t('fiche.dematerialize.scheduleClearedWarning')}`
               : t('fiche.dematerialize.hintFullPhase')
           }
           confirmLabel={

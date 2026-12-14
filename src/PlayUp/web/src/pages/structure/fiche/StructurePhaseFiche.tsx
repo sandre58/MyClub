@@ -66,6 +66,7 @@ import {
   TieFormatDialog,
 } from '../regulation/StructureRegulationDialogs';
 import { StructureDrawDialogHost } from '../draw/StructureDrawDialogHost';
+import { StructureSwissDrawDialogHost } from '../draw/StructureSwissDrawDialogHost';
 import { redoAppliedDraw } from '../draw/drawRedo';
 import { StructureCompositionDialog } from '../composition/StructureCompositionDialog';
 import { StructurePhaseFicheHeader } from './StructurePhaseFicheHeader';
@@ -354,7 +355,10 @@ export function StructurePhaseFiche({
       onInitialEditConsumed?.();
       return;
     }
-    if (initialDrawWorkflow && stage.hasDrawRules) {
+    if (
+      initialDrawWorkflow &&
+      (stage.hasDrawRules || stage.formatKind === 'Swiss')
+    ) {
       setDrawWorkflowOpen(true);
       onInitialEditConsumed?.();
       return;
@@ -449,6 +453,7 @@ export function StructurePhaseFiche({
       !!stage?.stageId &&
       (stage.formatKind === 'Groups' ||
         stage.formatKind === 'Cup' ||
+        stage.formatKind === 'Swiss' ||
         Boolean(stage.hasDrawRules)),
   });
 
@@ -719,6 +724,7 @@ export function StructurePhaseFiche({
   const drawGateReady =
     drawOverviewQuery.isSuccess ||
     stage.formatKind === 'Groups' ||
+    stage.formatKind === 'Swiss' ||
     !showDrawCta;
   const launchRead = showDrawCta ? stage.drawCreateLaunch : undefined;
   const launchAllowed = launchRead?.allowed === true;
@@ -760,7 +766,10 @@ export function StructurePhaseFiche({
           t,
         )
       : [];
-  const stageHasAppliedDraw = stageHasPublishedAppliedDraw(overviewDraws);
+  const stageHasAppliedDraw =
+    activeDraw?.kind === 'Swiss' && activeDraw.status === 'Published'
+      ? activeDraw.isApplied === true
+      : stageHasPublishedAppliedDraw(overviewDraws);
   const releaseCta = resolveServerReleaseCta({
     draws: overviewDraws,
     releaseCandidateDrawId: drawOverviewQuery.data?.releaseCandidateDrawId,
@@ -1287,7 +1296,10 @@ export function StructurePhaseFiche({
         onManualPlacementTargetSelect,
         manualPlacementMenuOpen,
         onManualPlacementMenuOpenChange: setManualPlacementMenuOpen,
-        canEditDraw: canAuthorDrawRulesP1,
+        canEditDraw:
+          canAuthorDrawRulesP1 &&
+          stage.formatKind !== 'Swiss' &&
+          stage.hasDrawRules,
         showReleaseCta: isCompletedStage ? false : showReleaseCta,
         hasNonCancelledDraw,
         activeDraw: Boolean(activeDraw),
@@ -1798,15 +1810,27 @@ export function StructurePhaseFiche({
                 releaseMutation.mutate(releasableDraw.id);
               }}
             />
-            <StructureDrawDialogHost
-              competitionId={data.competitionId}
-              competitionStatus={data.status}
-              stage={stage}
-              structureStages={data.stages}
-              blockDetailRoster={data.participants.entries}
-              open={drawWorkflowOpen}
-              onClose={() => setDrawWorkflowOpen(false)}
-            />
+            {stage.formatKind === 'Swiss' ? (
+              <StructureSwissDrawDialogHost
+                competitionId={data.competitionId}
+                competitionStatus={data.status}
+                stage={stage}
+                structureStages={data.stages}
+                blockDetailRoster={data.participants.entries}
+                open={drawWorkflowOpen}
+                onClose={() => setDrawWorkflowOpen(false)}
+              />
+            ) : (
+              <StructureDrawDialogHost
+                competitionId={data.competitionId}
+                competitionStatus={data.status}
+                stage={stage}
+                structureStages={data.stages}
+                blockDetailRoster={data.participants.entries}
+                open={drawWorkflowOpen}
+                onClose={() => setDrawWorkflowOpen(false)}
+              />
+            )}
             <StructureCompositionDialog
               open={composeOpen}
               onClose={() => {

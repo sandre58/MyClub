@@ -40,7 +40,21 @@ export function resolveSwissMatchsGuidance(
   const total = progress?.total ?? 0;
   const finished = progress?.finished ?? 0;
 
+  const drawBlockers =
+    stage.swissGenerateNextRound?.blockerCodes?.filter(
+      (code) => code.trim().length > 0,
+    ) ?? [];
+  const needsRoundOneDraw = drawBlockers.includes(
+    'Application.SwissRoundOneDrawRequired',
+  );
+
   if (status === 'Ready' && n === 0) {
+    if (needsRoundOneDraw) {
+      return {
+        kind: 'A',
+        messageKey: 'fiche.swissGuidance.roundOneDrawRequired',
+      };
+    }
     return {
       kind: 'A',
       messageKey: 'fiche.swissGuidance.readyNoRounds',

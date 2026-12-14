@@ -85,6 +85,22 @@ export interface StageDrawDisplayMetrics {
   placeCount: number;
 }
 
+export type SwissDrawOrigin = 'Random' | 'Manual';
+
+export interface StageDrawSwissCasePlacement {
+  caseKey: string;
+  entryId: string | null;
+  displayName: string | null;
+  shortName?: string | null;
+  logoMediaId?: string | null;
+  primaryColor?: string | null;
+}
+
+export interface StageDrawSwissResolution {
+  origin: SwissDrawOrigin;
+  generatedAt: string;
+}
+
 export interface StageDrawGroupPlacement {
   groupId: string;
   /** Present when resolved from stage groups; may be absent on older payloads. */
@@ -118,6 +134,10 @@ export interface StageDraw {
   displayMetrics?: StageDrawDisplayMetrics | null;
   /** Cup grid. Null for group draws. */
   slotDisplayCells?: StageDrawSlotDisplayCell[] | null;
+  /** Swiss round 1 case assignments when kind is Swiss. */
+  swissCasePlacements?: StageDrawSwissCasePlacement[];
+  /** Swiss resolution trace (origin and date; random seed is not exposed). */
+  swissResolution?: StageDrawSwissResolution | null;
 }
 
 export type StageDrawActionState = 'Hidden' | 'Available' | 'Blocked';

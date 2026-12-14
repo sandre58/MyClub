@@ -615,6 +615,7 @@
     "dematerialize": {
       "hintFullPhase": "Removes produced matches on this phase. Structure is preserved.",
       "hintLastSwissRound": "Removes the last Swiss round (matches, fixtures, and any bye). The engine does not randomize pairings: if no results changed, generating again will produce the same pairings.",
+      "scheduleClearedWarning": "Scheduled kickoff times on removed matches will be cleared.",
       "blockedGeneric": "Removing matches is not available right now.",
       "submitting": "Removing…",
       "successRemoved": "{{count}} match(es) removed.",
@@ -871,9 +872,11 @@
       "standingRank": "#{{rank}}",
       "standingPoints_one": "{{count}} pt",
       "standingPoints_other": "{{count}} pts",
-      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}"
+      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}",
+      "drawBlockerAction": "Publish a round 1 draw from the phase Draw tile."
     },
     "swissGuidance": {
+      "roundOneDrawRequired": "Publish the round 1 draw before generating the round.",
       "readyNoRounds": "No rounds have been generated yet.",
       "readyRoundOneGenerated": "Round 1 is ready — start the stage to launch matches.",
       "plannedRoundsHint": "{{planned}} rounds planned for this format.",

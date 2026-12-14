@@ -2,7 +2,7 @@
  * Draw create / generate / publish / apply orchestration.
  */
 import type { DrawResolutionState, DrawStatus } from '../types/enums';
-import { ApiError, postNoContent, sendJson } from './http';
+import { ApiError, postNoContent, sendJson, sendNoContent } from './http';
 
 /**
  * Business refusals that stay as {@link ApiError} (code preserved).
@@ -87,10 +87,12 @@ export function releaseDrawAlignedPlacements(
 /** POST /stages/{stageId}/draws → 201 DrawSummary */
 export function createDraw(
   stageId: string,
-  kind: 'Slot' | 'Group',
+  kind: 'Slot' | 'Group' | 'Swiss',
   intent: 'Default' | 'Rerun' | 'Partial' = 'Default',
 ): Promise<{ drawId: string }> {
-  return sendJson('POST', `/stages/${stageId}/draws`, { kind, intent });
+  const body =
+    kind === 'Swiss' ? { kind } : { kind, intent };
+  return sendJson('POST', `/stages/${stageId}/draws`, body);
 }
 
 /** POST /stages/{stageId}/draws/{drawId}/inputs → DrawSummary */
@@ -208,6 +210,102 @@ export function applyDraw(stageId: string, drawId: string): Promise<void> {
  * step persists nothing.
  * POST /stages/{stageId}/draws/{drawId}/redo → 200
  */
+/** PUT /stages/{stageId}/draws/{drawId}/swiss-cases/{caseKey} → 204 */
+export function assignSwissDrawCase(
+  stageId: string,
+  drawId: string,
+  caseKey: string,
+  entryId: string | null,
+  expectedEntryId: string | null,
+): Promise<void> {
+  return sendNoContent(
+    'PUT',
+    `/stages/${stageId}/draws/${drawId}/swiss-cases/${encodeURIComponent(caseKey)}`,
+    { entryId, expectedEntryId },
+  );
+}
+
+/** DELETE /stages/{stageId}/draws/{drawId}/swiss-cases/{caseKey} → 204 */
+export function clearSwissDrawCase(
+  stageId: string,
+  drawId: string,
+  caseKey: string,
+  expectedEntryId: string | null,
+): Promise<void> {
+  const query =
+    expectedEntryId == null
+      ? ''
+      : `?expectedEntryId=${encodeURIComponent(expectedEntryId)}`;
+  return sendNoContent(
+    'DELETE',
+    `/stages/${stageId}/draws/${drawId}/swiss-cases/${encodeURIComponent(caseKey)}${query}`,
+  );
+}
+
+/**
+ * Create → inputs → Generate for a new Swiss random draw.
+ * Business refusals stay {@link ApiError}; other post-create failures use
+ * {@link DrawGenerateFailedError} with the draft id.
+ */
+export async function createConfigureGenerateSwissDraw(
+  stageId: string,
+): Promise<{ drawId: string; isResolved: boolean; isNoSolution: boolean }> {
+  const created = await createDraw(stageId, 'Swiss');
+  try {
+    await configureDrawInputs(stageId, created.drawId, 'Default');
+    const generated = await generateDraw(stageId, created.drawId);
+    return {
+      drawId: generated.drawId,
+      isResolved: generated.isResolved,
+      isNoSolution: generated.isNoSolution,
+    };
+  } catch (cause) {
+    if (isStageDrawLaunchRefusalError(cause)) {
+      throw cause;
+    }
+    throw new DrawGenerateFailedError(created.drawId, cause);
+  }
+}
+
+/**
+ * Creates a configured Swiss draft without generating — manual placement shell
+ * is created on the first case assign (server EnsureManualDraftShell).
+ */
+export async function beginSwissManualDraw(
+  stageId: string,
+): Promise<{ drawId: string }> {
+  const created = await createDraw(stageId, 'Swiss');
+  try {
+    await configureDrawInputs(stageId, created.drawId, 'Default');
+    return { drawId: created.drawId };
+  } catch (cause) {
+    if (isStageDrawLaunchRefusalError(cause)) {
+      throw cause;
+    }
+    throw new DrawGenerateFailedError(created.drawId, cause);
+  }
+}
+
+/** Regenerate random resolution on the current Swiss draft line. */
+export async function rerunSwissDrawGeneration(
+  stageId: string,
+  drawId: string,
+): Promise<{
+  drawId: string;
+  isResolved: boolean;
+  isNoSolution: boolean;
+}> {
+  try {
+    await configureDrawInputs(stageId, drawId, 'Default');
+    return await generateDraw(stageId, drawId);
+  } catch (cause) {
+    if (isStageDrawLaunchRefusalError(cause)) {
+      throw cause;
+    }
+    throw new DrawGenerateFailedError(drawId, cause);
+  }
+}
+
 export function redoDraw(
   stageId: string,
   drawId: string,

@@ -97,5 +97,39 @@
   "heroToPlace": "To place",
   "heroFreePlaces": "Free places",
   "heroAlreadyPlaced": "Already in place",
-  "originManualHint": "Display origin: manual or from a previous draw."
+  "originManualHint": "Display origin: manual or from a previous draw.",
+  "swissDraw": {
+    "title": "Round 1 draw",
+    "lead": "Pair teams for the first round.",
+    "loading": "Loading draw…",
+    "emptyTitle": "No draw",
+    "emptyBody": "Run a random draw or place teams manually to build round 1.",
+    "randomCta": "Random draw",
+    "manualCta": "Place manually",
+    "startingManual": "Preparing…",
+    "redrawRandom": "Redraw",
+    "redrawing": "Redrawing…",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "toastPublished": "Draw published.",
+    "confirmRedo": "This cancels the published draw and generates a new random round 1 draw.",
+    "bannerRandom": "Random draw on {{date}}",
+    "bannerManual": "Manual placement on {{date}}",
+    "manualForkBanner": "Manual placement replaces the current random preview. Cases already drawn are kept when possible.",
+    "gridAria": "Round 1 pairings",
+    "emptyCase": "To place",
+    "manualShellTitle": "Placement to complete",
+    "manualShellBody": "Select a case to place a team.",
+    "manualDialogTitle": "Placement — {{target}} · {{phase}}",
+    "manualDialogLead": "Choose a team for the selected case.",
+    "caseLabel": "Case",
+    "placedOnCaseHint": "Already on {{place}}",
+    "matchRowKey": "Match {{match}}",
+    "case": {
+      "matchHome": "Match {{match}} · Home",
+      "matchAway": "Match {{match}} · Away",
+      "bye": "Bye",
+      "unknown": "Case"
+    }
+  }
 }
