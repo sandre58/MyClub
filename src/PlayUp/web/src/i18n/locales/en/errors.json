@@ -134,6 +134,9 @@
     "SwissRoundGenerationFailure": "Unable to generate the Swiss round.",
     "SwissRoundPreviewStale": "The round preview has changed in the meantime. Reload the preview, then try again.",
     "SwissRoundAlreadyGenerated": "This round already exists. Reload the preview if you meant to replay it.",
+    "SwissRoundOneDrawRequired": "Create and publish the round 1 draw before generating the round.",
+    "SwissRoundOneDrawConsumed": "Remove the last round first.",
+    "SwissRoundOneRemovalBlockedRunning": "Round 1 cannot be removed while the stage is running. Suspend the stage first.",
     "EntryWithdrawBlockedBySwissReadyRound": "Remove round 1 from the ready stage first — withdrawal would also affect matches in other stages.",
     "TieFormatRequired": "A tie format (TieFormat) is required."
   },
@@ -297,6 +300,7 @@
     "StandingRulesInvariant": "The ranking rules do not match this phase type.",
     "StandingRulesLocked": "Ranking rules cannot be changed while the phase is ready.",
     "StructureLocked": "The structure is locked.",
+    "SwissDrawPairingInvalid": "Placement must cover exactly the teams in the phase.",
     "SwissByeInvalid": "The bye assignment is invalid.",
     "SwissPairingInvalid": "The pairing request is invalid.",
     "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase."

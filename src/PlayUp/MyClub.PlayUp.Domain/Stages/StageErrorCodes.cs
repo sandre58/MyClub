@@ -319,6 +319,11 @@ public static class StageErrorCodes
     public const string SwissPairingInvalid = "Stage.SwissPairingInvalid";
 
     /// <summary>
+    /// Gets the code when Swiss draw case assignments are invalid or incomplete for publish.
+    /// </summary>
+    public const string SwissDrawPairingInvalid = "Stage.SwissDrawPairingInvalid";
+
+    /// <summary>
     /// Gets the code when clearing DrawRules is blocked by a non-cancelled Draw execution.
     /// </summary>
     public const string DrawRulesClearBlockedByActiveDraw = "Stage.DrawRulesClearBlockedByActiveDraw";

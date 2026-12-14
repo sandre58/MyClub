@@ -138,6 +138,14 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Slot assignment stale", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundPreviewStale } application =>
                 (StatusCodes.Status409Conflict, "Swiss round preview stale", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundAlreadyGenerated } application =>
+                (StatusCodes.Status409Conflict, "Swiss round already generated", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundOneDrawRequired } application =>
+                (StatusCodes.Status409Conflict, "Swiss round one draw required", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundOneDrawConsumed } application =>
+                (StatusCodes.Status409Conflict, "Swiss round one draw consumed", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning } application =>
+                (StatusCodes.Status409Conflict, "Swiss round one removal blocked while running", application.Code),
             GroupPlacementRejectedException rejected => MapPlacementRejection(rejected),
             ApplicationFailureException { Code: ApplicationErrorCodes.DrawObsoleteForConsumption } application =>
                 (StatusCodes.Status409Conflict, "Draw obsolete for consumption", application.Code),

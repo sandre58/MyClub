@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -36,6 +37,7 @@ public sealed class SwissReadyNMinusOneTests
         ChampionshipSwissPhasePlaces.IsRosterComplete(competition, swiss, stages).Should().BeTrue();
         ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, swiss).Should().HaveCount(3);
 
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, swiss, stages, _clock);
         var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, swiss, [], stages);
         preview.Ready.Should().BeTrue();
         preview.PreviewFingerprint.Should().NotBeNullOrEmpty();

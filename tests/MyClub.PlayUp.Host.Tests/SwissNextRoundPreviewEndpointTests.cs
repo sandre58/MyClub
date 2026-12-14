@@ -155,32 +155,8 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
     private static Uri GenerateNextRoundUri(StageId stageId) =>
         new($"/stages/{stageId.Value}/swiss/generate-next-round", UriKind.Relative);
 
-    private async Task<StageId> SeedRunningSwissAsync(PlayUpWebApplicationFactory factory, int participantCount)
-    {
-        using var scope = factory.Services.CreateScope();
-        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
-        var competition = CreateCompetition.Execute("Swiss Host", _clock);
-        for (var i = 0; i < participantCount; i++)
-        {
-            AddEntry.Execute(competition, $"T{i}", _clock);
-        }
-
-        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(3));
-        competition.AddStage(stage.Id, _clock);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        stage.Start(_clock, []);
-        competition.Prepare(_clock);
-        competition.Start(_clock);
-
-        competitions.Add(competition);
-        stages.Add(stage);
-        await unitOfWork.SaveChangesAsync();
-        return stage.Id;
-    }
+    private Task<StageId> SeedRunningSwissAsync(PlayUpWebApplicationFactory factory, int participantCount) =>
+        SwissHostTestSeed.SeedRunningSwissWithPublishedDrawAsync(factory, _clock, participantCount);
 
     private static async Task<int> CountMatchdaysAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {

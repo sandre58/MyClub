@@ -36,6 +36,7 @@ public static class DrawAppliedState
         {
             DrawResolutionKind.Slot => IsSlotApplied(draw, stage),
             DrawResolutionKind.Group => IsGroupApplied(draw, stage),
+            DrawResolutionKind.Swiss => SwissRoundOneDrawConsumption.HasRoundOneMaterialization(stage),
             _ => false
         };
     }

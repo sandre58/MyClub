@@ -142,20 +142,21 @@ internal static class SeedLifecycle
         {
             case StructuredSeedLifecycle.Ready:
                 PrepareOnly(context, competition, stage, [stage]);
+                EnsureSwissRoundOneDrawPublished(context, competition, stage);
                 return;
             case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage, [stage], []);
+                StartSwissFromReadyWithPublishedDraw(context, competition, stage);
                 ApplySwissProgress(context, competition, stage, SeedProgress.Running);
                 stage.Suspend(context.Clock);
                 competition.Suspend(context.Clock);
                 return;
             case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage, [stage], []);
+                StartSwissFromReadyWithPublishedDraw(context, competition, stage);
                 ApplySwissProgress(context, competition, stage, SeedProgress.Finished);
                 competition.Archive(context.Clock);
                 return;
             case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage, [stage], []);
+                StartSwissFromReadyWithPublishedDraw(context, competition, stage);
                 ApplySwissProgress(context, competition, stage, context.Progress);
                 return;
             default:
@@ -250,12 +251,61 @@ internal static class SeedLifecycle
         }
     }
 
+    private static void StartSwissFromReadyWithPublishedDraw(
+        ScenarioContext context,
+        Competition competition,
+        Stage stage)
+    {
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(
+            competition,
+            stage,
+            [stage],
+            context.Clock);
+        EnsureSwissRoundOneDrawPublished(context, competition, stage);
+        PrepareCompetition.Execute(competition, context.Clock);
+        StartStage.ExecuteForLoadedMatches(stage, context.Clock, []);
+        StartCompetition.Execute(competition, context.Clock);
+    }
+
+    internal static void EnsureSwissRoundOneDrawPublished(
+        ScenarioContext context,
+        Competition competition,
+        Stage stage)
+    {
+        if (!stage.IsSwiss
+            || stage.SwissSettings is null
+            || stage.Matchdays.Count > 0
+            || stage.Status is not (StageStatus.Draft or StageStatus.Ready))
+        {
+            return;
+        }
+
+        var hasPublishedSwissDraw = stage.Draws.Any(draw =>
+            draw.Kind == DrawResolutionKind.Swiss && draw.Status == DrawStatus.Published);
+        if (!hasPublishedSwissDraw)
+        {
+            SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(
+                competition,
+                stage,
+                [stage],
+                context.Clock,
+                seed: 1);
+        }
+    }
+
     internal static IReadOnlyList<Match> GenerateSwissRound(
         ScenarioContext context,
         Competition competition,
         Stage stage,
         List<Match> accumulated)
     {
+        var hasPublishedSwissDraw = stage.Draws.Any(draw =>
+            draw.Kind == DrawResolutionKind.Swiss && draw.Status == DrawStatus.Published);
+        if (stage.Matchdays.Count == 0 && !hasPublishedSwissDraw)
+        {
+            SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], context.Clock, seed: 1);
+        }
+
         var result = GenerateNextRound.Execute(competition, stage, accumulated, context.Clock, [stage]);
         foreach (var match in result.CreatedMatches)
         {

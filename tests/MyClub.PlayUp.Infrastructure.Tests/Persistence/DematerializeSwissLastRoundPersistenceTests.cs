@@ -56,6 +56,11 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             }
 
             stage.Prepare(_clock);
+            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Swiss, _clock, [stage]);
+            var drawEntries = stage.CompositionEntries.Select(entry => entry.EntryId).ToList();
+            ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSwiss(drawEntries), [stage]);
+            GenerateSwissDrawResolution.Execute(competition, stage, draw.Id, _clock, [stage], seed: 1);
+            PublishDraw.Execute(stage, draw.Id, _clock);
             stage.Start(_clock, []);
             competition.Prepare(_clock);
             competition.Start(_clock);

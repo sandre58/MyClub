@@ -34,12 +34,21 @@ public static class SwissNextRoundPlanning
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(existingMatches);
+        var generated = stage.Matchdays.Count;
+        var nextRound = generated == 0 ? 1 : stage.Matchdays.Max(matchday => matchday.Number) + 1;
         return EvaluateCore(
             competition,
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPlan(competition, stage, existingMatches, participants).Pairing);
+            participants => BuildPairingForNextRound(
+                competition,
+                stage,
+                existingMatches,
+                participants,
+                competitionStages,
+                nextRound),
+            extraRoundOneBlockers: () => CollectRoundOneDrawBlockers(competition, stage, competitionStages, nextRound));
     }
 
     /// <summary>
@@ -52,12 +61,21 @@ public static class SwissNextRoundPlanning
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(existingMatches);
+        var generated = stage.Matchdays.Count;
+        var nextRound = generated == 0 ? 1 : stage.Matchdays.Max(matchday => matchday.Number) + 1;
         return EvaluateCore(
             competition,
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPlan(competition, stage, existingMatches, participants).Pairing);
+            participants => BuildPairingForNextRound(
+                competition,
+                stage,
+                existingMatches,
+                participants,
+                competitionStages,
+                nextRound),
+            extraRoundOneBlockers: () => CollectRoundOneDrawBlockers(competition, stage, competitionStages, nextRound));
     }
 
     private static SwissGenerateNextRoundEvaluation EvaluateCore(
@@ -65,7 +83,8 @@ public static class SwissNextRoundPlanning
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
         Func<int, bool> isPreviousRoundFinished,
-        Func<IReadOnlyList<EntryId>, SwissPairingResult> buildPairing)
+        Func<IReadOnlyList<EntryId>, SwissPairingResult> buildPairing,
+        Func<IReadOnlyList<string>>? extraRoundOneBlockers = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
@@ -102,6 +121,11 @@ public static class SwissNextRoundPlanning
         if (SwissRoundOperationLifecycle.TryGetGenerateBlocker(competition, stage, nextRound) is { } lifecycleBlocker)
         {
             codes.Add(lifecycleBlocker);
+        }
+
+        if (extraRoundOneBlockers is not null)
+        {
+            codes.AddRange(extraRoundOneBlockers());
         }
 
         if (generated >= planned)
@@ -160,6 +184,102 @@ public static class SwissNextRoundPlanning
         IReadOnlyList<Match> existingMatches,
         IReadOnlyList<EntryId> participants) =>
         BuildPlan(competition, stage, existingMatches, participants).Pairing;
+
+    /// <summary>
+    /// Builds pairing for the next round index, using the published draw for round 1 when required.
+    /// </summary>
+    public static SwissPairingResult BuildPairingForNextRound(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Match> existingMatches,
+        IReadOnlyList<EntryId> participants,
+        IReadOnlyList<Stage> competitionStages,
+        int nextRound)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        var fromDraw = TryBuildRoundOnePairingFromPublishedDraw(
+            competition,
+            stage,
+            competitionStages,
+            nextRound);
+        if (fromDraw is not null)
+        {
+            return fromDraw;
+        }
+
+        return BuildPairing(competition, stage, existingMatches, participants);
+    }
+
+    /// <summary>
+    /// Builds pairing for the next round index from summary matches.
+    /// </summary>
+    public static SwissPairingResult BuildPairingForNextRound(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<MatchSummaryRow> existingMatches,
+        IReadOnlyList<EntryId> participants,
+        IReadOnlyList<Stage> competitionStages,
+        int nextRound)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        var fromDraw = TryBuildRoundOnePairingFromPublishedDraw(
+            competition,
+            stage,
+            competitionStages,
+            nextRound);
+        if (fromDraw is not null)
+        {
+            return fromDraw;
+        }
+
+        return TryBuildPlan(competition, stage, existingMatches, participants).Pairing;
+    }
+
+    private static IReadOnlyList<string> CollectRoundOneDrawBlockers(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        int nextRound)
+    {
+        if (nextRound != 1 || !SwissRoundOneDrawSupport.RequiresPublishedDrawForNewRoundOne(stage))
+        {
+            return [];
+        }
+
+        var draw = SwissRoundOneDrawSupport.TryGetPublishedSwissDraw(stage);
+        if (draw is null)
+        {
+            return [ApplicationErrorCodes.SwissRoundOneDrawRequired];
+        }
+
+        if (!SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(draw, competition, stage, competitionStages))
+        {
+            return [ApplicationErrorCodes.DrawObsoleteForConsumption];
+        }
+
+        return [];
+    }
+
+    private static SwissPairingResult? TryBuildRoundOnePairingFromPublishedDraw(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        int nextRound)
+    {
+        if (nextRound != 1 || !SwissRoundOneDrawSupport.RequiresPublishedDrawForNewRoundOne(stage))
+        {
+            return null;
+        }
+
+        var draw = SwissRoundOneDrawSupport.TryGetPublishedSwissDraw(stage);
+        if (draw is null
+            || !SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(draw, competition, stage, competitionStages))
+        {
+            return SwissPairingResult.NoSolution();
+        }
+
+        return SwissRoundOneDrawSupport.BuildRoundOnePairingFromDraw(draw);
+    }
 
     /// <summary>
     /// Computes a deterministic fingerprint from round index and pairing content.

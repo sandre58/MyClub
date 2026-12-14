@@ -37,7 +37,8 @@
   },
   "drawResolutionKind": {
     "Slot": "Emplacement",
-    "Group": "Groupe"
+    "Group": "Groupe",
+    "Swiss": "Tirage tour 1"
   },
   "structureFormatKind": {
     "Championship": "Championnat",

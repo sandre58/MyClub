@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -54,7 +55,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_removes_bye_on_last_round()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 3, roundCount: 2);
+        var (competition, stage) = CreateReadySwissWithPublishedDraw(participantCount: 3, roundCount: 2);
         var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
         Track(round1.CreatedMatches);
 
@@ -91,8 +92,12 @@ public sealed class DematerializeSwissLastRoundTests
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
         var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        FinishAll(round1.CreatedMatches);
         Track(round1.CreatedMatches);
-        round1.CreatedMatches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        var allMatches = round1.CreatedMatches.ToList();
+        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
+        Track(round2.CreatedMatches);
+        round2.CreatedMatches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 
         var act = () => DematerializeSwissLastRound.Execute(
             competition,
@@ -103,6 +108,24 @@ public sealed class DematerializeSwissLastRoundTests
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DematerializationBlocked);
+    }
+
+    [Fact]
+    public void Removing_round_one_while_running_is_blocked()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        Track(round1.CreatedMatches);
+
+        var act = () => DematerializeSwissLastRound.Execute(
+            competition,
+            stage,
+            _matches.AllTracked,
+            _matches,
+            _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
     }
 
     [Fact]
@@ -139,6 +162,25 @@ public sealed class DematerializeSwissLastRoundTests
         }
     }
 
+    private (Competition Competition, Stage Stage) CreateReadySwissWithPublishedDraw(
+        int participantCount,
+        int roundCount)
+    {
+        var competition = CreateCompetition.Execute("Swiss", _clock);
+        for (var i = 0; i < participantCount; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(roundCount));
+        competition.AddStage(stage.Id, _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        stage.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], _clock);
+        return (competition, stage);
+    }
+
     private (Competition Competition, Stage Stage) CreateRunningSwiss(int participantCount, int roundCount)
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
@@ -152,6 +194,7 @@ public sealed class DematerializeSwissLastRoundTests
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], _clock);
         stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);

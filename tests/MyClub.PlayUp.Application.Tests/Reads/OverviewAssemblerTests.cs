@@ -1085,6 +1085,7 @@ public sealed class OverviewAssemblerTests
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], _clock);
         stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -1925,6 +1926,7 @@ public sealed class OverviewAssemblerTests
             [league.Stage, swiss],
             _clock);
         swiss.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, swiss, [league.Stage, swiss], _clock);
         swiss.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -1952,6 +1954,7 @@ public sealed class OverviewAssemblerTests
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], _clock);
         stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);

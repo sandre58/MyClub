@@ -100,6 +100,12 @@ public sealed record DrawInputs
         new(entries, seedMap, potMembership, null, fixedPlacements);
 
     /// <summary>
+    /// Creates inputs for a Swiss round 1 draw (photographed entry order only).
+    /// </summary>
+    public static DrawInputs ForSwiss(IReadOnlyList<EntryId> entries) =>
+        new(entries, null, null, null, null);
+
+    /// <summary>
     /// Ensures fixed placement lists match the draw kind.
     /// </summary>
     public void EnsureCompatibleWith(DrawResolutionKind kind)
@@ -108,6 +114,7 @@ public sealed record DrawInputs
         {
             DrawResolutionKind.Slot => _fixedGroups.Length > 0,
             DrawResolutionKind.Group => _fixedSlots.Length > 0,
+            DrawResolutionKind.Swiss => _fixedSlots.Length > 0 || _fixedGroups.Length > 0,
             _ => true
         };
 

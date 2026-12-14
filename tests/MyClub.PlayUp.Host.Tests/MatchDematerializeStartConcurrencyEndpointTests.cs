@@ -113,9 +113,16 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
         HttpClient client)
     {
         var stageId = await SeedRunningSwissAsync(factory);
-        using (var response = await client.PostAsync(GenerateNextRoundUri(stageId), content: null))
+        using (var round1 = await client.PostAsync(GenerateNextRoundUri(stageId), content: null))
         {
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            round1.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        await FinishAllRoundMatchesAsync(factory, stageId, _clock);
+
+        using (var round2 = await client.PostAsync(GenerateNextRoundUri(stageId), content: null))
+        {
+            round2.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         using var scope = factory.Services.CreateScope();
@@ -125,32 +132,26 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
         return new SwissStressSeed(scheduled.CompetitionId, stageId, scheduled.Id);
     }
 
-    private async Task<StageId> SeedRunningSwissAsync(PlayUpWebApplicationFactory factory)
+    private static async Task FinishAllRoundMatchesAsync(
+        PlayUpWebApplicationFactory factory,
+        StageId stageId,
+        FakeClock clock)
     {
         using var scope = factory.Services.CreateScope();
-        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
-        var competition = CreateCompetition.Execute("R7-swiss-dematerialize-start", _clock);
-        for (var index = 0; index < 4; index++)
+        var stageMatches = await matches.ListByStageForUpdateAsync(stageId);
+        foreach (var match in stageMatches)
         {
-            AddEntry.Execute(competition, $"T{index}", _clock);
+            match.Start(clock);
+            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), clock);
         }
 
-        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(3));
-        competition.AddStage(stage.Id, _clock);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        stage.Start(_clock, []);
-        competition.Prepare(_clock);
-        competition.Start(_clock);
-
-        competitions.Add(competition);
-        stages.Add(stage);
         await unitOfWork.SaveChangesAsync();
-        return stage.Id;
     }
+
+    private Task<StageId> SeedRunningSwissAsync(PlayUpWebApplicationFactory factory) =>
+        SwissHostTestSeed.SeedRunningSwissWithPublishedDrawAsync(factory, _clock);
 
     /// <summary>
     /// Holds the competition <c>pg_advisory_xact_lock</c>, queues <paramref name="primary"/> then

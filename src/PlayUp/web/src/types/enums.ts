@@ -28,7 +28,7 @@ export type ResultType = 'Played' | 'Forfeit' | 'WalkOver' | 'Administrative';
 
 export type DrawStatus = 'Draft' | 'Published' | 'Cancelled';
 
-export type DrawResolutionKind = 'Slot' | 'Group';
+export type DrawResolutionKind = 'Slot' | 'Group' | 'Swiss';
 
 export type DrawResolutionState = 'NotResolved' | 'Resolved' | 'NoSolution';
 

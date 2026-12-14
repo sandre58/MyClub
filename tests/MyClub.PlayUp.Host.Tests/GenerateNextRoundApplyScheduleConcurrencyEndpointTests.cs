@@ -169,7 +169,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
         PlayUpWebApplicationFactory factory,
         HttpClient client)
     {
-        var stageId = await SeedRunningSwissAsync(factory);
+        var stageId = await SeedReadySwissWithRoundOneAsync(factory);
         using (var response = await client.PostAsync(GenerateNextRoundUri(stageId), content: null))
         {
             response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -188,32 +188,8 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
         return new SwissScheduleStressSeed(competitionId, stageId, applyRequest);
     }
 
-    private async Task<StageId> SeedRunningSwissAsync(PlayUpWebApplicationFactory factory)
-    {
-        using var scope = factory.Services.CreateScope();
-        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-
-        var competition = CreateCompetition.Execute("REST-3-swiss-overlap", _clock);
-        for (var index = 0; index < 4; index++)
-        {
-            AddEntry.Execute(competition, $"T{index}", _clock);
-        }
-
-        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(3));
-        competition.AddStage(stage.Id, _clock);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        stage.Start(_clock, []);
-        competition.Prepare(_clock);
-        competition.Start(_clock);
-
-        competitions.Add(competition);
-        stages.Add(stage);
-        await unitOfWork.SaveChangesAsync();
-        return stage.Id;
-    }
+    private Task<StageId> SeedReadySwissWithRoundOneAsync(PlayUpWebApplicationFactory factory) =>
+        SwissHostTestSeed.SeedReadySwissWithPublishedDrawAsync(factory, _clock);
 
     private static async Task<int> CountStageMatchesAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {

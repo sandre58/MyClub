@@ -26,6 +26,13 @@ public static class DrawConsumptionConformance
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(stage);
 
+        if (draw.Kind == DrawResolutionKind.Swiss
+            && draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved }
+            && DrawAppliedState.IsApplied(draw, stage))
+        {
+            return false;
+        }
+
         return draw.Status is not (DrawStatus.Cancelled or DrawStatus.Draft) && (draw.Resolution.State is not DrawResolutionState.NoSolution && (draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved } && (!DrawAppliedState.IsApplied(draw, stage) && ResolutionEntriesDiverge(draw, stage))));
     }
 
@@ -65,6 +72,9 @@ public static class DrawConsumptionConformance
         {
             DrawResolutionKind.Group => draw.Resolution.GroupResults.Select(p => p.EntryId),
             DrawResolutionKind.Slot => draw.Resolution.SlotResults.Select(p => p.EntryId),
+            DrawResolutionKind.Swiss => draw.Resolution.SwissCases
+                .Where(c => c.EntryId is not null)
+                .Select(c => c.EntryId!.Value),
             _ => []
         };
 

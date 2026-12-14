@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -31,6 +32,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], _clock);
 
         var view = StructureViewAssembler.Assemble(competition, [stage]);
         var hub = view.Stages.Should().ContainSingle().Subject;
@@ -58,6 +60,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
             [league.Stage, swiss],
             _clock);
         swiss.Prepare(_clock);
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, swiss, [league.Stage, swiss], _clock);
         swiss.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);

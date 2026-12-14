@@ -1072,7 +1072,7 @@ Read-only pairing plan for the **next** Swiss round. Uses the same calculation a
 
 ### `POST /stages/{stageId}/swiss/generate-next-round` → `GenerateNextRoundResponse`
 
-Generates the next Swiss round (pairings + Matchday + Matches, optional bye). Stage must be **Running**. Distinct from `…/matches/materialize` (Championship / Groups RR).
+Generates the next Swiss round (pairings + Matchday + Matches, optional bye). **Round 1** is allowed while the stage is **Ready** or **Running**; **round 2+** requires **Running** with the previous round fully finished. Distinct from `…/matches/materialize` (Championship / Groups RR).
 
 Optional request body:
 
@@ -1096,10 +1096,12 @@ When omitted, behaviour is unchanged from earlier API versions. When provided an
 
 | Gate | Allowed |
 | :--- | :--- |
-| Stage | Swiss (`SwissSettings`) + `Running` |
-| Previous round | Fully **Finished** before generating the next |
+| Stage | Swiss (`SwissSettings`); **Ready** (round 1 only) or **Running** |
+| Round 1 draw | A **Published** `Swiss` draw whose entry pool matches the active composition roster is required for **new** round 1 materialization. Legacy round 1 without a draw remains valid. Missing draw → **409** `Application.SwissRoundOneDrawRequired`. Obsolete draw (roster mismatch) → **409** `Application.DrawObsoleteForConsumption` |
+| Previous round | Fully **Finished** before generating round 2+ |
 | Planned rounds | At most `SwissSettings.RoundCount` |
 | Competition | Not Suspended / Completed / Archived |
+| Duplicate | **409** `Application.SwissRoundAlreadyGenerated` when round *n* already exists |
 
 Host contract: `MyClub.PlayUp.Host.Contracts.GenerateNextRoundResponse`.
 
@@ -1159,6 +1161,22 @@ These DTOs live in `MyClub.PlayUp.Host/Contracts`. They expose Guids only — no
 | `Partial` | Slot only. Unplaced teams into free slots (no occupant and feed Missing), exact count | Left out of the pool and the resolution, so a later release of this draw does not clear them |
 
 `Partial` refusals are HTTP 409: `Application.DrawNoFreeSlot` (no free slot, even if extra teams remain), `Application.DrawNotEnoughTeams`, `Application.DrawTooManyTeams`. Generate does not write slot occupants. Publish-and-apply is what fills the free slots. Cup redo on a Partial draw (no fixed slots) re-runs the same Partial after releasing only aligned draw placements; Default + fixed Cup redo stays a `Rerun`. Redo stays hidden until the draw is applied (`Application.DrawRedoRequiresApplied`).
+
+### Swiss round 1 draw — `DrawResolutionKind.Swiss`
+
+Swiss phases use a dedicated round 1 draw (not Slot/Group apply). Create is allowed in **Draft** or **Ready** while no other non-cancelled Swiss draw exists. **Draw rules are not required** for Swiss (Cup/Groups still require rules on the hub).
+
+| Step | Behaviour |
+| :--- | :--- |
+| Create | `POST /stages/{stageId}/draws` with kind `Swiss` |
+| Configure | `POST …/inputs` with the active composition entry list (`DrawInputs.ForSwiss`) |
+| Generate | `POST …/generate` shuffles the photographed list (recorded seed), assigns cases `M1-H`, `M1-A`, … and optional `BYE` (home = first of each pair). Regenerate while round 1 exists → **409** `Application.SwissRoundOneDrawConsumed` |
+| Publish | `POST …/publish` requires every case filled and valid pairings (`Stage.SwissDrawPairingInvalid`) |
+| Consume | Round 1 `generate-next-round` reads the published draw. Consumed draws are never marked obsolete while round 1 matches still match the draw |
+| Cancel / redo | Refused while round 1 materialization exists (`Application.SwissRoundOneDrawConsumed`). Swiss random redo cancels the line and creates a new random line when allowed |
+| Dematerialize round 1 | Allowed in **Ready** (draw stays **Published**). Refused in **Running** → **409** `Application.SwissRoundOneRemovalBlockedRunning` |
+
+Swiss draw resolution JSON carries `swissCases` (case key + optional `entryId`), and metadata `origin` (`Random` \| `Manual`), `seed`, and `generatedAt` for random lines.
 
 ### Tirage read model — `GET /stages/{stageId}`
 

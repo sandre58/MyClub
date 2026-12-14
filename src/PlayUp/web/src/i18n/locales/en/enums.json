@@ -37,7 +37,8 @@
   },
   "drawResolutionKind": {
     "Slot": "Slot",
-    "Group": "Group"
+    "Group": "Group",
+    "Swiss": "Swiss round 1"
   },
   "structureFormatKind": {
     "Championship": "League",

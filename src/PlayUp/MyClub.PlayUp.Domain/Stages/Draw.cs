@@ -128,6 +128,21 @@ public sealed class Draw : Entity<DrawId>
                 StageErrorCodes.DrawInvalidTransition);
         }
 
+        if (Kind == DrawResolutionKind.Swiss)
+        {
+            if (!SwissDrawValidation.IsCompleteForEntryCount(Resolution.SwissCases, Inputs.Entries.Count))
+            {
+                throw new DomainException(
+                    "Swiss draw must have every case filled before publish.",
+                    StageErrorCodes.SwissDrawPairingInvalid);
+            }
+
+            SwissDrawValidation.EnsureCompleteAndValid(
+                Resolution.SwissCases,
+                out _,
+                out _);
+        }
+
         Status = DrawStatus.Published;
     }
 
@@ -196,6 +211,18 @@ public sealed class Draw : Entity<DrawId>
                 }
 
                 break;
+            case DrawResolutionKind.Swiss:
+                foreach (var assignment in resolution.SwissCases)
+                {
+                    if (assignment.EntryId is { } entry && !pool.Contains(entry))
+                    {
+                        throw new DomainException(
+                            "Swiss resolution references an entry outside the draw pool.",
+                            StageErrorCodes.DrawResolutionInvalid);
+                    }
+                }
+
+                break;
             default:
                 throw new InvalidOperationException();
         }
@@ -229,6 +256,8 @@ public sealed class Draw : Entity<DrawId>
                         StageErrorCodes.DrawFixedPlacementViolation);
                 }
 
+                break;
+            case DrawResolutionKind.Swiss:
                 break;
             default:
                 throw new InvalidOperationException();

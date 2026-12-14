@@ -91,11 +91,13 @@ public static class GenerateNextRound
         }
 
         var existingRound = stage.Matchdays.FirstOrDefault(matchday => matchday.Number == nextRound);
-        var pairingPreview = SwissNextRoundPlanning.BuildPairing(
+        var pairingPreview = SwissNextRoundPlanning.BuildPairingForNextRound(
             competition,
             stage,
             existingMatches,
-            participants);
+            participants,
+            competitionStages,
+            nextRound);
 
         if (previewFingerprint is not null)
         {
@@ -152,6 +154,30 @@ public static class GenerateNextRound
             throw new ApplicationFailureException(
                 $"No complete legal Swiss pairing for round {nextRound}.",
                 ApplicationErrorCodes.SwissRoundGenerationFailure);
+        }
+
+        if (nextRound == 1
+            && existingRound is null
+            && SwissRoundOneDrawSupport.RequiresPublishedDrawForNewRoundOne(stage))
+        {
+            var publishedDraw = SwissRoundOneDrawSupport.TryGetPublishedSwissDraw(stage);
+            if (publishedDraw is null)
+            {
+                throw new ApplicationFailureException(
+                    "Swiss round 1 requires a published draw before generation.",
+                    ApplicationErrorCodes.SwissRoundOneDrawRequired);
+            }
+
+            if (!SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(
+                    publishedDraw,
+                    competition,
+                    stage,
+                    competitionStages))
+            {
+                throw new ApplicationFailureException(
+                    "Swiss draw is obsolete for consumption on this stage.",
+                    ApplicationErrorCodes.DrawObsoleteForConsumption);
+            }
         }
 
         if (existingRound is not null)

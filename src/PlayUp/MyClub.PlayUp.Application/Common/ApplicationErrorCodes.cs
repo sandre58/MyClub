@@ -400,6 +400,21 @@ public static class ApplicationErrorCodes
     public const string SwissRoundAlreadyGenerated = "Application.SwissRoundAlreadyGenerated";
 
     /// <summary>
+    /// Swiss round 1 creation requires a published round 1 draw.
+    /// </summary>
+    public const string SwissRoundOneDrawRequired = "Application.SwissRoundOneDrawRequired";
+
+    /// <summary>
+    /// Swiss round 1 draw mutation refused while round 1 materialization exists.
+    /// </summary>
+    public const string SwissRoundOneDrawConsumed = "Application.SwissRoundOneDrawConsumed";
+
+    /// <summary>
+    /// Removing Swiss round 1 is refused while the stage is Running.
+    /// </summary>
+    public const string SwissRoundOneRemovalBlockedRunning = "Application.SwissRoundOneRemovalBlockedRunning";
+
+    /// <summary>
     /// Withdraw refused while the entry appears on a Swiss Ready stage round.
     /// </summary>
     public const string EntryWithdrawBlockedBySwissReadyRound = "Application.EntryWithdrawBlockedBySwissReadyRound";

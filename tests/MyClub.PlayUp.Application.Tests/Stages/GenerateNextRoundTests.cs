@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -169,6 +170,7 @@ public sealed class GenerateNextRoundTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
+        PublishRoundOneDraw(competition, stage);
         return (competition, stage);
     }
 
@@ -185,11 +187,15 @@ public sealed class GenerateNextRoundTests
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
+        PublishRoundOneDraw(competition, stage);
         stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage);
     }
+
+    private void PublishRoundOneDraw(Competition competition, Stage stage) =>
+        SwissRoundOneDrawTestSupport.CreatePublishRandomDraw(competition, stage, [stage], _clock);
 
     private void FinishAll(IReadOnlyList<Match> matches)
     {

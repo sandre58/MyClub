@@ -35,11 +35,20 @@ internal static class DrawResolutionJson
 
     private sealed record GroupPlacementDocument(Guid EntryId, Guid GroupId);
 
+    private sealed record SwissCaseDocument(string CaseKey, Guid? EntryId);
+
+    private sealed record SwissMetadataDocument(
+        SwissDrawOrigin Origin,
+        int? RandomSeed,
+        DateTimeOffset GeneratedAt);
+
     private sealed record DrawResolutionDocument(
         DrawResolutionState State,
         DrawResolutionKind? ResolvedKind,
         SlotPlacementDocument[]? SlotResults,
-        GroupPlacementDocument[]? GroupResults)
+        GroupPlacementDocument[]? GroupResults,
+        SwissCaseDocument[]? SwissCases,
+        SwissMetadataDocument? SwissMetadata)
     {
         internal static DrawResolutionDocument From(DrawResolution resolution)
         {
@@ -49,7 +58,26 @@ internal static class DrawResolutionJson
             GroupPlacementDocument[]? groupResults = resolution.GroupResults.Count == 0
                 ? null
                 : [.. resolution.GroupResults.Select(p => new GroupPlacementDocument(p.EntryId.Value, p.GroupId.Value))];
-            return new DrawResolutionDocument(resolution.State, resolution.ResolvedKind, slotResults, groupResults);
+            SwissCaseDocument[]? swissCases = resolution.SwissCases.Count == 0
+                ? null
+                :
+                [
+                    .. resolution.SwissCases.Select(c =>
+                        new SwissCaseDocument(c.CaseKey, c.EntryId?.Value))
+                ];
+            SwissMetadataDocument? swissMetadata = resolution.SwissMetadata is null
+                ? null
+                : new SwissMetadataDocument(
+                    resolution.SwissMetadata.Origin,
+                    resolution.SwissMetadata.RandomSeed,
+                    resolution.SwissMetadata.GeneratedAt);
+            return new DrawResolutionDocument(
+                resolution.State,
+                resolution.ResolvedKind,
+                slotResults,
+                groupResults,
+                swissCases,
+                swissMetadata);
         }
 
         internal DrawResolution ToDomain() =>
@@ -66,6 +94,15 @@ internal static class DrawResolutionJson
                         .. (GroupResults ?? []).Select(p =>
                             new GroupDrawPlacement(new EntryId(p.EntryId), new GroupId(p.GroupId)))
                     ]),
+                    DrawResolutionKind.Swiss => DrawResolution.ResolvedSwiss(
+                        [.. (SwissCases ?? []).Select(c =>
+                            new SwissDrawCaseAssignment(c.CaseKey, c.EntryId is null ? null : new EntryId(c.EntryId.Value)))],
+                        SwissMetadata is null
+                            ? throw new InvalidOperationException("Swiss resolution is missing metadata.")
+                            : new SwissDrawResolutionMetadata(
+                                SwissMetadata.Origin,
+                                SwissMetadata.RandomSeed,
+                                SwissMetadata.GeneratedAt)),
                     _ => throw new InvalidOperationException("Resolved draw resolution is missing ResolvedKind.")
                 },
                 _ => throw new InvalidOperationException($"Unknown draw resolution state '{State}'.")

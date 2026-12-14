@@ -56,12 +56,18 @@ public static class SwissNextRoundPreviewAssembler
         }
 
         var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var pairing = SwissNextRoundPlanning.BuildPairingForNextRound(
+            competition,
+            stage,
+            existingMatches,
+            participants,
+            competitionStages,
+            evaluation.NextRoundIndex);
         var plan = SwissNextRoundPlanning.BuildPlan(
             competition,
             stage,
             existingMatches,
             participants);
-        var pairing = plan.Pairing;
 
         var names = EntryDisplayNames.ToMap(competition);
         var pairs = pairing.Pairings
