@@ -2,7 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { generateNextSwissRound, getSwissNextRoundPreview } from '../../../api';
+import {
+  fetchStageOverview,
+  generateNextSwissRound,
+  getSwissNextRoundPreview,
+} from '../../../api';
 import { ApiError } from '../../../api/http';
 import { Alert } from '../../../design-system/components/Alert';
 import { Dialog } from '../../../design-system/components/Dialog';
@@ -17,6 +21,7 @@ import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBloc
 import { refreshAfterSwissNextRoundCreated } from './swissNextRoundPreviewRefresh';
 import { swissPreviewPairsToDrawRows } from './swissNextRoundPreviewDrawProjection';
 import { formatSwissPreviewRankLabel } from './swissPreviewStandingLabel';
+import { pickActiveDraw } from '../draw/drawUi';
 
 const STALE_OR_REGENERATE_CODES = new Set([
   'Application.SwissRoundPreviewStale',
@@ -41,6 +46,7 @@ export function SwissNextRoundPreviewDialog({
   const { t } = useTranslation('structure');
   const { t: tCommon } = useTranslation('common');
   const { t: tEnums } = useTranslation('enums');
+  const { t: tDraw } = useTranslation('draw');
   const queryClient = useQueryClient();
   const [stalePairingsNotice, setStalePairingsNotice] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -48,6 +54,12 @@ export function SwissNextRoundPreviewDialog({
   const previewQuery = useQuery({
     queryKey: queryKeys.stages.swissNextRoundPreview(stageId),
     queryFn: () => getSwissNextRoundPreview(stageId),
+    enabled: open,
+  });
+
+  const overviewQuery = useQuery({
+    queryKey: queryKeys.stages.detail(stageId),
+    queryFn: () => fetchStageOverview(stageId),
     enabled: open,
   });
 
@@ -122,6 +134,50 @@ export function SwissNextRoundPreviewDialog({
   const ready = preview?.ready === true;
   const blockers =
     preview?.blockerCodes?.filter((code) => code.trim().length > 0) ?? [];
+
+  const publishedSwissDraw = (() => {
+    if (!overviewQuery.isSuccess) {
+      return null;
+    }
+    const active = pickActiveDraw(overviewQuery.data.draws);
+    if (
+      active?.kind === 'Swiss' &&
+      active.status === 'Published' &&
+      active.swissResolution
+    ) {
+      return active;
+    }
+    return (
+      overviewQuery.data.draws.find(
+        (draw) =>
+          draw.kind === 'Swiss' &&
+          draw.status === 'Published' &&
+          draw.swissResolution,
+      ) ?? null
+    );
+  })();
+
+  const roundOneDrawBanner =
+    preview != null &&
+    preview.nextRoundIndex === 1 &&
+    publishedSwissDraw?.swissResolution
+      ? publishedSwissDraw.swissResolution.origin === 'Random'
+        ? tDraw('swissDraw.bannerRandom', {
+            date: new Date(
+              publishedSwissDraw.swissResolution.generatedAt,
+            ).toLocaleString(),
+          })
+        : tDraw('swissDraw.bannerManual', {
+            date: new Date(
+              publishedSwissDraw.swissResolution.generatedAt,
+            ).toLocaleString(),
+          })
+      : null;
+
+  const DRAW_BLOCKER_HINTS = new Set([
+    'Application.SwissRoundOneDrawRequired',
+    'Application.DrawObsoleteForConsumption',
+  ]);
 
   const standingSuffix = (rank: number) => formatSwissPreviewRankLabel(t, rank);
 
@@ -203,12 +259,23 @@ export function SwissNextRoundPreviewDialog({
           {previewError}
         </Alert>
       ) : null}
+      {roundOneDrawBanner ? (
+        <p className="structure-swiss-draw-banner ds-meta" role="status">
+          {roundOneDrawBanner}
+        </p>
+      ) : null}
       {preview && !ready ? (
         <div className="structure-swiss-preview-dialog__blockers">
           <ul>
             {blockers.map((code) => (
               <li key={code}>
                 {swissGenerateNextRoundBlockerLabel(tEnums, code)}
+                {DRAW_BLOCKER_HINTS.has(code) ? (
+                  <span className="structure-swiss-preview-dialog__blocker-hint">
+                    {' '}
+                    {t('fiche.swissNextRoundPreview.drawBlockerAction')}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

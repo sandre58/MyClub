@@ -51,10 +51,23 @@ export function matchProductionMaterializeVisible(
   return stage.matchProductionPresentation?.materialize.visible === true;
 }
 
+function swissRoundOneDematerializeHiddenInRunning(
+  stage: StructureStageHubSummary,
+): boolean {
+  return (
+    stage.formatKind === 'Swiss' &&
+    stage.status === 'Running' &&
+    (stage.swissGenerateNextRound?.generatedRoundCount ?? 0) === 1
+  );
+}
+
 export function matchProductionDematerializeVisible(
   stage: StructureStageHubSummary,
 ): boolean {
   if (stage.formatKind === 'Swiss') {
+    if (swissRoundOneDematerializeHiddenInRunning(stage)) {
+      return false;
+    }
     return stage.dematerialize?.enabled === true;
   }
 
@@ -71,6 +84,9 @@ export function matchProductionDematerializeEnabled(
   stage: StructureStageHubSummary,
 ): boolean {
   if (stage.formatKind === 'Swiss') {
+    if (swissRoundOneDematerializeHiddenInRunning(stage)) {
+      return false;
+    }
     return stage.dematerialize?.enabled === true;
   }
 

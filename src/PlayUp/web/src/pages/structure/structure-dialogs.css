@@ -1397,3 +1397,37 @@
   color: var(--color-text-secondary);
   margin: 0;
 }
+
+.structure-swiss-draw-banner {
+  margin: 0 0 var(--space-12);
+}
+
+.structure-swiss-draw-case-trigger {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: inherit;
+}
+
+.structure-swiss-draw-case-trigger:hover {
+  text-decoration: underline;
+}
+
+.structure-swiss-draw-case-label {
+  margin-inline-end: var(--space-4);
+}
+
+.structure-swiss-manual-placement__cases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  max-height: 12rem;
+  overflow-y: auto;
+}
+
+.structure-swiss-preview-dialog__blocker-hint {
+  color: var(--color-text-secondary);
+}

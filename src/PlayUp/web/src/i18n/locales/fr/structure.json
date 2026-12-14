@@ -615,6 +615,7 @@
     "dematerialize": {
       "hintFullPhase": "Retire les matchs produits sur cette phase. La structure est conservée.",
       "hintLastSwissRound": "Retire le dernier tour (matchs, confrontations et éventuel bye). Le moteur ne tire pas au sort : si aucun résultat n’a changé, une nouvelle génération redonnera les mêmes paires.",
+      "scheduleClearedWarning": "Les horaires prévus sur les matchs retirés seront effacés.",
       "blockedGeneric": "Le retrait des matchs n’est pas disponible pour le moment.",
       "submitting": "Retrait…",
       "successRemoved": "{{count}} match(s) retiré(s).",
@@ -871,9 +872,11 @@
       "standingRank": "{{rank}}ᵉ",
       "standingPoints_one": "{{count}} pt",
       "standingPoints_other": "{{count}} pts",
-      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}"
+      "standingMark": "{{rankDisplay}} · {{pointsDisplay}}",
+      "drawBlockerAction": "Publiez un tirage du tour 1 depuis la tuile Tirage de la phase."
     },
     "swissGuidance": {
+      "roundOneDrawRequired": "Publiez le tirage du tour 1 avant de générer le tour.",
       "readyNoRounds": "Aucun tour généré pour le moment.",
       "readyRoundOneGenerated": "Le tour 1 est prêt : démarrez la phase pour lancer les matchs.",
       "plannedRoundsHint": "{{planned}} tours prévus au format.",

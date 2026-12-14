@@ -74,7 +74,6 @@ export function relevantPhaseSections(
 }
 
 function stageNeedsDrawSection(stage: StructureStageHubSummary): boolean {
-  // Engaged mechanism only (DrawRules). Format alone ≠ obligation / chrome.
-  // Active Draw without rules = edge case handled on the stage card via overview fetch.
-  return stage.hasDrawRules;
+  // Engaged mechanism (DrawRules) or Swiss round-1 draw obligation.
+  return stage.hasDrawRules || stage.formatKind === 'Swiss';
 }

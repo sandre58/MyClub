@@ -97,5 +97,39 @@
   "heroToPlace": "À placer",
   "heroFreePlaces": "Places libres",
   "heroAlreadyPlaced": "Déjà en place",
-  "originManualHint": "Origine d’affichage : manuelle ou issue d’un tirage précédent."
+  "originManualHint": "Origine d’affichage : manuelle ou issue d’un tirage précédent.",
+  "swissDraw": {
+    "title": "Tirage du tour 1",
+    "lead": "Répartissez les équipes en appariements pour le premier tour.",
+    "loading": "Chargement du tirage…",
+    "emptyTitle": "Aucun tirage",
+    "emptyBody": "Tirez au sort ou placez les équipes à la main pour constituer le tour 1.",
+    "randomCta": "Tirer au sort",
+    "manualCta": "Placer à la main",
+    "startingManual": "Préparation…",
+    "redrawRandom": "Retirer au sort",
+    "redrawing": "Nouveau tirage…",
+    "publish": "Publier",
+    "publishing": "Publication…",
+    "toastPublished": "Tirage publié.",
+    "confirmRedo": "Cela annule le tirage publié et génère un nouveau tirage aléatoire pour le tour 1.",
+    "bannerRandom": "Tirage aléatoire du {{date}}",
+    "bannerManual": "Placement manuel du {{date}}",
+    "manualForkBanner": "Le placement manuel remplace l’aperçu aléatoire en cours. Les cases déjà tirées seront conservées.",
+    "gridAria": "Appariements du tour 1",
+    "emptyCase": "À placer",
+    "manualShellTitle": "Placement à compléter",
+    "manualShellBody": "Sélectionnez une case pour y placer une équipe.",
+    "manualDialogTitle": "Placement — {{target}} · {{phase}}",
+    "manualDialogLead": "Choisissez une équipe pour la case sélectionnée.",
+    "caseLabel": "Case",
+    "placedOnCaseHint": "Déjà sur {{place}}",
+    "matchRowKey": "Match {{match}}",
+    "case": {
+      "matchHome": "Match {{match}} · Domicile",
+      "matchAway": "Match {{match}} · Extérieur",
+      "bye": "Exempt",
+      "unknown": "Case"
+    }
+  }
 }

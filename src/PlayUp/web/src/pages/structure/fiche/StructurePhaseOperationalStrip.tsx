@@ -541,7 +541,7 @@ export function StructurePhaseOperationalStrip({
           }
           message={
             dematerializeScope === 'LastSwissRound'
-              ? t('fiche.dematerialize.hintLastSwissRound')
+              ? `${t('fiche.dematerialize.hintLastSwissRound')} ${t('fiche.dematerialize.scheduleClearedWarning')}`
               : t('fiche.dematerialize.hintFullPhase')
           }
           confirmLabel={
@@ -755,6 +755,11 @@ function DrawColumn(
 
   const showActivate = props.showActivateDrawCta;
   const drawEngaged = props.showDrawCta;
+  const drawViewWorkflow =
+    props.drawApplied ||
+    (props.formatKind === 'Swiss' &&
+      (props.drawExecutionBadge === 'ToApply' ||
+        props.drawExecutionBadge === 'Applied'));
   const deactivateBlocked =
     props.hasNonCancelledDraw || props.deactivateDrawPending;
 
@@ -984,7 +989,7 @@ function DrawColumn(
       </div>
     );
   } else if (props.compositionLayout && drawEngaged) {
-    const launchLabel = props.drawApplied
+    const launchLabel = drawViewWorkflow
       ? t('fiche.viewDrawWorkflow')
       : t('fiche.performDraw');
     const drawSetupEditable = props.canEditDraw && !props.drawApplied;
@@ -1010,8 +1015,8 @@ function DrawColumn(
             ? compositionLaunchButton(launchLabel, props.onOpenDrawWorkflow, {
                 disabled: props.blockPerformDrawCta,
                 disabledTitle: props.createBlockedShort ?? launchLabel,
-                variant: props.drawApplied ? 'secondary' : 'primary',
-                viewDrawWorkflow: props.drawApplied,
+                variant: drawViewWorkflow ? 'secondary' : 'primary',
+                viewDrawWorkflow: drawViewWorkflow,
               })
             : null}
           {drawSetupEditable ? (
@@ -1090,9 +1095,10 @@ function DrawColumn(
       </>
     );
   } else if (drawEngaged) {
-    const drawLabel = props.activeDraw
-      ? t('fiche.openDrawWorkflow')
-      : t('fiche.performDraw');
+    const drawLabel =
+      props.activeDraw || drawViewWorkflow
+        ? t('fiche.openDrawWorkflow')
+        : t('fiche.performDraw');
     const poolMeter = resolveDrawPoolMeterCopy({
       t,
       filled: props.poolFilled,
