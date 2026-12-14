@@ -2,7 +2,10 @@ import type { ReactElement, ReactNode } from 'react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MatchRow } from '../../../design-system/components/MatchRow';
-import { formatSwissPreviewStandingLabel } from '../matchs/swissPreviewStandingLabel';
+import {
+  formatSwissPreviewRankLabel,
+  formatSwissPreviewStandingLabel,
+} from '../matchs/swissPreviewStandingLabel';
 import { AlreadyPlacedStatus } from '../../../design-system/components/Status';
 import { TeamCrest } from '../../../design-system/TeamCrest';
 import type { SlotConfrontationRow, SlotConfrontationSide } from './drawUi';
@@ -43,14 +46,19 @@ function sideMark(
   side: SlotConfrontationSide,
   rowVariant: 'draw' | 'teamsOnly' | 'teamsVs',
   formatStanding: (rank: number, points: number) => string,
+  formatRank: (rank: number) => string,
 ): ReactNode {
   if (side.alreadyPlacedLabel) {
     return <AlreadyPlacedStatus label={side.alreadyPlacedLabel} />;
   }
   if (showsSwissStandingMarks(rowVariant) && side.standing) {
+    const label =
+      rowVariant === 'teamsVs'
+        ? formatRank(side.standing.rank)
+        : formatStanding(side.standing.rank, side.standing.points);
     return (
       <span className="ds-meta structure-swiss-preview-standing-mark">
-        {formatStanding(side.standing.rank, side.standing.points)}
+        {label}
       </span>
     );
   }
@@ -86,11 +94,13 @@ function ConfrontationMatchRow({
   row,
   rowVariant,
   formatStanding,
+  formatRank,
   vsLabel,
 }: {
   row: SlotConfrontationRow;
   rowVariant: 'draw' | 'teamsOnly' | 'teamsVs';
   formatStanding: (rank: number, points: number) => string;
+  formatRank: (rank: number) => string;
   vsLabel: string;
 }): ReactElement {
   const teamsOnly = rowVariant === 'teamsOnly';
@@ -109,12 +119,12 @@ function ConfrontationMatchRow({
       <MatchRow
         home={{
           name: sideName(row.sideA),
-          mark: sideMark(row.sideA, rowVariant, formatStanding),
+          mark: sideMark(row.sideA, rowVariant, formatStanding, formatRank),
           crest: crestFor(row.sideA),
         }}
         away={{
           name: sideName(row.sideB),
-          mark: sideMark(row.sideB, rowVariant, formatStanding),
+          mark: sideMark(row.sideB, rowVariant, formatStanding, formatRank),
           crest: crestFor(row.sideB),
         }}
         score={teamsVs ? vsLabel : row.key}
@@ -130,16 +140,18 @@ function ConfrontationMatchRow({
 function UnpairedMatchRow({
   side,
   formatStanding,
+  formatRank,
 }: {
   side: SlotConfrontationSide;
   formatStanding: (rank: number, points: number) => string;
+  formatRank: (rank: number) => string;
 }): ReactElement {
   return (
     <li aria-label={unpairedAria(side)}>
       <MatchRow
         home={{
           name: sideName(side),
-          mark: sideMark(side, 'draw', formatStanding),
+          mark: sideMark(side, 'draw', formatStanding, formatRank),
           crest: crestFor(side),
         }}
         away={{ name: '', crest: <span aria-hidden="true" /> }}
@@ -174,6 +186,10 @@ export function DrawSlotConfrontationGrid({
       formatSwissPreviewStandingLabel(t, rank, points),
     [t],
   );
+  const formatRank = useCallback(
+    (rank: number) => formatSwissPreviewRankLabel(t, rank),
+    [t],
+  );
 
   return (
     <div className="draw-slot-results">
@@ -188,6 +204,7 @@ export function DrawSlotConfrontationGrid({
               row={row}
               rowVariant={rowVariant}
               formatStanding={formatStanding}
+              formatRank={formatRank}
               vsLabel={tDraw('vs')}
             />
           ))}
@@ -205,6 +222,7 @@ export function DrawSlotConfrontationGrid({
               key={side.slotKey}
               side={side}
               formatStanding={formatStanding}
+              formatRank={formatRank}
             />
           ))}
         </ul>

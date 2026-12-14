@@ -15,7 +15,7 @@ describe('StructureMatchPhaseProgressGauge', () => {
         phaseStatus="Running"
         exploitationEnumsLegend={{
           id: 'swiss-awaiting-legend',
-          code: 'SwissAwaitingRoundResults',
+          codes: ['SwissAwaitingRoundResults'],
         }}
       />,
     );
@@ -33,5 +33,27 @@ describe('StructureMatchPhaseProgressGauge', () => {
     expect(
       container.querySelector('.structure-operational-strip__aside'),
     ).toHaveAttribute('data-pool-tone', 'brand');
+  });
+
+  it('renders multiple enum legends stacked', () => {
+    render(
+      <StructureMatchPhaseProgressGauge
+        finished={0}
+        total={2}
+        open={2}
+        cancelled={0}
+        layout="finishedTotal"
+        phaseStatus="Ready"
+        exploitationEnumsLegend={{
+          id: 'swiss-legend',
+          codes: ['SwissStartPhaseForNextRound', 'SwissAwaitingRoundResults'],
+        }}
+      />,
+    );
+
+    const legends = document.querySelectorAll(
+      '.structure-operational-strip__message[data-kind="info"]',
+    );
+    expect(legends).toHaveLength(2);
   });
 });

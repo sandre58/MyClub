@@ -110,16 +110,14 @@ import {
   formatSwissMatchProgressCaption,
   resolveSwissMatchsGuidance,
 } from '../matchs/swissMatchsGuidance';
+import { StructureSwissGenerateNextRoundBlock } from '../matchs/StructureSwissGenerateNextRoundBlock';
 import {
-  StructureSwissGenerateBlockerMessages,
-  StructureSwissGenerateNextRoundBlock,
-} from '../matchs/StructureSwissGenerateNextRoundBlock';
-import {
-  isSwissAwaitingRoundResultsOnlyBlocker,
+  swissGenerateDisplayedBlockers,
   swissShowsGenerateButtonInCluster,
 } from '../matchs/swissGenerateNextRoundStructure';
 import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDialog';
 import { swissServerBlockersDisplayedInMatchs } from '../matchs/swissGenerateNextRoundStructure';
+import { resolveMatchExploitationProgress } from '../matchs/structureMatchsSectionUi';
 import {
   resolveDrawPoolMeterCopy,
   resolveGroupsPlacementMeterCopy,
@@ -1340,7 +1338,7 @@ function MatchesColumn({
 }) {
   const { t } = useTranslation('structure');
   const { t: tActions } = useTranslation('actions');
-  const swissAwaitingLegendId = useId();
+  const swissGaugeLegendId = useId();
 
   const materialize = stage.materialize;
   const asideMatchsTile = hideSectionHead;
@@ -1805,15 +1803,19 @@ function MatchesColumn({
         />
       ) : null;
   } else {
-    const progress = stage.lifecycle?.matchProgress;
-    const swissAwaitingOnGauge = isSwissAwaitingRoundResultsOnlyBlocker(stage);
-    const swissOmitBlockers = swissAwaitingOnGauge
-      ? (['SwissAwaitingRoundResults'] as const)
-      : [];
+    const progress = resolveMatchExploitationProgress(stage);
+    const swissGaugeBlockerCodes =
+      stage.formatKind === 'Swiss' &&
+      asideStripContent.showSwissNextRoundCluster &&
+      stage.swissGenerateNextRound != null &&
+      !stage.swissGenerateNextRound.ready
+        ? swissGenerateDisplayedBlockers(stage)
+        : [];
+    const swissBlockersOnGauge = swissGaugeBlockerCodes.length > 0;
     const swissProgressCaption =
       stage.formatKind === 'Swiss' &&
       !swissServerBlockersDisplayedInMatchs(stage) &&
-      !swissAwaitingOnGauge
+      !swissBlockersOnGauge
         ? resolveSwissMatchsGuidance(stage)
         : null;
     const swissGenerateInCluster = swissShowsGenerateButtonInCluster(stage);
@@ -1827,19 +1829,11 @@ function MatchesColumn({
         stage={stage}
         onOpenPreview={onOpenSwissPreview}
         dualRowEmbed={swissDualRow}
-        omitBlockerCodes={swissOmitBlockers}
         disabledButtonDescribedBy={
-          swissAwaitingOnGauge ? swissAwaitingLegendId : null
+          swissBlockersOnGauge ? swissGaugeLegendId : null
         }
       />
     ) : null;
-    const swissBlockerMessages =
-      asideStripContent.showSwissNextRoundCluster && swissDualRow ? (
-        <StructureSwissGenerateBlockerMessages
-          stage={stage}
-          omitBlockerCodes={swissOmitBlockers}
-        />
-      ) : null;
     const exploitationGauge =
       asideStripContent.showExploitationProgress && progress ? (
         <StructureMatchPhaseProgressGauge
@@ -1851,10 +1845,10 @@ function MatchesColumn({
           phaseStatus={stage.status}
           swissProgressCaption={swissProgressCaption}
           exploitationEnumsLegend={
-            swissAwaitingOnGauge
+            swissBlockersOnGauge
               ? {
-                  id: swissAwaitingLegendId,
-                  code: 'SwissAwaitingRoundResults',
+                  id: swissGaugeLegendId,
+                  codes: swissGaugeBlockerCodes,
                 }
               : undefined
           }
@@ -1875,7 +1869,6 @@ function MatchesColumn({
                 {swissNextRoundBlock}
                 {productionLeadingActions}
               </div>
-              {swissBlockerMessages}
             </>
           ) : (
             <>

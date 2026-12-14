@@ -43,8 +43,17 @@ export function MatchRow({
   const body = (
     <>
       <span className="ds-match-row__team ds-match-row__team--home">
-        <span className="ds-match-row__name">{home.name}</span>
-        {home.mark}
+        {teamsVs ? (
+          <span className="ds-match-row__team-stack">
+            <span className="ds-match-row__name">{home.name}</span>
+            {home.mark}
+          </span>
+        ) : (
+          <>
+            <span className="ds-match-row__name">{home.name}</span>
+            {home.mark}
+          </>
+        )}
         {home.crest}
       </span>
 
@@ -63,8 +72,17 @@ export function MatchRow({
 
       <span className="ds-match-row__team ds-match-row__team--away">
         {away.crest}
-        <span className="ds-match-row__name">{away.name}</span>
-        {away.mark}
+        {teamsVs ? (
+          <span className="ds-match-row__team-stack">
+            <span className="ds-match-row__name">{away.name}</span>
+            {away.mark}
+          </span>
+        ) : (
+          <>
+            <span className="ds-match-row__name">{away.name}</span>
+            {away.mark}
+          </>
+        )}
       </span>
 
       {teamsOnly || teamsVs ? null : aside ? (

@@ -1662,6 +1662,79 @@ describe('StructurePhaseOperationalStrip', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('shows Swiss Terminés gauge in Ready when matches exist', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Ready',
+          swissRoundCount: 3,
+          matchdayCount: 2,
+          materialize: undefined,
+          matchProductionPresentation: undefined,
+          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: [
+              'SwissStartPhaseForNextRound',
+              'SwissAwaitingRoundResults',
+            ],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'StartStage', enabled: true },
+            matchProgress: {
+              total: 4,
+              finished: 0,
+              open: 4,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
+      });
+
+      const matchesSection = document.getElementById('operational-matchs')!;
+      expect(
+        matchesSection.querySelector(
+          '.structure-operational-strip__ratio-filled',
+        ),
+      ).toHaveTextContent('0');
+      expect(
+        matchesSection.querySelector('.structure-operational-strip__ratio-cap'),
+      ).toHaveTextContent('4');
+      expect(
+        within(matchesSection).getByText(/Démarrez la phase|Start the phase/i),
+      ).toBeInTheDocument();
+      expect(
+        within(matchesSection).getByText(/résultats du tour en cours/i),
+      ).toBeInTheDocument();
+      expect(
+        matchesSection.querySelectorAll(
+          '.structure-operational-strip__message-stack',
+        ),
+      ).toHaveLength(1);
+      const dual = matchesSection.querySelector(
+        '.structure-operational-strip__production-actions--tile-dual',
+      );
+      expect(dual).toBeTruthy();
+      const generate = within(dual as HTMLElement).getByRole('button', {
+        name: /Générer le tour 2 \/ 3/i,
+      });
+      const legendId = generate.getAttribute('aria-describedby');
+      expect(legendId).toBeTruthy();
+      expect(document.getElementById(legendId!)).toHaveTextContent(
+        /Démarrez la phase|résultats du tour en cours/i,
+      );
+    });
+
     it('shows awaiting-results legend on Terminés gauge with brand tone only', () => {
       renderMatchesStrip(
         {

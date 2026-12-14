@@ -16,7 +16,7 @@ import { DrawSlotConfrontationGrid } from '../draw/DrawSlotConfrontationGrid';
 import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBlockerLabel';
 import { refreshAfterSwissNextRoundCreated } from './swissNextRoundPreviewRefresh';
 import { swissPreviewPairsToDrawRows } from './swissNextRoundPreviewDrawProjection';
-import { formatSwissPreviewStandingLabel } from './swissPreviewStandingLabel';
+import { formatSwissPreviewRankLabel } from './swissPreviewStandingLabel';
 
 const STALE_OR_REGENERATE_CODES = new Set([
   'Application.SwissRoundPreviewStale',
@@ -123,8 +123,7 @@ export function SwissNextRoundPreviewDialog({
   const blockers =
     preview?.blockerCodes?.filter((code) => code.trim().length > 0) ?? [];
 
-  const standingSuffix = (rank: number, points: number) =>
-    formatSwissPreviewStandingLabel(t, rank, points);
+  const standingSuffix = (rank: number) => formatSwissPreviewRankLabel(t, rank);
 
   const byeStanding =
     preview?.bye && preview.standings
@@ -235,7 +234,7 @@ export function SwissNextRoundPreviewDialog({
               {byeStanding ? (
                 <span className="ds-meta structure-swiss-preview-standing-mark">
                   {' '}
-                  {standingSuffix(byeStanding.rank, byeStanding.points)}
+                  {standingSuffix(byeStanding.rank)}
                 </span>
               ) : null}
             </p>

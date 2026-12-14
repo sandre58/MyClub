@@ -123,6 +123,8 @@ describe('DrawSlotConfrontationGrid', () => {
     expect(
       container.querySelector('.structure-swiss-preview-standing-mark'),
     ).toBeTruthy();
+    expect(screen.queryByText(/6\s*pts?/i)).not.toBeInTheDocument();
+    expect(container.querySelector('.ds-match-row__team-stack')).toBeTruthy();
     expect(container.querySelector('.ds-match-row__aside')).toBeNull();
   });
 

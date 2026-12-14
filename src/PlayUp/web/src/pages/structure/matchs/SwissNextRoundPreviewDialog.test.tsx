@@ -97,9 +97,8 @@ describe('SwissNextRoundPreviewDialog', () => {
     expect(
       document.querySelectorAll('.structure-swiss-preview-standing-mark'),
     ).toHaveLength(3);
-    expect(screen.getByText(/6\s*pts?/i)).toBeInTheDocument();
-    expect(screen.getByText(/1\s*pt/i)).toBeInTheDocument();
-    expect(screen.getByText(/0\s*pt/i)).toBeInTheDocument();
+    expect(screen.queryByText(/6\s*pts?/i)).not.toBeInTheDocument();
+    expect(document.querySelector('.ds-match-row__team-stack')).toBeTruthy();
   });
 
   it('omits standings marks when preview has no standings', async () => {
