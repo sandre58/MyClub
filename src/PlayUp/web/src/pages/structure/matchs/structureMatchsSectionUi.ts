@@ -1,4 +1,7 @@
-import type { StructureStageHubSummary } from '../../../types';
+import type {
+  StructureStageHubSummary,
+  StructureStageLifecycleMatchProgress,
+} from '../../../types';
 import type { MaterializePresentation } from '../fiche/structureMaterializeCopy';
 import { showViewMaterializedMatchesLink } from '../fiche/structureMaterializeCopy';
 import {
@@ -49,7 +52,7 @@ export function resolveAsideMatchsStripContent(
 
   const materialize = stage.materialize;
   const dematerialize = stage.dematerialize;
-  const progress = stage.lifecycle?.matchProgress;
+  const progress = resolveMatchExploitationProgress(stage);
   const showExploitationProgress =
     shouldShowMatchExploitationProgress(stage) && progress != null;
 
@@ -90,10 +93,13 @@ export function resolveAsideMatchsStripContent(
     (!hubExploitationOnly &&
       showProduction &&
       (materialize != null || dematerialize != null));
+  const swissDematerializeLeading =
+    stage.formatKind === 'Swiss' && stage.dematerialize?.enabled === true;
   const showProductionLeadingActions =
-    showProduction &&
-    (matchProductionMaterializeVisible(stage) ||
-      matchProductionDematerializeVisible(stage));
+    swissDematerializeLeading ||
+    (showProduction &&
+      (matchProductionMaterializeVisible(stage) ||
+        matchProductionDematerializeVisible(stage)));
 
   return {
     showProductionBody,
@@ -156,12 +162,44 @@ export function shouldShowProductionInMatchsSection(
   return stage.matchProductionPresentation?.productionVisible === true;
 }
 
+/** Swiss Ready may omit lifecycle.matchProgress while matches exist (round 1 generated). */
+export function resolveMatchExploitationProgress(
+  stage: StructureStageHubSummary,
+): StructureStageLifecycleMatchProgress | null {
+  const progress = stage.lifecycle?.matchProgress;
+  if (progress != null) {
+    return progress;
+  }
+  if (
+    stage.formatKind === 'Swiss' &&
+    stage.status === 'Ready' &&
+    (stage.matchCount ?? 0) > 0
+  ) {
+    const total = stage.matchCount ?? 0;
+    return {
+      total,
+      finished: 0,
+      open: total,
+      cancelled: 0,
+      canComplete: false,
+    };
+  }
+  return null;
+}
+
 export function shouldShowMatchExploitationProgress(
   stage: StructureStageHubSummary,
 ): boolean {
-  const progress = stage.lifecycle?.matchProgress;
+  const progress = resolveMatchExploitationProgress(stage);
   if (stage.status === 'Running' || stage.status === 'Suspended') {
     return progress != null;
+  }
+  if (stage.status === 'Ready') {
+    return (
+      stage.formatKind === 'Swiss' &&
+      progress != null &&
+      ((progress.total ?? 0) > 0 || stage.matchCount > 0)
+    );
   }
   if (stage.status === 'Completed') {
     return (progress?.total ?? 0) > 0 || stage.matchCount > 0;

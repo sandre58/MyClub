@@ -841,6 +841,7 @@ function SwissSchematic({
       >
         <GroupsSchematicView
           groups={groups}
+          layout="pairs"
           renderSeat={(group, seat) => {
             if (group.id === 'bye') {
               return seat === 0 && byeCase ? (

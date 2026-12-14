@@ -22,6 +22,18 @@ public sealed class GenerateNextRoundTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 26, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
+    public void Execute_round1_while_ready_creates_matchday_and_matches()
+    {
+        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+
+        var result = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+
+        result.RoundIndex.Should().Be(1);
+        result.CreatedMatches.Should().HaveCount(2);
+        stage.Status.Should().Be(StageStatus.Ready);
+    }
+
+    [Fact]
     public void Execute_round1_while_running_creates_matchday_and_matches()
     {
         var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
@@ -141,6 +153,23 @@ public sealed class GenerateNextRoundTests
         blocked.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Running);
         stage.IsSwiss.Should().BeTrue();
+    }
+
+    private (Competition Competition, Stage Stage) CreateReadySwiss(int participantCount, int roundCount)
+    {
+        var competition = CreateCompetition.Execute("Swiss", _clock);
+        for (var i = 0; i < participantCount; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(roundCount));
+        competition.AddStage(stage.Id, _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        return (competition, stage);
     }
 
     private (Competition Competition, Stage Stage) CreateRunningSwiss(int participantCount, int roundCount)

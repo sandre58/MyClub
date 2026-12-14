@@ -8,22 +8,20 @@ import frStructure from '../../../i18n/locales/fr/structure.json';
 describe('Swiss last-round dematerialize copy', () => {
   it('defines action labels in French and English', () => {
     expect(frActions.DematerializeLastSwissRound).toBe(
-      'Retirer le dernier tour produit',
+      'Retirer le dernier tour',
     );
-    expect(enActions.DematerializeLastSwissRound).toBe(
-      'Remove last produced round',
-    );
+    expect(enActions.DematerializeLastSwissRound).toBe('Remove last round');
   });
 
   it('defines confirm hint copy in French and English', () => {
     expect(frStructure.fiche.dematerialize.hintLastSwissRound).toMatch(
-      /dernier tour produit/i,
+      /Retire le dernier tour/i,
     );
     expect(frStructure.fiche.dematerialize.hintLastSwissRound).toMatch(
       /ne tire pas au sort/i,
     );
     expect(enStructure.fiche.dematerialize.hintLastSwissRound).toMatch(
-      /last produced Swiss round/i,
+      /last Swiss round/i,
     );
   });
 });

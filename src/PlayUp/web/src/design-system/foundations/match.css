@@ -144,6 +144,27 @@
   min-height: 2.5rem;
 }
 
+.ds-match-row--teams-vs {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.ds-match-row--teams-vs .ds-match-row__team-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ds-match-row--teams-vs .ds-match-row__team--home .ds-match-row__team-stack {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.ds-match-row--teams-vs .ds-match-row__team--away .ds-match-row__team-stack {
+  align-items: flex-start;
+  text-align: start;
+}
+
 .ds-match-row + .ds-match-row {
   border-top: var(--border-width) solid var(--color-border);
 }

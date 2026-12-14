@@ -63,6 +63,20 @@ describe('SwissNextRoundPreviewDialog', () => {
     vi.mocked(generateNextSwissRound).mockReset();
   });
 
+  it('shows LoadingState with accessible preview label while loading', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockImplementation(
+      () => new Promise(() => {}),
+    );
+    renderDialog();
+
+    const status = await screen.findByRole('status');
+    expect(status).toHaveClass('ds-wait');
+    expect(status).toHaveClass('ds-wait--region');
+    expect(status).toHaveTextContent(
+      /Chargement de l'aperçu|Chargement de l’aperçu|Loading.*preview/i,
+    );
+  });
+
   it('uses edit-dialog chrome: subtitle, footer icons, large panel', async () => {
     vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
     renderDialog();
@@ -97,9 +111,8 @@ describe('SwissNextRoundPreviewDialog', () => {
     expect(
       document.querySelectorAll('.structure-swiss-preview-standing-mark'),
     ).toHaveLength(3);
-    expect(screen.getByText(/6\s*pts?/i)).toBeInTheDocument();
-    expect(screen.getByText(/1\s*pt/i)).toBeInTheDocument();
-    expect(screen.getByText(/0\s*pt/i)).toBeInTheDocument();
+    expect(screen.queryByText(/6\s*pts?/i)).not.toBeInTheDocument();
+    expect(document.querySelector('.ds-match-row__team-stack')).toBeTruthy();
   });
 
   it('omits standings marks when preview has no standings', async () => {
@@ -127,11 +140,13 @@ describe('SwissNextRoundPreviewDialog', () => {
     expect(screen.getByText('Team B')).toBeInTheDocument();
     expect(document.querySelector('.draw-slot-rows')).toBeInTheDocument();
     expect(screen.queryByText(/H vs A/i)).not.toBeInTheDocument();
-    expect(
-      document.querySelector(
-        '.structure-swiss-preview-dialog__pairings .ds-match-row__score',
-      ),
-    ).toBeNull();
+    const pairings = document.querySelector(
+      '.structure-swiss-preview-dialog__pairings',
+    )!;
+    expect(pairings.querySelector('.ds-match-row__score')?.textContent).toMatch(
+      /vs/i,
+    );
+    expect(document.querySelector('.ds-match-row--teams-vs')).toBeTruthy();
     expect(
       screen.getByText(
         /Vérifiez les appariements proposés|Review the proposed pairings/i,

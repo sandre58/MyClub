@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { StructureStageHubSummary } from '../../../types';
 import {
   shouldShowAsideMatchsTile,
+  resolveMatchExploitationProgress,
   shouldShowMatchExploitationProgress,
   shouldShowMatchsSection,
   shouldShowProductionInMatchsSection,
@@ -235,5 +236,58 @@ describe('structureMatchsSectionUi', () => {
         baseStage({ status: 'Completed', matchCount: 1 }),
       ),
     ).toBe(true);
+  });
+
+  it('shows exploitation progress for Swiss Ready when a round exists', () => {
+    expect(
+      shouldShowMatchExploitationProgress(
+        baseStage({
+          formatKind: 'Swiss',
+          status: 'Ready',
+          matchCount: 2,
+          lifecycle: {
+            transition: { code: 'StartStage', enabled: true },
+            matchProgress: {
+              total: 2,
+              finished: 0,
+              open: 2,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      shouldShowMatchExploitationProgress(
+        baseStage({
+          formatKind: 'Swiss',
+          status: 'Ready',
+          matchCount: 0,
+          lifecycle: undefined,
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it('synthesizes exploitation progress for Swiss Ready when lifecycle omits matchProgress', () => {
+    const resolved = resolveMatchExploitationProgress(
+      baseStage({
+        formatKind: 'Swiss',
+        status: 'Ready',
+        matchCount: 4,
+        lifecycle: {
+          transition: { code: 'StartStage', enabled: false },
+          matchProgress: null,
+        },
+      }),
+    );
+    expect(resolved).toEqual({
+      total: 4,
+      finished: 0,
+      open: 4,
+      cancelled: 0,
+      canComplete: false,
+    });
   });
 });

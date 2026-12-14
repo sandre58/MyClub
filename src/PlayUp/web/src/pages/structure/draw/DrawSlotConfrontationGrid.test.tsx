@@ -94,6 +94,40 @@ describe('DrawSlotConfrontationGrid', () => {
     ).toBeNull();
   });
 
+  it('teamsVs aligns teams with vs and standing marks', () => {
+    const standingRows: SlotConfrontationRow[] = [
+      {
+        key: '1',
+        sideA: {
+          slotKey: 'H',
+          entryId: 'e1',
+          displayName: 'Belgium',
+          standing: { rank: 1, points: 6 },
+        },
+        sideB: {
+          slotKey: 'A',
+          entryId: 'e2',
+          displayName: 'Poland',
+          standing: { rank: 2, points: 3 },
+        },
+      },
+    ];
+    const { container } = render(
+      <DrawSlotConfrontationGrid rows={standingRows} rowVariant="teamsVs" />,
+    );
+
+    expect(container.querySelector('.ds-match-row--teams-vs')).toBeTruthy();
+    expect(screen.getByText('vs')).toBeInTheDocument();
+    expect(screen.queryByText('P1')).not.toBeInTheDocument();
+    expect(screen.queryByText('H vs A')).not.toBeInTheDocument();
+    expect(
+      container.querySelector('.structure-swiss-preview-standing-mark'),
+    ).toBeTruthy();
+    expect(screen.queryByText(/6\s*pts?/i)).not.toBeInTheDocument();
+    expect(container.querySelector('.ds-match-row__team-stack')).toBeTruthy();
+    expect(container.querySelector('.ds-match-row__aside')).toBeNull();
+  });
+
   it('teamsOnly hides draw slot keys and pair index from the row chrome', () => {
     const { container } = render(
       <DrawSlotConfrontationGrid rows={rows} rowVariant="teamsOnly" />,

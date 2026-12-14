@@ -46,6 +46,14 @@ public static class WithdrawEntries
 
         foreach (var entryId in entryIds)
         {
+            WithdrawEntry.EnsureWithdrawAllowedForSwissReadyRound(
+                entryId,
+                competitionStages,
+                competitionMatches);
+        }
+
+        foreach (var entryId in entryIds)
+        {
             WithdrawEntry.FinishRemainingMatchesAsForfeit(
                 entryId,
                 competitionStages,

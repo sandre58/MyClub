@@ -8,7 +8,7 @@ import { Alert } from '../../../design-system/components/Alert';
 import { Dialog } from '../../../design-system/components/Dialog';
 import { CheckIcon } from '../../../design-system/icons/contentIcons';
 import { CloseIcon } from '../../../design-system/icons/shellIcons';
-import { PendingLabel } from '../../../ui';
+import { LoadingState, PendingLabel } from '../../../ui';
 import { queryKeys } from '../../../queryKeys';
 import { apiErrorLabel } from '../../../i18n/apiErrorLabel';
 import { resolveLifecycleMutationMessage } from '../problems/resolveStructureProblemMessage';
@@ -16,7 +16,7 @@ import { DrawSlotConfrontationGrid } from '../draw/DrawSlotConfrontationGrid';
 import { swissGenerateNextRoundBlockerLabel } from './swissGenerateNextRoundBlockerLabel';
 import { refreshAfterSwissNextRoundCreated } from './swissNextRoundPreviewRefresh';
 import { swissPreviewPairsToDrawRows } from './swissNextRoundPreviewDrawProjection';
-import { formatSwissPreviewStandingLabel } from './swissPreviewStandingLabel';
+import { formatSwissPreviewRankLabel } from './swissPreviewStandingLabel';
 
 const STALE_OR_REGENERATE_CODES = new Set([
   'Application.SwissRoundPreviewStale',
@@ -123,8 +123,7 @@ export function SwissNextRoundPreviewDialog({
   const blockers =
     preview?.blockerCodes?.filter((code) => code.trim().length > 0) ?? [];
 
-  const standingSuffix = (rank: number, points: number) =>
-    formatSwissPreviewStandingLabel(t, rank, points);
+  const standingSuffix = (rank: number) => formatSwissPreviewRankLabel(t, rank);
 
   const byeStanding =
     preview?.bye && preview.standings
@@ -194,9 +193,10 @@ export function SwissNextRoundPreviewDialog({
       }
     >
       {loading ? (
-        <p className="structure-swiss-preview-dialog__status">
-          {t('fiche.swissNextRoundPreview.loading')}
-        </p>
+        <LoadingState
+          size="region"
+          label={t('fiche.swissNextRoundPreview.loading')}
+        />
       ) : null}
       {previewError ? (
         <Alert tone="danger" role="alert">
@@ -224,7 +224,7 @@ export function SwissNextRoundPreviewDialog({
               standingSuffix,
             )}
             ariaLabel={t('fiche.swissNextRoundPreview.pairingsAria')}
-            rowVariant="teamsOnly"
+            rowVariant="teamsVs"
           />
           {preview.bye ? (
             <p className="structure-swiss-preview-dialog__bye">
@@ -235,7 +235,7 @@ export function SwissNextRoundPreviewDialog({
               {byeStanding ? (
                 <span className="ds-meta structure-swiss-preview-standing-mark">
                   {' '}
-                  {standingSuffix(byeStanding.rank, byeStanding.points)}
+                  {standingSuffix(byeStanding.rank)}
                 </span>
               ) : null}
             </p>
