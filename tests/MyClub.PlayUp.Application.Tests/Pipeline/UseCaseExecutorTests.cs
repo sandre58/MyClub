@@ -1141,7 +1141,6 @@ public sealed class UseCaseExecutorTests
         stage.SetSwissSettings(new SwissSettings(2));
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
-        stage.Prepare(_clock);
 
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);

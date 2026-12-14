@@ -185,7 +185,7 @@ public sealed class StartStageReadinessTests
     }
 
     [Fact]
-    public void Start_allowed_for_swiss_without_matches()
+    public void Start_blocked_for_swiss_without_round_one_matches()
     {
         var situation = TestCompetition.Create("Swiss", _clock)
             .WithTeams(4)
@@ -195,7 +195,10 @@ public sealed class StartStageReadinessTests
 
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages);
 
-        act.Should().NotThrow();
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
+        StageStartReadinessGuard.TryGetDisabledReasonCode(stage, situation.Competition, [], situation.Stages)
+            .Should().Be(StageStartReadinessGuard.DisabledSwissRoundOneIncomplete);
     }
 
     [Fact]

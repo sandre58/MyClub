@@ -50,6 +50,13 @@ export function resolveSwissMatchsGuidance(
     };
   }
 
+  if (status === 'Ready' && n > 0) {
+    return {
+      kind: 'A',
+      messageKey: 'fiche.swissGuidance.readyRoundOneGenerated',
+    };
+  }
+
   if ((status === 'Running' || status === 'Suspended') && n === 0) {
     return {
       kind: 'B',

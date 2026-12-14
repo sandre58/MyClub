@@ -20,7 +20,7 @@ internal static class StageConfrontationMaterializationState
 {
     /// <summary>
     /// Count of confrontations that are determined, not yet materialized, and materializable in Ready.
-    /// Swiss and unknown formats return 0 (no Start gate on this predicate).
+    /// Swiss uses <see cref="SwissReadyRoundOneCoverage"/> instead of this count; unknown formats return 0.
     /// </summary>
     /// <summary>
     /// Ready Championship / Groups whose structural prerequisites are met but round-robin yields no confrontation.
@@ -72,7 +72,7 @@ internal static class StageConfrontationMaterializationState
             StructureFormatKind.Championship => CountChampionshipEligible(competition, stage, competitionStages, matchSummaries),
             StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
             StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries),
-            StructureFormatKind.Swiss => 0,
+            StructureFormatKind.Swiss => 0, // Start gap: SwissReadyRoundOneCoverage in StageStartReadinessGuard
             null => 0,
             _ => 0
         };

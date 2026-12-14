@@ -37,6 +37,8 @@ internal static class StageStartReadinessGuard
     internal const string DisabledNoDeterminedConfrontations =
         StructureMaterializeDisabledReasons.NoDeterminedConfrontations;
 
+    internal const string DisabledSwissRoundOneIncomplete = "SwissRoundOneIncomplete";
+
     private const string DisabledInitialRoundNotPlayable = "InitialRoundNotPlayable";
 
     internal static void EnsureReadyToStart(
@@ -190,7 +192,37 @@ internal static class StageStartReadinessGuard
         }
 
         var format = StructureSkeleton.InferFormat(stage);
-        return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, matchSummaries, competitionStages) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
+        if (format == StructureFormatKind.Swiss)
+        {
+            if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
+            {
+                return DisabledPhaseRosterIncomplete;
+            }
+
+            return SwissReadyRoundOneCoverage.RoundOneCoversActiveRoster(stage, competition, matchSummaries)
+                ? null
+                : DisabledSwissRoundOneIncomplete;
+        }
+
+        if ((format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage))
+            || StageConfrontationMaterializationState.CountEligibleUnmaterialized(
+                competition,
+                stage,
+                matchSummaries,
+                competitionStages) > 0
+            || CupReadyEntryRoundMatchProductionIncomplete(stage))
+        {
+            return DisabledUnmaterializedConfrontations;
+        }
+
+        return format switch
+        {
+            StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(
+                competition,
+                stage,
+                competitionStages) => DisabledPhaseRosterIncomplete,
+            _ => null
+        };
     }
 
     private static bool BracketPairPlacementStarted(Stage stage, BracketPair pair)
@@ -243,6 +275,9 @@ internal static class StageStartReadinessGuard
             DisabledGroupsNotReady => new ApplicationFailureException(
                 "Start is blocked because groups are not ready for this phase.",
                 ApplicationErrorCodes.StartBlockedGroupsNotReady),
+            DisabledSwissRoundOneIncomplete => new ApplicationFailureException(
+                "Start is blocked because Swiss round 1 is missing or does not cover the active phase roster.",
+                ApplicationErrorCodes.StartBlockedUnmaterialized),
             _ => new ApplicationFailureException(
                 "Start is blocked because production prerequisites are not met.",
                 ApplicationErrorCodes.StartBlockedUnmaterialized)

@@ -55,35 +55,34 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
     expect(onOpenPreview).toHaveBeenCalled();
   });
 
-  it('shows disabled generate button and blocker copy when not ready', () => {
-    const { container } = render(
+  it('shows disabled generate button without local blocker copy', () => {
+    render(
       <StructureSwissGenerateNextRoundBlock
         stage={{
           ...baseStage,
           swissGenerateNextRound: {
             ready: false,
-            blockerCodes: ['SwissAwaitingRoundResults'],
+            blockerCodes: ['SwissPhaseRosterIncomplete'],
             nextRoundIndex: 2,
             generatedRoundCount: 1,
             plannedRoundCount: 3,
           },
         }}
         onOpenPreview={vi.fn()}
+        disabledButtonDescribedBy="gauge-legend-id"
       />,
     );
 
     expect(
-      screen.getByText(/résultats du tour en cours|current Swiss round/i),
-    ).toBeInTheDocument();
+      screen.queryByText(
+        /Composition de phase incomplète|Phase roster incomplete/i,
+      ),
+    ).not.toBeInTheDocument();
     const button = screen.getByRole('button', {
       name: /Générer le tour 2 \/ 3|Generate round 2 \/ 3/i,
     });
     expect(button).toBeDisabled();
-    const describedBy = button.getAttribute('aria-describedby');
-    expect(describedBy).toBeTruthy();
-    expect(container.querySelector(`#${CSS.escape(describedBy!)}`)).toHaveClass(
-      'structure-operational-strip__message-stack',
-    );
+    expect(button).toHaveAttribute('aria-describedby', 'gauge-legend-id');
   });
 
   it('omits generate button when all planned rounds are generated', () => {
@@ -105,7 +104,7 @@ describe('StructureSwissGenerateNextRoundBlock', () => {
 
     expect(screen.queryByRole('button')).toBeNull();
     expect(
-      screen.getByText(/tours planifiés|planned Swiss rounds/i),
-    ).toBeInTheDocument();
+      screen.queryByText(/tours planifiés|planned Swiss rounds/i),
+    ).not.toBeInTheDocument();
   });
 });

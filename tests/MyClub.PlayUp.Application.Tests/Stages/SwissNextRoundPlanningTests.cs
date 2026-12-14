@@ -65,6 +65,40 @@ public sealed class SwissNextRoundPlanningTests
     }
 
     [Fact]
+    public void Evaluate_ready_after_round_one_omits_awaiting_results_blocker()
+    {
+        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        stage.Status.Should().Be(StageStatus.Ready);
+
+        var evaluation = SwissNextRoundPlanning.Evaluate(
+            competition,
+            stage,
+            round1.CreatedMatches,
+            [stage]);
+
+        evaluation.Ready.Should().BeFalse();
+        evaluation.BlockerCodes.Should().Equal(SwissGenerateNextRoundBlockers.StartPhaseForNextRound);
+    }
+
+    [Fact]
+    public void Evaluate_running_with_unfinished_previous_round_includes_awaiting_results()
+    {
+        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3, fillComposition: true);
+        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+
+        var evaluation = SwissNextRoundPlanning.Evaluate(
+            competition,
+            stage,
+            round1.CreatedMatches,
+            [stage]);
+
+        evaluation.Ready.Should().BeFalse();
+        evaluation.BlockerCodes.Should().Contain(SwissGenerateNextRoundBlockers.AwaitingRoundResults);
+        evaluation.BlockerCodes.Should().NotContain(SwissGenerateNextRoundBlockers.StartPhaseForNextRound);
+    }
+
+    [Fact]
     public void Evaluate_reports_phase_roster_incomplete()
     {
         var (competition, stage) = CreateSwissStage(participantCount: 4, roundCount: 2, fillComposition: false);
@@ -290,6 +324,14 @@ public sealed class SwissNextRoundPlanningTests
             .Select(match => Format(match.HomeEntryId!.Value.Value, match.AwayEntryId!.Value.Value))
             .ToArray();
         previewPairs.Should().Equal(createdPairs);
+    }
+
+    private (Competition Competition, Stage Stage) CreateReadySwiss(int participantCount, int roundCount)
+    {
+        var (competition, stage) = CreateSwissStage(participantCount, roundCount, fillComposition: true);
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        return (competition, stage);
     }
 
     private (Competition Competition, Stage Stage) CreateRunningSwiss(

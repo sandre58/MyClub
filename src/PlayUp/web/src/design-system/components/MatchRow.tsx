@@ -27,29 +27,44 @@ export function MatchRow({
   scoreMuted?: boolean;
   /** Optional compact type. Omitted density keeps the default row. */
   density?: 'compact';
-  /** Teams-only rows omit score and aside (e.g. Swiss next-round preview). */
-  variant?: 'default' | 'teamsOnly';
+  /** Teams-only rows omit score and aside; teamsVs shows aligned teams with a vs cell. */
+  variant?: 'default' | 'teamsOnly' | 'teamsVs';
 }) {
   const teamsOnly = variant === 'teamsOnly';
-  const classes = ['ds-match-row', to && 'ds-interactive-row', className]
+  const teamsVs = variant === 'teamsVs';
+  const classes = [
+    'ds-match-row',
+    teamsVs && 'ds-match-row--teams-vs',
+    to && 'ds-interactive-row',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
   const body = (
     <>
       <span className="ds-match-row__team ds-match-row__team--home">
-        <span className="ds-match-row__name">{home.name}</span>
-        {home.mark}
+        {teamsVs ? (
+          <span className="ds-match-row__team-stack">
+            <span className="ds-match-row__name">{home.name}</span>
+            {home.mark}
+          </span>
+        ) : (
+          <>
+            <span className="ds-match-row__name">{home.name}</span>
+            {home.mark}
+          </>
+        )}
         {home.crest}
       </span>
 
       {teamsOnly ? null : (
         <span
           className={
-            scoreMuted
+            teamsVs || scoreMuted
               ? 'ds-match-row__score'
               : 'ds-match-row__score ds-num ds-num-row-score'
           }
-          data-muted={scoreMuted ? 'true' : undefined}
+          data-muted={teamsVs || scoreMuted ? 'true' : undefined}
         >
           {score}
         </span>
@@ -57,11 +72,20 @@ export function MatchRow({
 
       <span className="ds-match-row__team ds-match-row__team--away">
         {away.crest}
-        <span className="ds-match-row__name">{away.name}</span>
-        {away.mark}
+        {teamsVs ? (
+          <span className="ds-match-row__team-stack">
+            <span className="ds-match-row__name">{away.name}</span>
+            {away.mark}
+          </span>
+        ) : (
+          <>
+            <span className="ds-match-row__name">{away.name}</span>
+            {away.mark}
+          </>
+        )}
       </span>
 
-      {teamsOnly ? null : aside ? (
+      {teamsOnly || teamsVs ? null : aside ? (
         <span className="ds-match-row__aside">{aside}</span>
       ) : (
         <span

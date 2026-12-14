@@ -1906,7 +1906,10 @@ function NaturalProgressionSection({
   const whyKey =
     matched?.params?.labelVariant === 'complete'
       ? `progression.codes.${code}Complete`
-      : `progression.codes.${code}`;
+      : matched?.params?.labelVariant === 'roundOne' &&
+          code === 'GenerateNextRound'
+        ? 'progression.codes.GenerateNextRoundRoundOne'
+        : `progression.codes.${code}`;
 
   // Structural tip XOR Prepare/Start. Suspend/Resume still render beside the tip.
   if (hasPrimary) {

@@ -11,8 +11,17 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 public static class SwissGenerateNextRoundBlockers
 {
-    /// <summary>Swiss stage is not Running yet (or competition blocks generation).</summary>
+    /// <summary>Swiss stage is still Draft.</summary>
     public const string StageNotRunning = "SwissStageNotRunning";
+
+    /// <summary>Swiss stage is Suspended.</summary>
+    public const string StageSuspended = "SwissStageSuspended";
+
+    /// <summary>Competition is suspended, completed, or archived.</summary>
+    public const string CompetitionLifecycleBlocked = "SwissCompetitionLifecycleBlocked";
+
+    /// <summary>Round 1 exists in Ready; start the stage before the next round.</summary>
+    public const string StartPhaseForNextRound = "SwissStartPhaseForNextRound";
 
     /// <summary>Previous Swiss round matches are not all Finished.</summary>
     public const string AwaitingRoundResults = "SwissAwaitingRoundResults";
