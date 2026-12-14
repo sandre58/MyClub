@@ -33,6 +33,25 @@ public sealed class DrawResolutionJsonConverterTests
     }
 
     [Fact]
+    public void Convert_round_trips_resolved_swiss_metadata()
+    {
+        var entryA = EntryId.New();
+        var entryB = EntryId.New();
+        var metadata = new SwissDrawResolutionMetadata(
+            SwissDrawOrigin.Random,
+            randomSeed: 99,
+            new DateTimeOffset(2026, 10, 2, 8, 0, 0, TimeSpan.Zero));
+        var resolution = DrawResolution.ResolvedSwiss(
+        [
+            new SwissDrawCaseAssignment("M1-H", entryA),
+            new SwissDrawCaseAssignment("M1-A", entryB)
+        ],
+        metadata);
+
+        RoundTrip(resolution);
+    }
+
+    [Fact]
     public void Convert_uses_pascal_case_and_numeric_enums()
     {
         var json = _converter.ConvertToProvider(DrawResolution.NoSolution()).Should().BeOfType<string>().Subject;
@@ -57,5 +76,7 @@ public sealed class DrawResolutionJsonConverterTests
         restored.ResolvedKind.Should().Be(resolution.ResolvedKind);
         restored.SlotResults.Should().Equal(resolution.SlotResults);
         restored.GroupResults.Should().Equal(resolution.GroupResults);
+        restored.SwissCases.Should().Equal(resolution.SwissCases);
+        restored.SwissMetadata.Should().BeEquivalentTo(resolution.SwissMetadata);
     }
 }

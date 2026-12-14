@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -44,7 +45,8 @@ public static class RedoDraw
         DrawId drawId,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<Match>? stageMatches = null)
+        IReadOnlyList<Match>? stageMatches = null,
+        Competition? competition = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
@@ -73,6 +75,32 @@ public static class RedoDraw
         }
 
         var kind = draw.Kind;
+        if (kind == DrawResolutionKind.Swiss)
+        {
+            if (competition is null)
+            {
+                throw new ArgumentException(
+                    "Swiss draw redo requires the owning competition.",
+                    nameof(competition));
+            }
+
+            CancelDraw.Execute(stage, drawId, clock);
+            var swissDraw = SwissDrawLineSupport.ReplaceWithFreshSwissDraftLine(
+                stage,
+                competition,
+                competitionStages,
+                clock,
+                stageMatches);
+            var swissGeneration = GenerateSwissDrawResolution.Execute(
+                competition,
+                stage,
+                swissDraw.Id,
+                clock,
+                competitionStages,
+                stageMatches: stageMatches);
+            return new RedoDrawResult(swissDraw.Id, swissGeneration.IsResolved, swissGeneration.IsNoSolution);
+        }
+
         GroupDrawLaunchDecision? groupDecision = null;
         if (kind == DrawResolutionKind.Group)
         {

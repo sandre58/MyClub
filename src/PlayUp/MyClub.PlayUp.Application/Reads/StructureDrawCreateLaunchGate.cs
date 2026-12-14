@@ -53,7 +53,7 @@ public static class StructureDrawCreateLaunchGate
         ArgumentNullException.ThrowIfNull(hub);
         _ = matchSummaries;
 
-        if (!hub.HasDrawRules)
+        if (!hub.HasDrawRules && hub.FormatKind != StructureFormatKind.Swiss)
         {
             return Deny(BlockDrawRulesMissing);
         }
@@ -105,6 +105,13 @@ public static class StructureDrawCreateLaunchGate
             if (!groupDecision!.IsAllowed)
             {
                 return Deny(MapGroupRuleCode(groupDecision.Code!), groupDecision.Reasons);
+            }
+        }
+        else if (kind == DrawResolutionKind.Swiss)
+        {
+            if (ResolveCompositionRoster(competition, stage).Count < 2)
+            {
+                return Deny(BlockNotEnoughTeams);
             }
         }
         else
@@ -184,11 +191,17 @@ public static class StructureDrawCreateLaunchGate
             case StructureFormatKind.Groups:
                 kind = DrawResolutionKind.Group;
                 return true;
+            case StructureFormatKind.Swiss:
+                kind = DrawResolutionKind.Swiss;
+                return true;
             default:
                 kind = default;
                 return false;
         }
     }
+
+    private static IReadOnlyList<EntryId> ResolveCompositionRoster(Competition competition, Stage stage) =>
+        ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
 
     private static StructureDrawCreateLaunchDto Allow() =>
         new(true, null);

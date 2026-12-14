@@ -623,8 +623,8 @@ public static class OverviewAssembler
         var readiness = new List<OverviewTransitionReadinessDto>();
         var kind = structureView.Format.Kind;
 
-        // Championship / Swiss never use the draw path — omit Draw readiness.
-        if (kind is not StructureFormatKind.Championship and not StructureFormatKind.Swiss)
+        // Championship never uses the draw path — omit Draw readiness.
+        if (kind is not StructureFormatKind.Championship)
         {
             readiness.Add(
                 new OverviewTransitionReadinessDto(

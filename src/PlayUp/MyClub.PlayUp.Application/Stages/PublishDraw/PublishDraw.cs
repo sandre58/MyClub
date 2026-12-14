@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -30,11 +31,35 @@ public static class PublishDraw
         Stage stage,
         DrawId drawId,
         IClock clock,
-        IReadOnlyList<Match>? stageMatches = null)
+        IReadOnlyList<Match>? stageMatches = null,
+        Competition? competition = null,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
+
+        var draw = stage.GetDraw(drawId);
+        if (draw.Kind == DrawResolutionKind.Swiss)
+        {
+            if (competition is null || competitionStages is null)
+            {
+                throw new ArgumentException(
+                    "Swiss draw publish requires competition and competition stages.",
+                    nameof(competition));
+            }
+
+            if (!SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(
+                    draw,
+                    competition,
+                    stage,
+                    competitionStages))
+            {
+                throw new ApplicationFailureException(
+                    "Swiss draw is obsolete for consumption on this stage.",
+                    ApplicationErrorCodes.DrawObsoleteForConsumption);
+            }
+        }
 
         stage.PublishDraw(drawId, clock);
     }

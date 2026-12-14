@@ -48,7 +48,7 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
-                PublishDraw.Execute(stage, drawId, clock);
+                await PublishDrawOnLoadedStageAsync(stage, drawId, innerToken).ConfigureAwait(false);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -85,7 +85,7 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
-                PublishDraw.Execute(stage, drawId, clock);
+                await PublishDrawOnLoadedStageAsync(stage, drawId, innerToken).ConfigureAwait(false);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -95,6 +95,103 @@ public sealed partial class UseCaseExecutor
         unitOfWork.ClearTrackedChanges();
         await ApplyDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
     }
+
+    private async Task PublishDrawOnLoadedStageAsync(Stage stage, DrawId drawId, CancellationToken cancellationToken)
+    {
+        var draw = stage.GetDraw(drawId);
+        if (draw.Kind == DrawResolutionKind.Swiss)
+        {
+            var competition = await RequireCompetitionAsync(stage.CompetitionId, cancellationToken)
+                .ConfigureAwait(false);
+            var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, cancellationToken)
+                .ConfigureAwait(false);
+            PublishDraw.Execute(
+                stage,
+                drawId,
+                clock,
+                competition: competition,
+                competitionStages: competitionStages);
+            return;
+        }
+
+        PublishDraw.Execute(stage, drawId, clock);
+    }
+
+    /// <summary>
+    /// Assigns an entry to a Swiss round 1 case on a draft draw.
+    /// </summary>
+    public async Task AssignSwissDrawCaseAsync(
+        StageId stageId,
+        DrawId drawId,
+        string caseKey,
+        EntryId? entryId,
+        EntryId? expectedEntryId,
+        CancellationToken cancellationToken = default) =>
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
+            async innerToken =>
+            {
+                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                EnsureCompetitionAllowsLifecycleMutation(competition);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    .ConfigureAwait(false);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                var mutated = AssignSwissDrawCase.Execute(
+                    competition,
+                    stage,
+                    drawId,
+                    caseKey,
+                    entryId,
+                    expectedEntryId,
+                    competitionStages,
+                    clock,
+                    stageMatches);
+                if (mutated)
+                {
+                    await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+                }
+            },
+            cancellationToken).ConfigureAwait(false);
+
+    /// <summary>
+    /// Clears a Swiss round 1 case on a draft draw.
+    /// </summary>
+    public async Task ClearSwissDrawCaseAsync(
+        StageId stageId,
+        DrawId drawId,
+        string caseKey,
+        EntryId? expectedEntryId,
+        CancellationToken cancellationToken = default) =>
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
+            async innerToken =>
+            {
+                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                EnsureCompetitionAllowsLifecycleMutation(competition);
+                var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
+                    .ConfigureAwait(false);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                var mutated = ClearSwissDrawCase.Execute(
+                    competition,
+                    stage,
+                    drawId,
+                    caseKey,
+                    expectedEntryId,
+                    competitionStages,
+                    clock,
+                    stageMatches);
+                if (mutated)
+                {
+                    await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+                }
+            },
+            cancellationToken).ConfigureAwait(false);
 
     /// <summary>
     /// Loads a stage, runs <see cref="CancelDraw"/>, and saves changes.
@@ -237,7 +334,13 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var result = RedoDraw.Execute(stage, drawId, clock, competitionStages, stageMatches);
+                var result = RedoDraw.Execute(
+                    stage,
+                    drawId,
+                    clock,
+                    competitionStages,
+                    stageMatches,
+                    competition);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 var newDraw = stage.GetDraw(result.DrawId);
                 LogDrawRedone(logger, stageId.Value, drawId.Value, newDraw.Id.Value, stage.CompetitionId.Value);
@@ -320,9 +423,11 @@ public sealed partial class UseCaseExecutor
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 var draw = stage.GetDraw(drawId);
-                var inputs = intent == DrawInputsIntent.Partial
-                    ? DrawInputsFactory.CreatePartial(stage, competitionStages, draw.Kind)
-                    : DrawInputsFactory.CreateDefault(stage, draw.Kind, intent);
+                var inputs = draw.Kind == DrawResolutionKind.Swiss
+                    ? DrawInputsFactory.CreateSwiss(competition, stage)
+                    : intent == DrawInputsIntent.Partial
+                        ? DrawInputsFactory.CreatePartial(stage, competitionStages, draw.Kind)
+                        : DrawInputsFactory.CreateDefault(stage, draw.Kind, intent);
                 ConfigureDrawInputs.Execute(stage, drawId, inputs, competitionStages, intent);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 dto = ToDrawSummary(stage.Id, stage.GetDraw(drawId));
@@ -351,21 +456,40 @@ public sealed partial class UseCaseExecutor
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 var draw = stage.GetDraw(drawId);
-                IReadOnlyList<string>? slotTargets = draw.Kind == DrawResolutionKind.Slot
-                    ? stage.PlaceableSlotKeys
-                    : null;
-                IReadOnlyList<GroupId>? groupTargets = draw.Kind == DrawResolutionKind.Group
-                    ? stage.Groups.Select(group => group.Id).ToArray()
-                    : null;
-                var result = GenerateDrawResolution.Execute(
-                    stage,
-                    drawId,
-                    clock,
-                    competitionStages,
-                    slotTargets,
-                    groupTargets);
+                DrawGenerationResult result;
+                if (draw.Kind == DrawResolutionKind.Swiss)
+                {
+                    var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                        .ConfigureAwait(false);
+                    result = GenerateSwissDrawResolution.Execute(
+                        competition,
+                        stage,
+                        drawId,
+                        clock,
+                        competitionStages,
+                        stageMatches: stageMatches);
+                }
+                else
+                {
+                    IReadOnlyList<string>? slotTargets = draw.Kind == DrawResolutionKind.Slot
+                        ? stage.PlaceableSlotKeys
+                        : null;
+                    IReadOnlyList<GroupId>? groupTargets = draw.Kind == DrawResolutionKind.Group
+                        ? stage.Groups.Select(group => group.Id).ToArray()
+                        : null;
+                    result = GenerateDrawResolution.Execute(
+                        stage,
+                        drawId,
+                        clock,
+                        competitionStages,
+                        slotTargets,
+                        groupTargets);
+                }
+
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-                var updated = stage.GetDraw(drawId);
+                var updated = draw.Kind == DrawResolutionKind.Swiss
+                    ? SwissRoundOneDrawSupport.TryGetActiveSwissDraw(stage) ?? stage.GetDraw(drawId)
+                    : stage.GetDraw(drawId);
                 dto = new DrawGenerationDto(
                     updated.Id.Value,
                     result.IsResolved,

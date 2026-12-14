@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Does not create Match, Round, Group, Slot, or Fixture structure.
 /// </summary>
 [DebuggerDisplay("{Kind} ({Status}/{Resolution.State})")]
-public sealed class Draw : Entity<DrawId>
+public sealed partial class Draw : Entity<DrawId>
 {
     internal Draw(DrawId id, DrawResolutionKind kind)
         : base(id)

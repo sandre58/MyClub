@@ -71,6 +71,8 @@ public static class StageOverviewAssembler
             .Select(draw => MapDraw(
                 draw,
                 stage,
+                competition,
+                competitionStages,
                 entries,
                 actionContext,
                 competition.Status,
@@ -128,6 +130,8 @@ public static class StageOverviewAssembler
     private static StageDrawDto MapDraw(
         Draw draw,
         Stage stage,
+        Competition competition,
+        IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         DrawActionContext actionContext,
         CompetitionStatus competitionStatus,
@@ -143,6 +147,7 @@ public static class StageOverviewAssembler
             slotDrawDisplayMetrics);
         IReadOnlyList<StageDrawSlotPlacementDto> slotPlacements = [];
         IReadOnlyList<StageDrawGroupPlacementDto> groupPlacements = [];
+        var isObsolete = MapDrawObsoleteForConsumption(draw, stage, competition, competitionStages);
 
         if (resolution.State != DrawResolutionState.Resolved)
         {
@@ -154,7 +159,7 @@ public static class StageOverviewAssembler
                 slotPlacements,
                 groupPlacements,
                 IsApplied: false,
-                IsObsoleteForConsumption: DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage),
+                isObsolete,
                 actions,
                 draw.InputsIntent,
                 display.Metrics,
@@ -200,6 +205,35 @@ public static class StageOverviewAssembler
                 })
         ];
 
+        IReadOnlyList<StageDrawSwissCasePlacementDto>? swissCases = null;
+        StageDrawSwissResolutionDto? swissMeta = null;
+        if (draw.Kind == DrawResolutionKind.Swiss)
+        {
+            swissCases =
+            [
+                .. resolution.SwissCases.Select(assignment =>
+                {
+                    if (assignment.EntryId is not { } entryId)
+                    {
+                        return new StageDrawSwissCasePlacementDto(assignment.CaseKey, null, null);
+                    }
+
+                    var side = EntryDisplayNames.ToSide(entries, entryId);
+                    return new StageDrawSwissCasePlacementDto(
+                        assignment.CaseKey,
+                        entryId.Value,
+                        side.DisplayName,
+                        side.ShortName,
+                        side.LogoMediaId,
+                        side.PrimaryColor);
+                })
+            ];
+            if (resolution.SwissMetadata is { } metadata)
+            {
+                swissMeta = new StageDrawSwissResolutionDto(metadata.Origin, metadata.GeneratedAt);
+            }
+        }
+
         return new StageDrawDto(
             draw.Id.Value,
             draw.Kind,
@@ -208,12 +242,30 @@ public static class StageOverviewAssembler
             slotPlacements,
             groupPlacements,
             DrawAppliedState.IsApplied(draw, stage),
-            DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage),
+            isObsolete,
             actions,
             draw.InputsIntent,
             display.Metrics,
-            display.Cells);
+            display.Cells,
+            swissCases,
+            swissMeta);
     }
+
+    private static bool MapDrawObsoleteForConsumption(
+        Draw draw,
+        Stage stage,
+        Competition competition,
+        IReadOnlyList<Stage> competitionStages) =>
+        draw.Kind == DrawResolutionKind.Swiss
+            ? draw.Status != DrawStatus.Cancelled
+              && !(draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved }
+                   && DrawAppliedState.IsApplied(draw, stage))
+              && !SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(
+                  draw,
+                  competition,
+                  stage,
+                  competitionStages)
+            : DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage);
 
     private static StageDrawActionsDto ToActionsDto(DrawActionsAssessment assessment) =>
         new(

@@ -36,6 +36,17 @@ public static class GenerateSwissDrawResolution
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
 
         var draw = stage.GetDraw(drawId);
+        if (draw.Resolution.State == DrawResolutionState.Resolved)
+        {
+            draw = SwissDrawLineSupport.ReplaceWithFreshSwissDraftLine(
+                stage,
+                competition,
+                competitionStages,
+                clock,
+                stageMatches);
+            drawId = draw.Id;
+        }
+
         if (draw.Kind != DrawResolutionKind.Swiss)
         {
             throw new ApplicationFailureException(

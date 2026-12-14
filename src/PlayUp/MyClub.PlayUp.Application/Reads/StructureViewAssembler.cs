@@ -446,7 +446,9 @@ public static class StructureViewAssembler
         var composition = BuildEntrySetProjection(competition, stage.CompositionEntries);
         var affectation = BuildEntrySetProjection(competition, stage.AffectationAuthoring);
         var compositionCapacity = ResolvePlaces(competition, stage, competitionStages);
-        var drawExecutionBadge = ResolveDrawExecutionBadge(stage, draw is not null);
+        var formatKind = StructureSkeleton.InferFormat(stage);
+        var hasDrawEngagement = draw is not null || formatKind == StructureFormatKind.Swiss;
+        var drawExecutionBadge = ResolveDrawExecutionBadge(stage, hasDrawEngagement);
         IReadOnlyList<MatchSummaryRow> summaries = [];
         if (matchSummariesByStage is not null
             && matchSummariesByStage.TryGetValue(stage.Id, out var loadedSummaries))
@@ -459,10 +461,9 @@ public static class StructureViewAssembler
             stage,
             competitionStages,
             flowIssues,
-            draw is not null,
+            hasDrawEngagement,
             drawExecutionBadge,
             compositionCapacity);
-        var formatKind = StructureSkeleton.InferFormat(stage);
         var inboundComposition = StructureInboundCompositionAssembler.Assemble(
             competition,
             stage,
@@ -565,7 +566,7 @@ public static class StructureViewAssembler
             standing?.Points.WinPoints,
             standing?.Points.DrawPoints,
             standing?.Points.LossPoints,
-            HasDrawRules: draw is not null,
+            HasDrawRules: hasDrawEngagement,
             DrawMode: draw?.Mode,
             NumberOfPots: draw?.PotRules?.NumberOfPots,
             HasQualificationRules: regulation.QualificationRules is not null,

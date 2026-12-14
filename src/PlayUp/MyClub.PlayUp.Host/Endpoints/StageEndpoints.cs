@@ -1073,6 +1073,70 @@ internal static class StageEndpoints
                 return Results.Ok(summary);
             });
 
+        app.MapPut(
+            "/stages/{stageId:guid}/draws/{drawId:guid}/swiss-cases/{caseKey}",
+            async (
+                Guid stageId,
+                Guid drawId,
+                string caseKey,
+                AssignSwissDrawCaseRequest request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
+            {
+                if (request.EntryId == Guid.Empty)
+                {
+                    throw new ApplicationFailureException(
+                        "entryId must be a non-empty guid when present.",
+                        ApplicationErrorCodes.InvalidStructureIntent);
+                }
+
+                if (request.ExpectedEntryId == Guid.Empty)
+                {
+                    throw new ApplicationFailureException(
+                        "expectedEntryId must be a non-empty guid when present.",
+                        ApplicationErrorCodes.InvalidStructureIntent);
+                }
+
+                await executor
+                    .AssignSwissDrawCaseAsync(
+                        new StageId(stageId),
+                        new DrawId(drawId),
+                        caseKey,
+                        request.EntryId is { } entry ? new EntryId(entry) : null,
+                        request.ExpectedEntryId is { } expected ? new EntryId(expected) : null,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.NoContent();
+            });
+
+        app.MapDelete(
+            "/stages/{stageId:guid}/draws/{drawId:guid}/swiss-cases/{caseKey}",
+            async (
+                Guid stageId,
+                Guid drawId,
+                string caseKey,
+                Guid? expectedEntryId,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
+            {
+                if (expectedEntryId == Guid.Empty)
+                {
+                    throw new ApplicationFailureException(
+                        "expectedEntryId must be a non-empty guid when present.",
+                        ApplicationErrorCodes.InvalidStructureIntent);
+                }
+
+                await executor
+                    .ClearSwissDrawCaseAsync(
+                        new StageId(stageId),
+                        new DrawId(drawId),
+                        caseKey,
+                        expectedEntryId is { } expected ? new EntryId(expected) : null,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.NoContent();
+            });
+
         app.MapPost(
             "/stages/{stageId:guid}/draws/{drawId:guid}/generate",
             async (Guid stageId, Guid drawId, UseCaseExecutor executor, CancellationToken cancellationToken) =>

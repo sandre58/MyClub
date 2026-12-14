@@ -4,7 +4,9 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -47,10 +49,31 @@ public static class DrawInputsFactory
             DrawResolutionKind.Slot => DrawInputs.ForSlot(
                 entries,
                 fixedPlacements: promoteFixed ? CollectFixedSlots(stage, entries) : []),
+            DrawResolutionKind.Swiss => throw new ApplicationFailureException(
+                "Swiss draw inputs require the active composition roster; use CreateSwiss.",
+                ApplicationErrorCodes.DrawKindNotSupported),
             _ => throw new ApplicationFailureException(
                 $"Unsupported draw kind '{kind}'.",
                 ApplicationErrorCodes.DrawKindNotSupported)
         };
+    }
+
+    /// <summary>
+    /// Builds Swiss inputs from the active composition roster (withdrawn entries excluded).
+    /// </summary>
+    public static DrawInputs CreateSwiss(Competition competition, Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(stage);
+        var entries = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        if (entries.Count < 2)
+        {
+            throw new ApplicationFailureException(
+                "Swiss draw requires at least two active composition entries.",
+                ApplicationErrorCodes.DrawGenerationFailure);
+        }
+
+        return DrawInputs.ForSwiss(entries);
     }
 
     /// <summary>

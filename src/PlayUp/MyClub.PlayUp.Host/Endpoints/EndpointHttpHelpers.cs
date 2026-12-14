@@ -53,7 +53,13 @@ internal static class EndpointHttpHelpers
 
     internal static CompletionMode ParseCompletionMode(string mode) => mode.Equals("Normal", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Normal : mode.Equals("Administrative", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Administrative : mode.Equals("Abandoned", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Abandoned : throw new ApplicationFailureException($"Unknown completion mode '{mode}'. Expected Normal, Administrative, or Abandoned.", ApplicationErrorCodes.InvalidCompletionMode);
 
-    internal static DrawResolutionKind ParseDrawKind(string kind) => kind.Equals("Slot", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Slot : kind.Equals("Group", StringComparison.OrdinalIgnoreCase) || kind.Equals("Groups", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Group : throw new ApplicationFailureException($"Unknown draw kind '{kind}'. Expected Slot or Group.", ApplicationErrorCodes.DrawKindNotSupported);
+    internal static DrawResolutionKind ParseDrawKind(string kind) =>
+        kind.Equals("Slot", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Slot
+        : kind.Equals("Group", StringComparison.OrdinalIgnoreCase) || kind.Equals("Groups", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Group
+        : kind.Equals("Swiss", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Swiss
+        : throw new ApplicationFailureException(
+            $"Unknown draw kind '{kind}'. Expected Slot, Group, or Swiss.",
+            ApplicationErrorCodes.DrawKindNotSupported);
 
     internal static DrawInputsIntent ParseDrawInputsIntent(string? intent)
     {

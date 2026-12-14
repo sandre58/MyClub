@@ -40,7 +40,7 @@ public static class SwissRoundOneDrawTestSupport
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Swiss, clock, competitionStages);
         ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSwiss(entries), competitionStages);
         GenerateSwissDrawResolution.Execute(competition, stage, draw.Id, clock, competitionStages, seed);
-        PublishDraw.Execute(stage, draw.Id, clock);
+        PublishDraw.Execute(stage, draw.Id, clock, competition: competition, competitionStages: competitionStages);
         return stage.GetDraw(draw.Id);
     }
 }

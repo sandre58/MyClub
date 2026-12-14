@@ -260,7 +260,7 @@ public sealed class StructureUseCaseTests
         view.Readiness.ReadyForMaterialization.Should().BeFalse();
         view.Readiness.ReadyForDraw.Should().BeFalse();
         view.Readiness.ReadyForNextSlice.Should().BeTrue();
-        view.Readiness.NextConstructionStepHint.Should().Be(StructureViewAssembler.NextStepRunSwissRounds);
+        view.Readiness.NextConstructionStepHint.Should().Be(StructureViewAssembler.NextStepRunDraw);
         view.Readiness.Blockers.Should().BeEmpty();
     }
 

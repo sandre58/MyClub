@@ -57,6 +57,24 @@ public sealed class CreateDrawTests
     }
 
     [Fact]
+    public void Create_swiss_without_draw_rules_succeeds()
+    {
+        var competition = CreateCompetition.Execute("SwissNoRules", _clock);
+        for (var i = 0; i < 4; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []).Stage;
+        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
+
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Swiss, _clock, [stage]);
+
+        draw.Kind.Should().Be(DrawResolutionKind.Swiss);
+        draw.Status.Should().Be(DrawStatus.Draft);
+    }
+
+    [Fact]
     public void Create_second_non_cancelled_draw_is_rejected()
     {
         var competition = CreateCompetition.Execute("B-Q3a", _clock);

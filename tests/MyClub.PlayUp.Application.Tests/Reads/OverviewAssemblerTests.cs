@@ -1059,7 +1059,7 @@ public sealed class OverviewAssemblerTests
         view.ConstructionDimensions.Structure.Facts["swissRoundCount"].Should().Be("3");
         view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
             item.Transition == OverviewAssembler.TransitionMaterializeMatches);
-        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
+        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().Contain(item =>
             item.Transition == OverviewAssembler.TransitionDraw);
         var generate = view.ConstructionDimensions.Regulation.TransitionReadiness
             .Should().ContainSingle(item => item.Transition == OverviewAssembler.TransitionGenerateNextRound)

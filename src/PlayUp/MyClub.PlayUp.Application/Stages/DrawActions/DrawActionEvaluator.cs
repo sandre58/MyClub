@@ -101,6 +101,12 @@ internal static class DrawActionEvaluator
             return DrawActionAssessment.Hidden;
         }
 
+        if (draw.Kind == DrawResolutionKind.Swiss
+            && SwissRoundOneDrawConsumption.HasRoundOneMaterialization(stage))
+        {
+            return DrawActionAssessment.Block(ApplicationErrorCodes.SwissRoundOneDrawConsumed);
+        }
+
         if (stage.Status is not (StageStatus.Draft or StageStatus.Ready))
         {
             return DrawActionAssessment.Block(StageErrorCodes.StructureLocked);
@@ -204,7 +210,8 @@ internal static class DrawActionEvaluator
 
     private static DrawActionAssessment EvaluatePublishAndApply(DrawActionContext context, Draw draw)
     {
-        if (draw.Kind is not (DrawResolutionKind.Slot or DrawResolutionKind.Group)
+        if (draw.Kind == DrawResolutionKind.Swiss
+            || draw.Kind is not (DrawResolutionKind.Slot or DrawResolutionKind.Group)
             || draw.Status != DrawStatus.Draft
             || draw.Resolution.State != DrawResolutionState.Resolved)
         {
@@ -233,6 +240,21 @@ internal static class DrawActionEvaluator
 
     private static DrawActionAssessment EvaluateRedo(DrawActionContext context, Draw draw)
     {
+        if (draw.Kind == DrawResolutionKind.Swiss)
+        {
+            if (draw.Status != DrawStatus.Published)
+            {
+                return DrawActionAssessment.Hidden;
+            }
+
+            if (SwissRoundOneDrawConsumption.HasRoundOneMaterialization(context.Stage))
+            {
+                return DrawActionAssessment.Block(ApplicationErrorCodes.SwissRoundOneDrawConsumed);
+            }
+
+            return DrawActionAssessment.Available;
+        }
+
         if (!DrawAppliedState.IsApplied(draw, context.Stage))
         {
             return DrawActionAssessment.Hidden;

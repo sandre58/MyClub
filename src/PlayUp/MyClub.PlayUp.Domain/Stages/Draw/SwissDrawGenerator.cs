@@ -68,6 +68,28 @@ public static class SwissDrawGenerator
         return SwissPairingResult.Success(pairings, bye);
     }
 
+    /// <summary>
+    /// Creates an empty manual case grid for the photographed entry count.
+    /// </summary>
+    public static (IReadOnlyList<SwissDrawCaseAssignment> Cases, SwissDrawResolutionMetadata Metadata) CreateEmptyManualShell(
+        int entryCount,
+        DateTimeOffset generatedAt)
+    {
+        if (entryCount < 2)
+        {
+            throw new DomainException(
+                "Swiss draw requires at least two entries.",
+                StageErrorCodes.SwissDrawPairingInvalid);
+        }
+
+        var caseKeys = SwissDrawCaseKey.EnumerateForEntryCount(entryCount);
+        var cases = caseKeys
+            .Select(key => new SwissDrawCaseAssignment(key.Value, entryId: null))
+            .ToList();
+        var metadata = new SwissDrawResolutionMetadata(SwissDrawOrigin.Manual, null, generatedAt);
+        return (cases, metadata);
+    }
+
     private static void Shuffle<T>(IList<T> items, IRandomSource random)
     {
         for (var i = items.Count - 1; i > 0; i--)

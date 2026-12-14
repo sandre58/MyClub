@@ -136,6 +136,8 @@ public sealed record StageSlotDto(
 /// <param name="InputsIntent">Intent recorded on the draw. Derived display only; not a stored provenance of each team.</param>
 /// <param name="DisplayMetrics">Draft slot metrics (vacant, unplaced, already placed). Null for group draws and for Published or Cancelled draws.</param>
 /// <param name="SlotDisplayCells">Cup grid. Draft classifies the current phase. Published and Cancelled list only that draw's resolution, plus outside-draw for the other structural slots.</param>
+/// <param name="SwissCasePlacements">Swiss round 1 case assignments when resolved as Swiss; otherwise empty.</param>
+/// <param name="SwissResolution">Swiss trace metadata (origin and date; random seed is not exposed).</param>
 public sealed record StageDrawDto(
     Guid Id,
     DrawResolutionKind Kind,
@@ -148,7 +150,27 @@ public sealed record StageDrawDto(
     StageDrawActionsDto? Actions = null,
     DrawInputsIntent InputsIntent = DrawInputsIntent.Default,
     StageDrawDisplayMetricsDto? DisplayMetrics = null,
-    IReadOnlyList<StageDrawSlotDisplayCellDto>? SlotDisplayCells = null);
+    IReadOnlyList<StageDrawSlotDisplayCellDto>? SlotDisplayCells = null,
+    IReadOnlyList<StageDrawSwissCasePlacementDto>? SwissCasePlacements = null,
+    StageDrawSwissResolutionDto? SwissResolution = null);
+
+/// <summary>
+/// One Swiss draw case on the wire.
+/// </summary>
+public sealed record StageDrawSwissCasePlacementDto(
+    string CaseKey,
+    Guid? EntryId,
+    string? DisplayName,
+    string? ShortName = null,
+    Guid? LogoMediaId = null,
+    string? PrimaryColor = null);
+
+/// <summary>
+/// Swiss draw resolution metadata exposed on reads (no random seed).
+/// </summary>
+public sealed record StageDrawSwissResolutionDto(
+    SwissDrawOrigin Origin,
+    DateTimeOffset GeneratedAt);
 
 /// <summary>
 /// Slot placement result summary.
