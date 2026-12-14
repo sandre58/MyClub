@@ -98,7 +98,10 @@ export function SwissDrawCaseGrid({
           aria-label={ariaLabel}
         >
           {unpaired.map((side) => (
-            <li key={side.slotKey} aria-label={side.ariaLabel ?? side.displayName}>
+            <li
+              key={side.slotKey}
+              aria-label={side.ariaLabel ?? side.displayName}
+            >
               <MatchRow
                 home={{
                   name: sideName(side, tDraw, readOnly, onCaseSelect),

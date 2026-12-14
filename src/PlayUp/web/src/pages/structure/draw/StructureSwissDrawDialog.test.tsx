@@ -12,7 +12,11 @@ import {
   fetchStageOverview,
   publishDraw,
 } from '../../../api';
-import type { StageDraw, StageOverview, StructureStageHubSummary } from '../../../types';
+import type {
+  StageDraw,
+  StageOverview,
+  StructureStageHubSummary,
+} from '../../../types';
 import { StructureSwissDrawDialog } from './StructureSwissDrawDialog';
 import { withDrawActions } from '../../../test/withDrawActions';
 
@@ -82,12 +86,12 @@ function swissDraw(overrides: Partial<StageDraw> = {}): StageDraw {
       origin: 'Random',
       generatedAt: '2026-11-01T12:00:00Z',
     },
-  actions: {
-    cancel: { state: 'Available' },
-    release: { state: 'Hidden', releasableCount: 0 },
-    apply: { state: 'Hidden' },
-    publishAndApply: { state: 'Hidden' },
-    redo: { state: 'Hidden' },
+    actions: {
+      cancel: { state: 'Available' },
+      release: { state: 'Hidden', releasableCount: 0 },
+      apply: { state: 'Hidden' },
+      publishAndApply: { state: 'Hidden' },
+      redo: { state: 'Hidden' },
     },
     ...overrides,
   };
@@ -139,12 +143,27 @@ describe('StructureSwissDrawDialog', () => {
     vi.mocked(publishDraw).mockReset();
   });
 
+  it('shows launch actions when only cancelled Swiss draws exist', async () => {
+    renderDialog([
+      swissDraw({
+        id: 'cancelled-draw',
+        status: 'Cancelled',
+        swissCasePlacements: [],
+        swissResolution: undefined,
+      }),
+    ]);
+    await screen.findByRole('button', { name: /Tirer au sort|Random draw/i });
+    expect(
+      screen.getByRole('button', { name: /Placer à la main|Place manually/i }),
+    ).toBeInTheDocument();
+  });
+
   it('shows empty state with random and manual actions', async () => {
     renderDialog([]);
     expect(
       await screen.findByText(/Tirage du tour 1|Round 1 draw/i),
     ).toBeInTheDocument();
-  await screen.findByRole('button', { name: /Tirer au sort|Random draw/i });
+    await screen.findByRole('button', { name: /Tirer au sort|Random draw/i });
     expect(
       screen.getByRole('button', { name: /Placer à la main|Place manually/i }),
     ).toBeInTheDocument();

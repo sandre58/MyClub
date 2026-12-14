@@ -26,9 +26,7 @@ export function StructureSwissDrawDialogHost(
     <Suspense
       fallback={
         props.open ? (
-          <SwissDrawDialogChunkFallback
-            onClose={props.onClose}
-          />
+          <SwissDrawDialogChunkFallback onClose={props.onClose} />
         ) : null
       }
     >

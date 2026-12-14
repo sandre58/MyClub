@@ -131,12 +131,6 @@ export function StructureSwissDrawDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- drawListSignature tracks draws payload
     [drawListSignature],
   );
-  const swissDraws = useMemo(
-    () => drawList.filter((draw) => draw.kind === 'Swiss'),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- drawListSignature tracks draws payload
-    [drawListSignature],
-  );
-
   useOpenEdge(open, {
     onClose: () => {
       setConfirm(null);
@@ -158,15 +152,16 @@ export function StructureSwissDrawDialog({
     });
   }
 
-  const showLaunch =
-    !overviewQuery.isLoading && activeDraw == null && swissDraws.length === 0;
+  const showLaunch = !overviewQuery.isLoading && activeDraw == null;
   const launchAllowed = stage.drawCreateLaunch?.allowed === true;
   const canLaunch = showLaunch && launchAllowed;
   const launchBlock =
     showLaunch && !launchAllowed
       ? drawCreateLaunchBlockCopy(stage.drawCreateLaunch?.blockReasonCode)
       : null;
-  const createBlockedShort = launchBlock?.shortKey ? t(launchBlock.shortKey) : null;
+  const createBlockedShort = launchBlock?.shortKey
+    ? t(launchBlock.shortKey)
+    : null;
 
   const gridLabels = useMemo(
     () => ({
@@ -327,8 +322,7 @@ export function StructureSwissDrawDialog({
     activeDraw?.status === 'Cancelled' ||
     !draftGridEditable;
   const showForkBanner =
-    randomForkNotice &&
-    activeDraw?.swissResolution?.origin === 'Random';
+    randomForkNotice && activeDraw?.swissResolution?.origin === 'Random';
 
   const mutationError =
     (isStageDrawLaunchRefusalError(randomMutation.error)
@@ -337,7 +331,7 @@ export function StructureSwissDrawDialog({
     (isStageDrawLaunchRefusalError(manualBeginMutation.error)
       ? manualBeginMutation.error
       : null) ??
-  publishMutation.error ??
+    publishMutation.error ??
     cancelMutation.error ??
     rerunMutation.error ??
     redoMutation.error;
@@ -429,7 +423,9 @@ export function StructureSwissDrawDialog({
                   onClick={() => manualBeginMutation.mutate()}
                 >
                   {manualBeginMutation.isPending ? (
-                    <PendingLabel>{tDraw('swissDraw.startingManual')}</PendingLabel>
+                    <PendingLabel>
+                      {tDraw('swissDraw.startingManual')}
+                    </PendingLabel>
                   ) : (
                     <>
                       <PersonIcon size="sm" />
@@ -445,7 +441,9 @@ export function StructureSwissDrawDialog({
                   onClick={() => randomMutation.mutate()}
                 >
                   {randomMutation.isPending ? (
-                    <PendingLabel>{t('fiche.drawWorkflow.creating')}</PendingLabel>
+                    <PendingLabel>
+                      {t('fiche.drawWorkflow.creating')}
+                    </PendingLabel>
                   ) : (
                     <>
                       <RandomIcon size="sm" />
@@ -497,9 +495,7 @@ export function StructureSwissDrawDialog({
             <WaitMark size="region">{t('fiche.drawWorkflow.loading')}</WaitMark>
           ) : null}
 
-          {!overviewQuery.isLoading &&
-          activeDraw == null &&
-          swissDraws.length === 0 ? (
+          {!overviewQuery.isLoading && activeDraw == null ? (
             <EmptyState
               variant="idle"
               icon={<RandomIcon size="lg" />}
@@ -526,7 +522,10 @@ export function StructureSwissDrawDialog({
                 ) : null}
               </div>
               {resolutionBanner ? (
-                <p className="structure-swiss-draw-banner ds-meta" role="status">
+                <p
+                  className="structure-swiss-draw-banner ds-meta"
+                  role="status"
+                >
                   {resolutionBanner}
                 </p>
               ) : null}
@@ -623,7 +622,9 @@ export function StructureSwissDrawDialog({
           draw={activeDraw}
           structureStages={structureStages}
           initialCaseKey={manualCaseKey}
-          randomDraftForkWarning={activeDraw.swissResolution?.origin === 'Random'}
+          randomDraftForkWarning={
+            activeDraw.swissResolution?.origin === 'Random'
+          }
         />
       ) : null}
     </>

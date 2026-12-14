@@ -1,9 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import type {
-  StageDraw,
-  StageDrawSwissCasePlacement,
-} from '../../../types';
+import type { StageDraw, StageDrawSwissCasePlacement } from '../../../types';
 import type { SlotConfrontationRow, SlotConfrontationSide } from './drawUi';
 
 const BYE_CASE_KEY = 'BYE';
@@ -48,10 +45,16 @@ export function formatSwissCaseLabel(
   matchIndex?: number,
 ): string {
   const key = swissCaseLabelKey(caseKey);
-  if (key === 'swissDraw.case.matchHome' || key === 'swissDraw.case.matchAway') {
+  if (
+    key === 'swissDraw.case.matchHome' ||
+    key === 'swissDraw.case.matchAway'
+  ) {
     const index =
       matchIndex ??
-      Number.parseInt(/^M(\d+)-/.exec(caseKey.trim().toUpperCase())?.[1] ?? '0', 10);
+      Number.parseInt(
+        /^M(\d+)-/.exec(caseKey.trim().toUpperCase())?.[1] ?? '0',
+        10,
+      );
     return t(key, { match: index });
   }
   return t(key);
@@ -131,7 +134,10 @@ export function projectSwissDrawToGrid(
     if (!caseKey.endsWith('-H')) {
       continue;
     }
-    const matchIndex = Number.parseInt(/^M(\d+)-H$/.exec(caseKey)?.[1] ?? '0', 10);
+    const matchIndex = Number.parseInt(
+      /^M(\d+)-H$/.exec(caseKey)?.[1] ?? '0',
+      10,
+    );
     const awayKey = `M${matchIndex}-A`;
     const homeLabel = formatSwissCaseLabel(labels.t, caseKey, matchIndex);
     const awayLabel = formatSwissCaseLabel(labels.t, awayKey, matchIndex);

@@ -49,4 +49,19 @@ describe('Swiss dematerialize from stage.dematerialize', () => {
     expect(matchProductionDematerializeVisible(stage)).toBe(false);
     expect(matchProductionDematerializeEnabled(stage)).toBe(false);
   });
+
+  it('is hidden in Running when only round 1 exists (Q6)', () => {
+    const stage: StructureStageHubSummary = {
+      ...swissStage({ enabled: true, scope: 'LastSwissRound' }),
+      swissGenerateNextRound: {
+        ready: false,
+        blockerCodes: [],
+        nextRoundIndex: 2,
+        generatedRoundCount: 1,
+        plannedRoundCount: 3,
+      },
+    };
+    expect(matchProductionDematerializeVisible(stage)).toBe(false);
+    expect(matchProductionDematerializeEnabled(stage)).toBe(false);
+  });
 });

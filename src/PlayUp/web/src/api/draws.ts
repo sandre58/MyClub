@@ -90,8 +90,7 @@ export function createDraw(
   kind: 'Slot' | 'Group' | 'Swiss',
   intent: 'Default' | 'Rerun' | 'Partial' = 'Default',
 ): Promise<{ drawId: string }> {
-  const body =
-    kind === 'Swiss' ? { kind } : { kind, intent };
+  const body = kind === 'Swiss' ? { kind } : { kind, intent };
   return sendJson('POST', `/stages/${stageId}/draws`, body);
 }
 

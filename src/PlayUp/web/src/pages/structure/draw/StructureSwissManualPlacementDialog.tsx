@@ -1,10 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  assignSwissDrawCase,
-  clearSwissDrawCase,
-} from '../../../api';
+import { assignSwissDrawCase, clearSwissDrawCase } from '../../../api';
 import { ApiError } from '../../../api/http';
 import { Alert } from '../../../design-system/components/Alert';
 import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
@@ -103,7 +100,8 @@ export function StructureSwissManualPlacementDialog({
 
   const selectedCase = cases.find((item) => item.caseKey === caseKey) ?? null;
   const baselineEntryId = selectedCase?.entryId ?? null;
-  const dirty = caseKey != null && (entryId ?? null) !== (baselineEntryId ?? null);
+  const dirty =
+    caseKey != null && (entryId ?? null) !== (baselineEntryId ?? null);
 
   const {
     requestClose: requestDiscardClose,
@@ -206,11 +204,7 @@ export function StructureSwissManualPlacementDialog({
           entryId,
         );
         const forkFromRandom = draw.swissResolution?.origin === 'Random';
-        if (
-          !forkFromRandom &&
-          previousCase &&
-          previousCase !== caseKey
-        ) {
+        if (!forkFromRandom && previousCase && previousCase !== caseKey) {
           const previousOccupant =
             (draw.swissCasePlacements ?? []).find(
               (p) => p.caseKey === previousCase,
@@ -383,8 +377,8 @@ export function StructureSwissManualPlacementDialog({
                   label={item.label}
                   description={
                     item.entryId
-                      ? entryById.get(item.entryId)?.displayName ??
-                        tCommon('unknownEntry')
+                      ? (entryById.get(item.entryId)?.displayName ??
+                        tCommon('unknownEntry'))
                       : tDraw('swissDraw.emptyCase')
                   }
                   layout="inline"
