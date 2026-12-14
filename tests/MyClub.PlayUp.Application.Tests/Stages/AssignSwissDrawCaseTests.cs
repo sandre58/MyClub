@@ -32,9 +32,14 @@ public sealed class AssignSwissDrawCaseTests
         var randomDrawId = randomDraw.Id;
         var firstCase = SwissDrawCaseKey.EnumerateForEntryCount(4)[0].Value;
         var expected = randomDraw.TryGetSwissCaseEntry(firstCase);
+        var usedElsewhere = randomDraw.Resolution.SwissCases
+            .Where(assignment => !string.Equals(assignment.CaseKey, firstCase, StringComparison.OrdinalIgnoreCase))
+            .Where(assignment => assignment.EntryId is not null)
+            .Select(assignment => assignment.EntryId!.Value)
+            .ToHashSet();
         var entry = stage.CompositionEntries
             .Select(row => row.EntryId)
-            .First(candidate => expected is null || !candidate.Equals(expected));
+            .First(candidate => !usedElsewhere.Contains(candidate));
 
         AssignSwissDrawCase.Execute(
             competition,
@@ -51,6 +56,15 @@ public sealed class AssignSwissDrawCaseTests
         active.Resolution.SwissMetadata!.Origin.Should().Be(SwissDrawOrigin.Manual);
         stage.GetDraw(randomDrawId).Status.Should().Be(DrawStatus.Cancelled);
         active.TryGetSwissCaseEntry(firstCase).Should().Be(entry);
+        foreach (var assignment in randomDraw.Resolution.SwissCases)
+        {
+            if (string.Equals(assignment.CaseKey, firstCase, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            active.TryGetSwissCaseEntry(assignment.CaseKey).Should().Be(assignment.EntryId);
+        }
     }
 
     [Fact]

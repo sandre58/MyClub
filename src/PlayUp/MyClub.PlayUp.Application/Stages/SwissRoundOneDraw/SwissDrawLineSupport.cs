@@ -84,7 +84,7 @@ internal static class SwissDrawLineSupport
     }
 
     /// <summary>
-    /// Forks a random draft into a new manual draft line (Q7).
+    /// Forks a random draft into a new manual draft line (Q7), copying all case assignments from the source line.
     /// </summary>
     internal static Draw ReplaceRandomDraftWithManualLine(
         Stage stage,
@@ -93,11 +93,38 @@ internal static class SwissDrawLineSupport
         IClock clock,
         IReadOnlyList<Match>? stageMatches = null)
     {
-        var draw = ReplaceWithFreshSwissDraftLine(stage, competition, competitionStages, clock, stageMatches);
-        var entries = ResolveActiveCompositionEntries(competition, stage);
-        var (cases, metadata) = SwissDrawGenerator.CreateEmptyManualShell(entries.Count, clock.UtcNow);
-        stage.RecordDrawResolution(draw.Id, DrawResolution.ResolvedSwiss(cases, metadata), clock);
-        return stage.GetDraw(draw.Id);
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        ArgumentNullException.ThrowIfNull(clock);
+
+        if (SwissRoundOneDrawConsumption.HasRoundOneMaterialization(stage))
+        {
+            throw new ApplicationFailureException(
+                "Swiss round 1 draw cannot change while round 1 exists.",
+                ApplicationErrorCodes.SwissRoundOneDrawConsumed);
+        }
+
+        var source = SwissRoundOneDrawSupport.TryGetActiveSwissDraw(stage);
+        if (source is not { Kind: DrawResolutionKind.Swiss, Status: DrawStatus.Draft }
+            || source.Resolution.State != DrawResolutionState.Resolved
+            || source.Resolution.SwissMetadata?.Origin != SwissDrawOrigin.Random)
+        {
+            throw new InvalidOperationException(
+                "ReplaceRandomDraftWithManualLine requires an active random Swiss draft with a resolved resolution.");
+        }
+
+        var copiedCases = source.Resolution.SwissCases
+            .Select(assignment => new SwissDrawCaseAssignment(assignment.CaseKey, assignment.EntryId))
+            .ToList();
+        stage.CancelDraw(source.Id, clock);
+        var newDraw = CreateConfiguredSwissDraft(stage, competition, competitionStages, clock, stageMatches);
+        var metadata = SwissDrawResolutionMetadata.WithManualOrigin(clock.UtcNow);
+        stage.RecordDrawResolution(
+            newDraw.Id,
+            DrawResolution.ResolvedSwiss(copiedCases, metadata),
+            clock);
+        return stage.GetDraw(newDraw.Id);
     }
 
     internal static void EnsureManualDraftShell(

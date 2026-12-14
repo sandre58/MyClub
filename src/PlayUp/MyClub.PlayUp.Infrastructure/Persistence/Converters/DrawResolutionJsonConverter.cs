@@ -38,7 +38,9 @@ public sealed class DrawResolutionJsonConverter : ValueConverter<DrawResolution,
             || (left is not null && right is not null && left.State == right.State
                                                           && left.ResolvedKind == right.ResolvedKind
                                                           && left.SlotResults.SequenceEqual(right.SlotResults)
-                                                          && left.GroupResults.SequenceEqual(right.GroupResults));
+                                                          && left.GroupResults.SequenceEqual(right.GroupResults)
+                                                          && left.SwissCases.SequenceEqual(right.SwissCases)
+                                                          && SwissMetadataEquals(left.SwissMetadata, right.SwissMetadata));
 
     private static int StructuralHash(DrawResolution resolution)
     {
@@ -55,6 +57,28 @@ public sealed class DrawResolutionJsonConverter : ValueConverter<DrawResolution,
             hash.Add(item);
         }
 
+        foreach (var item in resolution.SwissCases)
+        {
+            hash.Add(item);
+        }
+
+        if (resolution.SwissMetadata is { } metadata)
+        {
+            hash.Add(metadata.Origin);
+            hash.Add(metadata.RandomSeed);
+            hash.Add(metadata.GeneratedAt);
+        }
+
         return hash.ToHashCode();
     }
+
+    private static bool SwissMetadataEquals(
+        SwissDrawResolutionMetadata? left,
+        SwissDrawResolutionMetadata? right) =>
+        left == right
+            || (left is not null
+                && right is not null
+                && left.Origin == right.Origin
+                && left.RandomSeed == right.RandomSeed
+                && left.GeneratedAt == right.GeneratedAt);
 }

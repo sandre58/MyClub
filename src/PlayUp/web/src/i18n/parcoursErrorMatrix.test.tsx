@@ -143,6 +143,7 @@ const PARCOURS_CODES = [
   'Application.SwissRoundOneRemovalBlockedRunning',
   'Application.SwissRoundAlreadyGenerated',
   'Stage.SwissDrawPairingInvalid',
+  'Stage.SwissDrawCaseKeyUnknown',
 ] as const;
 
 const NETWORK_FR = 'Connexion impossible. Vérifiez le réseau, puis réessayez.';

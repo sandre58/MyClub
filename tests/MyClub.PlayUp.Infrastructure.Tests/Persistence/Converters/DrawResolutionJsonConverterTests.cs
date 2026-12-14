@@ -69,6 +69,42 @@ public sealed class DrawResolutionJsonConverterTests
         DrawResolutionJsonConverter.Comparer.Equals(left, DrawResolution.NoSolution()).Should().BeFalse();
     }
 
+    [Fact]
+    public void Comparer_detects_swiss_case_and_metadata_changes()
+    {
+        var entryA = EntryId.New();
+        var entryB = EntryId.New();
+        var metadata = new SwissDrawResolutionMetadata(
+            SwissDrawOrigin.Manual,
+            null,
+            new DateTimeOffset(2026, 10, 2, 8, 0, 0, TimeSpan.Zero));
+        var baseline = DrawResolution.ResolvedSwiss(
+        [
+            new SwissDrawCaseAssignment("M1-H", entryA),
+            new SwissDrawCaseAssignment("M1-A", entryB)
+        ],
+        metadata);
+        var otherOccupant = DrawResolution.ResolvedSwiss(
+        [
+            new SwissDrawCaseAssignment("M1-H", entryB),
+            new SwissDrawCaseAssignment("M1-A", entryB)
+        ],
+        metadata);
+        var otherMetadata = DrawResolution.ResolvedSwiss(
+        [
+            new SwissDrawCaseAssignment("M1-H", entryA),
+            new SwissDrawCaseAssignment("M1-A", entryB)
+        ],
+        new SwissDrawResolutionMetadata(
+            SwissDrawOrigin.Manual,
+            null,
+            metadata.GeneratedAt.AddMinutes(1)));
+
+        DrawResolutionJsonConverter.Comparer.Equals(baseline, baseline.Copy()).Should().BeTrue();
+        DrawResolutionJsonConverter.Comparer.Equals(baseline, otherOccupant).Should().BeFalse();
+        DrawResolutionJsonConverter.Comparer.Equals(baseline, otherMetadata).Should().BeFalse();
+    }
+
     private void RoundTrip(DrawResolution resolution)
     {
         var restored = (DrawResolution)_converter.ConvertFromProvider(_converter.ConvertToProvider(resolution))!;

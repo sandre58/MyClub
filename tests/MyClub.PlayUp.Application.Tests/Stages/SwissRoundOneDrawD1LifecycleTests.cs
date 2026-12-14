@@ -19,14 +19,14 @@ using Xunit;
 namespace MyClub.PlayUp.Application.Tests.Stages;
 
 /// <summary>
-/// D1 — consumed draw survives start revert; withdrawal makes it obsolete; restart is blocked.
+/// D1 — consumed draw survives start revert and withdrawal without becoming obsolete for consumption.
 /// </summary>
 public sealed class SwissRoundOneDrawD1LifecycleTests
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 14, 11, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void Consumed_draw_survives_revert_then_withdrawal_obsoletes_then_start_blocked()
+    public void Consumed_draw_survives_revert_then_withdrawal_stays_conformant_for_start_gate()
     {
         var (competition, stage, matches, withdrawnId) = CreateRunningSwissWithRoundOne();
         var publishedDraw = stage.Draws.Single(draw =>
@@ -56,13 +56,13 @@ public sealed class SwissRoundOneDrawD1LifecycleTests
             publishedDraw,
             competition,
             stage,
-            [stage]).Should().BeFalse();
-        StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, competition, [stage])
-            .Should().BeTrue();
+            [stage]).Should().BeFalse(
+            "withdrawal shrinks the active roster while the draw photograph is unchanged");
+        DrawConsumptionConformance.IsObsoleteForConsumption(publishedDraw, stage, competition, [stage])
+            .Should().BeFalse("a consumed Swiss round 1 draw is never obsolete for consumption");
 
         var act = () => StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, competition, [stage]);
-        act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
+        act.Should().NotThrow();
     }
 
     private (Competition Competition, Stage Stage, List<Match> Matches, EntryId WithdrawnId) CreateRunningSwissWithRoundOne()

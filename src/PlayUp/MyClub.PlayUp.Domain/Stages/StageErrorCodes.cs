@@ -324,6 +324,11 @@ public static class StageErrorCodes
     public const string SwissDrawPairingInvalid = "Stage.SwissDrawPairingInvalid";
 
     /// <summary>
+    /// Gets the code when a Swiss draw case key is not part of the phase draw grid.
+    /// </summary>
+    public const string SwissDrawCaseKeyUnknown = "Stage.SwissDrawCaseKeyUnknown";
+
+    /// <summary>
     /// Gets the code when clearing DrawRules is blocked by a non-cancelled Draw execution.
     /// </summary>
     public const string DrawRulesClearBlockedByActiveDraw = "Stage.DrawRulesClearBlockedByActiveDraw";
