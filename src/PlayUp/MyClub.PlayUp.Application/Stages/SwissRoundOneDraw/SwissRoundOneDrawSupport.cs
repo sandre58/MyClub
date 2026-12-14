@@ -48,6 +48,27 @@ internal static class SwissRoundOneDrawSupport
                && drawEntries.Zip(rosterOrdered).All(pair => pair.First.Equals(pair.Second));
     }
 
+    internal static void CancelPublishedSwissDrawWhenRoundOneRemovedInReady(
+        Stage stage,
+        int removedRoundNumber,
+        IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(clock);
+        if (removedRoundNumber != 1 || stage.Status is not StageStatus.Ready)
+        {
+            return;
+        }
+
+        var published = TryGetPublishedSwissDraw(stage);
+        if (published is null)
+        {
+            return;
+        }
+
+        CancelDraw.Execute(stage, published.Id, clock);
+    }
+
     internal static SwissPairingResult BuildRoundOnePairingFromDraw(Draw draw)
     {
         ArgumentNullException.ThrowIfNull(draw);

@@ -277,7 +277,7 @@ internal static class StructureMaterializeAssembler
         int creatableRoundRemainingMatchSlots = 0,
         int? creatableRoundCupTreeRoundNumber = null)
     {
-        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage))
+        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, competition, [stage]))
         {
             commandEnabled = false;
         }
@@ -328,7 +328,7 @@ internal static class StructureMaterializeAssembler
         var deferGroupsNotReady = StructurePlaceOccupancyIssues.DeferGroupsNotReadyForDraw(
             hasDrawRules,
             drawExecutionBadge);
-        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage))
+        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, competition, [stage]))
         {
             return StructureMaterializeDisabledReasons.DrawObsoleteForConsumption;
         }

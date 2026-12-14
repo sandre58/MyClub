@@ -59,7 +59,7 @@ internal static class StageStartReadinessGuard
                 ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
         }
 
-        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
+        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, competition, competitionStages);
 
         if (TryGetProductionStartGap(competition, stage, matchSummaries, competitionStages) is { } productionGap)
         {
@@ -110,7 +110,7 @@ internal static class StageStartReadinessGuard
             return DisabledIncompleteEntryRound;
         }
 
-        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage))
+        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, competition, competitionStages))
         {
             return DisabledDrawObsoleteForConsumption;
         }

@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -30,16 +31,24 @@ internal static class StructureDrawConsumptionGate
             ApplicationErrorCodes.DrawObsoleteForConsumption);
     }
 
-    internal static bool StageHasObsoleteDrawForConsumption(Stage stage)
+    internal static bool StageHasObsoleteDrawForConsumption(
+        Stage stage,
+        Competition? competition = null,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        return stage.Draws.Any(draw => draw.Status != DrawStatus.Cancelled && DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage));
+        return stage.Draws.Any(draw =>
+            draw.Status != DrawStatus.Cancelled
+            && DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage, competition, competitionStages));
     }
 
-    internal static void EnsureNoObsoleteDrawsOnStage(Stage stage)
+    internal static void EnsureNoObsoleteDrawsOnStage(
+        Stage stage,
+        Competition? competition = null,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
-        if (!StageHasObsoleteDrawForConsumption(stage))
+        if (!StageHasObsoleteDrawForConsumption(stage, competition, competitionStages))
         {
             return;
         }

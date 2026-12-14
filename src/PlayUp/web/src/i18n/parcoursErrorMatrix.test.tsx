@@ -138,6 +138,11 @@ const PARCOURS_CODES = [
   'Application.ProgressionDownstreamProductionBlocked',
   'Application.ProgressionProductionParticipationAmbiguous',
   'Stage.NonCancelledDrawAlreadyExists',
+  'Application.SwissRoundOneDrawRequired',
+  'Application.SwissRoundOneDrawConsumed',
+  'Application.SwissRoundOneRemovalBlockedRunning',
+  'Application.SwissRoundAlreadyGenerated',
+  'Stage.SwissDrawPairingInvalid',
 ] as const;
 
 const NETWORK_FR = 'Connexion impossible. Vérifiez le réseau, puis réessayez.';

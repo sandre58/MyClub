@@ -98,6 +98,11 @@ public static class DematerializeSwissLastRound
             matchRepository.Remove(match);
         }
 
+        SwissRoundOneDrawSupport.CancelPublishedSwissDrawWhenRoundOneRemovedInReady(
+            stage,
+            scope.RoundNumber,
+            clock);
+
         return new DematerializeSwissLastRoundResult(
             scope.Matches.Count,
             scope.RoundNumber);

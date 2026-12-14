@@ -1174,7 +1174,7 @@ Swiss phases use a dedicated round 1 draw (not Slot/Group apply). Create is allo
 | Publish | `POST …/publish` requires every case filled and valid pairings (`Stage.SwissDrawPairingInvalid`) |
 | Consume | Round 1 `generate-next-round` reads the published draw. Consumed draws are never marked obsolete while round 1 matches still match the draw |
 | Cancel / redo | Refused while round 1 materialization exists (`Application.SwissRoundOneDrawConsumed`). Swiss random redo cancels the line and creates a new random line when allowed |
-| Dematerialize round 1 | Allowed in **Ready** (draw stays **Published**). Refused in **Running** → **409** `Application.SwissRoundOneRemovalBlockedRunning` |
+| Dematerialize round 1 | Allowed in **Ready**. The consumed **Published** Swiss draw is **Cancelled** (row kept). A new **Published** draw is required before generating round 1 again → `Application.SwissRoundOneDrawRequired` until then. Refused in **Running** → **409** `Application.SwissRoundOneRemovalBlockedRunning`. Clearing match schedules on removal is silent on the API (screen warns). |
 
 Swiss draw resolution JSON carries `swissCases` (case key + optional `entryId`), and metadata `origin` (`Random` \| `Manual`), `seed`, and `generatedAt` for random lines.
 

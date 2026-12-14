@@ -333,6 +333,6 @@ public static class MaterializeCupFromOccupiedSlots
         StageMaterializeGuard.EnsureCupStageMaterializable(stage);
         StructureMaterializeExecutionGate.EnsureCupStage(stage);
         StructureMaterializeAttributionGate.EnsureCupStage(stage, pairKeys, competitionStages);
-        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
+        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, competition, competitionStages);
     }
 }

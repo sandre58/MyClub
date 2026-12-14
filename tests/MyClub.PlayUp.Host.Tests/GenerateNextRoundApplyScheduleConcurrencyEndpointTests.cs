@@ -58,9 +58,11 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
                 dematerializeBody.Should().NotBeNull();
                 dematerializeBody.RemovedRoundNumber.Should().Be(1);
 
-                // Current rule: after dematerializing the last Swiss round, a new GenerateNextRound recreates round 1.
-                generateResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(2);
+                generateResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
+                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(generateResponse))
+                    .Should()
+                    .Be(ApplicationErrorCodes.SwissRoundOneDrawRequired);
+                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(0);
             }
         }
     }

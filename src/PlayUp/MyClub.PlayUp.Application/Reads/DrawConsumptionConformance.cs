@@ -4,7 +4,9 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -21,16 +23,32 @@ public static class DrawConsumptionConformance
     /// <summary>
     /// Returns whether <paramref name="draw"/> is obsolete for Apply/Materialize consumption.
     /// </summary>
-    public static bool IsObsoleteForConsumption(Draw draw, Stage stage)
+    public static bool IsObsoleteForConsumption(
+        Draw draw,
+        Stage stage,
+        Competition? competition = null,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(stage);
 
         if (draw.Kind == DrawResolutionKind.Swiss
-            && draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved }
-            && DrawAppliedState.IsApplied(draw, stage))
+            && draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved })
         {
-            return false;
+            if (competition is not null && competitionStages is not null
+                && !SwissRoundOneDrawSupport.DrawEntrySetMatchesActiveRoster(
+                    draw,
+                    competition,
+                    stage,
+                    competitionStages))
+            {
+                return true;
+            }
+
+            if (DrawAppliedState.IsApplied(draw, stage))
+            {
+                return false;
+            }
         }
 
         return draw.Status is not (DrawStatus.Cancelled or DrawStatus.Draft) && (draw.Resolution.State is not DrawResolutionState.NoSolution && (draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved } && (!DrawAppliedState.IsApplied(draw, stage) && ResolutionEntriesDiverge(draw, stage))));

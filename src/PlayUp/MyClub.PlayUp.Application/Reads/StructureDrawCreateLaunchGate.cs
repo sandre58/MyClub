@@ -132,7 +132,7 @@ public static class StructureDrawCreateLaunchGate
             }
         }
 
-        return StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage)
+        return StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, competition, competitionStages)
             ? Deny(BlockDrawObsoleteForConsumption)
             : !TryAllowOperationalDrawEdit(stage)
                 ? Deny(BlockOperationalExitEdit)

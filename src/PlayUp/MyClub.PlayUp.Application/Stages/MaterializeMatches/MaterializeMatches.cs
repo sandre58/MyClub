@@ -55,7 +55,7 @@ public static class MaterializeMatches
         }
 
         EnsureMutable(competition, stage);
-        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
+        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage, competition, competitionStages);
 
         var format = StructureSkeleton.InferFormat(stage)
                      ?? throw new ApplicationFailureException(

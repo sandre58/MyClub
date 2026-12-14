@@ -149,13 +149,6 @@ public static class GenerateNextRound
             EnsurePreviousRoundFinished(stage, nextRound - 1, existingMatches);
         }
 
-        if (pairingPreview.IsNoSolution)
-        {
-            throw new ApplicationFailureException(
-                $"No complete legal Swiss pairing for round {nextRound}.",
-                ApplicationErrorCodes.SwissRoundGenerationFailure);
-        }
-
         if (nextRound == 1
             && existingRound is null
             && SwissRoundOneDrawSupport.RequiresPublishedDrawForNewRoundOne(stage))
@@ -178,6 +171,13 @@ public static class GenerateNextRound
                     "Swiss draw is obsolete for consumption on this stage.",
                     ApplicationErrorCodes.DrawObsoleteForConsumption);
             }
+        }
+
+        if (pairingPreview.IsNoSolution)
+        {
+            throw new ApplicationFailureException(
+                $"No complete legal Swiss pairing for round {nextRound}.",
+                ApplicationErrorCodes.SwissRoundGenerationFailure);
         }
 
         if (existingRound is not null)
