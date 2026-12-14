@@ -63,6 +63,20 @@ describe('SwissNextRoundPreviewDialog', () => {
     vi.mocked(generateNextSwissRound).mockReset();
   });
 
+  it('shows LoadingState with accessible preview label while loading', async () => {
+    vi.mocked(getSwissNextRoundPreview).mockImplementation(
+      () => new Promise(() => {}),
+    );
+    renderDialog();
+
+    const status = await screen.findByRole('status');
+    expect(status).toHaveClass('ds-wait');
+    expect(status).toHaveClass('ds-wait--region');
+    expect(status).toHaveTextContent(
+      /Chargement de l'aperçu|Chargement de l’aperçu|Loading.*preview/i,
+    );
+  });
+
   it('uses edit-dialog chrome: subtitle, footer icons, large panel', async () => {
     vi.mocked(getSwissNextRoundPreview).mockResolvedValue(readyPreview);
     renderDialog();

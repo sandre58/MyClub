@@ -1680,10 +1680,7 @@ describe('StructurePhaseOperationalStrip', () => {
           dematerialize: { enabled: true, scope: 'LastSwissRound' },
           swissGenerateNextRound: {
             ready: false,
-            blockerCodes: [
-              'SwissStartPhaseForNextRound',
-              'SwissAwaitingRoundResults',
-            ],
+            blockerCodes: ['SwissStartPhaseForNextRound'],
             nextRoundIndex: 2,
             generatedRoundCount: 1,
             plannedRoundCount: 3,
@@ -1714,8 +1711,8 @@ describe('StructurePhaseOperationalStrip', () => {
         within(matchesSection).getByText(/Démarrez la phase|Start the phase/i),
       ).toBeInTheDocument();
       expect(
-        within(matchesSection).getByText(/résultats du tour en cours/i),
-      ).toBeInTheDocument();
+        within(matchesSection).queryByText(/résultats du tour en cours/i),
+      ).not.toBeInTheDocument();
       expect(
         matchesSection.querySelectorAll(
           '.structure-operational-strip__message-stack',
@@ -1731,7 +1728,7 @@ describe('StructurePhaseOperationalStrip', () => {
       const legendId = generate.getAttribute('aria-describedby');
       expect(legendId).toBeTruthy();
       expect(document.getElementById(legendId!)).toHaveTextContent(
-        /Démarrez la phase|résultats du tour en cours/i,
+        /Démarrez la phase|Start the phase/i,
       );
     });
 

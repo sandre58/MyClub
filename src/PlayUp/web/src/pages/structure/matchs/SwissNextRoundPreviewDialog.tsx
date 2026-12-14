@@ -8,7 +8,7 @@ import { Alert } from '../../../design-system/components/Alert';
 import { Dialog } from '../../../design-system/components/Dialog';
 import { CheckIcon } from '../../../design-system/icons/contentIcons';
 import { CloseIcon } from '../../../design-system/icons/shellIcons';
-import { PendingLabel } from '../../../ui';
+import { LoadingState, PendingLabel } from '../../../ui';
 import { queryKeys } from '../../../queryKeys';
 import { apiErrorLabel } from '../../../i18n/apiErrorLabel';
 import { resolveLifecycleMutationMessage } from '../problems/resolveStructureProblemMessage';
@@ -193,9 +193,10 @@ export function SwissNextRoundPreviewDialog({
       }
     >
       {loading ? (
-        <p className="structure-swiss-preview-dialog__status">
-          {t('fiche.swissNextRoundPreview.loading')}
-        </p>
+        <LoadingState
+          size="region"
+          label={t('fiche.swissNextRoundPreview.loading')}
+        />
       ) : null}
       {previewError ? (
         <Alert tone="danger" role="alert">
