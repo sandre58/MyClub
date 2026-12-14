@@ -122,7 +122,7 @@ public static class AssignSwissDrawCase
                 StageErrorCodes.SwissDrawPairingInvalid);
         }
 
-        var metadata = draw.Resolution.SwissMetadata!.WithManualOrigin(clock.UtcNow);
+        var metadata = SwissDrawResolutionMetadata.WithManualOrigin(clock.UtcNow);
         stage.RecordDrawResolution(draw.Id, DrawResolution.ResolvedSwiss(cases, metadata), clock);
         return true;
     }

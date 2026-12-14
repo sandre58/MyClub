@@ -27,6 +27,8 @@ public static class PublishDraw
     /// <param name="drawId">Draw identity.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="stageMatches">Matches of stage.</param>
+    /// <param name="competition">Owning competition when publishing a Swiss draw.</param>
+    /// <param name="competitionStages">Competition stages when publishing a Swiss draw.</param>
     public static void Execute(
         Stage stage,
         DrawId drawId,

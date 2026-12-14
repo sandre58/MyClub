@@ -68,6 +68,6 @@ public sealed record SwissDrawResolutionMetadata
     /// <summary>
     /// Returns an independent copy with manual origin.
     /// </summary>
-    public SwissDrawResolutionMetadata WithManualOrigin(DateTimeOffset at) =>
+    public static SwissDrawResolutionMetadata WithManualOrigin(DateTimeOffset at) =>
         new(SwissDrawOrigin.Manual, null, at);
 }

@@ -90,7 +90,7 @@ public static class SwissDrawGenerator
         return (cases, metadata);
     }
 
-    private static void Shuffle<T>(IList<T> items, IRandomSource random)
+    private static void Shuffle(List<EntryId> items, IRandomSource random)
     {
         for (var i = items.Count - 1; i > 0; i--)
         {

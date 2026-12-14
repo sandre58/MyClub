@@ -60,11 +60,7 @@ internal static class DrawResolutionJson
                 : [.. resolution.GroupResults.Select(p => new GroupPlacementDocument(p.EntryId.Value, p.GroupId.Value))];
             SwissCaseDocument[]? swissCases = resolution.SwissCases.Count == 0
                 ? null
-                :
-                [
-                    .. resolution.SwissCases.Select(c =>
-                        new SwissCaseDocument(c.CaseKey, c.EntryId?.Value))
-                ];
+                : [.. resolution.SwissCases.Select(c => new SwissCaseDocument(c.CaseKey, c.EntryId?.Value))];
             SwissMetadataDocument? swissMetadata = resolution.SwissMetadata is null
                 ? null
                 : new SwissMetadataDocument(
@@ -94,18 +90,26 @@ internal static class DrawResolutionJson
                         .. (GroupResults ?? []).Select(p =>
                             new GroupDrawPlacement(new EntryId(p.EntryId), new GroupId(p.GroupId)))
                     ]),
-                    DrawResolutionKind.Swiss => DrawResolution.ResolvedSwiss(
-                        [.. (SwissCases ?? []).Select(c =>
-                            new SwissDrawCaseAssignment(c.CaseKey, c.EntryId is null ? null : new EntryId(c.EntryId.Value)))],
-                        SwissMetadata is null
-                            ? throw new InvalidOperationException("Swiss resolution is missing metadata.")
-                            : new SwissDrawResolutionMetadata(
-                                SwissMetadata.Origin,
-                                SwissMetadata.RandomSeed,
-                                SwissMetadata.GeneratedAt)),
+                    DrawResolutionKind.Swiss => ResolveSwiss(),
                     _ => throw new InvalidOperationException("Resolved draw resolution is missing ResolvedKind.")
                 },
                 _ => throw new InvalidOperationException($"Unknown draw resolution state '{State}'.")
             };
+
+        private DrawResolution ResolveSwiss()
+        {
+            if (SwissMetadata is null)
+            {
+                throw new InvalidOperationException("Swiss resolution is missing metadata.");
+            }
+
+            var metadata = new SwissDrawResolutionMetadata(
+                SwissMetadata.Origin,
+                SwissMetadata.RandomSeed,
+                SwissMetadata.GeneratedAt);
+            var cases = (SwissCases ?? []).Select(c =>
+                new SwissDrawCaseAssignment(c.CaseKey, c.EntryId is null ? null : new EntryId(c.EntryId.Value)));
+            return DrawResolution.ResolvedSwiss([.. cases], metadata);
+        }
     }
 }

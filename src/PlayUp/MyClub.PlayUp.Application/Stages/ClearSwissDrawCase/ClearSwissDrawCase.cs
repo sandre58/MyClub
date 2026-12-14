@@ -90,7 +90,7 @@ public static class ClearSwissDrawCase
                     ? new SwissDrawCaseAssignment(caseKey, entryId: null)
                     : assignment)
             .ToList();
-        var metadata = draw.Resolution.SwissMetadata!.WithManualOrigin(clock.UtcNow);
+        var metadata = SwissDrawResolutionMetadata.WithManualOrigin(clock.UtcNow);
         stage.RecordDrawResolution(draw.Id, DrawResolution.ResolvedSwiss(cases, metadata), clock);
         return true;
     }

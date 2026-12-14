@@ -39,6 +39,7 @@ public static class RedoDraw
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">All competition stages (Rerun launch-vacancy guard, feed resolution).</param>
     /// <param name="stageMatches">Matches attached on the stage (opponent coherence); empty when none.</param>
+    /// <param name="competition">Owning competition when redoing a Swiss draw.</param>
     /// <returns>The new draw's identity and generation outcome.</returns>
     public static RedoDrawResult Execute(
         Stage stage,

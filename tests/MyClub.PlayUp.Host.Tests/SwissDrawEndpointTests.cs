@@ -84,20 +84,20 @@ public sealed class SwissDrawEndpointTests(HostPostgresFixture fixture)
             new CreateDrawRequest("Swiss", Intent: null));
         var createdJson = await create.Content.ReadAsStringAsync();
         var createdDrawId = Guid.Parse(
-            System.Text.Json.JsonDocument.Parse(createdJson).RootElement.GetProperty("drawId").GetString()!);
+            System.Text.Json.JsonElement.Parse(createdJson).GetProperty("drawId").GetString()!);
         await client.PostAsync($"/stages/{stageId.Value}/draws/{createdDrawId}/inputs", null);
         var firstGenerate = await client.PostAsync(
             $"/stages/{stageId.Value}/draws/{createdDrawId}/generate",
             null);
         var firstJson = await firstGenerate.Content.ReadAsStringAsync();
         var firstDrawId = Guid.Parse(
-            System.Text.Json.JsonDocument.Parse(firstJson).RootElement.GetProperty("drawId").GetString()!);
+            System.Text.Json.JsonElement.Parse(firstJson).GetProperty("drawId").GetString()!);
         var secondGenerate = await client.PostAsync(
             $"/stages/{stageId.Value}/draws/{firstDrawId}/generate",
             null);
         var secondJson = await secondGenerate.Content.ReadAsStringAsync();
         var secondDrawId = Guid.Parse(
-            System.Text.Json.JsonDocument.Parse(secondJson).RootElement.GetProperty("drawId").GetString()!);
+            System.Text.Json.JsonElement.Parse(secondJson).GetProperty("drawId").GetString()!);
         secondDrawId.Should().NotBe(firstDrawId);
     }
 }
