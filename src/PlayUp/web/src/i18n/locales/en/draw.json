@@ -115,7 +115,7 @@
     "confirmRedo": "This cancels the published draw and generates a new random round 1 draw.",
     "bannerRandom": "Random draw on {{date}}",
     "bannerManual": "Manual placement on {{date}}",
-    "manualForkBanner": "Manual placement replaces the current random preview. Cases already drawn are kept when possible.",
+    "manualForkBanner": "Manual placement replaces the current random preview. Cases already drawn are kept.",
     "gridAria": "Round 1 pairings",
     "emptyCase": "To place",
     "manualShellTitle": "Placement to complete",

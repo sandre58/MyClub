@@ -115,7 +115,7 @@
     "confirmRedo": "Cela annule le tirage publié et génère un nouveau tirage aléatoire pour le tour 1.",
     "bannerRandom": "Tirage aléatoire du {{date}}",
     "bannerManual": "Placement manuel du {{date}}",
-    "manualForkBanner": "Le placement manuel remplace l’aperçu aléatoire en cours. Les cases déjà tirées seront conservées si possible.",
+    "manualForkBanner": "Le placement manuel remplace l’aperçu aléatoire en cours. Les cases déjà tirées seront conservées.",
     "gridAria": "Appariements du tour 1",
     "emptyCase": "À placer",
     "manualShellTitle": "Placement à compléter",
