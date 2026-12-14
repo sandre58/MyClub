@@ -127,11 +127,13 @@ describe('SwissNextRoundPreviewDialog', () => {
     expect(screen.getByText('Team B')).toBeInTheDocument();
     expect(document.querySelector('.draw-slot-rows')).toBeInTheDocument();
     expect(screen.queryByText(/H vs A/i)).not.toBeInTheDocument();
-    expect(
-      document.querySelector(
-        '.structure-swiss-preview-dialog__pairings .ds-match-row__score',
-      ),
-    ).toBeNull();
+    const pairings = document.querySelector(
+      '.structure-swiss-preview-dialog__pairings',
+    )!;
+    expect(pairings.querySelector('.ds-match-row__score')?.textContent).toMatch(
+      /vs/i,
+    );
+    expect(document.querySelector('.ds-match-row--teams-vs')).toBeTruthy();
     expect(
       screen.getByText(
         /Vérifiez les appariements proposés|Review the proposed pairings/i,

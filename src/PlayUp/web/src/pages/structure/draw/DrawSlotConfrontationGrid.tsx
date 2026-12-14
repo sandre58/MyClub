@@ -35,15 +35,19 @@ function sideName(side: SlotConfrontationSide): ReactNode {
   return side.displayName;
 }
 
+function showsSwissStandingMarks(rowVariant: 'draw' | 'teamsOnly' | 'teamsVs') {
+  return rowVariant === 'teamsOnly' || rowVariant === 'teamsVs';
+}
+
 function sideMark(
   side: SlotConfrontationSide,
-  teamsOnly: boolean,
+  rowVariant: 'draw' | 'teamsOnly' | 'teamsVs',
   formatStanding: (rank: number, points: number) => string,
 ): ReactNode {
   if (side.alreadyPlacedLabel) {
     return <AlreadyPlacedStatus label={side.alreadyPlacedLabel} />;
   }
-  if (teamsOnly && side.standing) {
+  if (showsSwissStandingMarks(rowVariant) && side.standing) {
     return (
       <span className="ds-meta structure-swiss-preview-standing-mark">
         {formatStanding(side.standing.rank, side.standing.points)}
@@ -53,8 +57,12 @@ function sideMark(
   return null;
 }
 
-function rowAria(row: SlotConfrontationRow, teamsOnly: boolean): string {
-  if (teamsOnly && !row.sideA.cellState && !row.sideB.cellState) {
+function rowAria(
+  row: SlotConfrontationRow,
+  rowVariant: 'draw' | 'teamsOnly' | 'teamsVs',
+): string {
+  const teamsStyle = rowVariant === 'teamsOnly' || rowVariant === 'teamsVs';
+  if (teamsStyle && !row.sideA.cellState && !row.sideB.cellState) {
     const home = row.sideA.ariaLabel ?? row.sideA.displayName;
     const away = row.sideB.ariaLabel ?? row.sideB.displayName;
     return `${home} vs ${away}`;
@@ -78,33 +86,42 @@ function ConfrontationMatchRow({
   row,
   rowVariant,
   formatStanding,
+  vsLabel,
 }: {
   row: SlotConfrontationRow;
-  rowVariant: 'draw' | 'teamsOnly';
+  rowVariant: 'draw' | 'teamsOnly' | 'teamsVs';
   formatStanding: (rank: number, points: number) => string;
+  vsLabel: string;
 }): ReactElement {
   const teamsOnly = rowVariant === 'teamsOnly';
-  const aside = teamsOnly
-    ? undefined
-    : `${row.sideA.slotKey} vs ${row.sideB.slotKey}`;
+  const teamsVs = rowVariant === 'teamsVs';
+  const aside =
+    teamsOnly || teamsVs
+      ? undefined
+      : `${row.sideA.slotKey} vs ${row.sideB.slotKey}`;
+  const matchVariant = teamsVs
+    ? 'teamsVs'
+    : teamsOnly
+      ? 'teamsOnly'
+      : 'default';
   return (
-    <li aria-label={rowAria(row, teamsOnly)}>
+    <li aria-label={rowAria(row, rowVariant)}>
       <MatchRow
         home={{
           name: sideName(row.sideA),
-          mark: sideMark(row.sideA, teamsOnly, formatStanding),
+          mark: sideMark(row.sideA, rowVariant, formatStanding),
           crest: crestFor(row.sideA),
         }}
         away={{
           name: sideName(row.sideB),
-          mark: sideMark(row.sideB, teamsOnly, formatStanding),
+          mark: sideMark(row.sideB, rowVariant, formatStanding),
           crest: crestFor(row.sideB),
         }}
-        score={row.key}
-        scoreMuted
+        score={teamsVs ? vsLabel : row.key}
+        scoreMuted={!teamsVs}
         aside={aside}
         density="compact"
-        variant={teamsOnly ? 'teamsOnly' : 'default'}
+        variant={matchVariant}
       />
     </li>
   );
@@ -122,7 +139,7 @@ function UnpairedMatchRow({
       <MatchRow
         home={{
           name: sideName(side),
-          mark: sideMark(side, false, formatStanding),
+          mark: sideMark(side, 'draw', formatStanding),
           crest: crestFor(side),
         }}
         away={{ name: '', crest: <span aria-hidden="true" /> }}
@@ -147,10 +164,11 @@ export function DrawSlotConfrontationGrid({
   unpaired?: readonly SlotConfrontationSide[];
   ariaLabel?: string;
   unpairedLabel?: string;
-  /** `draw` shows bracket slot keys and pair index; `teamsOnly` hides them (Swiss preview). */
-  rowVariant?: 'draw' | 'teamsOnly';
+  /** `draw` shows bracket slot keys; `teamsOnly` hides middle cell; `teamsVs` aligns teams with vs. */
+  rowVariant?: 'draw' | 'teamsOnly' | 'teamsVs';
 }): ReactElement {
   const { t } = useTranslation('structure');
+  const { t: tDraw } = useTranslation('draw');
   const formatStanding = useCallback(
     (rank: number, points: number) =>
       formatSwissPreviewStandingLabel(t, rank, points),
@@ -170,6 +188,7 @@ export function DrawSlotConfrontationGrid({
               row={row}
               rowVariant={rowVariant}
               formatStanding={formatStanding}
+              vsLabel={tDraw('vs')}
             />
           ))}
         </ul>

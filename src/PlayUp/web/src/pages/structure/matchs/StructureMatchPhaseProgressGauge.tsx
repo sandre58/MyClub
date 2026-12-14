@@ -75,6 +75,7 @@ export function StructureMatchPhaseProgressGauge({
   layout = 'full',
   phaseStatus,
   swissProgressCaption,
+  exploitationEnumsLegend,
 }: {
   finished: number;
   total: number;
@@ -85,8 +86,11 @@ export function StructureMatchPhaseProgressGauge({
   phaseStatus?: StageStatus;
   /** When set, replaces generic lifecycle copy above the gauge (Swiss guidance). */
   swissProgressCaption?: SwissMatchsGuidanceView | null;
+  /** When set, finishedTotal layout uses this enums attentionSource line as the gauge legend (info tone). */
+  exploitationEnumsLegend?: { id: string; code: string };
 }) {
   const { t } = useTranslation('structure');
+  const { t: tEnums } = useTranslation('enums');
   const closed = matchProgressClosed(finished, cancelled);
   const exploitationGauge = layout === 'finishedTotal';
   const allClosed = matchProgressAllClosed(total, finished, cancelled, open);
@@ -105,7 +109,15 @@ export function StructureMatchPhaseProgressGauge({
     : 'neutral';
 
   let caption: ReactNode;
-  if (swissCaptionText != null) {
+  if (exploitationGauge && exploitationEnumsLegend != null) {
+    caption = (
+      <span id={exploitationEnumsLegend.id}>
+        <StripOperationalMessage kind="info">
+          {tEnums(`attentionSource.${exploitationEnumsLegend.code}`)}
+        </StripOperationalMessage>
+      </span>
+    );
+  } else if (swissCaptionText != null) {
     caption = (
       <StripOperationalMessage
         kind={

@@ -4,7 +4,7 @@ import {
   type UseMutationResult,
 } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { useRef, useState, type RefObject } from 'react';
+import { useId, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
@@ -110,7 +110,14 @@ import {
   formatSwissMatchProgressCaption,
   resolveSwissMatchsGuidance,
 } from '../matchs/swissMatchsGuidance';
-import { StructureSwissGenerateNextRoundBlock } from '../matchs/StructureSwissGenerateNextRoundBlock';
+import {
+  StructureSwissGenerateBlockerMessages,
+  StructureSwissGenerateNextRoundBlock,
+} from '../matchs/StructureSwissGenerateNextRoundBlock';
+import {
+  isSwissAwaitingRoundResultsOnlyBlocker,
+  swissShowsGenerateButtonInCluster,
+} from '../matchs/swissGenerateNextRoundStructure';
 import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDialog';
 import { swissServerBlockersDisplayedInMatchs } from '../matchs/swissGenerateNextRoundStructure';
 import {
@@ -1333,6 +1340,7 @@ function MatchesColumn({
 }) {
   const { t } = useTranslation('structure');
   const { t: tActions } = useTranslation('actions');
+  const swissAwaitingLegendId = useId();
 
   const materialize = stage.materialize;
   const asideMatchsTile = hideSectionHead;
@@ -1670,7 +1678,13 @@ function MatchesColumn({
               const disabled =
                 !matchProductionDematerializeEnabled(stage) ||
                 dematerializeMutation.isPending;
-              const iconOnly = showMaterializeCta;
+              const swissGenerateInCluster =
+                swissShowsGenerateButtonInCluster(stage);
+              const iconOnly =
+                showMaterializeCta ||
+                (stage.formatKind === 'Swiss' &&
+                  swissGenerateInCluster &&
+                  showDematerializeCta);
               const button = (
                 <button
                   type="button"
@@ -1695,21 +1709,29 @@ function MatchesColumn({
                   )}
                 </button>
               );
-              return disabled && dematerializeDisabledTitle ? (
-                <Tooltip content={dematerializeDisabledTitle}>
-                  <span
-                    className={
-                      iconOnly
-                        ? 'structure-operational-tile__action-wrap structure-operational-strip__dematerialize-icon-wrap'
-                        : 'structure-operational-tile__action-wrap structure-operational-strip__dematerialize-full-wrap'
-                    }
-                  >
-                    {button}
-                  </span>
-                </Tooltip>
-              ) : (
-                button
-              );
+              const tooltipContent =
+                stage.formatKind === 'Swiss' && iconOnly
+                  ? dematerializeTitle
+                  : dematerializeDisabledTitle;
+              if (iconOnly && tooltipContent) {
+                return (
+                  <Tooltip content={tooltipContent}>
+                    <span className="structure-operational-tile__action-wrap structure-operational-strip__dematerialize-icon-wrap">
+                      {button}
+                    </span>
+                  </Tooltip>
+                );
+              }
+              if (disabled && dematerializeDisabledTitle) {
+                return (
+                  <Tooltip content={dematerializeDisabledTitle}>
+                    <span className="structure-operational-tile__action-wrap structure-operational-strip__dematerialize-full-wrap">
+                      {button}
+                    </span>
+                  </Tooltip>
+                );
+              }
+              return button;
             })()
           : null}
       </>
@@ -1784,17 +1806,40 @@ function MatchesColumn({
       ) : null;
   } else {
     const progress = stage.lifecycle?.matchProgress;
+    const swissAwaitingOnGauge = isSwissAwaitingRoundResultsOnlyBlocker(stage);
+    const swissOmitBlockers = swissAwaitingOnGauge
+      ? (['SwissAwaitingRoundResults'] as const)
+      : [];
     const swissProgressCaption =
       stage.formatKind === 'Swiss' &&
-      !swissServerBlockersDisplayedInMatchs(stage)
+      !swissServerBlockersDisplayedInMatchs(stage) &&
+      !swissAwaitingOnGauge
         ? resolveSwissMatchsGuidance(stage)
         : null;
+    const swissGenerateInCluster = swissShowsGenerateButtonInCluster(stage);
+    const swissDualRow =
+      stage.formatKind === 'Swiss' &&
+      showDematerializeCta &&
+      asideStripContent.showSwissNextRoundCluster &&
+      swissGenerateInCluster;
     const swissNextRoundBlock = asideStripContent.showSwissNextRoundCluster ? (
       <StructureSwissGenerateNextRoundBlock
         stage={stage}
         onOpenPreview={onOpenSwissPreview}
+        dualRowEmbed={swissDualRow}
+        omitBlockerCodes={swissOmitBlockers}
+        disabledButtonDescribedBy={
+          swissAwaitingOnGauge ? swissAwaitingLegendId : null
+        }
       />
     ) : null;
+    const swissBlockerMessages =
+      asideStripContent.showSwissNextRoundCluster && swissDualRow ? (
+        <StructureSwissGenerateBlockerMessages
+          stage={stage}
+          omitBlockerCodes={swissOmitBlockers}
+        />
+      ) : null;
     const exploitationGauge =
       asideStripContent.showExploitationProgress && progress ? (
         <StructureMatchPhaseProgressGauge
@@ -1805,6 +1850,14 @@ function MatchesColumn({
           layout="finishedTotal"
           phaseStatus={stage.status}
           swissProgressCaption={swissProgressCaption}
+          exploitationEnumsLegend={
+            swissAwaitingOnGauge
+              ? {
+                  id: swissAwaitingLegendId,
+                  code: 'SwissAwaitingRoundResults',
+                }
+              : undefined
+          }
         />
       ) : null;
 
@@ -1816,18 +1869,30 @@ function MatchesColumn({
           {asideCompactProblemSlot}
           {productionErrors}
           {exploitationGauge}
-          {swissNextRoundBlock}
-          {productionLeadingActions ? (
-            <div
-              className={
-                showMaterializeCta && showDematerializeCta
-                  ? 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual'
-                  : 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile'
-              }
-            >
-              {productionLeadingActions}
-            </div>
-          ) : null}
+          {swissDualRow ? (
+            <>
+              <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual">
+                {swissNextRoundBlock}
+                {productionLeadingActions}
+              </div>
+              {swissBlockerMessages}
+            </>
+          ) : (
+            <>
+              {swissNextRoundBlock}
+              {productionLeadingActions ? (
+                <div
+                  className={
+                    showMaterializeCta && showDematerializeCta
+                      ? 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual'
+                      : 'structure-operational-strip__production-actions structure-operational-strip__production-actions--tile'
+                  }
+                >
+                  {productionLeadingActions}
+                </div>
+              ) : null}
+            </>
+          )}
           {asidePrerequisiteSlot}
           {followUpMessage}
         </>

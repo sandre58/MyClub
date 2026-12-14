@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
 import { resolveAsideMatchsStripContent } from './structureMatchsSectionUi';
+import { isSwissAwaitingRoundResultsOnlyBlocker } from './swissGenerateNextRoundStructure';
 
 const baseStage = (
   overrides: Partial<StructureStageHubSummary> = {},
@@ -64,5 +65,44 @@ describe('swiss server blocker vs guidance priority', () => {
 
     expect(content.showSwissNextRoundCluster).toBe(true);
     expect(content.showSwissGuidanceOnly).toBe(false);
+  });
+});
+
+describe('isSwissAwaitingRoundResultsOnlyBlocker', () => {
+  it('is true when Running Swiss has a single awaiting-results blocker', () => {
+    expect(
+      isSwissAwaitingRoundResultsOnlyBlocker(
+        baseStage({
+          status: 'Running',
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: ['SwissAwaitingRoundResults'],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it('is false when another blocker is present', () => {
+    expect(
+      isSwissAwaitingRoundResultsOnlyBlocker(
+        baseStage({
+          status: 'Running',
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: [
+              'SwissAwaitingRoundResults',
+              'SwissPhaseRosterIncomplete',
+            ],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+        }),
+      ),
+    ).toBe(false);
   });
 });

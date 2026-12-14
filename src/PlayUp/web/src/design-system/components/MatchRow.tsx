@@ -27,11 +27,17 @@ export function MatchRow({
   scoreMuted?: boolean;
   /** Optional compact type. Omitted density keeps the default row. */
   density?: 'compact';
-  /** Teams-only rows omit score and aside (e.g. Swiss next-round preview). */
-  variant?: 'default' | 'teamsOnly';
+  /** Teams-only rows omit score and aside; teamsVs shows aligned teams with a vs cell. */
+  variant?: 'default' | 'teamsOnly' | 'teamsVs';
 }) {
   const teamsOnly = variant === 'teamsOnly';
-  const classes = ['ds-match-row', to && 'ds-interactive-row', className]
+  const teamsVs = variant === 'teamsVs';
+  const classes = [
+    'ds-match-row',
+    teamsVs && 'ds-match-row--teams-vs',
+    to && 'ds-interactive-row',
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
   const body = (
@@ -45,11 +51,11 @@ export function MatchRow({
       {teamsOnly ? null : (
         <span
           className={
-            scoreMuted
+            teamsVs || scoreMuted
               ? 'ds-match-row__score'
               : 'ds-match-row__score ds-num ds-num-row-score'
           }
-          data-muted={scoreMuted ? 'true' : undefined}
+          data-muted={teamsVs || scoreMuted ? 'true' : undefined}
         >
           {score}
         </span>
@@ -61,7 +67,7 @@ export function MatchRow({
         {away.mark}
       </span>
 
-      {teamsOnly ? null : aside ? (
+      {teamsOnly || teamsVs ? null : aside ? (
         <span className="ds-match-row__aside">{aside}</span>
       ) : (
         <span

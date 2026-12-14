@@ -144,6 +144,10 @@
   min-height: 2.5rem;
 }
 
+.ds-match-row--teams-vs {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
 .ds-match-row + .ds-match-row {
   border-top: var(--border-width) solid var(--color-border);
 }

@@ -224,7 +224,7 @@ export function SwissNextRoundPreviewDialog({
               standingSuffix,
             )}
             ariaLabel={t('fiche.swissNextRoundPreview.pairingsAria')}
-            rowVariant="teamsOnly"
+            rowVariant="teamsVs"
           />
           {preview.bye ? (
             <p className="structure-swiss-preview-dialog__bye">

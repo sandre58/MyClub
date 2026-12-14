@@ -1662,6 +1662,105 @@ describe('StructurePhaseOperationalStrip', () => {
       ).not.toBeInTheDocument();
     });
 
+    it('shows awaiting-results legend on Terminés gauge with brand tone only', () => {
+      renderMatchesStrip(
+        {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          swissRoundCount: 3,
+          matchdayCount: 2,
+          materialize: undefined,
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: ['SwissAwaitingRoundResults'],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'CompleteStage', enabled: false },
+            matchProgress: {
+              total: 4,
+              finished: 2,
+              open: 2,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
+        'Running',
+      );
+
+      const matchesSection = document.getElementById('operational-matchs')!;
+      expect(
+        within(matchesSection).getByText(/résultats du tour en cours/i),
+      ).toBeInTheDocument();
+      expect(
+        within(matchesSection).queryByRole('status'),
+      ).not.toBeInTheDocument();
+      const generate = within(matchesSection).getByRole('button', {
+        name: /Générer le tour 2 \/ 3/i,
+      });
+      expect(generate).toHaveAttribute('aria-describedby');
+      const legendId = generate.getAttribute('aria-describedby');
+      expect(
+        matchesSection.querySelector(`#${CSS.escape(legendId!)}`),
+      ).toHaveTextContent(/résultats du tour en cours/i);
+    });
+
+    it('places Swiss generate and dematerialize on one dual row when both are available', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          swissRoundCount: 3,
+          matchdayCount: 2,
+          materialize: undefined,
+          matchProductionPresentation: undefined,
+          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          swissGenerateNextRound: {
+            ready: true,
+            blockerCodes: [],
+            nextRoundIndex: 3,
+            generatedRoundCount: 2,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'CompleteStage', enabled: false },
+            matchProgress: {
+              total: 4,
+              finished: 4,
+              open: 0,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
+      });
+
+      const dual = document.querySelector(
+        '.structure-operational-strip__production-actions--tile-dual',
+      );
+      expect(dual).toBeTruthy();
+      expect(
+        within(dual as HTMLElement).getByRole('button', {
+          name: /Générer le tour 3 \/ 3/i,
+        }),
+      ).toBeInTheDocument();
+      expect(
+        within(dual as HTMLElement).getByRole('button', {
+          name: /Retirer le dernier tour/i,
+        }),
+      ).toBeInTheDocument();
+    });
+
     it('places Swiss generate CTA under the Terminés counter without round progress line', async () => {
       vi.mocked(getSwissNextRoundPreview).mockResolvedValue({
         ready: true,
