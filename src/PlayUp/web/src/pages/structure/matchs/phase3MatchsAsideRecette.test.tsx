@@ -299,7 +299,7 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
     expect(stripHasUsefulProductionBody(section)).toBe(true);
   });
 
-  it('5 — Swiss Ready (seed swiss-ready): generate cluster aside body, no classic production', () => {
+  it('5 — Swiss Ready (seed swiss-ready): guidance before round 1, no generate-next cluster', () => {
     const stage = baseStage({
       formatKind: 'Swiss',
       swissRoundCount: 3,
@@ -317,11 +317,16 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
     renderAsideStrip(stage, 'Ready');
     const section = matchsSection()!;
     expect(
-      within(section).getByRole('button', { name: /Générer le tour 1 \/ 3/i }),
-    ).toBeInTheDocument();
+      within(section).queryByRole('button', {
+        name: /Générer le tour 1 \/ 3/i,
+      }),
+    ).not.toBeInTheDocument();
     expect(
       within(section).queryByRole('button', { name: /Créer les matchs/i }),
     ).not.toBeInTheDocument();
+    expect(
+      within(section).getByText(/Aucun tour généré pour le moment/i),
+    ).toBeInTheDocument();
     expect(stripHasUsefulProductionBody(section)).toBe(true);
   });
 

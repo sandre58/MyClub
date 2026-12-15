@@ -322,6 +322,9 @@ export function StructurePhaseOperationalStrip({
   const swissPreviewReturnRef = useRef<HTMLElement | null>(null);
 
   const openSwissPreview = (returnFocusRef: RefObject<HTMLElement | null>) => {
+    if ((stage.swissGenerateNextRound?.generatedRoundCount ?? 0) < 1) {
+      return;
+    }
     swissPreviewReturnRef.current = returnFocusRef.current;
     setSwissPreviewOpen(true);
   };
@@ -541,7 +544,7 @@ export function StructurePhaseOperationalStrip({
           }
           message={
             dematerializeScope === 'LastSwissRound'
-              ? t('fiche.dematerialize.hintLastSwissRound')
+              ? `${t('fiche.dematerialize.hintLastSwissRound')} ${t('fiche.dematerialize.scheduleClearedWarning')}`
               : t('fiche.dematerialize.hintFullPhase')
           }
           confirmLabel={

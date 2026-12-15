@@ -29,7 +29,7 @@ const baseStage = (
 });
 
 describe('swiss server blocker vs guidance priority', () => {
-  it('shows generate cluster on Ready when hub exposes swissGenerateNextRound', () => {
+  it('hides generate cluster on Ready when round 1 is not generated yet', () => {
     const content = resolveAsideMatchsStripContent(
       baseStage({
         status: 'Ready',
@@ -44,8 +44,7 @@ describe('swiss server blocker vs guidance priority', () => {
       null,
     );
 
-    expect(content.showSwissNextRoundCluster).toBe(true);
-    expect(content.showSwissGuidanceOnly).toBe(false);
+    expect(content.showSwissNextRoundCluster).toBe(false);
   });
 
   it('shows server blockers in cluster instead of browser guidance when Running not ready', () => {

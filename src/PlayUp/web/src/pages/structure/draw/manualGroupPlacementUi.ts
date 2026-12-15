@@ -633,6 +633,16 @@ export function canShowManualPlacementTargetMenu(
         isSchematicPlacePlaceable(place),
     );
   }
+  if (stage.formatKind === 'Swiss') {
+    if (cases == null) {
+      return true;
+    }
+    return cases.some(
+      (place) =>
+        place.formPosition.kind === 'CupSlot' &&
+        isSchematicPlacePlaceable(place),
+    );
+  }
   return false;
 }
 

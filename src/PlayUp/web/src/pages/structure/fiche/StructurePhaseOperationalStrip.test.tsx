@@ -1973,14 +1973,17 @@ describe('StructurePhaseOperationalStrip', () => {
 
       const matchesSection = document.getElementById('operational-matchs')!;
       expect(
-        within(matchesSection).getByRole('button', {
+        within(matchesSection).queryByRole('button', {
           name: /Générer le tour 1 \/ 3/i,
         }),
-      ).toBeInTheDocument();
+      ).not.toBeInTheDocument();
       expect(
-        within(matchesSection).getByTestId(
+        within(matchesSection).queryByTestId(
           'structure-swiss-generate-next-round',
         ),
+      ).not.toBeInTheDocument();
+      expect(
+        within(matchesSection).getByText(/Aucun tour généré pour le moment/i),
       ).toBeInTheDocument();
     });
 

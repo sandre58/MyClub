@@ -20,6 +20,7 @@ type MatchHubView = {
 };
 
 const CUP_COMPOSITION_COMPLETE_NAME = 'Coupe — composition complète';
+const SWISS_READY_DISPLAY_NAME = 'Suisse Ready';
 const RECETTE_G1_GROUPS_NAME = 'RECETTE G1 — Groups 0/6 actionable';
 
 type StructureView = {
@@ -81,6 +82,26 @@ export async function findRecetteG1GroupsCompetition(
   if (!hit) {
     throw new Error(
       `Competition "${RECETTE_G1_GROUPS_NAME}" not found. Seed with DevRunner: --reset --scenarios structure-materialize-recette`,
+    );
+  }
+  return hit;
+}
+
+export async function findSwissReadyCompetition(
+  request: APIRequestContext,
+): Promise<CompetitionListItem> {
+  const response = await request.get(`${playUpApiBase()}/competitions`);
+  if (!response.ok()) {
+    throw new Error(
+      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+    );
+  }
+
+  const list = (await response.json()) as CompetitionListItem[];
+  const hit = list.find((c) => c.name === SWISS_READY_DISPLAY_NAME);
+  if (!hit) {
+    throw new Error(
+      `Competition "${SWISS_READY_DISPLAY_NAME}" not found. Seed with DevRunner: --reset --scenarios swiss-ready`,
     );
   }
   return hit;
@@ -1586,6 +1607,60 @@ export async function findFixtureMatchIds(
   return fixture.attachments
     .sort((a, b) => a.legIndex - b.legIndex)
     .map((attachment) => attachment.matchId);
+}
+
+/**
+ * Ensures Swiss Ready has draw rules and no active/partial draw (E2E reset).
+ * Composition is already full from the swiss-ready seed.
+ */
+export async function ensureSwissDrawPending(
+  request: APIRequestContext,
+): Promise<{ competitionId: string; stageId: string }> {
+  const competition = await findSwissReadyCompetition(request);
+  const stageId = await getPrimaryStageId(request, competition.id);
+  const drawRules = await request.put(
+    `${playUpApiBase()}/stages/${stageId}/regulation/draw-rules`,
+    { data: { clear: false, mode: 'Random' } },
+  );
+  if (!drawRules.ok()) {
+    const body = await drawRules.text();
+    throw new Error(`PUT draw-rules failed (${drawRules.status()}): ${body}`);
+  }
+
+  const before = await getStageOverview(request, stageId);
+  for (const draw of before.draws ?? []) {
+    if (draw.status === 'Cancelled') {
+      continue;
+    }
+    await request.post(
+      `${playUpApiBase()}/stages/${stageId}/draws/${draw.id}/cancel`,
+    );
+  }
+
+  return { competitionId: competition.id, stageId };
+}
+
+export async function expectSwissEntrySchematicSlots(
+  request: APIRequestContext,
+  stageId: string,
+): Promise<void> {
+  const response = await request.get(
+    `${playUpApiBase()}/stages/${stageId}/schematic`,
+  );
+  if (!response.ok()) {
+    const body = await response.text();
+    throw new Error(`GET schematic failed (${response.status()}): ${body}`);
+  }
+  const schematic = (await response.json()) as {
+    cases: { formPosition: { kind: string } }[];
+    connections: unknown[];
+  };
+  if (!schematic.cases.some((c) => c.formPosition.kind === 'CupSlot')) {
+    throw new Error('Swiss schematic expected CupSlot cases');
+  }
+  if (schematic.connections.length < 1) {
+    throw new Error('Swiss schematic expected entry-round connections');
+  }
 }
 
 async function readFirstTwoLegFixture(

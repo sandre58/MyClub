@@ -16,9 +16,16 @@ export function swissGenerateDisplayedBlockers(
 export function swissGenerateNextRoundClusterVisible(
   stage: StructureStageHubSummary,
 ): boolean {
+  const readiness = stage.swissGenerateNextRound;
+  if (readiness == null) {
+    return false;
+  }
+  // Round 1 is created from entry cases (materialize), not GenerateNextRound.
+  if ((readiness.generatedRoundCount ?? 0) < 1) {
+    return false;
+  }
   return (
     stage.formatKind === 'Swiss' &&
-    stage.swissGenerateNextRound != null &&
     (stage.status === 'Ready' ||
       stage.status === 'Running' ||
       stage.status === 'Suspended')
