@@ -21,6 +21,8 @@ type MatchHubView = {
 
 const CUP_COMPOSITION_COMPLETE_NAME = 'Coupe — composition complète';
 const SWISS_READY_DISPLAY_NAME = 'Suisse Ready';
+/** Host CI may omit swiss-ready DevRunner seed — tests create this Draft Swiss 8 fixture via API. */
+const SWISS_E2E_TOUR_ONE_FIXTURE_NAME = 'E2E — Swiss tour 1 (Host API)';
 const RECETTE_G1_GROUPS_NAME = 'RECETTE G1 — Groups 0/6 actionable';
 
 type StructureView = {
@@ -85,6 +87,128 @@ export async function findRecetteG1GroupsCompetition(
     );
   }
   return hit;
+}
+
+let swissTourOneFixtureCompetitionId: string | null = null;
+
+type StructureWire = {
+  format: { primaryStageId?: string | null };
+  participants: { entries: { entryId: string }[] };
+};
+
+async function findCompetitionByName(
+  request: APIRequestContext,
+  name: string,
+): Promise<CompetitionListItem | null> {
+  const response = await request.get(`${playUpApiBase()}/competitions`);
+  if (!response.ok()) {
+    throw new Error(
+      `GET /competitions failed (${response.status()}). Is Host running at ${playUpApiBase()}?`,
+    );
+  }
+  const list = (await response.json()) as CompetitionListItem[];
+  return list.find((c) => c.name === name) ?? null;
+}
+
+/**
+ * Draft Swiss 8×3 with draw rules and full composition — no dependency on DevRunner swiss-ready.
+ */
+export async function ensureSwissTourOneHostFixture(
+  request: APIRequestContext,
+): Promise<{ competitionId: string; stageId: string }> {
+  if (swissTourOneFixtureCompetitionId != null) {
+    const stageId = await getPrimaryStageId(
+      request,
+      swissTourOneFixtureCompetitionId,
+    );
+    return {
+      competitionId: swissTourOneFixtureCompetitionId,
+      stageId,
+    };
+  }
+
+  let competition = await findCompetitionByName(
+    request,
+    SWISS_E2E_TOUR_ONE_FIXTURE_NAME,
+  );
+  if (competition == null) {
+    const create = await request.post(`${playUpApiBase()}/competitions`, {
+      data: { name: SWISS_E2E_TOUR_ONE_FIXTURE_NAME },
+    });
+    if (!create.ok()) {
+      const body = await create.text();
+      throw new Error(
+        `POST /competitions failed (${create.status()}): ${body}`,
+      );
+    }
+    competition = (await create.json()) as CompetitionListItem;
+  }
+
+  const competitionId = competition.id;
+  let structure = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!structure.ok()) {
+    const body = await structure.text();
+    throw new Error(`GET structure failed (${structure.status()}): ${body}`);
+  }
+  let view = (await structure.json()) as StructureWire;
+  const teamTarget = 8;
+  while ((view.participants?.entries?.length ?? 0) < teamTarget) {
+    const index = (view.participants?.entries?.length ?? 0) + 1;
+    const add = await request.post(
+      `${playUpApiBase()}/competitions/${competitionId}/entries`,
+      { data: { displayName: `Swiss team ${index}` } },
+    );
+    if (!add.ok()) {
+      const body = await add.text();
+      throw new Error(`POST entry failed (${add.status()}): ${body}`);
+    }
+    view = (await add.json()) as StructureWire;
+  }
+
+  const configure = await request.post(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+    {
+      data: {
+        format: 'Swiss',
+        swissRoundCount: 3,
+        swissTeamCount: teamTarget,
+      },
+    },
+  );
+  if (!configure.ok()) {
+    const body = await configure.text();
+    throw new Error(`POST structure failed (${configure.status()}): ${body}`);
+  }
+  const configured = (await configure.json()) as { structure?: StructureWire };
+  view = configured.structure ?? (configured as unknown as StructureWire);
+  const stageId = view.format.primaryStageId;
+  if (stageId == null || stageId.length === 0) {
+    throw new Error('Swiss fixture missing primaryStageId after configure');
+  }
+
+  const entryIds = view.participants.entries.map((row) => row.entryId);
+  const affect = await request.put(
+    `${playUpApiBase()}/stages/${stageId}/affectation`,
+    { data: { entryIds } },
+  );
+  if (!affect.ok()) {
+    const body = await affect.text();
+    throw new Error(`PUT affectation failed (${affect.status()}): ${body}`);
+  }
+
+  const drawRules = await request.put(
+    `${playUpApiBase()}/stages/${stageId}/draw-rules`,
+    { data: { clear: false, mode: 'Random' } },
+  );
+  if (!drawRules.ok()) {
+    const body = await drawRules.text();
+    throw new Error(`PUT draw-rules failed (${drawRules.status()}): ${body}`);
+  }
+
+  swissTourOneFixtureCompetitionId = competitionId;
+  return { competitionId, stageId };
 }
 
 export async function findSwissReadyCompetition(
@@ -1616,16 +1740,7 @@ export async function findFixtureMatchIds(
 export async function ensureSwissDrawPending(
   request: APIRequestContext,
 ): Promise<{ competitionId: string; stageId: string }> {
-  const competition = await findSwissReadyCompetition(request);
-  const stageId = await getPrimaryStageId(request, competition.id);
-  const drawRules = await request.put(
-    `${playUpApiBase()}/stages/${stageId}/regulation/draw-rules`,
-    { data: { clear: false, mode: 'Random' } },
-  );
-  if (!drawRules.ok()) {
-    const body = await drawRules.text();
-    throw new Error(`PUT draw-rules failed (${drawRules.status()}): ${body}`);
-  }
+  const { competitionId, stageId } = await ensureSwissTourOneHostFixture(request);
 
   const before = await getStageOverview(request, stageId);
   for (const draw of before.draws ?? []) {
@@ -1637,7 +1752,7 @@ export async function ensureSwissDrawPending(
     );
   }
 
-  return { competitionId: competition.id, stageId };
+  return { competitionId, stageId };
 }
 
 export async function expectSwissEntrySchematicSlots(

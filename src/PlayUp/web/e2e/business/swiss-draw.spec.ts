@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
 import {
   ensureSwissDrawPending,
+  ensureSwissTourOneHostFixture,
   expectSwissEntrySchematicSlots,
-  findSwissReadyCompetition,
-  getPrimaryStageId,
   runCupSlotDrawPublishAndApply,
 } from './hostSeed';
 
@@ -17,16 +16,14 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
   test('API — schematic exposes CupSlot cases and entry connections', async ({
     request,
   }) => {
-    const competition = await findSwissReadyCompetition(request);
-    const stageId = await getPrimaryStageId(request, competition.id);
+    const { stageId } = await ensureSwissTourOneHostFixture(request);
     await expectSwissEntrySchematicSlots(request, stageId);
   });
 
   test('Draw — Slot kind publish and apply (Swiss Ready)', async ({
     request,
   }) => {
-    const competition = await findSwissReadyCompetition(request);
-    const stageId = await getPrimaryStageId(request, competition.id);
+    const { stageId } = await ensureSwissDrawPending(request);
     await runCupSlotDrawPublishAndApply(request, stageId);
   });
 
@@ -34,8 +31,8 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
     page,
     request,
   }) => {
-    const competition = await findSwissReadyCompetition(request);
-    await page.goto(`/competitions/${competition.id}/structure`);
+    const { competitionId } = await ensureSwissTourOneHostFixture(request);
+    await page.goto(`/competitions/${competitionId}/structure`);
     await expect(
       page.locator('.regulation-schematic--swiss-pairs'),
     ).toBeVisible();
