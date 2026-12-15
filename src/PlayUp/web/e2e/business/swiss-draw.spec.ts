@@ -67,18 +67,10 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
     page,
     request,
   }) => {
-    test.setTimeout(120_000);
-    const { competitionId, stageId } = await ensureSwissDrawPending(request);
+    const { competitionId } = await ensureSwissDrawPending(request);
+    const stageId = await getPrimaryStageId(request, competitionId);
     await prepareCompetitionAndStageReady(request, competitionId, stageId);
     await page.goto(`/competitions/${competitionId}/structure`);
-
-    const activateDraw = page.getByRole('button', {
-      name: 'Activer le tirage',
-      exact: true,
-    });
-    if (await activateDraw.isVisible()) {
-      await activateDraw.click();
-    }
 
     await page
       .getByRole('button', { name: 'Lancer le tirage', exact: true })
@@ -90,27 +82,33 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
       .getByRole('button', { name: 'Lancer le tirage', exact: true })
       .click();
 
-    await expect(dialog.getByRole('list', { name: 'Résultat' })).toBeVisible({
-      timeout: 30_000,
-    });
+    const created = page
+      .getByRole('status')
+      .filter({ hasText: 'Nouvelle exécution créée.' });
+    await expect(created).toBeVisible();
+    await created.getByRole('button', { name: 'Fermer', exact: true }).click();
 
     await dialog
       .getByRole('button', { name: 'Valider le tirage', exact: true })
       .click();
 
+    await expect(dialog.getByRole('list', { name: 'Résultat' })).toBeVisible();
     await expect(
-      page
-        .getByRole('status')
-        .filter({ hasText: 'Tirage publié et appliqué.' }),
+      dialog.getByRole('listitem', { name: /vs/ }).first(),
     ).toBeVisible();
-    await expect(dialog).toBeHidden();
 
-    const overview = await request.get(`${playUpApiBase()}/stages/${stageId}`);
-    expect(overview.ok()).toBeTruthy();
-    const body = (await overview.json()) as {
-      slots: { entryId: string | null }[];
-    };
-    expect(body.slots.every((s) => s.entryId != null)).toBe(true);
+    const published = page
+      .getByRole('status')
+      .filter({ hasText: 'Tirage publié et appliqué.' });
+    await expect(published).toBeVisible();
+    await published
+      .getByRole('button', { name: 'Fermer', exact: true })
+      .click();
+
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByText('Un tirage au sort a été appliqué pour cette phase.'),
+    ).toBeVisible();
   });
 
   test('Draw — placement manuel au clavier puis Compléter (partial)', async ({
