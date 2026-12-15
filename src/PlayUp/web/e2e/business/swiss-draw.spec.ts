@@ -211,9 +211,19 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
     await expect(page.getByText(/En cours/i).first()).toBeVisible({
       timeout: 15_000,
     });
+    const removeRound = page.getByRole('button', {
+      name: /Retirer le dernier tour/i,
+    });
+    await expect(removeRound).toBeVisible();
+    await expect(removeRound).toBeDisabled();
+    await removeRound.hover();
     await expect(
-      page.getByRole('button', { name: /Retirer le dernier tour/i }),
-    ).toHaveCount(0);
+      page
+        .getByRole('tooltip')
+        .getByText(
+          /Annuler le démarrage \(retour à Prête\), puis retirer le tour/i,
+        ),
+    ).toBeVisible();
   });
 });
 

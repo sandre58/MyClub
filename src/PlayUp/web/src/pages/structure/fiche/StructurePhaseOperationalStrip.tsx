@@ -1711,22 +1711,21 @@ function MatchesColumn({
                 </button>
               );
               const tooltipContent =
-                stage.formatKind === 'Swiss' && iconOnly
-                  ? dematerializeTitle
-                  : dematerializeDisabledTitle;
-              if (iconOnly && tooltipContent) {
+                disabled && dematerializeDisabledTitle
+                  ? dematerializeDisabledTitle
+                  : iconOnly
+                    ? dematerializeTitle
+                    : dematerializeDisabledTitle;
+              if (tooltipContent && (iconOnly || disabled)) {
                 return (
                   <Tooltip content={tooltipContent}>
-                    <span className="structure-operational-tile__action-wrap structure-operational-strip__dematerialize-icon-wrap">
-                      {button}
-                    </span>
-                  </Tooltip>
-                );
-              }
-              if (disabled && dematerializeDisabledTitle) {
-                return (
-                  <Tooltip content={dematerializeDisabledTitle}>
-                    <span className="structure-operational-tile__action-wrap structure-operational-strip__dematerialize-full-wrap">
+                    <span
+                      className={
+                        iconOnly
+                          ? 'structure-operational-tile__action-wrap structure-operational-strip__dematerialize-icon-wrap'
+                          : 'structure-operational-tile__action-wrap structure-operational-strip__dematerialize-full-wrap'
+                      }
+                    >
                       {button}
                     </span>
                   </Tooltip>

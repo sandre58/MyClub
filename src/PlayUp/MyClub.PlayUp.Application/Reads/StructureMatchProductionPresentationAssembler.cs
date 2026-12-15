@@ -135,16 +135,25 @@ internal static class StructureMatchProductionPresentationAssembler
         }
 
         var frozenPartial = TryResolveFrozenPartial(presentation, materialize, primary);
-        var dematerializeOnExploitation = dematerializeAction switch
+        StructureMatchProductionDematerializeActionDto dematerializeOnExploitation;
+        if (dematerializeAction is { Visible: true, Enabled: true })
         {
-            { Visible: true, Enabled: true } => dematerializeAction,
-            {
-                Visible: true,
-                Enabled: false,
-                DisabledReason: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning,
-            } => dematerializeAction,
-            _ => dematerializeAction with { Visible = false },
-        };
+            dematerializeOnExploitation = dematerializeAction;
+        }
+        else if (dematerializeAction is
+        {
+            Visible: true,
+            Enabled: false,
+            DisabledReason: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning,
+        })
+        {
+            dematerializeOnExploitation = dematerializeAction;
+        }
+        else
+        {
+            dematerializeOnExploitation = dematerializeAction with { Visible = false };
+        }
+
         return (
             false,
             frozenPartial,
