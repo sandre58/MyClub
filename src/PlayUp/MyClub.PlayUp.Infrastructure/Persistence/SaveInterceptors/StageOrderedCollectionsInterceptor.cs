@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 /// Domain remains the source of truth; Slots / DirectAssignments / MatchPlacements have natural keys and need no sort_order sync.
 /// Draw/Penalty sort_order sync is independent of Groups/Rounds/Matchdays/Fixtures (shared helper only).
 /// </summary>
-internal sealed class StageOrderedCollectionsInterceptor : SaveChangesInterceptor
+internal sealed class StageOrderedCollectionsInterceptor : SaveChangesInterceptor, IMaterializationInterceptor
 {
     /// <inheritdoc />
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -36,6 +36,27 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
         return ValueTask.FromResult(result);
     }
 
+    /// <inheritdoc />
+    public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
+    {
+        if (entity is Stage stage)
+        {
+            // Entry() during materialization tracks the instance before EF does and leaves it detached.
+            stage.RehydrateSwissTeamCount(materializationData.GetPropertyValue<int?>("SwissTeamCount"));
+        }
+
+        return entity;
+    }
+
+    /// <summary>
+    /// Instances are stateless. EF caches its internal service provider by singleton-interceptor identity,
+    /// and tests construct a new instance per context.
+    /// </summary>
+    public override bool Equals(object? obj) => obj is StageOrderedCollectionsInterceptor;
+
+    /// <inheritdoc />
+    public override int GetHashCode() => typeof(StageOrderedCollectionsInterceptor).GetHashCode();
+
     private static void Sync(DbContext? context)
     {
         if (context is null)
@@ -50,6 +71,9 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
 
         foreach (var stage in stages)
         {
+            var teamCount = context.Entry(stage).Property<int?>("SwissTeamCount");
+            teamCount.CurrentValue = stage.SwissSettings?.TeamCount;
+
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetGroups(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetRounds(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetMatchdays(stage));

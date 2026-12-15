@@ -29,7 +29,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
 
     private const string SlotsEntryUniqueMigration = "20261123220016_AddSlotsStageEntryDeferrableUnique";
 
-    private const string LatestSlotsUniquenessMigration = "20261130181000_SlotsPerRoundEntryUnique";
+    private const string LatestSlotsUniquenessMigration = "20261215083852_AddSwissTeamCount";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
