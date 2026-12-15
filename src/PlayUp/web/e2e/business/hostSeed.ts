@@ -1740,7 +1740,8 @@ export async function findFixtureMatchIds(
 export async function ensureSwissDrawPending(
   request: APIRequestContext,
 ): Promise<{ competitionId: string; stageId: string }> {
-  const { competitionId, stageId } = await ensureSwissTourOneHostFixture(request);
+  const { competitionId, stageId } =
+    await ensureSwissTourOneHostFixture(request);
 
   const before = await getStageOverview(request, stageId);
   for (const draw of before.draws ?? []) {
