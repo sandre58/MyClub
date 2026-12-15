@@ -7,9 +7,11 @@
 using FluentAssertions;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Competitions;
@@ -57,6 +59,65 @@ public sealed class DeleteEntryTests
 
         competition.Entries.Should().BeEmpty();
         _matches.Removed.Should().ContainSingle().Which.Id.Should().Be(match.Id);
+    }
+
+    [Fact]
+    public void DeleteEntry_of_a_team_composed_in_a_ready_cup_is_refused_before_any_write()
+    {
+        var competition = CreateCompetition.Execute("Coupe prête", _clock);
+        var home = AddEntry.Execute(competition, "Alpha", _clock);
+        var away = AddEntry.Execute(competition, "Beta", _clock);
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Tableau"),
+            SampleRegulations.Standard(),
+            _clock);
+        competition.AddStage(stage.Id, _clock);
+        stage.AddRound("Tour 1", _clock);
+        stage.AddSlot("S1");
+        stage.AddSlot("S2");
+        stage.SeedEntryRoundBracketPairs();
+        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.AssignEntryToSlot("S1", home.Id, [stage]);
+        stage.AssignEntryToSlot("S2", away.Id, [stage]);
+        PrepareStage.Execute(stage, [stage], _clock);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            ["P1"],
+            [],
+            _clock,
+            [stage]);
+        competition.Prepare(_clock);
+
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        stage.Status.Should().Be(StageStatus.Ready);
+        stage.CompositionEntries.Should().Contain(entry => entry.EntryId.Equals(home.Id));
+        var match = materialized.CreatedMatches.Should().ContainSingle().Subject;
+        var fixture = stage.Rounds.SelectMany(round => round.Fixtures).Should().ContainSingle().Subject;
+        fixture.MatchIds.Should().Contain(match.Id);
+        var slotOccupant = stage.FindSlot("S1")!.EntryId;
+        var entryCount = competition.Entries.Count;
+
+        var act = () => DeleteEntry.Execute(
+            competition,
+            home.Id,
+            [stage],
+            materialized.CreatedMatches,
+            _matches,
+            _clock);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        competition.Entries.Should().HaveCount(entryCount);
+        competition.Entries.Should().Contain(entry => entry.Id.Equals(home.Id));
+        stage.Status.Should().Be(StageStatus.Ready);
+        stage.CompositionEntries.Should().Contain(entry => entry.EntryId.Equals(home.Id));
+        stage.FindSlot("S1")!.EntryId.Should().Be(slotOccupant);
+        fixture.MatchIds.Should().Contain(match.Id);
+        match.Status.Should().Be(MatchStatus.Scheduled);
+        _matches.Removed.Should().BeEmpty();
     }
 
     [Fact]
