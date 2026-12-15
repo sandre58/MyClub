@@ -544,6 +544,7 @@ type StageDrawOverviewWire = StageDrawWire & {
 
 type StageOverviewWire = {
   status?: string;
+  readiness?: { attachedMatchCount: number };
   draws?: StageDrawOverviewWire[];
   slots?: { slotKey: string; entryId: string | null }[];
   releaseCandidateDrawId?: string | null;
@@ -553,23 +554,24 @@ async function resetStageMatchesAndExploitation(
   request: APIRequestContext,
   stageId: string,
 ): Promise<void> {
+  let overview = await getStageOverview(request, stageId);
+  if (overview.status === 'Running') {
+    await sendOk(request, 'POST', `/stages/${stageId}/revert-to-ready`);
+  }
+
   const dematerialize = await request.post(
     `${playUpApiBase()}/stages/${stageId}/matches/dematerialize`,
   );
   if (
     !dematerialize.ok() &&
     dematerialize.status() !== 409 &&
-    dematerialize.status() !== 404
+    dematerialize.status() !== 404 &&
+    dematerialize.status() !== 400
   ) {
     const body = await dematerialize.text();
     throw new Error(
       `POST /stages/${stageId}/matches/dematerialize failed (${dematerialize.status()}): ${body}`,
     );
-  }
-
-  const overview = await getStageOverview(request, stageId);
-  if (overview.status === 'Running') {
-    await sendOk(request, 'POST', `/stages/${stageId}/revert-to-ready`);
   }
 }
 
