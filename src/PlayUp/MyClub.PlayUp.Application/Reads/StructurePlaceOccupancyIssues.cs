@@ -98,7 +98,8 @@ internal static class StructurePlaceOccupancyIssues
             StructureFormatKind.Groups => schematic.Cases.Count(c =>
                 c.FormPosition.Kind == StageSchematicAssembler.FormKindGroupPlace
                 && CasePlaceIsOccupied(c)),
-            StructureFormatKind.Championship or StructureFormatKind.Swiss => schematic.Cases.Count(c =>
+            StructureFormatKind.Swiss => CountCupEntryRoundOccupied(schematic.Cases),
+            StructureFormatKind.Championship => schematic.Cases.Count(c =>
                 c.FormPosition.Kind == StageSchematicAssembler.FormKindRosterPlace
                 && CasePlaceIsOccupied(c)),
             _ => 0

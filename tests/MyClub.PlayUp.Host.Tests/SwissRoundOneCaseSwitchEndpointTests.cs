@@ -697,6 +697,107 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     }
 
     [IntegrationFact]
+    public async Task Hub_allows_slot_draw_launch_and_projects_draw_actions_through_the_cycleAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var seed = await CreateSwissAsync(client, "DrawHub", teamCount: 8, roundCount: 3, entryCount: 8);
+        await AffectAsync(client, seed.StageId, seed.EntryIds);
+        (await client.PutAsJsonAsync(
+            DrawRulesUri(seed.StageId),
+            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
+
+        var hub = HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId);
+        hub.DrawCreateLaunch.Allowed.Should().BeTrue();
+        hub.DrawCreateLaunch.BlockReasonCode.Should().BeNull();
+        hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
+
+        var drawId = await CreateDrawAsync(client, seed.StageId, intent: null);
+        (await client.PostAsync(InputsUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+
+        var afterInputs = await GetStageOverviewAsync(client, seed.StageId);
+        afterInputs.Draws.Single(draw => draw.Id == drawId).Actions!.Cancel.State
+            .Should().Be(StageDrawActionState.Available);
+
+        (await client.PostAsync(GenerateUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+
+        var afterGenerate = await GetStageOverviewAsync(client, seed.StageId);
+        var activeDraw = afterGenerate.Draws.Single(draw => draw.Id == drawId);
+        activeDraw.Actions!.PublishAndApply.State.Should().Be(StageDrawActionState.Available);
+        activeDraw.Actions.Cancel.State.Should().Be(StageDrawActionState.Available);
+        activeDraw.Actions.Apply.State.Should().Be(StageDrawActionState.Blocked);
+
+        using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
+        redo.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ReadCodeAsync(redo)).Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
+
+        (await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+
+        HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId).DrawExecutionBadge.Should()
+            .Be(StructureDrawExecutionBadge.Applied);
+
+        var afterApply = await GetStageOverviewAsync(client, seed.StageId);
+        afterApply.Draws.Single(draw => draw.Id == drawId).Actions!.Redo.State
+            .Should().Be(StageDrawActionState.Available);
+    }
+
+    [IntegrationFact]
+    public async Task Hub_exposes_slot_placement_actions_for_ready_swiss_including_the_orphan_caseAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var seed = await CreateSwissAsync(client, "PlacementHub", teamCount: 5, roundCount: 3, entryCount: 5);
+        await AffectAsync(client, seed.StageId, seed.EntryIds);
+        (await HostStageHttpHelpers.PostPrepareAsync(client, seed.StageId)).EnsureSuccessStatusCode();
+
+        var hub = HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId);
+        hub.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToSlot);
+        hub.Actions.Should().Contain(StructureViewAssembler.ActionClearSlotAssignment);
+        hub.SlotCount.Should().Be(5);
+
+        (await AssignAsync(client, seed.StageId, "S5", seed.EntryIds[4], expected: null)).EnsureSuccessStatusCode();
+        (await ReloadAsync(factory, seed.StageId)).FindSlot("S5")!.EntryId.Should().NotBeNull();
+    }
+
+    [IntegrationFact]
+    public async Task Hub_exposes_match_production_presentation_for_ready_swiss_round_oneAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var seed = await CreatePlacedReadyAsync(client, "MatchProdHub", 8);
+
+        var hub = HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId);
+        hub.MatchProductionPresentation.Should().NotBeNull();
+        var presentation = hub.MatchProductionPresentation!;
+        presentation.ProductionVisible.Should().BeTrue();
+        presentation.Materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+        presentation.Materialize.Visible.Should().BeTrue();
+        presentation.Materialize.Enabled.Should().BeTrue();
+        hub.Materialize.Should().NotBeNull();
+        hub.Materialize!.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+    }
+
+    [IntegrationFact]
+    public async Task Hub_schematic_occupied_place_count_tracks_swiss_slot_placement_and_drawAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var seed = await CreateSwissAsync(client, "OccupancyHub", teamCount: 8, roundCount: 3, entryCount: 8);
+        await AffectAsync(client, seed.StageId, seed.EntryIds);
+
+        HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId).SchematicOccupiedPlaceCount
+            .Should().Be(0);
+
+        await PlaceAllAsync(client, seed.StageId, seed.EntryIds);
+        HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId).SchematicOccupiedPlaceCount
+            .Should().Be(8);
+
+        await DrawFillAsync(client, seed.StageId);
+        HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId).SchematicOccupiedPlaceCount
+            .Should().Be(8);
+    }
+
+    [IntegrationFact]
     public async Task Manual_placement_without_a_draw_creates_the_matches_and_an_extra_entry_has_no_caseAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -833,6 +934,23 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         }
 
         return [.. view!.Participants.Entries.Select(entry => entry.EntryId)];
+    }
+
+    private static async Task<StructureViewDto> GetStructureAsync(HttpClient client, Guid competitionId)
+    {
+        using var response = await client.GetAsync($"/competitions/{competitionId}/structure");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options))!;
+    }
+
+    private static StructureStageHubSummaryDto HubFor(StructureViewDto structure, Guid stageId) =>
+        structure.Stages.Single(stage => stage.StageId == stageId);
+
+    private static async Task<StageOverviewDto> GetStageOverviewAsync(HttpClient client, Guid stageId)
+    {
+        using var response = await client.GetAsync($"/stages/{stageId}");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<StageOverviewDto>(HostJson.Options))!;
     }
 
     private static async Task<StageSchematicDto> ReadSchematicAsync(HttpClient client, Guid stageId)

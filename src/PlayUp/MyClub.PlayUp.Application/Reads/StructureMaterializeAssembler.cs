@@ -481,4 +481,13 @@ internal static class StructureMaterializeAssembler
 
     internal static bool IsCupMaterializeCommandEnabled(Competition competition, Stage stage) =>
         IsCupMutable(competition, stage);
+
+    internal static bool IsEntryRoundSlotMaterializeCommandEnabled(Competition competition, Stage stage) =>
+        stage.IsSwiss
+            ? competition.Status is not (
+                CompetitionStatus.Suspended
+                or CompetitionStatus.Completed
+                or CompetitionStatus.Archived)
+              && stage.Status == StageStatus.Ready
+            : IsCupMaterializeCommandEnabled(competition, stage);
 }
