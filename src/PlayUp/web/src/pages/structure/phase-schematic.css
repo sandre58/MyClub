@@ -23,15 +23,15 @@
   min-height: 2rem;
   padding: 0.25rem 0.5rem;
   border-radius: var(--radius-control);
-  border: var(--border-width) solid color-mix(in srgb, var(--color-brand) 30%, var(--color-border));
+  border: var(--border-width) solid var(--color-brand-border);
   background: var(--color-surface);
   box-sizing: border-box;
 }
 
 .schematic-slot--empty {
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--color-brand) 20%, var(--color-border));
-  background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  border-color: var(--color-brand-border);
+  background: var(--color-surface-translucent);
 }
 
 .schematic-slot--focus {
@@ -238,7 +238,7 @@
   height: 0;
   margin: 0.05rem 0 0;
   border: 0;
-  border-top: var(--border-width) solid color-mix(in srgb, var(--color-border) 85%, transparent);
+  border-top: var(--border-width) solid var(--color-border-subtle);
 }
 
 .schematic-case-tip__origin {
@@ -407,23 +407,23 @@
   min-width: 0;
   padding: var(--space-8);
   border-radius: var(--radius-control);
-  border: var(--border-width) solid color-mix(in srgb, var(--color-brand) 18%, var(--color-border));
-  background: color-mix(in srgb, var(--color-brand) 8%, var(--color-surface));
+  border: var(--border-width) solid var(--color-brand-border);
+  background: var(--color-brand-soft);
 }
 
 .regulation-schematic__card--1 {
-  border-color: color-mix(in srgb, var(--color-brand) 12%, var(--color-border));
-  background: color-mix(in srgb, var(--color-brand-bright, var(--color-brand)) 10%, var(--color-surface));
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-soft);
 }
 
 .regulation-schematic__card--2 {
-  border-color: color-mix(in srgb, var(--color-success) 28%, var(--color-border));
-  background: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
+  border-color: var(--color-success-border);
+  background: var(--color-success-soft);
 }
 
 .regulation-schematic__card--3 {
-  border-color: color-mix(in srgb, var(--color-attention) 28%, var(--color-border));
-  background: color-mix(in srgb, var(--color-attention) 10%, var(--color-surface));
+  border-color: var(--color-attention-border);
+  background: var(--color-attention-soft);
 }
 
 .regulation-schematic__card-head {
@@ -688,7 +688,7 @@
 
 .schematic-cup__wire-line {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-brand) 55%, var(--color-border));
+  stroke: var(--color-brand-border);
   stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -696,7 +696,7 @@
 
 .schematic-cup__feed-wire {
   fill: none;
-  stroke: color-mix(in srgb, var(--color-brand) 50%, var(--color-border));
+  stroke: var(--color-brand-border);
   stroke-width: 1.25;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -749,7 +749,7 @@
 }
 
 .schematic-cup__pair-ordinal[data-production-state='eligible'] {
-  fill: color-mix(in srgb, var(--color-brand) 85%, var(--color-ink));
+  fill: var(--color-brand-strong);
   font-weight: 600;
 }
 
@@ -758,12 +758,12 @@
 }
 
 .schematic-cup__match-n[data-production-state='materialized'] {
-  fill: color-mix(in srgb, var(--color-success) 75%, var(--color-ink));
+  fill: var(--color-success-strong);
   font-weight: 600;
 }
 
 .schematic-cup__pair-ordinal[data-production-state='materialized'] {
-  fill: color-mix(in srgb, var(--color-success) 75%, var(--color-ink));
+  fill: var(--color-success-strong);
   font-weight: 600;
   opacity: 1;
 }

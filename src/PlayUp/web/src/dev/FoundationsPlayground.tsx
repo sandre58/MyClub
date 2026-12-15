@@ -186,6 +186,37 @@ const semanticRoles: Array<{
     antiUsage: 'Pas texte sur canvas',
   },
   {
+    token: '--color-surface-raised',
+    role: 'Surface surélevée',
+    usage: 'Popover, dialog, tooltip, liste de Select',
+    antiUsage: 'Pas panneau de page',
+  },
+  {
+    token: '--color-border-control',
+    role: 'Contour de champ',
+    usage: 'Input, select, switch éteint (≥ 3:1)',
+    antiUsage: 'Pas séparateur décoratif',
+  },
+  {
+    token: '--color-overlay-hover',
+    role: 'Survol',
+    usage: 'Voile translucide de survol (thème-aware)',
+    antiUsage: 'Pas fond fixe',
+  },
+  {
+    token: '--color-scrim',
+    role: 'Voile modal',
+    usage: 'Sous dialog / tiroir',
+    antiUsage: 'Pas ombre',
+  },
+  {
+    token: '--color-success-soft',
+    role: 'Ton doux (×6 tons)',
+    usage:
+      'Fond teinté ; texte en --color-*-strong, contour en --color-*-border',
+    antiUsage: 'Pas de color-mix dans les pages',
+  },
+  {
     token: '--color-shadow',
     role: 'Ombre',
     usage: 'Ombres overlay / tiroir (noir, opacité par thème)',

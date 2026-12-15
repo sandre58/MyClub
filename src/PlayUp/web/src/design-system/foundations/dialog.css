@@ -25,7 +25,7 @@
   margin: 0;
   padding: 0;
   border: none;
-  background: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  background: var(--color-scrim);
   cursor: pointer;
   opacity: 0;
   transition: opacity var(--motion-duration) var(--motion-easing);

@@ -2,8 +2,17 @@
  * Semantic color roles. Foundations and UI must use these names only.
  * Values come from palette primitives — never from a hardcoded hex here.
  *
- * Public color API: 32 / ceiling 70
- *   content 25 · chrome 4 (Shell rail only) · scrollbar 3
+ * Public color API: 58 (counted in the budget of design-system/index.css)
+ *   content 33 · tones 18 (6 × soft/border/strong) · chrome 4 (Shell rail only) · scrollbar 3
+ *
+ * Tones: for each of brand, success, attention, error, info, live —
+ *   -soft   tinted background (badges, alerts, selected rows)
+ *   -border tinted outline
+ *   -strong text / icon on -soft (≥ 4.5:1, contract-tested)
+ * Pages never mix tones themselves: pick a recipe here.
+ * Overlays (hover / pressed) are translucent and theme-aware; the scrim sits
+ * under modal layers. Raised surfaces (popover, dialog, tooltip, drawer) use
+ * --color-surface-raised, lighter than surface in dark.
  *
  * brand vs brand-fill: --color-brand is for text, links and icons (4.5:1 on
  * every surface); --color-brand-fill is for solid fills carrying
@@ -19,11 +28,19 @@
   --color-canvas: var(--primitive-canvas);
   --color-surface: var(--primitive-surface);
   --color-surface-secondary: var(--primitive-surface-secondary);
+  --color-surface-raised: var(--primitive-surface-raised);
+  --color-surface-subtle: color-mix(in srgb, var(--primitive-surface-secondary) 55%, var(--primitive-surface));
+  --color-surface-translucent: color-mix(in srgb, var(--primitive-surface) 72%, transparent);
   --color-ink: var(--primitive-ink);
   --color-text-primary: var(--primitive-text-primary);
   --color-text-secondary: var(--primitive-text-secondary);
   --color-border: var(--primitive-border);
   --color-border-strong: var(--primitive-border-strong);
+  --color-border-subtle: color-mix(in srgb, var(--primitive-border) 60%, transparent);
+  --color-border-control: var(--primitive-border-control);
+  --color-overlay-hover: color-mix(in srgb, var(--primitive-text-primary) 6%, transparent);
+  --color-overlay-pressed: color-mix(in srgb, var(--primitive-text-primary) 12%, transparent);
+  --color-scrim: var(--primitive-scrim);
   --color-brand: var(--primitive-brand);
   --color-brand-hover: var(--primitive-brand-hover);
   --color-brand-deep: var(--primitive-brand-deep);
@@ -35,6 +52,74 @@
   --color-attention: var(--primitive-attention);
   --color-error: var(--primitive-error);
   --color-info: var(--primitive-info);
+
+  --color-brand-soft: color-mix(in srgb, var(--primitive-brand) var(--primitive-tone-soft), var(--primitive-surface));
+  --color-brand-border: color-mix(
+    in srgb,
+    var(--primitive-brand) var(--primitive-tone-border),
+    var(--primitive-border)
+  );
+  --color-brand-strong: color-mix(
+    in srgb,
+    var(--primitive-brand) var(--primitive-tone-strong),
+    var(--primitive-text-primary)
+  );
+  --color-success-soft: color-mix(
+    in srgb,
+    var(--primitive-success) var(--primitive-tone-soft),
+    var(--primitive-surface)
+  );
+  --color-success-border: color-mix(
+    in srgb,
+    var(--primitive-success) var(--primitive-tone-border),
+    var(--primitive-border)
+  );
+  --color-success-strong: color-mix(
+    in srgb,
+    var(--primitive-success) var(--primitive-tone-strong),
+    var(--primitive-text-primary)
+  );
+  --color-attention-soft: color-mix(
+    in srgb,
+    var(--primitive-attention) var(--primitive-tone-soft),
+    var(--primitive-surface)
+  );
+  --color-attention-border: color-mix(
+    in srgb,
+    var(--primitive-attention) var(--primitive-tone-border),
+    var(--primitive-border)
+  );
+  --color-attention-strong: color-mix(
+    in srgb,
+    var(--primitive-attention) var(--primitive-tone-strong),
+    var(--primitive-text-primary)
+  );
+  --color-error-soft: color-mix(in srgb, var(--primitive-error) var(--primitive-tone-soft), var(--primitive-surface));
+  --color-error-border: color-mix(
+    in srgb,
+    var(--primitive-error) var(--primitive-tone-border),
+    var(--primitive-border)
+  );
+  --color-error-strong: color-mix(
+    in srgb,
+    var(--primitive-error) var(--primitive-tone-strong),
+    var(--primitive-text-primary)
+  );
+  --color-info-soft: color-mix(in srgb, var(--primitive-info) var(--primitive-tone-soft), var(--primitive-surface));
+  --color-info-border: color-mix(in srgb, var(--primitive-info) var(--primitive-tone-border), var(--primitive-border));
+  --color-info-strong: color-mix(
+    in srgb,
+    var(--primitive-info) var(--primitive-tone-strong),
+    var(--primitive-text-primary)
+  );
+  --color-live-soft: color-mix(in srgb, var(--primitive-live) var(--primitive-tone-soft), var(--primitive-surface));
+  --color-live-border: color-mix(in srgb, var(--primitive-live) var(--primitive-tone-border), var(--primitive-border));
+  --color-live-strong: color-mix(
+    in srgb,
+    var(--primitive-live) var(--primitive-tone-strong),
+    var(--primitive-text-primary)
+  );
+
   --color-focus: var(--primitive-focus);
   --color-on-ink: var(--primitive-on-ink);
   --color-on-brand: var(--primitive-on-brand);

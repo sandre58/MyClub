@@ -138,7 +138,7 @@
 }
 
 .ds-root a.matches-link:hover {
-  color: color-mix(in srgb, var(--color-info) 80%, var(--color-ink));
+  color: var(--color-info-strong);
 }
 
 .matches-action {
@@ -156,7 +156,7 @@
 }
 
 .matches-action:hover:not(:disabled) {
-  color: color-mix(in srgb, var(--color-info) 80%, var(--color-ink));
+  color: var(--color-info-strong);
 }
 
 .matches-action:disabled {
@@ -196,7 +196,7 @@
 }
 
 .matches-band__chip--status {
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface));
+  background: var(--color-brand-soft);
   color: var(--color-brand);
 }
 

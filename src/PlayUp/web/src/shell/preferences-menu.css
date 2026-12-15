@@ -21,7 +21,7 @@
 }
 
 .shell-header .shell-preferences__trigger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-on-chrome) 8%, transparent);
+  background: var(--shell-rail-wash-hover);
 }
 
 /* Content chrome on shared `.ds-popover` surface (gap from `.ds-popover`). */

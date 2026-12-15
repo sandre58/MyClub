@@ -97,7 +97,7 @@
 }
 
 .ds-btn--ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  background: var(--color-overlay-hover);
 }
 
 /* Dense tertiary actions (toolbar rows, under-card groups). */
@@ -115,21 +115,21 @@
 
 .ds-btn--destructive {
   color: var(--color-error);
-  border-color: color-mix(in srgb, var(--color-error) 40%, var(--color-border));
+  border-color: var(--color-error-border);
 }
 
 .ds-btn--destructive:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-error) 8%, var(--color-canvas));
+  background: var(--color-error-soft);
 }
 
 .ds-btn--attention {
   color: var(--color-attention);
-  border-color: color-mix(in srgb, var(--color-attention) 40%, var(--color-border));
+  border-color: var(--color-attention-border);
 }
 
 .ds-btn--attention:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-attention) 8%, var(--color-canvas));
-  border-color: color-mix(in srgb, var(--color-attention) 55%, var(--color-border));
+  background: var(--color-attention-soft);
+  border-color: var(--color-attention-border);
 }
 
 .ds-icon-button {
@@ -193,7 +193,7 @@
 
 .ds-btn.ds-icon-button--affirm:hover:not(:disabled) {
   color: var(--color-brand-hover);
-  background: color-mix(in srgb, var(--color-brand) 8%, transparent);
+  background: var(--color-brand-soft);
 }
 
 .ds-btn.ds-icon-button--dismiss {

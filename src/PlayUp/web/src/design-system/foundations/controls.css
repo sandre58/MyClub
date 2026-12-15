@@ -4,7 +4,7 @@
 .ds-root :is(input:not([type='radio'], [type='checkbox'], [type='hidden']), select, textarea) {
   min-height: var(--control-height);
   padding: 0 var(--space-12);
-  border: var(--border-width) solid var(--color-border-strong);
+  border: var(--border-width) solid var(--color-border-control);
   border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text-primary);

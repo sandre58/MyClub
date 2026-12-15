@@ -24,6 +24,11 @@ Primitives (`palettes/slate.css`) feed semantic tokens (`tokens/*.css`).
 - Domain colors (medals, cards…) are app tokens (`src/app-theme/`, `--playup-*`),
   not design-system roles.
 - Semantic: `success`, `attention`, `error`, `info`, **`live`** (activity ≠ success).
+- Tone recipes: `--color-{tone}-soft` / `-border` / `-strong` for every tone above
+  and `brand`. Use them instead of `color-mix()` in pages.
+- Surfaces: `surface-raised` (overlays), `surface-subtle`, `surface-translucent`.
+  Interaction: `overlay-hover`, `overlay-pressed`, `scrim`. Field outline:
+  `border-control` (≥ 3:1).
 - Chrome: `--color-chrome` + `on-chrome` + `chrome-accent` (uses brand-bright).
 - Brand angle: `--brand-skew: -12deg` (`tokens/brand.css`).
 - Focus: `--color-focus`; geometry `--focus-ring-width`, `--focus-ring-offset`, `--focus-ring-extent` in `tokens/geometry.css`. Foundation aliases on `:root, .ds-root` in `foundations/focus.css`: `--focus-halo`, `--focus-inset`. Edit fields use border-only focus (`--color-brand`), not a box-shadow recipe — do not hard-code focus halos on `.ds-*` fields.

@@ -7,8 +7,8 @@
 /* Inset work zones inside the flat fiche shell */
 .structure-fiche--flat .structure-phase-tile:not(.structure-phase-tile--schematic) {
   padding: var(--space-12);
-  background: color-mix(in srgb, var(--color-surface-secondary) 65%, var(--color-surface));
-  border: var(--border-width) solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  background: var(--color-surface-subtle);
+  border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-control);
   box-shadow: none;
 }
@@ -457,8 +457,8 @@
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 22%,
-      color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 78%,
+      var(--color-brand-border) 22%,
+      var(--color-brand-border) 78%,
       transparent 100%
     );
   }
@@ -927,7 +927,7 @@
 
 .structure-composition-qualifiers__status-chip--resolved {
   color: var(--color-text-primary);
-  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
+  background: var(--color-success-soft);
 }
 
 .structure-composition-qualifiers__status-chip--pending {
@@ -1261,7 +1261,7 @@
   font-size: var(--text-meta);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-tight);
-  color: color-mix(in srgb, currentColor 80%, transparent);
+  opacity: 0.8;
 }
 
 .structure-operational-strip__production-actions--tile-dual {

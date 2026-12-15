@@ -19,7 +19,7 @@
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-live) 36%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-live) 14%, transparent);
+    box-shadow: 0 0 0 4px var(--color-live-soft);
   }
 }
 
@@ -35,7 +35,7 @@
   gap: var(--space-8);
   padding: var(--space-4) var(--space-12);
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-live) 12%, var(--color-surface));
+  background: var(--color-live-soft);
   color: var(--color-live);
   font-size: var(--text-label);
   font-weight: var(--font-weight-semibold);

@@ -163,7 +163,7 @@
 }
 
 .ds-ratio-message-gauge__message[data-kind='attention'] .ds-ratio-message-gauge__message-text {
-  color: color-mix(in srgb, var(--color-attention) 84%, var(--color-ink));
+  color: var(--color-attention-strong);
 }
 
 .ds-ratio-message-gauge__message[data-kind='danger'] .ds-ratio-message-gauge__message-text {

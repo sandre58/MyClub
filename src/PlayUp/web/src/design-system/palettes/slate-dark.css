@@ -15,7 +15,9 @@
   --primitive-text-primary: #e8ecf5;
   --primitive-text-secondary: #a1aabb;
   --primitive-border: #2e3847;
-  --primitive-border-strong: #6b778a;
+  --primitive-border-strong: #3d4858;
+  --primitive-border-control: #6b778a;
+  --primitive-surface-raised: #222b39;
   --primitive-brand: #6aa8ec;
   --primitive-brand-hover: #8cbcf2;
   --primitive-brand-deep: #2f7bc4;
@@ -33,4 +35,8 @@
   --primitive-shadow: color-mix(in srgb, #000000 48%, transparent);
   --primitive-shadow-soft: color-mix(in srgb, #000000 24%, transparent);
   --primitive-workspace-edge: color-mix(in srgb, #e8ecf5 12%, transparent);
+  --primitive-scrim: color-mix(in srgb, #000000 60%, transparent);
+  --primitive-tone-soft: 18%;
+  --primitive-tone-border: 45%;
+  --primitive-tone-strong: 80%;
 }

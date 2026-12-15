@@ -17,7 +17,7 @@
   --shell-icon-glyph: 1.75rem;
   --shell-elevation-drawer: -8px 0 32px var(--color-shadow);
   --shell-attention-count-fg: var(--color-attention);
-  --shell-attention-count-bg-soft: color-mix(in srgb, var(--color-attention) 14%, var(--color-surface));
+  --shell-attention-count-bg-soft: var(--color-attention-soft);
   --shell-attention-count-radius: var(--radius-control);
 
   position: relative;

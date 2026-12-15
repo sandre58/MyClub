@@ -17,7 +17,7 @@
   padding: var(--space-12);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-panel);
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   box-shadow: var(--shadow-overlay);
   color: var(--color-text-primary);
   opacity: 0;
@@ -52,7 +52,7 @@
   inset-inline-start: var(--ds-popover-caret-inset);
   width: 8px;
   height: 8px;
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   transform: rotate(45deg);
   pointer-events: none;
 }

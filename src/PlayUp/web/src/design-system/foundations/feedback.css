@@ -35,33 +35,33 @@
 .ds-alert--danger,
 .ds-notice--danger {
   --ds-alert-tone: var(--color-error);
-  background: color-mix(in srgb, var(--color-error) 15%, var(--color-surface));
+  background: var(--color-error-soft);
   color: var(--color-text-primary);
-  border-color: color-mix(in srgb, var(--color-error) 60%, var(--color-surface));
+  border-color: var(--color-error-border);
 }
 
 .ds-alert--warning,
 .ds-notice--warning {
   --ds-alert-tone: var(--color-attention);
-  background: color-mix(in srgb, var(--color-attention) 15%, var(--color-surface));
+  background: var(--color-attention-soft);
   color: var(--color-text-primary);
-  border-color: color-mix(in srgb, var(--color-attention) 60%, var(--color-surface));
+  border-color: var(--color-attention-border);
 }
 
 .ds-alert--info,
 .ds-notice--info {
   --ds-alert-tone: var(--color-info);
-  background: color-mix(in srgb, var(--color-info) 15%, var(--color-surface));
+  background: var(--color-info-soft);
   color: var(--color-text-primary);
-  border-color: color-mix(in srgb, var(--color-info) 60%, var(--color-surface));
+  border-color: var(--color-info-border);
 }
 
 .ds-alert--success,
 .ds-notice--success {
   --ds-alert-tone: var(--color-success);
-  background: color-mix(in srgb, var(--color-success) 15%, var(--color-surface));
+  background: var(--color-success-soft);
   color: var(--color-text-primary);
-  border-color: color-mix(in srgb, var(--color-success) 60%, var(--color-surface));
+  border-color: var(--color-success-border);
 }
 
 .ds-wait {

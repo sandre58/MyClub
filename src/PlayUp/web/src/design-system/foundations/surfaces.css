@@ -24,7 +24,7 @@
 }
 
 .ds-overlay {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   color: var(--color-text-primary);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-panel);

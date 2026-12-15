@@ -197,27 +197,27 @@
 }
 
 .overview-crest:nth-child(5n + 1) {
-  background: color-mix(in srgb, var(--color-brand) 18%, var(--color-surface));
+  background: var(--color-brand-soft);
   color: var(--color-brand);
 }
 
 .overview-crest:nth-child(5n + 2) {
-  background: color-mix(in srgb, var(--color-info) 16%, var(--color-surface));
+  background: var(--color-info-soft);
   color: var(--color-info);
 }
 
 .overview-crest:nth-child(5n + 3) {
-  background: color-mix(in srgb, var(--color-attention) 14%, var(--color-surface));
+  background: var(--color-attention-soft);
   color: var(--color-attention);
 }
 
 .overview-crest:nth-child(5n + 4) {
-  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
+  background: var(--color-success-soft);
   color: var(--color-success);
 }
 
 .overview-crest:nth-child(5n + 5) {
-  background: color-mix(in srgb, var(--color-ink) 10%, var(--color-surface));
+  background: var(--color-overlay-pressed);
   color: var(--color-text-secondary);
 }
 

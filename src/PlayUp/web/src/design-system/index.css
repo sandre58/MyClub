@@ -6,8 +6,9 @@
  * `src/index.css`).
  * Components and pages must not read `--primitive-*` ; semantic tokens are the API.
  *
- * Semantic token budget: 59 / ceiling 70
- *   color 27 (content 23 + chrome 4) · spacing 6 · geometry 9 · typography 16 · brand 1 · density 4 · motion 2
+ * Semantic token budget: 90 / ceiling 100 (raised from 70 on 2026-12-15 for tone
+ *   recipes, overlays and raised surfaces)
+ *   color 58 (see tokens/colors.css) · spacing 6 · geometry 10 · typography 16 · brand 1 · density 4 · motion 2
  * Shell geometry (--shell-*) lives on .ds-root in foundations/shell.css.
  * Icon size tokens live in foundations/icons.css (not counted in the color budget).
  */

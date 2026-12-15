@@ -18,7 +18,7 @@
   padding: var(--space-4) var(--space-8);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   /* Lighter than --shadow-overlay (Popover/Toast/Dialog) — local recipe, no --shadow-tooltip token. */
   box-shadow: 0 2px 6px var(--color-shadow);
   color: var(--color-text-primary);
@@ -64,7 +64,7 @@
   inset-inline-start: var(--ds-tooltip-caret-inset);
   width: 6px;
   height: 6px;
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   transform: rotate(45deg);
   pointer-events: none;
 }

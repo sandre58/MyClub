@@ -17,6 +17,7 @@
   --shell-rail-wash-hover: color-mix(in srgb, var(--color-on-chrome) 8%, transparent);
   --shell-rail-wash-current: color-mix(in srgb, var(--color-on-chrome) 12%, transparent);
   --shell-rail-wash-current-hover: color-mix(in srgb, var(--color-on-chrome) 16%, transparent);
+  --shell-on-chrome-muted: color-mix(in srgb, var(--color-on-chrome) 72%, transparent);
   --shell-lockup-mark-height: 2.5rem;
   --shell-lockup-wordmark-height: 2.7rem;
   --shell-header-min-height-phone: 3.5rem;
@@ -446,7 +447,7 @@
   display: block;
   border: 0;
   padding: 0;
-  background: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  background: var(--color-scrim);
   cursor: default;
 }
 

@@ -150,7 +150,7 @@
 
 .ds-dropdown-button__item:hover:not(:disabled),
 .ds-dropdown-button__item[data-active='true']:not(:disabled) {
-  background: color-mix(in srgb, var(--color-brand) 8%, transparent);
+  background: var(--color-brand-soft);
 }
 
 .ds-dropdown-button__item:disabled {

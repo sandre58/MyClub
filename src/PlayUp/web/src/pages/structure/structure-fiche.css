@@ -252,7 +252,7 @@
 
 .structure-overflow-menu__item:hover:not(:disabled),
 .structure-overflow-menu__item:focus-visible:not(:disabled) {
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface));
+  background: var(--color-brand-soft);
 }
 
 .structure-overflow-menu__item:disabled {
@@ -659,7 +659,7 @@
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));
+  background: var(--color-overlay-hover);
   color: var(--color-text-secondary);
   font-size: 0.6875rem;
   font-weight: var(--font-weight-bold);
@@ -723,7 +723,7 @@
   min-width: 0;
   padding: var(--space-12);
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-surface-secondary) 65%, var(--color-surface));
+  background: var(--color-surface-subtle);
   border: none;
 }
 
@@ -946,7 +946,7 @@
   padding: 0.25rem;
   margin: -0.25rem;
   color: var(--color-attention);
-  background: color-mix(in srgb, var(--color-attention) 10%, var(--color-canvas));
+  background: var(--color-attention-soft);
   background-clip: content-box;
   border: 0;
   border-radius: var(--radius-control);
@@ -955,7 +955,7 @@
 }
 
 .structure-freshness-badge__action.ds-btn.ds-icon-button--xs:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-attention) 16%, var(--color-canvas));
+  background: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)), var(--color-attention-soft);
   background-clip: content-box;
 }
 
@@ -971,7 +971,7 @@
   padding: 0.25rem;
   margin: -0.25rem;
   flex: none;
-  color: color-mix(in srgb, var(--color-attention) 70%, var(--color-text-secondary));
+  color: var(--color-attention-strong);
   cursor: default;
 }
 

@@ -76,21 +76,21 @@
 }
 
 .team-crest--a {
-  color: color-mix(in srgb, var(--color-brand) 82%, var(--color-ink));
+  color: var(--color-brand-strong);
 }
 
 .team-crest--b {
-  color: color-mix(in srgb, var(--color-info) 75%, var(--color-ink));
+  color: var(--color-info-strong);
 }
 
 .team-crest--c {
-  color: color-mix(in srgb, var(--color-success) 70%, var(--color-ink));
+  color: var(--color-success-strong);
 }
 
 .team-crest--d {
-  color: color-mix(in srgb, var(--color-attention) 70%, var(--color-ink));
+  color: var(--color-attention-strong);
 }
 
 .team-crest--e {
-  color: color-mix(in srgb, var(--color-error) 65%, var(--color-ink));
+  color: var(--color-error-strong);
 }

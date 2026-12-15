@@ -88,7 +88,7 @@
 }
 
 .classements-band__chip--status {
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface));
+  background: var(--color-brand-soft);
   color: var(--color-brand);
 }
 

@@ -114,8 +114,8 @@
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 22%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 78%,
+    var(--color-brand-border) 22%,
+    var(--color-brand-border) 78%,
     transparent 100%
   );
 }
@@ -137,8 +137,8 @@
   background: linear-gradient(
     to right,
     transparent 0%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 22%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 78%,
+    var(--color-brand-border) 22%,
+    var(--color-brand-border) 78%,
     transparent 100%
   );
 }
@@ -151,8 +151,8 @@
   background: linear-gradient(
     to right,
     transparent 0%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 22%,
-    color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 78%,
+    var(--color-brand-border) 22%,
+    var(--color-brand-border) 78%,
     transparent 100%
   );
 }
