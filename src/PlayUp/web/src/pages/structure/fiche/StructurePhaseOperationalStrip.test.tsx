@@ -1399,8 +1399,20 @@ describe('StructurePhaseOperationalStrip', () => {
           matchdayCount: 2,
           matchCount: 4,
           materialize: undefined,
-          matchProductionPresentation: undefined,
-          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          swissGenerateNextRound: {
+            ready: true,
+            blockerCodes: [],
+            nextRoundIndex: 3,
+            generatedRoundCount: 2,
+            plannedRoundCount: 3,
+          },
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            showPrimaryGauge: false,
+            dematerializeVisible: true,
+            dematerializeEnabled: true,
+            dematerializeScope: 'LastSwissRound',
+          }),
           lifecycle: {
             transition: { code: 'CompleteStage', enabled: false },
             matchProgress: {
@@ -1434,7 +1446,7 @@ describe('StructurePhaseOperationalStrip', () => {
       expect(dematerializePhase).toHaveBeenCalledWith(leagueStageBase.stageId);
     });
 
-    it('shows Swiss last-round dematerialize when server enables stage.dematerialize only', () => {
+    it('shows Swiss last-round dematerialize from hub presentation', () => {
       renderStrip({
         layoutVariant: 'aside-matchs',
         showPlaces: false,
@@ -1446,9 +1458,22 @@ describe('StructurePhaseOperationalStrip', () => {
           formatKind: 'Swiss',
           status: 'Running',
           swissRoundCount: 3,
+          matchdayCount: 2,
           materialize: undefined,
-          matchProductionPresentation: undefined,
-          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          swissGenerateNextRound: {
+            ready: true,
+            blockerCodes: [],
+            nextRoundIndex: 3,
+            generatedRoundCount: 2,
+            plannedRoundCount: 3,
+          },
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            showPrimaryGauge: false,
+            dematerializeVisible: true,
+            dematerializeEnabled: true,
+            dematerializeScope: 'LastSwissRound',
+          }),
         },
       });
 
@@ -1457,7 +1482,7 @@ describe('StructurePhaseOperationalStrip', () => {
       ).toBeEnabled();
     });
 
-    it('hides Swiss last-round dematerialize when stage.dematerialize.enabled is false', () => {
+    it('hides Swiss last-round dematerialize when hub presentation disables it', () => {
       renderStrip({
         layoutVariant: 'aside-matchs',
         showPlaces: false,
@@ -1468,9 +1493,22 @@ describe('StructurePhaseOperationalStrip', () => {
           ...leagueStageBase,
           formatKind: 'Swiss',
           status: 'Running',
+          matchdayCount: 2,
+          swissGenerateNextRound: {
+            ready: true,
+            blockerCodes: [],
+            nextRoundIndex: 3,
+            generatedRoundCount: 2,
+            plannedRoundCount: 3,
+          },
           materialize: undefined,
-          matchProductionPresentation: undefined,
-          dematerialize: { enabled: false, scope: 'LastSwissRound' },
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            showPrimaryGauge: false,
+            dematerializeVisible: false,
+            dematerializeEnabled: false,
+            dematerializeScope: 'LastSwissRound',
+          }),
         },
       });
 
@@ -1479,7 +1517,7 @@ describe('StructurePhaseOperationalStrip', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('hides Swiss last-round dematerialize when stage.dematerialize is absent', () => {
+    it('hides Swiss last-round dematerialize when hub presentation is absent', () => {
       renderStrip({
         layoutVariant: 'aside-matchs',
         showPlaces: false,
@@ -1490,9 +1528,9 @@ describe('StructurePhaseOperationalStrip', () => {
           ...leagueStageBase,
           formatKind: 'Swiss',
           status: 'Running',
+          matchdayCount: 2,
           materialize: undefined,
           matchProductionPresentation: undefined,
-          dematerialize: undefined,
         },
       });
 
@@ -1676,8 +1714,13 @@ describe('StructurePhaseOperationalStrip', () => {
           swissRoundCount: 3,
           matchdayCount: 2,
           materialize: undefined,
-          matchProductionPresentation: undefined,
-          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            showPrimaryGauge: false,
+            dematerializeVisible: true,
+            dematerializeEnabled: true,
+            dematerializeScope: 'LastSwissRound',
+          }),
           swissGenerateNextRound: {
             ready: false,
             blockerCodes: ['SwissStartPhaseForNextRound'],
@@ -1793,8 +1836,13 @@ describe('StructurePhaseOperationalStrip', () => {
           swissRoundCount: 3,
           matchdayCount: 2,
           materialize: undefined,
-          matchProductionPresentation: undefined,
-          dematerialize: { enabled: true, scope: 'LastSwissRound' },
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            showPrimaryGauge: false,
+            dematerializeVisible: true,
+            dematerializeEnabled: true,
+            dematerializeScope: 'LastSwissRound',
+          }),
           swissGenerateNextRound: {
             ready: true,
             blockerCodes: [],

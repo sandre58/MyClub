@@ -827,8 +827,8 @@ export function StructurePhaseFiche({
   };
   const canEditQualif = actions.includes('ReplaceQualificationRules');
   const canAssignEntryToSlot =
-    (stage.formatKind === 'Cup' && actions.includes('AssignEntryToSlot')) ||
-    stage.formatKind === 'Swiss';
+    (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') &&
+    actions.includes('AssignEntryToSlot');
   const canAssignEntryToGroup =
     stage.formatKind === 'Groups' && actions.includes('AssignEntryToGroup');
   /** Same capacity predicate as schematic click: at least one editable Cup place. */

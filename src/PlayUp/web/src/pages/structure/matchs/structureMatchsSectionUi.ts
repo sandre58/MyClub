@@ -77,13 +77,10 @@ export function resolveAsideMatchsStripContent(
       ? resolveSwissMatchsGuidance(stage)
       : null;
   const swissNextRoundCluster = swissGenerateNextRoundClusterVisible(stage);
-  const swissTourOneMaterializeLeading =
-    stage.formatKind === 'Swiss' && matchProductionMaterializeVisible(stage);
   const showSwissGuidanceOnly =
     swissGuidance != null &&
     hubProduction?.productionVisible !== true &&
-    !swissNextRoundCluster &&
-    !swissTourOneMaterializeLeading;
+    !swissNextRoundCluster;
   const hubExploitationOnly =
     hubProduction?.productionVisible === true &&
     hubProduction.showPrimaryGauge === false;
@@ -93,18 +90,13 @@ export function resolveAsideMatchsStripContent(
     hubProduction?.prerequisiteGauge != null ||
     showSwissGuidanceOnly ||
     swissNextRoundCluster ||
-    swissTourOneMaterializeLeading ||
     (!hubExploitationOnly &&
       showProduction &&
       (materialize != null || dematerialize != null));
-  const swissDematerializeLeading =
-    stage.formatKind === 'Swiss' && stage.dematerialize?.enabled === true;
   const showProductionLeadingActions =
-    swissDematerializeLeading ||
-    swissTourOneMaterializeLeading ||
-    (showProduction &&
-      (matchProductionMaterializeVisible(stage) ||
-        matchProductionDematerializeVisible(stage)));
+    showProduction &&
+    (matchProductionMaterializeVisible(stage) ||
+      matchProductionDematerializeVisible(stage));
 
   return {
     showProductionBody,

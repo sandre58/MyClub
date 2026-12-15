@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
+import { readyMatchProductionHub } from './structureMatchProductionPresentation.testPayloads';
 import {
   matchProductionDematerializeEnabled,
   matchProductionDematerializeVisible,
@@ -9,33 +10,11 @@ import {
 } from './structureMatchProductionPresentation';
 
 function swissStage(
-  dematerialize: StructureStageHubSummary['dematerialize'],
+  hubOverrides: Parameters<typeof readyMatchProductionHub>[0] = {},
+  stageOverrides: Partial<StructureStageHubSummary> = {},
 ): StructureStageHubSummary {
   return {
     stageId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
-    name: 'Swiss',
-    status: 'Running',
-    formatKind: 'Swiss',
-    teamCount: 4,
-    matchCount: 2,
-    numberOfPeriods: 2,
-    durationPerPeriod: 45,
-    hasExtraTime: false,
-    hasPenaltyShootout: false,
-    hasDrawRules: false,
-    hasQualificationRules: false,
-    qualificationPathCount: 0,
-    hasProgressionRules: false,
-    progressionPathCount: 0,
-    hasTieFormat: false,
-    matchProductionPresentation: undefined,
-    dematerialize,
-  };
-}
-
-describe('Swiss tour-1 materialize from stage.materialize', () => {
-  const baseSwiss: StructureStageHubSummary = {
-    stageId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
     name: 'Swiss',
     status: 'Ready',
     formatKind: 'Swiss',
@@ -51,72 +30,63 @@ describe('Swiss tour-1 materialize from stage.materialize', () => {
     hasProgressionRules: false,
     progressionPathCount: 0,
     hasTieFormat: false,
-    matchProductionPresentation: undefined,
-    swissGenerateNextRound: {
-      ready: false,
-      blockerCodes: ['SwissRoundOneRequiresCaseMaterialization'],
-      nextRoundIndex: 1,
-      generatedRoundCount: 0,
-      plannedRoundCount: 3,
-    },
+    matchProductionPresentation: readyMatchProductionHub(hubOverrides),
+    ...stageOverrides,
   };
+}
 
-  it('shows materialize CTA from materialize read when presentation is omitted', () => {
-    const stage: StructureStageHubSummary = {
-      ...baseSwiss,
-      materialize: {
-        commandCode: 'MaterializeFromOccupiedSlots',
-        labelVariant: 'create',
-        determinedCount: 4,
-        eligibleCount: 4,
-        materializedCount: 0,
-        commandEnabled: true,
-        confrontations: [],
-      },
-    };
+describe('Swiss tour-1 materialize from matchProductionPresentation', () => {
+  it('shows materialize CTA when hub presentation allows it', () => {
+    const stage = swissStage({
+      materializeVisible: true,
+      materializeEnabled: true,
+      materializeCommandCode: 'MaterializeFromOccupiedSlots',
+    });
     expect(matchProductionMaterializeVisible(stage)).toBe(true);
     expect(matchProductionMaterializeEnabled(stage)).toBe(true);
   });
 
-  it('hides materialize CTA when tour 1 is fully materialized', () => {
-    const stage: StructureStageHubSummary = {
-      ...baseSwiss,
-      materialize: {
-        commandCode: 'MaterializeFromOccupiedSlots',
-        labelVariant: 'complete',
-        determinedCount: 4,
-        eligibleCount: 0,
-        materializedCount: 4,
-        commandEnabled: false,
-        confrontations: [],
-      },
-    };
+  it('hides materialize CTA when hub marks terminal', () => {
+    const stage = swissStage({
+      productionVisible: true,
+      materializeVisible: false,
+      materializeEnabled: false,
+      primaryCurrent: 4,
+      primaryCapacity: 4,
+      primaryMessageCode: 'Complete',
+    });
     expect(matchProductionMaterializeVisible(stage)).toBe(false);
   });
 });
 
-describe('Swiss dematerialize from stage.dematerialize', () => {
-  it('is visible and enabled when dematerialize.enabled is true', () => {
-    const stage = swissStage({ enabled: true, scope: 'LastSwissRound' });
+describe('Swiss dematerialize from matchProductionPresentation', () => {
+  it('is visible and enabled when hub presentation allows it', () => {
+    const stage = swissStage({
+      dematerializeVisible: true,
+      dematerializeEnabled: true,
+      dematerializeScope: 'LastSwissRound',
+    });
     expect(matchProductionDematerializeVisible(stage)).toBe(true);
     expect(matchProductionDematerializeEnabled(stage)).toBe(true);
   });
 
-  it('is hidden when dematerialize.enabled is false', () => {
-    const stage = swissStage({ enabled: false, scope: 'LastSwissRound' });
-    expect(matchProductionDematerializeVisible(stage)).toBe(false);
-    expect(matchProductionDematerializeEnabled(stage)).toBe(false);
-  });
-
-  it('is hidden when dematerialize is absent', () => {
-    const stage = swissStage(undefined);
+  it('is hidden when dematerialize.visible is false', () => {
+    const stage = swissStage({
+      dematerializeVisible: false,
+      dematerializeEnabled: false,
+    });
     expect(matchProductionDematerializeVisible(stage)).toBe(false);
     expect(matchProductionDematerializeEnabled(stage)).toBe(false);
   });
 
   it('is hidden in Running when only round 1 exists (Q6)', () => {
     const stage: StructureStageHubSummary = {
-      ...swissStage({ enabled: true, scope: 'LastSwissRound' }),
+      ...swissStage({
+        dematerializeVisible: true,
+        dematerializeEnabled: true,
+        dematerializeScope: 'LastSwissRound',
+      }),
+      status: 'Running',
       swissGenerateNextRound: {
         ready: false,
         blockerCodes: [],

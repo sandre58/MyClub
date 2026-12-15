@@ -620,20 +620,10 @@ export function canShowManualPlacementTargetMenu(
     }
     return groupSeatBuckets(cases).size > 0;
   }
-  if (stage.formatKind === 'Cup') {
+  if (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') {
     if (!actions.includes('AssignEntryToSlot')) {
       return false;
     }
-    if (cases == null) {
-      return true;
-    }
-    return cases.some(
-      (place) =>
-        place.formPosition.kind === 'CupSlot' &&
-        isSchematicPlacePlaceable(place),
-    );
-  }
-  if (stage.formatKind === 'Swiss') {
     if (cases == null) {
       return true;
     }

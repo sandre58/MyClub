@@ -330,28 +330,37 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
     expect(stripHasUsefulProductionBody(section)).toBe(true);
   });
 
-  it('5b — Swiss Ready tour 1: materialize CTA without matchProductionPresentation', () => {
-    const stage = baseStage({
-      formatKind: 'Swiss',
-      swissRoundCount: 3,
-      matchdayCount: 0,
-      materialize: {
-        commandCode: 'MaterializeFromOccupiedSlots',
-        labelVariant: 'create',
-        determinedCount: 4,
-        eligibleCount: 4,
-        materializedCount: 0,
-        commandEnabled: true,
-        confrontations: [],
-      },
-      swissGenerateNextRound: {
-        ready: false,
-        blockerCodes: ['SwissRoundOneRequiresCaseMaterialization'],
-        nextRoundIndex: 1,
-        generatedRoundCount: 0,
-        plannedRoundCount: 3,
-      },
-    });
+  it('5b — Swiss Ready tour 1: materialize CTA from hub presentation', () => {
+    const stage = attachMatchProductionPresentation(
+      baseStage({
+        formatKind: 'Swiss',
+        swissRoundCount: 3,
+        matchdayCount: 0,
+        materialize: {
+          commandCode: 'MaterializeFromOccupiedSlots',
+          labelVariant: 'create',
+          determinedCount: 4,
+          eligibleCount: 4,
+          materializedCount: 0,
+          commandEnabled: true,
+          confrontations: [],
+        },
+        swissGenerateNextRound: {
+          ready: false,
+          blockerCodes: ['SwissRoundOneRequiresCaseMaterialization'],
+          nextRoundIndex: 1,
+          generatedRoundCount: 0,
+          plannedRoundCount: 3,
+        },
+      }),
+      readyMatchProductionHub({
+        materializeVisible: true,
+        materializeEnabled: true,
+        materializeCommandCode: 'MaterializeFromOccupiedSlots',
+        primaryCurrent: 0,
+        primaryCapacity: 4,
+      }),
+    );
     renderAsideStrip(stage, 'Ready');
     const section = matchsSection()!;
     expect(
