@@ -20,6 +20,9 @@ namespace MyClub.PlayUp.Application.Reads;
 public static class StageSchematicAssembler
 {
     public const string FormKindCupSlot = "CupSlot";
+
+    /// <summary>Round name on the Swiss orphan case when the team count is odd.</summary>
+    public const string SwissExemptRoundName = "Exempt";
     public const string FormKindGroupPlace = "GroupPlace";
     public const string FormKindRosterPlace = "RosterPlace";
 
@@ -182,7 +185,7 @@ public static class StageSchematicAssembler
         _ = competitionStages;
         var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
         var orderedPairs = stage.BracketPairs
-            .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+            .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
             .ToArray();
         for (var index = 0; index < orderedPairs.Length; index++)
         {
@@ -195,19 +198,29 @@ public static class StageSchematicAssembler
         var cases = stage.Slots
             .Select(slot =>
             {
-                pairBySlot.TryGetValue(slot.SlotKey, out var address);
-                var fixture = address.Pair is null
-                    ? null
-                    : stage.FindFixtureByBracketPairKey(address.Pair.PairKey);
+                if (!pairBySlot.TryGetValue(slot.SlotKey, out var address) || address.Pair is not { } pair)
+                {
+                    return new SchematicCaseDto(
+                        new SchematicFormPositionDto(
+                            FormKindCupSlot,
+                            SlotKey: slot.SlotKey,
+                            RoundName: SwissExemptRoundName),
+                        FeedOrigin: null,
+                        MapEntry(slot.EntryId, entries),
+                        MapAssignment(slot.EntryId, entries),
+                        Placeable: true);
+                }
+
+                var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
                 return new SchematicCaseDto(
                     new SchematicFormPositionDto(
                         FormKindCupSlot,
                         SlotKey: slot.SlotKey,
                         FixtureId: fixture?.Id.Value,
-                        Side: address.Pair is null ? null : address.Side,
-                        RoundOrder: address.Pair is null ? null : 0,
-                        RoundName: address.Pair is null ? null : "1",
-                        PairOrdinal: address.Pair is null ? null : orderedPairs.Length == 1 ? null : address.Ordinal),
+                        Side: address.Side,
+                        RoundOrder: 0,
+                        RoundName: "1",
+                        PairOrdinal: orderedPairs.Length == 1 ? null : address.Ordinal),
                     FeedOrigin: null,
                     MapEntry(slot.EntryId, entries),
                     MapAssignment(slot.EntryId, entries),

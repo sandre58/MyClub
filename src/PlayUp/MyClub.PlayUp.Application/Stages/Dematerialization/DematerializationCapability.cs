@@ -104,7 +104,7 @@ public static class DematerializationCapability
                     "Dematerialization is not allowed in the current lifecycle state.",
                     ApplicationErrorCodes.StructureNotMutable),
             DematerializeDisabledReasons.SwissRoundOneRemovalBlockedRunning => new ApplicationFailureException(
-                "Round 1 cannot be removed while the phase is running. Annuler le démarrage (revert-to-ready), then remove the round.",
+                "Round 1 cannot be removed while the phase is running. Cancel the start (revert-to-ready), then remove the round.",
                 ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning),
             _ => new ApplicationFailureException(
                 "Dematerialization is not allowed.",

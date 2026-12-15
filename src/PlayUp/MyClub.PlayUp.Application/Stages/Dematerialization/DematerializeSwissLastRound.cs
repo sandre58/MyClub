@@ -57,7 +57,7 @@ public static class DematerializeSwissLastRound
         if (scope.RoundNumber == 1 && stage.Status == StageStatus.Running)
         {
             throw new ApplicationFailureException(
-                "Round 1 cannot be removed while the phase is running. Annuler le démarrage (revert-to-ready), then remove the round.",
+                "Round 1 cannot be removed while the phase is running. Cancel the start (revert-to-ready), then remove the round.",
                 ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
         }
 

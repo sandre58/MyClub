@@ -985,6 +985,19 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             stage.Slots.Should().HaveCount(8);
             matches.Should().HaveCount(4);
             matches.Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
+
+            var overview = OverviewAssembler.Assemble(
+                competition,
+                [stage],
+                new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches });
+            overview.AvailableActions.Should().NotContain(action =>
+                action.Code == OverviewAssembler.ActionGenerateNextRound);
+            overview.NaturalProgression.Should().BeNull();
+            var generate = overview.ConstructionDimensions.Regulation.TransitionReadiness
+                .Should().ContainSingle(item => item.Transition == OverviewAssembler.TransitionGenerateNextRound)
+                .Subject;
+            generate.Ready.Should().BeFalse();
+            generate.BlockerCodes.Should().Contain(OverviewAssembler.BlockerSwissAwaitingRoundResults);
         }
 
         await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:running")]);

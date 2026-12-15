@@ -488,6 +488,49 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     }
 
     [IntegrationFact]
+    public async Task Partial_materialize_still_allows_filling_the_open_pair_then_startAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var seed = await CreateSwissAsync(client, "PartialFill", teamCount: 4, roundCount: 2, entryCount: 4);
+        await AffectAsync(client, seed.StageId, seed.EntryIds);
+        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[1], expected: null)).EnsureSuccessStatusCode();
+        (await HostStageHttpHelpers.PostPrepareAsync(client, seed.StageId)).EnsureSuccessStatusCode();
+        (await MaterializeAsync(client, seed.StageId, pairKeys: ["P1"])).EnsureSuccessStatusCode();
+
+        (await AssignAsync(client, seed.StageId, "S3", seed.EntryIds[2], expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S4", seed.EntryIds[3], expected: null)).EnsureSuccessStatusCode();
+        using var rest = await MaterializeAsync(client, seed.StageId, pairKeys: ["P2"]);
+        rest.EnsureSuccessStatusCode();
+        (await rest.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options))!.CreatedCount.Should().Be(1);
+        (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [IntegrationFact]
+    public async Task Filling_the_orphan_after_the_pairs_records_the_bye_and_allows_startAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var seed = await CreateSwissAsync(client, "ByeLast", teamCount: 5, roundCount: 2, entryCount: 5);
+        await AffectAsync(client, seed.StageId, seed.EntryIds);
+        for (var index = 0; index < 4; index++)
+        {
+            (await AssignAsync(client, seed.StageId, $"S{index + 1}", seed.EntryIds[index], expected: null))
+                .EnsureSuccessStatusCode();
+        }
+
+        (await HostStageHttpHelpers.PostPrepareAsync(client, seed.StageId)).EnsureSuccessStatusCode();
+        (await MaterializeAsync(client, seed.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
+        (await ReloadAsync(factory, seed.StageId)).SwissByeHistory.Should().BeEmpty();
+
+        (await AssignAsync(client, seed.StageId, "S5", seed.EntryIds[4], expected: null)).EnsureSuccessStatusCode();
+        var stage = await ReloadAsync(factory, seed.StageId);
+        stage.SwissByeHistory.Should().ContainSingle().Which.EntryId.Value.Should().Be(seed.EntryIds[4]);
+        (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [IntegrationFact]
     public async Task Start_names_the_empty_case_then_requires_matches_then_succeedsAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
@@ -587,7 +630,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         running.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var runningProblem = await ReadProblemAsync(running);
         GetCode(runningProblem).Should().Be(ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
-        runningProblem.Detail.Should().Contain("Annuler le démarrage");
+        runningProblem.Detail.Should().Contain("Cancel the start");
         (await ReloadAsync(factory, odd.StageId)).Matchdays.Should().NotBeEmpty();
     }
 

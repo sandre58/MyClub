@@ -37,8 +37,6 @@ internal static class StageStartReadinessGuard
     internal const string DisabledNoDeterminedConfrontations =
         StructureMaterializeDisabledReasons.NoDeterminedConfrontations;
 
-    internal const string DisabledSwissRoundOneIncomplete = "SwissRoundOneIncomplete";
-
     private const string DisabledInitialRoundNotPlayable = "InitialRoundNotPlayable";
 
     internal static void EnsureReadyToStart(
@@ -289,9 +287,6 @@ internal static class StageStartReadinessGuard
             DisabledGroupsNotReady => new ApplicationFailureException(
                 "Start is blocked because groups are not ready for this phase.",
                 ApplicationErrorCodes.StartBlockedGroupsNotReady),
-            DisabledSwissRoundOneIncomplete => new ApplicationFailureException(
-                "Start is blocked because Swiss round 1 is missing or does not cover the active phase roster.",
-                ApplicationErrorCodes.StartBlockedUnmaterialized),
             _ => new ApplicationFailureException(
                 "Start is blocked because production prerequisites are not met.",
                 ApplicationErrorCodes.StartBlockedUnmaterialized)

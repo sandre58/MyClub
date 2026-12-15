@@ -122,7 +122,7 @@ public sealed class DematerializeSwissLastRoundTests
 
         var error = act.Should().Throw<ApplicationFailureException>().Which;
         error.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
-        error.Message.Should().Contain("Annuler le démarrage");
+        error.Message.Should().Contain("Cancel the start");
         stage.Matchdays.Should().NotBeEmpty();
         stage.SwissByeHistory.Should().BeEmpty();
     }

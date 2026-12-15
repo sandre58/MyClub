@@ -523,6 +523,25 @@ public sealed class StageSchematicAssemblerTests
     }
 
     [Fact]
+    public void Swiss_schematic_orders_pairs_numerically_and_marks_the_orphan_exempt()
+    {
+        var competition = Competition.Create(new CompetitionName("Swiss"), SampleRegulations.Standard(), _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(roundCount: 1, teamCount: 21));
+
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+
+        schematic.Connections.Select(connection => connection.PairKey).Should().Equal(
+            Enumerable.Range(1, 10).Select(index => $"P{index}"));
+        schematic.Cases.Single(item => item.FormPosition.SlotKey == "S3").FormPosition.PairOrdinal.Should().Be(2);
+        schematic.Cases.Single(item => item.FormPosition.SlotKey == "S19").FormPosition.PairOrdinal.Should().Be(10);
+        var exempt = schematic.Cases.Single(item => item.FormPosition.SlotKey == "S21").FormPosition;
+        exempt.RoundName.Should().Be(StageSchematicAssembler.SwissExemptRoundName);
+        exempt.Side.Should().BeNull();
+        exempt.PairOrdinal.Should().BeNull();
+    }
+
+    [Fact]
     public void Schematic_multi_phase_progression_matches_full_stage_graph_reference()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);

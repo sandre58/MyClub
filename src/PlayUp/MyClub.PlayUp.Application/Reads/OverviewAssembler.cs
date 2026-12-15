@@ -633,11 +633,15 @@ public static class OverviewAssembler
                     structureView.Readiness.ReadyForDraw ? [] : blockers));
         }
 
-        readiness.Add(
-            new OverviewTransitionReadinessDto(
-                TransitionMaterializeMatches,
-                structureView.Readiness.ReadyForMaterialization,
-                structureView.Readiness.ReadyForMaterialization ? [] : blockers));
+        // Cup and Swiss create fixtures from slots. The skeleton transition stays on Championship and Groups.
+        if (kind is not (StructureFormatKind.Cup or StructureFormatKind.Swiss))
+        {
+            readiness.Add(
+                new OverviewTransitionReadinessDto(
+                    TransitionMaterializeMatches,
+                    structureView.Readiness.ReadyForMaterialization,
+                    structureView.Readiness.ReadyForMaterialization ? [] : blockers));
+        }
 
         return readiness;
     }

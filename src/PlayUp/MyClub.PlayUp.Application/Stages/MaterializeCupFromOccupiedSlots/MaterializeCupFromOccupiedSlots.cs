@@ -268,7 +268,7 @@ public static class MaterializeCupFromOccupiedSlots
             if (requestEmpty && shape.Pairs.Count > 0 && shape.Pairs.All(pair =>
                     CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
             {
-                RecordSwissRoundOneBye(stage, shape);
+                stage.TryRecordSwissRoundOneBye();
                 return new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true);
             }
 
@@ -301,36 +301,12 @@ public static class MaterializeCupFromOccupiedSlots
             created.Add(match);
         }
 
-        if (shape.Pairs.All(pair =>
-                stage.FindFixtureByBracketPairKey(pair.PairKey) is { Attachments.Count: > 0 }))
-        {
-            RecordSwissRoundOneBye(stage, shape);
-        }
+        stage.TryRecordSwissRoundOneBye();
 
         return new MaterializeCupFromOccupiedSlotsResult(
             created,
             [.. created.Select(match => match.Id)],
             AlreadyComplete: false);
-    }
-
-    private static void RecordSwissRoundOneBye(Stage stage, EntryRoundShape shape)
-    {
-        if (shape.OrphanSlotKey is not { } orphan)
-        {
-            return;
-        }
-
-        if (stage.SwissByeHistory.Any(bye => bye.RoundIndex == 1))
-        {
-            return;
-        }
-
-        if (stage.FindSlot(orphan)?.EntryId is not { } entryId)
-        {
-            return;
-        }
-
-        stage.RecordSwissBye(1, entryId);
     }
 
     private static List<BracketPair> ResolveTargetPairs(

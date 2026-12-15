@@ -209,6 +209,35 @@ public sealed partial class Stage
     }
 
     /// <summary>
+    /// Records the round-1 bye from the orphan case once every entry-round pair has a match
+    /// and that case is occupied. No-op when N is even, the bye already exists, or a pair is still open.
+    /// </summary>
+    public void TryRecordSwissRoundOneBye()
+    {
+        if (!IsSwiss || SwissSettings?.TeamCount is not int teamCount || teamCount % 2 == 0)
+        {
+            return;
+        }
+
+        var shape = EntryRoundShape.For(this);
+        if (shape.OrphanSlotKey is not { } orphan
+            || _swissByeHistory.Any(bye => bye.RoundIndex == 1)
+            || shape.Pairs.Count == 0
+            || shape.Pairs.Any(pair =>
+                FindFixtureByBracketPairKey(pair.PairKey) is not { Attachments.Count: > 0 }))
+        {
+            return;
+        }
+
+        if (FindSlot(orphan)?.EntryId is not { } entryId)
+        {
+            return;
+        }
+
+        RecordSwissBye(1, entryId);
+    }
+
+    /// <summary>
     /// Records a Swiss bye for a round. Allowed while Running (GenerateNextRound); not a Fixture/Match.
     /// </summary>
     /// <param name="roundIndex">1-based Swiss round index.</param>

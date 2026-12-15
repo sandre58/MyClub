@@ -1057,7 +1057,7 @@ public sealed class OverviewAssemblerTests
 
         view.ConstructionDimensions.Structure.Facts["formatKind"].Should().Be("Swiss");
         view.ConstructionDimensions.Structure.Facts["swissRoundCount"].Should().Be("3");
-        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().Contain(item =>
+        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
             item.Transition == OverviewAssembler.TransitionMaterializeMatches);
         view.ConstructionDimensions.Regulation.TransitionReadiness.Should().Contain(item =>
             item.Transition == OverviewAssembler.TransitionDraw);
