@@ -182,7 +182,7 @@ public static class StageSchematicAssembler
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
-        _ = competitionStages;
+        var feedBySlot = ResolveFeedsTolerant(stage, competitionStages);
         var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
         var orderedPairs = stage.BracketPairs
             .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
@@ -200,18 +200,20 @@ public static class StageSchematicAssembler
             {
                 if (!pairBySlot.TryGetValue(slot.SlotKey, out var address) || address.Pair is not { } pair)
                 {
+                    var exemptFeed = feedBySlot.GetValueOrDefault(slot.SlotKey);
                     return new SchematicCaseDto(
                         new SchematicFormPositionDto(
                             FormKindCupSlot,
                             SlotKey: slot.SlotKey,
                             RoundName: SwissExemptRoundName),
-                        FeedOrigin: null,
+                        MapFeedOrigin(stage, exemptFeed, slot.SlotKey, competitionStages),
                         MapEntry(slot.EntryId, entries),
                         MapAssignment(slot.EntryId, entries),
                         Placeable: true);
                 }
 
                 var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+                var feed = feedBySlot.GetValueOrDefault(slot.SlotKey);
                 return new SchematicCaseDto(
                     new SchematicFormPositionDto(
                         FormKindCupSlot,
@@ -221,7 +223,7 @@ public static class StageSchematicAssembler
                         RoundOrder: 0,
                         RoundName: "1",
                         PairOrdinal: orderedPairs.Length == 1 ? null : address.Ordinal),
-                    FeedOrigin: null,
+                    MapFeedOrigin(stage, feed, slot.SlotKey, competitionStages),
                     MapEntry(slot.EntryId, entries),
                     MapAssignment(slot.EntryId, entries),
                     Placeable: true);

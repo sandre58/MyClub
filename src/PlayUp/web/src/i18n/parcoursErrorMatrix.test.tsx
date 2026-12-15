@@ -109,6 +109,7 @@ const PARCOURS_CODES = [
   'Application.StartBlockedUnmaterialized',
   'Application.StartBlockedIncompleteEntryRound',
   'Application.SwissRoundOneRequiresCaseMaterialization',
+  'Application.SwissPairIncomplete',
   'Application.SwissRoundOneRemovalBlockedRunning',
   'Application.StartBlockedNoDeterminedConfrontations',
   'Application.StartBlockedNoExploitableInitialConfrontations',

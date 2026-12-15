@@ -55,22 +55,9 @@ export function matchProductionMaterializeVisible(
   return hub.materialize.visible === true;
 }
 
-function swissRoundOneDematerializeHiddenInRunning(
-  stage: StructureStageHubSummary,
-): boolean {
-  return (
-    stage.formatKind === 'Swiss' &&
-    stage.status === 'Running' &&
-    (stage.swissGenerateNextRound?.generatedRoundCount ?? 0) === 1
-  );
-}
-
 export function matchProductionDematerializeVisible(
   stage: StructureStageHubSummary,
 ): boolean {
-  if (swissRoundOneDematerializeHiddenInRunning(stage)) {
-    return false;
-  }
   return stage.matchProductionPresentation?.dematerialize.visible === true;
 }
 
@@ -87,9 +74,6 @@ export function matchProductionMaterializeEnabled(
 export function matchProductionDematerializeEnabled(
   stage: StructureStageHubSummary,
 ): boolean {
-  if (swissRoundOneDematerializeHiddenInRunning(stage)) {
-    return false;
-  }
   return stage.matchProductionPresentation?.dematerialize.enabled === true;
 }
 

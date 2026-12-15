@@ -477,7 +477,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await HostStageHttpHelpers.PostPrepareAsync(client, empty.StageId)).EnsureSuccessStatusCode();
         using var refused = await MaterializeAsync(client, empty.StageId, pairKeys: ["P1"]);
         refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.MaterializationFailure);
+        (await ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.SwissPairIncomplete);
 
         var draft = await CreateSwissAsync(client, "DraftMat", teamCount: 4, roundCount: 2, entryCount: 4);
         await AffectAsync(client, draft.StageId, draft.EntryIds);

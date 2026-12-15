@@ -523,6 +523,64 @@ public sealed class StageSchematicAssemblerTests
     }
 
     [Fact]
+    public void Swiss_manual_placement_exposes_direct_feed_origin()
+    {
+        var competition = Competition.Create(new CompetitionName("Swiss"), SampleRegulations.Standard(), _clock);
+        var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
+        var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: 4));
+        stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
+        stage.AssignEntryToSlot("S1", alpha.Id, [stage]);
+        stage.AssignEntryToSlot("S2", beta.Id, [stage]);
+
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+
+        schematic.Cases.Single(c => c.FormPosition.SlotKey == "S1").FeedOrigin.Should().NotBeNull();
+        schematic.Cases.Single(c => c.FormPosition.SlotKey == "S1").FeedOrigin!.Kind.Should().Be(FeedKind.Direct);
+        schematic.Cases.Single(c => c.FormPosition.SlotKey == "S3").FeedOrigin.Should().BeNull();
+    }
+
+    [Fact]
+    public void Swiss_applied_draw_exposes_draw_feed_origin()
+    {
+        var competition = Competition.Create(new CompetitionName("Swiss"), SampleRegulations.Standard(), _clock);
+        var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
+        var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: 4));
+        stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
+        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
+
+        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([alpha.Id, beta.Id]));
+        stage.RecordDrawResolution(
+            draw.Id,
+            DrawResolution.ResolvedSlots(
+            [
+                new SlotDrawPlacement(alpha.Id, "S1"),
+                new SlotDrawPlacement(beta.Id, "S2")
+            ]),
+            _clock);
+        stage.PublishDraw(draw.Id, _clock);
+        ApplyDraw.Execute(stage, draw.Id, _clock);
+
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+
+        foreach (var schematicCase in schematic.Cases)
+        {
+            if (schematicCase.FormPosition.SlotKey is "S1" or "S2")
+            {
+                schematicCase.FeedOrigin.Should().NotBeNull();
+                schematicCase.FeedOrigin!.Kind.Should().Be(FeedKind.Draw);
+                schematicCase.FeedOrigin.DrawId.Should().Be(draw.Id.Value);
+            }
+        }
+
+        schematic.Cases.Single(c => c.FormPosition.SlotKey == "S3").FeedOrigin.Should().BeNull();
+    }
+
+    [Fact]
     public void Swiss_schematic_orders_pairs_numerically_and_marks_the_orphan_exempt()
     {
         var competition = Competition.Create(new CompetitionName("Swiss"), SampleRegulations.Standard(), _clock);

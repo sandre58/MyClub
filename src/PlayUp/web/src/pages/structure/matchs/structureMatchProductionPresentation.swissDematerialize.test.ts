@@ -79,11 +79,13 @@ describe('Swiss dematerialize from matchProductionPresentation', () => {
     expect(matchProductionDematerializeEnabled(stage)).toBe(false);
   });
 
-  it('is hidden in Running when only round 1 exists (Q6)', () => {
+  it('stays visible and disabled in Running when only round 1 exists (Q6)', () => {
     const stage: StructureStageHubSummary = {
       ...swissStage({
         dematerializeVisible: true,
-        dematerializeEnabled: true,
+        dematerializeEnabled: false,
+        dematerializeDisabledReason:
+          'Application.SwissRoundOneRemovalBlockedRunning',
         dematerializeScope: 'LastSwissRound',
       }),
       status: 'Running',
@@ -95,7 +97,7 @@ describe('Swiss dematerialize from matchProductionPresentation', () => {
         plannedRoundCount: 3,
       },
     };
-    expect(matchProductionDematerializeVisible(stage)).toBe(false);
+    expect(matchProductionDematerializeVisible(stage)).toBe(true);
     expect(matchProductionDematerializeEnabled(stage)).toBe(false);
   });
 });
