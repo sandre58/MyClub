@@ -18,6 +18,72 @@
     "comment-empty-line-before": null,
     "rule-empty-line-before": null,
     "custom-property-empty-line-before": null,
-    "color-hex-length": null
-  }
+    "color-hex-length": null,
+    "color-no-hex": [
+      true,
+      {
+        "message": "Use a semantic --color-* token (hex lives only in design-system/palettes and app-theme)."
+      }
+    ],
+    "function-disallowed-list": [
+      ["rgb", "rgba", "hsl", "hsla"],
+      {
+        "message": "Use a semantic --color-* token (raw color functions live only in palettes and app-theme)."
+      }
+    ],
+    "declaration-property-unit-disallowed-list": [
+      {
+        "font-size": ["px"]
+      },
+      {
+        "message": "Use a --text-* role; px font sizes ignore user zoom settings."
+      }
+    ],
+    "declaration-property-value-disallowed-list": [
+      {
+        "/^border(-.*)?-radius$/": ["/999px/"]
+      },
+      {
+        "message": "Use var(--radius-round) for fully rounded shapes."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/design-system/palettes/**/*.css",
+        "src/app-theme/**/*.css"
+      ],
+      "rules": {
+        "color-no-hex": null,
+        "function-disallowed-list": null
+      }
+    },
+    {
+      "files": ["src/pages/**/*.css", "src/shell/**/*.css"],
+      "rules": {
+        "declaration-property-value-allowed-list": [
+          {
+            "font-size": [
+              "/^var\\(--text-/",
+              "/^(calc|clamp|min|max)\\(var\\(--text-/",
+              "/^calc\\(\\s*\\(var\\(--text-/",
+              "inherit",
+              "/^[0-9.]+em$/",
+              "/^[0-9.]+%$/"
+            ]
+          },
+          {
+            "message": "Pages use a --text-* role (or em / % relative to it), never a raw size."
+          }
+        ],
+        "function-disallowed-list": [
+          ["rgb", "rgba", "hsl", "hsla", "color-mix"],
+          {
+            "message": "Pages and shell use semantic tokens (tone recipes, overlays); color-mix() belongs to the design system."
+          }
+        ]
+      }
+    }
+  ]
 }

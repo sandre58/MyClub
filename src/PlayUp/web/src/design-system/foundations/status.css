@@ -43,7 +43,7 @@
 }
 
 .ds-status--pill {
-  border-radius: 999px;
+  border-radius: var(--radius-round);
 }
 
 .ds-status--tone-neutral,

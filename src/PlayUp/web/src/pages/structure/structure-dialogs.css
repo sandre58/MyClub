@@ -662,7 +662,7 @@
 }
 
 .structure-attribution__rank-control .ds-input-number--split .ds-input-number__prefix {
-  padding-inline-end: 0.25rem;
+  padding-inline-end: var(--space-4);
 }
 
 .structure-attribution__rank-control .ds-input-number--split .ds-input-number__suffix {

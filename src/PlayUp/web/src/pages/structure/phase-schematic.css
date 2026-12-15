@@ -21,7 +21,7 @@
   gap: 0.1rem;
   min-width: 0;
   min-height: 2rem;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-control);
   border: var(--border-width) solid var(--color-brand-border);
   background: var(--color-surface);
@@ -141,7 +141,7 @@
 .schematic-case-tip {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: var(--space-8);
   min-width: 11rem;
   max-width: 18rem;
   text-align: start;
@@ -172,7 +172,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-8);
   min-width: 0;
 }
 
@@ -180,7 +180,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-8);
   min-width: 0;
 }
 
@@ -201,6 +201,7 @@
 }
 
 .schematic-case-tip__crest.team-crest--sm .team-crest__initial {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- crest initial scales with the crest box */
   font-size: 0.45rem;
 }
 
@@ -218,7 +219,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-4);
   margin: 0.15rem 0 0;
   font-size: var(--text-meta);
   font-weight: var(--font-weight-regular);
@@ -245,7 +246,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-4);
   margin: 0;
   font-size: var(--text-meta);
   font-weight: var(--font-weight-regular);
@@ -286,7 +287,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.3rem;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -296,6 +297,7 @@
 }
 
 .schematic-slot__crest.team-crest--sm .team-crest__initial {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- crest initial scales with the crest box */
   font-size: 0.38rem;
 }
 
@@ -311,7 +313,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.25rem;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -743,6 +745,7 @@
 
 .schematic-cup__match-n {
   fill: var(--color-text-secondary);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list, declaration-property-unit-disallowed-list -- SVG text in viewBox user units */
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -770,6 +773,7 @@
 
 .schematic-cup__pair-ordinal {
   fill: var(--color-text-secondary);
+  /* stylelint-disable-next-line declaration-property-value-allowed-list, declaration-property-unit-disallowed-list -- SVG text in viewBox user units */
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -777,11 +781,13 @@
 }
 
 .schematic-cup--compact .schematic-cup__pair-ordinal:not(.schematic-cup__pair-ordinal--compact-tight) {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list, declaration-property-unit-disallowed-list -- SVG text in viewBox user units */
   font-size: 9px;
 }
 
 /* Last resort when 9px compact still does not fit (e.g. P100+ in a narrow hook). */
 .schematic-cup__pair-ordinal--compact-tight {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list, declaration-property-unit-disallowed-list -- SVG text in viewBox user units */
   font-size: 8px;
 }
 

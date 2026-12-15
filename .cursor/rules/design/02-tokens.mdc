@@ -44,4 +44,9 @@ Primitives (`palettes/slate.css`) feed semantic tokens (`tokens/*.css`).
 - No new spacing/radius/shadow values: use the existing scale
   (`--space-4/8/12/16/24/32/48`, `--radius-control/panel`, `--shadow-*`).
 
+Stylelint enforces most of this (`npm run lint:css`, see `docs/design-system.md`
+§ Guardrails): no hex / `rgb()` outside palettes and `app-theme/`, no `color-mix()`
+in pages or shell, `--text-*` font sizes in pages, `--radius-round` instead of
+`999px`. A disable comment needs a `-- reason`.
+
 If a needed token does not exist, stop and flag it instead of hardcoding.

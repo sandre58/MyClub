@@ -185,7 +185,7 @@
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  margin-inline-end: -0.5rem;
+  margin-inline-end: calc(-1 * var(--space-8));
   border: 2px solid var(--color-surface);
   border-radius: 50%;
   background: var(--color-surface-secondary);
@@ -378,7 +378,7 @@
 .overview-game-facts__primary {
   margin: 0;
   color: var(--color-text-primary);
-  font-size: 1.35rem;
+  font-size: var(--text-heading);
   font-weight: var(--font-weight-bold);
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -494,7 +494,7 @@
 .overview-outcome__hero-name {
   margin: 0;
   font-family: var(--font-sans), sans-serif;
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  font-size: clamp(var(--text-heading), 2.5vw, var(--text-display));
   font-weight: var(--font-weight-bold);
   line-height: 1.15;
   color: var(--color-text-primary);

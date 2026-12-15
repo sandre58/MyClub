@@ -290,3 +290,17 @@ Fully rounded ends (`border-radius: 999px`) stay **local** where needed (progres
 - [page-migration.md](./page-migration.md)
 - [i18n.md](./i18n.md)
 - Notion Identité visuelle
+
+## Guardrails (lint)
+
+`npm run lint:css` (CI) enforces the token API:
+
+| Rule                                                                   | Scope                                                        | Escape hatch                                                                            |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| No hex, no `rgb()` / `hsl()`                                           | everywhere except `design-system/palettes/` and `app-theme/` | `stylelint-disable-next-line color-no-hex -- reason` (color picker spectrum only today) |
+| No `color-mix()`                                                       | `pages/`, `shell/`                                           | `stylelint-disable-next-line function-disallowed-list -- reason`                        |
+| No `font-size` in px                                                   | everywhere                                                   | SVG text in viewBox units, with a reason                                                |
+| `font-size` is a `--text-*` role (or `calc`/`clamp` of one, `em`, `%`) | `pages/`, `shell/`                                           | crest initials that scale with the crest box, with a reason                             |
+| No `999px` radius → `--radius-round`                                   | everywhere                                                   | none                                                                                    |
+
+`scripts/css-spacing-audit.mjs` lists raw `gap` / `padding` / `margin` lengths in pages and shell (report only; `npm run css:spacing` is the strict mode to switch on in CI once the backlog is cleared). Remaining items are sub-4px optical offsets and icon-size `calc()`.

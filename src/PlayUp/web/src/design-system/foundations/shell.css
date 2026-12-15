@@ -345,7 +345,7 @@
   padding: 0 3px;
   display: grid;
   place-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: var(--color-attention);
   color: var(--color-on-ink);
   font-size: 0.66rem;

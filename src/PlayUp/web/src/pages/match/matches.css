@@ -38,7 +38,7 @@
   margin: 0;
   padding-bottom: var(--space-8);
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-tight);
 }

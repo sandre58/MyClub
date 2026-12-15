@@ -731,7 +731,7 @@
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.05em;
-  font-size: 0.625rem;
+  font-size: var(--text-caption);
 }
 
 .structure-feed-group__phase-head {
@@ -1171,6 +1171,7 @@
 
 .structure-phase-match-tile__cup-round-name.ds-ratio-message-gauge__ratio-caption {
   align-self: center;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- same size as the .ds-ratio-message-gauge--compact caption */
   font-size: 0.525rem;
   letter-spacing: 0.05em;
   text-align: start;

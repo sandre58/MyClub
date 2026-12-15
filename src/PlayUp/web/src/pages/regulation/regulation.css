@@ -92,7 +92,7 @@
   min-width: 2.75rem;
   height: 2.75rem;
   padding: 0 var(--space-8);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   font-size: var(--text-heading);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
@@ -125,7 +125,7 @@
   flex: 1 1 auto;
   height: 0.7rem;
   margin-inline: -4px;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   overflow: hidden;
   background:
     repeating-linear-gradient(90deg, var(--color-border) 0 1px, transparent 1px 0.55rem), var(--color-surface-secondary);
@@ -137,7 +137,7 @@
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--color-attention-border), var(--color-brand-border) 55%, var(--color-border));
-  mask-image: linear-gradient(90deg, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(90deg, black 0%, black 72%, transparent 100%);
 }
 
 .regulation-capacity__rail-glow {
@@ -147,7 +147,7 @@
   width: 42%;
   height: 140%;
   transform: translateY(-50%);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: var(--color-brand-border);
   filter: blur(6px);
   opacity: 0.55;
@@ -219,10 +219,10 @@
   flex: none;
   width: 1.5rem;
   height: 1.5rem;
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   background: var(--color-brand-soft);
   color: var(--color-brand);
-  font-size: 0.75rem;
+  font-size: var(--text-meta);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
 }

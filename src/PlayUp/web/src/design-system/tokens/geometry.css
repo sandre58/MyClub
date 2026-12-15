@@ -6,6 +6,7 @@
 .ds-root {
   --radius-control: 4px;
   --radius-panel: 6px;
+  --radius-round: 999px; /* fully rounded: pills, dots, switch, scrollbar thumb */
   --border-width: 1px;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
