@@ -299,7 +299,7 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
     expect(stripHasUsefulProductionBody(section)).toBe(true);
   });
 
-  it('5 — Swiss Ready (seed swiss-ready): generate cluster aside body, no classic production', () => {
+  it('5 — Swiss Ready without materialize read: guidance before round 1, no generate-next cluster', () => {
     const stage = baseStage({
       formatKind: 'Swiss',
       swissRoundCount: 3,
@@ -317,12 +317,60 @@ describe('Phase 3 recette — Matchs aside (O-MAT-VIS-1)', () => {
     renderAsideStrip(stage, 'Ready');
     const section = matchsSection()!;
     expect(
-      within(section).getByRole('button', { name: /Générer le tour 1 \/ 3/i }),
-    ).toBeInTheDocument();
+      within(section).queryByRole('button', {
+        name: /Générer le tour 1 \/ 3/i,
+      }),
+    ).not.toBeInTheDocument();
     expect(
       within(section).queryByRole('button', { name: /Créer les matchs/i }),
     ).not.toBeInTheDocument();
+    expect(
+      within(section).getByText(/Aucun tour généré pour le moment/i),
+    ).toBeInTheDocument();
     expect(stripHasUsefulProductionBody(section)).toBe(true);
+  });
+
+  it('5b — Swiss Ready tour 1: materialize CTA from hub presentation', () => {
+    const stage = attachMatchProductionPresentation(
+      baseStage({
+        formatKind: 'Swiss',
+        swissRoundCount: 3,
+        matchdayCount: 0,
+        materialize: {
+          commandCode: 'MaterializeFromOccupiedSlots',
+          labelVariant: 'create',
+          determinedCount: 4,
+          eligibleCount: 4,
+          materializedCount: 0,
+          commandEnabled: true,
+          confrontations: [],
+        },
+        swissGenerateNextRound: {
+          ready: false,
+          blockerCodes: ['SwissRoundOneRequiresCaseMaterialization'],
+          nextRoundIndex: 1,
+          generatedRoundCount: 0,
+          plannedRoundCount: 3,
+        },
+      }),
+      readyMatchProductionHub({
+        materializeVisible: true,
+        materializeEnabled: true,
+        materializeCommandCode: 'MaterializeFromOccupiedSlots',
+        primaryCurrent: 0,
+        primaryCapacity: 4,
+      }),
+    );
+    renderAsideStrip(stage, 'Ready');
+    const section = matchsSection()!;
+    expect(
+      within(section).getByRole('button', { name: /Créer les matchs/i }),
+    ).toBeInTheDocument();
+    expect(
+      within(section).queryByRole('button', {
+        name: /Générer le tour 1 \/ 3/i,
+      }),
+    ).not.toBeInTheDocument();
   });
 
   it('6 — Ready lifecycle/composition signal only: no isolated useful Matchs body', () => {
