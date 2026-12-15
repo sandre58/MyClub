@@ -1427,6 +1427,32 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         presentation.Dematerialize.Enabled.Should().BeFalse();
     }
 
+    [Fact]
+    public void Swiss_running_round_one_keeps_disabled_dematerialize_visible()
+    {
+        var situation = TestCompetition.Create("Swiss", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.Swiss(3, 4));
+        var stage = situation.PreparePrimaryStageForMaterialization();
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var matches = SwissCaseRoundOne.Materialize(situation.Competition, stage, _clock, [stage]);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, matches);
+
+        var presentation = StructureViewAssembler.Assemble(
+            situation.Competition,
+            [stage],
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+            {
+                [stage.Id] = matches.Select(Summary).ToArray()
+            }).Stages[0].MatchProductionPresentation;
+
+        presentation.Should().NotBeNull();
+        presentation.Dematerialize.Visible.Should().BeTrue();
+        presentation.Dematerialize.Enabled.Should().BeFalse();
+        presentation.Dematerialize.DisabledReason.Should().Be(
+            ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
+    }
+
     private static MatchSummaryRow Summary(Match match) =>
         new(match.Id, match.StageId, match.Status, match.HomeEntryId, match.AwayEntryId, match.Result);
 

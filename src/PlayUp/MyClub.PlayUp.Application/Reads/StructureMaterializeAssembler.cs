@@ -299,14 +299,15 @@ internal static class StructureMaterializeAssembler
                     competitionStages,
                     matchSummariesByStage,
                     mutable));
-            var eligible = evaluation.EligibleForMaterialize
-                           && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext);
+            var complete = SwissRoundOneMaterialization.IsCompletePair(stage, pair);
+            var eligible = mutable
+                           && SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext);
             rows.Add(
                 new StructureMaterializeConfrontationDto(
                     pair.PairKey,
                     SideLabel(names, pair.SlotAKey, stage, pairContext),
                     SideLabel(names, pair.SlotBKey, stage, pairContext),
-                    evaluation.DeterminedForDisplay,
+                    complete,
                     evaluation.Materialized,
                     eligible,
                     Selectable: eligible));

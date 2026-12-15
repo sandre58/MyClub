@@ -410,6 +410,11 @@ public static class ApplicationErrorCodes
     public const string SwissRoundOneRemovalBlockedRunning = "Application.SwissRoundOneRemovalBlockedRunning";
 
     /// <summary>
+    /// Explicit Swiss round-1 materialization refused because one slot in the pair is still empty.
+    /// </summary>
+    public const string SwissPairIncomplete = "Application.SwissPairIncomplete";
+
+    /// <summary>
     /// Gets the code when Start/Finish is refused because the Competition is Completed or Archived.
     /// </summary>
     public const string MatchOperationNotAllowed = "Application.MatchOperationNotAllowed";

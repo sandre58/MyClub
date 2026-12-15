@@ -624,6 +624,7 @@
       "successSwissRound": "Tour {{round}} retiré ({{count}} match(s)).",
       "successNoOp": "Aucun match à retirer.",
       "disabledReason": {
+        "Application.SwissRoundOneRemovalBlockedRunning": "Le tour 1 ne peut pas être retiré tant que la phase est en cours. Annuler le démarrage (retour à Prête), puis retirer le tour.",
         "MatchLifecycleStarted": "Un match concerné a déjà été joué ou est en cours.",
         "MaterializationStateInconsistent": "L’état de matérialisation est incohérent — corrigez avant de retirer les matchs.",
         "StageLifecycleNotSupported": "Le cycle de vie actuel de la phase ou de la compétition ne permet pas de retirer les matchs.",

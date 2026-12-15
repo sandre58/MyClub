@@ -1482,6 +1482,46 @@ describe('StructurePhaseOperationalStrip', () => {
       ).toBeEnabled();
     });
 
+    it('shows Swiss round-1 dematerialize disabled with running legend', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Running',
+          matchdayCount: 1,
+          matchCount: 2,
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: [],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+          materialize: undefined,
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            showPrimaryGauge: false,
+            dematerializeVisible: true,
+            dematerializeEnabled: false,
+            dematerializeDisabledReason:
+              'Application.SwissRoundOneRemovalBlockedRunning',
+            dematerializeScope: 'LastSwissRound',
+          }),
+        },
+      });
+
+      const button = screen.getByRole('button', {
+        name: /Retirer le dernier tour/i,
+      });
+      expect(button).toBeDisabled();
+      expect(button).toHaveAccessibleName(/Retirer le dernier tour/i);
+    });
+
     it('hides Swiss last-round dematerialize when hub presentation disables it', () => {
       renderStrip({
         layoutVariant: 'aside-matchs',

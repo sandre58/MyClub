@@ -255,13 +255,11 @@ public static class MaterializeCupFromOccupiedSlots
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
             matchSummariesByStage);
-        var targets = ResolveTargetPairs(
+        var targets = ResolveSwissTargetPairs(
             stage,
             pairKeys,
             requestEmpty,
-            competitionStages,
-            pairContext,
-            competition);
+            pairContext);
         var shape = EntryRoundShape.For(stage);
         if (targets.Count == 0)
         {
@@ -285,11 +283,11 @@ public static class MaterializeCupFromOccupiedSlots
             var home = stage.FindSlot(pair.SlotAKey)?.EntryId
                        ?? throw new ApplicationFailureException(
                            $"Bracket pair '{pair.PairKey}' is not eligible for materialization.",
-                           ApplicationErrorCodes.MaterializationFailure);
+                           ApplicationErrorCodes.SwissPairIncomplete);
             var away = stage.FindSlot(pair.SlotBKey)?.EntryId
                        ?? throw new ApplicationFailureException(
                            $"Bracket pair '{pair.PairKey}' is not eligible for materialization.",
-                           ApplicationErrorCodes.MaterializationFailure);
+                           ApplicationErrorCodes.SwissPairIncomplete);
             var fixture = stage.AddFixtureForMatchProduction(
                 matchday.Id,
                 clock,
@@ -391,6 +389,12 @@ public static class MaterializeCupFromOccupiedSlots
         ArgumentNullException.ThrowIfNull(competitionStages);
         var context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
 
+        if (stage.IsSwiss)
+        {
+            return stage.BracketPairs.Count(pair =>
+                SwissRoundOneMaterialization.IsEligible(stage, pair, context));
+        }
+
         return stage.BracketPairs.Count(pair =>
             IsEligible(stage, pair, competitionStages, context, competition));
     }
@@ -406,12 +410,91 @@ public static class MaterializeCupFromOccupiedSlots
         ArgumentNullException.ThrowIfNull(competitionStages);
         var context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
 
+        if (stage.IsSwiss)
+        {
+            return
+            [
+                .. stage.BracketPairs
+                    .Where(pair => SwissRoundOneMaterialization.IsEligible(stage, pair, context))
+                    .Select(pair => pair.PairKey)
+            ];
+        }
+
         return
         [
             .. stage.BracketPairs
                 .Where(pair => IsEligible(stage, pair, competitionStages, context, competition))
                 .Select(pair => pair.PairKey)
         ];
+    }
+
+    private static List<BracketPair> ResolveSwissTargetPairs(
+        Stage stage,
+        IReadOnlyList<string>? pairKeys,
+        bool requestEmpty,
+        CupBracketPairMaterialization.ResolutionContext? pairContext)
+    {
+        if (requestEmpty)
+        {
+            return
+            [
+                .. stage.BracketPairs.Where(pair => SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext))
+            ];
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var targets = new List<BracketPair>(pairKeys!.Count);
+        foreach (var rawKey in pairKeys)
+        {
+            if (string.IsNullOrWhiteSpace(rawKey))
+            {
+                throw new ApplicationFailureException(
+                    "Bracket pair keys must be non-empty.",
+                    ApplicationErrorCodes.MaterializationFailure);
+            }
+
+            string key;
+            try
+            {
+                key = BracketPair.NormalizePairKey(rawKey);
+            }
+            catch (DomainException)
+            {
+                throw new ApplicationFailureException(
+                    $"Bracket pair key '{rawKey}' is invalid.",
+                    ApplicationErrorCodes.MaterializationFailure);
+            }
+
+            if (!seen.Add(key))
+            {
+                throw new ApplicationFailureException(
+                    $"Duplicate bracket pair key '{key}' in the batch.",
+                    ApplicationErrorCodes.MaterializationFailure);
+            }
+
+            var pair = stage.FindBracketPair(key)
+                       ?? throw new ApplicationFailureException(
+                           $"Bracket pair '{key}' was not found on the stage.",
+                           ApplicationErrorCodes.MaterializationFailure);
+
+            if (!SwissRoundOneMaterialization.IsCompletePair(stage, pair))
+            {
+                throw new ApplicationFailureException(
+                    "Complete both slots in the pair before creating its match.",
+                    ApplicationErrorCodes.SwissPairIncomplete);
+            }
+
+            if (!SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext))
+            {
+                throw new ApplicationFailureException(
+                    $"Bracket pair '{key}' is not eligible for materialization.",
+                    ApplicationErrorCodes.MaterializationFailure);
+            }
+
+            targets.Add(pair);
+        }
+
+        return targets;
     }
 
     private static bool IsEligible(
