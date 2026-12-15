@@ -946,6 +946,8 @@ public static class StructureViewAssembler
                 break;
             case StructureFormatKind.Swiss:
                 actions.Add(ActionReplaceSwissSettings);
+                actions.Add(ActionAssignEntryToSlot);
+                actions.Add(ActionClearSlotAssignment);
                 break;
             default:
                 break;
@@ -1013,7 +1015,7 @@ public static class StructureViewAssembler
         var format = StructureSkeleton.InferFormat(stage);
         switch (format)
         {
-            case StructureFormatKind.Cup or null:
+            case StructureFormatKind.Cup or StructureFormatKind.Swiss or null:
                 actions.Add(ActionAssignEntryToSlot);
                 actions.Add(ActionClearSlotAssignment);
                 break;
@@ -1048,7 +1050,7 @@ public static class StructureViewAssembler
         }
 
         var format = StructureSkeleton.InferFormat(stage);
-        return format is StructureFormatKind.Groups or StructureFormatKind.Cup;
+        return format is StructureFormatKind.Groups or StructureFormatKind.Cup or StructureFormatKind.Swiss;
     }
 
     private static bool StageNeedsTieFormatAction(Stage stage) =>
