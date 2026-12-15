@@ -543,10 +543,35 @@ type StageDrawOverviewWire = StageDrawWire & {
 };
 
 type StageOverviewWire = {
+  status?: string;
   draws?: StageDrawOverviewWire[];
   slots?: { slotKey: string; entryId: string | null }[];
   releaseCandidateDrawId?: string | null;
 };
+
+async function resetStageMatchesAndExploitation(
+  request: APIRequestContext,
+  stageId: string,
+): Promise<void> {
+  const dematerialize = await request.post(
+    `${playUpApiBase()}/stages/${stageId}/matches/dematerialize`,
+  );
+  if (
+    !dematerialize.ok() &&
+    dematerialize.status() !== 409 &&
+    dematerialize.status() !== 404
+  ) {
+    const body = await dematerialize.text();
+    throw new Error(
+      `POST /stages/${stageId}/matches/dematerialize failed (${dematerialize.status()}): ${body}`,
+    );
+  }
+
+  const overview = await getStageOverview(request, stageId);
+  if (overview.status === 'Running') {
+    await sendOk(request, 'POST', `/stages/${stageId}/revert-to-ready`);
+  }
+}
 
 /**
  * API and UI specs share one seeded cup. Reset draw state before each test.
@@ -556,11 +581,11 @@ type StageOverviewWire = {
  * without this teardown the next spec (API or UI, in either order) would not
  * start from the seeded pending-draw scenario.
  */
-export async function ensureCupCompositionDrawPending(
+export async function ensureStageSlotDrawPending(
   request: APIRequestContext,
+  stageId: string,
 ): Promise<void> {
-  const competition = await findCupCompositionCompleteCompetition(request);
-  const stageId = await getPrimaryStageId(request, competition.id);
+  await resetStageMatchesAndExploitation(request, stageId);
   const before = await getStageOverview(request, stageId);
 
   for (const draw of before.draws ?? []) {
@@ -641,9 +666,17 @@ export async function ensureCupCompositionDrawPending(
     finalOverview.slots?.filter((slot) => slot.entryId != null).length ?? 0;
   if (remainingOccupied > 0) {
     throw new Error(
-      `Cup composition stage still has ${remainingOccupied} occupied slots after draw teardown`,
+      `Stage ${stageId} still has ${remainingOccupied} occupied slots after draw teardown`,
     );
   }
+}
+
+export async function ensureCupCompositionDrawPending(
+  request: APIRequestContext,
+): Promise<void> {
+  const competition = await findCupCompositionCompleteCompetition(request);
+  const stageId = await getPrimaryStageId(request, competition.id);
+  await ensureStageSlotDrawPending(request, stageId);
 }
 
 /**
@@ -1916,7 +1949,7 @@ export async function ensureSwissDrawPending(
 ): Promise<{ competitionId: string; stageId: string }> {
   const { competitionId, stageId } =
     await ensureSwissTourOneHostFixture(request);
-  await cancelNonCancelledDraws(request, stageId);
+  await ensureStageSlotDrawPending(request, stageId);
   return { competitionId, stageId };
 }
 

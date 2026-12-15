@@ -4,6 +4,7 @@ import {
   assignStageSlotEntry,
   cancelNonCancelledDraws,
   ensureCupCompositionDrawPending,
+  ensureStageSlotDrawPending,
   ensureSwissDrawPending,
   ensureSwissFiveTeamHostFixture,
   ensureSwissTourOneHostFixture,
@@ -118,7 +119,7 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
     const { competitionId, stageId } =
       await ensureSwissFiveTeamHostFixture(request);
     await prepareCompetitionAndStageReady(request, competitionId, stageId);
-    await cancelNonCancelledDraws(request, stageId);
+    await ensureStageSlotDrawPending(request, stageId);
 
     const overviewRes = await request.get(
       `${playUpApiBase()}/stages/${stageId}`,
@@ -151,23 +152,31 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
     );
 
     await page.goto(`/competitions/${competitionId}/structure`);
-    await page
-      .getByRole('button', { name: 'Voir le tirage', exact: true })
-      .click()
-      .catch(async () => {
-        await page
-          .getByRole('button', { name: 'Lancer le tirage', exact: true })
-          .click();
-      });
+    const viewDraw = page.getByRole('button', {
+      name: 'Voir le tirage',
+      exact: true,
+    });
+    if (await viewDraw.isVisible()) {
+      await viewDraw.click();
+    } else {
+      await page
+        .getByRole('button', { name: 'Lancer le tirage', exact: true })
+        .click();
+    }
 
     const dialog = page.getByRole('dialog', { name: /Exécutions de tirage/ });
     await expect(dialog).toBeVisible();
     await dialog
       .getByRole('button', { name: 'Lancer le tirage', exact: true })
       .click();
+    const created = page
+      .getByRole('status')
+      .filter({ hasText: 'Nouvelle exécution créée.' });
+    await expect(created).toBeVisible();
+    await created.getByRole('button', { name: 'Fermer', exact: true }).click();
     await expect(
       dialog.getByRole('listitem', { name: /Déjà placée/i }).first(),
-    ).toBeVisible({ timeout: 30_000 });
+    ).toBeVisible();
     await dialog
       .getByRole('button', { name: 'Valider le tirage', exact: true })
       .click();
@@ -188,12 +197,14 @@ test.describe('Play’Up business (Host + PostgreSQL) — Swiss tour 1 draw', ()
 
     await page.goto(`/competitions/${competitionId}/structure`);
     const start = page.getByRole('button', { name: /Démarrer la phase/i });
-    await expect(start).toBeEnabled({ timeout: 15_000 });
-    await page.getByRole('button', { name: /Créer les matchs/i }).click();
-    const materializeDialog = page.getByRole('dialog');
-    await materializeDialog
-      .getByRole('button', { name: /Créer les matchs/i })
+    await expect(start).toBeDisabled();
+    const matches = page.getByRole('region', { name: 'Matchs' });
+    await matches
+      .getByRole('button', { name: 'Créer les matchs', exact: true })
       .click();
+    await expect(
+      matches.getByText('Tous les matchs prévus sont créés.'),
+    ).toBeVisible({ timeout: 15_000 });
 
     await expect(start).toBeEnabled();
     await start.click();
@@ -225,10 +236,7 @@ test.describe('Play’Up business — entry-round partial draw (Coupe et Swiss)'
         const { competitionId } = await ensureSwissFiveTeamHostFixture(request);
         const stageId = await getPrimaryStageId(request, competitionId);
         await prepareCompetitionAndStageReady(request, competitionId, stageId);
-        await cancelNonCancelledDraws(
-          request,
-          await getPrimaryStageId(request, competitionId),
-        );
+        await ensureStageSlotDrawPending(request, stageId);
         return { id: competitionId };
       },
       partialSetup: async (
@@ -246,6 +254,11 @@ test.describe('Play’Up business — entry-round partial draw (Coupe et Swiss)'
       const competition = await format.competition(request);
       if (format.label === 'Coupe') {
         await ensureCupCompositionDrawPending(request);
+      } else {
+        await ensureStageSlotDrawPending(
+          request,
+          await getPrimaryStageId(request, competition.id),
+        );
       }
       const { stageId } = await format.partialSetup(request, competition.id);
 
