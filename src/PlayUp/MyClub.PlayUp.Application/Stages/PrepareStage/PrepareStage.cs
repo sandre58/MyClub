@@ -52,7 +52,7 @@ public static class PrepareStage
                 ApplicationErrorCodes.CupBracketNotPowerOfTwo);
         }
 
-        if (target.Slots.Count == 0)
+        if (target.IsSwiss || target.Slots.Count == 0)
         {
             target.Prepare(clock);
             return [];

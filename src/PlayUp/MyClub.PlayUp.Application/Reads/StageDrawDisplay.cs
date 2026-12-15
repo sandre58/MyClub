@@ -25,7 +25,7 @@ internal static class StageDrawDisplay
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
-        return stage.Slots.Count == 0 ? null : Metrics(stage, competitionStages);
+        return stage.IsSwiss || stage.Slots.Count == 0 ? null : Metrics(stage, competitionStages);
     }
 
     /// <summary>

@@ -21,7 +21,6 @@ public sealed partial class Stage
     public Slot AddSlot(string slotKey)
     {
         EnsureStructureMutable();
-        EnsureNotSwiss("Slots");
 
         var key = Slot.NormalizeKey(slotKey);
         if (_slots.Any(s => string.Equals(s.SlotKey, key, StringComparison.Ordinal)))

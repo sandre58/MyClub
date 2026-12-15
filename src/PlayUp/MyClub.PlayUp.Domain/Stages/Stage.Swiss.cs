@@ -15,11 +15,24 @@ public sealed partial class Stage
 {
     /// <summary>
     /// Enables or updates Swiss Kind settings. Pass <see langword="null"/> to clear when history is empty.
+    /// A team count that differs from one already stored is refused: only structure rebuild may change it.
+    /// A null incoming team count keeps the stored one. The first stored team count builds cases S1–SN and pairs P1–Pk.
     /// </summary>
     /// <param name="settings">Swiss settings, or <see langword="null"/> to clear.</param>
-    public void SetSwissSettings(SwissSettings? settings)
+    /// <param name="entryRules">When set, N must fit the competition maximum.</param>
+    public void SetSwissSettings(SwissSettings? settings, EntryRules? entryRules = null)
     {
         EnsureStructureMutable();
+
+        if (settings?.TeamCount is { } requested && entryRules is not null)
+        {
+            entryRules.EnsureSwissTeamCountFits(requested);
+        }
+
+        if (settings is not null && settings.TeamCount is null && SwissSettings?.TeamCount is { } kept)
+        {
+            settings = new SwissSettings(settings.RoundCount, kept);
+        }
 
         if (Equals(SwissSettings, settings))
         {
@@ -35,8 +48,16 @@ public sealed partial class Stage
                     StageErrorCodes.SwissSettingsInvalid);
             }
 
+            ClearSwissEntryRoundStorage();
             SwissSettings = null;
             return;
+        }
+
+        if (SwissSettings?.TeamCount is { } current && settings.TeamCount != current)
+        {
+            throw new DomainException(
+                "Swiss team count can only change by rebuilding the structure.",
+                StageErrorCodes.StructureLocked);
         }
 
         EnsureSwissCompositionAllowed();
@@ -50,7 +71,141 @@ public sealed partial class Stage
                 StageErrorCodes.SwissSettingsInvalid);
         }
 
+        if (settings.TeamCount is { } teamCount)
+        {
+            EnsureSwissEntryRoundAccepts(teamCount);
+        }
+
         SwissSettings = settings;
+        if (settings.TeamCount is { } installed)
+        {
+            InstallSwissEntryRound(installed, occupants: null, fixtureLinks: null);
+        }
+    }
+
+    /// <summary>
+    /// Stores N and builds cases S1–SN and pairs P1–Pk on a stage that is already Swiss.
+    /// Does not require Draft: existing phases are filled in place. A different stored N is refused.
+    /// </summary>
+    /// <param name="teamCount">Team count N.</param>
+    /// <param name="occupants">Case key to entry. Omitted keys stay empty. Null leaves every occupant untouched.</param>
+    /// <param name="fixtureLinks">Fixtures to bind to pair keys. Null leaves fixture keys untouched.</param>
+    public void InstallSwissEntryRound(
+        int teamCount,
+        IReadOnlyDictionary<string, EntryId>? occupants,
+        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
+    {
+        var settings = SwissSettings
+                       ?? throw new DomainException(
+                           "Swiss entry round requires Swiss settings.",
+                           StageErrorCodes.SwissSettingsInvalid);
+
+        _ = new SwissSettings(settings.RoundCount, teamCount);
+        if (settings.TeamCount is { } current && current != teamCount)
+        {
+            throw new DomainException(
+                "Swiss team count can only change by rebuilding the structure.",
+                StageErrorCodes.StructureLocked);
+        }
+
+        EnsureSwissEntryRoundAccepts(teamCount);
+        var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToArray();
+        var pairedSlotKeys = slotKeys.Take(SwissEntryRound.PairCount(teamCount) * 2).ToArray();
+        var pairs = pairedSlotKeys.Length == 0
+            ? []
+            : BracketPair.CreateEntryRoundPairs(pairedSlotKeys);
+
+        if (occupants is not null)
+        {
+            var seen = new HashSet<EntryId>();
+            foreach (var (slotKey, entryId) in occupants)
+            {
+                if (!slotKeys.Contains(slotKey, StringComparer.Ordinal))
+                {
+                    throw new DomainException(
+                        $"Slot '{slotKey}' was not found.",
+                        StageErrorCodes.SlotNotFound);
+                }
+
+                if (!seen.Add(entryId))
+                {
+                    throw new DomainException(
+                        "An entry cannot occupy two Swiss cases.",
+                        StageErrorCodes.DuplicateEntry);
+                }
+            }
+        }
+
+        if (settings.TeamCount is null)
+        {
+            SwissSettings = new SwissSettings(settings.RoundCount, teamCount);
+        }
+
+        foreach (var slotKey in slotKeys)
+        {
+            var slot = FindSlot(slotKey);
+            if (slot is null)
+            {
+                slot = new Slot(slotKey);
+                _slots.Add(slot);
+            }
+
+            if (occupants is null || !occupants.TryGetValue(slotKey, out var entryId))
+            {
+                continue;
+            }
+
+            if (slot.EntryId is null)
+            {
+                slot.SetEntry(entryId);
+            }
+            else if (!slot.EntryId.Value.Equals(entryId))
+            {
+                throw new DomainException(
+                    "Swiss team count can only change by rebuilding the structure.",
+                    StageErrorCodes.StructureLocked);
+            }
+        }
+
+        if (_bracketPairs.Count == 0)
+        {
+            _bracketPairs.AddRange(pairs);
+        }
+
+        if (fixtureLinks is null)
+        {
+            return;
+        }
+
+        foreach (var link in fixtureLinks)
+        {
+            var fixture = GetFixture(link.FixtureId);
+            var pairKey = BracketPair.NormalizePairKey(link.PairKey);
+            if (fixture.BracketPairKey is null)
+            {
+                fixture.BindBracketPair(pairKey);
+            }
+            else if (!string.Equals(fixture.BracketPairKey, pairKey, StringComparison.Ordinal))
+            {
+                throw new DomainException(
+                    $"Fixture '{link.FixtureId}' is already bound to pair '{fixture.BracketPairKey}'.",
+                    StageErrorCodes.InvalidConfiguration);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Copies the persisted team-count column onto <see cref="SwissSettings"/> after load.
+    /// </summary>
+    /// <param name="teamCount">Column value. Null leaves a round-count-only setting unchanged.</param>
+    internal void RehydrateSwissTeamCount(int? teamCount)
+    {
+        if (SwissSettings is null || SwissSettings.TeamCount == teamCount)
+        {
+            return;
+        }
+
+        SwissSettings = new SwissSettings(SwissSettings.RoundCount, teamCount);
     }
 
     /// <summary>
@@ -208,17 +363,65 @@ public sealed partial class Stage
     {
         EnsureStructureMutable();
         _swissByeHistory.Clear();
+        ClearSwissEntryRoundStorage();
         SwissSettings = null;
     }
 
     private void EnsureSwissCompositionAllowed()
     {
-        if (_groups.Count > 0 || _rounds.Count > 0 || _slots.Count > 0)
+        if (_groups.Count > 0 || _rounds.Count > 0)
         {
             throw new DomainException(
-                "Swiss settings require Matchdays-only composition (no Groups, Rounds, or Slots).",
+                "Swiss settings require Matchdays-only composition (no Groups or Rounds).",
                 StageErrorCodes.InvalidComposition);
         }
+    }
+
+    private void EnsureSwissEntryRoundAccepts(int teamCount)
+    {
+        var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToHashSet(StringComparer.Ordinal);
+        if (_slots.Any(slot => !slotKeys.Contains(slot.SlotKey)))
+        {
+            throw new DomainException(
+                "Swiss entry-round cases cannot be built while other slots exist.",
+                StageErrorCodes.InvalidComposition);
+        }
+
+        var pairCount = SwissEntryRound.PairCount(teamCount);
+        if (_bracketPairs.Count == 0)
+        {
+            return;
+        }
+
+        if (_bracketPairs.Count != pairCount)
+        {
+            throw new DomainException(
+                "Swiss entry-round pairs do not match the team count.",
+                StageErrorCodes.InvalidComposition);
+        }
+
+        var paired = Enumerable.Range(1, pairCount * 2).Select(SwissEntryRound.SlotKey).ToArray();
+        var expected = BracketPair.CreateEntryRoundPairs(paired);
+        for (var index = 0; index < expected.Count; index++)
+        {
+            var actual = _bracketPairs[index];
+            var pair = expected[index];
+            if (!string.Equals(actual.PairKey, pair.PairKey, StringComparison.Ordinal)
+                || !string.Equals(actual.SlotAKey, pair.SlotAKey, StringComparison.Ordinal)
+                || !string.Equals(actual.SlotBKey, pair.SlotBKey, StringComparison.Ordinal))
+            {
+                throw new DomainException(
+                    "Swiss entry-round pairs do not match the team count.",
+                    StageErrorCodes.InvalidComposition);
+            }
+        }
+    }
+
+    private void ClearSwissEntryRoundStorage()
+    {
+        _slots.Clear();
+        _bracketPairs.Clear();
+        _directAssignments.Clear();
     }
 
     private void EnsureNotSwiss(string composition)

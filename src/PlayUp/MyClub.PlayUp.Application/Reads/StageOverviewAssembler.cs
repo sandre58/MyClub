@@ -56,7 +56,7 @@ public static class StageOverviewAssembler
 
         var covered = CupSlotCoverage.GetSlotsCoveredByCompleteFixtures(stage);
 
-        var slots = stage.Slots
+        var slots = (stage.IsSwiss ? [] : stage.Slots)
             .Select(slot => new StageSlotDto(
                 slot.SlotKey,
                 slot.EntryId?.Value,
@@ -65,7 +65,9 @@ public static class StageOverviewAssembler
                 PlaceableWire(stage, slot.SlotKey)))
             .ToArray();
 
-        var slotDrawDisplayMetrics = StageDrawDisplay.MetricsForStage(stage, competitionStages);
+        var slotDrawDisplayMetrics = stage.IsSwiss
+            ? null
+            : StageDrawDisplay.MetricsForStage(stage, competitionStages);
 
         var draws = stage.Draws
             .Select(draw => MapDraw(
@@ -77,7 +79,7 @@ public static class StageOverviewAssembler
                 slotDrawDisplayMetrics))
             .ToArray();
 
-        var bracketPairs = stage.BracketPairs
+        var bracketPairs = (stage.IsSwiss ? [] : stage.BracketPairs)
             .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
             .Select(pair => new StageBracketPairDto(
                 pair.PairKey,

@@ -80,6 +80,11 @@ public static class StructurePopulationVolume
     {
         ArgumentNullException.ThrowIfNull(stage);
 
+        if (stage.IsSwiss)
+        {
+            return null;
+        }
+
         return stage.Slots.Count > 0
             ? stage.PlaceableSlotCount
             : stage.Groups.Count > 0 && stage.PlacesPerGroup is { } placesPerGroup ? stage.Groups.Count * placesPerGroup : null;
