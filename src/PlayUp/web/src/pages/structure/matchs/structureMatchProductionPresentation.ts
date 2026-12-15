@@ -81,7 +81,11 @@ export function matchProductionMaterializeVisible(
       swissMaterialize.materializedCount < swissMaterialize.determinedCount
     );
   }
-  return stage.matchProductionPresentation?.materialize.visible === true;
+  const hub = stage.matchProductionPresentation;
+  if (hub?.productionVisible !== true) {
+    return false;
+  }
+  return hub.materialize.visible === true;
 }
 
 function swissRoundOneDematerializeHiddenInRunning(
@@ -114,7 +118,11 @@ export function matchProductionMaterializeEnabled(
   if (swissMaterialize != null) {
     return swissMaterialize.commandEnabled;
   }
-  return stage.matchProductionPresentation?.materialize.enabled === true;
+  const hub = stage.matchProductionPresentation;
+  if (hub?.productionVisible !== true) {
+    return false;
+  }
+  return hub.materialize.enabled === true;
 }
 
 export function matchProductionDematerializeEnabled(
