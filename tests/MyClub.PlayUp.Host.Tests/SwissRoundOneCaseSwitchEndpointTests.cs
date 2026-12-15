@@ -239,7 +239,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await CreateAndApplyPartialAsync(client, stageId);
         var schematic = await ReadSchematicAsync(client, stageId);
         schematic.Cases.Should().HaveCount(4);
-        schematic.Cases.Should().AllSatisfy(item => item.FeedOrigin.Should().BeNull());
+        schematic.Cases.Should().AllSatisfy(item => item.FeedOrigin.Should().NotBeNull());
         schematic.Cases.Should().AllSatisfy(item => item.Entry.Should().NotBeNull());
     }
 
