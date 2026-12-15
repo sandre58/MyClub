@@ -1,0 +1,39 @@
+// -----------------------------------------------------------------------
+// <copyright file="SwissDraftEmptyScenario.cs" company="Stéphane ANDRE">
+// Copyright (c) Stéphane ANDRE. All rights reserved.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Runtime;
+
+namespace MyClub.PlayUp.Development.Scenarios;
+
+/// <summary>
+/// Swiss 8×3 Draft — structure et effectif prêts, cases S1–S8 vides.
+/// </summary>
+public sealed class SwissDraftEmptyScenario : IScenario
+{
+    /// <inheritdoc />
+    public string Id => "swiss-draft-empty";
+
+    /// <inheritdoc />
+    public string Name => "Suisse brouillon cases vides";
+
+    /// <inheritdoc />
+    public string Description =>
+        "Phase Suisse 8 équipes × 3 tours — Brouillon, cases d'entrée vides (pas encore Prête).";
+
+    /// <inheritdoc />
+    public ScenarioCategory Category => ScenarioCategory.Construction;
+
+    /// <inheritdoc />
+    public bool AcceptsProgress => false;
+
+    /// <inheritdoc />
+    public Recipes.CompetitionRecipe? Recipe { get; }
+
+    /// <inheritdoc />
+    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
+        ScenarioOrchestration.BuildSwissDraftEmptyAsync(context, cancellationToken);
+}

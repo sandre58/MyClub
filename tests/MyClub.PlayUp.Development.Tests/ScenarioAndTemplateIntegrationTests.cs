@@ -81,14 +81,23 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "cup-qf-sf",
             "cup-sf-running",
             "swiss-8x3",
+            "swiss-draft-empty",
             "swiss-ready",
+            "swiss-ready-cases-full",
+            "swiss-ready-manual-partial",
+            "swiss-ready-odd-7",
+            "swiss-ready-partial-matches",
+            "swiss-ready-r1-complete",
+            "swiss-running-r1-complete",
+            "swiss-running-r1-unplayed",
+            "swiss-suspended",
             "random"
         ];
         string[] progressiveIds = ["championship", "groups", "cup", "swiss-8x3", "random"];
 
         catalog.All.Select(s => s.Id).OrderBy(id => id, StringComparer.Ordinal)
             .Should().Equal(expectedIds.OrderBy(id => id, StringComparer.Ordinal));
-        catalog.All.Should().HaveCount(53);
+        catalog.All.Should().HaveCount(62);
 
         foreach (var id in progressiveIds)
         {
