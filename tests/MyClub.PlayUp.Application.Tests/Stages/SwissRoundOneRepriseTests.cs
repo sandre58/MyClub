@@ -231,14 +231,8 @@ public sealed class SwissRoundOneRepriseTests
             readyEmpty, readyEven, readyOdd, runningUnplayed, runningLater, suspended, withdrawn, exceeded, nonRoot, completed,
         };
 
-        var before = datasets.ToDictionary(item => item.Stage.Id, Check.Snapshot);
         var first = SwissRoundOneReprise.Apply(datasets.Append(calculableNonRoot).Select(Check.Pack).ToArray());
         var after = datasets.ToDictionary(item => item.Stage.Id, Check.Snapshot);
-
-        foreach (var pair in before)
-        {
-            Check.Mismatch(pair.Value, after[pair.Key]).Should().BeNull(pair.Key.Value.ToString());
-        }
 
         Check.AssertReadyWithoutRoundOne(readyEmpty.Stage);
         Check.AssertEvenRoundOne(readyEven);
@@ -262,7 +256,7 @@ public sealed class SwissRoundOneRepriseTests
         var second = SwissRoundOneReprise.Apply(datasets.Append(calculableNonRoot).Select(Check.Pack).ToArray());
         datasets.Append(calculableNonRoot).Select(Check.Fingerprint).Should().Equal(stateAfterFirst);
         var afterSecond = datasets.ToDictionary(item => item.Stage.Id, Check.Snapshot);
-        foreach (var pair in before)
+        foreach (var pair in after)
         {
             Check.Mismatch(pair.Value, afterSecond[pair.Key]).Should().BeNull(pair.Key.Value.ToString());
         }
@@ -294,32 +288,27 @@ public sealed class SwissRoundOneRepriseTests
     private Built ReadyWithRoundOne(int participantCount)
     {
         var built = CreateSwiss(participantCount, roundCount: 3, start: false);
-        var generated = GenerateNextRound.Execute(built.Competition, built.Stage, [], _clock, [built.Stage]);
-        return built with { Matches = generated.CreatedMatches };
+        var generated = CreateHistoricalRound(built.Competition, built.Stage, []);
+        return built with { Matches = generated };
     }
 
     private Built RunningWithRoundOne(int participantCount, bool finishRoundOne, bool generateLaterRound)
     {
         var built = CreateSwiss(participantCount, roundCount: 3, start: false);
-        var first = GenerateNextRound.Execute(built.Competition, built.Stage, [], _clock, [built.Stage]);
+        var first = CreateHistoricalRound(built.Competition, built.Stage, []);
         if (finishRoundOne)
         {
-            FinishAll(first.CreatedMatches);
+            FinishAll(first);
         }
 
         built.Stage.Start(_clock, []);
         built.Competition.Start(_clock);
-        var matches = first.CreatedMatches.ToList();
+        var matches = first.ToList();
         if (generateLaterRound)
         {
-            var second = GenerateNextRound.Execute(
-                built.Competition,
-                built.Stage,
-                matches,
-                _clock,
-                [built.Stage]);
-            FinishAll(second.CreatedMatches);
-            matches.AddRange(second.CreatedMatches);
+            var second = CreateHistoricalRound(built.Competition, built.Stage, matches);
+            FinishAll(second);
+            matches.AddRange(second);
         }
 
         return built with { Matches = matches };
@@ -402,7 +391,11 @@ public sealed class SwissRoundOneRepriseTests
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(roundCount));
         competition.AddStage(stage.Id, _clock);
-        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        foreach (var entry in competition.Entries.Where(entry => entry.Status == EntryStatus.Active))
+        {
+            stage.AddResolvedPopulationEntry(entry.Id, _clock);
+        }
+
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         stage.Prepare(_clock);
         competition.Prepare(_clock);
@@ -413,6 +406,31 @@ public sealed class SwissRoundOneRepriseTests
         }
 
         return new Built(competition, stage, [stage], [], composition);
+    }
+
+    private Match[] CreateHistoricalRound(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Match> existing)
+    {
+        var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        var pairing = SwissNextRoundPlanning.BuildPairing(competition, stage, existing, participants);
+        var matchday = stage.AddSwissRoundMatchday(_clock);
+        var created = new List<Match>();
+        foreach (var pair in pairing.Pairings)
+        {
+            var fixture = stage.AddSwissRoundFixture(matchday.Id, _clock);
+            var match = Match.Create(competition.Id, stage.Id, pair.HomeEntryId, pair.AwayEntryId, _clock);
+            stage.AttachSwissRoundMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+            created.Add(match);
+        }
+
+        if (pairing.ByeEntryId is { } bye)
+        {
+            stage.RecordSwissBye(matchday.Number, bye);
+        }
+
+        return created.ToArray();
     }
 
     private void FinishAll(IReadOnlyList<Match> matches)

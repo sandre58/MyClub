@@ -415,7 +415,7 @@ public sealed record StructureCompositionEntryPotDto(Guid EntryId, int Pot);
 /// <summary>
 /// Read-side decision for starting a new draw execution on a phase hub row.
 /// </summary>
-public readonly record struct StructureDrawCreateLaunchDto
+public sealed record StructureDrawCreateLaunchDto
 {
     /// <summary>Gets a value indicating whether the launch gate admits a new draw.</summary>
     public bool Allowed { get; }

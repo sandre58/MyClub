@@ -133,7 +133,7 @@ internal static class StructureSkeleton
 
                 break;
             case StructureFormatKind.Swiss:
-                BuildSwiss(stage, intent.SwissRoundCount, clock);
+                BuildSwiss(stage, intent, entryRules, clock);
                 break;
             default:
                 throw new ApplicationFailureException(
@@ -292,10 +292,14 @@ internal static class StructureSkeleton
         stage.ReplaceDrawRules(null, clock);
     }
 
-    private static void BuildSwiss(Stage stage, int roundCount, IClock clock)
+    private static void BuildSwiss(Stage stage, StructureIntent intent, EntryRules entryRules, IClock clock)
     {
         stage.ReplaceDrawRules(null, clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount));
+        var teamCount = intent.SwissTeamCount
+                        ?? throw new ApplicationFailureException(
+                            "Swiss format requires a team count.",
+                            RulesErrorCodes.EntryRulesInvalid);
+        stage.SetSwissSettings(new SwissSettings(intent.SwissRoundCount, teamCount), entryRules);
     }
 
     private static string GroupLabel(int index) =>

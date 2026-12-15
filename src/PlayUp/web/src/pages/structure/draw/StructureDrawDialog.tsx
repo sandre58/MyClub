@@ -104,7 +104,7 @@ function resolveDrawKindForFormat(
   if (format === 'Groups') {
     return 'Group';
   }
-  if (format === 'Cup') {
+  if (format === 'Cup' || format === 'Swiss') {
     return 'Slot';
   }
   return null;

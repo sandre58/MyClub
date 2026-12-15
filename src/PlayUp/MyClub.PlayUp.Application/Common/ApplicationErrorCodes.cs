@@ -400,9 +400,14 @@ public static class ApplicationErrorCodes
     public const string SwissRoundAlreadyGenerated = "Application.SwissRoundAlreadyGenerated";
 
     /// <summary>
-    /// Withdraw refused while the entry appears on a Swiss Ready stage round.
+    /// Round 1 is created from the phase cases, not by GenerateNextRound.
     /// </summary>
-    public const string EntryWithdrawBlockedBySwissReadyRound = "Application.EntryWithdrawBlockedBySwissReadyRound";
+    public const string SwissRoundOneRequiresCaseMaterialization = "Application.SwissRoundOneRequiresCaseMaterialization";
+
+    /// <summary>
+    /// Round 1 cannot be removed while the Swiss phase is Running.
+    /// </summary>
+    public const string SwissRoundOneRemovalBlockedRunning = "Application.SwissRoundOneRemovalBlockedRunning";
 
     /// <summary>
     /// Gets the code when Start/Finish is refused because the Competition is Completed or Archived.

@@ -502,6 +502,7 @@ public sealed partial class Stage
         }
 
         slot.SetEntry(entryId, ResolutionProvenance.Directe(key, entryId));
+        TryRecordSwissRoundOneBye();
     }
 
     /// <summary>
@@ -580,6 +581,7 @@ public sealed partial class Stage
         if (slot.EntryId is { } current && current.Equals(entryId))
         {
             slot.SetEntry(entryId, provenance);
+            TryRecordSwissRoundOneBye();
             return;
         }
 
@@ -637,6 +639,7 @@ public sealed partial class Stage
         var previousEntryId = slot.EntryId;
         slot.SetEntry(entryId, provenance);
         Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        TryRecordSwissRoundOneBye();
     }
 
     /// <summary>

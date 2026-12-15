@@ -15,9 +15,9 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ReplaceStageSwissSettings
 {
     /// <summary>
-    /// Sets Swiss settings to the given planned round count.
+    /// Sets the planned round count. A different team count is refused; omitting it keeps the stored N.
     /// </summary>
-    public static void Execute(Stage stage, Competition competition, int roundCount)
+    public static void Execute(Stage stage, Competition competition, int roundCount, int? teamCount = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -31,6 +31,9 @@ public static class ReplaceStageSwissSettings
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 
-        stage.SetSwissSettings(new SwissSettings(roundCount));
+        var settings = teamCount is null
+            ? new SwissSettings(roundCount)
+            : new SwissSettings(roundCount, teamCount);
+        stage.SetSwissSettings(settings, competition.Regulation.EntryRules);
     }
 }

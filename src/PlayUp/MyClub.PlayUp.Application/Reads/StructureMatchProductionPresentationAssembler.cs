@@ -51,11 +51,6 @@ internal static class StructureMatchProductionPresentationAssembler
         ArgumentNullException.ThrowIfNull(input.Stage);
         ArgumentNullException.ThrowIfNull(input.CompetitionStages);
 
-        if (input.FormatKind == StructureFormatKind.Swiss)
-        {
-            return null;
-        }
-
         if (input.Materialize is null && input.Dematerialize is null)
         {
             return null;
@@ -353,19 +348,20 @@ internal static class StructureMatchProductionPresentationAssembler
 
         if (input is { HasDrawRules: true, DrawExecutionBadge: StructureDrawExecutionBadge.Applied })
         {
-            return input.FormatKind == StructureFormatKind.Cup
+            return UsesCupStyleEntryRoundSlotMaterialize(input)
                 ? ResolveCupPartialMaterializationMessageKind(input, current)
                 : MessageKindDanger;
         }
 
         materialize ??= input.Materialize;
         if (StructurePlaceOccupancyIssues.IsSlotFeedAwaitingDraw(input.HasDrawRules, input.DrawExecutionBadge)
-            && input.FormatKind == StructureFormatKind.Cup)
+            && UsesCupStyleEntryRoundSlotMaterialize(input))
         {
             return MessageKindInfo;
         }
 
-        if (input is { FormatKind: StructureFormatKind.Cup, Stage.Status: StageStatus.Ready }
+        if (input is { Stage.Status: StageStatus.Ready }
+            && UsesCupStyleEntryRoundSlotMaterialize(input)
             && materialize?.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
             && capacity > current)
         {
@@ -461,11 +457,14 @@ internal static class StructureMatchProductionPresentationAssembler
             awaitingDraw ? MessageKindInfo : MessageKindAttention);
     }
 
+    private static bool UsesCupStyleEntryRoundSlotMaterialize(Input input) =>
+        input.FormatKind is StructureFormatKind.Cup or StructureFormatKind.Swiss;
+
     private static StructureMatchProductionGaugeDto? TryResolveCupEntryRoundPrerequisite(
         Input input,
         StructureMaterializeDto materialize)
     {
-        if (input.FormatKind != StructureFormatKind.Cup
+        if (!UsesCupStyleEntryRoundSlotMaterialize(input)
             || input.Stage.Status != StageStatus.Ready
             || materialize.CommandCode != OverviewAssembler.ActionMaterializeFromOccupiedSlots
             || TryCupEntryRoundGauge(input, materialize) is not { } entryRound)
@@ -712,7 +711,7 @@ internal static class StructureMatchProductionPresentationAssembler
         Competition competition,
         Stage stage) =>
         commandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
-            ? StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage)
+            ? StructureMaterializeAssembler.IsEntryRoundSlotMaterializeCommandEnabled(competition, stage)
             : competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
               && stage.Status is StageStatus.Draft or StageStatus.Ready;
 }

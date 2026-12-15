@@ -349,7 +349,11 @@ internal static class StageEndpoints
             {
                 ArgumentNullException.ThrowIfNull(request);
                 await executor
-                    .ReplaceStageSwissSettingsAsync(new StageId(stageId), request.RoundCount, cancellationToken)
+                    .ReplaceStageSwissSettingsAsync(
+                        new StageId(stageId),
+                        request.RoundCount,
+                        request.TeamCount,
+                        cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });

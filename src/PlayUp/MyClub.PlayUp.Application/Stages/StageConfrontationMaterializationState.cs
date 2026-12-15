@@ -19,10 +19,6 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class StageConfrontationMaterializationState
 {
     /// <summary>
-    /// Count of confrontations that are determined, not yet materialized, and materializable in Ready.
-    /// Swiss uses <see cref="SwissReadyRoundOneCoverage"/> instead of this count; unknown formats return 0.
-    /// </summary>
-    /// <summary>
     /// Ready Championship / Groups whose structural prerequisites are met but round-robin yields no confrontation.
     /// </summary>
     internal static bool LacksExploitableInitialConfrontations(
@@ -51,6 +47,10 @@ internal static class StageConfrontationMaterializationState
         };
     }
 
+    /// <summary>
+    /// Count of confrontations that are determined, not yet materialized, and materializable in Ready.
+    /// Swiss counts entry-round pairs whose two cases are occupied and have no fixture yet.
+    /// </summary>
     internal static int CountEligibleUnmaterialized(
         Competition competition,
         Stage stage,
@@ -72,10 +72,37 @@ internal static class StageConfrontationMaterializationState
             StructureFormatKind.Championship => CountChampionshipEligible(competition, stage, competitionStages, matchSummaries),
             StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
             StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries),
-            StructureFormatKind.Swiss => 0, // Start gap: SwissReadyRoundOneCoverage in StageStartReadinessGuard
+            StructureFormatKind.Swiss => CountSwissEligible(stage),
             null => 0,
             _ => 0
         };
+    }
+
+    private static int CountSwissEligible(Stage stage)
+    {
+        if (stage.Status is not StageStatus.Ready || stage.SwissSettings?.TeamCount is null)
+        {
+            return 0;
+        }
+
+        var count = 0;
+        foreach (var pair in EntryRoundShape.For(stage).Pairs)
+        {
+            var slotA = stage.FindSlot(pair.SlotAKey)?.EntryId;
+            var slotB = stage.FindSlot(pair.SlotBKey)?.EntryId;
+            if (slotA is null || slotB is null || slotA.Equals(slotB))
+            {
+                continue;
+            }
+
+            var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+            if (fixture is null || fixture.Attachments.Count == 0)
+            {
+                count++;
+            }
+        }
+
+        return count;
     }
 
     private static int CountChampionshipEligible(

@@ -134,7 +134,8 @@
     "SwissRoundGenerationFailure": "Unable to generate the Swiss round.",
     "SwissRoundPreviewStale": "The round preview has changed in the meantime. Reload the preview, then try again.",
     "SwissRoundAlreadyGenerated": "This round already exists. Reload the preview if you meant to replay it.",
-    "EntryWithdrawBlockedBySwissReadyRound": "Remove round 1 from the ready stage first — withdrawal would also affect matches in other stages.",
+    "SwissRoundOneRequiresCaseMaterialization": "Place the teams in the phase cases, then create the round 1 matches (create the matches from the cases).",
+    "SwissRoundOneRemovalBlockedRunning": "Round 1 cannot be removed while the phase is running. Cancel the start (revert to ready), then remove the round.",
     "TieFormatRequired": "A tie format (TieFormat) is required."
   },
   "Competition": {

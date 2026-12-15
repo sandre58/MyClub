@@ -98,7 +98,7 @@ public static class CompetitionFlowAnalyzer
         var diagnostics = new List<CompetitionFlowDiagnostic>();
         foreach (var stage in stages)
         {
-            if (stage.IsSwiss || stage.Slots.Count == 0)
+            if (stage.Slots.Count == 0)
             {
                 continue;
             }

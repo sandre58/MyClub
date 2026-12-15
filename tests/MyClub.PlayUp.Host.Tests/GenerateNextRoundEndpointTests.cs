@@ -5,8 +5,11 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
+using System.Net.Http.Json;
 using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
@@ -24,7 +27,7 @@ public sealed class GenerateNextRoundEndpointTests(HostPostgresFixture fixture)
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 26, 15, 0, 0, TimeSpan.Zero));
 
     [IntegrationFact]
-    public async Task Generate_next_round_while_running_creates_matchesAsync()
+    public async Task Generate_next_round_at_round_one_requires_case_materializationAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var stageId = await SeedRunningSwissAsync(factory);
@@ -32,18 +35,10 @@ public sealed class GenerateNextRoundEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(GenerateNextRoundUri(stageId), content: null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var body = await response.Content.ReadFromJsonAsync<GenerateNextRoundResponse>(HostJson.Options);
-        body.Should().NotBeNull();
-        body.AlreadyComplete.Should().BeFalse();
-        body.RoundIndex.Should().Be(1);
-        body.CreatedCount.Should().Be(2);
-        body.AttachedMatchIds.Should().HaveCount(2);
-
-        using var scope = factory.Services.CreateScope();
-        var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
-            .ListByStageForUpdateAsync(stageId);
-        matches.Should().HaveCount(2);
+        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem!.Extensions["code"]!.ToString().Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        problem.Detail.Should().Contain("materialize-from-slots");
     }
 
     private static Uri GenerateNextRoundUri(StageId stageId) =>

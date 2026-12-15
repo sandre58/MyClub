@@ -136,7 +136,7 @@ public static class SwissRoundOneReprise
                         readyWithoutRoundOne++;
                     }
 
-                    var places = ChampionshipSwissPhasePlaces.ResolvePlacesN(item.Competition, stage, item.Stages);
+                    var places = ChampionshipSwissPhasePlaces.ResolveLegacyPlacesN(item.Competition, stage, item.Stages);
                     if (places is not (>= SwissEntryRound.MinimumTeamCount and <= EntryRules.MaxMaximumTeams))
                     {
                         leftWithoutTeamCount++;

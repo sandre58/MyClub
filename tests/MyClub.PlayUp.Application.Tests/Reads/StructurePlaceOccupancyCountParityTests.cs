@@ -45,6 +45,27 @@ public sealed class StructurePlaceOccupancyCountParityTests
     }
 
     [Fact]
+    public void Swiss_counts_cup_slot_entry_round_occupants_like_cup()
+    {
+        var schematic = new StageSchematicDto(
+            Guid.Empty,
+            Guid.Empty,
+            "Swiss",
+            StageStatus.Ready,
+            StructureFormatKind.Swiss,
+            [
+                CupCase("S1", 0, EntryE1),
+                CupCase("S2", 0),
+                CupCase("S3", 1, EntryE3)
+            ],
+            []);
+
+        StructurePlaceOccupancyIssues.CountOccupiedPlaces(schematic, StructureFormatKind.Swiss)
+            .Should()
+            .Be(1);
+    }
+
+    [Fact]
     public void Groups_counts_qual_feed_as_occupied_without_resolved_team()
     {
         var schematic = new StageSchematicDto(

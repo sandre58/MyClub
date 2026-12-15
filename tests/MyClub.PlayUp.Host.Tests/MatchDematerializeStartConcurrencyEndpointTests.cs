@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.TestKit;
 using Npgsql;
 using Xunit;
 
@@ -139,12 +140,22 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
         }
 
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(3));
+        stage.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        stage.Start(_clock, []);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var matchRepository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        foreach (var match in roundOne)
+        {
+            match.Start(_clock);
+            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+            matchRepository.Add(match);
+        }
+
         competition.Prepare(_clock);
         competition.Start(_clock);
+        stage.Start(_clock, []);
 
         competitions.Add(competition);
         stages.Add(stage);

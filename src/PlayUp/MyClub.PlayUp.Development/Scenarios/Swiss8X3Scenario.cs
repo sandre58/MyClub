@@ -23,7 +23,7 @@ public sealed class Swiss8X3Scenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "Swiss classique (8 teams, 3 rounds). Use :prepared|:running|:finished. Matchdays via GenerateNextRound.";
+        "Swiss classique (8 teams, 3 rounds). Use :prepared|:running|:finished. Round 1 matches come from the cases; later rounds use GenerateNextRound.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Operational;

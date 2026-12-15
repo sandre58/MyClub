@@ -234,14 +234,16 @@ public sealed class StructureUseCaseTests
     public void ConfigureStructure_swiss_sets_settings_without_matchdays()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Swiss(3), _clock, []);
+        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Swiss(3, 4), _clock, []);
 
         result.Stage.IsSwiss.Should().BeTrue();
         result.Stage.SwissSettings!.RoundCount.Should().Be(3);
         result.Stage.Matchdays.Should().BeEmpty();
         result.Stage.Groups.Should().BeEmpty();
         result.Stage.Rounds.Should().BeEmpty();
-        result.Stage.Slots.Should().BeEmpty();
+        result.Stage.SwissSettings!.TeamCount.Should().Be(4);
+        result.Stage.Slots.Should().HaveCount(4);
+        result.Stage.BracketPairs.Should().HaveCount(2);
     }
 
     [Fact]
@@ -250,7 +252,7 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("Swiss Ready", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(4, 2), _clock, []);
         var view = StructureViewAssembler.Assemble(competition, [configured.Stage]);
 
         view.Format.Kind.Should().Be(StructureFormatKind.Swiss);
@@ -427,7 +429,7 @@ public sealed class StructureUseCaseTests
         var swissCompetition = CreateCompetition.Execute("Swiss N", _clock);
         AddEntry.Execute(swissCompetition, "A", _clock);
         AddEntry.Execute(swissCompetition, "B", _clock);
-        var swiss = ConfigureStructure.Execute(swissCompetition, null, StructureIntent.Swiss(3), _clock, []);
+        var swiss = ConfigureStructure.Execute(swissCompetition, null, StructureIntent.Swiss(3, 2), _clock, []);
         StructureViewAssembler.Assemble(swissCompetition, [swiss.Stage])
             .Stages.Single()
             .CompositionCapacity.Should()

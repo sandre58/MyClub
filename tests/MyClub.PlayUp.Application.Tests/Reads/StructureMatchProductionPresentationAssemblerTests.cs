@@ -104,15 +104,23 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Swiss_has_no_match_production_presentation()
+    public void Swiss_ready_round_one_exposes_materialize_from_slots_presentation()
     {
         var situation = TestCompetition.Create("Swiss", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Swiss(roundCount: 3));
+            .WithStructure(StructureIntent.Swiss(3, 4));
         var stage = situation.PreparePrimaryStageForMaterialization();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
-        view.Stages.Should().ContainSingle().Subject.MatchProductionPresentation.Should().BeNull();
+        var hub = view.Stages.Should().ContainSingle().Subject;
+        var presentation = hub.MatchProductionPresentation;
+
+        presentation.Should().NotBeNull();
+        presentation!.ProductionVisible.Should().BeTrue();
+        presentation.Materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+        presentation.Materialize.Visible.Should().BeTrue();
+        hub.Materialize.Should().NotBeNull();
+        hub.Materialize!.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
     }
 
     [Fact]

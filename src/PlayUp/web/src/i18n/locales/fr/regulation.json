@@ -160,7 +160,9 @@
     "swiss": "Système suisse · {{rounds}} tours",
     "swissGeneric": "Système suisse",
     "swissCurrentRound": "Système suisse · {{rounds}} tours · tour {{round}} en cours",
-    "swissCurrentRoundGeneric": "Système suisse · tour {{round}} en cours"
+    "swissCurrentRoundGeneric": "Système suisse · tour {{round}} en cours",
+    "swissEntryRound": "Système suisse · {{rounds}} tours · entrée tour 1",
+    "swissEntryRoundGeneric": "Système suisse · entrée tour 1"
   },
   "title": "Règlement",
   "tokens": {

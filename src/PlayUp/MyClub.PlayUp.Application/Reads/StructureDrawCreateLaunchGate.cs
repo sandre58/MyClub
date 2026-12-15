@@ -178,7 +178,7 @@ public static class StructureDrawCreateLaunchGate
     {
         switch (format)
         {
-            case StructureFormatKind.Cup:
+            case StructureFormatKind.Cup or StructureFormatKind.Swiss:
                 kind = DrawResolutionKind.Slot;
                 return true;
             case StructureFormatKind.Groups:

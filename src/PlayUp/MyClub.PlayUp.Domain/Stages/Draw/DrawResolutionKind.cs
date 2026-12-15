@@ -8,7 +8,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Principal result kind produced by a Draw (one kind per Draw).
-/// Cup uses Slot only; Swiss pairing is a separate Domain concern.
+/// Cup and Swiss entry cases use Slot. Groups use Group.
 /// </summary>
 public enum DrawResolutionKind
 {

@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application;
+
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
@@ -37,4 +39,10 @@ public static class SwissGenerateNextRoundBlockers
 
     /// <summary>No complete legal pairing exists for the next round.</summary>
     public const string NoLegalPairing = "SwissNoLegalPairing";
+
+    /// <summary>
+    /// Round 1 is created from the phase cases. Same value as the generate-next-round refusal.
+    /// </summary>
+    public const string RoundOneRequiresCaseMaterialization =
+        ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization;
 }

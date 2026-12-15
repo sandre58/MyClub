@@ -47,6 +47,10 @@ export function resolvePlacesN(stage: StructureStageHubSummary): number | null {
     }
   }
 
+  if (kind === 'Swiss' && (stage.slotCount ?? 0) > 0) {
+    return stage.slotCount ?? null;
+  }
+
   return null;
 }
 

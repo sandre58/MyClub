@@ -48,32 +48,48 @@ export function stageMatchProductionPresentation(
 export function matchProductionMaterializeVisible(
   stage: StructureStageHubSummary,
 ): boolean {
-  return stage.matchProductionPresentation?.materialize.visible === true;
+  const hub = stage.matchProductionPresentation;
+  if (hub?.productionVisible !== true) {
+    return false;
+  }
+  return hub.materialize.visible === true;
+}
+
+function swissRoundOneDematerializeHiddenInRunning(
+  stage: StructureStageHubSummary,
+): boolean {
+  return (
+    stage.formatKind === 'Swiss' &&
+    stage.status === 'Running' &&
+    (stage.swissGenerateNextRound?.generatedRoundCount ?? 0) === 1
+  );
 }
 
 export function matchProductionDematerializeVisible(
   stage: StructureStageHubSummary,
 ): boolean {
-  if (stage.formatKind === 'Swiss') {
-    return stage.dematerialize?.enabled === true;
+  if (swissRoundOneDematerializeHiddenInRunning(stage)) {
+    return false;
   }
-
   return stage.matchProductionPresentation?.dematerialize.visible === true;
 }
 
 export function matchProductionMaterializeEnabled(
   stage: StructureStageHubSummary,
 ): boolean {
-  return stage.matchProductionPresentation?.materialize.enabled === true;
+  const hub = stage.matchProductionPresentation;
+  if (hub?.productionVisible !== true) {
+    return false;
+  }
+  return hub.materialize.enabled === true;
 }
 
 export function matchProductionDematerializeEnabled(
   stage: StructureStageHubSummary,
 ): boolean {
-  if (stage.formatKind === 'Swiss') {
-    return stage.dematerialize?.enabled === true;
+  if (swissRoundOneDematerializeHiddenInRunning(stage)) {
+    return false;
   }
-
   return stage.matchProductionPresentation?.dematerialize.enabled === true;
 }
 

@@ -29,7 +29,20 @@ internal static class CupCanonicalEntryRoundStartGate
 
         if (competition is null)
         {
-            return TryGetCanonicalEntryRoundProgress(stage, out var canonical, out var placementIncomplete) && canonical > 0 ? placementIncomplete > 0 : StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup && stage.Status == StageStatus.Ready && HasUndeterminedBracketPairs(stage);
+            if (TryGetCanonicalEntryRoundProgress(stage, out var canonical, out var placementIncomplete)
+                && canonical > 0)
+            {
+                return placementIncomplete > 0;
+            }
+
+            if (stage.IsSwiss && CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
+            {
+                return true;
+            }
+
+            return StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup
+                   && stage.Status == StageStatus.Ready
+                   && HasUndeterminedBracketPairs(stage);
         }
 
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
@@ -40,7 +53,15 @@ internal static class CupCanonicalEntryRoundStartGate
                 out var incompleteCanonicalPairs)
             && canonicalPairCount > 0)
         {
-            return incompleteCanonicalPairs > 0;
+            if (incompleteCanonicalPairs > 0)
+            {
+                return true;
+            }
+        }
+
+        if (stage.IsSwiss && CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
+        {
+            return true;
         }
 
         var explicitMeasure = CupEntryRoundPairPlacementGauge.TryMeasure(
