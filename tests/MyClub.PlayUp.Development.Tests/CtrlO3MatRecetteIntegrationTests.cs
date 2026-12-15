@@ -72,12 +72,14 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     }
 
     [Fact]
-    public async Task S4_swiss_suspended_has_no_batch_materialize_projectionAsync()
+    public async Task S4_swiss_suspended_projects_exhausted_case_materializeAsync()
     {
         var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S4");
         hub.Status.Should().Be(StageStatus.Suspended);
-        hub.Materialize.Should().BeNull(
-            "Swiss progressive format does not project batch materialize on Structure hub");
+        hub.Materialize.Should().NotBeNull();
+        hub.Materialize!.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+        hub.Materialize.CommandEnabled.Should().BeFalse();
+        hub.Materialize.MaterializedCount.Should().Be(4);
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionResumeStage);
     }
 

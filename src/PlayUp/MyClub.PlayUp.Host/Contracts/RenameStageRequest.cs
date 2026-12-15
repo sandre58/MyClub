@@ -30,4 +30,5 @@ public sealed record ReplaceStageMatchGenerationFormatRequest(string Format);
 
 /// <summary>HTTP body for Swiss planned rounds.</summary>
 /// <param name="RoundCount">Planned Swiss rounds K (≥ 1).</param>
-public sealed record ReplaceStageSwissSettingsRequest(int RoundCount);
+/// <param name="TeamCount">When set and different from the stored N, the change is refused.</param>
+public sealed record ReplaceStageSwissSettingsRequest(int RoundCount, int? TeamCount = null);

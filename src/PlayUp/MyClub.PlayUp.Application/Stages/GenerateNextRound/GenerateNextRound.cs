@@ -19,7 +19,7 @@ namespace MyClub.PlayUp.Application.Stages;
 /// <remarks>
 /// Allowed while Stage is Running without globally unlocking <c>StructureLocked</c>
 /// (Domain Swiss progressive APIs only). Competition may be Running.
-/// Round 1 may be generated while Stage is Ready.
+/// Round 1 is refused: create it from the phase cases.
 /// </remarks>
 public static class GenerateNextRound
 {
@@ -64,6 +64,13 @@ public static class GenerateNextRound
         var nextRound = stage.Matchdays.Count == 0
             ? 1
             : stage.Matchdays.Max(matchday => matchday.Number) + 1;
+
+        if (nextRound == 1)
+        {
+            throw new ApplicationFailureException(
+                "Place the teams in the phase cases, then create round 1 matches (POST /stages/{id}/matches/materialize-from-slots).",
+                ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        }
 
         EnsureSwissOperationAllowed(competition, stage, nextRound);
 
@@ -133,12 +140,6 @@ public static class GenerateNextRound
 
             throw new ApplicationFailureException(
                 "Swiss round already generated; reload the preview before retrying.",
-                ApplicationErrorCodes.SwissRoundAlreadyGenerated);
-        }
-        else if (stage.Status == StageStatus.Ready && nextRound == 1 && stage.Matchdays.Count > 0)
-        {
-            throw new ApplicationFailureException(
-                "Swiss round 1 already exists; start the stage before generating another round.",
                 ApplicationErrorCodes.SwissRoundAlreadyGenerated);
         }
 

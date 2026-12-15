@@ -623,8 +623,8 @@ public static class OverviewAssembler
         var readiness = new List<OverviewTransitionReadinessDto>();
         var kind = structureView.Format.Kind;
 
-        // Championship / Swiss never use the draw path — omit Draw readiness.
-        if (kind is not StructureFormatKind.Championship and not StructureFormatKind.Swiss)
+        // Championship never uses the draw path — omit Draw readiness. Swiss uses the slot draw.
+        if (kind is not StructureFormatKind.Championship)
         {
             readiness.Add(
                 new OverviewTransitionReadinessDto(
@@ -633,15 +633,11 @@ public static class OverviewAssembler
                     structureView.Readiness.ReadyForDraw ? [] : blockers));
         }
 
-        // Swiss uses GenerateNextRound — omit MaterializeMatches (always false with empty blockers).
-        if (kind is not StructureFormatKind.Swiss)
-        {
-            readiness.Add(
-                new OverviewTransitionReadinessDto(
-                    TransitionMaterializeMatches,
-                    structureView.Readiness.ReadyForMaterialization,
-                    structureView.Readiness.ReadyForMaterialization ? [] : blockers));
-        }
+        readiness.Add(
+            new OverviewTransitionReadinessDto(
+                TransitionMaterializeMatches,
+                structureView.Readiness.ReadyForMaterialization,
+                structureView.Readiness.ReadyForMaterialization ? [] : blockers));
 
         return readiness;
     }
@@ -1896,7 +1892,7 @@ public static class OverviewAssembler
             return false;
         }
 
-        if (!IsCupStage(stage))
+        if (!IsCupStage(stage) && !(stage.IsSwiss && stage.SwissSettings?.TeamCount is not null))
         {
             return false;
         }

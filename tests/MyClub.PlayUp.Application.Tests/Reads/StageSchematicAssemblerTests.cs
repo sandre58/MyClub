@@ -505,18 +505,21 @@ public sealed class StageSchematicAssemblerTests
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount: 5));
+        stage.SetSwissSettings(new SwissSettings(roundCount: 5, teamCount: 2));
         stage.ReplaceAffectationAuthoring(
             [competition.Entries[0].Id, competition.Entries[1].Id],
             _clock);
+        stage.AssignEntryToSlot("S1", competition.Entries[0].Id, [stage]);
+        stage.AssignEntryToSlot("S2", competition.Entries[1].Id, [stage]);
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Swiss);
         schematic.SwissRoundCount.Should().Be(5);
         schematic.Cases.Should().HaveCount(2);
-        schematic.Cases[0].Entry!.DisplayName.Should().Be("A");
-        schematic.Cases[1].Entry!.DisplayName.Should().Be("B");
+        schematic.Cases.Should().OnlyContain(item => item.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot);
+        schematic.Cases.Single(item => item.FormPosition.SlotKey == "S1").Entry!.DisplayName.Should().Be("A");
+        schematic.Cases.Single(item => item.FormPosition.SlotKey == "S2").Entry!.DisplayName.Should().Be("B");
     }
 
     [Fact]

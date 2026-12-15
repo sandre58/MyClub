@@ -38,6 +38,7 @@ public static class StructureRequestMapper
             request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount,
+            request.SwissTeamCount,
             competitionMaximumTeams);
     }
 
@@ -62,6 +63,7 @@ public static class StructureRequestMapper
             request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount,
+            request.SwissTeamCount,
             competitionMaximumTeams);
     }
 
@@ -86,6 +88,7 @@ public static class StructureRequestMapper
             request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount,
+            request.SwissTeamCount,
             competitionMaximumTeams);
     }
 
@@ -157,6 +160,7 @@ public static class StructureRequestMapper
             request.ThirdPlace,
             request.MatchGenerationFormat,
             request.SwissRoundCount,
+            request.SwissTeamCount,
             competitionMaximumTeams);
     }
 
@@ -171,6 +175,7 @@ public static class StructureRequestMapper
         bool? thirdPlace,
         string? matchGenerationFormatRaw,
         int? swissRoundCount,
+        int? swissTeamCount,
         int? competitionMaximumTeams = null)
     {
         var format = formatRaw.Trim();
@@ -210,11 +215,25 @@ public static class StructureRequestMapper
 
         if (format.Equals("Swiss", StringComparison.OrdinalIgnoreCase))
         {
-            return swissRoundCount is null
-                ? throw new ApplicationFailureException(
+            if (swissRoundCount is null)
+            {
+                throw new ApplicationFailureException(
                     "Swiss format requires SwissRoundCount (≥ 1).",
-                    ApplicationErrorCodes.InvalidStructureIntent)
-                : StructureIntent.Swiss(swissRoundCount.Value, stageName);
+                    ApplicationErrorCodes.InvalidStructureIntent);
+            }
+
+            if (swissTeamCount is null)
+            {
+                throw new ApplicationFailureException(
+                    "Swiss format requires SwissTeamCount (2 ≤ N ≤ entry-rules maximum).",
+                    ApplicationErrorCodes.InvalidStructureIntent);
+            }
+
+            return StructureIntent.Swiss(
+                swissRoundCount.Value,
+                swissTeamCount.Value,
+                stageName,
+                competitionMaximumTeams);
         }
 
         throw new ApplicationFailureException(

@@ -108,7 +108,7 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     {
         var situation = TestCompetition.Create("Swiss", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Swiss(roundCount: 3));
+            .WithStructure(StructureIntent.Swiss(3, 4));
         var stage = situation.PreparePrimaryStageForMaterialization();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);

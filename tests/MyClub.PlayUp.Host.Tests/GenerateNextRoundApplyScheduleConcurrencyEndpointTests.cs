@@ -13,8 +13,10 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -56,11 +58,10 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
                 var dematerializeBody =
                     await dematerializeResponse.Content.ReadFromJsonAsync<DematerializePhaseResponse>(HostJson.Options);
                 dematerializeBody.Should().NotBeNull();
-                dematerializeBody.RemovedRoundNumber.Should().Be(1);
+                dematerializeBody.RemovedRoundNumber.Should().Be(2);
 
-                // Current rule: after dematerializing the last Swiss round, a new GenerateNextRound recreates round 1.
                 generateResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(2);
+                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(4);
             }
         }
     }
@@ -96,7 +97,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
 
                 dematerializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
                 (await CountStageMatchesAsync(factory, seed.StageId)).Should().BeLessThan(matchCountBefore);
-                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(0);
+                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(2);
             }
         }
     }
@@ -160,7 +161,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
                 applyResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
                 dematerializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
                 (await CountStageMatchesAsync(factory, seed.StageId)).Should().BeLessThan(matchCountBefore);
-                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(0);
+                (await CountStageMatchesAsync(factory, seed.StageId)).Should().Be(2);
             }
         }
     }
@@ -178,8 +179,8 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
         using var scope = factory.Services.CreateScope();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var stageMatches = await matches.ListByStageForUpdateAsync(stageId);
-        stageMatches.Should().HaveCount(2);
-        var targetMatch = stageMatches[0];
+        stageMatches.Should().HaveCount(4);
+        var targetMatch = stageMatches.First(match => match.Status == MatchStatus.Scheduled);
         var competitionId = targetMatch.CompetitionId;
         var start = _clock.UtcNow;
         var applyRequest = new ApplyScheduleRequest(
@@ -202,12 +203,22 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
         }
 
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(3));
+        stage.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        stage.Start(_clock, []);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var matchRepository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        foreach (var match in roundOne)
+        {
+            match.Start(_clock);
+            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+            matchRepository.Add(match);
+        }
+
         competition.Prepare(_clock);
         competition.Start(_clock);
+        stage.Start(_clock, []);
 
         competitions.Add(competition);
         stages.Add(stage);

@@ -55,6 +55,19 @@ public static class MaterializeCupFromOccupiedSlots
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
+        if (stage.IsSwiss)
+        {
+            return ExecuteSwiss(
+                competition,
+                stage,
+                pairKeys,
+                existingMatches,
+                clock,
+                competitionStages,
+                matchSummariesByStage,
+                planEntireRound);
+        }
+
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
             matchSummariesByStage);
@@ -199,6 +212,125 @@ public static class MaterializeCupFromOccupiedSlots
         }
 
         return new MaterializeCupFromOccupiedSlotsResult(created, attached, AlreadyComplete: false);
+    }
+
+    private static MaterializeCupFromOccupiedSlotsResult ExecuteSwiss(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<string>? pairKeys,
+        IReadOnlyList<Match> existingMatches,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        bool planEntireRound)
+    {
+        _ = existingMatches;
+        if (!stage.CompetitionId.Equals(competition.Id))
+        {
+            throw new ApplicationFailureException(
+                $"Stage '{stage.Id}' does not belong to competition '{competition.Id}'.",
+                ApplicationErrorCodes.StageNotInCompetition);
+        }
+
+        StageMaterializeGuard.EnsureCupCompetition(competition);
+        StageMaterializeGuard.EnsureStageReadyForMaterialize(stage);
+        StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
+        CupCanonicalBracketTopologyGate.EnsureBeforeMaterialize(stage);
+
+        if (stage.SwissSettings?.TeamCount is null)
+        {
+            throw new ApplicationFailureException(
+                "Swiss phase has no team count; rebuild the structure before creating round 1 matches.",
+                ApplicationErrorCodes.StructureNotMutable);
+        }
+
+        var requestEmpty = pairKeys is null || pairKeys.Count == 0;
+        if (requestEmpty && !planEntireRound)
+        {
+            throw new ApplicationFailureException(
+                "Planning a cup round requires pair keys or an explicit request to plan the whole round.",
+                ApplicationErrorCodes.CupRoundPlanSelectionRequired);
+        }
+
+        var pairContext = new CupBracketPairMaterialization.ResolutionContext(
+            competitionStages,
+            matchSummariesByStage);
+        var targets = ResolveTargetPairs(
+            stage,
+            pairKeys,
+            requestEmpty,
+            competitionStages,
+            pairContext,
+            competition);
+        var shape = EntryRoundShape.For(stage);
+        if (targets.Count == 0)
+        {
+            if (requestEmpty && shape.Pairs.Count > 0 && shape.Pairs.All(pair =>
+                    CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
+            {
+                RecordSwissRoundOneBye(stage, shape);
+                return new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true);
+            }
+
+            throw new ApplicationFailureException(
+                "No eligible bracket pairs to materialize.",
+                ApplicationErrorCodes.MaterializationFailure);
+        }
+
+        var matchday = stage.Matchdays.FirstOrDefault(item => item.Number == 1)
+                       ?? stage.AddSwissRoundMatchday(clock);
+        var created = new List<Match>(targets.Count);
+        foreach (var pair in targets)
+        {
+            var home = stage.FindSlot(pair.SlotAKey)?.EntryId
+                       ?? throw new ApplicationFailureException(
+                           $"Bracket pair '{pair.PairKey}' is not eligible for materialization.",
+                           ApplicationErrorCodes.MaterializationFailure);
+            var away = stage.FindSlot(pair.SlotBKey)?.EntryId
+                       ?? throw new ApplicationFailureException(
+                           $"Bracket pair '{pair.PairKey}' is not eligible for materialization.",
+                           ApplicationErrorCodes.MaterializationFailure);
+            var fixture = stage.AddFixtureForMatchProduction(
+                matchday.Id,
+                clock,
+                pair.SlotAKey,
+                pair.SlotBKey,
+                pair.PairKey);
+            var match = Match.Create(competition.Id, stage.Id, home, away, clock);
+            stage.AttachSwissRoundMatch(fixture.Id, match.Id, legIndex: 1, clock);
+            created.Add(match);
+        }
+
+        if (shape.Pairs.All(pair =>
+                stage.FindFixtureByBracketPairKey(pair.PairKey) is { Attachments.Count: > 0 }))
+        {
+            RecordSwissRoundOneBye(stage, shape);
+        }
+
+        return new MaterializeCupFromOccupiedSlotsResult(
+            created,
+            [.. created.Select(match => match.Id)],
+            AlreadyComplete: false);
+    }
+
+    private static void RecordSwissRoundOneBye(Stage stage, EntryRoundShape shape)
+    {
+        if (shape.OrphanSlotKey is not { } orphan)
+        {
+            return;
+        }
+
+        if (stage.SwissByeHistory.Any(bye => bye.RoundIndex == 1))
+        {
+            return;
+        }
+
+        if (stage.FindSlot(orphan)?.EntryId is not { } entryId)
+        {
+            return;
+        }
+
+        stage.RecordSwissBye(1, entryId);
     }
 
     private static List<BracketPair> ResolveTargetPairs(

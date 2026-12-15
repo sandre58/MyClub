@@ -26,7 +26,7 @@ public static class StageDrawBracketLaunchClassifier
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        return stage.IsSwiss || stage.Regulation.DrawRules is null
+        return stage.Regulation.DrawRules is null
             ? null
             : stage.Slots.Count > 0 ? ClassifySlots(stage, competitionStages) : stage.Groups.Count > 0 ? ClassifyGroups(stage) : null;
     }

@@ -1041,14 +1041,14 @@ public sealed class OverviewAssemblerTests
     }
 
     [Fact]
-    public void Assemble_swiss_construction_omits_materialize_and_shows_generate_not_ready()
+    public void Assemble_swiss_construction_includes_draw_and_shows_generate_not_ready()
     {
         var competition = CreateCompetition.Execute("Swiss-Overview", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1057,9 +1057,9 @@ public sealed class OverviewAssemblerTests
 
         view.ConstructionDimensions.Structure.Facts["formatKind"].Should().Be("Swiss");
         view.ConstructionDimensions.Structure.Facts["swissRoundCount"].Should().Be("3");
-        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
+        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().Contain(item =>
             item.Transition == OverviewAssembler.TransitionMaterializeMatches);
-        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
+        view.ConstructionDimensions.Regulation.TransitionReadiness.Should().Contain(item =>
             item.Transition == OverviewAssembler.TransitionDraw);
         var generate = view.ConstructionDimensions.Regulation.TransitionReadiness
             .Should().ContainSingle(item => item.Transition == OverviewAssembler.TransitionGenerateNextRound)
@@ -1081,16 +1081,16 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(2), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(2, 3), _clock, []);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
         competition.Prepare(_clock);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
-
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        foreach (var match in round1.CreatedMatches)
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
+        foreach (var match in round1)
         {
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -1099,7 +1099,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1.CreatedMatches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1 });
 
         view.AvailableActions.Should().Contain(item =>
             item.Code == OverviewAssembler.ActionGenerateNextRound);
@@ -1918,21 +1918,29 @@ public sealed class OverviewAssemblerTests
         }
 
         var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
-        var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, "Swiss"), _clock);
+        var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, 4, "Swiss"), _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
             competition,
             swiss,
             [league.Stage, swiss],
             _clock);
         swiss.Prepare(_clock);
-        swiss.Start(_clock, []);
         competition.Prepare(_clock);
+        SwissCaseRoundOne.PlaceComposition(swiss, [league.Stage, swiss]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, swiss, _clock, [league.Stage, swiss]);
+        foreach (var match in round1)
+        {
+            match.Start(_clock);
+            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        }
+
         competition.Start(_clock);
+        swiss.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
 
         var view = OverviewAssembler.Assemble(
             competition,
             [league.Stage, swiss],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>> { [swiss.Id] = round1 });
 
         view.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionGenerateNextRound
@@ -1948,16 +1956,16 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
         competition.Prepare(_clock);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
-
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        foreach (var match in round1.CreatedMatches)
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
+        foreach (var match in round1)
         {
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -1966,7 +1974,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1.CreatedMatches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1 });
 
         view.OperationalFocus.RecentUnit.Should().NotBeNull();
         view.OperationalFocus.RecentUnit.UnitKind.Should().Be(OverviewAssembler.UnitKindMatchday);

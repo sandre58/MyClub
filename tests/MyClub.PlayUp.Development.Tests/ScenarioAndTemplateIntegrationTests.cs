@@ -978,17 +978,13 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             var (competition, stage, matches) = await LoadPrimaryAsync(scope);
             competition.Status.Should().Be(CompetitionStatus.Running);
             stage.IsSwiss.Should().BeTrue();
+            stage.Status.Should().Be(StageStatus.Running);
             stage.SwissSettings!.RoundCount.Should().Be(3);
-            stage.Matchdays.Should().BeEmpty();
-            matches.Should().BeEmpty();
-
-            var overview = OverviewAssembler.Assemble(
-                competition,
-                [stage],
-                new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches });
-            overview.AvailableActions.Should().Contain(action =>
-                action.Code == OverviewAssembler.ActionGenerateNextRound);
-            overview.NaturalProgression!.Code.Should().Be(OverviewAssembler.ActionGenerateNextRound);
+            stage.SwissSettings.TeamCount.Should().Be(8);
+            stage.Matchdays.Should().ContainSingle().Which.Number.Should().Be(1);
+            stage.Slots.Should().HaveCount(8);
+            matches.Should().HaveCount(4);
+            matches.Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
         }
 
         await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:running")]);

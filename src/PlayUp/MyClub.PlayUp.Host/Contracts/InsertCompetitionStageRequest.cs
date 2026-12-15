@@ -23,6 +23,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="ThirdPlace">Cup tree third-place match when structurally valid.</param>
 /// <param name="MatchGenerationFormat">SingleRoundRobin | DoubleRoundRobin (Championship/Groups).</param>
 /// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1).</param>
+/// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record InsertCompetitionStageRequest(
     string Format,
     string Name,
@@ -35,7 +36,8 @@ public sealed record InsertCompetitionStageRequest(
     int? RoundCount = null,
     bool? ThirdPlace = null,
     string? MatchGenerationFormat = null,
-    int? SwissRoundCount = null);
+    int? SwissRoundCount = null,
+    int? SwissTeamCount = null);
 
 /// <summary>
 /// HTTP response after positioned stage birth.

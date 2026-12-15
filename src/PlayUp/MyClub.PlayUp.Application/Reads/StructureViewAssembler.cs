@@ -553,7 +553,7 @@ public static class StructureViewAssembler
             stage.Rounds.Count,
             CountMatchdaysWithAttachedMatches(stage),
             StructureSkeleton.ResolveConfiguredMatchdayCount(stage, formatKind),
-            stage.IsSwiss ? 0 : stage.PlaceableSlotCount,
+            stage.PlaceableSlotCount,
             match.Duration.NumberOfPeriods,
             match.Duration.DurationPerPeriod,
             HasExtraTime: match.ExtraTimePolicy is not null,
@@ -1401,7 +1401,7 @@ public static class StructureViewAssembler
             primary.Groups.Count,
             primary.Rounds.Count,
             primary.Matchdays.Count,
-            primary.IsSwiss ? 0 : primary.PlaceableSlotCount,
+            primary.PlaceableSlotCount,
             drawRules is not null,
             drawRules?.PotRules?.NumberOfPots,
             primary.MatchGenerationFormat,
@@ -1535,7 +1535,7 @@ public static class StructureViewAssembler
 
                     break;
                 case StructureFormatKind.Swiss:
-                    // Matchdays come from GenerateNextRound — not MaterializeMatches.
+                    // Round 1 matches come from materialize-from-slots, not MaterializeMatches.
                     readyForSchedulePath = structure.SwissRoundCount is >= 1;
                     readyForMaterialization = false;
                     break;

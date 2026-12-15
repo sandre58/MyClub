@@ -54,6 +54,13 @@ public static class DematerializeSwissLastRound
             scope.AttachedMatchIds,
             scope.Matches);
 
+        if (scope.RoundNumber == 1 && stage.Status == StageStatus.Running)
+        {
+            throw new ApplicationFailureException(
+                "Round 1 cannot be removed while the phase is running. Annuler le démarrage (revert-to-ready), then remove the round.",
+                ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
+        }
+
         if (scope.Matches.Count == 0)
         {
             if (scope.HasBye)

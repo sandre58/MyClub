@@ -17,9 +17,15 @@ public static class CupEntryRoundStartRules
     public static bool AppliesTo(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.IsSwiss || stage.Groups.Count > 0)
+        if (stage.Groups.Count > 0)
         {
             return false;
+        }
+
+        if (stage.IsSwiss)
+        {
+            var shape = EntryRoundShape.For(stage);
+            return shape.Pairs.Count > 0 || shape.OrphanSlotKey is not null;
         }
 
         if (stage.CupShape is not null)
@@ -66,6 +72,11 @@ public static class CupEntryRoundStartRules
         if (!AppliesTo(stage))
         {
             return false;
+        }
+
+        if (stage.IsSwiss)
+        {
+            return SwissPlacementIncomplete(stage);
         }
 
         var pairs = ResolveEntryRoundPairs(stage);
@@ -124,6 +135,12 @@ public static class CupEntryRoundStartRules
             return;
         }
 
+        if (stage.IsSwiss)
+        {
+            EnsureSwissEntryRoundReady(stage);
+            return;
+        }
+
         var pairs = ResolveEntryRoundPairs(stage);
         if (pairs.Count == 0)
         {
@@ -143,6 +160,29 @@ public static class CupEntryRoundStartRules
         }
 
         EnsureMaterializedEntryMatchesResolved(stage, pairs, materializedParticipants);
+    }
+
+    /// <summary>First empty Swiss entry case, in slot order, or null when every case is filled.</summary>
+    public static string? FirstEmptySwissCase(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        var shape = EntryRoundShape.For(stage);
+        foreach (var pair in shape.Pairs)
+        {
+            if (!IsSlotPlacementFilled(stage, pair.SlotAKey))
+            {
+                return pair.SlotAKey;
+            }
+
+            if (!IsSlotPlacementFilled(stage, pair.SlotBKey))
+            {
+                return pair.SlotBKey;
+            }
+        }
+
+        return shape.OrphanSlotKey is { } orphan && !IsSlotPlacementFilled(stage, orphan)
+            ? orphan
+            : null;
     }
 
     /// <summary>Whether both placement slots of <paramref name="pair"/> are filled on <paramref name="stage"/>.</summary>
@@ -196,6 +236,38 @@ public static class CupEntryRoundStartRules
         return byMatchId;
     }
 
+    private static bool SwissPlacementIncomplete(Stage stage)
+    {
+        var shape = EntryRoundShape.For(stage);
+        if (shape.Pairs.Count == 0 && shape.OrphanSlotKey is null)
+        {
+            return true;
+        }
+
+        return FirstEmptySwissCase(stage) is not null;
+    }
+
+    private static void EnsureSwissEntryRoundReady(Stage stage)
+    {
+        if (FirstEmptySwissCase(stage) is { } empty)
+        {
+            throw new DomainException(
+                $"Start is blocked because case '{empty}' is empty.",
+                StageErrorCodes.NotReady);
+        }
+
+        foreach (var pair in EntryRoundShape.For(stage).Pairs)
+        {
+            var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+            if (fixture is null || fixture.Attachments.Count == 0)
+            {
+                throw new DomainException(
+                    "Swiss entry-round matches must be created before Start.",
+                    StageErrorCodes.NotReady);
+            }
+        }
+    }
+
     private static bool IsSlotPlacementFilled(Stage stage, string slotKey) =>
         stage.FindSlot(slotKey)?.EntryId is not null
         || stage.DirectAssignments.Any(assignment =>
@@ -205,6 +277,22 @@ public static class CupEntryRoundStartRules
         Stage stage,
         HashSet<string> entryPairKeys)
     {
+        if (stage.IsSwiss)
+        {
+            foreach (var matchday in stage.Matchdays)
+            {
+                foreach (var fixture in matchday.Fixtures)
+                {
+                    if (fixture.BracketPairKey is { } key && entryPairKeys.Contains(key))
+                    {
+                        yield return fixture;
+                    }
+                }
+            }
+
+            yield break;
+        }
+
         foreach (var round in stage.Rounds)
         {
             var isEntryRound = stage.CupShape is not null

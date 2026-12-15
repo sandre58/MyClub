@@ -134,7 +134,8 @@
     "SwissRoundGenerationFailure": "Impossible de générer le tour.",
     "SwissRoundPreviewStale": "L'aperçu du tour a changé entre-temps. Rechargez l'aperçu puis réessayez.",
     "SwissRoundAlreadyGenerated": "Ce tour existe déjà. Rechargez l'aperçu si vous souhaitez le rejouer.",
-    "EntryWithdrawBlockedBySwissReadyRound": "Retirez d'abord le tour 1 de la phase prête : l'abandon toucherait aussi les matchs d'autres phases.",
+    "SwissRoundOneRequiresCaseMaterialization": "Placez les équipes dans les cases de la phase, puis créez les matchs du tour 1 (création des matchs depuis les cases).",
+    "SwissRoundOneRemovalBlockedRunning": "Le tour 1 ne peut pas être retiré tant que la phase est en cours. Annuler le démarrage (retour à Prête), puis retirer le tour.",
     "TieFormatRequired": "Un format de confrontation (TieFormat) est requis."
   },
   "Competition": {

@@ -27,7 +27,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
@@ -36,8 +36,9 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         hub.SwissGenerateNextRound.Should().NotBeNull();
-        hub.SwissGenerateNextRound!.Ready.Should().BeTrue();
-        hub.SwissGenerateNextRound.BlockerCodes.Should().BeEmpty();
+        hub.SwissGenerateNextRound!.Ready.Should().BeFalse();
+        hub.SwissGenerateNextRound.BlockerCodes.Should().Contain(
+            SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization);
         hub.SwissGenerateNextRound.NextRoundIndex.Should().Be(1);
     }
 
@@ -51,23 +52,22 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         }
 
         var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
-        var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, "Swiss"), _clock);
+        var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, 4, "Swiss"), _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
             competition,
             swiss,
             [league.Stage, swiss],
             _clock);
         swiss.Prepare(_clock);
-        swiss.Start(_clock, []);
         competition.Prepare(_clock);
-        competition.Start(_clock);
 
         var view = StructureViewAssembler.Assemble(competition, [league.Stage, swiss]);
         var swissHub = view.Stages.Should().Contain(stage => stage.StageId == swiss.Id.Value).Subject;
 
         swissHub.SwissGenerateNextRound.Should().NotBeNull();
-        swissHub.SwissGenerateNextRound!.Ready.Should().BeTrue();
-        swissHub.SwissGenerateNextRound.BlockerCodes.Should().BeEmpty();
+        swissHub.SwissGenerateNextRound!.Ready.Should().BeFalse();
+        swissHub.SwissGenerateNextRound.BlockerCodes.Should().Contain(
+            SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization);
         swissHub.SwissGenerateNextRound.NextRoundIndex.Should().Be(1);
     }
 

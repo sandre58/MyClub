@@ -30,7 +30,8 @@ public sealed class StructureIntent
         int swissRoundCount,
         int? firstRoundConfrontations,
         int? cupRoundCount,
-        bool thirdPlaceEnabled)
+        bool thirdPlaceEnabled,
+        int? swissTeamCount = null)
     {
         Format = format;
         StageName = stageName;
@@ -42,6 +43,7 @@ public sealed class StructureIntent
         FirstRoundConfrontations = firstRoundConfrontations;
         CupRoundCount = cupRoundCount;
         ThirdPlaceEnabled = thirdPlaceEnabled;
+        SwissTeamCount = swissTeamCount;
     }
 
     /// <summary>Gets the format kind.</summary>
@@ -78,6 +80,9 @@ public sealed class StructureIntent
 
     /// <summary>Gets planned Swiss round count K (Swiss only).</summary>
     public int SwissRoundCount { get; }
+
+    /// <summary>Gets the Swiss team count N. Null when the intent is not Swiss.</summary>
+    public int? SwissTeamCount { get; }
 
     /// <summary>
     /// Builds a championship intent (seed matchday is skeleton-internal; fixtures deferred).
@@ -217,27 +222,53 @@ public sealed class StructureIntent
     }
 
     /// <summary>
-    /// Builds a Swiss intent (SwissSettings only — Matchdays created by GenerateNextRound).
+    /// Builds a Swiss intent. Team count N is fixed at construction; matchdays of round 1 come from the cases.
     /// </summary>
     /// <param name="roundCount">Planned Swiss rounds K (≥ 1).</param>
+    /// <param name="teamCount">Team count N (2 ≤ N ≤ entry-rules maximum).</param>
     /// <param name="stageName">Optional stage name.</param>
+    /// <param name="competitionMaximumTeams">Competition entry-rules cap when known.</param>
     /// <returns>Validated intent.</returns>
-    public static StructureIntent Swiss(int roundCount, string? stageName = null) =>
-        roundCount < 1
-            ? throw new ApplicationFailureException(
+    public static StructureIntent Swiss(
+        int roundCount,
+        int teamCount,
+        string? stageName = null,
+        int? competitionMaximumTeams = null)
+    {
+        if (roundCount < 1)
+        {
+            throw new ApplicationFailureException(
                 "Swiss format requires at least one round (SwissSettings.RoundCount).",
-                ApplicationErrorCodes.InvalidStructureIntent)
-            : new StructureIntent(
-                StructureFormatKind.Swiss,
-                NormalizeStageName(stageName, "Swiss"),
-                groupCount: 0,
-                participantsPerGroup: 0,
-                bracketSize: 0,
-                MatchGenerationFormat.SingleRoundRobin,
-                roundCount,
-                firstRoundConfrontations: null,
-                cupRoundCount: null,
-                thirdPlaceEnabled: false);
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (teamCount < SwissEntryRound.MinimumTeamCount || teamCount > EntryRules.MaxMaximumTeams)
+        {
+            throw new ApplicationFailureException(
+                $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+
+        if (competitionMaximumTeams is { } maximum && teamCount > maximum)
+        {
+            throw new ApplicationFailureException(
+                $"Swiss team count {teamCount} exceeds competition maximum teams {maximum}.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+
+        return new StructureIntent(
+            StructureFormatKind.Swiss,
+            NormalizeStageName(stageName, "Swiss"),
+            groupCount: 0,
+            participantsPerGroup: 0,
+            bracketSize: 0,
+            MatchGenerationFormat.SingleRoundRobin,
+            roundCount,
+            firstRoundConfrontations: null,
+            cupRoundCount: null,
+            thirdPlaceEnabled: false,
+            swissTeamCount: teamCount);
+    }
 
     private static string NormalizeStageName(string? stageName, string fallback) => string.IsNullOrWhiteSpace(stageName) ? fallback : stageName.Trim();
 

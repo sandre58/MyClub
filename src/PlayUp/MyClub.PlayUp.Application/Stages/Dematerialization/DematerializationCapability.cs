@@ -103,6 +103,9 @@ public static class DematerializationCapability
                 or DematerializeDisabledReasons.FormatNotSupported => new ApplicationFailureException(
                     "Dematerialization is not allowed in the current lifecycle state.",
                     ApplicationErrorCodes.StructureNotMutable),
+            DematerializeDisabledReasons.SwissRoundOneRemovalBlockedRunning => new ApplicationFailureException(
+                "Round 1 cannot be removed while the phase is running. Annuler le démarrage (revert-to-ready), then remove the round.",
+                ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning),
             _ => new ApplicationFailureException(
                 "Dematerialization is not allowed.",
                 ApplicationErrorCodes.DematerializationFailure)
@@ -163,6 +166,15 @@ public static class DematerializationCapability
         if (lifecycle is not null)
         {
             return DematerializationCapabilityResult.Disabled(ScopeLastSwissRound, lifecycle);
+        }
+
+        if (stage.Status == StageStatus.Running
+            && stage.Matchdays.Count > 0
+            && stage.Matchdays.Max(matchday => matchday.Number) == 1)
+        {
+            return DematerializationCapabilityResult.Disabled(
+                ScopeLastSwissRound,
+                DematerializeDisabledReasons.SwissRoundOneRemovalBlockedRunning);
         }
 
         var contiguous = TrySwissContiguousReason(stage);

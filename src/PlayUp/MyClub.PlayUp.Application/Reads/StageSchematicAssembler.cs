@@ -89,6 +89,10 @@ public static class StageSchematicAssembler
                 entries,
                 matchRows ?? [],
                 includeGroupSeatModes),
+            StructureFormatKind.Swiss when stage.Slots.Count > 0 => AssembleSwiss(
+                stage,
+                competitionStages,
+                entries),
             StructureFormatKind.Championship or StructureFormatKind.Swiss =>
                 AssembleRosterCapacity(
                     stage,
@@ -168,6 +172,72 @@ public static class StageSchematicAssembler
             CupRoundCount: stage.Rounds.Count,
             CupShape: CupTreeReadSupport.MapCupShape(stage),
             FeedWires: feedWires.Count == 0 ? null : feedWires);
+    }
+
+    private static StageSchematicDto AssembleSwiss(
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
+    {
+        _ = competitionStages;
+        var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
+        var orderedPairs = stage.BracketPairs
+            .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+            .ToArray();
+        for (var index = 0; index < orderedPairs.Length; index++)
+        {
+            var pair = orderedPairs[index];
+            var ordinal = orderedPairs.Length == 1 ? (int?)null : index + 1;
+            pairBySlot[pair.SlotAKey] = (pair, "A", ordinal ?? 1);
+            pairBySlot[pair.SlotBKey] = (pair, "B", ordinal ?? 1);
+        }
+
+        var cases = stage.Slots
+            .Select(slot =>
+            {
+                pairBySlot.TryGetValue(slot.SlotKey, out var address);
+                var fixture = address.Pair is null
+                    ? null
+                    : stage.FindFixtureByBracketPairKey(address.Pair.PairKey);
+                return new SchematicCaseDto(
+                    new SchematicFormPositionDto(
+                        FormKindCupSlot,
+                        SlotKey: slot.SlotKey,
+                        FixtureId: fixture?.Id.Value,
+                        Side: address.Pair is null ? null : address.Side,
+                        RoundOrder: address.Pair is null ? null : 0,
+                        RoundName: address.Pair is null ? null : "1",
+                        PairOrdinal: address.Pair is null ? null : orderedPairs.Length == 1 ? null : address.Ordinal),
+                    FeedOrigin: null,
+                    MapEntry(slot.EntryId, entries),
+                    MapAssignment(slot.EntryId, entries),
+                    Placeable: true);
+            })
+            .ToArray();
+
+        var connections = orderedPairs
+            .Select(pair =>
+            {
+                var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+                return new SchematicConnectionDto(
+                    fixture?.Id.Value,
+                    0,
+                    pair.SlotAKey,
+                    pair.SlotBKey,
+                    fixture is null ? 0 : 1,
+                    pair.PairKey);
+            })
+            .ToArray();
+
+        return new StageSchematicDto(
+            stage.Id.Value,
+            stage.CompetitionId.Value,
+            stage.Name.Value,
+            stage.Status,
+            StructureFormatKind.Swiss,
+            cases,
+            connections,
+            SwissRoundCount: stage.SwissSettings?.RoundCount);
     }
 
     private readonly record struct CupPlaceAddress(

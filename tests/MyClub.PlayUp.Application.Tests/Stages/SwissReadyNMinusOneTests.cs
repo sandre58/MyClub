@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -33,29 +34,21 @@ public sealed class SwissReadyNMinusOneTests
         var withdrawn = entries[0];
         WithdrawEntry.Execute(competition, withdrawn, stages, leagueMatches, _clock);
 
+        swiss.SwissSettings!.TeamCount.Should().Be(4);
+        swiss.Slots.Should().HaveCount(4);
         ChampionshipSwissPhasePlaces.IsRosterComplete(competition, swiss, stages).Should().BeTrue();
         ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, swiss).Should().HaveCount(3);
 
         var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, swiss, [], stages);
-        preview.Ready.Should().BeTrue();
-        preview.PreviewFingerprint.Should().NotBeNullOrEmpty();
+        preview.Ready.Should().BeFalse();
+        preview.Pairs.Should().BeEmpty();
+        preview.PreviewFingerprint.Should().BeNull();
+        preview.BlockerCodes.Should().Contain(SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization);
 
-        var generated = GenerateNextRound.Execute(
-            competition,
-            swiss,
-            [],
-            _clock,
-            stages,
-            preview.PreviewFingerprint);
-        generated.AlreadyComplete.Should().BeFalse();
-        generated.RoundIndex.Should().Be(1);
-        generated.CreatedMatches.Should().HaveCount(1);
-        generated.ByeEntryId.Should().NotBeNull();
-
-        var summaries = StageStartReadinessGuard.ToSummaryRows(generated.CreatedMatches);
-        StageStartReadinessGuard.EnsureReadyToStart(swiss, competition, summaries, stages);
-        StartStage.ExecuteForLoadedMatches(swiss, _clock, generated.CreatedMatches);
-        swiss.Status.Should().Be(StageStatus.Running);
+        var act = () => GenerateNextRound.Execute(competition, swiss, [], _clock, stages);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        swiss.Matchdays.Should().BeEmpty();
     }
 
     private (Competition Competition, Stage League, Stage Swiss, Stage[] Stages, List<Match> LeagueMatches, EntryId[] Entries)
@@ -72,7 +65,7 @@ public sealed class SwissReadyNMinusOneTests
         league.ReplaceAffectationAuthoring(entries, _clock);
 
         var swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        swiss.SetSwissSettings(new SwissSettings(roundCount: 3));
+        swiss.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: 4), competition.Regulation.EntryRules);
         competition.AddStage(swiss.Id, _clock);
 
         var paths = Enumerable.Range(1, 4)

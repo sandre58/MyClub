@@ -21,6 +21,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="ThirdPlace">Cup tree third-place option.</param>
 /// <param name="MatchGenerationFormat">Championship/Groups RR mode.</param>
 /// <param name="SwissRoundCount">Swiss K.</param>
+/// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record RebuildStageStructureRequest(
     string Format,
     string? StageName = null,
@@ -31,7 +32,8 @@ public sealed record RebuildStageStructureRequest(
     int? RoundCount = null,
     bool? ThirdPlace = null,
     string? MatchGenerationFormat = null,
-    int? SwissRoundCount = null);
+    int? SwissRoundCount = null,
+    int? SwissTeamCount = null);
 
 /// <summary>
 /// HTTP response after skeleton rebuild.

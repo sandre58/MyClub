@@ -193,8 +193,8 @@ Contract notes:
 - `attentionSummary` is a **derived subset** of `situations` where `nature === "Blocking"` — not a second independent list / ranking. That Blocking set is **Needs Attention only** (same ensemble as `GET /attention`): `InsufficientParticipants`, `DrawNoSolution`, `QualificationPending` / `Conflict`, `ProgressionPending` / `Conflict`.
 - Structure readiness / construction blockers (`MissingStage`, `MissingStructure`, `MissingPotRules`, `CupBracketInvalid`, `StructureGraphInvalid`, capacity/execution readiness blockers, …) stay on Structure readiness / Config / Teams surfaces — **not** Overview situations / `attentionSummary`. `InsufficientParticipants` reaches Attention only via Needs Attention (not a second org-blocker merge).
 - `constructionDimensions.regulation` (Phase 16.4): factual Competition summary (`competition`) + optional Stage regulation flags (`stage`) + `competitionRegulationMutable` + `transitionReadiness[]`. **No** global `isValid` / `isSatisfactory`.
-- `transitionReadiness[].transition`: `Draw` | `MaterializeMatches` | `MaterializeFromOccupiedSlots` | `GenerateNextRound`. `Draw` / `MaterializeMatches` reuse Structure readiness (construction). `MaterializeFromOccupiedSlots` is a **distinct** Cup opportunity (occupied slots not yet covered by complete SlotA/B fixtures) and may appear while competition is Draft/Ready/**Running** when a target Cup stage is still Draft/Ready. **Championship** and **Swiss** omit `Draw`. **Cup** omits `MaterializeMatches` (`ReadyForMaterialization` is always false — Cup fixtures come only from `materialize-from-slots` via BracketPair). **Swiss** omits `MaterializeMatches` and projects `GenerateNextRound` instead (ready when stage Running, previous round Finished, rounds remaining).
-- `transitionReadiness` for Draw / MaterializeMatches reuses Structure readiness (`ReadyForDraw` / `ReadyForMaterialization`) and the same blocker codes as Structure / Situations — not a parallel validation system. **Cup** never uses the MaterializeMatches skeleton path; use `MaterializeFromOccupiedSlots` after Slot draw/apply. From-slots uses its own opportunity check; the Overview projects that transition **only when ready** (no standing `InsufficientOccupiedSlots` regulation gap during early Cup construction). Swiss `GenerateNextRound` is allowed for **round 1** while the stage is **Ready** (and while **Running** for later rounds). Blockers include `SwissStageNotRunning` (Draft) | `SwissStageSuspended` | `SwissCompetitionLifecycleBlocked` | `SwissStartPhaseForNextRound` (Ready with round 1 already generated) | `SwissAwaitingRoundResults` | `SwissRoundsComplete` | `SwissInsufficientParticipants` | `SwissPhaseRosterIncomplete` | `SwissNoLegalPairing`. Duplicate POST without a matching preview fingerprint → `Application.SwissRoundAlreadyGenerated`. **Swiss Start (Ready)**: composition “complete” counts active **and** withdrawn composition entries toward Places N (N−1 with bye when a club withdrew); round 1 must cover every **active** composition entry (identities). Start disabled reason `SwissRoundOneIncomplete`. **Withdraw** while the entry is on a Swiss Ready round (match or bye) → `Application.EntryWithdrawBlockedBySwissReadyRound` (remove round 1 first).
+- `transitionReadiness[].transition`: `Draw` | `MaterializeMatches` | `MaterializeFromOccupiedSlots` | `GenerateNextRound`. `Draw` / `MaterializeMatches` reuse Structure readiness (construction). `MaterializeFromOccupiedSlots` is a **distinct** Cup opportunity (occupied slots not yet covered by complete SlotA/B fixtures) and may appear while competition is Draft/Ready/**Running** when a target Cup stage is still Draft/Ready. **Championship** omits `Draw`. **Swiss** uses the same slot `Draw` as Cup. **Cup** omits `MaterializeMatches` (`ReadyForMaterialization` is always false — Cup fixtures come only from `materialize-from-slots` via BracketPair). **Swiss** projects `MaterializeMatches` readiness and `GenerateNextRound` (ready from round 2, when the stage is Running, the previous round is Finished, and rounds remain).
+- `transitionReadiness` for Draw / MaterializeMatches reuses Structure readiness (`ReadyForDraw` / `ReadyForMaterialization`) and the same blocker codes as Structure / Situations — not a parallel validation system. **Cup** never uses the MaterializeMatches skeleton path; use `MaterializeFromOccupiedSlots` after Slot draw/apply. From-slots uses its own opportunity check; the Overview projects that transition **only when ready** (no standing `InsufficientOccupiedSlots` regulation gap during early Cup construction). Swiss `GenerateNextRound` does **not** create round 1. `POST …/swiss/generate-next-round` when the next round is 1 returns **409** `Application.SwissRoundOneRequiresCaseMaterialization` (place teams in the phase cases, then `POST …/matches/materialize-from-slots`). `GET …/swiss/next-round-preview` at round 1 returns **200** with `ready: false`, `blockerCodes` containing `Application.SwissRoundOneRequiresCaseMaterialization`, and no pairs or fingerprint. Rounds 2 and later stay on these two calls while the stage is **Running**. Blockers include `Application.SwissRoundOneRequiresCaseMaterialization` | `SwissStageNotRunning` (Draft) | `SwissStageSuspended` | `SwissCompetitionLifecycleBlocked` | `SwissStartPhaseForNextRound` (Ready with round 1 already created) | `SwissAwaitingRoundResults` | `SwissRoundsComplete` | `SwissInsufficientParticipants` | `SwissPhaseRosterIncomplete` | `SwissNoLegalPairing`. Duplicate POST without a matching preview fingerprint → `Application.SwissRoundAlreadyGenerated` (**409**). **Swiss Start (Ready)**: every case must be filled (the message names the empty case, `Application.StartBlockedIncompleteEntryRound`) and every entry-round pair must have its matches (`Application.StartBlockedUnmaterialized`). A Ready phase may hold placed cases without matches. Removing round 1 while the phase is Running → **409** `Application.SwissRoundOneRemovalBlockedRunning` (cancel the start, then remove the round). Forfeit of a team on a Ready round 1 follows the Cup: matches end by forfeit and the team keeps its case.
 - Structure facts may include `swissRoundCount` / `swissByeCount` when Kind is Swiss. `operationalFocus.swissByes[]` lists recorded bye pairing events (`roundIndex`, `entryId`, `entryDisplayName`) — **not** fixtures/matches.
 - `operationalFocus.recentUnit` / `nextUnit`: temporal sport units on **ReferenceStage** only (Championship/Groups/Swiss → Matchday; Cup → Round). Full unit, **no** silent truncation.
   - `recentUnit` = highest-order unit with ≥1 `Live` or `Finished` match (includes that unit’s `Scheduled` matches). Null → SPA empty state « Dernières » (card still shown in En cours).
@@ -411,7 +411,8 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |
 | `thirdPlace` | Cup tree: include the petite finale when structurally valid (final round has one confrontation and the previous round has two). Omitted or false otherwise. |
 | `matchGenerationFormat` | Optional. `SingleRoundRobin` (default) \| `DoubleRoundRobin`. Applies to **Championship / Groups** only. Ignored for Cup / Swiss. |
-| `swissRoundCount` | Required when `format` is `Swiss` (≥ 1). Persists `SwissSettings.RoundCount`. Matchdays are created later by `GenerateNextRound`, **not** by `MaterializeMatches`. |
+| `swissRoundCount` | Required when `format` is `Swiss` (≥ 1). Persists `SwissSettings.RoundCount`. |
+| `swissTeamCount` | Required when `format` is `Swiss` (2 ≤ N ≤ the entry-rules maximum). Persists `SwissSettings.TeamCount` and builds cases S1–SN plus pairs P1–Pk (`k = floor(N / 2)`). When N is odd, SN is the unpaired Exempt case. Changing N is a structure rebuild, not `ReplaceSwissSettings`. |
 
 **Cup tree create / rebuild**
 
@@ -454,7 +455,7 @@ Edit competitive `roundCount` and `thirdPlace` on a cup tree stage in **Draft** 
 
 **A5 (residual):** on a cup tree stage, round topology is owned by `cupShape` / materialization — manual `POST …/rounds` remains unavailable even when competitive rounds are edited through `PUT …/cup-shape`; organizers reshape the tree, not append rounds ad hoc.
 
-**Materialization principle:** `POST …/matches/materialize` does **not** accept a generation-mode body. `MaterializeMatches` reads `Stage.MatchGenerationFormat` persisted by ConfigureStructure (or Domain defaults). **Swiss** stages reject materialize — use `GenerateNextRound` instead.
+**Materialization principle:** `POST …/matches/materialize` does **not** accept a generation-mode body. `MaterializeMatches` reads `Stage.MatchGenerationFormat` persisted by ConfigureStructure (or Domain defaults). **Swiss** round 1 is created by `materialize-from-slots`, not by `MaterializeMatches` or `GenerateNextRound`.
 
 Structure Read already exposes `structure.matchGenerationFormat` and `structure.swissRoundCount` on `StructureTopologySummaryDto` (same enum / nullable int on wire).
 
@@ -567,7 +568,7 @@ When every group already holds exactly `PlacesPerGroup` members that are still i
 }
 ```
 
-Swiss phases expose optional `swissGenerateNextRound` on each `stages[]` hub row (`ready`, `blockerCodes`, `nextRoundIndex`, `generatedRoundCount`, `plannedRoundCount`). Omitted for non-Swiss phases. Same readiness rules and blocker codes as Overview `GenerateNextRound` and `GET …/swiss/next-round-preview`.
+Swiss phases expose optional `swissGenerateNextRound` on each `stages[]` hub row (`ready`, `blockerCodes`, `nextRoundIndex`, `generatedRoundCount`, `plannedRoundCount`). Omitted for non-Swiss phases. Same readiness rules and blocker codes as Overview `GenerateNextRound` and `GET …/swiss/next-round-preview`. At round 1, `ready` is false and `blockerCodes` contains `Application.SwissRoundOneRequiresCaseMaterialization`.
 
 #### `POST /competitions/{competitionId}/stages` → 201 `AddCompetitionStageResponse`
 
@@ -1025,7 +1026,7 @@ Refusals include **409** `Stage.CupBeyondEntryRoundSlot` when a resolved path ta
 
 ### `POST /stages/{stageId}/matches/materialize` → `MaterializeMatchesResponse`
 
-Creates Fixtures/Matches for Championship / Groups round-robin. No request body. Reads persisted `Stage.MatchGenerationFormat` for RR (see ConfigureStructure above). **Not applicable to Cup or Swiss** (`Application.MaterializationFailure` — Cup uses `materialize-from-slots`; Swiss uses `GenerateNextRound`).
+Creates Fixtures/Matches for Championship / Groups round-robin. No request body. Reads persisted `Stage.MatchGenerationFormat` for RR (see ConfigureStructure above). **Not applicable to Cup or Swiss** (`Application.MaterializationFailure` — Cup and Swiss round 1 use `materialize-from-slots`).
 
 ```json
 {
@@ -1037,7 +1038,7 @@ Creates Fixtures/Matches for Championship / Groups round-robin. No request body.
 
 ### `GET /stages/{stageId}/swiss/next-round-preview` → `SwissNextRoundPreviewDto`
 
-Read-only pairing plan for the **next** Swiss round. Uses the same calculation as `POST …/swiss/generate-next-round` but **writes nothing** (no Matchday, Fixture, Match, or bye). When generation is not possible, returns `ready: false` with `blockerCodes` (HTTP 200), not 5xx.
+Read-only pairing plan for the **next** Swiss round (round 2 and later). Uses the same calculation as `POST …/swiss/generate-next-round` but **writes nothing** (no Matchday, Fixture, Match, or bye). At round 1 the response is HTTP 200 with `ready: false`, `blockerCodes` containing `Application.SwissRoundOneRequiresCaseMaterialization`, empty `pairs`, and no fingerprint. When generation is not possible, returns `ready: false` with `blockerCodes` (HTTP 200), not 5xx.
 
 ```json
 {
@@ -1072,7 +1073,7 @@ Read-only pairing plan for the **next** Swiss round. Uses the same calculation a
 
 ### `POST /stages/{stageId}/swiss/generate-next-round` → `GenerateNextRoundResponse`
 
-Generates the next Swiss round (pairings + Matchday + Matches, optional bye). Stage must be **Running**. Distinct from `…/matches/materialize` (Championship / Groups RR).
+Generates the next Swiss round from round 2 (pairings + Matchday + Matches, optional bye). Stage must be **Running**. Round 1 returns **409** `Application.SwissRoundOneRequiresCaseMaterialization` and is created by `POST …/matches/materialize-from-slots` (home = case A, pair key Pk, bye written from SN when N is odd). Distinct from `…/matches/materialize` (Championship / Groups RR).
 
 Optional request body:
 
@@ -1086,7 +1087,7 @@ When omitted, behaviour is unchanged from earlier API versions. When provided an
 
 ```json
 {
-  "roundIndex": 1,
+  "roundIndex": 2,
   "createdCount": 4,
   "attachedMatchIds": ["<guid>", "..."],
   "byeEntryId": null,
@@ -1096,7 +1097,7 @@ When omitted, behaviour is unchanged from earlier API versions. When provided an
 
 | Gate | Allowed |
 | :--- | :--- |
-| Stage | Swiss (`SwissSettings`) + `Running` |
+| Stage | Swiss (`SwissSettings`) + `Running`, and the next round is 2 or later |
 | Previous round | Fully **Finished** before generating the next |
 | Planned rounds | At most `SwissSettings.RoundCount` |
 | Competition | Not Suspended / Completed / Archived |
@@ -1105,7 +1106,7 @@ Host contract: `MyClub.PlayUp.Host.Contracts.GenerateNextRoundResponse`.
 
 ### `POST /stages/{stageId}/matches/materialize-from-slots` → `MaterializeMatchesResponse`
 
-**Distinct from** `…/matches/materialize`. Materializes Cup confrontations from stage **`BracketPair`** identities (creates Fixture with `BracketPairKey` + Matches; reuses TieFormat legs). Does **not** invent pairs — only existing stage `BracketPairs`.
+**Distinct from** `…/matches/materialize`. Materializes Cup and Swiss round-1 confrontations from stage **`BracketPair`** identities (creates Fixture with `BracketPairKey` + Matches). Swiss writes the round-1 bye from the unpaired case when N is odd. Does **not** invent pairs — only existing stage `BracketPairs`. The stage must be **Ready**.
 
 ```json
 {
@@ -1306,6 +1307,9 @@ ProblemDetails extensions:
 - `Application.DrawNoFreeSlot`
 - `Application.DrawNotEnoughTeams`
 - `Application.DrawTooManyTeams`
+- `Application.SwissRoundAlreadyGenerated`
+- `Application.SwissRoundOneRequiresCaseMaterialization`
+- `Application.SwissRoundOneRemovalBlockedRunning`
 - `Application.AppliedDrawGroupPlacementProtected`
 - `Application.GroupSeatReservedByInboundFeed`
 - `Application.GroupMembershipStale`
