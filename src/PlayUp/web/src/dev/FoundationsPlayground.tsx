@@ -173,10 +173,35 @@ const semanticRoles: Array<{
     antiUsage: 'Pas texte sur canvas',
   },
   {
+    token: '--color-brand-fill',
+    role: 'Remplissage brand',
+    usage:
+      'Fond plein portant du texte on-brand (bouton primaire, toggle sélectionné)',
+    antiUsage: 'Pas texte ni lien (→ brand)',
+  },
+  {
     token: '--color-on-brand',
     role: 'Sur brand',
-    usage: 'Texte sur fill primary',
+    usage: 'Texte sur brand-fill',
     antiUsage: 'Pas texte sur canvas',
+  },
+  {
+    token: '--color-shadow',
+    role: 'Ombre',
+    usage: 'Ombres overlay / tiroir (noir, opacité par thème)',
+    antiUsage: 'Jamais ink pour une ombre',
+  },
+  {
+    token: '--color-shadow-soft',
+    role: 'Ombre douce',
+    usage: 'Élévation légère des panneaux (--shadow-raised)',
+    antiUsage: 'Pas bordure',
+  },
+  {
+    token: '--color-workspace-edge',
+    role: 'Bord workspace',
+    usage: 'Liseré chrome / contenu (visible en sombre)',
+    antiUsage: 'Pas bordure de contenu',
   },
   {
     token: '--color-chrome',

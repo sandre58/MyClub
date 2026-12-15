@@ -8,19 +8,21 @@
 :root,
 .ds-root,
 .ds-root[data-palette='slate'] {
-  --primitive-canvas: #f6f7f9;
+  --primitive-canvas: #f1f3f6;
   --primitive-surface: #ffffff;
-  --primitive-surface-secondary: #eff1f4;
+  --primitive-surface-secondary: #eceff3;
   --primitive-ink: #14171c;
   --primitive-text-primary: #14171c;
   --primitive-text-secondary: #5a6270;
-  --primitive-border: #e3e6ea;
-  --primitive-border-strong: #c9ced6;
+  --primitive-border: #e1e5ea;
+  --primitive-border-strong: #8a93a1; /* ≥ 3:1 on surface: field outlines (WCAG 1.4.11) */
   --primitive-brand: #1c67c4;
   --primitive-brand-hover: #0b52a6;
   --primitive-brand-deep: #154a8f;
   --primitive-brand-bright: #2f86e0;
-  --primitive-live: #0e9152;
+  --primitive-brand-fill: #1c67c4;
+  --primitive-brand-fill-hover: #0b52a6;
+  --primitive-live: #0a7d46;
   --primitive-success: #1b6b44;
   --primitive-attention: #8a5200;
   --primitive-error: #b4232c;
@@ -28,6 +30,9 @@
   --primitive-focus: #1c67c4;
   --primitive-on-ink: #f4f5f7;
   --primitive-on-brand: #f3faf6;
+  --primitive-shadow: color-mix(in srgb, #0b1220 14%, transparent);
+  --primitive-shadow-soft: color-mix(in srgb, #0b1220 6%, transparent);
+  --primitive-workspace-edge: transparent;
   --primitive-chrome: #0f1728;
   --primitive-on-chrome: #e8ecf5;
   --primitive-chrome-border: color-mix(in srgb, #e8ecf5 14%, transparent);

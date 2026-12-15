@@ -13,6 +13,7 @@
 @import './design-system/tokens/spacing.css';
 @import './design-system/tokens/geometry.css';
 @import './design-system/tokens/motion.css';
+@import './app-theme/domain.css';
 
 *,
 *::before,

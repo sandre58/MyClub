@@ -2,8 +2,13 @@
  * Semantic color roles. Foundations and UI must use these names only.
  * Values come from palette primitives — never from a hardcoded hex here.
  *
- * Public color API: 27 / ceiling 70
- *   content 20 · chrome 4 (Shell rail only)
+ * Public color API: 32 / ceiling 70
+ *   content 25 · chrome 4 (Shell rail only) · scrollbar 3
+ *
+ * brand vs brand-fill: --color-brand is for text, links and icons (4.5:1 on
+ * every surface); --color-brand-fill is for solid fills carrying
+ * --color-on-brand text (primary button, selected toggle). They differ in dark.
+ * Shadows use --color-shadow*, never --color-ink (ink turns light in dark).
  *
  * Chrome roles (--color-chrome*): dark product chrome only — not content.
  * No --color-chrome-active: active rail state uses accent + opacity + mix.
@@ -23,6 +28,8 @@
   --color-brand-hover: var(--primitive-brand-hover);
   --color-brand-deep: var(--primitive-brand-deep);
   --color-brand-bright: var(--primitive-brand-bright);
+  --color-brand-fill: var(--primitive-brand-fill);
+  --color-brand-fill-hover: var(--primitive-brand-fill-hover);
   --color-live: var(--primitive-live);
   --color-success: var(--primitive-success);
   --color-attention: var(--primitive-attention);
@@ -31,6 +38,9 @@
   --color-focus: var(--primitive-focus);
   --color-on-ink: var(--primitive-on-ink);
   --color-on-brand: var(--primitive-on-brand);
+  --color-shadow: var(--primitive-shadow);
+  --color-shadow-soft: var(--primitive-shadow-soft);
+  --color-workspace-edge: var(--primitive-workspace-edge);
   --color-chrome: var(--primitive-chrome);
   --color-on-chrome: var(--primitive-on-chrome);
   --color-chrome-border: var(--primitive-chrome-border);

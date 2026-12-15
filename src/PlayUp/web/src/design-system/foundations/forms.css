@@ -551,7 +551,7 @@
 }
 
 .ds-switch[data-checked='true'] .ds-switch__track {
-  background: var(--color-brand);
+  background: var(--color-brand-fill);
 }
 
 .ds-switch__thumb {
@@ -562,7 +562,7 @@
   height: 1.125rem;
   border-radius: 999px;
   background: var(--color-surface);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-ink) 18%, transparent);
+  box-shadow: 0 1px 2px var(--color-shadow);
   transition: transform var(--motion-duration) var(--motion-easing);
 }
 
@@ -844,7 +844,7 @@
 
 .ds-toggle-button-group__option[data-selected='true'] {
   z-index: 1;
-  background: var(--color-brand);
+  background: var(--color-brand-fill);
   color: var(--color-on-brand);
   font-weight: var(--font-weight-semibold);
 }

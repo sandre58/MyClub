@@ -29,6 +29,13 @@ Do **not** create `brand/`, `ui/`, or `design-system/product/` folders without a
 
 Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Sole product palette: **Slate** (`data-palette="slate"`).
 
+- **`brand` vs `brand-fill`** — `--color-brand` colors text, links and icons (≥ 4.5:1 on canvas, surface and surface-secondary). `--color-brand-fill` (+ `-hover`) is the solid fill under `--color-on-brand` text (primary button, selected toggle, switch on). In dark they differ: a light brand for text, a deeper fill for buttons.
+- **Shadows** — `--color-shadow` / `--color-shadow-soft` (black, opacity per theme) and the composed `--shadow-overlay` / `--shadow-raised`. Never build a shadow from `--color-ink`: ink turns light in dark.
+- **`--color-workspace-edge`** — hairline between Shell chrome and the workspace. Transparent in light, visible in dark (dark canvas is close to chrome navy).
+- **Field outlines** — `--color-border-strong` reaches 3:1 on surface (WCAG 1.4.11). Decorative separators keep `--color-border`.
+- **Contrast contract** — `foundations/contrast.contract.test.ts` checks every text role on canvas / surface / surface-secondary (4.5:1), on-brand on brand-fill, field outline and focus (3:1), in light and dark. A palette change that breaks it fails CI.
+- **Domain colors** (podium medals, disciplinary cards) are not design-system roles: they live in `src/app-theme/domain.css` as `--playup-*`, per theme.
+
 ## Theme (light / dark)
 
 - User preference: `system` | `light` | `dark` — persisted as `playup:theme` (default `system`).

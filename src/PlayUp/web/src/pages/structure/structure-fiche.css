@@ -668,18 +668,18 @@
 }
 
 .structure-place-rank--gold {
-  background: color-mix(in srgb, #c9a227 32%, var(--color-surface));
-  color: #8a6d12;
+  background: var(--playup-medal-gold-bg);
+  color: var(--playup-medal-gold-fg);
 }
 
 .structure-place-rank--silver {
-  background: color-mix(in srgb, #8a93a0 26%, var(--color-surface));
-  color: #4a5563;
+  background: var(--playup-medal-silver-bg);
+  color: var(--playup-medal-silver-fg);
 }
 
 .structure-place-rank--bronze {
-  background: color-mix(in srgb, #b87333 30%, var(--color-surface));
-  color: #7a4a1e;
+  background: var(--playup-medal-bronze-bg);
+  color: var(--playup-medal-bronze-fg);
 }
 
 .structure-domain-tile__footer {

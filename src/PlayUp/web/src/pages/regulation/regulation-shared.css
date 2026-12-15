@@ -561,25 +561,25 @@
   border-radius: 0.3rem;
   background: color-mix(in srgb, currentColor 18%, transparent);
   box-shadow:
-    0 1px 0 rgb(0, 0, 0, 0.1),
-    0 3px 8px rgb(0, 0, 0, 0.12);
+    0 1px 0 var(--color-shadow-soft),
+    0 3px 8px var(--color-shadow);
   transform: rotate(-6deg);
 }
 
 .regulation-card-token--yellow .regulation-card-token__face {
-  background: linear-gradient(160deg, #fff3a8, #ffd000);
+  background: linear-gradient(160deg, var(--playup-card-yellow-from), var(--playup-card-yellow-to));
 }
 
 .regulation-card-token--red .regulation-card-token__face {
-  background: linear-gradient(160deg, #ff7a7a, #dc2626);
+  background: linear-gradient(160deg, var(--playup-card-red-from), var(--playup-card-red-to));
   transform: rotate(5deg);
 }
 
 .regulation-card-token--white .regulation-card-token__face {
-  background: linear-gradient(160deg, #ffffff, #e8e8e8);
+  background: linear-gradient(160deg, var(--playup-card-white-from), var(--playup-card-white-to));
   box-shadow:
-    inset 0 0 0 1px rgb(0, 0, 0, 0.12),
-    0 3px 8px rgb(0, 0, 0, 0.1);
+    inset 0 0 0 1px var(--playup-card-white-edge),
+    0 3px 8px var(--color-shadow);
 }
 
 .regulation-discipline {
