@@ -4,6 +4,8 @@ import type { StructureStageHubSummary } from '../../../types';
 import {
   matchProductionDematerializeEnabled,
   matchProductionDematerializeVisible,
+  matchProductionMaterializeEnabled,
+  matchProductionMaterializeVisible,
 } from './structureMatchProductionPresentation';
 
 function swissStage(
@@ -30,6 +32,68 @@ function swissStage(
     dematerialize,
   };
 }
+
+describe('Swiss tour-1 materialize from stage.materialize', () => {
+  const baseSwiss: StructureStageHubSummary = {
+    stageId: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+    name: 'Swiss',
+    status: 'Ready',
+    formatKind: 'Swiss',
+    teamCount: 8,
+    matchCount: 0,
+    numberOfPeriods: 2,
+    durationPerPeriod: 45,
+    hasExtraTime: false,
+    hasPenaltyShootout: false,
+    hasDrawRules: true,
+    hasQualificationRules: false,
+    qualificationPathCount: 0,
+    hasProgressionRules: false,
+    progressionPathCount: 0,
+    hasTieFormat: false,
+    matchProductionPresentation: undefined,
+    swissGenerateNextRound: {
+      ready: false,
+      blockerCodes: ['SwissRoundOneRequiresCaseMaterialization'],
+      nextRoundIndex: 1,
+      generatedRoundCount: 0,
+      plannedRoundCount: 3,
+    },
+  };
+
+  it('shows materialize CTA from materialize read when presentation is omitted', () => {
+    const stage: StructureStageHubSummary = {
+      ...baseSwiss,
+      materialize: {
+        commandCode: 'MaterializeFromOccupiedSlots',
+        labelVariant: 'create',
+        determinedCount: 4,
+        eligibleCount: 4,
+        materializedCount: 0,
+        commandEnabled: true,
+        confrontations: [],
+      },
+    };
+    expect(matchProductionMaterializeVisible(stage)).toBe(true);
+    expect(matchProductionMaterializeEnabled(stage)).toBe(true);
+  });
+
+  it('hides materialize CTA when tour 1 is fully materialized', () => {
+    const stage: StructureStageHubSummary = {
+      ...baseSwiss,
+      materialize: {
+        commandCode: 'MaterializeFromOccupiedSlots',
+        labelVariant: 'complete',
+        determinedCount: 4,
+        eligibleCount: 0,
+        materializedCount: 4,
+        commandEnabled: false,
+        confrontations: [],
+      },
+    };
+    expect(matchProductionMaterializeVisible(stage)).toBe(false);
+  });
+});
 
 describe('Swiss dematerialize from stage.dematerialize', () => {
   it('is visible and enabled when dematerialize.enabled is true', () => {

@@ -45,9 +45,42 @@ export function stageMatchProductionPresentation(
   return stage.matchProductionPresentation;
 }
 
+/** Tour-1 entry round: server omits matchProductionPresentation for Swiss (A2). */
+export function swissTourOneMaterializeRead(
+  stage: StructureStageHubSummary,
+): StructureMaterialize | null {
+  if (stage.formatKind !== 'Swiss') {
+    return null;
+  }
+  const materialize = stage.materialize;
+  if (
+    materialize == null ||
+    materialize.commandCode !== 'MaterializeFromOccupiedSlots'
+  ) {
+    return null;
+  }
+  const generatedRoundCount =
+    stage.swissGenerateNextRound?.generatedRoundCount ??
+    stage.matchdayCount ??
+    0;
+  if (generatedRoundCount > 1) {
+    return null;
+  }
+  return materialize;
+}
+
 export function matchProductionMaterializeVisible(
   stage: StructureStageHubSummary,
 ): boolean {
+  const swissMaterialize = swissTourOneMaterializeRead(stage);
+  if (swissMaterialize != null) {
+    if (swissMaterialize.determinedCount <= 0) {
+      return false;
+    }
+    return (
+      swissMaterialize.materializedCount < swissMaterialize.determinedCount
+    );
+  }
   return stage.matchProductionPresentation?.materialize.visible === true;
 }
 
@@ -77,6 +110,10 @@ export function matchProductionDematerializeVisible(
 export function matchProductionMaterializeEnabled(
   stage: StructureStageHubSummary,
 ): boolean {
+  const swissMaterialize = swissTourOneMaterializeRead(stage);
+  if (swissMaterialize != null) {
+    return swissMaterialize.commandEnabled;
+  }
   return stage.matchProductionPresentation?.materialize.enabled === true;
 }
 
@@ -385,6 +422,10 @@ export function matchProductionMaterializeDisabledCaption(
   stage: StructureStageHubSummary,
   t: (key: string) => string,
 ): string | null {
+  const swissMaterialize = swissTourOneMaterializeRead(stage);
+  if (swissMaterialize != null && !swissMaterialize.commandEnabled) {
+    return materializeDisabledCaption(swissMaterialize, t, stage);
+  }
   const action = stage.matchProductionPresentation?.materialize;
   if (!action || action.enabled) {
     return null;
