@@ -7,7 +7,7 @@ import {
 import {
   CheckCircleIcon,
   InfoIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import {
   cupMatchProductionRoundRows,

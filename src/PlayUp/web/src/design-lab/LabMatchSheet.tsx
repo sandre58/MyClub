@@ -1,11 +1,11 @@
 import { labMatchEvents, labRounds, type LabLifecycle } from './labData';
-import { ClockIcon, PinIcon } from '../design-system/icons/metaIcons';
-import { CalendarIcon } from '../design-system/icons/contentIcons';
+import { ClockIcon, PinIcon } from '../playup-ui/icons/metaIcons';
+import { CalendarIcon } from '../playup-ui/icons/contentIcons';
 import {
   MatchHero,
   MatchHeroMetaItem,
   MatchHeroScore,
-} from '../design-system/components/MatchHero';
+} from '../playup-ui/components/MatchHero';
 import { Status } from '../design-system/components/Status';
 import { Crest, PanelHead } from './LabShared';
 
@@ -48,17 +48,17 @@ export function LabMatchSheet({ lifecycle }: { lifecycle: LabLifecycle }) {
           crest: <Crest team={match.home} />,
           scoreActions:
             heroState === 'live' ? (
-              <div className="ds-match-hero__score-actions">
+              <div className="pu-match-hero__score-actions">
                 <button
                   type="button"
-                  className="ds-match-hero__score-btn"
+                  className="pu-match-hero__score-btn"
                   aria-label="But domicile"
                 >
                   +
                 </button>
                 <button
                   type="button"
-                  className="ds-match-hero__score-btn"
+                  className="pu-match-hero__score-btn"
                   aria-label="Retirer un but domicile"
                 >
                   −
@@ -71,17 +71,17 @@ export function LabMatchSheet({ lifecycle }: { lifecycle: LabLifecycle }) {
           crest: <Crest team={match.away} />,
           scoreActions:
             heroState === 'live' ? (
-              <div className="ds-match-hero__score-actions">
+              <div className="pu-match-hero__score-actions">
                 <button
                   type="button"
-                  className="ds-match-hero__score-btn"
+                  className="pu-match-hero__score-btn"
                   aria-label="But extérieur"
                 >
                   +
                 </button>
                 <button
                   type="button"
-                  className="ds-match-hero__score-btn"
+                  className="pu-match-hero__score-btn"
                   aria-label="Retirer un but extérieur"
                 >
                   −
@@ -101,7 +101,7 @@ export function LabMatchSheet({ lifecycle }: { lifecycle: LabLifecycle }) {
             <>
               <MatchHeroScore>
                 {match.homeScore}
-                <span className="ds-match-hero__sep" aria-hidden="true">
+                <span className="pu-match-hero__sep" aria-hidden="true">
                   –
                 </span>
                 {match.awayScore}
@@ -152,8 +152,8 @@ function HeroStatus({
 }) {
   if (state === 'live') {
     return (
-      <span className="ds-status-live">
-        <span className="ds-live-dot" />
+      <span className="pu-status-live">
+        <span className="pu-live-dot" />
         {minute} · En cours
       </span>
     );
@@ -177,7 +177,7 @@ function ScheduledBody() {
     <div className="ds-grid-2 ds-grid-2--major">
       <section className="ds-panel">
         <PanelHead title="Feuille de match" aside="À compléter" />
-        <p className="ds-overview-situation__label">
+        <p className="pu-overview-situation__label">
           Les compositions peuvent être saisies dès maintenant : 11 titulaires
           et jusqu'à 3 remplaçants par équipe.
         </p>
@@ -208,14 +208,14 @@ function FactsBody({ finished }: { finished: boolean }) {
           title="Faits de match"
           aside={`${labMatchEvents.length} événements`}
         />
-        <div className="ds-match-timeline">
+        <div className="pu-match-timeline">
           {labMatchEvents.map((event, i) => (
             <div
               key={i}
-              className="ds-match-timeline__row"
+              className="pu-match-timeline__row"
               data-kind={event.kind}
             >
-              <span className="ds-match-timeline__minute ds-num">
+              <span className="pu-match-timeline__minute ds-num">
                 {event.minute}
               </span>
               <span>{event.text}</span>
@@ -231,7 +231,7 @@ function FactsBody({ finished }: { finished: boolean }) {
 
       <section className="ds-panel">
         <PanelHead title="Feuille de match" aside="Complète" />
-        <p className="ds-overview-situation__label">
+        <p className="pu-overview-situation__label">
           11 titulaires et 3 remplaçants déclarés de chaque côté. Capitaines :
           K. Ferrand (ROC), A. Meunier (VER).
         </p>

@@ -112,7 +112,7 @@ describe('SwissNextRoundPreviewDialog', () => {
       document.querySelectorAll('.structure-swiss-preview-standing-mark'),
     ).toHaveLength(3);
     expect(screen.queryByText(/6\s*pts?/i)).not.toBeInTheDocument();
-    expect(document.querySelector('.ds-match-row__team-stack')).toBeTruthy();
+    expect(document.querySelector('.pu-match-row__team-stack')).toBeTruthy();
   });
 
   it('omits standings marks when preview has no standings', async () => {
@@ -143,10 +143,10 @@ describe('SwissNextRoundPreviewDialog', () => {
     const pairings = document.querySelector(
       '.structure-swiss-preview-dialog__pairings',
     )!;
-    expect(pairings.querySelector('.ds-match-row__score')?.textContent).toMatch(
+    expect(pairings.querySelector('.pu-match-row__score')?.textContent).toMatch(
       /vs/i,
     );
-    expect(document.querySelector('.ds-match-row--teams-vs')).toBeTruthy();
+    expect(document.querySelector('.pu-match-row--teams-vs')).toBeTruthy();
     expect(
       screen.getByText(
         /Vérifiez les appariements proposés|Review the proposed pairings/i,

@@ -115,7 +115,7 @@
   animation: ds-wait-spin 0.65s linear infinite;
 }
 
-.ds-wait__mark.ds-lockup-mark {
+.ds-wait .ds-wait__mark {
   height: var(--wait-mark);
 }
 

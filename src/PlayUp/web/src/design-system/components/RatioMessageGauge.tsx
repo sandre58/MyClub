@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import {
   CheckCircleIcon,
   InfoIcon,
-  OverviewAttentionIcon,
-  StructureIssueIcon,
-} from '../icons/contentIcons';
+  AttentionIcon,
+  AlertCircleIcon,
+} from '../icons/coreIcons';
 import {
   ratioMessageGaugeFillRatio,
   ratioMessageGaugeMeterTone,
@@ -21,9 +21,9 @@ function messageIcon(kind: RatioMessageGaugeMessageKind) {
     case 'success':
       return <CheckCircleIcon size="sm" aria-hidden="true" />;
     case 'attention':
-      return <OverviewAttentionIcon size="sm" aria-hidden="true" />;
+      return <AttentionIcon size="sm" aria-hidden="true" />;
     case 'danger':
-      return <StructureIssueIcon size="sm" aria-hidden="true" />;
+      return <AlertCircleIcon size="sm" aria-hidden="true" />;
     default:
       return <InfoIcon size="sm" aria-hidden="true" />;
   }

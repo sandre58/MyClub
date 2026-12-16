@@ -1,0 +1,8 @@
+/*
+ * Play'Up theme — imported after design-system/index.css.
+ * Brand and chrome palette (Slate), product face, numeric roles, domain colors.
+ */
+@import './palettes/slate.css';
+@import './palettes/slate-dark.css';
+@import './typography.css';
+@import './domain.css';

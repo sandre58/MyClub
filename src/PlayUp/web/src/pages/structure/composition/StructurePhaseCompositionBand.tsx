@@ -12,7 +12,7 @@ import {
   PencilIcon,
   PlusIcon,
   TeamsIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type {
   CompetitionStatus,
   StageSchematic,

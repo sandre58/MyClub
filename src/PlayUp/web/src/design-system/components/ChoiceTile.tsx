@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { CheckIcon } from '../icons/contentIcons';
+import { CheckIcon } from '../icons/coreIcons';
 
 export type ChoiceTileProps = {
   label: string;

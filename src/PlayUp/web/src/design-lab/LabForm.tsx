@@ -13,8 +13,8 @@ import { InputNumber } from '../design-system/components/InputNumber';
 import {
   OutcomePoints,
   OutcomePointsCard,
-} from '../design-system/components/OutcomePoints';
-import { pointsBaremeWarning } from '../design-system/components/pointsBaremeWarning';
+} from '../playup-ui/components/OutcomePoints';
+import { pointsBaremeWarning } from '../playup-ui/components/pointsBaremeWarning';
 import { ReorderList } from '../design-system/components/ReorderList';
 import { Select } from '../design-system/components/Select';
 import { Switch } from '../design-system/components/Switch';
@@ -29,7 +29,7 @@ import {
   PersonIcon,
   PlusIcon,
   TrophyIcon,
-} from '../design-system/icons/contentIcons';
+} from '../playup-ui/icons/contentIcons';
 
 const CRITERION_OPTIONS = [
   { value: 'Points', label: 'Points' },
@@ -610,7 +610,6 @@ export function LabForm() {
           <div className="dlab-form__upload-row">
             <figure className="dlab-form__specimen">
               <Upload
-                name="Empty"
                 value={null}
                 emptyLabel="Image"
                 onChange={() => undefined}
@@ -619,7 +618,6 @@ export function LabForm() {
             </figure>
             <figure className="dlab-form__specimen">
               <Upload
-                name="Interactif"
                 value={demoUploadUrl}
                 emptyLabel="Image"
                 onChange={(next) => {
@@ -707,9 +705,7 @@ export function LabForm() {
             </Field>
             <Field label="Logo">
               <Upload
-                name={name || 'Équipe'}
                 value={logoUrl}
-                primaryColor={primary || null}
                 uploading={logoUploading}
                 emptyLabel="Image"
                 onChange={onLogoChange}

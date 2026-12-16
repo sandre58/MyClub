@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { CheckIcon, TrashIcon } from '../icons/contentIcons';
-import { CloseIcon } from '../icons/shellIcons';
+import { CheckIcon, TrashIcon } from '../icons/coreIcons';
+import { CloseIcon } from '../icons/coreIcons';
 import { Dialog } from './Dialog';
 
 export type ConfirmDialogProps = {

@@ -1,13 +1,13 @@
 import type { ReactElement, ReactNode } from 'react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MatchRow } from '../../../design-system/components/MatchRow';
+import { MatchRow } from '../../../playup-ui/components/MatchRow';
 import {
   formatSwissPreviewRankLabel,
   formatSwissPreviewStandingLabel,
 } from '../matchs/swissPreviewStandingLabel';
-import { AlreadyPlacedStatus } from '../../../design-system/components/Status';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+import { AlreadyPlacedStatus } from '../../../playup-ui/components/AlreadyPlacedStatus';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import type { SlotConfrontationRow, SlotConfrontationSide } from './drawUi';
 
 function crestFor(side: SlotConfrontationSide): ReactElement {

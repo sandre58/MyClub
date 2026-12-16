@@ -32,11 +32,11 @@ import {
 } from '../../design-system/components/Field';
 import { TextInput } from '../../design-system/components/TextInput';
 import { ColorPicker } from '../../design-system/components/ColorPicker';
-import { TeamCrest } from '../../design-system/TeamCrest';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { useDismissLayer } from '../../design-system/useDismissLayer';
 import { deriveShortName, SHORT_NAME_MAX_LENGTH } from './deriveShortName';
 import { LogoMediaField } from './LogoMediaField';
-import { CloseIcon } from '../../design-system/icons/shellIcons';
+import { CloseIcon } from '../../playup-ui/icons/shellIcons';
 import {
   CheckIcon,
   EmptySelectionIcon,
@@ -46,7 +46,7 @@ import {
   PlusIcon,
   TrashIcon,
   WithdrawIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import { queryKeys } from '../../queryKeys';
 import { Status } from '../../design-system/components/Status';
 import { statusToneFromBadgeTone } from '../../design-system/components/statusTone';
@@ -1182,9 +1182,7 @@ function IdentityFields({
         />
       </Field>
       <LogoMediaField
-        name={name.trim() || t('newEntryPlaceholder')}
         value={logoMediaId}
-        primaryColor={primaryColor.trim() || null}
         onChange={onLogo}
         disabled={disabled}
         label={t('logo')}

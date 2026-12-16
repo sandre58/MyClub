@@ -31,7 +31,7 @@ import {
   PencilIcon,
   RoundsStatIcon,
   UnlockIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
 import { notify } from '../../../design-system/toastStore';
@@ -135,7 +135,7 @@ import {
   listCupManualPlaces,
   listCupManualPlacementMenuItems,
 } from '../draw/manualPlacementUi';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import '../../regulation/regulation-shared.css';
 
 import {

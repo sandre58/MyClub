@@ -23,7 +23,7 @@ import {
 } from '../../../api';
 import { Alert } from '../../../design-system/components/Alert';
 import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { WaitMark } from '../../../design-system/components/WaitMark';
+import { WaitMark } from '../../../playup-ui/components/WaitMark';
 import { Status } from '../../../design-system/components/Status';
 import { Dialog } from '../../../design-system/components/Dialog';
 import { SelectableTile } from '../../../design-system/components/SelectableTile';
@@ -33,11 +33,11 @@ import {
   RandomIcon,
   UndoIcon,
   UnlockIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import {
   CloseIcon,
   ChevronDownIcon,
-} from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/shellIcons';
 import { ToastToneIcon } from '../../../design-system/icons/toastIcons';
 import { notify } from '../../../design-system/toastStore';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';

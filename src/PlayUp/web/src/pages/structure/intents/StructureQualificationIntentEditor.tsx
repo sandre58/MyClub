@@ -22,7 +22,7 @@ import {
   StandingRulesIcon,
   StructureIcon,
   SwissFormatIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { queryKeys } from '../../../queryKeys';
 import type {
   QualificationIntentSourceKind,

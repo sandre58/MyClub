@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog } from '../../../design-system/components/Dialog';
-import { WaitMark } from '../../../design-system/components/WaitMark';
+import { WaitMark } from '../../../playup-ui/components/WaitMark';
 import type { StructureDrawDialogProps } from './StructureDrawDialog';
 
 const StructureDrawDialog = lazy(() =>

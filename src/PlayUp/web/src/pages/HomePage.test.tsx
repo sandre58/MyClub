@@ -82,7 +82,7 @@ describe('HomePage', () => {
 
     renderHomePage();
 
-    expect(document.querySelector('.ds-root.ds-home')).toBeInTheDocument();
+    expect(document.querySelector('.ds-root.pu-home')).toBeInTheDocument();
     expect(document.querySelector('.shell')).not.toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Play’Up|Play'Up/i }),

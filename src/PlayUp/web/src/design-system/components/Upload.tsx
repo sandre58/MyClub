@@ -1,16 +1,20 @@
-import { useRef, type ChangeEvent, type KeyboardEvent } from 'react';
-import { TeamCrest } from '../TeamCrest';
-import { PlusIcon, TrashIcon } from '../icons/contentIcons';
+import {
+  useRef,
+  type ChangeEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { PlusIcon, TrashIcon } from '../icons/coreIcons';
 import { Tooltip } from './Tooltip';
 
 export type UploadProps = {
-  /** Crest initials when using letter-mark fallback. */
-  name: string;
-  /** Object URL / remote URL; null = empty unless crestFallback. */
+  /** Object URL / remote URL; null = empty unless `fallback` is given. */
   value: string | null;
-  primaryColor?: string | null;
-  /** Show letter crest as filled state without an image URL (Lab demos). */
-  crestFallback?: boolean;
+  /**
+   * Filled preview shown when there is no image (e.g. an app's letter mark).
+   * Omit to show the empty « import » state.
+   */
+  fallback?: ReactNode;
   uploading?: boolean;
   disabled?: boolean;
   accept?: string;
@@ -20,14 +24,12 @@ export type UploadProps = {
 };
 
 /**
- * Single picture-card upload — crest/image in card, hover remove, loading overlay.
- * Ant Upload picture-card interaction; Play’Up tokens.
+ * Single picture-card upload — image (or app-provided fallback) in card,
+ * hover remove, loading overlay.
  */
 export function Upload({
-  name,
   value,
-  primaryColor,
-  crestFallback = false,
+  fallback,
   uploading = false,
   disabled = false,
   accept = 'image/png,image/jpeg,image/webp',
@@ -36,7 +38,7 @@ export function Upload({
   onChange,
 }: UploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const filled = Boolean(value) || crestFallback;
+  const filled = Boolean(value) || fallback != null;
   const busy = disabled || uploading;
 
   function onFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -104,10 +106,8 @@ export function Upload({
         <span className="ds-upload__preview">
           <img className="ds-upload__img" src={value} alt="" />
         </span>
-      ) : crestFallback ? (
-        <span className="ds-upload__preview">
-          <TeamCrest name={name} primaryColor={primaryColor} size="lg" />
-        </span>
+      ) : fallback != null ? (
+        <span className="ds-upload__preview">{fallback}</span>
       ) : uploading ? null : (
         <span className="ds-upload__empty">
           <PlusIcon size="md" aria-hidden="true" />

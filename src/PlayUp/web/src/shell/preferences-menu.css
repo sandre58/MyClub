@@ -35,7 +35,7 @@
 }
 
 /* Home: pin to top-right of the home root (no shell header). */
-.ds-home > .shell-preferences--home {
+.pu-home > .shell-preferences--home {
   position: absolute;
   top: var(--space-16);
   right: var(--space-16);

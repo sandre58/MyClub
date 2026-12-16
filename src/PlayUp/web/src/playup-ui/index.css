@@ -1,0 +1,13 @@
+/*
+ * Play'Up UI recipes — product-specific foundations (brand lockups, matches,
+ * standings, overview, crests, home). Classes use the `pu-` prefix.
+ * Imported after design-system/index.css and app-theme/index.css.
+ */
+@import './foundations/brand.css';
+@import './foundations/numbers.css';
+@import './foundations/live.css';
+@import './foundations/team-crest.css';
+@import './foundations/match.css';
+@import './foundations/overview.css';
+@import './foundations/standings.css';
+@import './foundations/home.css';

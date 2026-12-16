@@ -11,7 +11,7 @@ const scrollbarsCss = readFileSync(
   'utf8',
 );
 const slateCss = readFileSync(
-  join(webSrc, 'design-system/palettes/slate.css'),
+  join(webSrc, 'design-system/palettes/default.css'),
   'utf8',
 );
 const colorsCss = readFileSync(
@@ -38,7 +38,7 @@ function listCssFiles(dir: string): string[] {
 }
 
 describe('scrollbars foundation contract', () => {
-  it('defines scrollbar primitives in the slate palette', () => {
+  it('defines scrollbar primitives in the default palette', () => {
     expect(slateCss).toMatch(/--primitive-scrollbar-thumb:/);
     expect(slateCss).toMatch(/--primitive-scrollbar-thumb-hover:/);
     expect(slateCss).toMatch(/--primitive-scrollbar-thumb-active:/);

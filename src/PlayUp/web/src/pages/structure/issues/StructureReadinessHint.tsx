@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   OverviewAttentionIcon,
   StructureIssueIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { structureReadinessHintTitle } from './structureAnomalyHintCopy';
 import { StructurePageHeadReadinessStatus } from '../structurePageHeadReadinessStatus';
 

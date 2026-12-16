@@ -1,0 +1,24 @@
+/*
+ * Play'Up theme — Slate, light. Brand and chrome only: neutrals and tones
+ * come from the design-system default palette (imported before this file).
+ *
+ * Brand = cool desaturated blue (action fill and links).
+ * Chrome = navy Shell rail and header (theme-invariant, never content).
+ */
+:root,
+.ds-root,
+.ds-root[data-palette='slate'] {
+  --primitive-brand: #1c67c4;
+  --primitive-brand-hover: #0b52a6;
+  --primitive-brand-deep: #154a8f;
+  --primitive-brand-bright: #2f86e0;
+  --primitive-brand-fill: #1c67c4;
+  --primitive-brand-fill-hover: #0b52a6;
+  --primitive-focus: #1c67c4;
+  --primitive-on-brand: #f3faf6;
+
+  --primitive-chrome: #0f1728;
+  --primitive-on-chrome: #e8ecf5;
+  --primitive-chrome-border: color-mix(in srgb, #e8ecf5 14%, transparent);
+  --primitive-chrome-accent: var(--primitive-brand-bright);
+}

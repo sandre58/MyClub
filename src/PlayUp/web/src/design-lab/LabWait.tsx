@@ -1,4 +1,4 @@
-import { WaitMark, type WaitSize } from '../design-system/components/WaitMark';
+import { WaitMark, type WaitSize } from '../playup-ui/components/WaitMark';
 import { PanelHead } from '../design-system/components/PanelHead';
 
 export type LabWaitKind = 'b' | 'c';

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useParams } from 'react-router-dom';
 import { fetchStageOverview } from '../../api';
-import { WaitMark } from '../../design-system/components/WaitMark';
+import { WaitMark } from '../../playup-ui/components/WaitMark';
 import { queryKeys } from '../../queryKeys';
 import { ErrorState } from '../../ui';
 import { structureDeepLink } from '../structure/structureNavigation';

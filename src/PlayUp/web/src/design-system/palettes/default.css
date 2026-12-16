@@ -1,0 +1,60 @@
+/*
+ * Default palette — light. Neutral slate greys, semantic tones, a generic
+ * indigo brand and a charcoal chrome.
+ *
+ * Applications keep these neutrals and tones and override only their brand
+ * (--primitive-brand*, --primitive-focus, --primitive-on-brand) and chrome
+ * (--primitive-chrome*) in their own theme file, imported after this one.
+ *
+ * Contract: every text role ≥ 4.5:1 on canvas / surface / surface-secondary /
+ * surface-raised, field outline and focus ≥ 3:1 (contrast.contract.test.ts).
+ * Chrome primitives: app chrome only (Shell rail) — never content surfaces.
+ */
+:root,
+.ds-root {
+  --primitive-canvas: #f1f3f6;
+  --primitive-surface: #ffffff;
+  --primitive-surface-secondary: #eceff3;
+  --primitive-surface-raised: #ffffff;
+  --primitive-ink: #14171c;
+  --primitive-text-primary: #14171c;
+  --primitive-text-secondary: #5a6270;
+  --primitive-border: #e1e5ea;
+  --primitive-border-strong: #c9ced6;
+  --primitive-border-control: #8a93a1; /* ≥ 3:1 on surface: field outlines (WCAG 1.4.11) */
+
+  --primitive-brand: #4f46e5;
+  --primitive-brand-hover: #4338ca;
+  --primitive-brand-deep: #3730a3;
+  --primitive-brand-bright: #6366f1;
+  --primitive-brand-fill: #4f46e5;
+  --primitive-brand-fill-hover: #4338ca;
+  --primitive-focus: #4f46e5;
+  --primitive-on-brand: #ffffff;
+
+  --primitive-live: #0a7d46;
+  --primitive-success: #1b6b44;
+  --primitive-attention: #8a5200;
+  --primitive-error: #b4232c;
+  --primitive-info: #215a86;
+  --primitive-on-ink: #f4f5f7;
+
+  --primitive-shadow: color-mix(in srgb, #0b1220 14%, transparent);
+  --primitive-shadow-soft: color-mix(in srgb, #0b1220 6%, transparent);
+  --primitive-workspace-edge: transparent;
+  --primitive-scrim: color-mix(in srgb, #0b1220 40%, transparent);
+
+  /* Tone recipe amounts (soft fill, tinted border, strong text). Tuned per theme. */
+  --primitive-tone-soft: 12%;
+  --primitive-tone-border: 35%;
+  --primitive-tone-strong: 80%;
+
+  --primitive-chrome: #18181b;
+  --primitive-on-chrome: #f4f4f5;
+  --primitive-chrome-border: color-mix(in srgb, #f4f4f5 14%, transparent);
+  --primitive-chrome-accent: #818cf8;
+
+  --primitive-scrollbar-thumb: color-mix(in srgb, var(--primitive-text-secondary) 50%, transparent);
+  --primitive-scrollbar-thumb-hover: color-mix(in srgb, var(--primitive-text-secondary) 75%, transparent);
+  --primitive-scrollbar-thumb-active: var(--primitive-brand);
+}

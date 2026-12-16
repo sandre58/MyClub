@@ -23,7 +23,7 @@ import {
   StructureIcon,
   SwissFormatIcon,
   TrophyIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { queryKeys } from '../../../queryKeys';
 import type {
   ProgressionOutcome,

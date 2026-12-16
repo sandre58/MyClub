@@ -204,16 +204,16 @@
   list-style: none;
 }
 
-.draw-slot-rows > li + li > .ds-match-row {
+.draw-slot-rows > li + li > .pu-match-row {
   border-top: var(--border-width) solid var(--color-border);
 }
 
-.draw-slot-rows__unpaired .ds-match-row {
+.draw-slot-rows__unpaired .pu-match-row {
   grid-template-columns: minmax(0, 1fr) auto;
 }
 
-.draw-slot-rows__unpaired .ds-match-row__team--away,
-.draw-slot-rows__unpaired .ds-match-row__aside {
+.draw-slot-rows__unpaired .pu-match-row__team--away,
+.draw-slot-rows__unpaired .pu-match-row__aside {
   display: none;
 }
 

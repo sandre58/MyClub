@@ -17,9 +17,9 @@ import {
   DrawPendingIcon,
   EmptySelectionIcon,
   PersonIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+} from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
 import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
 import type {

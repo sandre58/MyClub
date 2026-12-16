@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { fetchNeedsAttention } from '../api';
-import { CloseIcon } from '../design-system/icons/shellIcons';
+import { CloseIcon } from '../playup-ui/icons/shellIcons';
 import { EmptyState } from '../ui';
 import { Tooltip } from '../design-system/components/Tooltip';
 import { useDismissLayer } from '../design-system/useDismissLayer';

@@ -3,18 +3,18 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { LOCALE_STORAGE_KEY } from '../i18n/config';
-import { THEME_STORAGE_KEY } from '../theme/config';
+import { getThemeStorageKey } from '../design-system/theme/config';
 import {
   resetThemeState,
   setThemePreference,
-} from '../theme/setThemePreference';
+} from '../design-system/theme/setThemePreference';
 import { PreferencesMenu } from './PreferencesMenu';
 import { renderWithI18n } from '../test/renderWithI18n';
 
 describe('PreferencesMenu', () => {
   afterEach(async () => {
     window.localStorage.removeItem(LOCALE_STORAGE_KEY);
-    window.localStorage.removeItem(THEME_STORAGE_KEY);
+    window.localStorage.removeItem(getThemeStorageKey());
     resetThemeState('system');
     document.documentElement.removeAttribute('data-theme');
     document.documentElement.style.colorScheme = '';
@@ -58,7 +58,7 @@ describe('PreferencesMenu', () => {
     const dialog = screen.getByRole('dialog', { name: 'Préférences' });
     await user.click(within(dialog).getByRole('radio', { name: 'Sombre' }));
 
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(window.localStorage.getItem(getThemeStorageKey())).toBe('dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 

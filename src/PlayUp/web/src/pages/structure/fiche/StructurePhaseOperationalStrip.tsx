@@ -25,8 +25,8 @@ import {
   TrashIcon,
   UnlockIcon,
   ViewIcon,
-} from '../../../design-system/icons/contentIcons';
-import { SettingsNavIcon } from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { SettingsNavIcon } from '../../../playup-ui/icons/shellIcons';
 import { notify } from '../../../design-system/toastStore';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
 import { queryKeys } from '../../../queryKeys';

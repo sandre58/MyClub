@@ -11,7 +11,7 @@ import type {
   StageSchematic,
 } from '../../../types';
 import type { ManualPlacementStage } from '../draw/manualPlacementUi';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import { Tooltip } from '../../../design-system/components/Tooltip';
 import {
   ArrowRightIcon,
@@ -19,7 +19,7 @@ import {
   PersonIcon,
   TrophyIcon,
   WithdrawIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { compareBracketPairKeys } from '../structureNaturalCompare';
 import { placeChromeLabel } from '../draw/structurePlaceLabel';
 import { resolveManualPlaceMode } from '../draw/manualPlacementUi';

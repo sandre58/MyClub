@@ -10,8 +10,8 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
-import { CloseIcon, ChevronDownIcon, ChevronUpIcon } from '../icons/shellIcons';
-import { MinusIcon, PlusIcon } from '../icons/contentIcons';
+import { CloseIcon, ChevronDownIcon, ChevronUpIcon } from '../icons/coreIcons';
+import { MinusIcon, PlusIcon } from '../icons/coreIcons';
 import { Tooltip } from './Tooltip';
 
 export type InputNumberControlsLayout = 'end' | 'split';

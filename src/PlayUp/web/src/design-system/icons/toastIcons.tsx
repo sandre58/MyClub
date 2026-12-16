@@ -1,7 +1,7 @@
 import { Check, CircleX, Info } from 'lucide-react';
 import type { SVGProps } from 'react';
 import { LucideIcon, type IconSize } from './Icon';
-import { AttentionIcon } from './shellIcons';
+import { AttentionIcon } from './coreIcons';
 import type { ToastTone } from '../toastStore';
 
 type ToastIconProps = SVGProps<SVGSVGElement> & { size?: IconSize };

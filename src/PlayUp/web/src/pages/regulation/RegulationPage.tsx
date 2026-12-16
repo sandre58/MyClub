@@ -27,8 +27,8 @@ import {
   StandingRulesIcon,
   TimerIcon,
   TrophyIcon,
-} from '../../design-system/icons/contentIcons';
-import { ClockIcon, PinIcon } from '../../design-system/icons/metaIcons';
+} from '../../playup-ui/icons/contentIcons';
+import { ClockIcon, PinIcon } from '../../playup-ui/icons/metaIcons';
 import { queryKeys } from '../../queryKeys';
 import {
   ErrorState,

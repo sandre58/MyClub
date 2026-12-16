@@ -11,18 +11,18 @@ import {
   PlusIcon,
   RegulationIcon,
   TeamsIcon,
-} from '../design-system/icons/contentIcons';
-import { ClassementsNavIcon } from '../design-system/icons/shellIcons';
-import { AttentionGroup } from '../design-system/components/AttentionGroup';
-import { AttentionRow } from '../design-system/components/AttentionRow';
+} from '../playup-ui/icons/contentIcons';
+import { ClassementsNavIcon } from '../playup-ui/icons/shellIcons';
+import { AttentionGroup } from '../playup-ui/components/AttentionGroup';
+import { AttentionRow } from '../playup-ui/components/AttentionRow';
 import {
   OverviewReading,
   OverviewReadingNum,
-} from '../design-system/components/OverviewReading';
-import { OverviewNextAction } from '../design-system/components/OverviewNextAction';
-import { OverviewPodium } from '../design-system/components/OverviewPodium';
+} from '../playup-ui/components/OverviewReading';
+import { OverviewNextAction } from '../playup-ui/components/OverviewNextAction';
+import { OverviewPodium } from '../playup-ui/components/OverviewPodium';
 import { Crest, MatchRow, PanelHead } from './LabShared';
-import { TrendIcon } from '../design-system/TrendIcon';
+import { TrendIcon } from '../playup-ui/TrendIcon';
 
 /**
  * Overview — composition emerges by cycle.
@@ -42,7 +42,7 @@ export function LabOverview({ lifecycle }: { lifecycle: LabLifecycle }) {
 function OverviewPreparation() {
   return (
     <div className="ds-page">
-      <div className="ds-overview-hero">
+      <div className="pu-overview-hero">
         <OverviewReading
           id="lab-overview-situation"
           title="Où en est-on ?"
@@ -69,14 +69,14 @@ function OverviewPreparation() {
       <div className="ds-grid-2">
         <section className="ds-panel">
           <PanelHead title="Équipes" aside="4 inscrites" icon={<TeamsIcon />} />
-          <table className="ds-overview-mini-table">
+          <table className="pu-overview-mini-table">
             <tbody>
               {labStandings.slice(0, 4).map((row) => (
                 <tr key={row.team.id}>
                   <td>
-                    <span className="ds-standings__team">
+                    <span className="pu-standings__team">
                       <Crest team={row.team} />
-                      <span className="ds-standings__team-name">
+                      <span className="pu-standings__team-name">
                         {row.team.name}
                       </span>
                     </span>
@@ -90,7 +90,7 @@ function OverviewPreparation() {
 
         <section className="ds-panel">
           <PanelHead title="Règlement" aside="Prêt" icon={<RegulationIcon />} />
-          <p className="ds-overview-situation__label">
+          <p className="pu-overview-situation__label">
             Victoire 3 pts · nul 1 pt · départage par différence de buts puis
             confrontation directe.
           </p>
@@ -113,7 +113,7 @@ function OverviewLive() {
 
   return (
     <div className="ds-page">
-      <div className="ds-overview-hero">
+      <div className="pu-overview-hero">
         <OverviewReading
           id="lab-overview-situation"
           title="Où en est-on ?"
@@ -121,8 +121,8 @@ function OverviewLive() {
             <>
               <OverviewReadingNum suffix=" / 5">J3</OverviewReadingNum>
               {liveMatch ? (
-                <span className="ds-status-live">
-                  <span className="ds-live-dot" />1 match en cours
+                <span className="pu-status-live">
+                  <span className="pu-live-dot" />1 match en cours
                 </span>
               ) : null}
             </>
@@ -196,7 +196,7 @@ function OverviewLive() {
             aside="Provisoire — avant J3"
             icon={<ClassementsNavIcon />}
           />
-          <table className="ds-overview-mini-table">
+          <table className="pu-overview-mini-table">
             <tbody>
               {labStandings.slice(0, 5).map((row) => (
                 <tr key={row.team.id}>
@@ -204,9 +204,9 @@ function OverviewLive() {
                     {row.rank}
                   </td>
                   <td>
-                    <span className="ds-standings__team">
+                    <span className="pu-standings__team">
                       <Crest team={row.team} />
-                      <span className="ds-standings__team-name">
+                      <span className="pu-standings__team-name">
                         {row.team.name}
                       </span>
                     </span>
@@ -231,12 +231,12 @@ function OverviewDone() {
 
   return (
     <div className="ds-page">
-      <div className="ds-overview-hero">
+      <div className="pu-overview-hero">
         <OverviewReading
           id="lab-overview-done"
           title="Compétition terminée"
           reading={
-            <span className="ds-overview-situation__num">AS Montval</span>
+            <span className="pu-overview-situation__num">AS Montval</span>
           }
           label="Champion avec 9 points et une différence de buts de +6. 15 matchs joués, aucun forfait."
           cycle={{

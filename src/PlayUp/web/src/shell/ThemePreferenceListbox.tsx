@@ -4,8 +4,8 @@ import {
   ThemeDarkIcon,
   ThemeLightIcon,
   ThemeSystemIcon,
-} from '../design-system/icons/shellIcons';
-import type { ThemePreference } from '../theme';
+} from '../playup-ui/icons/shellIcons';
+import type { ThemePreference } from '../design-system/theme';
 
 type ThemePreferenceListboxProps = {
   value: ThemePreference;

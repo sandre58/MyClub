@@ -12,11 +12,8 @@ import { SwitchPanel } from '../../../design-system/components/SwitchPanel';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
 import { useSyncWhen } from '../../../design-system/useRenderSync';
 import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
-import {
-  RandomIcon,
-  CheckIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
+import { RandomIcon, CheckIcon } from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { MutationError, PendingLabel } from '../../../ui';
 import type {
   StructureStageHubSummary,

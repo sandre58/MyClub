@@ -7,10 +7,10 @@ import {
   EmptySelectionIcon,
   PencilIcon,
   PlusIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
 import { StructurePhaseTeamLine } from '../composition/StructurePhaseTeamLine';
-import { entryCellListItemClassName } from '../../../design-system/components/entryCellListItemClassName';
+import { entryCellListItemClassName } from '../../../playup-ui/components/entryCellListItemClassName';
 import { EmptyState } from '../../../ui';
 import type {
   StageSchematic,

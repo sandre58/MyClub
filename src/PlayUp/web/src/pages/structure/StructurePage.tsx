@@ -24,7 +24,7 @@ import {
   StructureIcon,
   EmptySelectionIcon,
   InfoIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import { StageFormatGlyph } from './structureFormatGlyph';
 import { structurePageHeadHubStepLabelKey } from './structurePageHeadHubStepCopy';
 import { structureFormatKindLabel } from '../../i18n/enumLabels';

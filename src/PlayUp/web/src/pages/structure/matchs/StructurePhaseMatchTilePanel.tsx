@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PanelHead } from '../../../design-system/components/PanelHead';
 import { TextLink } from '../../../design-system/components/TextLink';
-import { CreateMatchesIcon } from '../../../design-system/icons/contentIcons';
+import { CreateMatchesIcon } from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import { showViewMaterializedMatchesLink } from '../fiche/structureMaterializeCopy';
 

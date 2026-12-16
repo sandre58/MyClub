@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import {
   CheckCircleIcon,
   StructureIssueIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { DrawReadinessChecklistItem } from './drawUi';
 
 function readinessFactualLabel(

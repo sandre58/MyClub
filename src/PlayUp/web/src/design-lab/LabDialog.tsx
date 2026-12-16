@@ -3,8 +3,8 @@ import { Dialog } from '../design-system/components/Dialog';
 import { Field } from '../design-system/components/Field';
 import { TextInput } from '../design-system/components/TextInput';
 import { Select } from '../design-system/components/Select';
-import { CheckIcon, PlusIcon } from '../design-system/icons/contentIcons';
-import { CloseIcon } from '../design-system/icons/shellIcons';
+import { CheckIcon, PlusIcon } from '../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../playup-ui/icons/shellIcons';
 
 /**
  * Design Lab — interactive Dialog chrome (sm / md / closeDisabled / scroll).

@@ -6,7 +6,7 @@ import {
   MatchdayStatIcon,
   MatchesStatIcon,
   RoundsStatIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import {
   resolvePlacesN,

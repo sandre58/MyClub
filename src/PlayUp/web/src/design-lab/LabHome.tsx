@@ -1,8 +1,8 @@
-import { HomeBrand } from '../design-system/components/HomeBrand';
+import { HomeBrand } from '../playup-ui/components/HomeBrand';
 import { Status } from '../design-system/components/Status';
-import { TeamCrest } from '../design-system/TeamCrest';
-import { ChevronRightIcon } from '../design-system/icons/shellIcons';
-import { PlusIcon } from '../design-system/icons/contentIcons';
+import { TeamCrest } from '../playup-ui/TeamCrest';
+import { ChevronRightIcon } from '../playup-ui/icons/shellIcons';
+import { PlusIcon } from '../playup-ui/icons/contentIcons';
 import { declaredSchedule } from '../shell/competitionPeriod';
 import { labCompetitions } from './labData';
 import { LabWaitAtom, type LabWaitKind } from './LabWait';
@@ -19,8 +19,8 @@ export function LabHome({
   waiting?: LabWaitKind;
 }) {
   return (
-    <div className="ds-home">
-      <main className="ds-home__main">
+    <div className="pu-home">
+      <main className="pu-home__main">
         <HomeBrand
           lede={
             empty
@@ -40,14 +40,14 @@ export function LabHome({
           </div>
         ) : (
           <section className="ds-group">
-            <div className="ds-home__section-head">
+            <div className="pu-home__section-head">
               <span className="ds-eyebrow">Vos compétitions</span>
               <button type="button" className="ds-btn ds-btn--primary">
                 <PlusIcon size="sm" />
                 Créer
               </button>
             </div>
-            <div className="ds-home__panel">
+            <div className="pu-home__panel">
               {labCompetitions.map((competition) => {
                 const schedule = labScheduleLabel(
                   competition.scheduledStart,
@@ -57,20 +57,20 @@ export function LabHome({
                   <button
                     key={competition.id}
                     type="button"
-                    className="ds-interactive-row ds-home__row"
+                    className="ds-interactive-row pu-home__row"
                   >
-                    <span className="ds-home__row-main">
+                    <span className="pu-home__row-main">
                       <TeamCrest name={competition.name} size="md" />
-                      <span className="ds-home__row-copy">
-                        <span className="ds-home__row-name">
+                      <span className="pu-home__row-copy">
+                        <span className="pu-home__row-name">
                           {competition.name}
                         </span>
                         {schedule ? (
-                          <span className="ds-home__row-meta">{schedule}</span>
+                          <span className="pu-home__row-meta">{schedule}</span>
                         ) : null}
                       </span>
                     </span>
-                    <span className="ds-home__row-aside">
+                    <span className="pu-home__row-aside">
                       <Status density="context" tone={competition.statusTone}>
                         {competition.status}
                       </Status>

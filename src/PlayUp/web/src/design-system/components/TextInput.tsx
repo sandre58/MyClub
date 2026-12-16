@@ -7,8 +7,8 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
 } from 'react';
-import { CloseIcon } from '../icons/shellIcons';
-import { CheckIcon, CopyIcon } from '../icons/contentIcons';
+import { CloseIcon } from '../icons/coreIcons';
+import { CheckIcon, CopyIcon } from '../icons/coreIcons';
 import { Tooltip } from './Tooltip';
 
 export type TextInputProps = Omit<

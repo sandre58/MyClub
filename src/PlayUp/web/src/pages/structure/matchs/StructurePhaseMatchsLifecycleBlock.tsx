@@ -8,7 +8,7 @@ import {
   PauseIcon,
   PlayIcon,
   UndoIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type {
   CompetitionStatus,
   StructureStageHubSummary,

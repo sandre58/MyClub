@@ -6,7 +6,7 @@ import {
   InfoIcon,
   OverviewAttentionIcon,
   StructureIssueIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { IconSize } from '../../../design-system/icons/Icon';
 import type { StructureDiagnosticTone } from '../issues/structureDiagnosticPresentation';
 import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';

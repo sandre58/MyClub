@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { CloseIcon, ChevronDownIcon } from '../icons/shellIcons';
+import { CloseIcon, ChevronDownIcon } from '../icons/coreIcons';
 import { useDismissLayer } from '../useDismissLayer';
 import { usePresence } from '../usePresence';
 import { Tooltip } from './Tooltip';

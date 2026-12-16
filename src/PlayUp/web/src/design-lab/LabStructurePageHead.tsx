@@ -2,17 +2,14 @@ import type { ReactNode } from 'react';
 
 import '../pages/structure/structure.css';
 import { PageHead } from '../design-system/components/PageHead';
-import {
-  RoundsStatIcon,
-  StructureIcon,
-} from '../design-system/icons/contentIcons';
+import { RoundsStatIcon, StructureIcon } from '../playup-ui/icons/contentIcons';
 import { Status, type StatusTone } from '../design-system/components/Status';
 import {
   CheckIcon,
   InfoIcon,
   OverviewAttentionIcon,
   StructureIssueIcon,
-} from '../design-system/icons/contentIcons';
+} from '../playup-ui/icons/contentIcons';
 
 const READINESS_COPY_FR = {
   anomaly: 'Anomalies à traiter',

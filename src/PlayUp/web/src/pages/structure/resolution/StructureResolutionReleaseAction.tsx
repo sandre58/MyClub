@@ -16,8 +16,8 @@ import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
 import {
   UnlockIcon,
   UpstreamIcon,
-} from '../../../design-system/icons/contentIcons';
-import { ChevronRightIcon } from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { ChevronRightIcon } from '../../../playup-ui/icons/shellIcons';
 import type {
   StructureResolutionOccupant,
   StructureStageHubSummary,

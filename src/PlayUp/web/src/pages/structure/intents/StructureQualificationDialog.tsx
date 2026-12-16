@@ -31,11 +31,11 @@ import {
   StructureIssueIcon,
   SwissFormatIcon,
   TrashIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import {
   ChevronDownIcon,
   CloseIcon,
-} from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/shellIcons';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
 import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
 import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';

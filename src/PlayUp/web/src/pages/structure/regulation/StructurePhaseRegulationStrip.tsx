@@ -16,7 +16,7 @@ import {
   MatchRulesIcon,
   PencilIcon,
   StandingRulesIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import { regulationFamilyBindingHintKey } from '../../regulation/regulationBindingHints';
 import {

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRightIcon } from '../design-system/icons/shellIcons';
+import { ChevronRightIcon } from '../playup-ui/icons/shellIcons';
 import { situationPresentation } from './functionalProblemPresentation';
 import {
   attentionSituationMeta,

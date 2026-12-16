@@ -5,8 +5,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { CloseIcon } from '../icons/shellIcons';
-import { GripIcon } from '../icons/contentIcons';
+import { CloseIcon } from '../icons/coreIcons';
+import { GripIcon } from '../icons/coreIcons';
 import { Tooltip } from './Tooltip';
 
 export type ReorderListProps<T> = {

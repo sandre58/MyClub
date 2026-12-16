@@ -11,8 +11,8 @@ import {
   StructureIssueIcon,
   UnconfirmableIcon,
   WithdrawIcon,
-} from '../../../design-system/icons/contentIcons';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+} from '../../../playup-ui/icons/contentIcons';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import type { StructureResolutionOccupant } from '../../../types';
 import {
   isDefinitivelyUnconfirmed,

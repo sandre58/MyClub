@@ -21,8 +21,8 @@ import { InputNumber } from '../../design-system/components/InputNumber';
 import {
   OutcomePoints,
   OutcomePointsCard,
-} from '../../design-system/components/OutcomePoints';
-import { pointsBaremeWarning } from '../../design-system/components/pointsBaremeWarning';
+} from '../../playup-ui/components/OutcomePoints';
+import { pointsBaremeWarning } from '../../playup-ui/components/pointsBaremeWarning';
 import { ReorderList } from '../../design-system/components/ReorderList';
 import { Select } from '../../design-system/components/Select';
 import { SwitchPanel } from '../../design-system/components/SwitchPanel';
@@ -38,13 +38,13 @@ import {
   PersonIcon,
   PlusIcon,
   TrophyIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import {
   ClassementsNavIcon,
   CloseIcon,
   MatchesNavIcon,
   RegulationNavIcon,
-} from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/shellIcons';
 import { MutationError, PendingLabel } from '../../ui';
 import type {
   DisciplinaryType,

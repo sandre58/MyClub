@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { WaitMark } from '../../../design-system/components/WaitMark';
+import { WaitMark } from '../../../playup-ui/components/WaitMark';
 import type { StageSchematic } from '../../../types';
 
 export function StructureSchematicViewport({

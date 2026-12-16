@@ -11,7 +11,7 @@ import { formatStructureMutationMessage } from './pages/structure/problems/forma
 import { Status } from './design-system/components/Status';
 import { statusToneFromBadgeTone } from './design-system/components/statusTone';
 import { Alert } from './design-system/components/Alert';
-import { WaitMark, type WaitSize } from './design-system/components/WaitMark';
+import { WaitMark, type WaitSize } from './playup-ui/components/WaitMark';
 import type {
   CompetitionStatus,
   DrawResolutionState,

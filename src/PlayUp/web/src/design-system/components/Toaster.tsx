@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { ToastToneIcon } from '../icons/toastIcons';
-import { CloseIcon } from '../icons/shellIcons';
+import { CloseIcon } from '../icons/coreIcons';
 import { DS_MOTION_EXIT_MS } from '../motion';
 import {
   dismissToast,

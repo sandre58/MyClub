@@ -1,22 +1,22 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AlreadyPlacedStatus } from '../playup-ui/components/AlreadyPlacedStatus';
 import {
-  AlreadyPlacedStatus,
   Status,
   type StatusShape,
   type StatusTone,
   type StatusVariant,
 } from '../design-system/components/Status';
-import { PlayUpLockupMark } from '../design-system/PlayUpLockupMark';
-import { PlayUpWordmark } from '../design-system/PlayUpWordmark';
-import { TrendIcon } from '../design-system/TrendIcon';
-import { LiveStatus } from '../design-system/components/LiveStatus';
-import { TeamCrest } from '../design-system/TeamCrest';
+import { PlayUpLockupMark } from '../playup-ui/PlayUpLockupMark';
+import { PlayUpWordmark } from '../playup-ui/PlayUpWordmark';
+import { TrendIcon } from '../playup-ui/TrendIcon';
+import { LiveStatus } from '../playup-ui/components/LiveStatus';
+import { TeamCrest } from '../playup-ui/TeamCrest';
 import { Tooltip } from '../design-system/components/Tooltip';
 import { GradientSeparator } from '../design-system/components/GradientSeparator';
-import { EntryCell } from '../design-system/components/EntryCell';
-import '../design-system/fonts';
-import '../design-system/index.css';
+import { EntryCell } from '../playup-ui/components/EntryCell';
+import '../app-theme/fonts';
+import '../playup.css';
 import {
   AttentionBellIcon,
   AttentionIcon,
@@ -30,7 +30,7 @@ import {
   SettingsNavIcon,
   SidebarCollapseIcon,
   SwapIcon,
-} from '../design-system/icons/shellIcons';
+} from '../playup-ui/icons/shellIcons';
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -47,7 +47,7 @@ import {
   RefreshIcon,
   UpstreamIcon,
   UnconfirmableIcon,
-} from '../design-system/icons/contentIcons';
+} from '../playup-ui/icons/contentIcons';
 import './foundations-playground.css';
 
 type Density = 'compact' | 'standard' | 'comfortable';
@@ -133,7 +133,7 @@ const semanticRoles: Array<{
   {
     token: '--color-live',
     role: 'En cours (live)',
-    usage: 'Match en cours · pulse · ds-status-live',
+    usage: 'Match en cours · pulse · pu-status-live',
     antiUsage: '≠ success · ≠ attention',
   },
   {
@@ -490,14 +490,14 @@ export function FoundationsPlayground() {
           </div>
           <div className="ds-group">
             <p className="ds-label">Classement (une ligne)</p>
-            <div className="ds-standings" role="row">
-              <span className="ds-body ds-tabular ds-standings__num">1</span>
+            <div className="pu-standings" role="row">
+              <span className="ds-body ds-tabular pu-standings__num">1</span>
               <span className="ds-body">Racing Club de Strasbourg Alsace</span>
-              <span className="ds-meta ds-tabular ds-standings__num">12</span>
-              <span className="ds-meta ds-tabular ds-standings__num">8</span>
-              <span className="ds-meta ds-tabular ds-standings__num">2</span>
-              <span className="ds-meta ds-tabular ds-standings__num">2</span>
-              <span className="ds-body ds-tabular ds-standings__pts">26</span>
+              <span className="ds-meta ds-tabular pu-standings__num">12</span>
+              <span className="ds-meta ds-tabular pu-standings__num">8</span>
+              <span className="ds-meta ds-tabular pu-standings__num">2</span>
+              <span className="ds-meta ds-tabular pu-standings__num">2</span>
+              <span className="ds-body ds-tabular pu-standings__pts">26</span>
             </div>
           </div>
         </section>
@@ -924,11 +924,11 @@ export function FoundationsPlayground() {
             Rôles numériques
           </h2>
           <div className="ds-stack">
-            <p className="ds-num ds-num-hero">J3 / 5</p>
-            <p className="ds-num ds-num-score">2 – 1</p>
-            <p className="ds-num ds-num-row-score">1 – 0</p>
-            <p className="ds-num ds-num-pts">9 pts</p>
-            <p className="ds-num ds-num-counter ds-state--attention">3</p>
+            <p className="ds-num pu-num-hero">J3 / 5</p>
+            <p className="ds-num pu-num-score">2 – 1</p>
+            <p className="ds-num pu-num-row-score">1 – 0</p>
+            <p className="ds-num pu-num-pts">9 pts</p>
+            <p className="ds-num pu-num-counter ds-state--attention">3</p>
           </div>
         </section>
 

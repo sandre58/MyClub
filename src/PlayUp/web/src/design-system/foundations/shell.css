@@ -127,17 +127,6 @@
   pointer-events: none;
 }
 
-.ds-shell-rail__brand .ds-lockup-mark {
-  /* Override .ds-lockup-mark max-width: 100% — that squashes the PNG when
-       the collapsed rail content box is narrower than the mark's natural width. */
-  height: var(--shell-lockup-mark-height);
-  width: auto;
-  max-width: none;
-  flex-shrink: 0;
-  aspect-ratio: 157 / 186;
-  object-fit: contain;
-}
-
 .ds-shell-rail__wordmark {
   display: block;
   overflow: hidden;
@@ -153,11 +142,6 @@
   max-width: 0;
   opacity: 0;
   pointer-events: none;
-}
-
-.ds-shell-rail__brand .ds-lockup-wordmark {
-  height: var(--shell-lockup-wordmark-height);
-  max-width: none;
 }
 
 .ds-shell-rail__link {

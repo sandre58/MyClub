@@ -1476,7 +1476,7 @@ describe('StructureDrawDialog', () => {
     ).toBeInTheDocument();
     expect(within(leftovers).getByText('Spain')).toBeInTheDocument();
     expect(within(leftovers).queryByText('→')).not.toBeInTheDocument();
-    expect(leftovers.querySelector('.ds-match-row')).not.toBeNull();
+    expect(leftovers.querySelector('.pu-match-row')).not.toBeNull();
   });
 
   it('shows Sans solution as a danger alert and keeps publish hidden', async () => {

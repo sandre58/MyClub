@@ -22,8 +22,8 @@ import {
   PlusIcon,
   StructureIcon,
   TrashIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { ToastToneIcon } from '../../../design-system/icons/toastIcons';
 import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
 import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';

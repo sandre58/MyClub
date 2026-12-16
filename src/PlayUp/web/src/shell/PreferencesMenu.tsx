@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { Field } from '../design-system/components/Field';
 import { Popover } from '../design-system/components/Popover';
 import { Select } from '../design-system/components/Select';
-import { SettingsNavIcon } from '../design-system/icons/shellIcons';
+import { SettingsNavIcon } from '../playup-ui/icons/shellIcons';
 import { isSupportedLocale, type SupportedLocale } from '../i18n/config';
 import { setStoredLocale } from '../i18n/resolveLocale';
-import type { ThemePreference } from '../theme/config';
+import type { ThemePreference } from '../design-system/theme/config';
 import {
   getThemePreference,
   setThemePreference,
-} from '../theme/setThemePreference';
+} from '../design-system/theme/setThemePreference';
 import { LocaleFlag } from './localeFlags';
 import { ThemePreferenceListbox } from './ThemePreferenceListbox';
 import './preferences-menu.css';

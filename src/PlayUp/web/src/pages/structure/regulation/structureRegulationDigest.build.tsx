@@ -10,8 +10,8 @@ import {
   RoundsStatIcon,
   SortingRulesIcon,
   TimerIcon,
-} from '../../../design-system/icons/contentIcons';
-import { PinIcon } from '../../../design-system/icons/metaIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { PinIcon } from '../../../playup-ui/icons/metaIcons';
 import { Chip } from '../../../design-system/components/Chip';
 import {
   sameTie,

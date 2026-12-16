@@ -12,7 +12,7 @@ import {
   AttributionIcon,
   EmptySelectionIcon,
   SettingsIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type {
   CompetitionStatus,
   SchematicCase,

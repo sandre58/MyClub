@@ -58,6 +58,6 @@ Admin-only literals (page width, pad, mono stack, 140ms transitions, gauge `999p
 | `--color-focus-ring` / `--color-accent`  | `--color-focus`                          | phase-schematic (C1)                |
 | `--color-text-tertiary`                  | `--color-text-secondary`                 | phase-schematic (C1)                |
 
-`--team-crest-fill` stays as a local CSS custom property set by `TeamCrest.tsx` (`primaryColor`), with `currentColor` fallback — not a token.
+`--team-crest-fill` stays as a local CSS custom property set by `playup-ui/TeamCrest.tsx` (`primaryColor`), with `currentColor` fallback — not a token.
 
 Do not reintroduce the previous names. New CSS uses only the replacement tokens.

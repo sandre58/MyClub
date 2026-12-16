@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { StructurePageHeadReadinessStatus } from './structurePageHeadReadinessStatus';
-import { InfoIcon } from '../../design-system/icons/contentIcons';
+import { InfoIcon } from '../../playup-ui/icons/contentIcons';
 
 describe('StructurePageHeadReadinessStatus', () => {
   it('renders outline pill Status without multiline modifiers', () => {

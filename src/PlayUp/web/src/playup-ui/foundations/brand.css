@@ -1,0 +1,90 @@
+/*
+ * Brand — lockup rasters and trend arrows (12° system on trends only).
+ * See .cursor/rules/design/01-brand.mdc
+ */
+
+/* Lockup rasters — Home (`accueil-*.png`) and chrome wordmark (`*-on-chrome.png`). */
+.pu-lockup-mark,
+.pu-lockup-wordmark,
+.pu-lockup-wordmark-pair {
+  display: block;
+  width: auto;
+  max-width: 100%;
+}
+
+.pu-lockup-mark {
+  height: 3.5rem;
+}
+
+.pu-lockup-wordmark {
+  height: 2.625rem;
+}
+
+.pu-lockup-wordmark-pair {
+  line-height: 0;
+}
+
+/* Home: light canvas uses dark ink wordmark; dark canvas uses on-chrome asset. */
+.pu-lockup-wordmark--on-dark {
+  display: none;
+}
+
+:root[data-theme='dark'] .pu-lockup-wordmark--on-light,
+.ds-root[data-theme='dark'] .pu-lockup-wordmark--on-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .pu-lockup-wordmark--on-dark,
+.ds-root[data-theme='dark'] .pu-lockup-wordmark--on-dark {
+  display: block;
+}
+
+/* Trend — same vocabulary as the brand. */
+.pu-trend {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  vertical-align: -0.1em;
+}
+
+.pu-trend path {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.pu-trend--up {
+  color: var(--color-brand);
+}
+
+.pu-trend--down {
+  color: var(--color-text-secondary);
+}
+
+.pu-trend[data-skew='9'] {
+  transform: rotate(-3deg);
+}
+
+.pu-trend[data-skew='12'] {
+  transform: rotate(-5deg);
+}
+
+/* Lockup sizing inside the design-system Shell rail (--shell-lockup-* geometry). */
+
+.ds-shell-rail__brand .pu-lockup-mark {
+  /* Override .pu-lockup-mark max-width: 100% — that squashes the PNG when
+       the collapsed rail content box is narrower than the mark's natural width. */
+  height: var(--shell-lockup-mark-height);
+  width: auto;
+  max-width: none;
+  flex-shrink: 0;
+  aspect-ratio: 157 / 186;
+  object-fit: contain;
+}
+
+.ds-shell-rail__brand .pu-lockup-wordmark {
+  height: var(--shell-lockup-wordmark-height);
+  max-width: none;
+}

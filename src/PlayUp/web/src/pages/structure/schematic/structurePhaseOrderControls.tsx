@@ -3,11 +3,11 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Popover } from '../../../design-system/components/Popover';
 import { Tooltip } from '../../../design-system/components/Tooltip';
-import { PlusIcon, TrashIcon } from '../../../design-system/icons/contentIcons';
+import { PlusIcon, TrashIcon } from '../../../playup-ui/icons/contentIcons';
 import {
   ChevronDownIcon,
   ChevronUpIcon,
-} from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/shellIcons';
 
 const compactIcon =
   'ds-btn ds-btn--ghost ds-icon-button ds-icon-button--compact';

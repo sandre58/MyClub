@@ -4,7 +4,7 @@ import {
   GroupsFormatIcon,
   StructureIcon,
   SwissFormatIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import type { IconSize } from '../../design-system/icons/Icon';
 import type { StructureFormatKind } from '../../types';
 

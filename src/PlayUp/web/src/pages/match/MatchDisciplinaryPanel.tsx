@@ -28,8 +28,8 @@ import {
   CheckIcon,
   PlusIcon,
   TrashIcon,
-} from '../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../playup-ui/icons/shellIcons';
 import { invalidateAfterMatchMutation } from './matchInvalidation';
 import { useMatchNotFoundHandler } from './matchNotFoundNavigation';
 

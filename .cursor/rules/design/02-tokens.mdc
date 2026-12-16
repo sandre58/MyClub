@@ -7,7 +7,9 @@ alwaysApply: false
 # Tokens
 
 Single source: `src/PlayUp/web/src/design-system/` (scoped to `.ds-root`).
-Primitives (`palettes/slate.css`) feed semantic tokens (`tokens/*.css`).
+Primitives (`design-system/palettes/default*.css`, then the app theme's brand
+and chrome overrides in `app-theme/palettes/slate*.css`) feed semantic tokens
+(`tokens/*.css`). An app theme overrides primitives only, never `--color-*`.
 **Always use semantic tokens** (`--color-*`, `--space-*`, `--radius-*`,
 `--shadow-*`, `--text-*`); never primitives, never raw hex in components.
 
@@ -30,13 +32,15 @@ Primitives (`palettes/slate.css`) feed semantic tokens (`tokens/*.css`).
   Interaction: `overlay-hover`, `overlay-pressed`, `scrim`. Field outline:
   `border-control` (≥ 3:1).
 - Chrome: `--color-chrome` + `on-chrome` + `chrome-accent` (uses brand-bright).
-- Brand angle: `--brand-skew: -12deg` (`tokens/brand.css`).
 - Focus: `--color-focus`; geometry `--focus-ring-width`, `--focus-ring-offset`, `--focus-ring-extent` in `tokens/geometry.css`. Foundation aliases on `:root, .ds-root` in `foundations/focus.css`: `--focus-halo`, `--focus-inset`. Edit fields use border-only focus (`--color-brand`), not a box-shadow recipe — do not hard-code focus halos on `.ds-*` fields.
 
 ## Typography (numeric roles)
 
-- `--text-score`, `--text-hero-num`, `--text-row-score`, `--text-standings-pts`, `--text-counter`
-- Classes: `ds-num`, `ds-num-score`, `ds-num-hero`, `ds-num-row-score`, `ds-num-pts`, `ds-num-counter`
+- Core: `ds-num` (tabular figures).
+- Play'Up roles (`app-theme/typography.css`): `--text-score`, `--text-hero-num`,
+  `--text-row-score`, `--text-standings-pts`, `--text-counter`; classes
+  `pu-num-score`, `pu-num-hero`, `pu-num-row-score`, `pu-num-pts`, `pu-num-counter`
+  (`playup-ui/foundations/numbers.css`).
 
 ## Forbidden
 

@@ -26,8 +26,8 @@ import {
   StructureIcon,
   SwissFormatIcon,
   TrashIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';

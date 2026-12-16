@@ -12,12 +12,12 @@ import { Tooltip } from '../../design-system/components/Tooltip';
 import {
   CheckIcon,
   ConfrontationIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import {
   AttentionIcon,
   CloseIcon,
   RegulationNavIcon,
-} from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/shellIcons';
 import { useClearMutationsOnOpen } from '../../design-system/useClearMutationsOnOpen';
 import { useSyncWhen } from '../../design-system/useRenderSync';
 import { useDiscardConfirm } from '../../design-system/useDiscardConfirm';

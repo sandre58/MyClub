@@ -138,7 +138,7 @@
   flex: none;
 }
 
-.ds-standings {
+.pu-standings {
   display: grid;
   grid-template-columns: 2rem 1fr repeat(4, 2.25rem) 2.75rem;
   column-gap: var(--space-12);
@@ -147,12 +147,12 @@
   font-feature-settings: 'tnum' 1;
 }
 
-.ds-standings__pts {
+.pu-standings__pts {
   font-weight: var(--font-weight-bold);
   text-align: end;
 }
 
-.ds-standings__num {
+.pu-standings__num {
   text-align: end;
   color: var(--color-text-secondary);
 }

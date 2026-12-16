@@ -7,7 +7,7 @@ import {
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { CloseIcon } from '../icons/shellIcons';
+import { CloseIcon } from '../icons/coreIcons';
 import { DS_MOTION_EXIT_MS } from '../motion';
 import { usePresence } from '../usePresence';
 import { useDismissLayer } from '../useDismissLayer';

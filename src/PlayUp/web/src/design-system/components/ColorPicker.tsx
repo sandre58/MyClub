@@ -5,8 +5,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { useSyncWhen } from '../useRenderSync';
-import { CloseIcon } from '../icons/shellIcons';
-import { PipetteIcon } from '../icons/contentIcons';
+import { CloseIcon } from '../icons/coreIcons';
+import { PipetteIcon } from '../icons/coreIcons';
 import { TextInput } from './TextInput';
 import { InputNumber } from './InputNumber';
 import { Popover } from './Popover';

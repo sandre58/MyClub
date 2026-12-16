@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckIcon } from '../design-system/icons/contentIcons';
+import { CheckIcon } from '../playup-ui/icons/contentIcons';
 import i18n from '../i18n';
 
 type PageErrorBoundaryProps = {

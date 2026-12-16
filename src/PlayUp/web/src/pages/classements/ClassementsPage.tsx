@@ -4,19 +4,16 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { fetchConsultation, fetchStructureView } from '../../api';
 import { StatChipPanel } from '../../design-system/components/Chip';
-import {
-  MatchRow,
-  MatchRowScore,
-} from '../../design-system/components/MatchRow';
+import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
 import { TextLink } from '../../design-system/components/TextLink';
 import { PageHead } from '../../design-system/components/PageHead';
 import { PanelHead } from '../../design-system/components/PanelHead';
-import { TeamCrest } from '../../design-system/TeamCrest';
-import { RegulationIcon } from '../../design-system/icons/contentIcons';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
+import { RegulationIcon } from '../../playup-ui/icons/contentIcons';
 import {
   ClassementsNavIcon,
   MatchesNavIcon,
-} from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/shellIcons';
 import {
   completionModeLabel,
   competitionStatusLabel,
@@ -259,8 +256,8 @@ function StandingTableBlock({
       {table.rows.length === 0 ? (
         <EmptyState title={t('empty')} hint={t('emptyHint')} />
       ) : (
-        <div className="ds-standings-wrap">
-          <table className="ds-standings">
+        <div className="pu-standings-wrap">
+          <table className="pu-standings">
             <thead>
               <tr>
                 <th scope="col" aria-label={t('columns.position')} />
@@ -308,8 +305,8 @@ function StandingRow({ row }: { row: ConsultationStandingRow }) {
     <tr data-rank={row.position} data-testid={`standing-row-${row.entryId}`}>
       <td className="rank ds-num">{row.position}</td>
       <td className="team">
-        <span className="ds-standings__team">
-          <span className="ds-standings__team-name">{row.displayName}</span>
+        <span className="pu-standings__team">
+          <span className="pu-standings__team-name">{row.displayName}</span>
         </span>
       </td>
       <td className="ds-num">{row.played}</td>
@@ -319,7 +316,7 @@ function StandingRow({ row }: { row: ConsultationStandingRow }) {
       <td className="ds-num">{row.goalsFor}</td>
       <td className="ds-num">{row.goalsAgainst}</td>
       <td className="ds-num">{formatSigned(row.goalDifference)}</td>
-      <td className="pts ds-num ds-num-pts">{row.points}</td>
+      <td className="pts ds-num pu-num-pts">{row.points}</td>
     </tr>
   );
 }
@@ -417,7 +414,7 @@ function ConsultationMatchRow({ match }: { match: ConsultationResult }) {
         ),
       }}
       score={score}
-      aside={note ? <span className="ds-match-row__note">{note}</span> : null}
+      aside={note ? <span className="pu-match-row__note">{note}</span> : null}
     />
   );
 }

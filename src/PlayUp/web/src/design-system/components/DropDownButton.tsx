@@ -6,7 +6,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { ChevronDownIcon } from '../icons/shellIcons';
+import { ChevronDownIcon } from '../icons/coreIcons';
 import { Popover } from './Popover';
 
 export type DropDownButtonItem = {

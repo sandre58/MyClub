@@ -7,12 +7,16 @@
  * Layout helpers live in page-local CSS under pages/.
  */
 
-@import './design-system/palettes/slate.css';
+@import './design-system/palettes/default.css';
+@import './design-system/palettes/default-dark.css';
+@import './app-theme/palettes/slate.css';
+@import './app-theme/palettes/slate-dark.css';
 @import './design-system/tokens/colors.css';
 @import './design-system/tokens/typography.css';
 @import './design-system/tokens/spacing.css';
 @import './design-system/tokens/geometry.css';
 @import './design-system/tokens/motion.css';
+@import './app-theme/typography.css';
 @import './app-theme/domain.css';
 
 *,
