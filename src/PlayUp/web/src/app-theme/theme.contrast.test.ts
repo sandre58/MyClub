@@ -68,6 +68,17 @@ describe.each(themes)(
       },
     );
 
+    it.each([
+      ['text', '--primitive-on-chrome', 7],
+      ['current item accent', '--primitive-chrome-accent', 4.5],
+    ])('chrome %s reaches %d:1', (_label, token, min) => {
+      const ratio = contrastRatio(
+        palette[token as string],
+        palette['--primitive-chrome'],
+      );
+      expect(ratio ?? 0).toBeGreaterThanOrEqual(min as number);
+    });
+
     it.each(['gold', 'silver', 'bronze'])('medal %s reaches 4.5:1', (medal) => {
       const ratio = contrastRatio(
         domain[`--playup-medal-${medal}-fg`],
@@ -77,3 +88,12 @@ describe.each(themes)(
     });
   },
 );
+
+/* Dark: the Shell chrome must read apart from the workspace canvas. */
+it('dark chrome stands apart from the dark canvas (≥ 1.3:1)', () => {
+  const ratio = contrastRatio(
+    dark['--primitive-chrome'],
+    dark['--primitive-canvas'],
+  );
+  expect(ratio ?? 0).toBeGreaterThanOrEqual(1.3);
+});

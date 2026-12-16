@@ -4,7 +4,10 @@
  *
  * Brand (arbitrated 2026-12-16, Lab candidate B): vivid fill for actions,
  * a darker step of the same hue for text and links so both stay ≥ 4.5:1.
- * Chrome = navy Shell rail and header (theme-invariant, never content).
+ * Chrome = navy Shell rail and header (theme-invariant, never content). Mid
+ * navy (L 33%) so it reads as navy in light without weighing on the page and
+ * stays distinct from the dark canvas (L 22%). The rail accent is a light
+ * blue of its own so the current item keeps ≥ 4.5:1 on the chrome.
  */
 :root,
 .ds-root,
@@ -18,8 +21,8 @@
   --primitive-focus: oklch(50% 0.17 255);
   --primitive-on-brand: oklch(97.87% 0.0091 161.36);
 
-  --primitive-chrome: oklch(20.63% 0.0361 264.29);
+  --primitive-chrome: oklch(33% 0.055 260);
   --primitive-on-chrome: oklch(94.27% 0.0129 266.7);
   --primitive-chrome-border: color-mix(in srgb, oklch(94.27% 0.0129 266.7) 14%, transparent);
-  --primitive-chrome-accent: var(--primitive-brand-bright);
+  --primitive-chrome-accent: oklch(78% 0.11 252);
 }

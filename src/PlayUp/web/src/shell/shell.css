@@ -70,7 +70,7 @@
   background: var(--color-canvas);
   border-start-start-radius: var(--shell-workspace-radius);
 
-  /* Keeps the chrome L readable in dark, where canvas nears chrome navy. */
+  /* Hairline that sharpens the chrome / workspace L in dark. */
   border-block-start: var(--border-width) solid var(--color-workspace-edge);
   border-inline-start: var(--border-width) solid var(--color-workspace-edge);
 }
