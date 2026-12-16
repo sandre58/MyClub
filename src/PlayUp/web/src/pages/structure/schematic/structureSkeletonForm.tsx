@@ -14,6 +14,7 @@ export type SkeletonFormState = {
   participantsPerGroup: number;
   bracketSize: number;
   swissRoundCount: number;
+  swissTeamCount: number;
   matchGenerationFormat: MatchGenerationFormat;
   firstRoundConfrontations: number;
   cupRoundCount: number;
@@ -33,6 +34,10 @@ export function skeletonFromStage(
     participantsPerGroup: Math.max(2, stage.placesPerGroup || 2),
     bracketSize,
     swissRoundCount: Math.max(1, stage.swissRoundCount || 3),
+    swissTeamCount: Math.max(
+      2,
+      stage.compositionCapacity ?? stage.slotCount ?? 8,
+    ),
     matchGenerationFormat: matchGenerationFormat ?? 'SingleRoundRobin',
   };
   if (stage.cupShape) {
@@ -70,6 +75,7 @@ export function defaultSkeletonForm(
     participantsPerGroup: 2,
     bracketSize: 4,
     swissRoundCount: 3,
+    swissTeamCount: 8,
     matchGenerationFormat: 'SingleRoundRobin',
     firstRoundConfrontations,
     cupRoundCount: defaultCupRoundCount(firstRoundConfrontations),
@@ -103,6 +109,7 @@ export function skeletonPayload(state: SkeletonFormState) {
       state.format === 'Groups' ? state.participantsPerGroup : null,
     ...cupTree,
     swissRoundCount: state.format === 'Swiss' ? state.swissRoundCount : null,
+    swissTeamCount: state.format === 'Swiss' ? state.swissTeamCount : null,
     matchGenerationFormat:
       state.format === 'Championship' || state.format === 'Groups'
         ? state.matchGenerationFormat
@@ -123,7 +130,7 @@ export function skeletonStepValid(state: SkeletonFormState): boolean {
         state.thirdPlace,
       );
     case 'Swiss':
-      return state.swissRoundCount >= 1;
+      return state.swissRoundCount >= 1 && state.swissTeamCount >= 2;
     default:
       return false;
   }

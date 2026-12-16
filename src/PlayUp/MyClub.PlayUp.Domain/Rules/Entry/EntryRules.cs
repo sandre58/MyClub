@@ -89,4 +89,18 @@ public sealed record EntryRules
                 RulesErrorCodes.EntryRulesInvalid);
         }
     }
+
+    /// <summary>
+    /// Ensures a Swiss team count does not exceed <see cref="MaximumTeams"/>.
+    /// </summary>
+    /// <param name="teamCount">Swiss team count N.</param>
+    public void EnsureSwissTeamCountFits(int teamCount)
+    {
+        if (teamCount > MaximumTeams)
+        {
+            throw new DomainException(
+                $"Swiss team count {teamCount} exceeds competition maximum teams {MaximumTeams}.",
+                RulesErrorCodes.EntryRulesInvalid);
+        }
+    }
 }

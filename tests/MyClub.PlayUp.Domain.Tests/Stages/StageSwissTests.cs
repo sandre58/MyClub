@@ -61,14 +61,16 @@ public sealed class StageSwissTests
     }
 
     [Fact]
-    public void SetSwissSettings_rejects_when_slots_present()
+    public void SetSwissSettings_accepts_an_existing_slot_when_team_count_is_unset()
     {
         var stage = CreateDraft();
         stage.AddSlot("SF1-A");
 
-        var act = () => stage.SetSwissSettings(new SwissSettings(3));
+        stage.SetSwissSettings(new SwissSettings(3));
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidComposition);
+        stage.IsSwiss.Should().BeTrue();
+        stage.FindSlot("SF1-A").Should().NotBeNull();
+        stage.SwissSettings!.TeamCount.Should().BeNull();
     }
 
     [Fact]
@@ -92,13 +94,14 @@ public sealed class StageSwissTests
     }
 
     [Fact]
-    public void AddSlot_rejects_when_swiss()
+    public void AddSlot_succeeds_when_swiss()
     {
         var stage = CreateSwiss(3);
 
-        var act = () => stage.AddSlot("SF1-A");
+        var slot = stage.AddSlot("SF1-A");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidComposition);
+        slot.SlotKey.Should().Be("SF1-A");
+        stage.Slots.Should().ContainSingle();
     }
 
     [Fact]

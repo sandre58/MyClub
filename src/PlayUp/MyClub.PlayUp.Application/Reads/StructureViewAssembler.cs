@@ -946,6 +946,8 @@ public static class StructureViewAssembler
                 break;
             case StructureFormatKind.Swiss:
                 actions.Add(ActionReplaceSwissSettings);
+                actions.Add(ActionAssignEntryToSlot);
+                actions.Add(ActionClearSlotAssignment);
                 break;
             default:
                 break;
@@ -1013,7 +1015,7 @@ public static class StructureViewAssembler
         var format = StructureSkeleton.InferFormat(stage);
         switch (format)
         {
-            case StructureFormatKind.Cup or null:
+            case StructureFormatKind.Cup or StructureFormatKind.Swiss or null:
                 actions.Add(ActionAssignEntryToSlot);
                 actions.Add(ActionClearSlotAssignment);
                 break;
@@ -1048,7 +1050,7 @@ public static class StructureViewAssembler
         }
 
         var format = StructureSkeleton.InferFormat(stage);
-        return format is StructureFormatKind.Groups or StructureFormatKind.Cup;
+        return format is StructureFormatKind.Groups or StructureFormatKind.Cup or StructureFormatKind.Swiss;
     }
 
     private static bool StageNeedsTieFormatAction(Stage stage) =>
@@ -1269,11 +1271,13 @@ public static class StructureViewAssembler
     /// Topology team count: distinct group occupants, else slot capacity, else competition occupying.
     /// </summary>
     private static int CountStageTeams(Competition competition, Stage stage) =>
-        stage.Groups.Count > 0
-            ? stage.Groups.SelectMany(group => group.EntryIds).Distinct().Count()
-            : stage.Slots.Count > 0
-                ? stage.PlaceableSlotCount
-                : competition.Entries.Count;
+        stage.IsSwiss
+            ? competition.Entries.Count
+            : stage.Groups.Count > 0
+                ? stage.Groups.SelectMany(group => group.EntryIds).Distinct().Count()
+                : stage.Slots.Count > 0
+                    ? stage.PlaceableSlotCount
+                    : competition.Entries.Count;
 
     private static int CountAttachedMatches(Stage? primary) =>
         primary?.Matchdays.SelectMany(matchday => matchday.Fixtures)
@@ -1533,7 +1537,7 @@ public static class StructureViewAssembler
 
                     break;
                 case StructureFormatKind.Swiss:
-                    // Matchdays come from GenerateNextRound — not MaterializeMatches.
+                    // Round 1 matches come from materialize-from-slots, not MaterializeMatches.
                     readyForSchedulePath = structure.SwissRoundCount is >= 1;
                     readyForMaterialization = false;
                     break;

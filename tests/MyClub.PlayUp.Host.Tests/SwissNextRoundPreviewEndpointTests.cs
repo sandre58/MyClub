@@ -16,9 +16,11 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -40,25 +42,26 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         previewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var preview = await previewResponse.Content.ReadFromJsonAsync<SwissNextRoundPreviewDto>(HostJson.Options);
         preview.Should().NotBeNull();
-        preview!.Ready.Should().BeTrue();
-        preview.Pairs.Should().HaveCount(2);
-        preview.PreviewFingerprint.Should().NotBeNullOrEmpty();
+        preview!.Ready.Should().BeFalse();
+        preview.Pairs.Should().BeEmpty();
+        preview.PreviewFingerprint.Should().BeNull();
+        preview.BlockerCodes.Should().Contain(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
 
         var matchdayCountBefore = await CountMatchdaysAsync(factory, stageId);
         using var generateResponse = await client.PostAsJsonAsync(
             GenerateNextRoundUri(stageId),
             new GenerateNextRoundRequest(preview.PreviewFingerprint));
-        generateResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        generateResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
         var matchdayCountAfter = await CountMatchdaysAsync(factory, stageId);
-        matchdayCountAfter.Should().Be(matchdayCountBefore + 1);
+        matchdayCountAfter.Should().Be(matchdayCountBefore);
     }
 
     [IntegrationFact]
     public async Task Preview_json_omits_standings_on_first_round_and_includes_camelCase_after_resultsAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var stageId = await SeedRunningSwissAsync(factory, participantCount: 4);
+        var stageId = await SeedReadySwissAsync(factory, participantCount: 4);
 
         using var client = factory.CreateClient();
         using var roundOnePreview = await client.GetAsync(PreviewUri(stageId));
@@ -66,12 +69,13 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         using (var roundOneDoc = JsonDocument.Parse(await roundOnePreview.Content.ReadAsStringAsync()))
         {
             roundOneDoc.RootElement.TryGetProperty("standings", out _).Should().BeFalse();
-            roundOneDoc.RootElement.GetProperty("ready").GetBoolean().Should().BeTrue();
+            roundOneDoc.RootElement.GetProperty("ready").GetBoolean().Should().BeFalse();
+            roundOneDoc.RootElement.GetProperty("blockerCodes").ToString().Should().Contain(
+                ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+            roundOneDoc.RootElement.GetProperty("pairs").GetArrayLength().Should().Be(0);
         }
 
-        using var roundOne = await client.PostAsync(GenerateNextRoundUri(stageId), content: null);
-        roundOne.StatusCode.Should().Be(HttpStatusCode.OK);
-        await FinishRoundOneAsync(factory, stageId);
+        await MaterializeFinishAndStartRoundOneAsync(factory, stageId);
 
         using var roundTwoPreview = await client.GetAsync(PreviewUri(stageId));
         roundTwoPreview.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -106,14 +110,10 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
     public async Task Generate_with_stale_fingerprint_returns_conflict_without_writeAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var stageId = await SeedRunningSwissAsync(factory, participantCount: 4);
+        var stageId = await SeedReadySwissAsync(factory, participantCount: 4);
+        await MaterializeFinishAndStartRoundOneAsync(factory, stageId);
 
         using var client = factory.CreateClient();
-        using var roundOne = await client.PostAsync(GenerateNextRoundUri(stageId), content: null);
-        roundOne.StatusCode.Should().Be(HttpStatusCode.OK);
-
-        await FinishRoundOneAsync(factory, stageId);
-
         using var previewResponse = await client.GetAsync(PreviewUri(stageId));
         var preview = await previewResponse.Content.ReadFromJsonAsync<SwissNextRoundPreviewDto>(HostJson.Options);
 
@@ -132,6 +132,59 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         problem!.Extensions["code"]!.ToString().Should().Be(ApplicationErrorCodes.SwissRoundPreviewStale);
 
         (await CountMatchdaysAsync(factory, stageId)).Should().Be(1);
+    }
+
+    private async Task<StageId> SeedReadySwissAsync(PlayUpWebApplicationFactory factory, int participantCount)
+    {
+        using var scope = factory.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        var competition = CreateCompetition.Execute("Swiss Host", _clock);
+        for (var i = 0; i < participantCount; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(3, participantCount), competition.Regulation.EntryRules);
+        competition.AddStage(stage.Id, _clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        competition.Prepare(_clock);
+
+        competitions.Add(competition);
+        stages.Add(stage);
+        await unitOfWork.SaveChangesAsync();
+        return stage.Id;
+    }
+
+    private async Task MaterializeFinishAndStartRoundOneAsync(PlayUpWebApplicationFactory factory, StageId stageId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
+        var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
+        var competitionStages = await stages.GetByIdsForUpdateAsync(competition.StageIds);
+        SwissCaseRoundOne.PlaceComposition(stage, competitionStages);
+        var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, competitionStages);
+        foreach (var match in created)
+        {
+            matches.Add(match);
+            match.Start(_clock);
+            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        }
+
+        if (competition.Status == CompetitionStatus.Ready)
+        {
+            competition.Start(_clock);
+        }
+
+        stage.Start(_clock, []);
+        await unitOfWork.SaveChangesAsync();
     }
 
     private async Task FinishRoundOneAsync(PlayUpWebApplicationFactory factory, StageId stageId)

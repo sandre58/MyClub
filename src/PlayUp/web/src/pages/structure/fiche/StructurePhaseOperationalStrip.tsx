@@ -113,6 +113,7 @@ import {
 import { StructureSwissGenerateNextRoundBlock } from '../matchs/StructureSwissGenerateNextRoundBlock';
 import {
   swissGenerateDisplayedBlockers,
+  swissReadyGenerateGuidanceBlockers,
   swissShowsGenerateButtonInCluster,
 } from '../matchs/swissGenerateNextRoundStructure';
 import { SwissNextRoundPreviewDialog } from '../matchs/SwissNextRoundPreviewDialog';
@@ -322,6 +323,9 @@ export function StructurePhaseOperationalStrip({
   const swissPreviewReturnRef = useRef<HTMLElement | null>(null);
 
   const openSwissPreview = (returnFocusRef: RefObject<HTMLElement | null>) => {
+    if ((stage.swissGenerateNextRound?.generatedRoundCount ?? 0) < 1) {
+      return;
+    }
     swissPreviewReturnRef.current = returnFocusRef.current;
     setSwissPreviewOpen(true);
   };
@@ -541,7 +545,7 @@ export function StructurePhaseOperationalStrip({
           }
           message={
             dematerializeScope === 'LastSwissRound'
-              ? t('fiche.dematerialize.hintLastSwissRound')
+              ? `${t('fiche.dematerialize.hintLastSwissRound')} ${t('fiche.dematerialize.scheduleClearedWarning')}`
               : t('fiche.dematerialize.hintFullPhase')
           }
           confirmLabel={
@@ -1338,6 +1342,7 @@ function MatchesColumn({
 }) {
   const { t } = useTranslation('structure');
   const { t: tActions } = useTranslation('actions');
+  const { t: tEnums } = useTranslation('enums');
   const swissGaugeLegendId = useId();
 
   const materialize = stage.materialize;
@@ -1708,22 +1713,21 @@ function MatchesColumn({
                 </button>
               );
               const tooltipContent =
-                stage.formatKind === 'Swiss' && iconOnly
-                  ? dematerializeTitle
-                  : dematerializeDisabledTitle;
-              if (iconOnly && tooltipContent) {
+                disabled && dematerializeDisabledTitle
+                  ? dematerializeDisabledTitle
+                  : iconOnly
+                    ? dematerializeTitle
+                    : dematerializeDisabledTitle;
+              if (tooltipContent && (iconOnly || disabled)) {
                 return (
                   <Tooltip content={tooltipContent}>
-                    <span className="structure-operational-tile__action-wrap structure-operational-strip__dematerialize-icon-wrap">
-                      {button}
-                    </span>
-                  </Tooltip>
-                );
-              }
-              if (disabled && dematerializeDisabledTitle) {
-                return (
-                  <Tooltip content={dematerializeDisabledTitle}>
-                    <span className="structure-operational-tile__action-wrap structure-operational-strip__dematerialize-full-wrap">
+                    <span
+                      className={
+                        iconOnly
+                          ? 'structure-operational-tile__action-wrap structure-operational-strip__dematerialize-icon-wrap'
+                          : 'structure-operational-tile__action-wrap structure-operational-strip__dematerialize-full-wrap'
+                      }
+                    >
                       {button}
                     </span>
                   </Tooltip>
@@ -1819,21 +1823,34 @@ function MatchesColumn({
         ? resolveSwissMatchsGuidance(stage)
         : null;
     const swissGenerateInCluster = swissShowsGenerateButtonInCluster(stage);
+    const swissReadyGenerateGuidance =
+      swissReadyGenerateGuidanceBlockers(stage);
     const swissDualRow =
       stage.formatKind === 'Swiss' &&
       showDematerializeCta &&
       asideStripContent.showSwissNextRoundCluster &&
       swissGenerateInCluster;
-    const swissNextRoundBlock = asideStripContent.showSwissNextRoundCluster ? (
-      <StructureSwissGenerateNextRoundBlock
-        stage={stage}
-        onOpenPreview={onOpenSwissPreview}
-        dualRowEmbed={swissDualRow}
-        disabledButtonDescribedBy={
-          swissBlockersOnGauge ? swissGaugeLegendId : null
-        }
-      />
-    ) : null;
+    const swissNextRoundBlock =
+      asideStripContent.showSwissNextRoundCluster && swissGenerateInCluster ? (
+        <StructureSwissGenerateNextRoundBlock
+          stage={stage}
+          onOpenPreview={onOpenSwissPreview}
+          dualRowEmbed={swissDualRow}
+          disabledButtonDescribedBy={
+            swissBlockersOnGauge ? swissGaugeLegendId : null
+          }
+        />
+      ) : null;
+    const swissReadyGenerateGuidanceBlock =
+      swissReadyGenerateGuidance.length > 0 ? (
+        <div className="structure-operational-strip__message-stack">
+          {swissReadyGenerateGuidance.map((code) => (
+            <StripOperationalMessage key={code} kind="info">
+              {tEnums(`attentionSource.${code}`)}
+            </StripOperationalMessage>
+          ))}
+        </div>
+      ) : null;
     const exploitationGauge =
       asideStripContent.showExploitationProgress && progress ? (
         <StructureMatchPhaseProgressGauge
@@ -1863,6 +1880,7 @@ function MatchesColumn({
           {asideCompactProblemSlot}
           {productionErrors}
           {exploitationGauge}
+          {swissReadyGenerateGuidanceBlock}
           {swissDualRow ? (
             <>
               <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile structure-operational-strip__production-actions--tile-dual">
@@ -1898,6 +1916,7 @@ function MatchesColumn({
           {followUpMessage}
           {productionErrors}
           {exploitationGauge}
+          {swissReadyGenerateGuidanceBlock}
           {swissNextRoundBlock}
           {omitLifecycle && productionLeadingActions ? (
             <div className="structure-operational-strip__production-actions structure-operational-strip__production-actions--tile">

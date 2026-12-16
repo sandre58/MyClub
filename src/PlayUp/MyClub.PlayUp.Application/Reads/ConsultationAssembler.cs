@@ -529,7 +529,7 @@ public static class ConsultationAssembler
                     [.. round.Fixtures.Select(MapFixture)]))
                 .ToArray();
 
-            var slots = stage.Slots
+            var slots = (stage.IsSwiss ? [] : stage.Slots)
                 .Select(slot => new ConsultationSlotStructureDto(
                     slot.SlotKey,
                     slot.EntryId?.Value,

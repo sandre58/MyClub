@@ -104,15 +104,53 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
-    public void Swiss_has_no_match_production_presentation()
+    public void Swiss_ready_partial_round_one_primary_gauge_uses_total_pair_capacity()
+    {
+        var situation = TestCompetition.Create("Swiss partial gauge", _clock)
+            .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
+            .WithStructure(StructureIntent.Swiss(3, 8));
+        var stage = situation.RequirePrimaryStage();
+        var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ApplyResolvedEntry("S1", entries[0], _clock);
+        stage.ApplyResolvedEntry("S2", entries[1], _clock);
+        situation.PreparePrimaryStage();
+
+        MaterializeCupFromOccupiedSlots.Execute(
+            situation.Competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];
+        var presentation = hub.MatchProductionPresentation!;
+
+        presentation.PrimaryGauge.Current.Should().Be(1);
+        presentation.PrimaryGauge.Capacity.Should().Be(4);
+        presentation.PrimaryGauge.MessageCode.Should().Be(
+            StructureMatchProductionMessageCodes.Partial);
+    }
+
+    [Fact]
+    public void Swiss_ready_round_one_exposes_materialize_from_slots_presentation()
     {
         var situation = TestCompetition.Create("Swiss", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Swiss(roundCount: 3));
+            .WithStructure(StructureIntent.Swiss(3, 4));
         var stage = situation.PreparePrimaryStageForMaterialization();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
-        view.Stages.Should().ContainSingle().Subject.MatchProductionPresentation.Should().BeNull();
+        var hub = view.Stages.Should().ContainSingle().Subject;
+        var presentation = hub.MatchProductionPresentation;
+
+        presentation.Should().NotBeNull();
+        presentation!.ProductionVisible.Should().BeTrue();
+        presentation.Materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
+        presentation.Materialize.Visible.Should().BeTrue();
+        hub.Materialize.Should().NotBeNull();
+        hub.Materialize!.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
     }
 
     [Fact]
@@ -1417,6 +1455,32 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
         presentation.FrozenPartial.Should().BeNull();
         presentation.Dematerialize.Visible.Should().BeFalse();
         presentation.Dematerialize.Enabled.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Swiss_running_round_one_keeps_disabled_dematerialize_visible()
+    {
+        var situation = TestCompetition.Create("Swiss", _clock)
+            .WithTeams("A", "B", "C", "D")
+            .WithStructure(StructureIntent.Swiss(3, 4));
+        var stage = situation.PreparePrimaryStageForMaterialization();
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var matches = SwissCaseRoundOne.Materialize(situation.Competition, stage, _clock, [stage]);
+        StartStage.ExecuteForLoadedMatches(stage, _clock, matches);
+
+        var presentation = StructureViewAssembler.Assemble(
+            situation.Competition,
+            [stage],
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+            {
+                [stage.Id] = matches.Select(Summary).ToArray()
+            }).Stages[0].MatchProductionPresentation;
+
+        presentation.Should().NotBeNull();
+        presentation.Dematerialize.Visible.Should().BeTrue();
+        presentation.Dematerialize.Enabled.Should().BeFalse();
+        presentation.Dematerialize.DisabledReason.Should().Be(
+            ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
     }
 
     private static MatchSummaryRow Summary(Match match) =>

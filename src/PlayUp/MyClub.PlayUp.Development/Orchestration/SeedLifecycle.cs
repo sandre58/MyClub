@@ -144,19 +144,31 @@ internal static class SeedLifecycle
                 PrepareOnly(context, competition, stage, [stage]);
                 return;
             case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage, [stage], []);
-                ApplySwissProgress(context, competition, stage, SeedProgress.Running);
+                ApplySwissProgress(
+                    context,
+                    competition,
+                    stage,
+                    SeedProgress.Running,
+                    StartSwissFromCases(context, competition, stage));
                 stage.Suspend(context.Clock);
                 competition.Suspend(context.Clock);
                 return;
             case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage, [stage], []);
-                ApplySwissProgress(context, competition, stage, SeedProgress.Finished);
+                ApplySwissProgress(
+                    context,
+                    competition,
+                    stage,
+                    SeedProgress.Finished,
+                    StartSwissFromCases(context, competition, stage));
                 competition.Archive(context.Clock);
                 return;
             case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage, [stage], []);
-                ApplySwissProgress(context, competition, stage, context.Progress);
+                ApplySwissProgress(
+                    context,
+                    competition,
+                    stage,
+                    context.Progress,
+                    StartSwissFromCases(context, competition, stage));
                 return;
             default:
                 throw new InvalidOperationException($"Unsupported structured lifecycle '{lifecycle}'.");
@@ -193,11 +205,11 @@ internal static class SeedLifecycle
     }
 
     /// <summary>
-    /// Swiss progress: rounds are created only after Running via GenerateNextRound.
+    /// Swiss progress after round 1 matches exist. Later rounds still use GenerateNextRound.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item><c>prepared</c> — Running, 0 rounds (Overview ready for GenerateNextRound).</item>
+    /// <item><c>prepared</c> — Running, round 1 created from cases and unplayed.</item>
     /// <item><c>running</c> — round 1 finished + round 2 generated, half played (awaiting results).</item>
     /// <item><c>finished</c> — all planned rounds generated and finished; competition Completed.</item>
     /// </list>
@@ -206,7 +218,8 @@ internal static class SeedLifecycle
         ScenarioContext context,
         Competition competition,
         Stage stage,
-        SeedProgress progress)
+        SeedProgress progress,
+        IReadOnlyList<Match> roundOneMatches)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(competition);
@@ -225,9 +238,9 @@ internal static class SeedLifecycle
                 return;
             case SeedProgress.Running:
                 {
-                    // Round 1 complete → round 2 open with ~50% results (awaiting next GenerateNextRound).
-                    var round1 = GenerateSwissRound(context, competition, stage, allMatches);
+                    var round1 = roundOneMatches.ToList();
                     ScenarioOrchestration.PlayMatches(context, competition, round1, count: round1.Count);
+                    allMatches.AddRange(round1);
                     var round2 = GenerateSwissRound(context, competition, stage, allMatches);
                     ScenarioOrchestration.PlayMatches(context, competition, round2, count: Math.Max(1, round2.Count / 2));
                     return;
@@ -235,7 +248,10 @@ internal static class SeedLifecycle
 
             case SeedProgress.Finished:
                 {
-                    for (var round = 1; round <= planned; round++)
+                    var round1 = roundOneMatches.ToList();
+                    ScenarioOrchestration.PlayMatches(context, competition, round1, count: round1.Count);
+                    allMatches.AddRange(round1);
+                    for (var round = 2; round <= planned; round++)
                     {
                         var created = GenerateSwissRound(context, competition, stage, allMatches);
                         ScenarioOrchestration.PlayMatches(context, competition, created, count: created.Count);
@@ -248,6 +264,54 @@ internal static class SeedLifecycle
             default:
                 throw new InvalidOperationException($"Unsupported seed progress '{progress}'.");
         }
+    }
+
+    private static IReadOnlyList<Match> StartSwissFromCases(
+        ScenarioContext context,
+        Competition competition,
+        Stage stage)
+    {
+        PlaceSwissEntriesOnCases(stage);
+        PrepareOnly(context, competition, stage, [stage]);
+        var round1 = MaterializeSwissRoundOne(context, competition, stage);
+        StartStage.ExecuteForLoadedMatches(stage, context.Clock, round1);
+        StartCompetition.Execute(competition, context.Clock);
+        return round1;
+    }
+
+    private static void PlaceSwissEntriesOnCases(Stage stage)
+    {
+        var slots = stage.Slots
+            .OrderBy(slot => int.Parse(slot.SlotKey[1..], System.Globalization.CultureInfo.InvariantCulture))
+            .ToArray();
+        var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
+        var count = Math.Min(slots.Length, entries.Length);
+        for (var index = 0; index < count; index++)
+        {
+            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], [stage]);
+        }
+    }
+
+    private static IReadOnlyList<Match> MaterializeSwissRoundOne(
+        ScenarioContext context,
+        Competition competition,
+        Stage stage)
+    {
+        var result = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            pairKeys: null,
+            existingMatches: [],
+            context.Clock,
+            competitionStages: [stage],
+            planEntireRound: true);
+        foreach (var match in result.CreatedMatches)
+        {
+            context.Matches.Add(match);
+        }
+
+        MatchEnrichment.ApplyKickoffs(context, competition, stage, result.CreatedMatches);
+        return result.CreatedMatches;
     }
 
     internal static IReadOnlyList<Match> GenerateSwissRound(

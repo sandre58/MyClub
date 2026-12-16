@@ -620,7 +620,7 @@ export function canShowManualPlacementTargetMenu(
     }
     return groupSeatBuckets(cases).size > 0;
   }
-  if (stage.formatKind === 'Cup') {
+  if (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') {
     if (!actions.includes('AssignEntryToSlot')) {
       return false;
     }

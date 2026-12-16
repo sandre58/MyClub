@@ -32,6 +32,18 @@ describe('resolveManualPlaceMode', () => {
     ).toBe('editable');
   });
 
+  it('marks Swiss tour-1 case with Direct feed editable when occupied', () => {
+    expect(
+      resolveManualPlaceMode(
+        cupCase('S3', {
+          feedOrigin: { kind: 'Direct', configuredEntryId: 'e2' },
+          entry: { entryId: 'e2', displayName: 'Bravo' },
+        }),
+        [{ stageId: 'swiss-1', status: 'Ready' }],
+      ),
+    ).toBe('editable');
+  });
+
   it('blocks Qual/Prog feeds', () => {
     expect(
       resolveManualPlaceMode(

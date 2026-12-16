@@ -34,25 +34,8 @@ public static class WithdrawEntry
         ArgumentNullException.ThrowIfNull(clock);
 
         _ = competition.GetEntry(entryId);
-        EnsureWithdrawAllowedForSwissReadyRound(entryId, competitionStages, competitionMatches);
         FinishRemainingMatchesAsForfeit(entryId, competitionStages, competitionMatches, clock);
         competition.WithdrawEntry(entryId, clock);
-    }
-
-    internal static void EnsureWithdrawAllowedForSwissReadyRound(
-        EntryId entryId,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<Match> competitionMatches)
-    {
-        foreach (var stage in competitionStages)
-        {
-            if (SwissReadyRoundParticipation.EntryAppearsOnReadySwissRound(entryId, stage, competitionMatches))
-            {
-                throw new ApplicationFailureException(
-                    "Withdraw is blocked while the entry appears on a Swiss Ready round; remove round 1 first.",
-                    ApplicationErrorCodes.EntryWithdrawBlockedBySwissReadyRound);
-            }
-        }
     }
 
     internal static void FinishRemainingMatchesAsForfeit(

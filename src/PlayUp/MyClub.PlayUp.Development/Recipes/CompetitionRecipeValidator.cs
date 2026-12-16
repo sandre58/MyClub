@@ -71,6 +71,6 @@ public static class CompetitionRecipeValidator
             ?? throw new InvalidOperationException("Swiss recipe requires SwissRoundCount.");
         return rounds < 1
             ? throw new InvalidOperationException("Swiss recipe requires SwissRoundCount >= 1.")
-            : StructureIntent.Swiss(rounds, recipe.StageName);
+            : StructureIntent.Swiss(rounds, recipe.TeamCount, recipe.StageName);
     }
 }

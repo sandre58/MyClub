@@ -32,6 +32,8 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 
     private const string PerRoundMigration = "20261130181000_SlotsPerRoundEntryUnique";
 
+    private const string CurrentEfModelMigration = "20261215083852_AddSwissTeamCount";
+
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();
 
@@ -252,6 +254,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
             nonTreeStageId.Value).ConfigureAwait(false);
 
         await MigrateToAsync(PerRoundMigration).ConfigureAwait(false);
+        await MigrateToAsync(CurrentEfModelMigration).ConfigureAwait(false);
 
         return new LegacyStageSeed(treeStageId, treeWithThirdStageId, nonTreeStageId);
     }

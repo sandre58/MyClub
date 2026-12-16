@@ -82,12 +82,8 @@ public sealed class QualificationPopulationOnlyDestinationTests
 
         var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss]);
         schematic.FormatKind.Should().Be(StructureFormatKind.Swiss);
-        schematic.Cases.Should().OnlyContain(c =>
-            c.FormPosition.Kind == StageSchematicAssembler.FormKindRosterPlace
-            && c.FeedOrigin == null);
+        schematic.Cases.Should().BeEmpty();
         schematic.GroupFeeds.Should().BeNullOrEmpty();
-        schematic.ExpectedFormParticipants!.Pending.Should().BeEmpty();
-        schematic.Cases.Count(c => c.Entry != null).Should().Be(2);
     }
 
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>

@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -22,41 +23,40 @@ public sealed class GenerateNextRoundTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 26, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void Execute_round1_while_ready_creates_matchday_and_matches()
+    public void Execute_round1_while_ready_requires_case_materialization()
     {
         var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
 
-        var result = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
-        result.RoundIndex.Should().Be(1);
-        result.CreatedMatches.Should().HaveCount(2);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        stage.Matchdays.Should().BeEmpty();
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
     [Fact]
-    public void Execute_round1_while_running_creates_matchday_and_matches()
+    public void Execute_round1_while_running_requires_case_materialization()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
 
-        var result = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var start = () => stage.Start(_clock, []);
+        start.Should().Throw<DomainException>()
+            .Which.Message.Should().Contain("S1");
 
-        result.AlreadyComplete.Should().BeFalse();
-        result.RoundIndex.Should().Be(1);
-        result.ByeEntryId.Should().BeNull();
-        result.CreatedMatches.Should().HaveCount(2);
-        stage.Matchdays.Should().ContainSingle().Which.Number.Should().Be(1);
-        stage.Matchdays[0].Fixtures.Should().HaveCount(2);
-        stage.Status.Should().Be(StageStatus.Running);
+        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        stage.Status.Should().Be(StageStatus.Ready);
     }
 
     [Fact]
     public void Execute_round2_after_finished_round1_is_progressive()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        FinishAll(round1.CreatedMatches);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        FinishAll(round1);
 
-        var allMatches = round1.CreatedMatches.ToList();
+        var allMatches = round1.ToList();
         var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
 
         round2.RoundIndex.Should().Be(2);
@@ -74,9 +74,8 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_rejects_when_previous_round_not_finished()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        var act = () => GenerateNextRound.Execute(competition, stage, round1.CreatedMatches, _clock, [stage]);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        var act = () => GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -85,15 +84,16 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_odd_participants_records_bye_without_fixture()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 3, roundCount: 2);
+        var (competition, stage) = CreateReadySwiss(participantCount: 3, roundCount: 2);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
 
-        var result = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
 
-        result.ByeEntryId.Should().NotBeNull();
-        result.CreatedMatches.Should().HaveCount(1);
+        created.Should().ContainSingle();
         stage.SwissByeHistory.Should().ContainSingle()
-            .Which.Should().Be(new SwissBye(1, result.ByeEntryId.Value));
-        stage.Matchdays[0].Fixtures.Should().HaveCount(1);
+            .Which.RoundIndex.Should().Be(1);
+        stage.Matchdays[0].Fixtures.Should().ContainSingle();
+        stage.Slots.Should().Contain(slot => slot.SlotKey == "S3" && slot.EntryId.Equals(stage.SwissByeHistory[0].EntryId));
     }
 
     [Fact]
@@ -110,7 +110,7 @@ public sealed class GenerateNextRoundTests
         var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
+            .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
     }
 
     [Fact]
@@ -134,11 +134,10 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_rejects_when_all_rounds_already_generated()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 2, roundCount: 1);
-        var first = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        FinishAll(first.CreatedMatches);
+        var (competition, stage, first) = CreateRunningWithRoundOne(participantCount: 2, roundCount: 1);
+        FinishAll(first);
 
-        var act = () => GenerateNextRound.Execute(competition, stage, first.CreatedMatches, _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, first, _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -147,9 +146,10 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Domain_AddMatchday_blocked_while_running_but_swiss_progressive_apis_used_by_uc()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 2, roundCount: 2);
-        GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        var blocked = () => stage.AddMatchday(2, _clock);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        FinishAll(round1);
+        GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
+        var blocked = () => stage.AddMatchday(3, _clock);
         blocked.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Running);
         stage.IsSwiss.Should().BeTrue();
@@ -164,7 +164,7 @@ public sealed class GenerateNextRoundTests
         }
 
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount));
+        stage.SetSwissSettings(new SwissSettings(roundCount, participantCount), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
@@ -172,23 +172,16 @@ public sealed class GenerateNextRoundTests
         return (competition, stage);
     }
 
-    private (Competition Competition, Stage Stage) CreateRunningSwiss(int participantCount, int roundCount)
+    private (Competition Competition, Stage Stage, IReadOnlyList<Match> RoundOne) CreateRunningWithRoundOne(
+        int participantCount,
+        int roundCount)
     {
-        var competition = CreateCompetition.Execute("Swiss", _clock);
-        for (var i = 0; i < participantCount; i++)
-        {
-            AddEntry.Execute(competition, $"T{i}", _clock);
-        }
-
-        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount));
-        competition.AddStage(stage.Id, _clock);
-        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
-        stage.Prepare(_clock);
-        stage.Start(_clock, []);
-        competition.Prepare(_clock);
+        var (competition, stage) = CreateReadySwiss(participantCount, roundCount);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
         competition.Start(_clock);
-        return (competition, stage);
+        return (competition, stage, roundOne);
     }
 
     private void FinishAll(IReadOnlyList<Match> matches)

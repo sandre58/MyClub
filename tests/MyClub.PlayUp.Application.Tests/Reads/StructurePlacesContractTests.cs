@@ -40,7 +40,7 @@ public sealed class StructurePlacesContractTests
     {
         var situation = TestCompetition.Create("Swiss root", _clock)
             .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
-            .WithStructure(StructureIntent.Swiss(3, stageName: "Swiss"));
+            .WithStructure(StructureIntent.Swiss(3, 8, stageName: "Swiss"));
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
 

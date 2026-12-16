@@ -114,9 +114,11 @@ internal static class StructureQualProgHubIntentsMapper
         ProgressionRules rules)
     {
         var roundNameById = stage.Rounds.ToDictionary(r => r.Id, r => r.Name);
-        var expandCount = stage.BracketPairs.Count > 0
-            ? stage.BracketPairs.Count
-            : 0;
+        var expandCount = stage.IsSwiss
+            ? 0
+            : stage.BracketPairs.Count > 0
+                ? stage.BracketPairs.Count
+                : 0;
         return
         [
             .. rules.Intents.Select(intent =>

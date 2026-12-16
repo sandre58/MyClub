@@ -47,6 +47,7 @@ public sealed partial class UseCaseExecutor
     public async Task ReplaceStageSwissSettingsAsync(
         StageId stageId,
         int roundCount,
+        int? teamCount = null,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
@@ -55,7 +56,7 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                ReplaceStageSwissSettings.Execute(stage, competition, roundCount);
+                ReplaceStageSwissSettings.Execute(stage, competition, roundCount, teamCount);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

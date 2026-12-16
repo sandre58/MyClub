@@ -316,6 +316,71 @@ describe('StructureManualPlacementDialog', () => {
     );
   });
 
+  it('allows replacing and clearing a Swiss direct placement after revert to Draft', async () => {
+    const user = userEvent.setup();
+    const swissStage = (): StructureStageHubSummary => ({
+      ...hubStage(),
+      name: 'Suisse',
+      formatKind: 'Swiss',
+      status: 'Draft',
+    });
+    const readyThenDraft = swissStage();
+    const { rerender } = renderDialog({
+      stage: readyThenDraft,
+      structureStages: [readyThenDraft],
+      initialSlotKey: 'A',
+      cases: [
+        cupSlot('A', {
+          feedOrigin: { kind: 'Direct' },
+          entry: { entryId: 'e1', displayName: 'Alpha' },
+        }),
+        cupSlot('B'),
+      ],
+    });
+    expect(screen.getByRole('radio', { name: 'Alpha' })).toBeEnabled();
+    await user.click(screen.getByRole('radio', { name: 'Bravo' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() => expect(assignEntryToSlot).toHaveBeenCalled());
+
+    vi.mocked(assignEntryToSlot).mockClear();
+    rerender(
+      <QueryClientProvider
+        client={
+          new QueryClient({
+            defaultOptions: {
+              queries: { retry: false },
+              mutations: { retry: false },
+            },
+          })
+        }
+      >
+        <MemoryRouter>
+          <StructureManualPlacementDialog
+            open
+            onClose={vi.fn()}
+            competitionId="comp-1"
+            stage={swissStage()}
+            entries={[entry('e1', 'Alpha'), entry('e2', 'Bravo')]}
+            cases={[
+              cupSlot('A', {
+                feedOrigin: { kind: 'Direct' },
+                entry: { entryId: 'e2', displayName: 'Bravo' },
+              }),
+              cupSlot('B'),
+            ]}
+            structureStages={[swissStage()]}
+            initialSlotKey="A"
+          />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Retirer' }));
+    await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+    await waitFor(() =>
+      expect(clearSlotAssignment).toHaveBeenCalledWith(stageId, 'A', 'e2'),
+    );
+  });
+
   it('keeps a stale 409 in the footer until the next action', async () => {
     const user = userEvent.setup();
     const queryClient = new QueryClient({

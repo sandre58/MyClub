@@ -93,7 +93,7 @@ public sealed class LocaleStructureTests
     public void ReplaceSwissSettings_updates_K()
     {
         var competition = CreateCompetition.Execute("SwissLocale", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
 
         ReplaceStageSwissSettings.Execute(configured.Stage, competition, 5);
         configured.Stage.SwissSettings!.RoundCount.Should().Be(5);
