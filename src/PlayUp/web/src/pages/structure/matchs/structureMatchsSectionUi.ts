@@ -191,13 +191,6 @@ export function shouldShowMatchExploitationProgress(
   if (stage.status === 'Running' || stage.status === 'Suspended') {
     return progress != null;
   }
-  if (stage.status === 'Ready') {
-    return (
-      stage.formatKind === 'Swiss' &&
-      progress != null &&
-      ((progress.total ?? 0) > 0 || stage.matchCount > 0)
-    );
-  }
   if (stage.status === 'Completed') {
     return (progress?.total ?? 0) > 0 || stage.matchCount > 0;
   }

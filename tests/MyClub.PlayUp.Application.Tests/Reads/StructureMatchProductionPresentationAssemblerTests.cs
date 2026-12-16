@@ -104,6 +104,36 @@ public sealed class StructureMatchProductionPresentationAssemblerTests
     }
 
     [Fact]
+    public void Swiss_ready_partial_round_one_primary_gauge_uses_total_pair_capacity()
+    {
+        var situation = TestCompetition.Create("Swiss partial gauge", _clock)
+            .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
+            .WithStructure(StructureIntent.Swiss(3, 8));
+        var stage = situation.RequirePrimaryStage();
+        var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
+        stage.ApplyResolvedEntry("S1", entries[0], _clock);
+        stage.ApplyResolvedEntry("S2", entries[1], _clock);
+        situation.PreparePrimaryStage();
+
+        MaterializeCupFromOccupiedSlots.Execute(
+            situation.Competition,
+            stage,
+            null,
+            [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages[0];
+        var presentation = hub.MatchProductionPresentation!;
+
+        presentation.PrimaryGauge.Current.Should().Be(1);
+        presentation.PrimaryGauge.Capacity.Should().Be(4);
+        presentation.PrimaryGauge.MessageCode.Should().Be(
+            StructureMatchProductionMessageCodes.Partial);
+    }
+
+    [Fact]
     public void Swiss_ready_round_one_exposes_materialize_from_slots_presentation()
     {
         var situation = TestCompetition.Create("Swiss", _clock)

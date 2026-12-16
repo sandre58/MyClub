@@ -238,7 +238,7 @@ describe('structureMatchsSectionUi', () => {
     ).toBe(true);
   });
 
-  it('shows exploitation progress for Swiss Ready when a round exists', () => {
+  it('hides exploitation progress for Swiss Ready even when matches exist', () => {
     expect(
       shouldShowMatchExploitationProgress(
         baseStage({
@@ -255,16 +255,6 @@ describe('structureMatchsSectionUi', () => {
               canComplete: false,
             },
           },
-        }),
-      ),
-    ).toBe(true);
-    expect(
-      shouldShowMatchExploitationProgress(
-        baseStage({
-          formatKind: 'Swiss',
-          status: 'Ready',
-          matchCount: 0,
-          lifecycle: undefined,
         }),
       ),
     ).toBe(false);
