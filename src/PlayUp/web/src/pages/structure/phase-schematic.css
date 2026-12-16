@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.1rem;
+  gap: calc(var(--space-4) * 0.4);
   min-width: 0;
   min-height: 2rem;
   padding: var(--space-4) var(--space-8);
@@ -220,7 +220,7 @@
   flex-direction: row;
   align-items: center;
   gap: var(--space-4);
-  margin: 0.15rem 0 0;
+  margin: calc(var(--space-4) * 0.6) 0 0;
   font-size: var(--text-meta);
   font-weight: var(--font-weight-regular);
   font-style: italic;
@@ -237,7 +237,7 @@
 
 .schematic-case-tip__rule {
   height: 0;
-  margin: 0.05rem 0 0;
+  margin: calc(var(--space-4) / 5) 0 0;
   border: 0;
   border-top: var(--border-width) solid var(--color-border-subtle);
 }
@@ -306,7 +306,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.05rem;
+  gap: calc(var(--space-4) / 5);
 }
 
 .schematic-slot__name-row {
@@ -349,8 +349,8 @@
 
 .schematic-slot__freshness .structure-freshness-badge__action.ds-btn.ds-icon-button--xs,
 .schematic-slot__freshness .structure-freshness-badge__glyph {
-  padding: 0.125rem;
-  margin: -0.125rem;
+  padding: calc(var(--space-4) / 2);
+  margin: calc(var(--space-4) / -2);
 }
 
 .structure-stale-draw-actions {
@@ -557,15 +557,6 @@
   align-items: stretch;
   justify-content: flex-start;
   gap: var(--space-8);
-}
-
-.regulation-schematic__swiss-caption {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .regulation-schematic__swiss-places {
