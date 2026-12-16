@@ -3,17 +3,17 @@ import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchCompetitionOverview, fetchStructureView } from '../../api';
-import { TeamCrest } from '../../design-system/TeamCrest';
-import { Alert } from '../../design-system/components/Alert';
-import { ConfirmDialog } from '../../design-system/components/ConfirmDialog';
-import { StatChipPanel } from '../../design-system/components/Chip';
-import { AttentionGroup } from '../../design-system/components/AttentionGroup';
-import { OverviewNextAction } from '../../design-system/components/OverviewNextAction';
-import { OverviewPodium } from '../../design-system/components/OverviewPodium';
-import { PanelHead } from '../../design-system/components/PanelHead';
-import { SelectableTile } from '../../design-system/components/SelectableTile';
-import { Status } from '../../design-system/components/Status';
-import { Tooltip } from '../../design-system/components/Tooltip';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
+import { Alert } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { StatChipPanel } from '@myclub/design-system';
+import { AttentionGroup } from '../../playup-ui/components/AttentionGroup';
+import { OverviewNextAction } from '../../playup-ui/components/OverviewNextAction';
+import { OverviewPodium } from '../../playup-ui/components/OverviewPodium';
+import { PanelHead } from '@myclub/design-system';
+import { SelectableTile } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CalendarIcon,
   CheckCircleIcon,
@@ -26,15 +26,15 @@ import {
   StructureIcon,
   TeamsIcon,
   TrashIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import {
   ChevronRightIcon,
   ClassementsNavIcon,
   CloseIcon,
   MatchesNavIcon,
-} from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/shellIcons';
 import { AttentionSituationRow } from '../../shell/AttentionSituationRow';
-import { TextLink } from '../../design-system/components/TextLink';
+import { TextLink } from '@myclub/design-system';
 import { actionLabel } from '../../i18n/actionLabels';
 import { structureFormatKindLabel } from '../../i18n/enumLabels';
 import { toIntlLocale } from '../../i18n/intlLocale';
@@ -1342,7 +1342,7 @@ function TeamsPanel({
         icon={<TeamsIcon size="md" />}
       />
       <p className="overview-figure">
-        <span className="ds-overview-situation__num ds-num">{activeCount}</span>
+        <span className="pu-overview-situation__num ds-num">{activeCount}</span>
         <span className="overview-figure__label">
           {identity
             ? t('dimensions.teams.figureLabelIdentity')
@@ -1454,7 +1454,7 @@ function StructurePanel({
         />
         <div className="overview-structure-hero">
           <p
-            className="ds-overview-situation__num ds-num"
+            className="pu-overview-situation__num ds-num"
             data-testid="overview-structure-format"
           >
             {formatLabel}

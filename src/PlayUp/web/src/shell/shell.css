@@ -15,9 +15,9 @@
   --shell-pad-normal: var(--space-16);
   --shell-icon-hit: 2.5rem;
   --shell-icon-glyph: 1.75rem;
-  --shell-elevation-drawer: -8px 0 32px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --shell-elevation-drawer: -8px 0 32px var(--color-shadow);
   --shell-attention-count-fg: var(--color-attention);
-  --shell-attention-count-bg-soft: color-mix(in srgb, var(--color-attention) 14%, var(--color-surface));
+  --shell-attention-count-bg-soft: var(--color-attention-soft);
   --shell-attention-count-radius: var(--radius-control);
 
   position: relative;
@@ -69,6 +69,10 @@
   overflow: auto;
   background: var(--color-canvas);
   border-start-start-radius: var(--shell-workspace-radius);
+
+  /* Hairline that sharpens the chrome / workspace L in dark. */
+  border-block-start: var(--border-width) solid var(--color-workspace-edge);
+  border-inline-start: var(--border-width) solid var(--color-workspace-edge);
 }
 
 .shell[data-shell-vp='phone'] .shell-main {

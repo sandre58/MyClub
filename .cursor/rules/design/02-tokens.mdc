@@ -1,36 +1,57 @@
 ---
 description: Play'Up design tokens — colors, spacing, radius, borders, shadows
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
 # Tokens
 
-Single source: `src/PlayUp/web/src/design-system/` (scoped to `.ds-root`).
-Primitives (`palettes/slate.css`) feed semantic tokens (`tokens/*.css`).
+Single source: `src/DesignSystem/web/src/` (scoped to `.ds-root`).
+Primitives (`DesignSystem/web/src/palettes/default*.css`, then the app theme's brand
+and chrome overrides in `app-theme/palettes/slate*.css`) feed semantic tokens
+(`tokens/*.css`). An app theme overrides primitives only, never `--color-*`.
 **Always use semantic tokens** (`--color-*`, `--space-*`, `--radius-*`,
-`--shadow-*`, `--text-*`); never primitives, never raw hex in components.
+`--shadow-*`, `--text-*`); never primitives, never raw colors in components.
+Palettes are authored in OKLCH (`oklch(L% C H)`); tune lightness for contrast.
 
 ## Color roles
 
 - Canvas `--color-canvas` / Surface `--color-surface` / Surface secondary.
 - Text: `--color-text-primary` / `--color-text-secondary`.
-- Brand `--color-brand` (+hover, +deep, +bright) — actions and brand accents;
-  deep/bright = logo gradient endpoints only.
+- Brand `--color-brand` (+hover, +deep, +bright) — text, links, icons and brand
+  accents; deep/bright = logo gradient endpoints only.
+- Brand fill `--color-brand-fill` (+hover) — solid fills under `--color-on-brand`
+  text (primary button, selected toggle). Never use `--color-brand` as such a fill.
+- Shadows: `--shadow-overlay`, `--shadow-raised`, or `--color-shadow(-soft)`.
+  Never `--color-ink` in a shadow.
+- Domain colors (medals, cards…) are app tokens (`src/app-theme/`, `--playup-*`),
+  not design-system roles.
 - Semantic: `success`, `attention`, `error`, `info`, **`live`** (activity ≠ success).
+- Tone recipes: `--color-{tone}-soft` / `-border` / `-strong` for every tone above
+  and `brand`. Use them instead of `color-mix()` in pages.
+- Surfaces: `surface-raised` (overlays), `surface-subtle`, `surface-translucent`.
+  Interaction: `overlay-hover`, `overlay-pressed`, `scrim`. Field outline:
+  `border-control` (≥ 3:1).
 - Chrome: `--color-chrome` + `on-chrome` + `chrome-accent` (uses brand-bright).
-- Brand angle: `--brand-skew: -12deg` (`tokens/brand.css`).
 - Focus: `--color-focus`; geometry `--focus-ring-width`, `--focus-ring-offset`, `--focus-ring-extent` in `tokens/geometry.css`. Foundation aliases on `:root, .ds-root` in `foundations/focus.css`: `--focus-halo`, `--focus-inset`. Edit fields use border-only focus (`--color-brand`), not a box-shadow recipe — do not hard-code focus halos on `.ds-*` fields.
 
 ## Typography (numeric roles)
 
-- `--text-score`, `--text-hero-num`, `--text-row-score`, `--text-standings-pts`, `--text-counter`
-- Classes: `ds-num`, `ds-num-score`, `ds-num-hero`, `ds-num-row-score`, `ds-num-pts`, `ds-num-counter`
+- Core: `ds-num` (tabular figures).
+- Play'Up roles (`app-theme/typography.css`): `--text-score`, `--text-hero-num`,
+  `--text-row-score`, `--text-standings-pts`, `--text-counter`; classes
+  `pu-num-score`, `pu-num-hero`, `pu-num-row-score`, `pu-num-pts`, `pu-num-counter`
+  (`playup-ui/foundations/numbers.css`).
 
 ## Forbidden
 
 - No raw hex / abandoned palette values in components; no `color-mix()` improvisations outside token files.
 - No new spacing/radius/shadow values: use the existing scale
   (`--space-4/8/12/16/24/32/48`, `--radius-control/panel`, `--shadow-*`).
+
+Stylelint enforces most of this (`npm run lint:css`, see `docs/design-system.md`
+§ Guardrails): no hex / `rgb()` outside palettes and `app-theme/`, no `color-mix()`
+in pages or shell, `--text-*` font sizes in pages, `--radius-round` instead of
+`999px`. A disable comment needs a `-- reason`.
 
 If a needed token does not exist, stop and flag it instead of hardcoding.

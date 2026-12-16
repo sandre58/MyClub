@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ViewIcon } from '../../../design-system/icons/contentIcons';
+import { ViewIcon } from '../../../playup-ui/icons/contentIcons';
 import type { FeedGroup } from './structurePhaseFeeds';
 
 export function FeedGroupPhaseHead({

@@ -1,8 +1,8 @@
 import { labRounds, labStandings } from './labData';
-import { OverviewAttentionIcon } from '../design-system/icons/contentIcons';
-import { AttentionRow } from '../design-system/components/AttentionRow';
-import { MatchRound } from '../design-system/components/MatchRound';
-import { MatchRoundStatus } from '../design-system/components/MatchRoundStatus';
+import { OverviewAttentionIcon } from '../playup-ui/icons/contentIcons';
+import { AttentionRow } from '../playup-ui/components/AttentionRow';
+import { MatchRound } from '../playup-ui/components/MatchRound';
+import { MatchRoundStatus } from '../playup-ui/components/MatchRoundStatus';
 import { MatchRow, PanelHead } from './LabShared';
 
 /**
@@ -72,7 +72,7 @@ export function LabMatches() {
 
         <section className="ds-panel">
           <PanelHead title="Classement actuel" />
-          <p className="ds-overview-situation__label">
+          <p className="pu-overview-situation__label">
             <strong>{leader.team.name}</strong> en tête ·{' '}
             <span className="ds-num">{leader.points} pts</span> — avant J3,
             provisoire.

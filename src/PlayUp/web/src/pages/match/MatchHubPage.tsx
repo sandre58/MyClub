@@ -3,25 +3,22 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { fetchMatchHub, fetchStructureView } from '../../api';
-import {
-  MatchRow,
-  MatchRowScore,
-} from '../../design-system/components/MatchRow';
-import { AttentionRow } from '../../design-system/components/AttentionRow';
-import { MatchRound } from '../../design-system/components/MatchRound';
-import { MatchRoundStatus } from '../../design-system/components/MatchRoundStatus';
-import { PageHead } from '../../design-system/components/PageHead';
-import { PanelHead } from '../../design-system/components/PanelHead';
-import { Status } from '../../design-system/components/Status';
-import { TeamCrest } from '../../design-system/TeamCrest';
-import { OverviewAttentionIcon } from '../../design-system/icons/contentIcons';
+import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
+import { AttentionRow } from '../../playup-ui/components/AttentionRow';
+import { MatchRound } from '../../playup-ui/components/MatchRound';
+import { MatchRoundStatus } from '../../playup-ui/components/MatchRoundStatus';
+import { PageHead } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
+import { OverviewAttentionIcon } from '../../playup-ui/icons/contentIcons';
 import {
   ClassementsNavIcon,
   MatchesNavIcon,
-} from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/shellIcons';
 import { competitionStatusLabel } from '../../i18n/enumLabels';
 import { queryKeys } from '../../queryKeys';
-import { WaitMark } from '../../design-system/components/WaitMark';
+import { WaitMark } from '../../playup-ui/components/WaitMark';
 import { EmptyState, ErrorState, LoadingState } from '../../ui';
 import {
   formatScore,
@@ -277,7 +274,7 @@ function MatchdaySection({
     <MatchRound
       id={`day-${bucket.key}`}
       label={
-        <h3 id={`day-${bucket.key}`} className="ds-match-round__label">
+        <h3 id={`day-${bucket.key}`} className="pu-match-round__label">
           {bucket.label}
         </h3>
       }
@@ -356,8 +353,8 @@ function MatchResultRow({
           {t('calendar.needsResult')}
         </Status>
       ) : match.status === 'Live' ? (
-        <span className="ds-status-live">
-          <span className="ds-live-dot" />
+        <span className="pu-status-live">
+          <span className="pu-live-dot" />
           {t('calendar.live')}
         </span>
       ) : match.status === 'Scheduled' ? (
@@ -447,7 +444,7 @@ function NeedsResultPanel({ items }: { items: MatchHubRow[] }) {
       {items.length === 0 ? (
         <p className="matches-panel__meta">{t('needsResult.clear')}</p>
       ) : (
-        <div className="ds-overview-attention">
+        <div className="pu-overview-attention">
           {items.slice(0, 5).map(({ match }) => {
             const homeName = sideLabel(match.home);
             const awayName = sideLabel(match.away);

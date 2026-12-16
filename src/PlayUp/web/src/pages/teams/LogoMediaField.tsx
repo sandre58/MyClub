@@ -1,18 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { uploadMedia } from '../../api';
-import { Field } from '../../design-system/components/Field';
-import { Upload } from '../../design-system/components/Upload';
-import { mediaContentUrl } from '../../design-system/mediaContentUrl';
+import { Field } from '@myclub/design-system';
+import { Upload } from '@myclub/design-system';
+import { mediaContentUrl } from '../../playup-ui/mediaContentUrl';
 import { MutationError } from '../../ui';
 
 type LogoMediaFieldProps = {
-  name: string;
   value: string | null;
   onChange: (logoMediaId: string | null) => void;
   disabled?: boolean;
   label: string;
-  primaryColor?: string | null;
 };
 
 /**
@@ -20,12 +18,10 @@ type LogoMediaFieldProps = {
  * Lives under pages/ — not design-system (API + i18n feature).
  */
 export function LogoMediaField({
-  name,
   value,
   onChange,
   disabled = false,
   label,
-  primaryColor = null,
 }: LogoMediaFieldProps) {
   const { t } = useTranslation('structure');
   const [uploading, setUploading] = useState(false);
@@ -76,10 +72,7 @@ export function LogoMediaField({
   return (
     <Field label={label}>
       <Upload
-        name={name}
         value={previewUrl}
-        primaryColor={primaryColor}
-        crestFallback={false}
         uploading={uploading}
         disabled={disabled}
         emptyLabel={t('logo.add')}

@@ -9,12 +9,12 @@ import {
   type CascadePlayedMatch,
   type CascadeReplaceRequest,
 } from '../../../api';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
+import { ConfirmDialog } from '@myclub/design-system';
 import type {
   StructureResolutionOccupant,
   StructureStageHubSummary,
 } from '../../../types';
-import { notify } from '../../../design-system/toastStore';
+import { notify } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { resolveLifecycleMutationMessage } from '../problems';

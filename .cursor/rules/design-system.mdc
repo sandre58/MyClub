@@ -1,6 +1,6 @@
 ---
 description: Play’Up design system evolution — foundations, playground, page CSS
-globs: src/PlayUp/web/**/*.{css,tsx,ts,md}
+globs: src/PlayUp/web/**/*.{css,tsx,ts,md}, src/DesignSystem/web/**/*.{css,tsx,ts,md}
 alwaysApply: false
 ---
 
@@ -23,11 +23,17 @@ Before shipping UI/CSS in Play’Up web, answer:
 
 ## DS boundary
 
-**In `design-system/`:** palettes, tokens, foundations, generic controls, reusable Play’Up visual primitives, icons.
+The design system is **application-agnostic** (several apps will use it).
 
-**Out of `design-system/`:** Media/API, feature i18n, page/route logic (adapters live under `pages/`).
+**In `DesignSystem/web/src/`:** default palette, tokens, generic foundations (`.ds-*`), generic controls, core icons, theme runtime. Imports only itself, `react`, `react-dom`, `lucide-react`.
 
-Do not invent `brand/`, `ui/`, or `design-system/product/` without an explicit decision.
+**In `app-theme/` (Play’Up):** brand + chrome primitives, font, numeric roles, domain colors (`--playup-*`).
+
+**In `playup-ui/` (Play’Up):** product visuals reused across pages — lockups, crest, matches, standings, overview, home; CSS classes `pu-*`.
+
+**Out of all three:** Media/API, feature i18n, page/route logic (adapters live under `pages/`).
+
+Core needs app input (links, theme key, marks)? Inject it (`LinkProvider`, `configureThemeStorage`, a `ReactNode` prop) — never import the app. Guard: `DesignSystem/web/src/boundary.contract.test.ts`.
 
 ## Dialog close
 
@@ -41,7 +47,7 @@ Specimens use real DS components only. `design-lab.css` = harness (layout/boards
 
 - New or changed semantic tokens (`--color-*`, spacing, radius, …)
 - New or changed foundations (`.ds-*` recipes)
-- New shared React primitives over foundations (`Status`, `TeamCrest`, …)
+- New shared React primitives over foundations (`Status`, `Select`, …) — or Play’Up primitives in `playup-ui/` (`TeamCrest`, `MatchRow`, …)
 - New shared icons meant for multiple surfaces
 
 **Not** DS evolution: copy/i18n, page composition/layout wiring, Read-driven prominence, one-off spacing tweaks that stay page-local.

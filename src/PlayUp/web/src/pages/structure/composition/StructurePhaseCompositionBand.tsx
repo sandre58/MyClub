@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { GradientSeparator } from '../../../design-system/components/GradientSeparator';
-import { PanelHead } from '../../../design-system/components/PanelHead';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { GradientSeparator } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   ArrowRightIcon,
   DrawPendingIcon,
@@ -12,7 +12,7 @@ import {
   PencilIcon,
   PlusIcon,
   TeamsIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type {
   CompetitionStatus,
   StageSchematic,

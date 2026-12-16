@@ -3,7 +3,7 @@
 // -----------------------------------------------------------------------
 
 import type { ReactNode } from 'react';
-import { ChevronDownIcon } from '../../../design-system/icons/shellIcons';
+import { ChevronDownIcon } from '../../../playup-ui/icons/shellIcons';
 
 export function SortiesWhoWhereFlow({
   sourceLabel,

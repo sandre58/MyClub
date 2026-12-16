@@ -8,14 +8,14 @@ import {
   PauseIcon,
   PlayIcon,
   UndoIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type {
   CompetitionStatus,
   StructureStageHubSummary,
   StructureStageLifecycleRevertCode,
 } from '../../../types';
-import { Alert } from '../../../design-system/components/Alert';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Alert } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import { EmptyState, PendingLabel } from '../../../ui';
 import {
   mutationPendingLabel,

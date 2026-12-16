@@ -4,9 +4,7 @@
  */
 
 .page.page--matches {
-  --matches-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink) 5%, transparent),
-    0 2px 10px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --matches-shadow: var(--shadow-raised);
 
   width: 100%;
   max-width: none;
@@ -40,7 +38,7 @@
   margin: 0;
   padding-bottom: var(--space-8);
   color: var(--color-text-primary);
-  font-size: 1rem;
+  font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   line-height: var(--leading-tight);
 }
@@ -140,7 +138,7 @@
 }
 
 .ds-root a.matches-link:hover {
-  color: color-mix(in srgb, var(--color-info) 80%, var(--color-ink));
+  color: var(--color-info-strong);
 }
 
 .matches-action {
@@ -158,7 +156,7 @@
 }
 
 .matches-action:hover:not(:disabled) {
-  color: color-mix(in srgb, var(--color-info) 80%, var(--color-ink));
+  color: var(--color-info-strong);
 }
 
 .matches-action:disabled {
@@ -198,7 +196,7 @@
 }
 
 .matches-band__chip--status {
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface));
+  background: var(--color-brand-soft);
   color: var(--color-brand);
 }
 

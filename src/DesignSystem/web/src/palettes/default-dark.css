@@ -1,0 +1,45 @@
+/*
+ * Default palette — dark content theme (workspace only), authored in OKLCH.
+ * Applied via [data-theme='dark'] on :root (early paint) and .ds-root.
+ *
+ * CONTENT primitives only — chrome (--primitive-chrome*) is theme-invariant
+ * and must never be overridden here. Applications override their brand in
+ * their own dark theme file, imported after this one.
+ */
+:root[data-theme='dark'],
+.ds-root[data-theme='dark'] {
+  --primitive-canvas: oklch(22.06% 0.0241 259.29);
+  --primitive-surface: oklch(25.46% 0.0273 259.98);
+  --primitive-surface-secondary: oklch(29.87% 0.0307 258.33);
+  --primitive-surface-raised: oklch(28.7% 0.0288 259.1);
+  --primitive-ink: oklch(94.27% 0.0129 266.7);
+  --primitive-text-primary: oklch(94.27% 0.0129 266.7);
+  --primitive-text-secondary: oklch(73.63% 0.0266 263.29);
+  --primitive-border: oklch(33.8% 0.0298 258.35);
+  --primitive-border-strong: oklch(39.84% 0.0307 257.68);
+  --primitive-border-control: oklch(56.61% 0.0328 259.56);
+
+  --primitive-brand: oklch(78.53% 0.1041 274.71);
+  --primitive-brand-hover: oklch(86.99% 0.0622 274.04);
+  --primitive-brand-deep: oklch(45.68% 0.2146 277.02);
+  --primitive-brand-bright: oklch(78.53% 0.1041 274.71);
+  --primitive-brand-fill: oklch(51.06% 0.2301 276.97);
+  --primitive-brand-fill-hover: oklch(45.68% 0.2146 277.02);
+  --primitive-focus: oklch(78.53% 0.1041 274.71);
+  --primitive-on-brand: oklch(100% 0 0);
+
+  --primitive-live: oklch(77.29% 0.1535 163.22);
+  --primitive-success: oklch(71.21% 0.1166 157.31);
+  --primitive-attention: oklch(78.49% 0.1415 86.85);
+  --primitive-error: oklch(71.37% 0.1512 17.65);
+  --primitive-info: oklch(72.8% 0.1019 238.74);
+  --primitive-on-ink: oklch(22.06% 0.0241 259.29);
+
+  --primitive-shadow: color-mix(in srgb, oklch(0% 0 0) 48%, transparent);
+  --primitive-shadow-soft: color-mix(in srgb, oklch(0% 0 0) 24%, transparent);
+  --primitive-workspace-edge: color-mix(in srgb, oklch(94.27% 0.0129 266.7) 12%, transparent);
+  --primitive-scrim: color-mix(in srgb, oklch(0% 0 0) 60%, transparent);
+  --primitive-tone-soft: 18%;
+  --primitive-tone-border: 45%;
+  --primitive-tone-strong: 80%;
+}

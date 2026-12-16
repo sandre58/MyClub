@@ -14,14 +14,14 @@ import {
   removeDeclaredParticipation,
   setDeclaredParticipationJerseyNumber,
 } from '../../api';
-import { Field } from '../../design-system/components/Field';
+import { Field } from '@myclub/design-system';
 import { queryKeys } from '../../queryKeys';
 import {
   CheckIcon,
   PlusIcon,
   TrashIcon,
-} from '../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../playup-ui/icons/shellIcons';
 import {
   EmptyState,
   ErrorState,

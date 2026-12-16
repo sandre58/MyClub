@@ -18,8 +18,8 @@
 .structure-occupancy-meter__track {
   display: block;
   height: 0.45rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink) 8%, var(--color-surface));
+  border-radius: var(--radius-round);
+  background: var(--color-overlay-hover);
   overflow: hidden;
 }
 
@@ -63,7 +63,7 @@
 }
 
 .structure-occupancy-meter--short .structure-occupancy-meter__label {
-  color: color-mix(in srgb, var(--color-attention) 75%, var(--color-ink));
+  color: var(--color-attention-strong);
 }
 
 .structure-occupancy-meter--exact .structure-occupancy-meter__label {
@@ -479,7 +479,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.02em;
-  font-size: 1.875rem;
+  font-size: var(--text-display);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -566,7 +566,7 @@
 }
 
 .structure-operational-strip__message[data-kind='attention'] .structure-operational-strip__message-text {
-  color: color-mix(in srgb, var(--color-attention) 84%, var(--color-ink));
+  color: var(--color-attention-strong);
 }
 
 .structure-operational-strip__message[data-kind='danger'] .structure-operational-strip__message-text {
@@ -660,12 +660,12 @@
     left: 14%;
     right: 14%;
     height: var(--border-width);
-    border-radius: 999px;
+    border-radius: var(--radius-round);
     background: linear-gradient(
       to right,
       transparent 0%,
-      color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 22%,
-      color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 78%,
+      var(--color-brand-border) 22%,
+      var(--color-brand-border) 78%,
       transparent 100%
     );
   }
@@ -718,14 +718,14 @@
 
 .structure-schematic-viewport .schematic-slot:not(.schematic-slot--empty):not(.schematic-slot--ghost) {
   border-style: solid;
-  border-color: color-mix(in srgb, var(--color-brand) 40%, var(--color-border));
-  background: color-mix(in srgb, var(--color-surface-secondary) 40%, var(--color-surface));
+  border-color: var(--color-brand-border);
+  background: var(--color-surface-subtle);
 }
 
 .structure-schematic-viewport .schematic-slot--empty {
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--color-border) 80%, var(--color-brand));
-  background: color-mix(in srgb, var(--color-surface-secondary) 80%, var(--color-surface));
+  border-color: var(--color-brand-border);
+  background: var(--color-surface-subtle);
 }
 
 .structure-operational-gauge__readiness {
@@ -738,7 +738,7 @@
 }
 
 .structure-operational-gauge .structure-operational-gauge__readiness {
-  gap: 0.35rem;
+  gap: var(--space-4);
 }
 
 .structure-operational-gauge__ratio {
@@ -810,7 +810,7 @@
 
 .structure-overflow-menu__item--destructive:hover:not(:disabled),
 .structure-overflow-menu__item--destructive:focus-visible:not(:disabled) {
-  background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+  background: var(--color-error-soft);
 }
 
 .structure-overflow-menu__leading {

@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { ChevronDownIcon } from '../../../design-system/icons/shellIcons';
+import { ChevronDownIcon } from '../../../playup-ui/icons/shellIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import { CupMatchProductionRoundLines } from './CupMatchProductionRoundLines';
 import { cupMatchProductionShowsPerRoundBreakdown } from './cupMatchProductionPresentation';

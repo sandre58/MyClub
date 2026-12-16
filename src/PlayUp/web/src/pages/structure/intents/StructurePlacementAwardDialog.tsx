@@ -10,24 +10,24 @@ import {
   fetchStageOverview,
   replaceStagePlacementAwardRules,
 } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { DropDownButton } from '../../../design-system/components/DropDownButton';
-import { InputNumber } from '../../../design-system/components/InputNumber';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Alert } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { DropDownButton } from '@myclub/design-system';
+import { InputNumber } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
   EmptySelectionIcon,
   PlusIcon,
   StructureIcon,
   TrashIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
-import { ToastToneIcon } from '../../../design-system/icons/toastIcons';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
+} from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
+import { ToastToneIcon } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
 import type {
   StructureStageHubSummary,

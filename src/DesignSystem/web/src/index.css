@@ -1,0 +1,55 @@
+/*
+ * Design system — tokens, default palette and generic foundations.
+ * Application-agnostic: no product vocabulary, brand or routing here.
+ * An app imports this file, then its theme (brand, chrome, font), then its
+ * own recipes (e.g. src/playup.css).
+ *
+ * Scoped primarily to `.ds-root`; token sheets also expose the public API on
+ * `:root` so early paint / admin chrome can consume the same SoT (no ladder in
+ * `src/index.css`).
+ * Components and pages must not read `--primitive-*` ; semantic tokens are the API.
+ *
+ * Semantic token budget: 96 / ceiling 100 (raised from 70 on 2026-12-15 for tone
+ *   recipes, overlays and raised surfaces; app numeric roles moved to app themes)
+ *   color 58 (see tokens/colors.css) · spacing 7 · geometry 11 · typography 13 · density 4 · motion 3
+ * Shell geometry (--shell-*) lives on .ds-root in foundations/shell.css.
+ * Icon size tokens live in foundations/icons.css (not counted in the color budget).
+ */
+
+@import './palettes/default.css';
+@import './palettes/default-dark.css';
+@import './tokens/colors.css';
+@import './tokens/typography.css';
+@import './tokens/spacing.css';
+@import './tokens/geometry.css';
+@import './tokens/density.css';
+@import './tokens/motion.css';
+@import './foundations/base.css';
+@import './foundations/typography.css';
+@import './foundations/numbers.css';
+@import './foundations/surfaces.css';
+@import './foundations/selectable-tile.css';
+@import './foundations/dialog.css';
+@import './foundations/popover.css';
+@import './foundations/tooltip.css';
+@import './foundations/toast.css';
+@import './foundations/focus.css';
+@import './foundations/states.css';
+@import './foundations/status.css';
+@import './foundations/chips.css';
+@import './foundations/icons.css';
+@import './foundations/actions.css';
+@import './foundations/dropdown-button.css';
+@import './foundations/selection-bar.css';
+@import './foundations/controls.css';
+@import './foundations/forms.css';
+@import './foundations/shell.css';
+@import './foundations/panels.css';
+@import './foundations/page-head.css';
+@import './foundations/interactive-row.css';
+@import './foundations/links.css';
+@import './foundations/meter.css';
+@import './foundations/ratio-message-gauge.css';
+@import './foundations/feedback.css';
+@import './foundations/visually-hidden.css';
+@import './foundations/scrollbars.css';

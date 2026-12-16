@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   HourglassIcon,
   ListMinusIcon,
@@ -11,8 +11,8 @@ import {
   StructureIssueIcon,
   UnconfirmableIcon,
   WithdrawIcon,
-} from '../../../design-system/icons/contentIcons';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+} from '../../../playup-ui/icons/contentIcons';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import type { StructureResolutionOccupant } from '../../../types';
 import {
   isDefinitivelyUnconfirmed,

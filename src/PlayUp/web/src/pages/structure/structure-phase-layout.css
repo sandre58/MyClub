@@ -7,8 +7,8 @@
 /* Inset work zones inside the flat fiche shell */
 .structure-fiche--flat .structure-phase-tile:not(.structure-phase-tile--schematic) {
   padding: var(--space-12);
-  background: color-mix(in srgb, var(--color-surface-secondary) 65%, var(--color-surface));
-  border: var(--border-width) solid color-mix(in srgb, var(--color-border) 42%, transparent);
+  background: var(--color-surface-subtle);
+  border: var(--border-width) solid var(--color-border-subtle);
   border-radius: var(--radius-control);
   box-shadow: none;
 }
@@ -457,8 +457,8 @@
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 22%,
-      color-mix(in srgb, var(--color-brand) 18%, var(--color-border)) 78%,
+      var(--color-brand-border) 22%,
+      var(--color-brand-border) 78%,
       transparent 100%
     );
   }
@@ -731,7 +731,7 @@
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.05em;
-  font-size: 0.625rem;
+  font-size: var(--text-caption);
 }
 
 .structure-feed-group__phase-head {
@@ -927,7 +927,7 @@
 
 .structure-composition-qualifiers__status-chip--resolved {
   color: var(--color-text-primary);
-  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
+  background: var(--color-success-soft);
 }
 
 .structure-composition-qualifiers__status-chip--pending {
@@ -1171,6 +1171,7 @@
 
 .structure-phase-match-tile__cup-round-name.ds-ratio-message-gauge__ratio-caption {
   align-self: center;
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- same size as the .ds-ratio-message-gauge--compact caption */
   font-size: 0.525rem;
   letter-spacing: 0.05em;
   text-align: start;
@@ -1252,7 +1253,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
   min-width: 0;
   text-align: center;
 }
@@ -1261,7 +1262,7 @@
   font-size: var(--text-meta);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-tight);
-  color: color-mix(in srgb, currentColor 80%, transparent);
+  opacity: 0.8;
 }
 
 .structure-operational-strip__production-actions--tile-dual {

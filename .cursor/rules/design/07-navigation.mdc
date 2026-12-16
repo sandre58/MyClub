@@ -38,4 +38,4 @@ alwaysApply: false
   (`data-nav-ready`); in-viewport expand still animates. No bottom tab bar.
 - Classes: `ds-shell-rail`, `ds-shell-header`, `ds-shell-workspace` in
   `foundations/shell.css`.
-- Nav icons: `design-system/icons/shellIcons.tsx`.
+- Nav icons: `playup-ui/icons/shellIcons.tsx`.

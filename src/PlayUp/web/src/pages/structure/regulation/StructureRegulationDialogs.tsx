@@ -2,21 +2,18 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { replaceStageDrawRules } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { Field } from '../../../design-system/components/Field';
-import { InputNumber } from '../../../design-system/components/InputNumber';
-import { SwitchPanel } from '../../../design-system/components/SwitchPanel';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useSyncWhen } from '../../../design-system/useRenderSync';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
-import {
-  RandomIcon,
-  CheckIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
+import { Alert } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { ChoiceTile } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { InputNumber } from '@myclub/design-system';
+import { SwitchPanel } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useSyncWhen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
+import { RandomIcon, CheckIcon } from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { MutationError, PendingLabel } from '../../../ui';
 import type {
   StructureStageHubSummary,

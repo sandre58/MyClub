@@ -1,10 +1,14 @@
 ---
 description: Play'Up brand elements — lockup PNG, wordmark, arrow, angle, gradient
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
 # Brand
+
+Brand is an **application** concern: everything below lives in `app-theme/`
+(palette, face) and `playup-ui/` (lockups, `TrendIcon`). The design system
+ships a neutral default brand that each app overrides.
 
 ## Elements
 
@@ -25,7 +29,7 @@ alwaysApply: false
 
 ## Angle system — **12° (arbitrated 2026-09-01)**
 
-12° remains for `TrendIcon` and `--brand-skew` only.
+12° remains for `TrendIcon` only (`data-skew`, `playup-ui/foundations/brand.css`).
 **Not** the rail current indicator (straight bar, Shell A 2026-09-02).
 **Not** a logo / wordmark skew — lockups are rasters.
 

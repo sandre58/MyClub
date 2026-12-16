@@ -2,25 +2,25 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError, applyStageTieFormatEdits } from '../../api';
-import { Alert } from '../../design-system/components/Alert';
-import { ConfirmDialog } from '../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../design-system/components/Dialog';
-import { Field } from '../../design-system/components/Field';
-import { SwitchPanel } from '../../design-system/components/SwitchPanel';
-import { ToggleButtonGroup } from '../../design-system/components/ToggleButtonGroup';
-import { Tooltip } from '../../design-system/components/Tooltip';
+import { Alert } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { SwitchPanel } from '@myclub/design-system';
+import { ToggleButtonGroup } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
   ConfrontationIcon,
-} from '../../design-system/icons/contentIcons';
+} from '../../playup-ui/icons/contentIcons';
 import {
   AttentionIcon,
   CloseIcon,
   RegulationNavIcon,
-} from '../../design-system/icons/shellIcons';
-import { useClearMutationsOnOpen } from '../../design-system/useClearMutationsOnOpen';
-import { useSyncWhen } from '../../design-system/useRenderSync';
-import { useDiscardConfirm } from '../../design-system/useDiscardConfirm';
+} from '../../playup-ui/icons/shellIcons';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useSyncWhen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import { MutationError, PendingLabel } from '../../ui';
 import type {
   StructureConfrontationSegment,

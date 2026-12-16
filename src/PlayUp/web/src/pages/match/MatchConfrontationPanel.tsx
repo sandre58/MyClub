@@ -66,7 +66,7 @@ export function MatchConfrontationPanel({
               {confrontationLegRowLabel(leg.legIndex, t)}
             </span>
             {leg.score ? (
-              <span className="match-detail__confrontation-leg-score ds-num-row-score">
+              <span className="match-detail__confrontation-leg-score pu-num-row-score">
                 {formatScore(leg.score)}
                 {leg.resultType && leg.resultType !== 'Played' ? (
                   <span className="match-detail__confrontation-leg-result">
@@ -108,7 +108,7 @@ export function MatchConfrontationPanel({
                 })
               : t('detail.confrontation.aggregateHeading')}
           </p>
-          <p className="match-detail__confrontation-cumul ds-num-row-score">
+          <p className="match-detail__confrontation-cumul pu-num-row-score">
             {firstName}{' '}
             <span className="ds-num">{aggregate.firstEntryGoals}</span>
             <span

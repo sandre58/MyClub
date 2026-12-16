@@ -3,12 +3,12 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { fetchStructureView } from '../../api';
-import { Alert } from '../../design-system/components/Alert';
-import { Chip, type ChipTone } from '../../design-system/components/Chip';
-import { FormSection } from '../../design-system/components/FormSection';
-import { PageHead } from '../../design-system/components/PageHead';
-import { Tooltip } from '../../design-system/components/Tooltip';
-import { TextLink } from '../../design-system/components/TextLink';
+import { Alert } from '@myclub/design-system';
+import { Chip, type ChipTone } from '@myclub/design-system';
+import { FormSection } from '@myclub/design-system';
+import { PageHead } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { TextLink } from '@myclub/design-system';
 import {
   AggregateIcon,
   ArrowRightIcon,
@@ -27,8 +27,8 @@ import {
   StandingRulesIcon,
   TimerIcon,
   TrophyIcon,
-} from '../../design-system/icons/contentIcons';
-import { ClockIcon, PinIcon } from '../../design-system/icons/metaIcons';
+} from '../../playup-ui/icons/contentIcons';
+import { ClockIcon, PinIcon } from '../../playup-ui/icons/metaIcons';
 import { queryKeys } from '../../queryKeys';
 import {
   ErrorState,

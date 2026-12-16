@@ -10,9 +10,9 @@ import {
   SidebarCollapseIcon,
   SidebarExpandIcon,
   TeamsNavIcon,
-} from '../design-system/icons/shellIcons';
-import { PlayUpLockupMark } from '../design-system/PlayUpLockupMark';
-import { PlayUpWordmark } from '../design-system/PlayUpWordmark';
+} from '../playup-ui/icons/shellIcons';
+import { PlayUpLockupMark } from '../playup-ui/PlayUpLockupMark';
+import { PlayUpWordmark } from '../playup-ui/PlayUpWordmark';
 import {
   resolveActiveDestination,
   shellDestinationHrefs,
@@ -20,7 +20,7 @@ import {
   type ShellDestinationKey,
 } from './shellDestinations';
 import { useShellCompetitionContext } from './useShellCompetitionContext';
-import { Tooltip } from '../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 
 type ShellSidebarProps = {
   collapsed: boolean;

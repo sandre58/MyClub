@@ -1,7 +1,7 @@
 import { labRounds, labStandings } from './labData';
 import { Crest, MatchRow, PanelHead } from './LabShared';
-import { TrendIcon } from '../design-system/TrendIcon';
-import { StandingsLegend } from '../design-system/components/StandingsLegend';
+import { TrendIcon } from '../playup-ui/TrendIcon';
+import { StandingsLegend } from '../playup-ui/components/StandingsLegend';
 
 /**
  * Standings — sports consultation. Legitimate grid (gate passed):
@@ -24,7 +24,7 @@ export function LabStandings() {
         <PanelHead title="Classement général" aside="Mis à jour à l’instant" />
 
         <StandingsLegend
-          className="ds-standings-legend--spaced"
+          className="pu-standings-legend--spaced"
           items={[
             {
               label: 'Qualification tournoi régional',
@@ -34,8 +34,8 @@ export function LabStandings() {
           ]}
         />
 
-        <div className="ds-standings-wrap">
-          <table className="ds-standings">
+        <div className="pu-standings-wrap">
+          <table className="pu-standings">
             <thead>
               <tr>
                 <th scope="col" aria-label="Rang" />
@@ -56,13 +56,13 @@ export function LabStandings() {
                 <tr key={row.team.id} data-zone={row.zone} data-rank={row.rank}>
                   <td className="rank ds-num">{row.rank}</td>
                   <td className="team">
-                    <span className="ds-standings__team">
+                    <span className="pu-standings__team">
                       <Crest team={row.team} />
-                      <span className="ds-standings__team-name">
+                      <span className="pu-standings__team-name">
                         {row.team.name}
                       </span>
                       {row.penalty ? (
-                        <span className="ds-standings-penalty">
+                        <span className="pu-standings-penalty">
                           Pénalité −{row.penalty} pt
                         </span>
                       ) : null}
@@ -78,7 +78,7 @@ export function LabStandings() {
                   <td className="ds-num">
                     {row.goalDiff > 0 ? `+${row.goalDiff}` : row.goalDiff}
                   </td>
-                  <td className="pts ds-num ds-num-pts">{row.points}</td>
+                  <td className="pts ds-num pu-num-pts">{row.points}</td>
                 </tr>
               ))}
             </tbody>
@@ -107,7 +107,7 @@ export function LabStandings() {
 
         <section className="ds-panel">
           <PanelHead title="Règlement du classement" />
-          <p className="ds-overview-situation__label">
+          <p className="pu-overview-situation__label">
             Victoire <strong className="ds-num">3 pts</strong> · nul{' '}
             <strong className="ds-num">1 pt</strong> · défaite{' '}
             <strong className="ds-num">0 pt</strong>. Départage : différence de

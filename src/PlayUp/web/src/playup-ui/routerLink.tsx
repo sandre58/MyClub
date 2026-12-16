@@ -1,0 +1,13 @@
+import { Link } from 'react-router-dom';
+import type { DsLinkRenderer } from '@myclub/design-system';
+
+/** Play'Up wiring: design-system links navigate with react-router. */
+export const renderRouterLink: DsLinkRenderer = ({
+  to,
+  className,
+  children,
+}) => (
+  <Link className={className} to={to}>
+    {children}
+  </Link>
+);

@@ -1,0 +1,9 @@
+/*
+ * Numbers — tabular figures for every count, ratio and score.
+ * Applications add their own numeric display roles on top.
+ */
+
+.ds-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}

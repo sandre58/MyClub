@@ -8,15 +8,15 @@ import {
   removeCompetitionStage,
   replaceCupShape,
 } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { Field } from '../../../design-system/components/Field';
-import { TextInput } from '../../../design-system/components/TextInput';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useSyncWhen } from '../../../design-system/useRenderSync';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
+import { Alert } from '@myclub/design-system';
+import { ChoiceTile } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { TextInput } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useSyncWhen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import {
   ChampionshipFormatIcon,
   CupFormatIcon,
@@ -26,8 +26,8 @@ import {
   StructureIcon,
   SwissFormatIcon,
   TrashIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';

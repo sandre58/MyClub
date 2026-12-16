@@ -1,18 +1,23 @@
 /*
  * Play'Up admin layout — shared forms, stacks, lists.
  *
- * Visual tokens: design-system/tokens/* (imported below).
+ * Visual tokens: @myclub/design-system tokens (imported below).
  * This file keeps global reset + shared admin chrome classes only —
  * no concurrent spacing / radius / type / color ladder.
  * Layout helpers live in page-local CSS under pages/.
  */
 
-@import './design-system/palettes/slate.css';
-@import './design-system/tokens/colors.css';
-@import './design-system/tokens/typography.css';
-@import './design-system/tokens/spacing.css';
-@import './design-system/tokens/geometry.css';
-@import './design-system/tokens/motion.css';
+@import '@myclub/design-system/palettes/default.css';
+@import '@myclub/design-system/palettes/default-dark.css';
+@import './app-theme/palettes/slate.css';
+@import './app-theme/palettes/slate-dark.css';
+@import '@myclub/design-system/tokens/colors.css';
+@import '@myclub/design-system/tokens/typography.css';
+@import '@myclub/design-system/tokens/spacing.css';
+@import '@myclub/design-system/tokens/geometry.css';
+@import '@myclub/design-system/tokens/motion.css';
+@import './app-theme/typography.css';
+@import './app-theme/domain.css';
 
 *,
 *::before,

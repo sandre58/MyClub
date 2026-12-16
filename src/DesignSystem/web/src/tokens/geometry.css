@@ -1,0 +1,18 @@
+/*
+ * Low geometry. No pill radius, no decorative page shadow, no radius-lg ladder.
+ * Exposed on :root + .ds-root (same SoT as product).
+ */
+:root,
+.ds-root {
+  --radius-control: 6px; /* buttons, fields, chips (arbitrated 2026-12-16) */
+  --radius-panel: 8px; /* panels, dialogs, popovers */
+  --radius-round: 999px; /* fully rounded: pills, dots, switch, scrollbar thumb */
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-extent: calc(var(--focus-ring-offset) + var(--focus-ring-width));
+  --shadow-page: none;
+  --shadow-overlay: 0 4px 12px var(--color-shadow);
+  --shadow-raised: 0 1px 2px var(--color-shadow-soft), 0 2px 10px var(--color-shadow-soft);
+  --scrollbar-size: 12px;
+}

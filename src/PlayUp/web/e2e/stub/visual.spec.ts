@@ -52,7 +52,7 @@ test.describe('Visual baselines', () => {
     await settleVisualSurface(page);
 
     await expect(page).toHaveScreenshot('design-lab.png', {
-      mask: [page.locator('.ds-live-dot')],
+      mask: [page.locator('.pu-live-dot')],
     });
   });
 
@@ -64,7 +64,7 @@ test.describe('Visual baselines', () => {
     await settleVisualSurface(page);
 
     await expect(page).toHaveScreenshot('foundations.png', {
-      mask: [page.locator('.ds-live-dot')],
+      mask: [page.locator('.pu-live-dot')],
     });
   });
 });

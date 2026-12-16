@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { clearToasts, notify } from '../design-system/toastStore';
+import { clearToasts, notify } from '@myclub/design-system';
 import {
   CheckIcon,
   PlusIcon,
   TrashIcon,
-} from '../design-system/icons/contentIcons';
-import { CloseIcon } from '../design-system/icons/shellIcons';
+} from '../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../playup-ui/icons/shellIcons';
 
 /**
  * Design Lab — interactive Toast demos (tones, stack, sticky-ish error).

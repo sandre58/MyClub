@@ -4,8 +4,8 @@ import {
   GroupsFormatIcon,
   StructureIcon,
   SwissFormatIcon,
-} from '../../design-system/icons/contentIcons';
-import type { IconSize } from '../../design-system/icons/Icon';
+} from '../../playup-ui/icons/contentIcons';
+import type { IconSize } from '@myclub/design-system';
 import type { StructureFormatKind } from '../../types';
 
 export function StageFormatGlyph({

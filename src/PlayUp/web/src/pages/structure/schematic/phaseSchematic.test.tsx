@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { TOOLTIP_DELAY_OPEN_MS } from '../../../design-system/components/Tooltip';
+import { TOOLTIP_DELAY_OPEN_MS } from '@myclub/design-system';
 import i18n from '../../../i18n';
 import type {
   StageSchematic,

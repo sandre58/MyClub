@@ -12,31 +12,31 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSyncWhen } from '../../design-system/useRenderSync';
+import { useSyncWhen } from '@myclub/design-system';
 import {
   addDeclaredMember,
   removeDeclaredMember,
   removeDeclaredMembers,
   renameDeclaredMember,
 } from '../../api';
-import { SelectionBar } from '../../design-system/components/SelectionBar';
-import { ConfirmDialog } from '../../design-system/components/ConfirmDialog';
-import { Alert } from '../../design-system/components/Alert';
-import { Tooltip } from '../../design-system/components/Tooltip';
-import { TeamCrest } from '../../design-system/TeamCrest';
+import { SelectionBar } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Alert } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
 import {
   ChevronDownIcon,
   CloseIcon,
   SidebarCollapseIcon,
-} from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/shellIcons';
 import {
   CheckIcon,
   PencilIcon,
   PersonIcon,
   PlusIcon,
   TrashIcon,
-} from '../../design-system/icons/contentIcons';
-import { useClearMutationsOnOpen } from '../../design-system/useClearMutationsOnOpen';
+} from '../../playup-ui/icons/contentIcons';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { queryKeys } from '../../queryKeys';
 import { EntryStatusBadge, MutationError } from '../../ui';
 import {

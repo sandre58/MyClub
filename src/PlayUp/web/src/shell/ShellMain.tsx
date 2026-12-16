@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Toaster } from '../design-system/components/Toaster';
+import { Toaster } from '@myclub/design-system';
 
 /**
  * Primary content viewport. Pages keep their own `<main id="main">` landmark.

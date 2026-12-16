@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { type ComponentType, lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from './AppLayout';
-import { WaitMark } from './design-system/components/WaitMark';
+import { WaitMark } from './playup-ui/components/WaitMark';
 import { HomePage } from './pages/HomePage';
 
 function lazyNamedPage<

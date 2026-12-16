@@ -1,6 +1,6 @@
 ---
 description: Play'Up data display — scores, standings, trends, matchdays, counters
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 

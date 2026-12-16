@@ -1,9 +1,9 @@
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation } from 'react-router-dom';
-import '../design-system/fonts';
-import '../design-system/index.css';
-import { useDismissLayer } from '../design-system/useDismissLayer';
+import '../app-theme/fonts';
+import '../playup.css';
+import { useDismissLayer } from '@myclub/design-system';
 import './shell.css';
 import { AttentionDrawer } from './AttentionDrawer';
 import { PageErrorBoundary } from './PageErrorBoundary';
@@ -11,10 +11,10 @@ import { ShellHeader } from './ShellHeader';
 import { ShellMain } from './ShellMain';
 import { ShellSidebar } from './ShellSidebar';
 import { SHELL_ATTENTION_DRAWER_PANEL_ID } from './shellIds';
-import { useThemeRoot } from '../theme/useThemeRoot';
+import { useThemeRoot } from '@myclub/design-system';
 import { useShellChromeMotion } from './useShellChromeMotion';
 import { useShellViewport } from './useShellViewport';
-import { WaitMark } from '../design-system/components/WaitMark';
+import { WaitMark } from '../playup-ui/components/WaitMark';
 
 const sidebarCollapsedStorageKey = 'playup:shell:sidebar-collapsed';
 

@@ -1,0 +1,19 @@
+/*
+ * Play'Up theme — Slate, dark. Brand only: dark neutrals and tones come from
+ * the design-system default dark palette; chrome never changes with theme.
+ *
+ * brand (text, links) is light for ≥ 4.5:1 on dark surfaces; brand-fill is
+ * deeper so white on-brand text keeps ≥ 4.5:1 on primary buttons.
+ */
+:root[data-theme='dark'],
+.ds-root[data-theme='dark'],
+.ds-root[data-palette='slate'][data-theme='dark'] {
+  --primitive-brand: oklch(74% 0.12 255);
+  --primitive-brand-hover: oklch(80% 0.1 255);
+  --primitive-brand-deep: oklch(57.21% 0.1349 250.72);
+  --primitive-brand-bright: oklch(74.98% 0.1117 245.13);
+  --primitive-brand-fill: oklch(52% 0.16 255);
+  --primitive-brand-fill-hover: oklch(48% 0.15 255);
+  --primitive-focus: oklch(74% 0.12 255);
+  --primitive-on-brand: oklch(100% 0 0);
+}

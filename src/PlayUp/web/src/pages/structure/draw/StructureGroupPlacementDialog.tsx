@@ -11,21 +11,21 @@ import {
   replaceEntryInGroup,
   setGroupEntries,
 } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { Tooltip } from '../../../design-system/components/Tooltip';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../../design-system/components/Dialog';
+import { Alert } from '@myclub/design-system';
+import { ChoiceTile } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
 import {
   CheckIcon,
   EmptySelectionIcon,
   ListChecksIcon,
-} from '../../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../../design-system/icons/shellIcons';
-import { TeamCrest } from '../../../design-system/TeamCrest';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
-import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
+} from '../../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
+import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import type {
   SchematicCase,
   StructureEntry,

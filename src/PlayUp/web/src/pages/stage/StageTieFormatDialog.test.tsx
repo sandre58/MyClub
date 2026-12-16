@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, applyStageTieFormatEdits } from '../../api';
-import { notify } from '../../design-system/toastStore';
+import { notify } from '@myclub/design-system';
 import i18n from '../../i18n';
 import enRegulation from '../../i18n/locales/en/regulation.json';
 import enStructure from '../../i18n/locales/en/structure.json';
@@ -22,7 +22,8 @@ vi.mock('../../api', async (importOriginal) => {
   };
 });
 
-vi.mock('../../design-system/toastStore', () => ({
+vi.mock('@myclub/design-system', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@myclub/design-system')>()),
   notify: {
     success: vi.fn(),
     attention: vi.fn(),

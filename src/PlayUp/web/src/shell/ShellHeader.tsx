@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { fetchNeedsAttention } from '../api';
-import { TeamCrest } from '../design-system/TeamCrest';
+import { TeamCrest } from '../playup-ui/TeamCrest';
 import {
   AttentionBellIcon,
   CloseIcon,
   SidebarExpandIcon,
-} from '../design-system/icons/shellIcons';
+} from '../playup-ui/icons/shellIcons';
 import { queryKeys } from '../queryKeys';
 import type { CompetitionStatus } from '../types';
 import { CompetitionStatusBadge } from '../ui';
@@ -17,7 +17,7 @@ import { formatCompetitionPeriod } from './competitionPeriod';
 import { PreferencesMenu } from './PreferencesMenu';
 import { useShellCompetitionContext } from './useShellCompetitionContext';
 import type { ShellViewport } from './useShellViewport';
-import { Tooltip } from '../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   presentableAttentionCount,
   presentableAttentionSituations,

@@ -7,15 +7,15 @@ import {
   removeRecordedGoal,
   setRunningScore,
 } from '../../api';
-import { Field } from '../../design-system/components/Field';
-import { PanelHead } from '../../design-system/components/PanelHead';
+import { Field } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
 import {
   CheckIcon,
   PencilIcon,
   PlusIcon,
   TrashIcon,
-} from '../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../design-system/icons/shellIcons';
+} from '../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../playup-ui/icons/shellIcons';
 import { EmptyState, MutationError, PendingLabel } from '../../ui';
 import type {
   DeclaredParticipation,
@@ -179,12 +179,12 @@ export function MatchGoalsPanel({ match }: { match: MatchDetail }) {
           {t('goals.emptyBody')}
         </EmptyState>
       ) : (
-        <div className="ds-match-timeline">
+        <div className="pu-match-timeline">
           {goals.map((goal) => (
             <div key={goal.goalId}>
-              <div className="ds-match-timeline__row" data-kind="goal">
+              <div className="pu-match-timeline__row" data-kind="goal">
                 <span
-                  className="ds-match-timeline__minute ds-num"
+                  className="pu-match-timeline__minute ds-num"
                   aria-hidden="true"
                 >
                   ·

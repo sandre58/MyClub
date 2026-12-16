@@ -21,7 +21,7 @@
 }
 
 .shell-header .shell-preferences__trigger:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-on-chrome) 8%, transparent);
+  background: var(--shell-rail-wash-hover);
 }
 
 /* Content chrome on shared `.ds-popover` surface (gap from `.ds-popover`). */
@@ -35,7 +35,7 @@
 }
 
 /* Home: pin to top-right of the home root (no shell header). */
-.ds-home > .shell-preferences--home {
+.pu-home > .shell-preferences--home {
   position: absolute;
   top: var(--space-16);
   right: var(--space-16);

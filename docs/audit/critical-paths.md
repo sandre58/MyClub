@@ -41,7 +41,7 @@ Stability, applied in that spec and in `playwright.config.ts` (project `visual`)
 
 - `prefers-reduced-motion`, CSS animations and transitions forced off, caret hidden, scrollbars hidden
 - `document.fonts.ready` plus IBM Plex Sans 400/600/700 loaded before the shot
-- mask on `.ds-live-dot` (live pulse)
+- mask on `.pu-live-dot` (live pulse)
 - `animations: 'disabled'`, `scale: 'css'`, `maxDiffPixelRatio: 0.02` (per-pixel color threshold stays the Playwright default, 0.2)
 
 Reference files are the **Linux** snapshots (`*-visual-linux.png`) produced with the Chromium that `npx playwright install --with-deps chromium` installs on ubuntu after `npm ci` in `src/PlayUp/web` (the CI `web` job; Playwright version pinned in `package.json` / `package-lock.json`). Commit those files. Do not commit macOS or Windows snapshots; they will not match CI.

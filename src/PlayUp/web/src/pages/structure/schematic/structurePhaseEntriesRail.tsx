@@ -2,15 +2,15 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // Population (Équipes) rail — affectation list + cardinality meter.
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   EmptySelectionIcon,
   PencilIcon,
   PlusIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
 import { StructurePhaseTeamLine } from '../composition/StructurePhaseTeamLine';
-import { entryCellListItemClassName } from '../../../design-system/components/entryCellListItemClassName';
+import { entryCellListItemClassName } from '../../../playup-ui/components/entryCellListItemClassName';
 import { EmptyState } from '../../../ui';
 import type {
   StageSchematic,

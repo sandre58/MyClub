@@ -2,8 +2,8 @@ import {
   IncompleteStageIssueIcon,
   OverviewAttentionIcon,
   StructureIssueIcon,
-} from '../../../design-system/icons/contentIcons';
-import type { IconSize } from '../../../design-system/icons/Icon';
+} from '../../../playup-ui/icons/contentIcons';
+import type { IconSize } from '@myclub/design-system';
 import type { StructureDiagnosticTone } from './structureDiagnosticPresentation';
 
 export function StructureDiagnosticIssueIcon({

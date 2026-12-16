@@ -1,6 +1,6 @@
 ---
 description: Play'Up icon style and usage rules
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
@@ -10,7 +10,7 @@ alwaysApply: false
 
 - Lucide-compatible stroke icons, 24×24 grid, `stroke-width: 2`,
   `currentColor`, monocolor. Always through the `Icon` wrapper
-  (`design-system/icons/Icon.tsx`), sizes `sm/md/lg`.
+  (`DesignSystem/web/src/icons/Icon.tsx`), sizes `sm/md/lg`.
 
 ## The rule
 

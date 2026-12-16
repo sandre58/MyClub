@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlreadyPlacedStatus } from '../../../design-system/components/Status';
-import { TeamCrest } from '../../../design-system/TeamCrest';
+import { AlreadyPlacedStatus } from '../../../playup-ui/components/AlreadyPlacedStatus';
+import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import '../phase-schematic.css';
 import {
   groupsSchematicEntryAt,

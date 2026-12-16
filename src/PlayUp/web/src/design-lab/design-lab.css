@@ -718,7 +718,7 @@
   width: 2.5rem;
   height: 0.5rem;
   margin-right: var(--space-8);
-  border-radius: 999px;
+  border-radius: var(--radius-round);
   vertical-align: middle;
 }
 

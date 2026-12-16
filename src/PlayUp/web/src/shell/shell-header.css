@@ -42,7 +42,7 @@
 .shell-header__context-message,
 .shell-header__context-loading {
   min-width: 8rem;
-  color: color-mix(in srgb, var(--color-on-chrome) 72%, transparent);
+  color: var(--shell-on-chrome-muted);
   font-size: var(--text-label);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-tight);
@@ -61,7 +61,7 @@
 }
 
 .shell-header .ds-btn--ghost:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-on-chrome) 8%, transparent);
+  background: var(--shell-rail-wash-hover);
 }
 
 .shell-header__actions {

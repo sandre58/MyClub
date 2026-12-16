@@ -12,8 +12,8 @@ import {
   type ResolutionReleaseDetachedMatch,
 } from '../../../api';
 import { ApiError } from '../../../api/http';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../../design-system/components/Dialog';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import {

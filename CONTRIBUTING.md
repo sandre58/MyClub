@@ -16,6 +16,14 @@ dotnet build
 dotnet test --filter Category!=Integration
 ```
 
+**Web (Node.js 22 + npm):** the repo root `package.json` declares npm workspaces with one `package-lock.json`: [`src/DesignSystem/web`](src/DesignSystem/web) (`@myclub/design-system`, application-agnostic) and [`src/PlayUp/web`](src/PlayUp/web) (Play'Up SPA). Install once at the root, run scripts from each folder:
+
+```bash
+npm ci                                   # repo root
+cd src/DesignSystem/web && npm run test:run
+cd src/PlayUp/web && npm run dev
+```
+
 **Local Host database:** copy `.env.example` → `.env`, run `docker compose up -d`, set Host User Secrets `ConnectionStrings:PlayUp`, apply migrations. Step-by-step: [docs/guides/local-persistence.md](docs/guides/local-persistence.md). **Listen URLs / exposure:** [docs/guides/host-exposure.md](docs/guides/host-exposure.md).
 
 Full suite, including Testcontainers PostgreSQL tests (ephemeral; not the Compose volume):
@@ -38,7 +46,7 @@ git config commit.template .gitmessage
 
 ## Development workflow
 
-Product workflow (Intent → Reconciliation, Cursor Ask / Plan / Agent modes, Notion Décisions, reference business cases for important business phases) is documented in Notion — Forge *Workflow de développement* (ecosystem SoT) and MyClub *Workflow de développement* (roles / local links). Agent behaviour: `.cursor/rules/workflow.mdc`. Do not add ADR Markdown under this repo.
+Product workflow (Intent → Reconciliation, Cursor Ask / Plan / Agent modes, Notion Décisions, reference business cases for important business phases) is documented in Notion — Forge _Workflow de développement_ (ecosystem SoT) and MyClub _Workflow de développement_ (roles / local links). Agent behaviour: `.cursor/rules/workflow.mdc`. Do not add ADR Markdown under this repo.
 
 ## Pull requests
 

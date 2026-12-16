@@ -1,6 +1,6 @@
 # Design System (Play’Up web)
 
-Operational SoT for `src/design-system/`. Product intent: Notion **Identité visuelle**.
+Operational SoT for the design system package `@myclub/design-system` (`src/DesignSystem/web/src/`, repo root) and its Play'Up theme and recipes (`src/app-theme/`, `src/playup-ui/`). Product intent: Notion **Identité visuelle**.
 
 ## Principle
 
@@ -8,34 +8,69 @@ Operational SoT for `src/design-system/`. Product intent: Notion **Identité vis
 
 ## Layers
 
-| Layer       | Path                                                 | Role                                                                   |
-| ----------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| Palette     | `palettes/slate.css`                                 | Hex / mixes (`--primitive-*`) — never consume in UI                    |
-| Tokens      | `tokens/*.css`                                       | Public API (`--color-*`, `--space-*`, type, geometry, density, motion) |
-| Foundations | `foundations/*.css`                                  | Recipes (`.ds-*` classes)                                              |
-| React       | `components/`, icons, brand lockups, product visuals | Primitives without feature API / i18n                                  |
+The design system is **application-agnostic**: it will serve several apps. Play'Up is one theme plus one set of product recipes on top of it.
+
+| Layer                 | Path                                                                | Role                                                                   |
+| --------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Default palette       | `DesignSystem/web/src/palettes/default.css`, `default-dark.css`     | Neutrals, semantic tones, generic brand + chrome (`--primitive-*`)     |
+| Tokens                | `DesignSystem/web/src/tokens/*.css`                                 | Public API (`--color-*`, `--space-*`, type, geometry, density, motion) |
+| Foundations           | `DesignSystem/web/src/foundations/*.css`                            | Generic recipes (`.ds-*` classes)                                      |
+| React                 | `DesignSystem/web/src/components/`, `icons/coreIcons.tsx`, `theme/` | Primitives without product vocabulary, i18n, router or API             |
+| App theme (Play'Up)   | `app-theme/`                                                        | Slate brand + chrome overrides, IBM Plex, numeric roles, domain colors |
+| App recipes (Play'Up) | `playup-ui/`                                                        | Lockups, crests, matches, standings, overview, home (`.pu-*` classes)  |
+
+Stylesheet order (`src/playup.css`): `DesignSystem/web/src/index.css` → `app-theme/index.css` → `playup-ui/index.css`. The app theme only overrides primitives; it never redefines `--color-*` roles.
 
 ### DS boundary
 
-**Allowed in `design-system/`:** interaction primitives (Dialog, Field, inputs, Status, Toaster…), Play’Up visual primitives reused across surfaces (TeamCrest, MatchRow, Overview*…), icons, hooks.
+**Allowed in `DesignSystem/web/src/`:** interaction primitives (Dialog, Field, inputs, Status, Toaster…), generic icons, hooks, theme runtime, `react`, `react-dom`, `lucide-react`.
 
-**Forbidden in `design-system/`:** `api/` calls, Media upload, page/route logic, feature i18n namespaces.
+**Forbidden in `DesignSystem/web/src/`:** anything from `playup-ui/`, `app-theme/`, `pages/`, `shell/`, `i18n/`, `api/`; `react-router-dom`, `react-i18next`, `@tanstack/*`; product words in class names (`pu-*`). Enforced by `DesignSystem/web/src/boundary.contract.test.ts`.
 
-Feature adapters (e.g. logo upload + Media) live under `pages/` (see `pages/teams/LogoMediaField.tsx`).
+**Injection points** (the app wires them once in `main.tsx`):
 
-Do **not** create `brand/`, `ui/`, or `design-system/product/` folders without an explicit architecture decision.
+- **Links** — `configureLinkRenderer(renderLink)` once at startup (or `LinkProvider` for a subtree); `TextLink` renders through it (plain `<a href>` by default). Play'Up: `playup-ui/routerLink.tsx` (react-router), wired in `main.tsx` and `test/setup.tsx`.
+- **Theme storage key** — `configureThemeStorage('playup:theme')` before `initTheme()` (default `ds:theme`).
+- **Brand marks** — `WaitMark mark={…}`, `Upload fallback={…}`: the DS takes a node, the app passes its lockup / crest (`playup-ui/components/WaitMark.tsx`).
+- **Font** — the DS defaults `--font-sans` to the platform UI font; the app sets its face and loads it (`app-theme/typography.css`, `app-theme/fonts.ts`).
+
+Feature adapters (e.g. logo upload + Media) live under `pages/` (see `pages/teams/LogoMediaField.tsx`). Inventory of what moved and why: [`docs/audit/design-system-split.md`](../../../../docs/audit/design-system-split.md).
 
 ## Color budget
 
-Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Sole product palette: **Slate** (`data-palette="slate"`).
+Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Default palette: neutral slate greys + indigo brand + charcoal chrome. Play'Up theme: **Slate** (`app-theme/palettes/slate*.css`, brand + chrome only).
+
+- **`brand` vs `brand-fill`** — `--color-brand` colors text, links and icons (≥ 4.5:1 on canvas, surface and surface-secondary). `--color-brand-fill` (+ `-hover`) is the solid fill under `--color-on-brand` text (primary button, selected toggle, switch on). In dark they differ: a light brand for text, a deeper fill for buttons.
+- **Shadows** — `--color-shadow` / `--color-shadow-soft` (black, opacity per theme) and the composed `--shadow-overlay` / `--shadow-raised`. Never build a shadow from `--color-ink`: ink turns light in dark.
+- **`--color-workspace-edge`** — hairline between Shell chrome and the workspace. Transparent in light, visible in dark, where it adds to the chrome / canvas step (Play'Up chrome `oklch(33% 0.055 260)` vs dark canvas ≈ 1.4:1, guarded by `app-theme/theme.contrast.test.ts`).
+- **Field outlines** — `--color-border-control` reaches 3:1 on surface and raised surface (WCAG 1.4.11): `.ds-input`, native inputs, switch track off. `--color-border` / `--color-border-strong` / `--color-border-subtle` stay decorative.
+- **Tones** — for `brand`, `success`, `attention`, `error`, `info`, `live`: `--color-{tone}-soft` (tinted fill), `--color-{tone}-border` (tinted outline), `--color-{tone}-strong` (text on soft, ≥ 4.5:1). Amounts are palette primitives (`--primitive-tone-soft/border/strong`), tuned per theme. Pages never write `color-mix()`; the only exception carries a `/* color-mix-allowed: reason */` comment.
+- **Surfaces** — `--color-surface-raised` (popover, dialog, tooltip, Select list; lighter than surface in dark), `--color-surface-subtle` (between surface and surface-secondary), `--color-surface-translucent` (frosted bars).
+- **Interaction** — `--color-overlay-hover` / `--color-overlay-pressed` (translucent, theme-aware) and `--color-scrim` under modal layers (dialog, drawer). Never ink at N% for these: ink turns light in dark.
+- **Contrast contract** — `DesignSystem/web/src/testing/paletteContrast.ts` lists every pair the DS promises: text roles on canvas / surface / surface-secondary / surface-raised (4.5:1), on-brand on brand-fill, tone strong on soft (4.5:1), field outline and focus (3:1). `foundations/contrast.contract.test.ts` runs it on the default palette; each app runs it on its resolved theme (`app-theme/theme.contrast.test.ts`, which also checks the Play'Up medals). A palette change that breaks it fails CI.
+- **Domain colors** (podium medals, disciplinary cards) are not design-system roles: they live in `src/app-theme/domain.css` as `--playup-*`, per theme.
+
+## Palettes in OKLCH
+
+Palette primitives (`palettes/default*.css`, `app-theme/palettes/slate*.css`) are written as `oklch(L% C H)`. Lightness is perceptual, so a lighter or darker variant of a hue keeps a predictable contrast; hue and chroma read directly. Values round-trip to the former hex exactly (no visual change).
+
+- Convert or tune with `hexToOklch` / `oklchToHex` / `formatOklch` (`@myclub/design-system`). Contrast tests resolve `oklch()` to hex (`cssColorToHex`).
+- Only palettes and `app-theme/` may write `oklch()` (stylelint).
+
+### Brand blue and radii (arbitrated 2026-12-16)
+
+Chosen in the Design Lab among scoped candidates (light and dark, live WCAG ratios):
+
+- **Play'Up brand** (`app-theme/palettes/slate*.css`) — fill `oklch(55% 0.17 255)` / hover `oklch(50% 0.17 255)` for actions; text, links and focus `oklch(50% 0.17 255)`. Dark: text `oklch(74% 0.12 255)`, fill `oklch(52% 0.16 255)`. Rejected: `oklch(55% 0.17 255)` as text color (4.42:1 on canvas).
+- **Radii** (design system, all apps) — `--radius-control` 6px, `--radius-panel` 8px; `--radius-round` unchanged.
 
 ## Theme (light / dark)
 
-- User preference: `system` | `light` | `dark` — persisted as `playup:theme` (default `system`).
+- User preference: `system` | `light` | `dark` — persisted under the key set by `configureThemeStorage` (Play'Up: `playup:theme`; default `system`).
 - Resolved theme on DOM: `data-theme="light|dark"` on `.ds-root` and `document.documentElement`.
-- **`applyTheme()`** (`src/theme/applyTheme.ts`) is the **sole DOM authority** — do not set `data-theme` in React JSX.
-- Dark content tokens: `palettes/slate-dark.css` overrides **content primitives only** under `.ds-root[data-theme='dark']`.
-- **Chrome primitives** (`--primitive-chrome*`) stay in `slate.css` and are **never** overridden — shell navy is invariant.
+- **`applyTheme()`** (`src/DesignSystem/web/src/theme/applyTheme.ts`) is the **sole DOM authority** — do not set `data-theme` in React JSX.
+- Dark content tokens: `DesignSystem/web/src/palettes/default-dark.css` (then the app's dark brand, e.g. `app-theme/palettes/slate-dark.css`) overrides **content primitives only** under `.ds-root[data-theme='dark']`.
+- **Chrome primitives** (`--primitive-chrome*`) are set once per app (light file) and **never** overridden in dark — the shell chrome is theme-invariant.
 - Preference UI: `ToggleButtonGroup` in **Préférences** (icon + label inline; binds to preference, not resolved theme).
 - Accueil `PlayUpWordmark surface="home"` swaps light/dark rasters via CSS when `data-theme` changes.
 - `useThemeRoot()` re-stamps `data-theme` after each React commit (React strips attributes it does not own).
@@ -71,8 +106,8 @@ Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Sole produ
 
 ## Match row
 
-- Canonical: `components/MatchRow.tsx` + `foundations/match.css`.
-- Optional `density?: 'compact'` sets `data-density="compact"`. Compact rows use `--text-label` on `.ds-match-row__team`, `--text-meta` on the muted score and the aside, and `min-height: 2rem`.
+- Canonical: `playup-ui/components/MatchRow.tsx` + `playup-ui/foundations/match.css`.
+- Optional `density?: 'compact'` sets `data-density="compact"`. Compact rows use `--text-label` on `.pu-match-row__team`, `--text-meta` on the muted score and the aside, and `min-height: 2rem`.
 - Omitting `density` leaves the default row unchanged. Crest size stays a design-system size (`TeamCrest` `size="sm"`).
 
 ## Popover
@@ -88,7 +123,7 @@ Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Sole produ
 
 - Canonical: `components/Tooltip.tsx` + `foundations/tooltip.css`.
 - V1 = **Hint** + **DisabledReason** + short **Labels** on icon-only controls (case-by-case; do not mass-migrate every `title`). Specimen: Design Lab **Tooltip**.
-- Chrome: Overlay family — `surface` + border + `radius-control` 4px. Local shadow `0 2px 6px` (lighter than `--shadow-overlay`; no `--shadow-tooltip` token). Not `ink`/`on-ink` (explored in Design Lab only).
+- Chrome: Overlay family — `surface` + border + `radius-control` (6px). Local shadow `0 2px 6px` (lighter than `--shadow-overlay`; no `--shadow-tooltip` token). Not `ink`/`on-ink` (explored in Design Lab only).
 - Desktop: hover open **400 ms**, focus **0**, leave close **100 ms**, Escape/blur immediate.
 - Mobile: long-press (**500 ms**) on primary-action triggers; tap-toggle otherwise; auto-dismiss **~3 s**.
 - `role="tooltip"` + `aria-describedby`; text only; interactive content → Popover.
@@ -106,7 +141,7 @@ Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Sole produ
 |         | `LiveStatus`                                 | `Status tone="live"`                 |
 | ------- | -------------------------------------------- | ------------------------------------ |
 | Role    | Match clock / in-play indicator              | Chip / badge for live tone           |
-| Chrome  | Pulse `ds-live-dot` + soft live wash         | Status density/variant/shape recipes |
+| Chrome  | Pulse `pu-live-dot` + soft live wash         | Status density/variant/shape recipes |
 | Product | Prefer where a pulsing live mark is required | Prefer for list/chip “live” labels   |
 
 Do not collapse them: pulse activity ≠ tone chip.
@@ -152,8 +187,8 @@ Do not collapse them: pulse activity ≠ tone chip.
 
 ## Scrollbars
 
-- **Direction** — global foundation A « Fin discret » in `foundations/scrollbars.css` (imported from `design-system/index.css`). No utility class; all scrollable regions inherit the same recipe.
-- **Tokens** — `--color-scrollbar-thumb`, `--color-scrollbar-thumb-hover`, `--color-scrollbar-thumb-active` (`tokens/colors.css`, primitives in `palettes/slate.css`); geometry `--scrollbar-size` (12px track) in `tokens/geometry.css`. UI and pages consume `--color-scrollbar-*` only, never `--primitive-scrollbar-*`.
+- **Direction** — global foundation A « Fin discret » in `foundations/scrollbars.css` (imported from `DesignSystem/web/src/index.css`). No utility class; all scrollable regions inherit the same recipe.
+- **Tokens** — `--color-scrollbar-thumb`, `--color-scrollbar-thumb-hover`, `--color-scrollbar-thumb-active` (`tokens/colors.css`, primitives in `DesignSystem/web/src/palettes/default.css`); geometry `--scrollbar-size` (12px track) in `tokens/geometry.css`. UI and pages consume `--color-scrollbar-*` only, never `--primitive-scrollbar-*`.
 - **WebKit** — transparent track; thumb via `border` inset on a 12px groove (6px visible at rest, 8px on hover/active). Brand blue on **active** only; rest and hover stay grey (theme-aware via `--primitive-text-secondary` / dark palette).
 - **Firefox** — `scrollbar-width: thin` and `scrollbar-color` only inside `@supports not selector(::-webkit-scrollbar)` so Chromium 121+ keeps full `::-webkit-scrollbar` styling.
 - **`forced-colors`** — entire custom block is under `@media (forced-colors: none)`; system scrollbars apply in high-contrast modes.
@@ -269,7 +304,7 @@ Fully rounded ends (`border-radius: 999px`) stay **local** where needed (progres
 
 ## Icons
 
-- SoT wrappers: `src/design-system/icons/` — `Icon.tsx` + `contentIcons` / `shellIcons` / `metaIcons` / `toastIcons`.
+- SoT wrappers: `src/DesignSystem/web/src/icons/` — `Icon.tsx` + `contentIcons` / `shellIcons` / `metaIcons` / `toastIcons`.
 - Pages and shell **must not** import `lucide-react` directly; add a named wrapper when a glyph is missing.
 - `design-lab/` may still import Lucide for playground specimens (prefer wrappers when they already exist).
 - Naming & placement rules: [conventions.md](./conventions.md) · Cursor rule `09-icons`.
@@ -280,3 +315,17 @@ Fully rounded ends (`border-radius: 999px`) stay **local** where needed (progres
 - [page-migration.md](./page-migration.md)
 - [i18n.md](./i18n.md)
 - Notion Identité visuelle
+
+## Guardrails (lint)
+
+`npm run lint:css` (CI) enforces the token API:
+
+| Rule                                                                   | Scope                                                               | Escape hatch                                                                            |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| No hex, no `rgb()` / `hsl()` / `oklch()`…                              | everywhere except `DesignSystem/web/src/palettes/` and `app-theme/` | `stylelint-disable-next-line color-no-hex -- reason` (color picker spectrum only today) |
+| No `color-mix()`                                                       | `pages/`, `shell/`                                                  | `stylelint-disable-next-line function-disallowed-list -- reason`                        |
+| No `font-size` in px                                                   | everywhere                                                          | SVG text in viewBox units, with a reason                                                |
+| `font-size` is a `--text-*` role (or `calc`/`clamp` of one, `em`, `%`) | `pages/`, `shell/`                                                  | crest initials that scale with the crest box, with a reason                             |
+| No `999px` radius → `--radius-round`                                   | everywhere                                                          | none                                                                                    |
+
+`scripts/css-spacing-audit.mjs` lists raw `gap` / `padding` / `margin` lengths in pages and shell (report only; `npm run css:spacing` is the strict mode to switch on in CI once the backlog is cleared). Remaining items are sub-4px optical offsets and icon-size `calc()`.

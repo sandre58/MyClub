@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import {
   CheckIcon,
   DrawPendingIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
 
 /** Draw execution badge — fiche header and topology tile (label only, no tooltip). */

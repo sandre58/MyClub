@@ -1,0 +1,38 @@
+/*
+ * Play'Up domain colors — application theme, not design system.
+ *
+ * Sport vocabulary (podium medals, disciplinary cards) has fixed meaning and
+ * does not belong to a reusable design system. Values live here, per theme,
+ * and pages consume --playup-* only.
+ *
+ * Medal pairs: fg on bg ≥ 4.5:1 in both themes (contrast contract test).
+ * Card faces are physical objects: same colors in light and dark.
+ */
+
+:root,
+.ds-root {
+  --playup-medal-gold-fg: #6e5200;
+  --playup-medal-gold-bg: #f3e5b5;
+  --playup-medal-silver-fg: #454f5c;
+  --playup-medal-silver-bg: #e3e6ea;
+  --playup-medal-bronze-fg: #6e4119;
+  --playup-medal-bronze-bg: #f0dccb;
+
+  --playup-card-yellow-from: #fff3a8;
+  --playup-card-yellow-to: #ffd000;
+  --playup-card-red-from: #ff7a7a;
+  --playup-card-red-to: #dc2626;
+  --playup-card-white-from: #ffffff;
+  --playup-card-white-to: #e8e8e8;
+  --playup-card-white-edge: color-mix(in srgb, #000000 12%, transparent);
+}
+
+:root[data-theme='dark'],
+.ds-root[data-theme='dark'] {
+  --playup-medal-gold-fg: #f0d27a;
+  --playup-medal-gold-bg: #3d3418;
+  --playup-medal-silver-fg: #d3d9e2;
+  --playup-medal-silver-bg: #2e3540;
+  --playup-medal-bronze-fg: #e8b48a;
+  --playup-medal-bronze-bg: #3d2c1e;
+}

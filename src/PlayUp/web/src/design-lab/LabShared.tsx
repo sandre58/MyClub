@@ -1,9 +1,9 @@
 import {
   MatchRow as DsMatchRow,
   MatchRowScore,
-} from '../design-system/components/MatchRow';
-import { PanelHead } from '../design-system/components/PanelHead';
-import { TeamCrest } from '../design-system/TeamCrest';
+} from '../playup-ui/components/MatchRow';
+import { PanelHead } from '@myclub/design-system';
+import { TeamCrest } from '../playup-ui/TeamCrest';
 import type { LabMatch, LabTeam } from './labData';
 
 export { PanelHead };
@@ -59,8 +59,8 @@ function LabMatchAside({ match }: { match: LabMatch }) {
   switch (match.state) {
     case 'live':
       return (
-        <span className="ds-status-live">
-          <span className="ds-live-dot" />
+        <span className="pu-status-live">
+          <span className="pu-live-dot" />
           {match.minute}
         </span>
       );

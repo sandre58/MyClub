@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Tooltip } from '../../../design-system/components/Tooltip';
-import {
-  UndoIcon,
-  UnlockIcon,
-} from '../../../design-system/icons/contentIcons';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { UndoIcon, UnlockIcon } from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary, StageDraw } from '../../../types';
 import { ApiError } from '../../../api/http';
 import { MutationError, PendingLabel } from '../../../ui';

@@ -1,35 +1,32 @@
 import { useEffect, useId, useState, type SubmitEvent } from 'react';
 import { Clock3, Monitor, Moon, Sun } from 'lucide-react';
-import { Alert } from '../design-system/components/Alert';
-import {
-  ChoiceSwatch,
-  ChoiceTile,
-} from '../design-system/components/ChoiceTile';
-import { ColorPicker } from '../design-system/components/ColorPicker';
-import { Field } from '../design-system/components/Field';
-import { FormGroup } from '../design-system/components/FormGroup';
-import { FormSection } from '../design-system/components/FormSection';
-import { InputNumber } from '../design-system/components/InputNumber';
+import { Alert } from '@myclub/design-system';
+import { ChoiceSwatch, ChoiceTile } from '@myclub/design-system';
+import { ColorPicker } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { FormGroup } from '@myclub/design-system';
+import { FormSection } from '@myclub/design-system';
+import { InputNumber } from '@myclub/design-system';
 import {
   OutcomePoints,
   OutcomePointsCard,
-} from '../design-system/components/OutcomePoints';
-import { pointsBaremeWarning } from '../design-system/components/pointsBaremeWarning';
-import { ReorderList } from '../design-system/components/ReorderList';
-import { Select } from '../design-system/components/Select';
-import { Switch } from '../design-system/components/Switch';
-import { SwitchPanel } from '../design-system/components/SwitchPanel';
-import { TextInput } from '../design-system/components/TextInput';
-import { ToggleButtonGroup } from '../design-system/components/ToggleButtonGroup';
-import { Upload } from '../design-system/components/Upload';
-import { LucideIcon } from '../design-system/icons/Icon';
+} from '../playup-ui/components/OutcomePoints';
+import { pointsBaremeWarning } from '../playup-ui/components/pointsBaremeWarning';
+import { ReorderList } from '@myclub/design-system';
+import { Select } from '@myclub/design-system';
+import { Switch } from '@myclub/design-system';
+import { SwitchPanel } from '@myclub/design-system';
+import { TextInput } from '@myclub/design-system';
+import { ToggleButtonGroup } from '@myclub/design-system';
+import { Upload } from '@myclub/design-system';
+import { LucideIcon } from '@myclub/design-system';
 import {
   CrossIcon,
   EqualIcon,
   PersonIcon,
   PlusIcon,
   TrophyIcon,
-} from '../design-system/icons/contentIcons';
+} from '../playup-ui/icons/contentIcons';
 
 const CRITERION_OPTIONS = [
   { value: 'Points', label: 'Points' },
@@ -610,7 +607,6 @@ export function LabForm() {
           <div className="dlab-form__upload-row">
             <figure className="dlab-form__specimen">
               <Upload
-                name="Empty"
                 value={null}
                 emptyLabel="Image"
                 onChange={() => undefined}
@@ -619,7 +615,6 @@ export function LabForm() {
             </figure>
             <figure className="dlab-form__specimen">
               <Upload
-                name="Interactif"
                 value={demoUploadUrl}
                 emptyLabel="Image"
                 onChange={(next) => {
@@ -707,9 +702,7 @@ export function LabForm() {
             </Field>
             <Field label="Logo">
               <Upload
-                name={name || 'Équipe'}
                 value={logoUrl}
-                primaryColor={primary || null}
                 uploading={logoUploading}
                 emptyLabel="Image"
                 onChange={onLogoChange}

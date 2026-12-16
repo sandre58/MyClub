@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.7204101">
+  <!--
+    Visual Studio project for @myclub/design-system (npm workspace package).
+    Purpose: show the package in Solution Explorer. It has no dev server and
+    no build output: apps consume its sources directly. The npm scripts stay
+    the source of truth; `dotnet build MyClub.slnx` must not run npm (CI runs
+    the package checks in the web job). Dependencies are installed with
+    `npm ci` at the repo root.
+  -->
+  <PropertyGroup>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <EnableAnalyzers>false</EnableAnalyzers>
+    <DefaultItemExcludes>$(DefaultItemExcludes);coverage\**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

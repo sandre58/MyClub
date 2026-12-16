@@ -1,8 +1,8 @@
 // Phase rail panels — exit editor menu + confrontation readout.
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popover } from '../../../design-system/components/Popover';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Popover } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   AggregateIcon,
   ArrowRightIcon,
@@ -10,8 +10,8 @@ import {
   PenaltiesIcon,
   PencilIcon,
   TimerIcon,
-} from '../../../design-system/icons/contentIcons';
-import { PinIcon } from '../../../design-system/icons/metaIcons';
+} from '../../../playup-ui/icons/contentIcons';
+import { PinIcon } from '../../../playup-ui/icons/metaIcons';
 import type {
   StructureConfrontationSegment,
   StructureStageHubSummary,

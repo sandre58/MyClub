@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import {
   ratioMessageGaugeFillRatio,
   ratioMessageGaugeMeterTone,
-} from '../../../design-system/components/ratioMessageGaugeMeter';
+} from '@myclub/design-system';
 import {
   CheckCircleIcon,
   InfoIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import type { StructureStageHubSummary } from '../../../types';
 import {
   cupMatchProductionRoundRows,

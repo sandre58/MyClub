@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { ToggleButtonGroup } from '../design-system/components/ToggleButtonGroup';
+import { ToggleButtonGroup } from '@myclub/design-system';
 import {
   ThemeDarkIcon,
   ThemeLightIcon,
   ThemeSystemIcon,
-} from '../design-system/icons/shellIcons';
-import type { ThemePreference } from '../theme';
+} from '../playup-ui/icons/shellIcons';
+import type { ThemePreference } from '@myclub/design-system';
 
 type ThemePreferenceListboxProps = {
   value: ThemePreference;

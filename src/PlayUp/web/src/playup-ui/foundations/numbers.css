@@ -1,0 +1,36 @@
+/*
+ * Play'Up numeric roles — numbers are the identity (scores, points, counters).
+ * Combine with .ds-num for tabular figures. Sizes: app-theme/typography.css.
+ * SoT: .cursor/rules/design/03-typography.mdc · 08-data-display.mdc
+ */
+
+.pu-num-score {
+  font-size: var(--text-score);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.pu-num-hero {
+  font-size: var(--text-hero-num);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.pu-num-row-score {
+  font-size: var(--text-row-score);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}
+
+.pu-num-pts {
+  font-size: var(--text-standings-pts);
+  font-weight: var(--font-weight-bold);
+}
+
+.pu-num-counter {
+  font-size: var(--text-counter);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+}

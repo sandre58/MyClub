@@ -9,17 +9,17 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { createCompetition, fetchCompetitions } from '../api';
-import { Dialog } from '../design-system/components/Dialog';
-import { useClearMutationsOnOpen } from '../design-system/useClearMutationsOnOpen';
-import { useOpenEdge } from '../design-system/useRenderSync';
-import { Field } from '../design-system/components/Field';
-import { HomeBrand } from '../design-system/components/HomeBrand';
-import { TextInput } from '../design-system/components/TextInput';
-import { TeamCrest } from '../design-system/TeamCrest';
-import { ChevronRightIcon, CloseIcon } from '../design-system/icons/shellIcons';
-import { PlusIcon } from '../design-system/icons/contentIcons';
-import '../design-system/fonts';
-import '../design-system/index.css';
+import { Dialog } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useOpenEdge } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { HomeBrand } from '../playup-ui/components/HomeBrand';
+import { TextInput } from '@myclub/design-system';
+import { TeamCrest } from '../playup-ui/TeamCrest';
+import { ChevronRightIcon, CloseIcon } from '../playup-ui/icons/shellIcons';
+import { PlusIcon } from '../playup-ui/icons/contentIcons';
+import '../app-theme/fonts';
+import '../playup.css';
 import { queryKeys } from '../queryKeys';
 import { toIntlLocale } from '../i18n/intlLocale';
 import {
@@ -31,7 +31,7 @@ import {
 } from '../ui';
 import { declaredSchedule } from '../shell/competitionPeriod';
 import { PreferencesMenu } from '../shell/PreferencesMenu';
-import { useThemeRoot } from '../theme/useThemeRoot';
+import { useThemeRoot } from '@myclub/design-system';
 import {
   COMPETITION_NAME_MAX_LENGTH,
   type CompetitionListItem,
@@ -61,7 +61,7 @@ export function HomePage() {
 
   return (
     <div
-      className="ds-root ds-home"
+      className="ds-root pu-home"
       data-font="plex"
       data-palette="slate"
       data-density="standard"
@@ -72,7 +72,7 @@ export function HomePage() {
 
       <PreferencesMenu className="shell-preferences--home" />
 
-      <main id="main" className="ds-home__main">
+      <main id="main" className="pu-home__main">
         <HomeBrand lede={isEmpty ? tc('emptyHint') : t('lede')} />
 
         {query.isPending && <LoadingState size="home" />}
@@ -157,10 +157,10 @@ function CompetitionSection({
       className="ds-group"
       aria-labelledby="accueil-competitions-heading"
     >
-      <div className="ds-home__section-head">
+      <div className="pu-home__section-head">
         <h2
           id="accueil-competitions-heading"
-          className="ds-home__section-title"
+          className="pu-home__section-title"
         >
           {t('listLabel')}
         </h2>
@@ -172,8 +172,8 @@ function CompetitionSection({
       </div>
 
       {showList && (
-        <div className="ds-home__panel">
-          <ul className="ds-home__list" aria-label={t('listLabel')}>
+        <div className="pu-home__panel">
+          <ul className="pu-home__list" aria-label={t('listLabel')}>
             {items.map((item) => (
               <li key={item.id}>
                 <CompetitionRow item={item} />
@@ -204,19 +204,19 @@ function CompetitionRow({ item }: { item: CompetitionListItem }) {
 
   return (
     <Link
-      className="ds-interactive-row ds-home__row"
+      className="ds-interactive-row pu-home__row"
       to={`/competitions/${item.id}`}
     >
-      <span className="ds-home__row-main">
+      <span className="pu-home__row-main">
         <TeamCrest name={item.name} logoMediaId={item.logoMediaId} size="md" />
-        <span className="ds-home__row-copy">
-          <span className="ds-home__row-name">{item.name}</span>
+        <span className="pu-home__row-copy">
+          <span className="pu-home__row-name">{item.name}</span>
           {scheduleLabel ? (
-            <span className="ds-home__row-meta">{scheduleLabel}</span>
+            <span className="pu-home__row-meta">{scheduleLabel}</span>
           ) : null}
         </span>
       </span>
-      <span className="ds-home__row-aside">
+      <span className="pu-home__row-aside">
         <CompetitionStatusBadge status={item.status} />
         <span className="ds-interactive-row__chevron" aria-hidden="true">
           <ChevronRightIcon size="sm" />

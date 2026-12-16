@@ -10,9 +10,9 @@ import {
   CheckIcon,
   PlusIcon,
   TrashIcon,
-} from '../../design-system/icons/contentIcons';
-import { CloseIcon } from '../../design-system/icons/shellIcons';
-import { Field } from '../../design-system/components/Field';
+} from '../../playup-ui/icons/contentIcons';
+import { CloseIcon } from '../../playup-ui/icons/shellIcons';
+import { Field } from '@myclub/design-system';
 import { EmptyState, MutationError, PendingLabel } from '../../ui';
 import type {
   DeclaredParticipation,

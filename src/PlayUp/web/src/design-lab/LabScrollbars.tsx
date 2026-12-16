@@ -6,9 +6,9 @@ import {
   RegulationNavIcon,
   StructureNavIcon,
   TeamsNavIcon,
-} from '../design-system/icons/shellIcons';
-import { PlayUpLockupMark } from '../design-system/PlayUpLockupMark';
-import { PlayUpWordmark } from '../design-system/PlayUpWordmark';
+} from '../playup-ui/icons/shellIcons';
+import { PlayUpLockupMark } from '../playup-ui/PlayUpLockupMark';
+import { PlayUpWordmark } from '../playup-ui/PlayUpWordmark';
 
 const verticalItems = [
   'Journée 1 — Racing Sablons / FC Nord',
@@ -173,8 +173,8 @@ export function LabScrollbars() {
       </ScrollbarThemePair>
 
       <ScrollbarThemePair title="Défilement horizontal (classement)">
-        <div className="ds-standings-wrap">
-          <table className="ds-standings dlab-scrollbar-table">
+        <div className="pu-standings-wrap">
+          <table className="pu-standings dlab-scrollbar-table">
             <thead>
               <tr>
                 <th scope="col">Rang</th>

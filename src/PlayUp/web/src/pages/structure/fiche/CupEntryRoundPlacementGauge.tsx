@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { RatioMessageGauge } from '../../../design-system/components/RatioMessageGauge';
+import { RatioMessageGauge } from '@myclub/design-system';
 import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
 import {
   drawPoolToneToRatioGaugeTone,

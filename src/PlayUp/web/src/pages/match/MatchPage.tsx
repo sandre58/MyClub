@@ -14,16 +14,13 @@ import {
   MatchHeroMetaItem,
   MatchHeroScore,
   MatchHeroScoreActions,
-} from '../../design-system/components/MatchHero';
-import { Field } from '../../design-system/components/Field';
-import { PageHead } from '../../design-system/components/PageHead';
-import { Status } from '../../design-system/components/Status';
-import { TeamCrest } from '../../design-system/TeamCrest';
-import {
-  CalendarIcon,
-  CheckIcon,
-} from '../../design-system/icons/contentIcons';
-import { ClockIcon, PinIcon } from '../../design-system/icons/metaIcons';
+} from '../../playup-ui/components/MatchHero';
+import { Field } from '@myclub/design-system';
+import { PageHead } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
+import { CalendarIcon, CheckIcon } from '../../playup-ui/icons/contentIcons';
+import { ClockIcon, PinIcon } from '../../playup-ui/icons/metaIcons';
 import { matchStatusLabel } from '../../i18n/enumLabels';
 import { queryKeys } from '../../queryKeys';
 import {
@@ -392,8 +389,8 @@ function MatchHeroStatus({
 
   if (status === 'Live') {
     return (
-      <span className="ds-status-live">
-        <span className="ds-live-dot" />
+      <span className="pu-status-live">
+        <span className="pu-live-dot" />
         {matchStatusLabel(status)}
       </span>
     );
@@ -477,7 +474,7 @@ function MatchHeroCenter({
       })}
     >
       {board.homeDisplay}
-      <span className="ds-match-hero__sep" aria-hidden="true">
+      <span className="pu-match-hero__sep" aria-hidden="true">
         –
       </span>
       {board.awayDisplay}

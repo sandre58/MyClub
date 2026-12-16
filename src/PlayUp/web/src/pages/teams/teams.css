@@ -270,6 +270,7 @@
 }
 
 .teams-tile__body .team-crest--lg .team-crest__initial {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- crest initial scales with the crest box */
   font-size: 1.15rem;
 }
 
@@ -323,13 +324,13 @@
 .teams-tile__swatch {
   width: 1rem;
   height: 1rem;
-  border-radius: 999px;
-  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  border-radius: var(--radius-round);
+  border: var(--border-width) solid var(--color-overlay-pressed);
 }
 
 .teams-tile--empty {
   border-style: dashed;
-  background: color-mix(in srgb, var(--color-surface-secondary) 55%, var(--color-surface));
+  background: var(--color-surface-subtle);
 }
 
 .teams-tile--empty .teams-tile__body {
@@ -369,7 +370,7 @@
 }
 
 .teams-drawer__back:hover {
-  color: color-mix(in srgb, var(--color-info) 80%, var(--color-ink));
+  color: var(--color-info-strong);
 }
 
 .teams-drawer .ds-empty--idle {
@@ -402,6 +403,7 @@
 }
 
 .teams-drawer__crest.team-crest--lg .team-crest__initial {
+  /* stylelint-disable-next-line declaration-property-value-allowed-list -- crest initial scales with the crest box */
   font-size: 1.35rem;
 }
 
@@ -542,11 +544,11 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 999px;
-  border: var(--border-width) solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+  border-radius: var(--radius-round);
+  border: var(--border-width) solid var(--color-border-control);
   background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 0.6875rem;
+  font-size: var(--text-caption);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.02em;
   line-height: 1;

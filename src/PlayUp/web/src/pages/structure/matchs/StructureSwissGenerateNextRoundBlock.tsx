@@ -2,7 +2,7 @@ import { useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { StructureStageHubSummary } from '../../../types';
-import { CreateMatchesIcon } from '../../../design-system/icons/contentIcons';
+import { CreateMatchesIcon } from '../../../playup-ui/icons/contentIcons';
 
 export function StructureSwissGenerateNextRoundBlock({
   stage,

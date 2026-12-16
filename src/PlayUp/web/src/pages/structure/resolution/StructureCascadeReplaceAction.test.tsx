@@ -14,12 +14,13 @@ import type {
   StructureResolutionOccupant,
   StructureStageHubSummary,
 } from '../../../types';
-import { notify } from '../../../design-system/toastStore';
+import { notify } from '@myclub/design-system';
 import { StructureCascadeReplaceAction } from './StructureCascadeReplaceAction';
 import { useStructureCascadeReplace } from './structureCascadeReplaceContext';
 import { StructureResolutionFreshnessBadge } from './StructureResolutionFreshnessBadge';
 
-vi.mock('../../../design-system/toastStore', () => ({
+vi.mock('@myclub/design-system', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@myclub/design-system')>()),
   notify: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
 }));
 

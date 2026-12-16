@@ -1,4 +1,4 @@
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import { StageFormatGlyph } from '../structureFormatGlyph';
 import type { StructureFormatKind } from '../../../types';
 import type { FeedGroup } from './structurePhaseFeeds';

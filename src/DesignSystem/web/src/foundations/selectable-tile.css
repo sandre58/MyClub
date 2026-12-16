@@ -1,0 +1,94 @@
+/*
+ * Family B — selectable entity tile (list/grid).
+ * Shared selected chrome for Teams, Structure topology, qualif/prog rows, draw master.
+ * Border brand + light brand tint via tokens (never hard-coded blue).
+ * No check glyph — that belongs to ChoiceTile (family A).
+ * Page classes layout content only; do not re-style selection here.
+ */
+
+.ds-selectable-tile {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: inherit;
+  transition:
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing),
+    opacity var(--motion-duration) var(--motion-easing);
+}
+
+.ds-selectable-tile:hover:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--color-surface-secondary);
+}
+
+.ds-selectable-tile[data-selected='true']:not([data-tone='error']),
+.ds-selectable-tile--selected {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+}
+
+.ds-selectable-tile[data-selected='true']:not([data-tone='error']):hover:not(:disabled):not([aria-disabled='true']),
+.ds-selectable-tile--selected:hover:not(:disabled):not([aria-disabled='true']) {
+  background: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)), var(--color-brand-soft);
+}
+
+.ds-selectable-tile__chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  margin-inline-start: auto;
+  color: var(--color-text-secondary);
+  line-height: 0;
+  transition: transform var(--motion-duration) var(--motion-easing);
+}
+
+.ds-selectable-tile[data-selected='true'] .ds-selectable-tile__chevron {
+  transform: rotate(180deg);
+}
+
+.ds-selectable-tile__trigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ds-root .ds-selectable-tile .ds-selectable-tile__trigger:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.ds-root .ds-selectable-tile:has(.ds-selectable-tile__trigger:focus-visible) {
+  box-shadow: var(--focus-halo);
+}
+
+/* Cancelled / obsolete runs — base at rest; destructive chrome only when open. */
+.ds-selectable-tile[data-tone='error'] {
+  border-color: var(--color-error-border);
+  background: var(--color-error-soft);
+}
+
+.ds-selectable-tile[data-tone='error']:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--color-error-border);
+  background: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)), var(--color-error-soft);
+}
+
+.ds-selectable-tile[data-tone='error'][data-selected='true'] {
+  border-color: var(--color-error) !important;
+  background: var(--color-error-soft) !important;
+}
+
+.ds-root .ds-selectable-tile[data-tone='error'][data-selected='true']:has(.ds-selectable-tile__trigger:focus-visible) {
+  box-shadow: var(--focus-halo);
+}

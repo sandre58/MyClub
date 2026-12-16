@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { RatioMessageGauge } from '../../../design-system/components/RatioMessageGauge';
+import { RatioMessageGauge } from '@myclub/design-system';
 import type { CompositionTileMode } from './compositionTilePresentation';
-import type { RatioMessageGaugeRatioTone } from '../../../design-system/components/RatioMessageGauge';
+import type { RatioMessageGaugeRatioTone } from '@myclub/design-system';
 
 export function CompositionInboundResolvedGauge({
   resolved,

@@ -1,14 +1,14 @@
 ---
 description: Play'Up typography roles including numeric treatments
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
 # Typography
 
-Typeface: **IBM Plex Sans** (via `design-system/fonts`). No other family.
+Typeface: **IBM Plex Sans** (via `app-theme/fonts`). No other family.
 
-SoT for sizes: `design-system/tokens/typography.css`. Align this rule to the
+SoT for sizes: `DesignSystem/web/src/tokens/typography.css`. Align this rule to the
 tokens — never invent a parallel scale.
 
 ## Text roles
@@ -28,11 +28,11 @@ All product numbers use **tabular figures** (`.ds-num`:
 
 | Role | Class / token | Where |
 |---|---|---|
-| Hero numeric | `.ds-num-hero` / `--text-hero-num` | Overview "Où en est-on ?", Match Hero score / kickoff |
-| Score | `.ds-num-score` / `--text-score` | Large match scores |
-| Row score | `.ds-num-row-score` / `--text-row-score` | MatchRow scores |
-| Standings points | `.ds-num-pts` / `--text-standings-pts` | Pts column (dominates the row) |
-| Counter | `.ds-num-counter` / `--text-counter` | À traiter counts, plateau occupancy |
+| Hero numeric | `.pu-num-hero` / `--text-hero-num` | Overview "Où en est-on ?", Match Hero score / kickoff |
+| Score | `.pu-num-score` / `--text-score` | Large match scores |
+| Row score | `.pu-num-row-score` / `--text-row-score` | MatchRow scores |
+| Standings points | `.pu-num-pts` / `--text-standings-pts` | Pts column (dominates the row) |
+| Counter | `.pu-num-counter` / `--text-counter` | À traiter counts, plateau occupancy |
 
 Rules:
 - A match score is always **bigger and bolder** than the team names around it.

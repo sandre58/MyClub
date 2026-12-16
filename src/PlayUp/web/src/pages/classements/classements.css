@@ -5,9 +5,7 @@
  */
 
 .page.page--classements {
-  --classements-shadow:
-    0 1px 2px color-mix(in srgb, var(--color-ink) 5%, transparent),
-    0 2px 10px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --classements-shadow: var(--shadow-raised);
 
   width: 100%;
   max-width: none;
@@ -90,7 +88,7 @@
 }
 
 .classements-band__chip--status {
-  background: color-mix(in srgb, var(--color-brand) 10%, var(--color-surface));
+  background: var(--color-brand-soft);
   color: var(--color-brand);
 }
 

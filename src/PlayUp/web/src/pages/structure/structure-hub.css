@@ -55,6 +55,7 @@
 .structure-phase-birth__more {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
+  /* stylelint-disable-next-line function-disallowed-list -- divider drawn on the brand fill of a split button */
   border-inline-start: var(--border-width) solid color-mix(in srgb, var(--color-on-brand) 35%, transparent);
   padding-inline: var(--space-8);
 }

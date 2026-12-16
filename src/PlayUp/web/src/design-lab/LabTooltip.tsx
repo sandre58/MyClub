@@ -1,7 +1,7 @@
-import { Chip } from '../design-system/components/Chip';
-import { Status } from '../design-system/components/Status';
-import { Tooltip } from '../design-system/components/Tooltip';
-import { PencilIcon } from '../design-system/icons/contentIcons';
+import { Chip } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { PencilIcon } from '../playup-ui/icons/contentIcons';
 
 /**
  * Design Lab — Tooltip specimens (Hint + DisabledReason + Label).
@@ -121,7 +121,7 @@ export function LabTooltip() {
       <section className="ds-panel dlab-toast__panel" aria-label="Checklist">
         <ul className="dlab-toast__checklist">
           <li>
-            surface + border · radius-control 4px · ombre locale 0 2px 6px (pas
+            surface + border · radius-control 6px · ombre locale 0 2px 6px (pas
             --shadow-overlay)
           </li>
           <li>

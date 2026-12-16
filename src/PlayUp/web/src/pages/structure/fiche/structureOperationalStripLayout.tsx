@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Fragment, cloneElement, createElement, isValidElement } from 'react';
 
-import { GradientSeparator } from '../../../design-system/components/GradientSeparator';
+import { GradientSeparator } from '@myclub/design-system';
 
 export function withStripChildKey(section: ReactNode, key: string): ReactNode {
   if (!section) {

@@ -18,7 +18,7 @@ import {
   resolveEngagedPoolResolution,
   type CompositionTileMode,
 } from './compositionTilePresentation';
-import type { ChipTone } from '../../../design-system/components/Chip';
+import type { ChipTone } from '@myclub/design-system';
 import {
   compactCompositionProvenanceBadge,
   fullInterPhaseProvenanceLabel,

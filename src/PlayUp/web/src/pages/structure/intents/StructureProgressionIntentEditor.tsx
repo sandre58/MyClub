@@ -9,11 +9,11 @@ import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
 import { orderBracketPairsForProgressionExpand } from '../structureOrdinalCompare';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { Field } from '../../../design-system/components/Field';
-import { Select } from '../../../design-system/components/Select';
-import { Tooltip } from '../../../design-system/components/Tooltip';
-import { ToastToneIcon } from '../../../design-system/icons/toastIcons';
+import { ChoiceTile } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { Select } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { ToastToneIcon } from '@myclub/design-system';
 import {
   ChampionshipFormatIcon,
   CupFormatIcon,
@@ -23,7 +23,7 @@ import {
   StructureIcon,
   SwissFormatIcon,
   TrophyIcon,
-} from '../../../design-system/icons/contentIcons';
+} from '../../../playup-ui/icons/contentIcons';
 import { queryKeys } from '../../../queryKeys';
 import type {
   ProgressionOutcome,

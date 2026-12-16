@@ -3,13 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useParams } from 'react-router-dom';
 import { MATCH_NOT_FOUND_NOTICE_KEY } from '../match/matchNotFoundNavigation';
 import { fetchMatchesByStage, fetchStageOverview } from '../../api';
-import {
-  MatchRow,
-  MatchRowScore,
-} from '../../design-system/components/MatchRow';
-import { TeamCrest } from '../../design-system/TeamCrest';
+import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
+import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { queryKeys } from '../../queryKeys';
-import { PageHead } from '../../design-system/components/PageHead';
+import { PageHead } from '@myclub/design-system';
 import {
   BackLink,
   EmptyState,

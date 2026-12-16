@@ -1,5 +1,5 @@
-import { WaitMark, type WaitSize } from '../design-system/components/WaitMark';
-import { PanelHead } from '../design-system/components/PanelHead';
+import { WaitMark, type WaitSize } from '../playup-ui/components/WaitMark';
+import { PanelHead } from '@myclub/design-system';
 
 export type LabWaitKind = 'b' | 'c';
 export type LabWaitScale = WaitSize | 'button';

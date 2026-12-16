@@ -1,0 +1,7 @@
+/*
+ * Play'Up stylesheet entry: design system, then Play'Up theme, then
+ * Play'Up UI recipes. Order matters (theme overrides default primitives).
+ */
+@import '@myclub/design-system/index.css';
+@import './app-theme/index.css';
+@import './playup-ui/index.css';

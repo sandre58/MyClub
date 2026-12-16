@@ -116,7 +116,7 @@ describe('DrawSlotConfrontationGrid', () => {
       <DrawSlotConfrontationGrid rows={standingRows} rowVariant="teamsVs" />,
     );
 
-    expect(container.querySelector('.ds-match-row--teams-vs')).toBeTruthy();
+    expect(container.querySelector('.pu-match-row--teams-vs')).toBeTruthy();
     expect(screen.getByText('vs')).toBeInTheDocument();
     expect(screen.queryByText('P1')).not.toBeInTheDocument();
     expect(screen.queryByText('H vs A')).not.toBeInTheDocument();
@@ -124,8 +124,8 @@ describe('DrawSlotConfrontationGrid', () => {
       container.querySelector('.structure-swiss-preview-standing-mark'),
     ).toBeTruthy();
     expect(screen.queryByText(/6\s*pts?/i)).not.toBeInTheDocument();
-    expect(container.querySelector('.ds-match-row__team-stack')).toBeTruthy();
-    expect(container.querySelector('.ds-match-row__aside')).toBeNull();
+    expect(container.querySelector('.pu-match-row__team-stack')).toBeTruthy();
+    expect(container.querySelector('.pu-match-row__aside')).toBeNull();
   });
 
   it('teamsOnly hides draw slot keys and pair index from the row chrome', () => {
@@ -136,7 +136,7 @@ describe('DrawSlotConfrontationGrid', () => {
     expect(screen.getByText('Belgium')).toBeInTheDocument();
     expect(screen.queryByText('P1')).not.toBeInTheDocument();
     expect(screen.queryByText('S1 vs S2')).not.toBeInTheDocument();
-    expect(container.querySelector('.ds-match-row__score')).toBeNull();
+    expect(container.querySelector('.pu-match-row__score')).toBeNull();
   });
 
   it('T2 exposes Déjà placée and Place libre, including under RTL', () => {

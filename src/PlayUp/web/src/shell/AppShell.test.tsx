@@ -164,11 +164,11 @@ describe('AppShell', () => {
       screen.getByRole('link', { name: 'Accueil Play’Up' }),
     ).toHaveAttribute('href', '/');
     const lockup = screen.getByRole('link', { name: 'Accueil Play’Up' });
-    expect(lockup.querySelector('.ds-lockup-mark')).toHaveAttribute(
+    expect(lockup.querySelector('.pu-lockup-mark')).toHaveAttribute(
       'src',
       expect.stringContaining('/brand/accueil-mark.png'),
     );
-    expect(lockup.querySelector('.ds-lockup-wordmark')).toHaveAttribute(
+    expect(lockup.querySelector('.pu-lockup-wordmark')).toHaveAttribute(
       'src',
       '/brand/accueil-wordmark-on-chrome.png',
     );
@@ -381,11 +381,11 @@ describe('AppShell', () => {
     const home = screen.getByRole('link', { name: 'Accueil Play’Up' });
     expect(home).toHaveClass('ds-shell-rail__brand');
     expect(home).toHaveAttribute('href', '/');
-    expect(home.querySelector('.ds-lockup-mark')).toHaveAttribute(
+    expect(home.querySelector('.pu-lockup-mark')).toHaveAttribute(
       'src',
       expect.stringContaining('/brand/accueil-mark.png'),
     );
-    expect(home.querySelector('.ds-lockup-wordmark')).toHaveAttribute(
+    expect(home.querySelector('.pu-lockup-wordmark')).toHaveAttribute(
       'src',
       '/brand/accueil-wordmark-on-chrome.png',
     );
