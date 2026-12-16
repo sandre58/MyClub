@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 
 import { fetchMatchesByStage } from '../../../api';
 import { queryKeys } from '../../../queryKeys';
-import { GradientSeparator } from '../../../design-system/components/GradientSeparator';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { GradientSeparator } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   ArrowRightIcon,
   AttributionIcon,

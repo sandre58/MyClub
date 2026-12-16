@@ -12,7 +12,7 @@ import {
   type ResolutionReleaseRequest,
   type ResolutionReleaseResponse,
 } from '../../../api';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
+import { ConfirmDialog } from '@myclub/design-system';
 import {
   UnlockIcon,
   UpstreamIcon,

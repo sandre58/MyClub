@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Chip } from '../../design-system/components/Chip';
-import { Meter, type MeterTone } from '../../design-system/components/Meter';
-import { Tooltip } from '../../design-system/components/Tooltip';
+import { Chip } from '@myclub/design-system';
+import { Meter, type MeterTone } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import { MatchRulesIcon, TimerIcon } from '../../playup-ui/icons/contentIcons';
 import type { RankingCriterion } from '../../types';
 import type { TFunction } from 'i18next';

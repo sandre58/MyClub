@@ -3,7 +3,7 @@ import { Link, useInRouterContext, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   HourglassIcon,
   RefreshIcon,

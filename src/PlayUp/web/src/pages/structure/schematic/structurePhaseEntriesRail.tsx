@@ -2,7 +2,7 @@ import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 // Population (Équipes) rail — affectation list + cardinality meter.
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   EmptySelectionIcon,
   PencilIcon,

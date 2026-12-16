@@ -7,8 +7,8 @@ import {
   removeRecordedGoal,
   setRunningScore,
 } from '../../api';
-import { Field } from '../../design-system/components/Field';
-import { PanelHead } from '../../design-system/components/PanelHead';
+import { Field } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
 import {
   CheckIcon,
   PencilIcon,

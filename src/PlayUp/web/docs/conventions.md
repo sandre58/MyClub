@@ -60,8 +60,8 @@ Surfaces: Canvas / Groupe / Panneau (`.ds-panel`) / Overlay — no fifth “card
 
 ## Icons
 
-- **Always** consume icons via DS wrappers (`Icon` / `*Icons.tsx` under `design-system/icons/`).
-- `from 'lucide-react'` is allowed **only** inside `design-system/icons/**` (and optionally `design-lab/` playground specimens).
+- **Always** consume icons via wrappers: `Icon` + `coreIcons` / `toastIcons` (`@myclub/design-system`, `DesignSystem/web/src/icons/`) or the Play'Up sets `contentIcons` / `shellIcons` / `metaIcons` (`src/playup-ui/icons/`).
+- `from 'lucide-react'` is allowed **only** inside `DesignSystem/web/src/icons/**` and `src/playup-ui/icons/**` (and optionally `design-lab/` playground specimens).
 - Distinguish **technical chrome** (chevron, close, theme sun/moon) in `shellIcons` / `metaIcons` from **product content** glyphs in `contentIcons` / `toastIcons`.
 - Do not invent one-off semantic wrappers for a single decorative use; reuse an existing named icon when the concept matches.
 - Usage rules (where icons belong / are forbidden): `.cursor/rules/design/09-icons.mdc`.
@@ -78,7 +78,7 @@ Same meaning shares one glyph. A repeated object family may share one glyph.
 | `DrawPendingIcon`, `DrawConfigIcon` | Shuffle   | Draw object (pending state and draw configuration). Shared on purpose |
 | `RandomIcon`                        | Dices     | Random draw action                                                    |
 
-Decorative per-row glyphs stay out. `lucide-react` stays inside `design-system/icons/`.
+Decorative per-row glyphs stay out. `lucide-react` stays inside the icon wrapper folders.
 
 ## Routes & query keys
 

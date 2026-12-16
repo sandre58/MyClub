@@ -6,7 +6,7 @@ import { fetchMatchesByStage, fetchStageOverview } from '../../api';
 import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { queryKeys } from '../../queryKeys';
-import { PageHead } from '../../design-system/components/PageHead';
+import { PageHead } from '@myclub/design-system';
 import {
   BackLink,
   EmptyState,

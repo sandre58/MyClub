@@ -12,7 +12,7 @@ import type {
 } from '../../../types';
 import type { ManualPlacementStage } from '../draw/manualPlacementUi';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   ArrowRightIcon,
   DrawPendingIcon,

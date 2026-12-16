@@ -107,7 +107,8 @@ if (unusedClasses.length) {
   }
 }
 
-const dsDir = path.join(srcRoot, 'design-system/components');
+// Design-system components (workspace package); usage is checked in this app.
+const dsDir = path.join(webRoot, '../../DesignSystem/web/src/components');
 const unusedComponents = [];
 for (const comp of fs
   .readdirSync(dsDir)
@@ -265,5 +266,5 @@ console.log('TS/TSX lines (non-test):', tsLines);
 // index.css vs design-system token duplication
 console.log('\n=== DUAL TOKEN PIPELINE ===');
 console.log(
-  'index.css imports palettes+tokens; design-system/index.css re-imports palettes+tokens for .ds-root',
+  'index.css imports palettes+tokens; @myclub/design-system/index.css re-imports palettes+tokens for .ds-root',
 );

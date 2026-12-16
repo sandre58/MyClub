@@ -7,7 +7,7 @@ import {
   Tooltip,
   TOOLTIP_DELAY_OPEN_MS,
   TOOLTIP_LONG_PRESS_MS,
-} from '../../../design-system/components/Tooltip';
+} from '@myclub/design-system';
 import { renderWithI18n } from '../../../test/renderWithI18n';
 import { StructureResolutionFreshnessBadge } from './StructureResolutionFreshnessBadge';
 

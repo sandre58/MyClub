@@ -4,13 +4,17 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeAll } from 'vitest';
 import { i18nReady } from '../i18n';
 import {
+  configureLinkRenderer,
   configureThemeStorage,
   getThemeStorageKey,
-} from '../design-system/theme/config';
-
-configureThemeStorage('playup:theme');
-import { resetThemeState } from '../design-system/theme/setThemePreference';
+  resetThemeState,
+} from '@myclub/design-system';
+import { renderRouterLink } from '../playup-ui/routerLink';
 import { I18nTestProvider } from './renderWithI18n';
+
+// Same design-system wiring as main.tsx.
+configureThemeStorage('playup:theme');
+configureLinkRenderer(renderRouterLink);
 
 beforeAll(async () => {
   await i18nReady;

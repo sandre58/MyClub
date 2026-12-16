@@ -15,9 +15,9 @@ import {
   MatchHeroScore,
   MatchHeroScoreActions,
 } from '../../playup-ui/components/MatchHero';
-import { Field } from '../../design-system/components/Field';
-import { PageHead } from '../../design-system/components/PageHead';
-import { Status } from '../../design-system/components/Status';
+import { Field } from '@myclub/design-system';
+import { PageHead } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { CalendarIcon, CheckIcon } from '../../playup-ui/icons/contentIcons';
 import { ClockIcon, PinIcon } from '../../playup-ui/icons/metaIcons';

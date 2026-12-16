@@ -13,7 +13,7 @@ import {
   setCompetitionStageOrder,
   ApiError,
 } from '../../../api';
-import { notify } from '../../../design-system/toastStore';
+import { notify } from '@myclub/design-system';
 import type { StructureStageHubSummary, StructureView } from '../../../types';
 import { StructurePage } from '../StructurePage';
 

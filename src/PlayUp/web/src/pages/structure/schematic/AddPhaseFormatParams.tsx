@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Field } from '../../../design-system/components/Field';
-import { InputNumber } from '../../../design-system/components/InputNumber';
-import { ToggleButtonGroup } from '../../../design-system/components/ToggleButtonGroup';
+import { Field } from '@myclub/design-system';
+import { InputNumber } from '@myclub/design-system';
+import { ToggleButtonGroup } from '@myclub/design-system';
 import { matchGenerationFormatLabel } from '../../../i18n/enumLabels';
 import type { MatchGenerationFormat } from '../../../types';
 import type { SkeletonFormState } from './structureSkeletonForm';

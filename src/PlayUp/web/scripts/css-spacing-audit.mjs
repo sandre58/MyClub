@@ -2,7 +2,7 @@
  * Spacing scale audit — pages and shell.
  *
  * Flags gap / padding / margin declarations that use raw rem or px lengths
- * instead of the --space-* scale (design-system/tokens/spacing.css).
+ * instead of the --space-* scale (@myclub/design-system tokens/spacing.css).
  * Zero, `auto`, percentages and calc() built on tokens are accepted.
  *
  * Default: report only (exit 0). `--strict`: exit 1 when anything is found,

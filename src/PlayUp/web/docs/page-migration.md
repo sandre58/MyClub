@@ -19,7 +19,7 @@ Workspace → Match hub → Stage / `drawUi` → Structure → remaining pages.
 
 ## End of `index.css`
 
-`src/index.css` holds global reset + shared admin chrome (`.page`, `.button-row`, …). Match score helpers (`.form-row`, `.fieldset`) live in `matches.css`. Visual tokens come from `design-system/tokens/*` only — no concurrent ladder.
+`src/index.css` holds global reset + shared admin chrome (`.page`, `.button-row`, …). Match score helpers (`.form-row`, `.fieldset`) live in `matches.css`. Visual tokens come from `DesignSystem/web/src/tokens/*` only — no concurrent ladder.
 
 Admin-only literals (page width, pad, mono stack, 140ms transitions, gauge `999px`) stay inlined where used until those surfaces migrate off this file.
 
@@ -31,7 +31,7 @@ Admin-only literals (page width, pad, mono stack, 140ms transitions, gauge `999p
 
 ## Retired token aliases
 
-**SoT:** `design-system/tokens/*` on `:root` + `.ds-root`.
+**SoT:** `DesignSystem/web/src/tokens/*` on `:root` + `.ds-root`.
 
 ### Migrated (P0 + P1-A)
 

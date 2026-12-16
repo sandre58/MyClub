@@ -1,5 +1,5 @@
 # Central Package Management: versions live in Directory.Packages.props at repo root.
-# Play'Up web: src/PlayUp/web/package.json
+# npm workspaces (root package.json): src/DesignSystem/web, src/PlayUp/web — one lockfile at the root.
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 #
 # Group order matters: first matching group wins. Put specific groups before catch-alls.
@@ -83,7 +83,7 @@ updates:
           - "*"
 
   - package-ecosystem: npm
-    directory: /src/PlayUp/web
+    directory: /
     schedule:
       interval: weekly
       day: monday

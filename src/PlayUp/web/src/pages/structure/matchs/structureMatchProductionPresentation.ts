@@ -14,7 +14,7 @@ import {
 import { structureDiagnosticIssueCopyFromStage } from '../issues/structurePopulationShortfallPresentation';
 import { materializeDisabledCaption } from '../fiche/structureMaterializeCopy';
 import { dematerializeDisabledCaption } from '../fiche/structureDematerializeCopy';
-import type { RatioMessageGaugeMessageKind } from '../../../design-system/components/RatioMessageGauge';
+import type { RatioMessageGaugeMessageKind } from '@myclub/design-system';
 import type { StripOperationalMessageKind } from '../fiche/structureOperationalStripUi';
 import { resolveDrawCtaPoolTone } from '../draw/structureDrawCtaPool';
 import { operationalStripPoolTone } from '../fiche/structureOperationalCopy';

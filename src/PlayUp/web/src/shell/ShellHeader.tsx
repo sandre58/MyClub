@@ -17,7 +17,7 @@ import { formatCompetitionPeriod } from './competitionPeriod';
 import { PreferencesMenu } from './PreferencesMenu';
 import { useShellCompetitionContext } from './useShellCompetitionContext';
 import type { ShellViewport } from './useShellViewport';
-import { Tooltip } from '../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import {
   presentableAttentionCount,
   presentableAttentionSituations,

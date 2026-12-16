@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Status, type StatusTone } from '../../design-system/components/Status';
+import { Status, type StatusTone } from '@myclub/design-system';
 
 /** Structure hub PageHead — global readiness pill (DS Status, no page-local chrome). */
 export function StructurePageHeadReadinessStatus({

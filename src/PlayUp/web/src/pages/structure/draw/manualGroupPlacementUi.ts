@@ -1,7 +1,7 @@
 // Group manual placement — seat interaction, available teams, and the pool counter.
 // Cup places stay in manualPlacementUi.ts.
 
-import type { DropDownButtonItem } from '../../../design-system/components/DropDownButton';
+import type { DropDownButtonItem } from '@myclub/design-system';
 import type {
   SchematicCase,
   StructureEntry,

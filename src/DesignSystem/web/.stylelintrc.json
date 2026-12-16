@@ -1,0 +1,60 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "custom-property-pattern": null,
+    "selector-class-pattern": null,
+    "keyframes-name-pattern": null,
+    "selector-id-pattern": null,
+    "no-descending-specificity": null,
+    "declaration-block-no-redundant-longhand-properties": null,
+    "color-function-notation": null,
+    "alpha-value-notation": null,
+    "hue-degree-notation": null,
+    "import-notation": "string",
+    "media-feature-range-notation": null,
+    "selector-not-notation": null,
+    "value-keyword-case": null,
+    "declaration-empty-line-before": null,
+    "comment-empty-line-before": null,
+    "rule-empty-line-before": null,
+    "custom-property-empty-line-before": null,
+    "color-hex-length": null,
+    "color-no-hex": [
+      true,
+      {
+        "message": "Use a semantic --color-* token (hex lives only in palettes/)."
+      }
+    ],
+    "function-disallowed-list": [
+      ["rgb", "rgba", "hsl", "hsla"],
+      {
+        "message": "Use a semantic --color-* token (raw color functions live only in palettes/)."
+      }
+    ],
+    "declaration-property-unit-disallowed-list": [
+      {
+        "font-size": ["px"]
+      },
+      {
+        "message": "Use a --text-* role; px font sizes ignore user zoom settings."
+      }
+    ],
+    "declaration-property-value-disallowed-list": [
+      {
+        "/^border(-.*)?-radius$/": ["/999px/"]
+      },
+      {
+        "message": "Use var(--radius-round) for fully rounded shapes."
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/palettes/**/*.css"],
+      "rules": {
+        "color-no-hex": null,
+        "function-disallowed-list": null
+      }
+    }
+  ]
+}

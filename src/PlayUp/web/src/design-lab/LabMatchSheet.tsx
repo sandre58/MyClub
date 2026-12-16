@@ -6,7 +6,7 @@ import {
   MatchHeroMetaItem,
   MatchHeroScore,
 } from '../playup-ui/components/MatchHero';
-import { Status } from '../design-system/components/Status';
+import { Status } from '@myclub/design-system';
 import { Crest, PanelHead } from './LabShared';
 
 /**

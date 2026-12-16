@@ -1,6 +1,6 @@
-import { Chip } from '../design-system/components/Chip';
-import { Status } from '../design-system/components/Status';
-import { Tooltip } from '../design-system/components/Tooltip';
+import { Chip } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import { PencilIcon } from '../playup-ui/icons/contentIcons';
 
 /**

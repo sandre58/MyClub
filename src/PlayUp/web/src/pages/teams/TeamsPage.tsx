@@ -7,7 +7,7 @@ import {
 import { useId, useState, type SubmitEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useSyncWhen } from '../../design-system/useRenderSync';
+import { useSyncWhen } from '@myclub/design-system';
 import {
   addCompetitionEntry,
   deleteCompetitionEntries,
@@ -18,22 +18,19 @@ import {
   withdrawCompetitionEntries,
   withdrawCompetitionEntry,
 } from '../../api';
-import { Dialog } from '../../design-system/components/Dialog';
-import { ConfirmDialog } from '../../design-system/components/ConfirmDialog';
-import { Meter, type MeterTone } from '../../design-system/components/Meter';
-import { PageHead } from '../../design-system/components/PageHead';
-import { SelectionBar } from '../../design-system/components/SelectionBar';
-import { Tooltip } from '../../design-system/components/Tooltip';
-import { useClearMutationsOnOpen } from '../../design-system/useClearMutationsOnOpen';
-import { useDiscardConfirm } from '../../design-system/useDiscardConfirm';
-import {
-  Field,
-  type FieldMessageTone,
-} from '../../design-system/components/Field';
-import { TextInput } from '../../design-system/components/TextInput';
-import { ColorPicker } from '../../design-system/components/ColorPicker';
+import { Dialog } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Meter, type MeterTone } from '@myclub/design-system';
+import { PageHead } from '@myclub/design-system';
+import { SelectionBar } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
+import { Field, type FieldMessageTone } from '@myclub/design-system';
+import { TextInput } from '@myclub/design-system';
+import { ColorPicker } from '@myclub/design-system';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
-import { useDismissLayer } from '../../design-system/useDismissLayer';
+import { useDismissLayer } from '@myclub/design-system';
 import { deriveShortName, SHORT_NAME_MAX_LENGTH } from './deriveShortName';
 import { LogoMediaField } from './LogoMediaField';
 import { CloseIcon } from '../../playup-ui/icons/shellIcons';
@@ -48,8 +45,8 @@ import {
   WithdrawIcon,
 } from '../../playup-ui/icons/contentIcons';
 import { queryKeys } from '../../queryKeys';
-import { Status } from '../../design-system/components/Status';
-import { statusToneFromBadgeTone } from '../../design-system/components/statusTone';
+import { Status } from '@myclub/design-system';
+import { statusToneFromBadgeTone } from '@myclub/design-system';
 import {
   ErrorState,
   LoadingState,

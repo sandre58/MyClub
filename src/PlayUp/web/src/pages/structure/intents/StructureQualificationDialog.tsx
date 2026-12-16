@@ -15,11 +15,11 @@ import {
   fetchStageSchematic,
   replaceStageQualificationRules,
 } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { Tooltip } from '../../../design-system/components/Tooltip';
-import { ToastToneIcon } from '../../../design-system/icons/toastIcons';
+import { Alert } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { ToastToneIcon } from '@myclub/design-system';
 import {
   CheckIcon,
   EmptySelectionIcon,
@@ -36,9 +36,9 @@ import {
   ChevronDownIcon,
   CloseIcon,
 } from '../../../playup-ui/icons/shellIcons';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
 import type {
   QualificationIntentSourceKind,

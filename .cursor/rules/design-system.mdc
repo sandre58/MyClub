@@ -1,6 +1,6 @@
 ---
 description: Play’Up design system evolution — foundations, playground, page CSS
-globs: src/PlayUp/web/**/*.{css,tsx,ts,md}
+globs: src/PlayUp/web/**/*.{css,tsx,ts,md}, src/DesignSystem/web/**/*.{css,tsx,ts,md}
 alwaysApply: false
 ---
 
@@ -25,7 +25,7 @@ Before shipping UI/CSS in Play’Up web, answer:
 
 The design system is **application-agnostic** (several apps will use it).
 
-**In `design-system/`:** default palette, tokens, generic foundations (`.ds-*`), generic controls, core icons, theme runtime. Imports only itself, `react`, `react-dom`, `lucide-react`.
+**In `DesignSystem/web/src/`:** default palette, tokens, generic foundations (`.ds-*`), generic controls, core icons, theme runtime. Imports only itself, `react`, `react-dom`, `lucide-react`.
 
 **In `app-theme/` (Play’Up):** brand + chrome primitives, font, numeric roles, domain colors (`--playup-*`).
 
@@ -33,7 +33,7 @@ The design system is **application-agnostic** (several apps will use it).
 
 **Out of all three:** Media/API, feature i18n, page/route logic (adapters live under `pages/`).
 
-Core needs app input (links, theme key, marks)? Inject it (`LinkProvider`, `configureThemeStorage`, a `ReactNode` prop) — never import the app. Guard: `design-system/boundary.contract.test.ts`.
+Core needs app input (links, theme key, marks)? Inject it (`LinkProvider`, `configureThemeStorage`, a `ReactNode` prop) — never import the app. Guard: `DesignSystem/web/src/boundary.contract.test.ts`.
 
 ## Dialog close
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Tooltip } from '../../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 import { PlacedIcon } from '../icons/contentIcons';
 
 /**

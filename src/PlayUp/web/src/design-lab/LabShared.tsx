@@ -2,7 +2,7 @@ import {
   MatchRow as DsMatchRow,
   MatchRowScore,
 } from '../playup-ui/components/MatchRow';
-import { PanelHead } from '../design-system/components/PanelHead';
+import { PanelHead } from '@myclub/design-system';
 import { TeamCrest } from '../playup-ui/TeamCrest';
 import type { LabMatch, LabTeam } from './labData';
 

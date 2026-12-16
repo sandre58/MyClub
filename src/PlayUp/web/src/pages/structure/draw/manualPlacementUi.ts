@@ -1,4 +1,4 @@
-import type { DropDownButtonItem } from '../../../design-system/components/DropDownButton';
+import type { DropDownButtonItem } from '@myclub/design-system';
 import type {
   SchematicCase,
   SchematicFeedKind,

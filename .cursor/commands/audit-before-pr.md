@@ -9,6 +9,7 @@ Assist preparing a pull request. This is **not** a second CI — recommend the r
 3. Check source comments against `documentation.mdc` (English; no Notion/history/V1 framing).
 4. If Play’Up web is touched: remind data path (`api.ts`, `queryKeys.ts`, TanStack Query) and suggest the same gates as CI job `web` (see `playup-web-quality.mdc`):
    `cd src/PlayUp/web && npm run format:check && npm run lint && npm run lint:css && npm run typecheck && npm run test:run && npm run build`
+   If the design system is touched (`src/DesignSystem/web`), also run there: `npm run format:check && npm run lint && npm run lint:css && npm run typecheck && npm run test:run`.
    (`npm run build` runs `tsc -b` and catches test-project type errors — do not rely on `typecheck` alone.)
 5. If .NET is touched, suggest:
    - `dotnet build`

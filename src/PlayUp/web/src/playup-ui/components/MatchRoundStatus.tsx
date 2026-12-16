@@ -1,5 +1,5 @@
 import { LiveStatus } from './LiveStatus';
-import { Status } from '../../design-system/components/Status';
+import { Status } from '@myclub/design-system';
 
 /**
  * Matchday / round status — sports calendar (Lab SoT).

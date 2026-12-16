@@ -12,11 +12,11 @@ import {
   materializeCupFromOccupiedSlots,
   materializeMatches,
 } from '../../../api';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { DropDownButton } from '../../../design-system/components/DropDownButton';
-import { RatioMessageGauge } from '../../../design-system/components/RatioMessageGauge';
-import { TextLink } from '../../../design-system/components/TextLink';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { ConfirmDialog } from '@myclub/design-system';
+import { DropDownButton } from '@myclub/design-system';
+import { RatioMessageGauge } from '@myclub/design-system';
+import { TextLink } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CreateMatchesIcon,
   DrawPendingIcon,
@@ -27,8 +27,8 @@ import {
   ViewIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import { SettingsNavIcon } from '../../../playup-ui/icons/shellIcons';
-import { notify } from '../../../design-system/toastStore';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
+import { notify } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
 import type {
   CompetitionStatus,

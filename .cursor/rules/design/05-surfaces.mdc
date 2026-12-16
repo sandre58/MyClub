@@ -1,6 +1,6 @@
 ---
 description: Play'Up surface hierarchy — Canvas, Groupe, Panneau, Overlay
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 

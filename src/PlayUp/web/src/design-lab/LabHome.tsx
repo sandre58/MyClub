@@ -1,5 +1,5 @@
 import { HomeBrand } from '../playup-ui/components/HomeBrand';
-import { Status } from '../design-system/components/Status';
+import { Status } from '@myclub/design-system';
 import { TeamCrest } from '../playup-ui/TeamCrest';
 import { ChevronRightIcon } from '../playup-ui/icons/shellIcons';
 import { PlusIcon } from '../playup-ui/icons/contentIcons';

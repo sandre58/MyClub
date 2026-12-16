@@ -7,10 +7,10 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FormSection } from '../../../design-system/components/FormSection';
-import { GradientSeparator } from '../../../design-system/components/GradientSeparator';
-import { TextLink } from '../../../design-system/components/TextLink';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { FormSection } from '@myclub/design-system';
+import { GradientSeparator } from '@myclub/design-system';
+import { TextLink } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   ConfrontationIcon,
   MatchRulesIcon,

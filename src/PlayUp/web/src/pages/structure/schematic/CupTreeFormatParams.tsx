@@ -1,9 +1,9 @@
 import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { Field } from '../../../design-system/components/Field';
-import { InputNumber } from '../../../design-system/components/InputNumber';
-import { SwitchPanel } from '../../../design-system/components/SwitchPanel';
+import { ChoiceTile } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { InputNumber } from '@myclub/design-system';
+import { SwitchPanel } from '@myclub/design-system';
 import type { SkeletonFormState } from './structureSkeletonForm';
 import {
   CUP_FIRST_ROUND_QUICK_TILES,

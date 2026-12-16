@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
+import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import {
   useId,
   useLayoutEffect,
@@ -21,13 +21,13 @@ import {
   releaseDrawAlignedPlacements,
   rerunDrawGeneration,
 } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
+import { Alert } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
 import { WaitMark } from '../../../playup-ui/components/WaitMark';
-import { Status } from '../../../design-system/components/Status';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { SelectableTile } from '../../../design-system/components/SelectableTile';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Status } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { SelectableTile } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
   RandomIcon,
@@ -38,9 +38,9 @@ import {
   CloseIcon,
   ChevronDownIcon,
 } from '../../../playup-ui/icons/shellIcons';
-import { ToastToneIcon } from '../../../design-system/icons/toastIcons';
-import { notify } from '../../../design-system/toastStore';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
+import { ToastToneIcon } from '@myclub/design-system';
+import { notify } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { queryKeys } from '../../../queryKeys';
 import type {
   CompetitionStatus,

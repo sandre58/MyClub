@@ -9,12 +9,12 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { createCompetition, fetchCompetitions } from '../api';
-import { Dialog } from '../design-system/components/Dialog';
-import { useClearMutationsOnOpen } from '../design-system/useClearMutationsOnOpen';
-import { useOpenEdge } from '../design-system/useRenderSync';
-import { Field } from '../design-system/components/Field';
+import { Dialog } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useOpenEdge } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
 import { HomeBrand } from '../playup-ui/components/HomeBrand';
-import { TextInput } from '../design-system/components/TextInput';
+import { TextInput } from '@myclub/design-system';
 import { TeamCrest } from '../playup-ui/TeamCrest';
 import { ChevronRightIcon, CloseIcon } from '../playup-ui/icons/shellIcons';
 import { PlusIcon } from '../playup-ui/icons/contentIcons';
@@ -31,7 +31,7 @@ import {
 } from '../ui';
 import { declaredSchedule } from '../shell/competitionPeriod';
 import { PreferencesMenu } from '../shell/PreferencesMenu';
-import { useThemeRoot } from '../design-system/theme/useThemeRoot';
+import { useThemeRoot } from '@myclub/design-system';
 import {
   COMPETITION_NAME_MAX_LENGTH,
   type CompetitionListItem,

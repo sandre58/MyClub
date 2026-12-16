@@ -12,7 +12,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { useSyncWhen } from '../../../design-system/useRenderSync';
+import { useSyncWhen } from '@myclub/design-system';
 import { useTranslation } from 'react-i18next';
 import {
   fetchStageOverview,
@@ -21,8 +21,8 @@ import {
   renameStage,
   replaceStageDrawRules,
 } from '../../../api';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   GroupsFormatIcon,
   LayersIcon,
@@ -34,8 +34,8 @@ import {
 } from '../../../playup-ui/icons/contentIcons';
 import { structureFormatKindLabel } from '../../../i18n/enumLabels';
 import { queryKeys } from '../../../queryKeys';
-import { notify } from '../../../design-system/toastStore';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
+import { notify } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
 import { MutationError } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import {

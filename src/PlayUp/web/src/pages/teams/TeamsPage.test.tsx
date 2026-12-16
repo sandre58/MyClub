@@ -14,7 +14,7 @@ import {
   renameDeclaredMember,
   withdrawCompetitionEntry,
 } from '../../api';
-import { TOOLTIP_DELAY_OPEN_MS } from '../../design-system/components/Tooltip';
+import { TOOLTIP_DELAY_OPEN_MS } from '@myclub/design-system';
 import type { DeclaredMember, StructureView } from '../../types';
 import { structureReadiness } from '../../test/structureTestFixtures';
 import { TeamsPage } from './TeamsPage';

@@ -12,7 +12,7 @@ import {
   TimerIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import { PinIcon } from '../../../playup-ui/icons/metaIcons';
-import { Chip } from '../../../design-system/components/Chip';
+import { Chip } from '@myclub/design-system';
 import {
   sameTie,
   tieFormFromSegment,

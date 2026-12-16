@@ -1,6 +1,6 @@
 ---
 description: Play'Up recurring UI patterns — overview, next action, match hero, empty/loading/error
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 

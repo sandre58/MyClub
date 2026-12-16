@@ -8,27 +8,24 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { replaceCompetitionRegulation } from '../../api';
-import {
-  ChoiceSwatch,
-  ChoiceTile,
-} from '../../design-system/components/ChoiceTile';
-import { ConfirmDialog } from '../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../design-system/components/Dialog';
-import { Field } from '../../design-system/components/Field';
-import { FormGroup } from '../../design-system/components/FormGroup';
-import { FormSection } from '../../design-system/components/FormSection';
-import { InputNumber } from '../../design-system/components/InputNumber';
+import { ChoiceSwatch, ChoiceTile } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { FormGroup } from '@myclub/design-system';
+import { FormSection } from '@myclub/design-system';
+import { InputNumber } from '@myclub/design-system';
 import {
   OutcomePoints,
   OutcomePointsCard,
 } from '../../playup-ui/components/OutcomePoints';
 import { pointsBaremeWarning } from '../../playup-ui/components/pointsBaremeWarning';
-import { ReorderList } from '../../design-system/components/ReorderList';
-import { Select } from '../../design-system/components/Select';
-import { SwitchPanel } from '../../design-system/components/SwitchPanel';
-import { useClearMutationsOnOpen } from '../../design-system/useClearMutationsOnOpen';
-import { useSyncWhen } from '../../design-system/useRenderSync';
-import { useDiscardConfirm } from '../../design-system/useDiscardConfirm';
+import { ReorderList } from '@myclub/design-system';
+import { Select } from '@myclub/design-system';
+import { SwitchPanel } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useSyncWhen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import {
   CheckIcon,
   CrossIcon,

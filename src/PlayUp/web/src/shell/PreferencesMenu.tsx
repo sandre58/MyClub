@@ -1,16 +1,13 @@
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Field } from '../design-system/components/Field';
-import { Popover } from '../design-system/components/Popover';
-import { Select } from '../design-system/components/Select';
+import { Field } from '@myclub/design-system';
+import { Popover } from '@myclub/design-system';
+import { Select } from '@myclub/design-system';
 import { SettingsNavIcon } from '../playup-ui/icons/shellIcons';
 import { isSupportedLocale, type SupportedLocale } from '../i18n/config';
 import { setStoredLocale } from '../i18n/resolveLocale';
-import type { ThemePreference } from '../design-system/theme/config';
-import {
-  getThemePreference,
-  setThemePreference,
-} from '../design-system/theme/setThemePreference';
+import type { ThemePreference } from '@myclub/design-system';
+import { getThemePreference, setThemePreference } from '@myclub/design-system';
 import { LocaleFlag } from './localeFlags';
 import { ThemePreferenceListbox } from './ThemePreferenceListbox';
 import './preferences-menu.css';

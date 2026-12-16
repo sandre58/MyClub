@@ -52,11 +52,7 @@ import {
   LocateFixed,
 } from 'lucide-react';
 import type { SVGProps } from 'react';
-import {
-  Icon,
-  LucideIcon,
-  type IconSize,
-} from '../../design-system/icons/Icon';
+import { Icon, LucideIcon, type IconSize } from '@myclub/design-system';
 import {
   AttentionIcon,
   MatchesNavIcon,
@@ -74,7 +70,7 @@ export {
   PlusIcon,
   PipetteIcon,
   TrashIcon,
-} from '../../design-system/icons/coreIcons';
+} from '@myclub/design-system';
 
 type ContentIconProps = SVGProps<SVGSVGElement> & { size?: IconSize };
 

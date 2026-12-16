@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {
   WaitMark as DesignSystemWaitMark,
   type WaitSize,
-} from '../../design-system/components/WaitMark';
+} from '@myclub/design-system';
 import { PlayUpLockupMark } from '../PlayUpLockupMark';
 
 export type { WaitSize };

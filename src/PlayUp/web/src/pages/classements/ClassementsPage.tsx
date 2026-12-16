@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { fetchConsultation, fetchStructureView } from '../../api';
-import { StatChipPanel } from '../../design-system/components/Chip';
+import { StatChipPanel } from '@myclub/design-system';
 import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
-import { TextLink } from '../../design-system/components/TextLink';
-import { PageHead } from '../../design-system/components/PageHead';
-import { PanelHead } from '../../design-system/components/PanelHead';
+import { TextLink } from '@myclub/design-system';
+import { PageHead } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { RegulationIcon } from '../../playup-ui/icons/contentIcons';
 import {

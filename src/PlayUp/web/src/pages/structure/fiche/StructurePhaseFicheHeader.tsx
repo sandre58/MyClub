@@ -2,8 +2,8 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { TextInput } from '../../../design-system/components/TextInput';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { TextInput } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import { CheckIcon, PencilIcon } from '../../../playup-ui/icons/contentIcons';
 import { StageFormatGlyph } from '../structureFormatGlyph';
 import { CloseIcon } from '../../../playup-ui/icons/shellIcons';

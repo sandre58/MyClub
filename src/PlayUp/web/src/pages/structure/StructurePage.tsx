@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { type ReactNode, useMemo, useState } from 'react';
-import { useSyncWhen } from '../../design-system/useRenderSync';
+import { useSyncWhen } from '@myclub/design-system';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
@@ -14,10 +14,10 @@ import {
   setCompetitionStageOrder,
 } from '../../api';
 import { partitionPresentableAttention } from '../../shell/attentionPartition';
-import { FormSection } from '../../design-system/components/FormSection';
-import { SelectableTile } from '../../design-system/components/SelectableTile';
-import { PageHead } from '../../design-system/components/PageHead';
-import { Tooltip } from '../../design-system/components/Tooltip';
+import { FormSection } from '@myclub/design-system';
+import { SelectableTile } from '@myclub/design-system';
+import { PageHead } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
   PlusIcon,

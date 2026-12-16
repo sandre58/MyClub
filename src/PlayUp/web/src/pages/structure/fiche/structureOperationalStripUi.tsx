@@ -7,7 +7,7 @@ import {
   OverviewAttentionIcon,
   StructureIssueIcon,
 } from '../../../playup-ui/icons/contentIcons';
-import type { IconSize } from '../../../design-system/icons/Icon';
+import type { IconSize } from '@myclub/design-system';
 import type { StructureDiagnosticTone } from '../issues/structureDiagnosticPresentation';
 import { StructureDiagnosticIssueIcon } from '../issues/StructureDiagnosticIssueIcon';
 

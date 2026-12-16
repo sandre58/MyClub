@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { uploadMedia } from '../../api';
-import { Field } from '../../design-system/components/Field';
-import { Upload } from '../../design-system/components/Upload';
+import { Field } from '@myclub/design-system';
+import { Upload } from '@myclub/design-system';
 import { mediaContentUrl } from '../../playup-ui/mediaContentUrl';
 import { MutationError } from '../../ui';
 

@@ -1,6 +1,6 @@
 ---
 description: Play'Up design principles, source hierarchy, and mandatory workflow before any UI work
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
@@ -13,7 +13,7 @@ alwaysApply: false
 | **Notion** | **Why** — intentions, product/UX decisions, constraints | rationale, trade-offs |
 | **Design Lab** (`/design-lab`) | **What** — the visual arbiter | surfaces, patterns, proportions |
 | **`.cursor/rules/design/`** | **How** — reproduction rules for agents | tokens, components, forbidden patterns |
-| **Code** | Implementation — implements the Lab; does not redefine design | `design-system/`, pages |
+| **Code** | Implementation — implements the Lab; does not redefine design | `DesignSystem/web/src/`, pages |
 
 If Notion and the Lab diverge, the Lab wins until Notion reflects a **new** arbitrated decision. Notion must not become a second design system.
 

@@ -16,7 +16,7 @@ Do not introduce microservices, kitchen-sink shared libs, or a Platform layer wi
 - **Infrastructure** → Application + Domain.
 - **Host** → Domain + Application + Infrastructure; may reference **Media.Infrastructure**. Host must **not** reference Development, DevRunner, or TestKit (enforced by tests + CI publish).
 - **Media** has Domain / Application / Infrastructure only (no Media Host); Play’Up Host composes it.
-- **Web design system** (`src/PlayUp/web/src/design-system/`) is shared by several apps: it imports only itself, `react`, `react-dom` and `lucide-react`. Play’Up brand lives in `app-theme/`, Play’Up product visuals in `playup-ui/` (enforced by `design-system/boundary.contract.test.ts`; split inventory in `docs/audit/design-system-split.md`).
+- **Web design system** (`src/DesignSystem/web`, npm workspace package `@myclub/design-system`) is shared by several apps: it imports only itself, `react`, `react-dom` and `lucide-react`. Play’Up brand lives in `app-theme/`, Play’Up product visuals in `playup-ui/` (enforced by `DesignSystem/web/src/boundary.contract.test.ts`; split inventory in `docs/audit/design-system-split.md`).
 
 ## Application / Host flow
 

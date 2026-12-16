@@ -1,5 +1,7 @@
 {
-  "extends": ["stylelint-config-standard"],
+  "extends": [
+    "stylelint-config-standard"
+  ],
   "rules": {
     "custom-property-pattern": null,
     "selector-class-pattern": null,
@@ -22,18 +24,25 @@
     "color-no-hex": [
       true,
       {
-        "message": "Use a semantic --color-* token (hex lives only in design-system/palettes and app-theme)."
+        "message": "Use a semantic --color-* token (hex lives only in app-theme/)."
       }
     ],
     "function-disallowed-list": [
-      ["rgb", "rgba", "hsl", "hsla"],
+      [
+        "rgb",
+        "rgba",
+        "hsl",
+        "hsla"
+      ],
       {
-        "message": "Use a semantic --color-* token (raw color functions live only in palettes and app-theme)."
+        "message": "Use a semantic --color-* token (raw color functions live only in app-theme/)."
       }
     ],
     "declaration-property-unit-disallowed-list": [
       {
-        "font-size": ["px"]
+        "font-size": [
+          "px"
+        ]
       },
       {
         "message": "Use a --text-* role; px font sizes ignore user zoom settings."
@@ -41,7 +50,9 @@
     ],
     "declaration-property-value-disallowed-list": [
       {
-        "/^border(-.*)?-radius$/": ["/999px/"]
+        "/^border(-.*)?-radius$/": [
+          "/999px/"
+        ]
       },
       {
         "message": "Use var(--radius-round) for fully rounded shapes."
@@ -51,7 +62,6 @@
   "overrides": [
     {
       "files": [
-        "src/design-system/palettes/**/*.css",
         "src/app-theme/**/*.css"
       ],
       "rules": {
@@ -60,7 +70,10 @@
       }
     },
     {
-      "files": ["src/pages/**/*.css", "src/shell/**/*.css"],
+      "files": [
+        "src/pages/**/*.css",
+        "src/shell/**/*.css"
+      ],
       "rules": {
         "declaration-property-value-allowed-list": [
           {
@@ -78,7 +91,13 @@
           }
         ],
         "function-disallowed-list": [
-          ["rgb", "rgba", "hsl", "hsla", "color-mix"],
+          [
+            "rgb",
+            "rgba",
+            "hsl",
+            "hsla",
+            "color-mix"
+          ],
           {
             "message": "Pages and shell use semantic tokens (tone recipes, overlays); color-mix() belongs to the design system."
           }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { PanelHead } from '../../design-system/components/PanelHead';
+import { PanelHead } from '@myclub/design-system';
 
 export function AttentionGroup({
   label,

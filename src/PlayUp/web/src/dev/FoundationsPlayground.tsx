@@ -6,14 +6,14 @@ import {
   type StatusShape,
   type StatusTone,
   type StatusVariant,
-} from '../design-system/components/Status';
+} from '@myclub/design-system';
 import { PlayUpLockupMark } from '../playup-ui/PlayUpLockupMark';
 import { PlayUpWordmark } from '../playup-ui/PlayUpWordmark';
 import { TrendIcon } from '../playup-ui/TrendIcon';
 import { LiveStatus } from '../playup-ui/components/LiveStatus';
 import { TeamCrest } from '../playup-ui/TeamCrest';
-import { Tooltip } from '../design-system/components/Tooltip';
-import { GradientSeparator } from '../design-system/components/GradientSeparator';
+import { Tooltip } from '@myclub/design-system';
+import { GradientSeparator } from '@myclub/design-system';
 import { EntryCell } from '../playup-ui/components/EntryCell';
 import '../app-theme/fonts';
 import '../playup.css';

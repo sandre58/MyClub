@@ -25,10 +25,14 @@ Progress: `prepared` | `running` (default) | `finished` via `id:progress`.
 ## Dev
 
 ```bash
+npm install                  # once, at the repo root (npm workspaces)
 cp .env.example .env.local   # optional: VITE_API_PROXY_TARGET
-npm install
 npm run dev
 ```
+
+Dependencies are installed from the **repo root**: `package.json` there declares npm workspaces
+(`src/DesignSystem/web` = `@myclub/design-system`, and this app) with a single `package-lock.json`.
+Scripts still run from this folder (`npm run dev`, `npm run test:run`, …).
 
 Open `http://127.0.0.1:5173/` — Accueil hub (list + create). `/competitions` redirects to `/`.
 
@@ -65,7 +69,7 @@ If Rider does not list the shared configs after pull: **File | Invalidate Caches
 - **Solution Explorer:** this folder is loaded through [`MyClub.PlayUp.Web.esproj`](MyClub.PlayUp.Web.esproj) (JavaScript SDK). The esproj only starts `npm run dev`; it never runs `npm install` or `npm run build`, so `dotnet build MyClub.slnx` is unaffected. The local [`Directory.Build.props`](Directory.Build.props) is intentionally empty: it keeps the repo .NET props (analyzers, SourceLink, `net11.0`) away from the esproj.
 - **Launch profile:** [`MyClub.slnLaunch`](../../../MyClub.slnLaunch) defines **PlayUp Host + Web** (Host + Vite, both with debugger). Pick it in the startup dropdown, then F5. It is the counterpart of the Rider compound.
 - **Browser debugger:** Visual Studio reads [`.vscode/launch.json`](.vscode/launch.json) to open `http://127.0.0.1:5173` in Edge or Chrome (pick it in the debug target dropdown of `MyClub.PlayUp.Web`). Without it, VS reports _"Unable to launch the previously selected debugger"_.
-- **One-time (this machine):** Node.js 22 on `PATH` (same major as CI; the zip from nodejs.org works without admin rights), then `npm ci` in this folder.
+- **One-time (this machine):** Node.js 22 on `PATH` (same major as CI; the zip from nodejs.org works without admin rights), then `npm ci` at the repo root (npm workspaces).
 
 ### Navigation path (11.3.2)
 

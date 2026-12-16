@@ -13,10 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { replaceStageAffectationAuthoring } from '../../../api';
-import {
-  clearToasts,
-  getToastsSnapshot,
-} from '../../../design-system/toastStore';
+import { clearToasts, getToastsSnapshot } from '@myclub/design-system';
 import type {
   EntryStatus,
   StructureEntry,

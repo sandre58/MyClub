@@ -1,13 +1,13 @@
 ---
 description: Play'Up design tokens — colors, spacing, radius, borders, shadows
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
 # Tokens
 
-Single source: `src/PlayUp/web/src/design-system/` (scoped to `.ds-root`).
-Primitives (`design-system/palettes/default*.css`, then the app theme's brand
+Single source: `src/DesignSystem/web/src/` (scoped to `.ds-root`).
+Primitives (`DesignSystem/web/src/palettes/default*.css`, then the app theme's brand
 and chrome overrides in `app-theme/palettes/slate*.css`) feed semantic tokens
 (`tokens/*.css`). An app theme overrides primitives only, never `--color-*`.
 **Always use semantic tokens** (`--color-*`, `--space-*`, `--radius-*`,

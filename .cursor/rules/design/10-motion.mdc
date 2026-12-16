@@ -1,6 +1,6 @@
 ---
 description: Play'Up motion rules — utility transitions, live pulse, reduced motion
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 

@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readDesignSystemFile } from '@myclub/design-system/testing';
 import { describe, expect, it } from 'vitest';
 
 function channel(hex: string, shift: number): number {
@@ -36,13 +34,7 @@ function token(css: string, name: string): string {
 
 describe('Already placed draw affordances', () => {
   it('keeps secondary ink at or above 4.5:1 on surface and canvas', () => {
-    const palette = readFileSync(
-      join(
-        dirname(fileURLToPath(import.meta.url)),
-        '../../design-system/palettes/default.css',
-      ),
-      'utf8',
-    );
+    const palette = readDesignSystemFile('palettes/default.css');
     const ink = token(palette, '--primitive-text-secondary');
     const surface = token(palette, '--primitive-surface');
     const canvas = token(palette, '--primitive-canvas');

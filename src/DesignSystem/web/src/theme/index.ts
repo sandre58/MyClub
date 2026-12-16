@@ -14,6 +14,9 @@ export { getStoredTheme, resolvePreference, setStoredTheme } from './storage';
 export {
   getThemePreference,
   initTheme,
+  /** Test isolation: forget the in-memory preference between tests. */
+  resetThemeState,
   setThemePreference,
 } from './setThemePreference';
+export { useThemeRoot } from './useThemeRoot';
 export { reapplyThemeToDom } from './reapplyThemeToDom';

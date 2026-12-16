@@ -4,15 +4,15 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
+import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import { useTranslation } from 'react-i18next';
 import { replaceStageAffectationAuthoring } from '../../../api';
-import { Chip } from '../../../design-system/components/Chip';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { TextLink } from '../../../design-system/components/TextLink';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Chip } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { ChoiceTile } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { TextLink } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   CheckIcon,
   ListChecksIcon,
@@ -20,9 +20,9 @@ import {
 } from '../../../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
-import { notify } from '../../../design-system/toastStore';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
+import { notify } from '@myclub/design-system';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import type { StructureEntry, StructureStageHubSummary } from '../../../types';
 import { MutationError, PendingLabel } from '../../../ui';
 import { scheduleStructureRefresh } from '../structureInvalidation';

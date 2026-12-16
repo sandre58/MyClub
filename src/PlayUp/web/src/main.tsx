@@ -8,10 +8,15 @@ import { mountAfterI18nReady } from './appStartup';
 import i18n, { i18nReady } from './i18n';
 import { FALLBACK_LOCALE } from './i18n/config';
 import './index.css';
-import { configureThemeStorage, initTheme } from './design-system/theme';
-import { RouterLinkProvider } from './playup-ui/RouterLinkProvider';
+import {
+  configureLinkRenderer,
+  configureThemeStorage,
+  initTheme,
+} from '@myclub/design-system';
+import { renderRouterLink } from './playup-ui/routerLink';
 
 configureThemeStorage('playup:theme');
+configureLinkRenderer(renderRouterLink);
 initTheme();
 
 const queryClient = new QueryClient({
@@ -36,9 +41,7 @@ void mountAfterI18nReady({
         <QueryClientProvider client={queryClient}>
           <I18nextProvider i18n={i18n}>
             <BrowserRouter>
-              <RouterLinkProvider>
-                <App />
-              </RouterLinkProvider>
+              <App />
             </BrowserRouter>
           </I18nextProvider>
         </QueryClientProvider>

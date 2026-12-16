@@ -1,6 +1,6 @@
 import { Clock3, MapPin } from 'lucide-react';
 import type { SVGProps } from 'react';
-import { LucideIcon, type IconSize } from '../../design-system/icons/Icon';
+import { LucideIcon, type IconSize } from '@myclub/design-system';
 
 type MetaIconProps = SVGProps<SVGSVGElement> & { size?: IconSize };
 

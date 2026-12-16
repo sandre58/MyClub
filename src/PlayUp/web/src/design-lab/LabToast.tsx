@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { clearToasts, notify } from '../design-system/toastStore';
+import { clearToasts, notify } from '@myclub/design-system';
 import {
   CheckIcon,
   PlusIcon,

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ratioMessageGaugeFillRatio,
   ratioMessageGaugeMeterTone,
-} from '../../../design-system/components/ratioMessageGaugeMeter';
+} from '@myclub/design-system';
 import {
   CheckCircleIcon,
   InfoIcon,

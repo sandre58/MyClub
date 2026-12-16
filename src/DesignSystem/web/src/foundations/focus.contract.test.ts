@@ -3,15 +3,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const webSrc = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const dsSrc = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const foundationsDir = join(dirname(fileURLToPath(import.meta.url)), '.');
 
 const focusCss = readFileSync(join(foundationsDir, 'focus.css'), 'utf8');
-const geometryCss = readFileSync(
-  join(webSrc, 'design-system/tokens/geometry.css'),
-  'utf8',
-);
+const geometryCss = readFileSync(join(dsSrc, 'tokens/geometry.css'), 'utf8');
 const formsCss = readFileSync(join(foundationsDir, 'forms.css'), 'utf8');
 const dialogCss = readFileSync(join(foundationsDir, 'dialog.css'), 'utf8');
 
@@ -44,8 +41,8 @@ function collectTokenDefinitions(globDir: string): Set<string> {
 }
 
 const DEFINED_FOCUS_TOKENS = new Set([
-  ...collectTokenDefinitions(join(webSrc, 'design-system/tokens')),
-  ...collectTokenDefinitions(join(webSrc, 'design-system/palettes')),
+  ...collectTokenDefinitions(join(dsSrc, 'tokens')),
+  ...collectTokenDefinitions(join(dsSrc, 'palettes')),
 ]);
 for (const match of focusCss.matchAll(/^\s*(--[\w-]+)\s*:/gm)) {
   DEFINED_FOCUS_TOKENS.add(match[1]);
@@ -104,48 +101,6 @@ describe('focus foundation contract', () => {
     );
   });
 
-  it('keeps page-local scroll-safe hosts from resetting ds-scroll-safe margin and padding', () => {
-    const structureDialogs = readFileSync(
-      join(webSrc, 'pages/structure/structure-dialogs.css'),
-      'utf8',
-    );
-    const structureComposition = readFileSync(
-      join(webSrc, 'pages/structure/structure-composition.css'),
-      'utf8',
-    );
-
-    for (const selector of [
-      'structure-qualification__list',
-      'structure-qualification__place-map',
-    ]) {
-      expect(structureDialogs).toMatch(
-        new RegExp(
-          `\\.${selector}\\.ds-scroll-safe\\s*\\{[^}]*margin:\\s*calc\\(-1 \\* var\\(--focus-ring-extent\\)\\)`,
-        ),
-      );
-      expect(structureDialogs).toMatch(
-        new RegExp(
-          `\\.${selector}\\.ds-scroll-safe\\s*\\{[^}]*padding:\\s*var\\(--focus-ring-extent\\)`,
-        ),
-      );
-    }
-
-    expect(structureComposition).toMatch(
-      /\.structure-composition__list\.ds-scroll-safe\s*\{[\s\S]*--focus-ring-extent/,
-    );
-
-    const teamsCss = readFileSync(
-      join(webSrc, 'pages/teams/teams.css'),
-      'utf8',
-    );
-    expect(teamsCss).not.toMatch(
-      /\.teams-drawer\s*\{[^}]*padding:\s*var\(--focus-ring-extent\)/,
-    );
-    expect(teamsCss).toMatch(
-      /\.teams-drawer__body\.ds-scroll-safe\s*\{[^}]*margin:\s*calc\(-1 \* var\(--focus-ring-extent\)\)/,
-    );
-  });
-
   it('applies portal edit-field border after portal halo so Popover comboboxes avoid outer halo', () => {
     const portalHalo = focusCss.indexOf(
       '.ds-popover :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible',
@@ -162,8 +117,8 @@ describe('focus foundation contract', () => {
     expect(fieldBlock).toMatch(/box-shadow:\s*none/);
   });
 
-  it('does not reference undefined focus-related custom properties in web CSS', () => {
-    const cssRoot = join(webSrc);
+  it('does not reference undefined focus-related custom properties in design-system CSS', () => {
+    const cssRoot = dsSrc;
     const files = listCssFiles(cssRoot);
     const used = new Set<string>();
     for (const file of files) {

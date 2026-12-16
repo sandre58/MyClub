@@ -38,10 +38,7 @@ import {
   releaseDrawAlignedPlacements,
   rerunDrawGeneration,
 } from '../../../api';
-import {
-  clearToasts,
-  getToastsSnapshot,
-} from '../../../design-system/toastStore';
+import { clearToasts, getToastsSnapshot } from '@myclub/design-system';
 import type {
   CompetitionStatus,
   StageDraw,

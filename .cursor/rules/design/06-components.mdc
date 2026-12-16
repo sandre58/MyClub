@@ -1,43 +1,43 @@
 ---
 description: Play'Up canonical components and reuse rules
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
 # Canonical components
 
 Search these before building anything new. Reference implementations live in
-`design-system/` (product-ready) and `design-lab/` (visual reference to port).
+`DesignSystem/web/src/` (product-ready) and `design-lab/` (visual reference to port).
 
 | Component | Role | Reference |
 |---|---|---|
-| `WaitMark` | Wait: mark + orbit + centered label (`home` / `page` / `region`) | `design-system/components/WaitMark.tsx` |
+| `WaitMark` | Wait: mark + orbit + centered label (`home` / `page` / `region`) | `DesignSystem/web/src/components/WaitMark.tsx` |
 | `PlayUpLockupMark` | Accueil / chrome mark PNG | `playup-ui/PlayUpLockupMark.tsx` |
 | `PlayUpWordmark` | Accueil / chrome rasters (`home` / `chrome`) | `playup-ui/PlayUpWordmark.tsx` |
 | `TrendIcon` | Slanted up/down/flat arrows | `playup-ui/TrendIcon.tsx` |
 | `LiveStatus` | Pulse dot + live label | `playup-ui/components/LiveStatus.tsx` |
-| `PanelHead` | Panel title + optional neutral icon + right meta | `design-system/components/PanelHead.tsx` |
-| `PageHead` | Workspace / drill-down page title (`--text-display`); optional actions, note, tools, `back`, `eyebrow` | `design-system/components/PageHead.tsx` |
-| `TextLink` | Cross-surface text CTA + chevron | `design-system/components/TextLink.tsx` |
-| `Meter` | Capsule progress fill (+ optional marker) | `design-system/components/Meter.tsx` |
-| `SelectionBar` | Multi-select count + icon toolbar | `design-system/components/SelectionBar.tsx` |
+| `PanelHead` | Panel title + optional neutral icon + right meta | `DesignSystem/web/src/components/PanelHead.tsx` |
+| `PageHead` | Workspace / drill-down page title (`--text-display`); optional actions, note, tools, `back`, `eyebrow` | `DesignSystem/web/src/components/PageHead.tsx` |
+| `TextLink` | Cross-surface text CTA + chevron | `DesignSystem/web/src/components/TextLink.tsx` |
+| `Meter` | Capsule progress fill (+ optional marker) | `DesignSystem/web/src/components/Meter.tsx` |
+| `SelectionBar` | Multi-select count + icon toolbar | `DesignSystem/web/src/components/SelectionBar.tsx` |
 | `MatchRow` | One match, state-driven (score / time / pill / live) | `playup-ui/components/MatchRow.tsx` |
 | Match Hero | Match object header, 3 states (scheduled/live/finished) | `playup-ui/components/MatchHero.tsx` |
 | `TeamCrest` | Team initials block | `playup-ui/TeamCrest.tsx` |
 | Status pill | `ds-status` tones (success/attention/error/info/neutral/live) | design system CSS |
-| `Chip` | Fact / rule token (neutral, soft, accent, win/draw/loss) — ≠ Status | `design-system/components/Chip.tsx` |
-| `Dialog` | Overlay centré : titre, corps, footer actions | `design-system/components/Dialog.tsx` |
-| `Toaster` / `notify` | Feedback événement éphémère (bas-droit canvas) | `design-system/components/Toaster.tsx`, `toastStore.ts` |
-| `Alert` | Inline soft-fill + tone icon (Ant Alert–inspired) | `design-system/components/Alert.tsx` |
-| `Field` | Label + compteur + contrôle + message | `design-system/components/Field.tsx` |
-| `TextInput` | Coque input, icône G optionnelle | `design-system/components/TextInput.tsx` |
-| `InputNumber` | Coque input numérique + steppers Ant, clear optionnel | `design-system/components/InputNumber.tsx` |
-| `Select` | Coque input + liste déroulante, clear optionnel | `design-system/components/Select.tsx` |
-| `Upload` | Picture-card 1 fichier (crest / image, hover retirer, loading) | `design-system/components/Upload.tsx` |
-| `ColorPicker` | Trigger swatch+hex (+ Vider) ; popup HSV HEX/RGB/HSB + pipette | `design-system/components/ColorPicker.tsx` |
+| `Chip` | Fact / rule token (neutral, soft, accent, win/draw/loss) — ≠ Status | `DesignSystem/web/src/components/Chip.tsx` |
+| `Dialog` | Overlay centré : titre, corps, footer actions | `DesignSystem/web/src/components/Dialog.tsx` |
+| `Toaster` / `notify` | Feedback événement éphémère (bas-droit canvas) | `DesignSystem/web/src/components/Toaster.tsx`, `toastStore.ts` |
+| `Alert` | Inline soft-fill + tone icon (Ant Alert–inspired) | `DesignSystem/web/src/components/Alert.tsx` |
+| `Field` | Label + compteur + contrôle + message | `DesignSystem/web/src/components/Field.tsx` |
+| `TextInput` | Coque input, icône G optionnelle | `DesignSystem/web/src/components/TextInput.tsx` |
+| `InputNumber` | Coque input numérique + steppers Ant, clear optionnel | `DesignSystem/web/src/components/InputNumber.tsx` |
+| `Select` | Coque input + liste déroulante, clear optionnel | `DesignSystem/web/src/components/Select.tsx` |
+| `Upload` | Picture-card 1 fichier (crest / image, hover retirer, loading) | `DesignSystem/web/src/components/Upload.tsx` |
+| `ColorPicker` | Trigger swatch+hex (+ Vider) ; popup HSV HEX/RGB/HSB + pipette | `DesignSystem/web/src/components/ColorPicker.tsx` |
 | `LogoMediaField` | Feature adapter Upload + Media API (not DS) | `pages/teams/LogoMediaField.tsx` |
-| `ChoiceTile` | Family **A** — form option tile, check glyph, `layout="stacked"` \| `"inline"` | `design-system/components/ChoiceTile.tsx` |
-| `SelectableTile` | Family **B** — rich list/grid tile, no check; `selected`, optional `tone="error"` | `design-system/components/SelectableTile.tsx` |
+| `ChoiceTile` | Family **A** — form option tile, check glyph, `layout="stacked"` \| `"inline"` | `DesignSystem/web/src/components/ChoiceTile.tsx` |
+| `SelectableTile` | Family **B** — rich list/grid tile, no check; `selected`, optional `tone="error"` | `DesignSystem/web/src/components/SelectableTile.tsx` |
 | Attention drawer | Shell triage (latéral, sous chrome) — pas Dialog | `shell/AttentionDrawer.tsx` |
 | AttentionSituationRow | Product triage row (drawer + overview) | `shell/AttentionSituationRow.tsx` |
 | Buttons | `ds-btn--primary/secondary/ghost` — one primary per surface | design system CSS |

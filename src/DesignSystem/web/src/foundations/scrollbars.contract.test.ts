@@ -1,47 +1,24 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const webSrc = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const dsSrc = join(dirname(fileURLToPath(import.meta.url)), '..');
 const foundationsDir = join(dirname(fileURLToPath(import.meta.url)), '.');
 
 const scrollbarsCss = readFileSync(
   join(foundationsDir, 'scrollbars.css'),
   'utf8',
 );
-const slateCss = readFileSync(
-  join(webSrc, 'design-system/palettes/default.css'),
-  'utf8',
-);
-const colorsCss = readFileSync(
-  join(webSrc, 'design-system/tokens/colors.css'),
-  'utf8',
-);
-const geometryCss = readFileSync(
-  join(webSrc, 'design-system/tokens/geometry.css'),
-  'utf8',
-);
-
-function listCssFiles(dir: string): string[] {
-  const entries = readdirSync(dir, { withFileTypes: true });
-  const files: string[] = [];
-  for (const entry of entries) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...listCssFiles(path));
-    } else if (entry.name.endsWith('.css')) {
-      files.push(path);
-    }
-  }
-  return files;
-}
+const paletteCss = readFileSync(join(dsSrc, 'palettes/default.css'), 'utf8');
+const colorsCss = readFileSync(join(dsSrc, 'tokens/colors.css'), 'utf8');
+const geometryCss = readFileSync(join(dsSrc, 'tokens/geometry.css'), 'utf8');
 
 describe('scrollbars foundation contract', () => {
   it('defines scrollbar primitives in the default palette', () => {
-    expect(slateCss).toMatch(/--primitive-scrollbar-thumb:/);
-    expect(slateCss).toMatch(/--primitive-scrollbar-thumb-hover:/);
-    expect(slateCss).toMatch(/--primitive-scrollbar-thumb-active:/);
+    expect(paletteCss).toMatch(/--primitive-scrollbar-thumb:/);
+    expect(paletteCss).toMatch(/--primitive-scrollbar-thumb-hover:/);
+    expect(paletteCss).toMatch(/--primitive-scrollbar-thumb-active:/);
   });
 
   it('defines public scrollbar color tokens and geometry size', () => {
@@ -77,14 +54,5 @@ describe('scrollbars foundation contract', () => {
     expect(railBlock).toMatch(/--color-scrollbar-thumb:/);
     expect(railBlock).toMatch(/--color-scrollbar-thumb-hover:/);
     expect(railBlock).toMatch(/--color-scrollbar-thumb-active:/);
-  });
-
-  it('does not use page-local scrollbar-width or scrollbar-color', () => {
-    const pagesDir = join(webSrc, 'pages');
-    for (const file of listCssFiles(pagesDir)) {
-      const content = readFileSync(file, 'utf8');
-      expect(content, file).not.toMatch(/scrollbar-width:/);
-      expect(content, file).not.toMatch(/scrollbar-color:/);
-    }
   });
 });

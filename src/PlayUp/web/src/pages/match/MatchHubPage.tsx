@@ -7,9 +7,9 @@ import { MatchRow, MatchRowScore } from '../../playup-ui/components/MatchRow';
 import { AttentionRow } from '../../playup-ui/components/AttentionRow';
 import { MatchRound } from '../../playup-ui/components/MatchRound';
 import { MatchRoundStatus } from '../../playup-ui/components/MatchRoundStatus';
-import { PageHead } from '../../design-system/components/PageHead';
-import { PanelHead } from '../../design-system/components/PanelHead';
-import { Status } from '../../design-system/components/Status';
+import { PageHead } from '@myclub/design-system';
+import { PanelHead } from '@myclub/design-system';
+import { Status } from '@myclub/design-system';
 import { TeamCrest } from '../../playup-ui/TeamCrest';
 import { OverviewAttentionIcon } from '../../playup-ui/icons/contentIcons';
 import {

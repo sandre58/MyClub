@@ -20,7 +20,7 @@ import {
   type ShellDestinationKey,
 } from './shellDestinations';
 import { useShellCompetitionContext } from './useShellCompetitionContext';
-import { Tooltip } from '../design-system/components/Tooltip';
+import { Tooltip } from '@myclub/design-system';
 
 type ShellSidebarProps = {
   collapsed: boolean;

@@ -1,8 +1,8 @@
 // Phase rail panels — exit editor menu + confrontation readout.
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Popover } from '../../../design-system/components/Popover';
-import { Tooltip } from '../../../design-system/components/Tooltip';
+import { Popover } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import {
   AggregateIcon,
   ArrowRightIcon,

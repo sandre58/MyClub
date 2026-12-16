@@ -2,12 +2,13 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { contrastRatio } from '../design-system/colorMath';
+import { contrastRatio } from '@myclub/design-system';
 import {
   amount,
   hexVars,
   paletteContrastChecks,
-} from '../design-system/testing/paletteContrast';
+  readDesignSystemFile,
+} from '@myclub/design-system/testing';
 
 /*
  * Contrast contract of the Play'Up theme: design-system default palette with
@@ -17,8 +18,8 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (path: string): string => readFileSync(join(here, path), 'utf8');
 
-const defaultLightCss = read('../design-system/palettes/default.css');
-const defaultDarkCss = read('../design-system/palettes/default-dark.css');
+const defaultLightCss = readDesignSystemFile('palettes/default.css');
+const defaultDarkCss = readDesignSystemFile('palettes/default-dark.css');
 const domainCss = read('domain.css');
 
 const light = {

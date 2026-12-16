@@ -90,13 +90,25 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: src/PlayUp/web/package-lock.json
+          cache-dependency-path: package-lock.json
 
+      # npm workspaces: one lockfile at the repo root (design system + Play'Up web).
       - name: Install
+        working-directory: .
         run: npm ci
 
       - name: npm production audit
+        working-directory: .
         run: npm audit --omit=dev
+
+      - name: Design system — format, lint, typecheck, test
+        working-directory: src/DesignSystem/web
+        run: |
+          npm run format:check
+          npm run lint
+          npm run lint:css
+          npm run typecheck
+          npm run test:run
 
       - name: Format
         run: npm run format:check
@@ -104,7 +116,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Lint CSS (design-system)
+      - name: Lint CSS
         run: npm run lint:css
 
       - name: Typecheck
@@ -122,7 +134,7 @@ jobs:
       - name: Resolve Playwright version
         id: playwright
         run: |
-          VERSION=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
+          VERSION=$(node -p "require('../../../package-lock.json').packages['node_modules/@playwright/test'].version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers
@@ -213,17 +225,16 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: src/PlayUp/web/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install web dependencies
-        working-directory: src/PlayUp/web
         run: npm ci
 
       - name: Resolve Playwright version
         id: playwright
         working-directory: src/PlayUp/web
         run: |
-          VERSION=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
+          VERSION=$(node -p "require('../../../package-lock.json').packages['node_modules/@playwright/test'].version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Cache Playwright browsers

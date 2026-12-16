@@ -1,0 +1,66 @@
+# @myclub/design-system
+
+Application-agnostic web design system shared by MyClub apps: tokens, a
+default palette (light / dark), generic CSS foundations (`.ds-*`), React
+primitives, core icons and the theme runtime. It contains no product
+vocabulary, brand, routing, i18n or API code.
+
+## Use it in an app
+
+1. Depend on it through npm workspaces (root `package.json`):
+   `"@myclub/design-system": "*"`.
+2. Styles, in this order:
+
+   ```css
+   @import '@myclub/design-system/index.css'; /* tokens, default palette, foundations */
+   @import './app-theme/index.css'; /* the app: brand + chrome primitives, font */
+   @import './app-ui/index.css'; /* the app's own recipes (own class prefix) */
+   ```
+
+   An app theme overrides `--primitive-brand*`, `--primitive-focus`,
+   `--primitive-on-brand`, `--primitive-chrome*` and `--font-sans`; it never
+   redefines `--color-*` roles.
+
+3. Runtime (`main.tsx`):
+
+   ```tsx
+   import {
+     configureLinkRenderer,
+     configureThemeStorage,
+     initTheme,
+   } from '@myclub/design-system';
+
+   configureThemeStorage('myapp:theme');
+   configureLinkRenderer(renderRouterLink); // ({ to, className, children }) => <Link …/>
+   initTheme();
+   ```
+
+   Components take app content as props (`WaitMark mark`, `Upload fallback`,
+   labels such as `closeLabel`).
+
+4. Contrast: run `paletteContrastChecks` from `@myclub/design-system/testing`
+   on the resolved app theme (see Play'Up `src/app-theme/theme.contrast.test.ts`).
+
+## Entry points
+
+| Import                          | Content                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------- |
+| `@myclub/design-system`         | Components, hooks, stores, icons, theme runtime                                    |
+| `@myclub/design-system/*.css`   | `index.css` (everything), or a single `palettes/`, `tokens/`, `foundations/` sheet |
+| `@myclub/design-system/testing` | Node-only test helpers (contrast contract, CSS file access)                        |
+
+Sources are consumed directly by Vite and TypeScript (no build step).
+
+## Checks
+
+```bash
+npm run format:check
+npm run lint
+npm run lint:css
+npm run typecheck
+npm run test:run
+```
+
+Contracts: `src/boundary.contract.test.ts` (no import outside the package
+except `react`, `react-dom`, `lucide-react`), `src/foundations/contrast.contract.test.ts`
+(default palette, WCAG AA). Guidelines: Play'Up `docs/design-system.md`.

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Chip } from '../../design-system/components/Chip';
-import { Tooltip } from '../../design-system/components/Tooltip';
+import { Chip } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import { HourglassIcon, LocateIcon, WithdrawIcon } from '../icons/contentIcons';
 import { TeamCrest } from '../TeamCrest';
 

@@ -1,6 +1,6 @@
 ---
 description: Play'Up typography roles including numeric treatments
-globs: src/PlayUp/web/**
+globs: src/PlayUp/web/**, src/DesignSystem/web/**
 alwaysApply: false
 ---
 
@@ -8,7 +8,7 @@ alwaysApply: false
 
 Typeface: **IBM Plex Sans** (via `app-theme/fonts`). No other family.
 
-SoT for sizes: `design-system/tokens/typography.css`. Align this rule to the
+SoT for sizes: `DesignSystem/web/src/tokens/typography.css`. Align this rule to the
 tokens — never invent a parallel scale.
 
 ## Text roles

@@ -40,7 +40,8 @@ function violations(): string[] {
         const target = relative(root, join(dirname(file), spec));
         if (target.startsWith('..')) found.push(`${rel} → ${spec}`);
       } else if (spec.startsWith('node:')) {
-        if (!rel.includes('.test.')) found.push(`${rel} → ${spec}`);
+        if (!rel.includes('.test.') && !rel.startsWith('testing/'))
+          found.push(`${rel} → ${spec}`);
       } else if (
         !ALLOWED_PACKAGES.some((pkg) => spec === pkg || spec.startsWith(pkg))
       ) {
@@ -52,7 +53,7 @@ function violations(): string[] {
 }
 
 describe('design-system boundary', () => {
-  it('imports nothing outside design-system/ except react, lucide-react and test tools', () => {
+  it('imports nothing outside the package except react, lucide-react, test tools (and node: in testing/)', () => {
     expect(violations()).toEqual([]);
   });
 

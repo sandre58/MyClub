@@ -7,11 +7,11 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { assignEntryToSlot, clearSlotAssignment } from '../../../api';
 import { ApiError } from '../../../api';
-import { Alert } from '../../../design-system/components/Alert';
-import { ChoiceTile } from '../../../design-system/components/ChoiceTile';
-import { ConfirmDialog } from '../../../design-system/components/ConfirmDialog';
-import { Dialog } from '../../../design-system/components/Dialog';
-import { useOpenEdge, useSyncWhen } from '../../../design-system/useRenderSync';
+import { Alert } from '@myclub/design-system';
+import { ChoiceTile } from '@myclub/design-system';
+import { ConfirmDialog } from '@myclub/design-system';
+import { Dialog } from '@myclub/design-system';
+import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import {
   CheckIcon,
   DrawPendingIcon,
@@ -20,8 +20,8 @@ import {
 } from '../../../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../../../playup-ui/icons/shellIcons';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
-import { useClearMutationsOnOpen } from '../../../design-system/useClearMutationsOnOpen';
-import { useDiscardConfirm } from '../../../design-system/useDiscardConfirm';
+import { useClearMutationsOnOpen } from '@myclub/design-system';
+import { useDiscardConfirm } from '@myclub/design-system';
 import type {
   SchematicCase,
   StructureEntry,

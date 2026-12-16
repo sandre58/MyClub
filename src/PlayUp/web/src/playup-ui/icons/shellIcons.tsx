@@ -13,11 +13,7 @@ import {
   Sun,
 } from 'lucide-react';
 import type { SVGProps } from 'react';
-import {
-  Icon,
-  LucideIcon,
-  type IconSize,
-} from '../../design-system/icons/Icon';
+import { Icon, LucideIcon, type IconSize } from '@myclub/design-system';
 
 export {
   CloseIcon,
@@ -26,7 +22,7 @@ export {
   ChevronLeftIcon,
   ChevronRightIcon,
   AttentionIcon,
-} from '../../design-system/icons/coreIcons';
+} from '@myclub/design-system';
 
 type ShellIconProps = SVGProps<SVGSVGElement> & { size?: IconSize };
 

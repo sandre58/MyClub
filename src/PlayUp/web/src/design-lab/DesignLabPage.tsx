@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import '../app-theme/fonts';
 import '../playup.css';
 import './design-lab.css';
-import { Status } from '../design-system/components/Status';
+import { Status } from '@myclub/design-system';
 import {
   AttentionBellIcon,
   ClassementsNavIcon,
@@ -32,8 +32,8 @@ import { LabForm } from './LabForm';
 import { LabRegulation } from './LabRegulation';
 import { LabStructurePageHead } from './LabStructurePageHead';
 import { LabWait, LabWaitAtom, type LabWaitKind } from './LabWait';
-import { Toaster } from '../design-system/components/Toaster';
-import { Tooltip } from '../design-system/components/Tooltip';
+import { Toaster } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
 import type { LabLifecycle } from './labData';
 import { useShellChromeMotion } from '../shell/useShellChromeMotion';
 

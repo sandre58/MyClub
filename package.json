@@ -1,0 +1,13 @@
+{
+  "name": "myclub",
+  "private": true,
+  "description": "npm workspaces: Play'Up web app and the shared design system.",
+  "workspaces": [
+    "src/DesignSystem/web",
+    "src/PlayUp/web"
+  ],
+  "scripts": {
+    "ds": "npm run --workspace @myclub/design-system",
+    "web": "npm run --workspace playup-web"
+  }
+}

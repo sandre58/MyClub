@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
-import { Dialog } from '../design-system/components/Dialog';
-import { Field } from '../design-system/components/Field';
-import { TextInput } from '../design-system/components/TextInput';
-import { Select } from '../design-system/components/Select';
+import { Dialog } from '@myclub/design-system';
+import { Field } from '@myclub/design-system';
+import { TextInput } from '@myclub/design-system';
+import { Select } from '@myclub/design-system';
 import { CheckIcon, PlusIcon } from '../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../playup-ui/icons/shellIcons';
 

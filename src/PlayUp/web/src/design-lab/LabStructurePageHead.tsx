@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 import '../pages/structure/structure.css';
-import { PageHead } from '../design-system/components/PageHead';
+import { PageHead } from '@myclub/design-system';
 import { RoundsStatIcon, StructureIcon } from '../playup-ui/icons/contentIcons';
-import { Status, type StatusTone } from '../design-system/components/Status';
+import { Status, type StatusTone } from '@myclub/design-system';
 import {
   CheckIcon,
   InfoIcon,

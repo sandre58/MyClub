@@ -12,7 +12,7 @@ import {
   TrashIcon,
 } from '../../playup-ui/icons/contentIcons';
 import { CloseIcon } from '../../playup-ui/icons/shellIcons';
-import { Field } from '../../design-system/components/Field';
+import { Field } from '@myclub/design-system';
 import { EmptyState, MutationError, PendingLabel } from '../../ui';
 import type {
   DeclaredParticipation,

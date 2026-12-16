@@ -8,7 +8,7 @@ import {
   recordDisciplinaryEvent,
   removeRecordedDisciplinaryEvent,
 } from '../../api';
-import { Field } from '../../design-system/components/Field';
+import { Field } from '@myclub/design-system';
 import { queryKeys } from '../../queryKeys';
 import {
   EmptyState,
