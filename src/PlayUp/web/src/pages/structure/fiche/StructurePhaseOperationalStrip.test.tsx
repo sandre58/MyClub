@@ -1740,7 +1740,7 @@ describe('StructurePhaseOperationalStrip', () => {
       ).not.toBeInTheDocument();
     });
 
-    it('shows Swiss Terminés gauge in Ready when matches exist', () => {
+    it('hides Swiss Terminés and generate CTA in Ready while showing start guidance text', () => {
       renderStrip({
         layoutVariant: 'aside-matchs',
         showPlaces: false,
@@ -1783,36 +1783,85 @@ describe('StructurePhaseOperationalStrip', () => {
 
       const matchesSection = document.getElementById('operational-matchs')!;
       expect(
-        matchesSection.querySelector(
-          '.structure-operational-strip__ratio-filled',
-        ),
-      ).toHaveTextContent('0');
+        within(matchesSection).queryByText(/^Terminés$/i),
+      ).not.toBeInTheDocument();
       expect(
-        matchesSection.querySelector('.structure-operational-strip__ratio-cap'),
-      ).toHaveTextContent('4');
+        within(matchesSection).queryByRole('button', {
+          name: /Générer le tour 2 \/ 3/i,
+        }),
+      ).not.toBeInTheDocument();
       expect(
         within(matchesSection).getByText(/Démarrez la phase|Start the phase/i),
       ).toBeInTheDocument();
       expect(
-        within(matchesSection).queryByText(/résultats du tour en cours/i),
-      ).not.toBeInTheDocument();
-      expect(
-        matchesSection.querySelectorAll(
-          '.structure-operational-strip__message-stack',
-        ),
-      ).toHaveLength(1);
-      const dual = matchesSection.querySelector(
-        '.structure-operational-strip__production-actions--tile-dual',
-      );
-      expect(dual).toBeTruthy();
-      const generate = within(dual as HTMLElement).getByRole('button', {
-        name: /Générer le tour 2 \/ 3/i,
+        within(matchesSection).getByRole('button', {
+          name: /Retirer le dernier tour/i,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it('shows Swiss partial materialization as 1/4 without complete message', () => {
+      renderStrip({
+        layoutVariant: 'aside-matchs',
+        showPlaces: false,
+        showDraw: false,
+        placement: null,
+        competitionStatus: 'Running',
+        stage: {
+          ...leagueStageBase,
+          formatKind: 'Swiss',
+          status: 'Ready',
+          swissRoundCount: 3,
+          matchdayCount: 1,
+          matchCount: 1,
+          materialize: undefined,
+          matchProductionPresentation: readyMatchProductionHub({
+            productionVisible: true,
+            primaryCurrent: 1,
+            primaryCapacity: 4,
+            primaryMessageCode: 'Partial',
+            primaryMessageKind: 'attention',
+            materializeVisible: true,
+            materializeEnabled: true,
+            materializeCommandCode: 'MaterializeFromOccupiedSlots',
+            dematerializeVisible: true,
+            dematerializeEnabled: true,
+            dematerializeScope: 'LastSwissRound',
+          }),
+          swissGenerateNextRound: {
+            ready: false,
+            blockerCodes: ['SwissStartPhaseForNextRound'],
+            nextRoundIndex: 2,
+            generatedRoundCount: 1,
+            plannedRoundCount: 3,
+          },
+          lifecycle: {
+            transition: { code: 'StartStage', enabled: false },
+            matchProgress: {
+              total: 1,
+              finished: 0,
+              open: 1,
+              cancelled: 0,
+              canComplete: false,
+            },
+          },
+        },
       });
-      const legendId = generate.getAttribute('aria-describedby');
-      expect(legendId).toBeTruthy();
-      expect(document.getElementById(legendId!)).toHaveTextContent(
-        /Démarrez la phase|Start the phase/i,
-      );
+
+      const matchesSection = document.getElementById('operational-matchs')!;
+      expect(
+        matchesSection.querySelector(
+          '.structure-operational-strip__ratio-filled',
+        ),
+      ).toHaveTextContent('1');
+      expect(
+        matchesSection.querySelector('.structure-operational-strip__ratio-cap'),
+      ).toHaveTextContent('4');
+      expect(
+        within(matchesSection).queryByText(
+          /Tous les matchs prévus sont créés|All planned matches have been created/i,
+        ),
+      ).not.toBeInTheDocument();
     });
 
     it('shows awaiting-results legend on Terminés gauge with brand tone only', () => {

@@ -94,21 +94,27 @@ internal static class StructureMatchProductionCapacity
         {
             if (materialize.CommandCode != OverviewAssembler.ActionMaterializeFromOccupiedSlots)
                 return ConfrontationsToMatchSlots(determined, legsPerConfrontation);
-            if (formatKind == StructureFormatKind.Cup
-                && TryResolveCreatableRoundCapacityMatchSlots(stage, out var creatableCapacity))
+            if (TryResolveEntryRoundSlotMaterializeCapacityMatchSlots(
+                    formatKind,
+                    stage,
+                    legsPerConfrontation,
+                    out var entryRoundCapacity))
             {
-                return creatableCapacity;
+                return entryRoundCapacity;
             }
 
             var capacityConfrontations = Math.Max(determined, materialize.MaterializedCount);
             return ConfrontationsToMatchSlots(capacityConfrontations, legsPerConfrontation);
         }
 
-        if (formatKind == StructureFormatKind.Cup
-            && materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
-            && TryResolveCreatableRoundCapacityMatchSlots(stage, out var creatableOnlyCapacity))
+        if (materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
+            && TryResolveEntryRoundSlotMaterializeCapacityMatchSlots(
+                formatKind,
+                stage,
+                legsPerConfrontation,
+                out var entryOnlyCapacity))
         {
-            return creatableOnlyCapacity;
+            return entryOnlyCapacity;
         }
 
         if (!IsGroupsPoolPlacementIncomplete(materialize))
@@ -163,6 +169,32 @@ internal static class StructureMatchProductionCapacity
 
         capacity = CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope);
         return capacity > 0;
+    }
+
+    private static bool TryResolveEntryRoundSlotMaterializeCapacityMatchSlots(
+        StructureFormatKind? formatKind,
+        Stage stage,
+        int legsPerConfrontation,
+        out int capacity)
+    {
+        if (formatKind == StructureFormatKind.Cup
+            && TryResolveCreatableRoundCapacityMatchSlots(stage, out capacity))
+        {
+            return true;
+        }
+
+        if (formatKind == StructureFormatKind.Swiss)
+        {
+            var pairCount = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage).Count;
+            if (pairCount > 0)
+            {
+                capacity = ConfrontationsToMatchSlots(pairCount, legsPerConfrontation);
+                return true;
+            }
+        }
+
+        capacity = 0;
+        return false;
     }
 
     internal static (int Filled, int Capacity)? ResolveDeterminedConfrontationGauge(
