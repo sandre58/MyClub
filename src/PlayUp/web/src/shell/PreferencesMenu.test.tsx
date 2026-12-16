@@ -3,8 +3,11 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
 import { LOCALE_STORAGE_KEY } from '../i18n/config';
-import { getThemeStorageKey } from '@myclub/design-system';
-import { resetThemeState, setThemePreference } from '@myclub/design-system';
+import {
+  getThemeStorageKey,
+  resetThemeState,
+  setThemePreference,
+} from '@myclub/design-system';
 import { PreferencesMenu } from './PreferencesMenu';
 import { renderWithI18n } from '../test/renderWithI18n';
 

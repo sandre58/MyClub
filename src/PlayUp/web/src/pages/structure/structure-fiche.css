@@ -775,7 +775,7 @@
 
 .structure-phase-rail__issue-actions {
   display: flex;
-  margin-top: var(--ds-space-2);
+  margin-top: var(--space-4);
 }
 
 .structure-phase-rail__issue-action {

@@ -104,13 +104,13 @@
   color: var(--color-text-secondary);
 }
 
-.ds-standings-legend__item {
+.pu-standings-legend__item {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
 }
 
-.ds-standings-legend__swatch {
+.pu-standings-legend__swatch {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 2px;

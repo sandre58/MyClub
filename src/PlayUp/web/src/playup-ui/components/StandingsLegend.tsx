@@ -19,9 +19,9 @@ export function StandingsLegend({
   return (
     <div className={classes}>
       {items.map((item) => (
-        <span key={item.label} className="ds-standings-legend__item">
+        <span key={item.label} className="pu-standings-legend__item">
           <span
-            className="ds-standings-legend__swatch"
+            className="pu-standings-legend__swatch"
             style={{ background: item.color }}
             aria-hidden="true"
           />

@@ -8,9 +8,7 @@ import {
   isGenericNetworkFailure,
 } from './i18n/apiErrorLabel';
 import { formatStructureMutationMessage } from './pages/structure/problems/formatStructureMutationMessage';
-import { Status } from '@myclub/design-system';
-import { statusToneFromBadgeTone } from '@myclub/design-system';
-import { Alert } from '@myclub/design-system';
+import { Alert, Status, statusToneFromBadgeTone } from '@myclub/design-system';
 import { WaitMark, type WaitSize } from './playup-ui/components/WaitMark';
 import type {
   CompetitionStatus,
