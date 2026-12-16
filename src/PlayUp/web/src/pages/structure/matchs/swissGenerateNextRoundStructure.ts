@@ -50,11 +50,31 @@ export function swissServerBlockersDisplayedInMatchs(
 export function swissShowsGenerateButtonInCluster(
   stage: StructureStageHubSummary,
 ): boolean {
+  if (stage.status === 'Ready') {
+    return false;
+  }
   const readiness = stage.swissGenerateNextRound;
   if (!swissGenerateNextRoundClusterVisible(stage) || readiness == null) {
     return false;
   }
   return !readiness.blockerCodes.includes('SwissRoundsComplete');
+}
+
+/** Ready Swiss: generate CTA is hidden; server blockers become plain guidance copy. */
+export function swissReadyGenerateGuidanceBlockers(
+  stage: StructureStageHubSummary,
+): string[] {
+  if (stage.formatKind !== 'Swiss' || stage.status !== 'Ready') {
+    return [];
+  }
+  if (!swissGenerateNextRoundClusterVisible(stage)) {
+    return [];
+  }
+  const readiness = stage.swissGenerateNextRound;
+  if (readiness == null || readiness.ready) {
+    return [];
+  }
+  return swissGenerateDisplayedBlockers(stage);
 }
 
 /** Sole blocker SwissAwaitingRoundResults — legend moves to the Terminés gauge. */
