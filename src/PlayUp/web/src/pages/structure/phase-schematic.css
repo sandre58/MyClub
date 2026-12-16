@@ -559,15 +559,6 @@
   gap: var(--space-8);
 }
 
-.regulation-schematic__swiss-caption {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--text-meta);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
 .regulation-schematic__swiss-places {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
