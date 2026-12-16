@@ -48,7 +48,7 @@
     </Folder>
   </ItemGroup>
 
-  <!-- Domain internals are limited to Application, Infrastructure, Domain.Tests, and Infrastructure.Tests; MatchResult.Rehydrate is the sole Infrastructure JSONB exception. -->
+  <!-- Domain internals are limited to Application, Infrastructure, Domain.Tests, and Infrastructure.Tests. Infrastructure rehydrates MatchResult JSONB and the Swiss team-count column. -->
   <ItemGroup>
     <InternalsVisibleTo Include="MyClub.PlayUp.Application" />
     <InternalsVisibleTo Include="MyClub.PlayUp.Infrastructure" />

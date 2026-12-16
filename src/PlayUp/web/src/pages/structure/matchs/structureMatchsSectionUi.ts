@@ -93,13 +93,10 @@ export function resolveAsideMatchsStripContent(
     (!hubExploitationOnly &&
       showProduction &&
       (materialize != null || dematerialize != null));
-  const swissDematerializeLeading =
-    stage.formatKind === 'Swiss' && stage.dematerialize?.enabled === true;
   const showProductionLeadingActions =
-    swissDematerializeLeading ||
-    (showProduction &&
-      (matchProductionMaterializeVisible(stage) ||
-        matchProductionDematerializeVisible(stage)));
+    showProduction &&
+    (matchProductionMaterializeVisible(stage) ||
+      matchProductionDematerializeVisible(stage));
 
   return {
     showProductionBody,
@@ -193,13 +190,6 @@ export function shouldShowMatchExploitationProgress(
   const progress = resolveMatchExploitationProgress(stage);
   if (stage.status === 'Running' || stage.status === 'Suspended') {
     return progress != null;
-  }
-  if (stage.status === 'Ready') {
-    return (
-      stage.formatKind === 'Swiss' &&
-      progress != null &&
-      ((progress.total ?? 0) > 0 || stage.matchCount > 0)
-    );
   }
   if (stage.status === 'Completed') {
     return (progress?.total ?? 0) > 0 || stage.matchCount > 0;

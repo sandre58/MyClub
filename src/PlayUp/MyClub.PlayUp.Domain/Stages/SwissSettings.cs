@@ -5,11 +5,12 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
-/// Configuration for a Swiss Kind stage (planned round count K).
+/// Configuration for a Swiss Kind stage (planned round count K, optional team count N).
 /// Presence of settings marks the stage as Swiss — not a Championship RR variant.
 /// </summary>
 public sealed record SwissSettings
@@ -23,7 +24,10 @@ public sealed record SwissSettings
     /// Initializes a new instance of the <see cref="SwissSettings"/> class.
     /// </summary>
     /// <param name="roundCount">Planned number of Swiss rounds (K).</param>
-    public SwissSettings(int roundCount)
+    /// <param name="teamCount">
+    /// Team count N stored on the stage, or <see langword="null"/> when only the round count is set.
+    /// </param>
+    public SwissSettings(int roundCount, int? teamCount = null)
     {
         if (roundCount < MinRoundCount)
         {
@@ -32,11 +36,25 @@ public sealed record SwissSettings
                 StageErrorCodes.SwissSettingsInvalid);
         }
 
+        if (teamCount is { } count
+            && (count < SwissEntryRound.MinimumTeamCount || count > EntryRules.MaxMaximumTeams))
+        {
+            throw new DomainException(
+                $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
+                StageErrorCodes.SwissSettingsInvalid);
+        }
+
         RoundCount = roundCount;
+        TeamCount = teamCount;
     }
 
     /// <summary>
     /// Gets the planned number of Swiss rounds (K).
     /// </summary>
     public int RoundCount { get; }
+
+    /// <summary>
+    /// Gets the team count N stored on the stage, when the entry round has been built.
+    /// </summary>
+    public int? TeamCount { get; }
 }

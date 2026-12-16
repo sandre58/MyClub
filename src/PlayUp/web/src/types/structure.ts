@@ -919,6 +919,8 @@ export type ConfigureStructureRequest = {
   matchGenerationFormat?: MatchGenerationFormat | null;
   /** Swiss planned rounds K (≥ 1). Matchdays created by GenerateNextRound. */
   swissRoundCount?: number | null;
+  /** Swiss team count N (2 ≤ N ≤ entry-rules maximum). Builds S1–SN and P1–Pk. */
+  swissTeamCount?: number | null;
 };
 
 /** Cleared topology counts when an existing skeleton was rebuilt. */

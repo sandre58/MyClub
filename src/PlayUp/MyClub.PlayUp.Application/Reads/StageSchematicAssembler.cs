@@ -20,6 +20,9 @@ namespace MyClub.PlayUp.Application.Reads;
 public static class StageSchematicAssembler
 {
     public const string FormKindCupSlot = "CupSlot";
+
+    /// <summary>Round name on the Swiss orphan case when the team count is odd.</summary>
+    public const string SwissExemptRoundName = "Exempt";
     public const string FormKindGroupPlace = "GroupPlace";
     public const string FormKindRosterPlace = "RosterPlace";
 
@@ -89,6 +92,10 @@ public static class StageSchematicAssembler
                 entries,
                 matchRows ?? [],
                 includeGroupSeatModes),
+            StructureFormatKind.Swiss when stage.Slots.Count > 0 => AssembleSwiss(
+                stage,
+                competitionStages,
+                entries),
             StructureFormatKind.Championship or StructureFormatKind.Swiss =>
                 AssembleRosterCapacity(
                     stage,
@@ -168,6 +175,84 @@ public static class StageSchematicAssembler
             CupRoundCount: stage.Rounds.Count,
             CupShape: CupTreeReadSupport.MapCupShape(stage),
             FeedWires: feedWires.Count == 0 ? null : feedWires);
+    }
+
+    private static StageSchematicDto AssembleSwiss(
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
+    {
+        var feedBySlot = ResolveFeedsTolerant(stage, competitionStages);
+        var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
+        var orderedPairs = stage.BracketPairs
+            .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
+            .ToArray();
+        for (var index = 0; index < orderedPairs.Length; index++)
+        {
+            var pair = orderedPairs[index];
+            var ordinal = orderedPairs.Length == 1 ? (int?)null : index + 1;
+            pairBySlot[pair.SlotAKey] = (pair, "A", ordinal ?? 1);
+            pairBySlot[pair.SlotBKey] = (pair, "B", ordinal ?? 1);
+        }
+
+        var cases = stage.Slots
+            .Select(slot =>
+            {
+                if (!pairBySlot.TryGetValue(slot.SlotKey, out var address) || address.Pair is not { } pair)
+                {
+                    var exemptFeed = feedBySlot.GetValueOrDefault(slot.SlotKey);
+                    return new SchematicCaseDto(
+                        new SchematicFormPositionDto(
+                            FormKindCupSlot,
+                            SlotKey: slot.SlotKey,
+                            RoundName: SwissExemptRoundName),
+                        MapFeedOrigin(stage, exemptFeed, slot.SlotKey, competitionStages),
+                        MapEntry(slot.EntryId, entries),
+                        MapAssignment(slot.EntryId, entries),
+                        Placeable: true);
+                }
+
+                var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+                var feed = feedBySlot.GetValueOrDefault(slot.SlotKey);
+                return new SchematicCaseDto(
+                    new SchematicFormPositionDto(
+                        FormKindCupSlot,
+                        SlotKey: slot.SlotKey,
+                        FixtureId: fixture?.Id.Value,
+                        Side: address.Side,
+                        RoundOrder: 0,
+                        RoundName: "1",
+                        PairOrdinal: orderedPairs.Length == 1 ? null : address.Ordinal),
+                    MapFeedOrigin(stage, feed, slot.SlotKey, competitionStages),
+                    MapEntry(slot.EntryId, entries),
+                    MapAssignment(slot.EntryId, entries),
+                    Placeable: true);
+            })
+            .ToArray();
+
+        var connections = orderedPairs
+            .Select(pair =>
+            {
+                var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+                return new SchematicConnectionDto(
+                    fixture?.Id.Value,
+                    0,
+                    pair.SlotAKey,
+                    pair.SlotBKey,
+                    fixture is null ? 0 : 1,
+                    pair.PairKey);
+            })
+            .ToArray();
+
+        return new StageSchematicDto(
+            stage.Id.Value,
+            stage.CompetitionId.Value,
+            stage.Name.Value,
+            stage.Status,
+            StructureFormatKind.Swiss,
+            cases,
+            connections,
+            SwissRoundCount: stage.SwissSettings?.RoundCount);
     }
 
     private readonly record struct CupPlaceAddress(

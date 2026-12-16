@@ -37,8 +37,6 @@ internal static class StageStartReadinessGuard
     internal const string DisabledNoDeterminedConfrontations =
         StructureMaterializeDisabledReasons.NoDeterminedConfrontations;
 
-    internal const string DisabledSwissRoundOneIncomplete = "SwissRoundOneIncomplete";
-
     private const string DisabledInitialRoundNotPlayable = "InitialRoundNotPlayable";
 
     internal static void EnsureReadyToStart(
@@ -50,6 +48,13 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(matchSummaries);
+        if (stage.IsSwiss)
+        {
+            EnsureSwissEntryCasesReady(stage);
+            StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
+            return;
+        }
+
         EnsureCupEntryRoundReadyForStart(stage, matchSummaries);
 
         if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
@@ -194,14 +199,21 @@ internal static class StageStartReadinessGuard
         var format = StructureSkeleton.InferFormat(stage);
         if (format == StructureFormatKind.Swiss)
         {
-            if (!ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages))
+            if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
             {
-                return DisabledPhaseRosterIncomplete;
+                return DisabledIncompleteEntryRound;
             }
 
-            return SwissReadyRoundOneCoverage.RoundOneCoversActiveRoster(stage, competition, matchSummaries)
-                ? null
-                : DisabledSwissRoundOneIncomplete;
+            if (StageConfrontationMaterializationState.CountEligibleUnmaterialized(
+                    competition,
+                    stage,
+                    matchSummaries,
+                    competitionStages) > 0)
+            {
+                return DisabledUnmaterializedConfrontations;
+            }
+
+            return null;
         }
 
         if ((format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage))
@@ -275,9 +287,6 @@ internal static class StageStartReadinessGuard
             DisabledGroupsNotReady => new ApplicationFailureException(
                 "Start is blocked because groups are not ready for this phase.",
                 ApplicationErrorCodes.StartBlockedGroupsNotReady),
-            DisabledSwissRoundOneIncomplete => new ApplicationFailureException(
-                "Start is blocked because Swiss round 1 is missing or does not cover the active phase roster.",
-                ApplicationErrorCodes.StartBlockedUnmaterialized),
             _ => new ApplicationFailureException(
                 "Start is blocked because production prerequisites are not met.",
                 ApplicationErrorCodes.StartBlockedUnmaterialized)
@@ -343,6 +352,35 @@ internal static class StageStartReadinessGuard
         return slotA?.EntryId is { } home
                && slotB?.EntryId is { } away
                && !home.Equals(away);
+    }
+
+    private static void EnsureSwissEntryCasesReady(Stage stage)
+    {
+        if (stage.SwissSettings?.TeamCount is null)
+        {
+            throw new ApplicationFailureException(
+                "Start is blocked because the Swiss phase has no team count; rebuild the structure first.",
+                ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
+        }
+
+        if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is { } empty)
+        {
+            throw new ApplicationFailureException(
+                $"Start is blocked because case '{empty}' is empty.",
+                ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
+        }
+
+        var shape = EntryRoundShape.For(stage);
+        foreach (var pair in shape.Pairs)
+        {
+            var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
+            if (fixture is null || fixture.Attachments.Count == 0)
+            {
+                throw new ApplicationFailureException(
+                    "Start is blocked because eligible confrontations are not fully materialized.",
+                    ApplicationErrorCodes.StartBlockedUnmaterialized);
+            }
+        }
     }
 
     private static void EnsureCupEntryRoundReadyForStart(

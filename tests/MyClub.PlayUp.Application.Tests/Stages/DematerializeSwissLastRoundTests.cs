@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -26,12 +27,11 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_last_round_keeps_earlier_rounds_intact()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        FinishAll(round1.CreatedMatches);
-        Track(round1.CreatedMatches);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        FinishAll(round1);
+        Track(round1);
 
-        var allMatches = round1.CreatedMatches.ToList();
+        var allMatches = round1.ToList();
         var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
         Track(round2.CreatedMatches);
         allMatches.AddRange(round2.CreatedMatches);
@@ -46,7 +46,7 @@ public sealed class DematerializeSwissLastRoundTests
         result.RemovedMatchCount.Should().Be(2);
         result.RemovedRoundNumber.Should().Be(2);
         stage.Matchdays.Should().ContainSingle().Which.Number.Should().Be(1);
-        round1.CreatedMatches.Should().OnlyContain(match => stage.HasMatch(match.Id));
+        round1.Should().OnlyContain(match => stage.HasMatch(match.Id));
         round2.CreatedMatches.Should().OnlyContain(match => !stage.HasMatch(match.Id));
         _matches.Removed.Should().HaveCount(2);
     }
@@ -54,9 +54,9 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_removes_bye_on_last_round()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 3, roundCount: 2);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        Track(round1.CreatedMatches);
+        var (competition, stage, round1) = CreateReadyWithRoundOne(participantCount: 3, roundCount: 2);
+        Track(round1);
+        stage.Status.Should().Be(StageStatus.Ready);
 
         var result = DematerializeSwissLastRound.Execute(
             competition,
@@ -89,10 +89,12 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Finished_match_on_last_round_blocks_dematerialization()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        Track(round1.CreatedMatches);
-        round1.CreatedMatches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 2);
+        FinishAll(round1);
+        Track(round1);
+        var round2 = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
+        Track(round2.CreatedMatches);
+        round2.CreatedMatches[0].Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 
         var act = () => DematerializeSwissLastRound.Execute(
             competition,
@@ -106,11 +108,60 @@ public sealed class DematerializeSwissLastRoundTests
     }
 
     [Fact]
+    public void Dematerialize_round_one_while_running_names_revert_to_ready()
+    {
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 2);
+        Track(round1);
+
+        var act = () => DematerializeSwissLastRound.Execute(
+            competition,
+            stage,
+            _matches.AllTracked,
+            _matches,
+            _clock);
+
+        var error = act.Should().Throw<ApplicationFailureException>().Which;
+        error.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
+        error.Message.Should().Contain("Cancel the start");
+        stage.Matchdays.Should().NotBeEmpty();
+        stage.SwissByeHistory.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Remove_change_orphan_case_and_recreate_rewrites_the_bye()
+    {
+        var (competition, stage, round1) = CreateReadyWithRoundOne(participantCount: 5, roundCount: 2);
+        Track(round1);
+        var originalBye = stage.SwissByeHistory.Should().ContainSingle().Subject.EntryId;
+        var movedHome = stage.FindSlot("S1")!.EntryId ?? throw new InvalidOperationException("S1 is empty.");
+
+        DematerializeSwissLastRound.Execute(
+            competition,
+            stage,
+            _matches.AllTracked,
+            _matches,
+            _clock);
+
+        stage.SwissByeHistory.Should().BeEmpty();
+        stage.Slots.Should().AllSatisfy(slot => slot.EntryId.Should().NotBeNull());
+        stage.ClearSlotAssignment("S5");
+        stage.ClearSlotAssignment("S1");
+        stage.AssignEntryToSlot("S5", movedHome, [stage]);
+        stage.AssignEntryToSlot("S1", originalBye, [stage]);
+
+        var recreated = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        Track(recreated);
+
+        stage.SwissByeHistory.Should().ContainSingle().Which.EntryId.Should().Be(movedHome);
+        stage.Matchdays.Should().ContainSingle().Which.Number.Should().Be(1);
+        recreated.Should().HaveCount(2);
+    }
+
+    [Fact]
     public void Orphan_match_blocks_swiss_dematerialization()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        Track(round1.CreatedMatches);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 2);
+        Track(round1);
 
         var orphan = Match.Create(
             competition.Id,
@@ -156,6 +207,37 @@ public sealed class DematerializeSwissLastRoundTests
         competition.Prepare(_clock);
         competition.Start(_clock);
         return (competition, stage);
+    }
+
+    private (Competition Competition, Stage Stage, IReadOnlyList<Match> RoundOne) CreateReadyWithRoundOne(
+        int participantCount,
+        int roundCount)
+    {
+        var competition = CreateCompetition.Execute("Swiss", _clock);
+        for (var i = 0; i < participantCount; i++)
+        {
+            AddEntry.Execute(competition, $"T{i}", _clock);
+        }
+
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(roundCount, participantCount), competition.Regulation.EntryRules);
+        competition.AddStage(stage.Id, _clock);
+        ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        return (competition, stage, roundOne);
+    }
+
+    private (Competition Competition, Stage Stage, IReadOnlyList<Match> RoundOne) CreateRunningWithRoundOne(
+        int participantCount,
+        int roundCount)
+    {
+        var (competition, stage, roundOne) = CreateReadyWithRoundOne(participantCount, roundCount);
+        competition.Start(_clock);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
+        return (competition, stage, roundOne);
     }
 
     private void FinishAll(IReadOnlyList<Match> matches)

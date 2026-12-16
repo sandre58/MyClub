@@ -72,9 +72,6 @@ public static class StructureStageLifecycleAssembler
     public const string DisabledNoExploitableInitialConfrontations =
         StageStartReadinessGuard.DisabledNoExploitableInitialConfrontations;
 
-    public const string DisabledSwissRoundOneIncomplete =
-        StageStartReadinessGuard.DisabledSwissRoundOneIncomplete;
-
     /// <summary>Start disabled — obsolete draw blocks consumption.</summary>
     public const string DisabledDrawObsoleteForConsumption = "DrawObsoleteForConsumption";
 
@@ -370,7 +367,6 @@ public static class StructureStageLifecycleAssembler
                 return (null, "operational-placement", true, false);
             case ChecklistMatches
                 or DisabledUnmaterializedConfrontations
-                or DisabledSwissRoundOneIncomplete
                 or DisabledDrawObsoleteForConsumption:
                 return ("matchs", null, false, false);
             case DisabledPhaseRosterIncomplete

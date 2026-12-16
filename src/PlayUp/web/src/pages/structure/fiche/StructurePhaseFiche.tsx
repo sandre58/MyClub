@@ -449,13 +449,14 @@ export function StructurePhaseFiche({
       !!stage?.stageId &&
       (stage.formatKind === 'Groups' ||
         stage.formatKind === 'Cup' ||
+        stage.formatKind === 'Swiss' ||
         Boolean(stage.hasDrawRules)),
   });
 
   const cupPairProductionStates = useMemo(() => {
     if (
       !stage ||
-      stage.formatKind !== 'Cup' ||
+      (stage.formatKind !== 'Cup' && stage.formatKind !== 'Swiss') ||
       !stage.materialize?.confrontations.length
     ) {
       return undefined;
@@ -546,7 +547,7 @@ export function StructurePhaseFiche({
         },
       );
     }
-    if (stage.formatKind === 'Cup') {
+    if (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') {
       const cupItems = listCupManualPlacementMenuItems(
         cases,
         data.stages,
@@ -703,7 +704,9 @@ export function StructurePhaseFiche({
   const showActivateDrawCta =
     !stage.hasDrawRules &&
     canAuthorDrawRulesP1 &&
-    (stage.formatKind === 'Cup' || stage.formatKind === 'Groups');
+    (stage.formatKind === 'Cup' ||
+      stage.formatKind === 'Groups' ||
+      stage.formatKind === 'Swiss');
   const hasNonCancelledDraw = (drawOverviewQuery.data?.draws ?? []).some(
     (draw) => draw.status !== 'Cancelled',
   );
@@ -719,6 +722,7 @@ export function StructurePhaseFiche({
   const drawGateReady =
     drawOverviewQuery.isSuccess ||
     stage.formatKind === 'Groups' ||
+    stage.formatKind === 'Swiss' ||
     !showDrawCta;
   const launchRead = showDrawCta ? stage.drawCreateLaunch : undefined;
   const launchAllowed = launchRead?.allowed === true;
@@ -823,7 +827,8 @@ export function StructurePhaseFiche({
   };
   const canEditQualif = actions.includes('ReplaceQualificationRules');
   const canAssignEntryToSlot =
-    stage.formatKind === 'Cup' && actions.includes('AssignEntryToSlot');
+    (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') &&
+    actions.includes('AssignEntryToSlot');
   const canAssignEntryToGroup =
     stage.formatKind === 'Groups' && actions.includes('AssignEntryToGroup');
   /** Same capacity predicate as schematic click: at least one editable Cup place. */

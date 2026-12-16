@@ -257,6 +257,17 @@ function cupStage(
   });
 }
 
+function slotEntryFormatStage(
+  formatKind: 'Cup' | 'Swiss',
+  overrides: Partial<StructureStageHubSummary> = {},
+): StructureStageHubSummary {
+  return cupStage({
+    formatKind,
+    name: formatKind === 'Swiss' ? 'Swiss' : 'Éliminatoires',
+    ...overrides,
+  });
+}
+
 function renderDialog(
   stage = groupsStage(),
   open = true,
@@ -854,29 +865,58 @@ describe('StructureDrawDialog', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('creates Slot draws for Cup Nouveau (not Pairing)', async () => {
-    const user = userEvent.setup();
-    vi.mocked(fetchStageOverview).mockResolvedValue(overview([]));
-    vi.mocked(createAndGenerateDraw).mockResolvedValue({
-      drawId: 'draw-slot-new',
-      isResolved: true,
-      isNoSolution: false,
+  describe.each([
+    { formatKind: 'Cup' as const, label: 'Coupe' },
+    { formatKind: 'Swiss' as const, label: 'Swiss' },
+  ])('Slot draw launch ($label)', ({ formatKind }) => {
+    it('creates Slot draws on Nouveau (not Pairing)', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchStageOverview).mockResolvedValue(overview([]));
+      vi.mocked(createAndGenerateDraw).mockResolvedValue({
+        drawId: 'draw-slot-new',
+        isResolved: true,
+        isNoSolution: false,
+      });
+
+      renderDialog(
+        slotEntryFormatStage(formatKind, {
+          compositionEntryCount: 4,
+          compositionCapacity: 4,
+        }),
+      );
+
+      await screen.findByRole('button', { name: 'Lancer le tirage' });
+      await user.click(
+        screen.getByRole('button', { name: 'Lancer le tirage' }),
+      );
+
+      await waitFor(() => {
+        expect(createAndGenerateDraw).toHaveBeenCalledWith(stageId, 'Slot');
+      });
+      expect(createAndGenerateDraw).not.toHaveBeenCalledWith(
+        stageId,
+        'Pairing',
+      );
     });
 
-    renderDialog(
-      cupStage({
-        compositionEntryCount: 4,
-        compositionCapacity: 4,
-      }),
-    );
+    it('closes after publish-and-apply on a Partial slot draw', async () => {
+      const user = userEvent.setup();
+      vi.mocked(fetchStageOverview).mockResolvedValue(
+        overview([slotDraw({ inputsIntent: 'Partial' })], {
+          bracketPairs: cupBracketPairs,
+        }),
+      );
+      vi.mocked(publishAndApplyDraw).mockResolvedValue(undefined);
 
-    await screen.findByRole('button', { name: 'Lancer le tirage' });
-    await user.click(screen.getByRole('button', { name: 'Lancer le tirage' }));
+      const { onClose } = renderDialog(slotEntryFormatStage(formatKind));
+      await user.click(
+        await screen.findByRole('button', { name: 'Valider le tirage' }),
+      );
 
-    await waitFor(() => {
-      expect(createAndGenerateDraw).toHaveBeenCalledWith(stageId, 'Slot');
+      await waitFor(() => {
+        expect(onClose).toHaveBeenCalledTimes(1);
+      });
     });
-    expect(createAndGenerateDraw).not.toHaveBeenCalledWith(stageId, 'Pairing');
   });
 
   it('shows a Cup launch refusal in the dialog alert', async () => {

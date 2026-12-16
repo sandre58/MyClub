@@ -47,7 +47,10 @@ public static class MaterializedOpponentCoherence
         ArgumentNullException.ThrowIfNull(slotOccupantsAfter);
         ArgumentNullException.ThrowIfNull(materializedParticipants);
 
-        if (stage.BracketPairs.Count == 0)
+        var pairs = stage.IsSwiss
+            ? EntryRoundShape.For(stage).Pairs
+            : stage.BracketPairs;
+        if (pairs.Count == 0)
         {
             return;
         }
@@ -55,7 +58,7 @@ public static class MaterializedOpponentCoherence
         var byMatchId = IndexSnapshots(materializedParticipants);
         var current = CopySlotOccupants(stage);
 
-        foreach (var pair in stage.BracketPairs)
+        foreach (var pair in pairs)
         {
             current.TryGetValue(pair.SlotAKey, out var beforeA);
             current.TryGetValue(pair.SlotBKey, out var beforeB);

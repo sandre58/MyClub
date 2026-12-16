@@ -118,10 +118,14 @@ function renderWithQuery(ui: ReactElement) {
   );
 }
 
-function swissStage(generatedRoundCount: number): StructureStageHubSummary {
+function swissStage(
+  generatedRoundCount: number,
+  status: StructureStageHubSummary['status'] = 'Running',
+): StructureStageHubSummary {
   return {
     ...stage,
     stageId: 'swiss-stage',
+    status,
     formatKind: 'Swiss',
     swissGenerateNextRound: {
       ready: true,
@@ -136,6 +140,61 @@ function swissStage(generatedRoundCount: number): StructureStageHubSummary {
 describe('StructurePhaseSchematicAndAside Swiss match reads', () => {
   beforeEach(() => {
     vi.mocked(fetchMatchesByStage).mockClear();
+  });
+
+  it('does not fetch matches on Ready Swiss tour 1 while cases may still be filled', async () => {
+    renderWithQuery(
+      <StructurePhaseSchematicAndAside
+        showHeroStats={false}
+        heroFacts={heroFacts}
+        canRebuild={false}
+        onOpenSkeleton={() => {}}
+        schematicQuery={{
+          data: {
+            stageId: 'swiss-stage',
+            competitionId: 'c1',
+            name: 'Suisse',
+            status: 'Ready',
+            formatKind: 'Swiss',
+            cases: [],
+            connections: [],
+          },
+          isError: false,
+          isFetching: false,
+          isSuccess: true,
+        }}
+        stage={swissStage(1, 'Ready')}
+        hasExits={false}
+        canManualPlace={false}
+        onManualPlaceActivate={() => {}}
+        schematicIssuesBanner={undefined}
+        showAsideMatchsSection={false}
+        structureHubBackgroundRefresh={false}
+        placementOperationalProps={null}
+        showPlacementBlock={false}
+        showDrawCta={false}
+        showActivateDrawCta={false}
+        competitionId="c1"
+        competitionStatus="Ready"
+        structureStages={[swissStage(1, 'Ready')]}
+        materializePresentation={null}
+        stageHasAppliedDraw={false}
+        showOutRail={false}
+        showSortiesRail={false}
+        showAttributionRail={false}
+        sortiesEditControl={null}
+        exitsBanners={null}
+        outboundGroups={[]}
+        attributionEditControl={null}
+        attributionBanners={null}
+        hasAttribution={false}
+        placementAwards={[]}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(fetchMatchesByStage).not.toHaveBeenCalled();
+    });
   });
 
   it('fetches matches only for a Swiss stage with at least one generated round', async () => {

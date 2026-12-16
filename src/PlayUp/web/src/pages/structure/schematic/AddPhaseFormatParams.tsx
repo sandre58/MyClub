@@ -27,6 +27,7 @@ export function AddPhaseFormatParams({
   const groupsId = useId();
   const placesId = useId();
   const swissId = useId();
+  const swissTeamsId = useId();
 
   const set = <K extends keyof SkeletonFormState>(
     key: K,
@@ -103,19 +104,37 @@ export function AddPhaseFormatParams({
 
     case 'Swiss':
       return (
-        <Field
-          label={t('structure.swissRoundCount')}
-          htmlFor={swissId}
-          required
-          message={t('structure.swissRoundHint')}
-        >
-          <InputNumber
-            id={swissId}
-            min={1}
-            value={state.swissRoundCount}
-            onChange={(value) => set('swissRoundCount', value ?? 1)}
-          />
-        </Field>
+        <>
+          <div className="ds-form--inline">
+            <Field
+              label={t('structure.swissTeamCount')}
+              htmlFor={swissTeamsId}
+              required
+              message={t('structure.swissTeamCountHint')}
+            >
+              <InputNumber
+                id={swissTeamsId}
+                min={2}
+                max={competitionMaximumTeams ?? undefined}
+                value={state.swissTeamCount}
+                onChange={(value) => set('swissTeamCount', value ?? 2)}
+              />
+            </Field>
+            <Field
+              label={t('structure.swissRoundCount')}
+              htmlFor={swissId}
+              required
+              message={t('structure.swissRoundHint')}
+            >
+              <InputNumber
+                id={swissId}
+                min={1}
+                value={state.swissRoundCount}
+                onChange={(value) => set('swissRoundCount', value ?? 1)}
+              />
+            </Field>
+          </div>
+        </>
       );
 
     default:

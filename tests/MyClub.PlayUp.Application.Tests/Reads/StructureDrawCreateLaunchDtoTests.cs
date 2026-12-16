@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Text.Json;
 using FluentAssertions;
 using MyClub.PlayUp.Application.Reads;
 using Xunit;
@@ -12,6 +13,19 @@ namespace MyClub.PlayUp.Application.Tests.Reads;
 
 public sealed class StructureDrawCreateLaunchDtoTests
 {
+    [Fact]
+    public void Web_json_roundtrip_preserves_allow_without_block_reason()
+    {
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var dto = new StructureDrawCreateLaunchDto(true, null);
+        var json = JsonSerializer.Serialize(dto, options);
+        var roundtrip = JsonSerializer.Deserialize<StructureDrawCreateLaunchDto>(json, options);
+        roundtrip.Should().NotBeNull();
+
+        roundtrip!.Allowed.Should().BeTrue();
+        roundtrip.BlockReasonCode.Should().BeNull();
+    }
+
     [Fact]
     public void Allow_sets_allowed_without_block_reason()
     {
@@ -47,15 +61,15 @@ public sealed class StructureDrawCreateLaunchDtoTests
     }
 
     [Fact]
-    public void Default_struct_value_is_not_a_valid_denial_and_cannot_be_reconstructed()
+    public void Web_json_roundtrip_preserves_deny_with_block_reason()
     {
-        var unset = default(StructureDrawCreateLaunchDto);
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+        var dto = new StructureDrawCreateLaunchDto(false, "UnsupportedFormat");
+        var json = JsonSerializer.Serialize(dto, options);
+        var roundtrip = JsonSerializer.Deserialize<StructureDrawCreateLaunchDto>(json, options);
+        roundtrip.Should().NotBeNull();
 
-        unset.Allowed.Should().BeFalse();
-        unset.BlockReasonCode.Should().BeNull();
-
-        var act = () => new StructureDrawCreateLaunchDto(unset.Allowed, unset.BlockReasonCode);
-
-        act.Should().Throw<ArgumentException>().WithParameterName("blockReasonCode");
+        roundtrip!.Allowed.Should().BeFalse();
+        roundtrip.BlockReasonCode.Should().Be("UnsupportedFormat");
     }
 }

@@ -117,7 +117,11 @@ public static class SwissNextRoundPlanning
             }
         }
 
-        if (codes.Count == 0)
+        if (nextRound == 1)
+        {
+            codes.Add(SwissGenerateNextRoundBlockers.RoundOneRequiresCaseMaterialization);
+        }
+        else if (codes.Count == 0)
         {
             var pairing = buildPairing(participants);
             if (pairing.IsNoSolution)

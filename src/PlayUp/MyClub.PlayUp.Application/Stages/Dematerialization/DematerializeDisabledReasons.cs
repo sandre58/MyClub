@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application;
+
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
@@ -25,4 +27,8 @@ public static class DematerializeDisabledReasons
 
     /// <summary>Format is not supported for dematerialization on this surface.</summary>
     public const string FormatNotSupported = "FormatNotSupported";
+
+    /// <summary>Swiss round 1 cannot be removed while the phase is Running.</summary>
+    public const string SwissRoundOneRemovalBlockedRunning =
+        ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning;
 }

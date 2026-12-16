@@ -18,10 +18,27 @@ internal static class ChampionshipSwissPhasePlaces
 {
     /// <summary>
     /// Places N for a Championship or Swiss phase.
-    /// Root: occupying entry count (competition entries, including withdrawn).
-    /// Non-root: positive expected occupancy; null when that occupancy is unknown.
+    /// Swiss reads <see cref="SwissSettings.TeamCount"/> (null when the phase has no N).
+    /// Championship root: occupying entry count (competition entries, including withdrawn).
+    /// Championship non-root: positive expected occupancy; null when that occupancy is unknown.
     /// </summary>
     internal static int? ResolvePlacesN(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        if (stage.IsSwiss)
+        {
+            return stage.SwissSettings?.TeamCount;
+        }
+
+        return ResolveLegacyPlacesN(competition, stage, competitionStages);
+    }
+
+    /// <summary>
+    /// Places N from occupying entries, used by Swiss reprise for phases that have no stored team count yet.
+    /// </summary>
+    internal static int? ResolveLegacyPlacesN(
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages)

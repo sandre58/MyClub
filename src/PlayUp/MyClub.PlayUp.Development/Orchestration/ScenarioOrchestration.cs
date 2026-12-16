@@ -182,7 +182,7 @@ internal static partial class ScenarioOrchestration
     /// Builds a structured competition (register → configure → materialize → lifecycle).
     /// </summary>
     /// <remarks>
-    /// Swiss skips upfront materialize: Ready/Progressive Prepare(/Start) first, then progressive
+    /// Swiss round 1 is placed on the cases and materialized before Start. Later rounds use
     /// <see cref="GenerateNextRound"/> according to <see cref="SeedProgress"/> when lifecycle is Progressive.
     /// </remarks>
     public static async Task BuildStructuredAsync(

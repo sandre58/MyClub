@@ -16,9 +16,16 @@ export function swissGenerateDisplayedBlockers(
 export function swissGenerateNextRoundClusterVisible(
   stage: StructureStageHubSummary,
 ): boolean {
+  const readiness = stage.swissGenerateNextRound;
+  if (readiness == null) {
+    return false;
+  }
+  // Round 1 is created from entry cases (materialize), not GenerateNextRound.
+  if ((readiness.generatedRoundCount ?? 0) < 1) {
+    return false;
+  }
   return (
     stage.formatKind === 'Swiss' &&
-    stage.swissGenerateNextRound != null &&
     (stage.status === 'Ready' ||
       stage.status === 'Running' ||
       stage.status === 'Suspended')
@@ -43,11 +50,31 @@ export function swissServerBlockersDisplayedInMatchs(
 export function swissShowsGenerateButtonInCluster(
   stage: StructureStageHubSummary,
 ): boolean {
+  if (stage.status === 'Ready') {
+    return false;
+  }
   const readiness = stage.swissGenerateNextRound;
   if (!swissGenerateNextRoundClusterVisible(stage) || readiness == null) {
     return false;
   }
   return !readiness.blockerCodes.includes('SwissRoundsComplete');
+}
+
+/** Ready Swiss: generate CTA is hidden; server blockers become plain guidance copy. */
+export function swissReadyGenerateGuidanceBlockers(
+  stage: StructureStageHubSummary,
+): string[] {
+  if (stage.formatKind !== 'Swiss' || stage.status !== 'Ready') {
+    return [];
+  }
+  if (!swissGenerateNextRoundClusterVisible(stage)) {
+    return [];
+  }
+  const readiness = stage.swissGenerateNextRound;
+  if (readiness == null || readiness.ready) {
+    return [];
+  }
+  return swissGenerateDisplayedBlockers(stage);
 }
 
 /** Sole blocker SwissAwaitingRoundResults — legend moves to the Terminés gauge. */

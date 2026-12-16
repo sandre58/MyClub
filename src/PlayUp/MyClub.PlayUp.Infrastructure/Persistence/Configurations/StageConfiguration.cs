@@ -64,6 +64,10 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .IsRequired(false)
             .UsePropertyAccessMode(PropertyAccessMode.Property);
 
+        builder.Property<int?>("SwissTeamCount")
+            .HasColumnName("swiss_team_count")
+            .IsRequired(false);
+
         builder.Property(stage => stage.CupShape)
             .HasColumnName("cup_shape")
             .HasConversion(

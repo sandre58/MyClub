@@ -270,7 +270,7 @@ public sealed class CompetitionLockRetentionMeasureTests(
                 skipped.Add(new SkippedMeasure(
                     "MaterializeMatchesAsync",
                     FormatJeu(entry),
-                    "format Suisse : production via GenerateNextRound, MaterializeMatches non applicable (§ domaine)."));
+                    "format Suisse : tour 1 via materialize-from-slots, MaterializeMatches non applicable."));
                 continue;
             }
 
@@ -572,11 +572,31 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var stage = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
         stage.Should().NotBeNull();
-        if (stage.Status is StageStatus.Ready)
+        if (stage!.Matchdays.Count == 0)
+        {
+            await executor
+                .MaterializeCupFromOccupiedSlotsAsync(stageId, pairKeys: null, planEntireRound: true)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        if (stage.Status is not StageStatus.Running)
         {
             await executor.StartStageAsync(stageId).ConfigureAwait(false);
         }
 
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        foreach (var match in await matches.ListByStageForUpdateAsync(stageId).ConfigureAwait(false))
+        {
+            if (match.Status is not MatchStatus.Finished)
+            {
+                match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), clock);
+            }
+        }
+
+        await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
         await executor.GenerateNextRoundAsync(stageId).ConfigureAwait(false);
     }
 

@@ -422,6 +422,33 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         return (competition, stage, [.. stages], intent);
     }
 
+    [Fact]
+    public void Swiss_slot_launch_is_allowed_when_cases_are_open_and_composition_is_ready()
+    {
+        var competition = CreateCompetition.Execute("Swiss draw launch", _clock);
+        for (var index = 0; index < 8; index++)
+        {
+            AddEntry.Execute(competition, $"T{index}", _clock);
+        }
+
+        var stage = Stage.Create(
+            competition.Id,
+            new StageName("Swiss"),
+            SampleRegulations.Standard(),
+            _clock);
+        stage.SetSwissSettings(new SwissSettings(3, 8), competition.Regulation.EntryRules);
+        competition.AddStage(stage.Id, _clock);
+        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        stage.ReplaceAffectationAuthoring(
+            [.. competition.Entries.Select(entry => entry.Id)],
+            _clock);
+
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        hub.FormatKind.Should().Be(StructureFormatKind.Swiss);
+        hub.DrawCreateLaunch.Allowed.Should().BeTrue();
+        hub.DrawCreateLaunch.BlockReasonCode.Should().BeNull();
+    }
+
     private (Competition Competition, Stage Stage) CupWithPopulation(int slots, int teams)
     {
         var competition = CreateCompetition.Execute($"Cup {slots}x{teams}", _clock);

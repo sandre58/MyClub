@@ -123,6 +123,7 @@ export function StructurePhaseSchematicAndAside({
   const showHeroChrome = showHeroStats || canRebuild;
   const swissMatchesForPairs =
     stage.formatKind === 'Swiss' &&
+    stage.status !== 'Ready' &&
     (stage.swissGenerateNextRound?.generatedRoundCount ?? 0) > 0;
   const matchesQuery = useQuery({
     queryKey: queryKeys.matches.byStage(stage.stageId),

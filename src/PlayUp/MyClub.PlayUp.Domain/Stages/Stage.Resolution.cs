@@ -21,7 +21,6 @@ public sealed partial class Stage
     public Slot AddSlot(string slotKey)
     {
         EnsureStructureMutable();
-        EnsureNotSwiss("Slots");
 
         var key = Slot.NormalizeKey(slotKey);
         if (_slots.Any(s => string.Equals(s.SlotKey, key, StringComparison.Ordinal)))
@@ -503,6 +502,7 @@ public sealed partial class Stage
         }
 
         slot.SetEntry(entryId, ResolutionProvenance.Directe(key, entryId));
+        TryRecordSwissRoundOneBye();
     }
 
     /// <summary>
@@ -581,6 +581,7 @@ public sealed partial class Stage
         if (slot.EntryId is { } current && current.Equals(entryId))
         {
             slot.SetEntry(entryId, provenance);
+            TryRecordSwissRoundOneBye();
             return;
         }
 
@@ -638,6 +639,7 @@ public sealed partial class Stage
         var previousEntryId = slot.EntryId;
         slot.SetEntry(entryId, provenance);
         Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        TryRecordSwissRoundOneBye();
     }
 
     /// <summary>

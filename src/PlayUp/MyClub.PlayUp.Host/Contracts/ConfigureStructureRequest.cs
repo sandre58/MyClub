@@ -18,7 +18,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="RoundCount">Cup tree: competitive round count (defaults to maximum halving prefix).</param>
 /// <param name="ThirdPlace">Cup tree: include third-place match when structurally valid.</param>
 /// <param name="MatchGenerationFormat">SingleRoundRobin | DoubleRoundRobin (Championship/Groups; default Single).</param>
-/// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1). Matchdays created by GenerateNextRound.</param>
+/// <param name="SwissRoundCount">Swiss planned rounds K (≥ 1). Round 1 matches are created from the cases.</param>
+/// <param name="SwissTeamCount">Swiss team count N (2 ≤ N ≤ entry-rules maximum).</param>
 public sealed record ConfigureStructureRequest(
     string Format,
     string? StageName = null,
@@ -29,4 +30,5 @@ public sealed record ConfigureStructureRequest(
     int? RoundCount = null,
     bool? ThirdPlace = null,
     string? MatchGenerationFormat = null,
-    int? SwissRoundCount = null);
+    int? SwissRoundCount = null,
+    int? SwissTeamCount = null);
