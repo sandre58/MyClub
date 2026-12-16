@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { StructureStageHubSummary } from '../../../types';
 import { resolveAsideMatchsStripContent } from './structureMatchsSectionUi';
-import { isSwissAwaitingRoundResultsOnlyBlocker } from './swissGenerateNextRoundStructure';
+import {
+  isSwissAwaitingRoundResultsOnlyBlocker,
+  swissReadyGenerateGuidanceBlockers,
+  swissShowsGenerateButtonInCluster,
+} from './swissGenerateNextRoundStructure';
 
 const baseStage = (
   overrides: Partial<StructureStageHubSummary> = {},
@@ -29,7 +33,7 @@ const baseStage = (
 });
 
 describe('swiss server blocker vs guidance priority', () => {
-  it('shows generate cluster on Ready when hub exposes swissGenerateNextRound', () => {
+  it('hides generate cluster on Ready when round 1 is not generated yet', () => {
     const content = resolveAsideMatchsStripContent(
       baseStage({
         status: 'Ready',
@@ -44,8 +48,7 @@ describe('swiss server blocker vs guidance priority', () => {
       null,
     );
 
-    expect(content.showSwissNextRoundCluster).toBe(true);
-    expect(content.showSwissGuidanceOnly).toBe(false);
+    expect(content.showSwissNextRoundCluster).toBe(false);
   });
 
   it('shows server blockers in cluster instead of browser guidance when Running not ready', () => {
@@ -65,6 +68,25 @@ describe('swiss server blocker vs guidance priority', () => {
 
     expect(content.showSwissNextRoundCluster).toBe(true);
     expect(content.showSwissGuidanceOnly).toBe(false);
+  });
+});
+
+describe('swiss generate CTA in Ready', () => {
+  it('does not show generate button in cluster on Ready', () => {
+    const stage = baseStage({
+      status: 'Ready',
+      swissGenerateNextRound: {
+        ready: false,
+        blockerCodes: ['SwissStartPhaseForNextRound'],
+        nextRoundIndex: 2,
+        generatedRoundCount: 1,
+        plannedRoundCount: 3,
+      },
+    });
+    expect(swissShowsGenerateButtonInCluster(stage)).toBe(false);
+    expect(swissReadyGenerateGuidanceBlockers(stage)).toEqual([
+      'SwissStartPhaseForNextRound',
+    ]);
   });
 });
 

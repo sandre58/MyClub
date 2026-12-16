@@ -189,16 +189,17 @@ public sealed class StartStageReadinessTests
     {
         var situation = TestCompetition.Create("Swiss", _clock)
             .WithTeams(4)
-            .WithStructure(StructureIntent.Swiss(roundCount: 3))
+            .WithStructure(StructureIntent.Swiss(3, 4))
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
 
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages);
 
-        act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
+        var error = act.Should().Throw<ApplicationFailureException>().Which;
+        error.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
+        error.Message.Should().Contain("S1");
         StageStartReadinessGuard.TryGetDisabledReasonCode(stage, situation.Competition, [], situation.Stages)
-            .Should().Be(StageStartReadinessGuard.DisabledSwissRoundOneIncomplete);
+            .Should().Be(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
 
     [Fact]

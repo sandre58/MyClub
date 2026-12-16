@@ -51,18 +51,63 @@ public sealed class WithdrawEntryTests
     }
 
     [Fact]
-    public void WithdrawEntry_blocked_when_entry_on_swiss_ready_round_one()
+    public void WithdrawEntry_on_swiss_ready_round_one_keeps_the_case_and_allows_start()
     {
-        var (competition, stage) = CreateReadySwiss();
-        var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-        var matches = round1.CreatedMatches.ToList();
+        var (competition, stage, matches) = CreateReadySwissWithRoundOne();
         var entry = matches[0].HomeEntryId!.Value;
+        var slotKey = stage.Slots.Single(slot => slot.EntryId is { } id && id.Equals(entry)).SlotKey;
 
-        var act = () => WithdrawEntry.Execute(competition, entry, [stage], matches, _clock);
+        WithdrawEntry.Execute(competition, entry, [stage], matches, _clock);
 
-        act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.EntryWithdrawBlockedBySwissReadyRound);
-        competition.GetEntry(entry).Status.Should().Be(EntryStatus.Active);
+        competition.GetEntry(entry).Status.Should().Be(EntryStatus.Withdrawn);
+        stage.FindSlot(slotKey)!.EntryId.Should().Be(entry);
+        StageStartReadinessGuard.EnsureReadyToStart(
+            stage,
+            competition,
+            StageStartReadinessGuard.ToSummaryRows(matches),
+            [stage]);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(matches));
+        stage.Status.Should().Be(StageStatus.Running);
+    }
+
+    [Fact]
+    public void WithdrawEntry_on_cup_ready_round_one_keeps_the_case_and_allows_start()
+    {
+        var competition = CreateCompetition.Execute("Coupe forfeit", _clock);
+        var home = AddEntry.Execute(competition, "Home", _clock);
+        var away = AddEntry.Execute(competition, "Away", _clock);
+        var stage = ConfigureStructure.Execute(
+            competition,
+            primaryStage: null,
+            StructureIntent.Cup(2),
+            _clock,
+            []).Stage;
+        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.AssignEntryToSlot("S1", home.Id, [stage]);
+        stage.AssignEntryToSlot("S2", away.Id, [stage]);
+        PrepareStage.Execute(stage, [stage], _clock);
+        var created = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            pairKeys: null,
+            existingMatches: [],
+            _clock,
+            [stage],
+            planEntireRound: true);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        WithdrawEntry.Execute(competition, home.Id, [stage], created.CreatedMatches, _clock);
+
+        competition.GetEntry(home.Id).Status.Should().Be(EntryStatus.Withdrawn);
+        stage.FindSlot("S1")!.EntryId.Should().Be(home.Id);
+        StageStartReadinessGuard.EnsureReadyToStart(
+            stage,
+            competition,
+            StageStartReadinessGuard.ToSummaryRows(created.CreatedMatches),
+            [stage]);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(created.CreatedMatches));
+        stage.Status.Should().Be(StageStatus.Running);
     }
 
     [Fact]
@@ -78,7 +123,7 @@ public sealed class WithdrawEntryTests
         match.Result!.Type.Should().Be(ResultType.Forfeit);
     }
 
-    private (Competition Competition, Stage Stage) CreateReadySwiss()
+    private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches) CreateReadySwissWithRoundOne()
     {
         var competition = CreateCompetition.Execute("Swiss withdraw", _clock);
         for (var i = 0; i < 4; i++)
@@ -87,13 +132,30 @@ public sealed class WithdrawEntryTests
         }
 
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(2));
+        stage.SetSwissSettings(new SwissSettings(2, 4), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
+        var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
+        var slots = stage.Slots
+            .OrderBy(slot => int.Parse(slot.SlotKey[1..], System.Globalization.CultureInfo.InvariantCulture))
+            .ToArray();
+        for (var index = 0; index < entries.Length; index++)
+        {
+            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], [stage]);
+        }
+
         stage.Prepare(_clock);
+        var created = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            stage,
+            pairKeys: null,
+            existingMatches: [],
+            _clock,
+            [stage],
+            planEntireRound: true);
         competition.Prepare(_clock);
         competition.Start(_clock);
-        return (competition, stage);
+        return (competition, stage, created.CreatedMatches);
     }
 
     private (

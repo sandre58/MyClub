@@ -273,6 +273,8 @@ dotnet ef database update MigrationName --add --project src/PlayUp/MyClub.PlayUp
 
 Use `--add` only when you intentionally create a new migration; day-to-day “bring my local DB up to date” remains plain `database update` without `--add`.
 
+Rolling back `AddSwissTeamCount` (Swiss team count) is a Down with the binary that contains that migration, then a redeploy of `main`. See [swiss-round-one-rollback.md](swiss-round-one-rollback.md).
+
 Runtime note (no code change required): projects targeting `net11.0` use the .NET 11 runtime-async implementation by default.
 
 ## Useful commands

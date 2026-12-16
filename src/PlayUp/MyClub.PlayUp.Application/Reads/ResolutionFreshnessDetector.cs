@@ -119,20 +119,23 @@ public static class ResolutionFreshnessDetector
         var occupants = new List<WorkingOccupant>();
         foreach (var stage in stages)
         {
-            foreach (var slot in stage.Slots)
+            if (!stage.IsSwiss)
             {
-                if (slot.ResolutionProvenance is not { } provenance || slot.EntryId is not { } entryId)
+                foreach (var slot in stage.Slots)
                 {
-                    continue;
-                }
+                    if (slot.ResolutionProvenance is not { } provenance || slot.EntryId is not { } entryId)
+                    {
+                        continue;
+                    }
 
-                occupants.Add(WorkingOccupant.Create(
-                    stage.Id.Value,
-                    StructureResolutionOccupantTarget.Slot,
-                    entryId.Value,
-                    provenance,
-                    slot.SlotKey,
-                    groupId: null));
+                    occupants.Add(WorkingOccupant.Create(
+                        stage.Id.Value,
+                        StructureResolutionOccupantTarget.Slot,
+                        entryId.Value,
+                        provenance,
+                        slot.SlotKey,
+                        groupId: null));
+                }
             }
 
             foreach (var entry in stage.CompositionEntries)

@@ -219,7 +219,7 @@ public sealed class MaterializeMatchesTests
         var competition = CreateCompetition.Execute("Swiss", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
 
         var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
         act.Should().Throw<ApplicationFailureException>()

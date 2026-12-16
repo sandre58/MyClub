@@ -125,11 +125,12 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
 
         using var swissResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
-            new ConfigureStructureRequest("Swiss", SwissRoundCount: 5));
+            new ConfigureStructureRequest("Swiss", SwissRoundCount: 5, SwissTeamCount: 8));
         swissResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var swiss = await swissResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options);
         swiss!.Structure.Format.Kind.Should().Be(StructureFormatKind.Swiss);
         swiss.Structure.Structure.SwissRoundCount.Should().Be(5);
+        swiss.Structure.Structure.SlotCount.Should().Be(8);
         swiss.Structure.Structure.MatchdayCount.Should().Be(0);
         swiss.Structure.Readiness.ReadyForSchedulePath.Should().BeTrue();
         swiss.Structure.Readiness.ReadyForMaterialization.Should().BeFalse();

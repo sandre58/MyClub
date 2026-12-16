@@ -63,7 +63,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     public async Task ReplaceStageSwissSettingsAsync_saves_once_under_stage_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []).Stage;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, competition, stage);
 

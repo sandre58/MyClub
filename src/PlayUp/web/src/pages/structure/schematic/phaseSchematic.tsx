@@ -63,6 +63,7 @@ import {
 import { GroupsSchematicView } from './GroupsSchematicView';
 import { groupsSchematicFromStageSchematic } from './groupsSchematic';
 import type { SwissCurrentRoundPairs } from './swissCurrentRoundPairs';
+import { swissEntryRoundLayout } from './swissEntryRoundLayout';
 import { useStructureCascadeReplace } from '../resolution/structureCascadeReplaceContext';
 import { useStructureResolutionRelease } from '../resolution/structureResolutionReleaseContext';
 import { StructureResolutionFreshnessBadge } from '../resolution/StructureResolutionFreshnessBadge';
@@ -181,6 +182,9 @@ export function PhaseSchematic({
         t={t}
         resolutionIndex={resolutionIndex}
         currentRoundPairs={swissCurrentRoundPairsProjection}
+        cupPairProductionStates={cupPairProductionStates}
+        onPlaceActivate={onPlaceActivate}
+        manualPlacementStages={manualPlacementStages}
       />
     );
   }
@@ -786,20 +790,33 @@ function SwissSchematic({
   t,
   resolutionIndex,
   currentRoundPairs,
+  cupPairProductionStates: _cupPairProductionStates,
+  onPlaceActivate,
+  manualPlacementStages,
 }: {
   schematic: StageSchematic;
   t: DynamicTranslate;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
   currentRoundPairs?: SwissCurrentRoundPairs | null;
+  cupPairProductionStates?: Readonly<Record<string, CupPairProductionState>>;
+  onPlaceActivate?: (place: SchematicCase) => void;
+  manualPlacementStages?: readonly ManualPlacementStage[];
 }) {
   const rounds = schematic.swissRoundCount ?? null;
   const pairLayout =
     currentRoundPairs != null && currentRoundPairs.pairs.length > 0
       ? currentRoundPairs
       : null;
+  const entryLayout =
+    pairLayout == null
+      ? swissEntryRoundLayout(schematic.cases, schematic.connections)
+      : null;
 
-  if (pairLayout) {
-    const { currentRoundNumber, pairs, bye } = pairLayout;
+  const renderEntryPairsView = (
+    pairs: ReadonlyArray<readonly [SchematicCase, SchematicCase]>,
+    exempt: SchematicCase | null,
+    ariaLabel: string,
+  ) => {
     const pairCasesByGroupId = new Map<
       string,
       readonly [SchematicCase, SchematicCase]
@@ -811,7 +828,7 @@ function SwissSchematic({
         capacity: 2,
         entries: [],
       })),
-      ...(bye
+      ...(exempt
         ? [
             {
               id: 'bye',
@@ -822,17 +839,6 @@ function SwissSchematic({
           ]
         : []),
     ];
-    const byeCase = bye;
-
-    const ariaLabel =
-      rounds != null
-        ? t('regulation:schematic.swissCurrentRound', {
-            round: currentRoundNumber,
-            rounds,
-          })
-        : t('regulation:schematic.swissCurrentRoundGeneric', {
-            round: currentRoundNumber,
-          });
 
     return (
       <div
@@ -844,22 +850,62 @@ function SwissSchematic({
           layout="pairs"
           renderSeat={(group, seat) => {
             if (group.id === 'bye') {
-              return seat === 0 && byeCase ? (
-                <SlotBox c={byeCase} t={t} resolutionIndex={resolutionIndex} />
+              return seat === 0 && exempt ? (
+                <SlotBox
+                  c={exempt}
+                  t={t}
+                  resolutionIndex={resolutionIndex}
+                  onActivate={onPlaceActivate}
+                  manualPlacementStages={manualPlacementStages}
+                />
               ) : undefined;
             }
             const pair = pairCasesByGroupId.get(group.id);
             const place = pair?.[seat];
             return place ? (
-              <SlotBox c={place} t={t} resolutionIndex={resolutionIndex} />
+              <SlotBox
+                c={place}
+                t={t}
+                resolutionIndex={resolutionIndex}
+                onActivate={onPlaceActivate}
+                manualPlacementStages={manualPlacementStages}
+              />
             ) : undefined;
           }}
         />
       </div>
     );
+  };
+
+  if (pairLayout) {
+    const { currentRoundNumber, pairs, bye } = pairLayout;
+
+    const ariaLabel =
+      rounds != null
+        ? t('regulation:schematic.swissCurrentRound', {
+            round: currentRoundNumber,
+            rounds,
+          })
+        : t('regulation:schematic.swissCurrentRoundGeneric', {
+            round: currentRoundNumber,
+          });
+
+    return renderEntryPairsView(pairs, bye ?? null, ariaLabel);
   }
 
-  // Cases = ExpectedFormParticipants bag projected into N cells (no alimentation zone).
+  if (entryLayout != null && entryLayout.pairs.length > 0) {
+    const entryAria =
+      rounds != null
+        ? t('regulation:schematic.swissEntryRound', { rounds })
+        : t('regulation:schematic.swissEntryRoundGeneric');
+    return renderEntryPairsView(
+      entryLayout.pairs,
+      entryLayout.exempt,
+      entryAria,
+    );
+  }
+
+  // Legacy roster bag when slots are not yet projected.
   return (
     <div
       className="regulation-schematic regulation-schematic--swiss"
@@ -876,6 +922,8 @@ function SwissSchematic({
             c={c}
             t={t}
             resolutionIndex={resolutionIndex}
+            onActivate={onPlaceActivate}
+            manualPlacementStages={manualPlacementStages}
           />
         ))}
       </div>

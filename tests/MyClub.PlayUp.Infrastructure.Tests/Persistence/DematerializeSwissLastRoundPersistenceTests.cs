@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Globalization;
 using FluentAssertions;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
@@ -48,7 +49,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             competitions.Add(competition);
 
             var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-            stage.SetSwissSettings(new SwissSettings(3));
+            stage.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
             competition.AddStage(stage.Id, _clock);
             foreach (var entry in competition.Entries.Where(entry => entry.Status == EntryStatus.Active))
             {
@@ -56,26 +57,43 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             }
 
             stage.Prepare(_clock);
-            stage.Start(_clock, []);
             competition.Prepare(_clock);
+            var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
+            var slots = stage.Slots
+                .OrderBy(slot => int.Parse(slot.SlotKey[1..], CultureInfo.InvariantCulture))
+                .ToArray();
+            for (var index = 0; index < entries.Length; index++)
+            {
+                stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], [stage]);
+            }
+
+            var round1Matches = MaterializeCupFromOccupiedSlots.Execute(
+                competition,
+                stage,
+                pairKeys: null,
+                existingMatches: [],
+                _clock,
+                [stage],
+                planEntireRound: true).CreatedMatches;
             competition.Start(_clock);
+            stage.Start(_clock, []);
             stageId = stage.Id;
             stages.Add(stage);
             await unitOfWork.SaveChangesAsync();
 
-            var round1 = GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
-            foreach (var match in round1.CreatedMatches)
+            var round1 = round1Matches;
+            foreach (var match in round1)
             {
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
                 matches.Add(match);
             }
 
-            keptMatchId = round1.CreatedMatches[0].Id;
+            keptMatchId = round1[0].Id;
             var round2 = GenerateNextRound.Execute(
                 competition,
                 stage,
-                [.. round1.CreatedMatches],
+                round1,
                 _clock,
                 [stage]);
             foreach (var match in round2.CreatedMatches)

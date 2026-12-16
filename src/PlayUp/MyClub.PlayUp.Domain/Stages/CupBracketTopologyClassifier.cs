@@ -18,6 +18,11 @@ public static class CupBracketTopologyClassifier
     {
         ArgumentNullException.ThrowIfNull(stage);
 
+        if (stage.IsSwiss)
+        {
+            return ClassifySwiss(stage);
+        }
+
         if (!IsMonoRoundKnockout(stage))
         {
             return CupBracketTopologyKind.NotApplicable;
@@ -44,6 +49,17 @@ public static class CupBracketTopologyClassifier
     public static IReadOnlyList<BracketPair> ExpectedCanonicalPairs(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        if (stage.IsSwiss)
+        {
+            if (Classify(stage) is not (CupBracketTopologyKind.CanonicalComplete
+                or CupBracketTopologyKind.CanonicalIncomplete))
+            {
+                return [];
+            }
+
+            return BuildSwissPairs(stage.SwissSettings!.TeamCount!.Value);
+        }
+
         if (Classify(stage) is not (
             CupBracketTopologyKind.CanonicalComplete
             or CupBracketTopologyKind.CanonicalIncomplete))
@@ -117,4 +133,51 @@ public static class CupBracketTopologyClassifier
     }
 
     private static bool IsPowerOfTwo(int value) => value > 0 && (value & (value - 1)) == 0;
+
+    private static CupBracketTopologyKind ClassifySwiss(Stage stage)
+    {
+        var teamCount = stage.SwissSettings?.TeamCount;
+        if (teamCount is null or < SwissEntryRound.MinimumTeamCount)
+        {
+            return CupBracketTopologyKind.NotApplicable;
+        }
+
+        if (stage.Slots.Count != teamCount)
+        {
+            return CupBracketTopologyKind.ExplicitTopology;
+        }
+
+        for (var number = 1; number <= teamCount; number++)
+        {
+            if (stage.FindSlot(SwissEntryRound.SlotKey(number)) is null)
+            {
+                return CupBracketTopologyKind.ExplicitTopology;
+            }
+        }
+
+        var expected = BuildSwissPairs(teamCount.Value);
+        if (!ExistingPairsAlignWithExpected(stage, expected))
+        {
+            return CupBracketTopologyKind.ExplicitTopology;
+        }
+
+        return stage.BracketPairs.Count == expected.Length
+            ? CupBracketTopologyKind.CanonicalComplete
+            : CupBracketTopologyKind.CanonicalIncomplete;
+    }
+
+    private static BracketPair[] BuildSwissPairs(int teamCount)
+    {
+        var pairCount = SwissEntryRound.PairCount(teamCount);
+        var pairs = new BracketPair[pairCount];
+        for (var number = 1; number <= pairCount; number++)
+        {
+            pairs[number - 1] = new BracketPair(
+                SwissEntryRound.PairKey(number),
+                SwissEntryRound.SlotKey((2 * number) - 1),
+                SwissEntryRound.SlotKey(2 * number));
+        }
+
+        return pairs;
+    }
 }

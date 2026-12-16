@@ -1070,7 +1070,13 @@ public sealed class UseCaseExecutorTests
     [Fact]
     public async Task GenerateNextRoundAsync_loads_generates_and_saves_onceAsync()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage, roundOne) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
+        foreach (var match in roundOne)
+        {
+            match.Start(_clock);
+            match.Finish(new DomainMatchResult(ResultType.Played, new DomainScore(1, 0)), _clock);
+        }
+
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
         var matchRepo = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
@@ -1081,7 +1087,9 @@ public sealed class UseCaseExecutorTests
             .ReturnsAsync(stage);
         SetupCompetitionStagesLookup(stages, competition, stage);
         SetupCompetitionLookup(competitions, competition);
-        SetupEmptyStageMatches(matchRepo, stage.Id);
+        matchRepo
+            .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(roundOne.ToList());
         matchRepo
             .Setup(repository => repository.Add(It.IsAny<DomainMatch>()))
             .Callback<DomainMatch>(_ => { });
@@ -1094,7 +1102,7 @@ public sealed class UseCaseExecutorTests
         var executor = CreateExecutor(stages, matchRepo, competitions, unitOfWork);
         var result = await executor.GenerateNextRoundAsync(stage.Id);
 
-        result.RoundIndex.Should().Be(1);
+        result.RoundIndex.Should().Be(2);
         result.CreatedMatches.Should().HaveCount(2);
         matchRepo.Verify(repository => repository.Add(It.IsAny<DomainMatch>()), Times.Exactly(2));
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -1160,7 +1168,7 @@ public sealed class UseCaseExecutorTests
         var act = async () => await executor.GenerateNextRoundAsync(stage.Id);
 
         var exception = await act.Should().ThrowAsync<ApplicationFailureException>();
-        exception.Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
+        exception.Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -1358,7 +1366,9 @@ public sealed class UseCaseExecutorTests
         return new ChampionshipScenario(competition, stage);
     }
 
-    private (Competition Competition, Stage Stage) CreateRunningSwiss(int participantCount, int roundCount)
+    private (Competition Competition, Stage Stage, IReadOnlyList<DomainMatch> RoundOne) CreateRunningSwiss(
+        int participantCount,
+        int roundCount)
     {
         var competition = CreateCompetition.Execute("Swiss executor", _clock);
         for (var index = 0; index < participantCount; index++)
@@ -1367,14 +1377,16 @@ public sealed class UseCaseExecutorTests
         }
 
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount));
+        stage.SetSwissSettings(new SwissSettings(roundCount, participantCount), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
-        stage.Start(_clock, []);
         competition.Prepare(_clock);
+        SwissCaseRoundOne.PlaceComposition(stage, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         competition.Start(_clock);
-        return (competition, stage);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
+        return (competition, stage, roundOne);
     }
 
     private Stage CreateRunningStageForMatchOps(CompetitionId competitionId)

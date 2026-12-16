@@ -74,9 +74,35 @@ internal static class StructureOperationalExitEditGuard
     }
 
     /// <summary>
-    /// Cup (bracket or tree): incomplete canonical entry round may still be completed while partial production exists.
+    /// Cup and Swiss: an incomplete entry round may still be completed while partial production exists.
     /// </summary>
-    private static bool AllowsOperationalEditsDespiteAttachedProduction(Stage stage) =>
-        StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup
-        && CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage]);
+    private static bool AllowsOperationalEditsDespiteAttachedProduction(Stage stage)
+    {
+        var format = StructureSkeleton.InferFormat(stage);
+        if (format == StructureFormatKind.Cup)
+        {
+            return CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage]);
+        }
+
+        return format == StructureFormatKind.Swiss && SwissEntryRoundStillEditable(stage);
+    }
+
+    /// <summary>
+    /// A Swiss entry round stays editable while a case is empty or a pair has no match.
+    /// </summary>
+    private static bool SwissEntryRoundStillEditable(Stage stage)
+    {
+        if (stage.SwissSettings?.TeamCount is null)
+        {
+            return false;
+        }
+
+        if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
+        {
+            return true;
+        }
+
+        return EntryRoundShape.For(stage).Pairs.Any(pair =>
+            stage.FindFixtureByBracketPairKey(pair.PairKey) is not { Attachments.Count: > 0 });
+    }
 }

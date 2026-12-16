@@ -81,6 +81,15 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         services.AddSingleton<IScenario, StructureMaterializeRecetteScenario>();
         services.AddSingleton<IScenario, Swiss8X3Scenario>();
         services.AddSingleton<IScenario, SwissReadyScenario>();
+        services.AddSingleton<IScenario, SwissDraftEmptyScenario>();
+        services.AddSingleton<IScenario, SwissReadyOddSevenScenario>();
+        services.AddSingleton<IScenario, SwissReadyManualPartialScenario>();
+        services.AddSingleton<IScenario, SwissReadyCasesFullNoMatchesScenario>();
+        services.AddSingleton<IScenario, SwissReadyPartialMatchesScenario>();
+        services.AddSingleton<IScenario, SwissReadyRoundOneCompleteScenario>();
+        services.AddSingleton<IScenario, SwissRunningRoundOneUnplayedScenario>();
+        services.AddSingleton<IScenario, SwissRunningRoundOneCompleteScenario>();
+        services.AddSingleton<IScenario, SwissSuspendedScenario>();
         services.AddSingleton<IScenario, RandomScenario>();
         services.AddSingleton<IScenario, ResolutionFreshnessQualSlotScenario>();
         services.AddSingleton<IScenario, ResolutionVisualRecetteScenario>();
