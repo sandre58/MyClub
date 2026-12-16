@@ -4,8 +4,8 @@
  */
 :root,
 .ds-root {
-  --radius-control: 4px;
-  --radius-panel: 6px;
+  --radius-control: 6px; /* buttons, fields, chips (arbitrated 2026-12-16) */
+  --radius-panel: 8px; /* panels, dialogs, popovers */
   --radius-round: 999px; /* fully rounded: pills, dots, switch, scrollbar thumb */
   --border-width: 1px;
   --focus-ring-width: 2px;

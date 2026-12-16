@@ -121,7 +121,7 @@ export function LabTooltip() {
       <section className="ds-panel dlab-toast__panel" aria-label="Checklist">
         <ul className="dlab-toast__checklist">
           <li>
-            surface + border · radius-control 4px · ombre locale 0 2px 6px (pas
+            surface + border · radius-control 6px · ombre locale 0 2px 6px (pas
             --shadow-overlay)
           </li>
           <li>

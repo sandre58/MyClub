@@ -57,12 +57,12 @@ Palette primitives (`palettes/default*.css`, `app-theme/palettes/slate*.css`) ar
 - Convert or tune with `hexToOklch` / `oklchToHex` / `formatOklch` (`@myclub/design-system`). Contrast tests resolve `oklch()` to hex (`cssColorToHex`).
 - Only palettes and `app-theme/` may write `oklch()` (stylelint).
 
-### Pending arbitration — brand blue and radii
+### Brand blue and radii (arbitrated 2026-12-16)
 
-Design Lab → **Arbitrage marque & rayons** (`design-lab/LabArbitration.tsx`) previews candidates on scoped `.ds-root`s, light and dark, with live WCAG ratios. Nothing changes in the product until one is chosen:
+Chosen in the Design Lab among scoped candidates (light and dark, live WCAG ratios):
 
-- **Brand** — current Slate ≈ `oklch(52% 0.16 256)`; A `oklch(55% 0.17 255)` everywhere (brand text 4.42:1 on canvas: fails AA); B brighter fills `oklch(55% 0.17 255)` with text `oklch(50% 0.17 255)` (all ≥ 4.5:1). The choice goes to `app-theme/palettes/slate*.css`.
-- **Radii** — current `--radius-control` 4px / `--radius-panel` 6px vs 6px / 8px. The choice goes to `DesignSystem/web/src/tokens/geometry.css` (all apps).
+- **Play'Up brand** (`app-theme/palettes/slate*.css`) — fill `oklch(55% 0.17 255)` / hover `oklch(50% 0.17 255)` for actions; text, links and focus `oklch(50% 0.17 255)`. Dark: text `oklch(74% 0.12 255)`, fill `oklch(52% 0.16 255)`. Rejected: `oklch(55% 0.17 255)` as text color (4.42:1 on canvas).
+- **Radii** (design system, all apps) — `--radius-control` 6px, `--radius-panel` 8px; `--radius-round` unchanged.
 
 ## Theme (light / dark)
 
@@ -123,7 +123,7 @@ Design Lab → **Arbitrage marque & rayons** (`design-lab/LabArbitration.tsx`) p
 
 - Canonical: `components/Tooltip.tsx` + `foundations/tooltip.css`.
 - V1 = **Hint** + **DisabledReason** + short **Labels** on icon-only controls (case-by-case; do not mass-migrate every `title`). Specimen: Design Lab **Tooltip**.
-- Chrome: Overlay family — `surface` + border + `radius-control` 4px. Local shadow `0 2px 6px` (lighter than `--shadow-overlay`; no `--shadow-tooltip` token). Not `ink`/`on-ink` (explored in Design Lab only).
+- Chrome: Overlay family — `surface` + border + `radius-control` (6px). Local shadow `0 2px 6px` (lighter than `--shadow-overlay`; no `--shadow-tooltip` token). Not `ink`/`on-ink` (explored in Design Lab only).
 - Desktop: hover open **400 ms**, focus **0**, leave close **100 ms**, Escape/blur immediate.
 - Mobile: long-press (**500 ms**) on primary-action triggers; tap-toggle otherwise; auto-dismiss **~3 s**.
 - `role="tooltip"` + `aria-describedby`; text only; interactive content → Popover.

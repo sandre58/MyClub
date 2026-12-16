@@ -2,19 +2,20 @@
  * Play'Up theme — Slate, light. Brand and chrome only: neutrals and tones
  * come from the design-system default palette (imported before this file).
  *
- * Brand = cool desaturated blue (action fill and links).
+ * Brand (arbitrated 2026-12-16, Lab candidate B): vivid fill for actions,
+ * a darker step of the same hue for text and links so both stay ≥ 4.5:1.
  * Chrome = navy Shell rail and header (theme-invariant, never content).
  */
 :root,
 .ds-root,
 .ds-root[data-palette='slate'] {
-  --primitive-brand: oklch(52.21% 0.1619 256.54);
-  --primitive-brand-hover: oklch(44.98% 0.1502 256.79);
+  --primitive-brand: oklch(50% 0.17 255);
+  --primitive-brand-hover: oklch(45% 0.16 255);
   --primitive-brand-deep: oklch(41.58% 0.1268 256.99);
   --primitive-brand-bright: oklch(61.39% 0.1588 252.68);
-  --primitive-brand-fill: oklch(52.21% 0.1619 256.54);
-  --primitive-brand-fill-hover: oklch(44.98% 0.1502 256.79);
-  --primitive-focus: oklch(52.21% 0.1619 256.54);
+  --primitive-brand-fill: oklch(55% 0.17 255);
+  --primitive-brand-fill-hover: oklch(50% 0.17 255);
+  --primitive-focus: oklch(50% 0.17 255);
   --primitive-on-brand: oklch(97.87% 0.0091 161.36);
 
   --primitive-chrome: oklch(20.63% 0.0361 264.29);

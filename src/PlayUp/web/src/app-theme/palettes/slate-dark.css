@@ -8,12 +8,12 @@
 :root[data-theme='dark'],
 .ds-root[data-theme='dark'],
 .ds-root[data-palette='slate'][data-theme='dark'] {
-  --primitive-brand: oklch(71.77% 0.1189 251.84);
-  --primitive-brand-hover: oklch(78.14% 0.0929 251.92);
+  --primitive-brand: oklch(74% 0.12 255);
+  --primitive-brand-hover: oklch(80% 0.1 255);
   --primitive-brand-deep: oklch(57.21% 0.1349 250.72);
   --primitive-brand-bright: oklch(74.98% 0.1117 245.13);
-  --primitive-brand-fill: oklch(53.89% 0.14 254.08);
-  --primitive-brand-fill-hover: oklch(49.62% 0.127 253.74);
-  --primitive-focus: oklch(71.77% 0.1189 251.84);
+  --primitive-brand-fill: oklch(52% 0.16 255);
+  --primitive-brand-fill-hover: oklch(48% 0.15 255);
+  --primitive-focus: oklch(74% 0.12 255);
   --primitive-on-brand: oklch(100% 0 0);
 }
