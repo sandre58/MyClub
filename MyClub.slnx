@@ -1,5 +1,11 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/DesignSystem/">
+    <Project Path="src/DesignSystem/web/MyClub.DesignSystem.Web.esproj">
+      <Build />
+      <Deploy />
+    </Project>
+  </Folder>
   <Folder Name="/src/PlayUp/">
     <Project Path="src/PlayUp/MyClub.PlayUp.Application/MyClub.PlayUp.Application.csproj" />
     <Project Path="src/PlayUp/MyClub.PlayUp.Domain/MyClub.PlayUp.Domain.csproj" />

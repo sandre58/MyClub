@@ -64,3 +64,13 @@ npm run test:run
 Contracts: `src/boundary.contract.test.ts` (no import outside the package
 except `react`, `react-dom`, `lucide-react`), `src/foundations/contrast.contract.test.ts`
 (default palette, WCAG AA). Guidelines: Play'Up `docs/design-system.md`.
+
+## Visual Studio
+
+The package appears in `MyClub.slnx` (folder **src/DesignSystem**) through
+[`MyClub.DesignSystem.Web.esproj`](MyClub.DesignSystem.Web.esproj) (JavaScript
+SDK). It only shows the files: no dev server, no build output, and
+`dotnet build` never runs npm. To see changes, run Play'Up (**PlayUp Host +
+Web** profile): Vite reloads the package sources directly. The local
+`Directory.Build.props` is intentionally empty to keep the repo .NET props
+away from the esproj.
