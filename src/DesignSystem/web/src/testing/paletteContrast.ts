@@ -1,4 +1,5 @@
 import { contrastRatio } from '../colorMath';
+import { cssColorToHex } from '../oklch';
 
 /*
  * WCAG contrast contract for a theme (default palette + optional app
@@ -18,7 +19,10 @@ export const SURFACES = [
 export const TONES = ['brand', 'live', 'success', 'attention', 'error', 'info'];
 export const TEXT_ROLES = ['text-primary', 'text-secondary', ...TONES];
 
-/** Hex declarations of the first rule block, or of the block opened by `selector`. */
+/**
+ * Opaque color declarations (`#rrggbb` or `oklch(…)`) of the first rule block,
+ * or of the block opened by `selector`, resolved to hex.
+ */
 export function hexVars(css: string, selector?: string): Palette {
   const start = selector ? css.indexOf(selector) : 0;
   if (start < 0) {
@@ -28,8 +32,13 @@ export function hexVars(css: string, selector?: string): Palette {
   const close = css.indexOf('}', open);
   const block = css.slice(open + 1, close);
   const vars: Palette = {};
-  for (const match of block.matchAll(/(--[\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)) {
-    vars[match[1]] = match[2];
+  for (const match of block.matchAll(
+    /(--[\w-]+):\s*(#[0-9a-fA-F]{6}|oklch\([^)]*\))\s*;/g,
+  )) {
+    const hex = cssColorToHex(match[2]);
+    if (hex) {
+      vars[match[1]] = hex;
+    }
   }
   return vars;
 }

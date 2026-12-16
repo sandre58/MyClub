@@ -1,7 +1,5 @@
 {
-  "extends": [
-    "stylelint-config-standard"
-  ],
+  "extends": ["stylelint-config-standard"],
   "rules": {
     "custom-property-pattern": null,
     "selector-class-pattern": null,
@@ -28,21 +26,14 @@
       }
     ],
     "function-disallowed-list": [
-      [
-        "rgb",
-        "rgba",
-        "hsl",
-        "hsla"
-      ],
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
       {
         "message": "Use a semantic --color-* token (raw color functions live only in app-theme/)."
       }
     ],
     "declaration-property-unit-disallowed-list": [
       {
-        "font-size": [
-          "px"
-        ]
+        "font-size": ["px"]
       },
       {
         "message": "Use a --text-* role; px font sizes ignore user zoom settings."
@@ -50,9 +41,7 @@
     ],
     "declaration-property-value-disallowed-list": [
       {
-        "/^border(-.*)?-radius$/": [
-          "/999px/"
-        ]
+        "/^border(-.*)?-radius$/": ["/999px/"]
       },
       {
         "message": "Use var(--radius-round) for fully rounded shapes."
@@ -61,19 +50,14 @@
   },
   "overrides": [
     {
-      "files": [
-        "src/app-theme/**/*.css"
-      ],
+      "files": ["src/app-theme/**/*.css"],
       "rules": {
         "color-no-hex": null,
         "function-disallowed-list": null
       }
     },
     {
-      "files": [
-        "src/pages/**/*.css",
-        "src/shell/**/*.css"
-      ],
+      "files": ["src/pages/**/*.css", "src/shell/**/*.css"],
       "rules": {
         "declaration-property-value-allowed-list": [
           {
@@ -96,6 +80,11 @@
             "rgba",
             "hsl",
             "hsla",
+            "hwb",
+            "lab",
+            "lch",
+            "oklab",
+            "oklch",
             "color-mix"
           ],
           {

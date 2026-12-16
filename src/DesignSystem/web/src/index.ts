@@ -7,6 +7,7 @@
 export * from './colorMath';
 export * from './dismissStack';
 export * from './motion';
+export * from './oklch';
 export * from './toastStore';
 export * from './tooltipStore';
 export * from './useClearMutationsOnOpen';

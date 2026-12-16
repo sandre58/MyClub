@@ -26,7 +26,7 @@
       }
     ],
     "function-disallowed-list": [
-      ["rgb", "rgba", "hsl", "hsla"],
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
       {
         "message": "Use a semantic --color-* token (raw color functions live only in palettes/)."
       }

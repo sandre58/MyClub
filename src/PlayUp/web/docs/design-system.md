@@ -50,6 +50,20 @@ Public **`--color-*`** roles on `.ds-root` (see `tokens/colors.css`). Default pa
 - **Contrast contract** — `DesignSystem/web/src/testing/paletteContrast.ts` lists every pair the DS promises: text roles on canvas / surface / surface-secondary / surface-raised (4.5:1), on-brand on brand-fill, tone strong on soft (4.5:1), field outline and focus (3:1). `foundations/contrast.contract.test.ts` runs it on the default palette; each app runs it on its resolved theme (`app-theme/theme.contrast.test.ts`, which also checks the Play'Up medals). A palette change that breaks it fails CI.
 - **Domain colors** (podium medals, disciplinary cards) are not design-system roles: they live in `src/app-theme/domain.css` as `--playup-*`, per theme.
 
+## Palettes in OKLCH
+
+Palette primitives (`palettes/default*.css`, `app-theme/palettes/slate*.css`) are written as `oklch(L% C H)`. Lightness is perceptual, so a lighter or darker variant of a hue keeps a predictable contrast; hue and chroma read directly. Values round-trip to the former hex exactly (no visual change).
+
+- Convert or tune with `hexToOklch` / `oklchToHex` / `formatOklch` (`@myclub/design-system`). Contrast tests resolve `oklch()` to hex (`cssColorToHex`).
+- Only palettes and `app-theme/` may write `oklch()` (stylelint).
+
+### Pending arbitration — brand blue and radii
+
+Design Lab → **Arbitrage marque & rayons** (`design-lab/LabArbitration.tsx`) previews candidates on scoped `.ds-root`s, light and dark, with live WCAG ratios. Nothing changes in the product until one is chosen:
+
+- **Brand** — current Slate ≈ `oklch(52% 0.16 256)`; A `oklch(55% 0.17 255)` everywhere (brand text 4.42:1 on canvas: fails AA); B brighter fills `oklch(55% 0.17 255)` with text `oklch(50% 0.17 255)` (all ≥ 4.5:1). The choice goes to `app-theme/palettes/slate*.css`.
+- **Radii** — current `--radius-control` 4px / `--radius-panel` 6px vs 6px / 8px. The choice goes to `DesignSystem/web/src/tokens/geometry.css` (all apps).
+
 ## Theme (light / dark)
 
 - User preference: `system` | `light` | `dark` — persisted under the key set by `configureThemeStorage` (Play'Up: `playup:theme`; default `system`).
@@ -308,7 +322,7 @@ Fully rounded ends (`border-radius: 999px`) stay **local** where needed (progres
 
 | Rule                                                                   | Scope                                                               | Escape hatch                                                                            |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| No hex, no `rgb()` / `hsl()`                                           | everywhere except `DesignSystem/web/src/palettes/` and `app-theme/` | `stylelint-disable-next-line color-no-hex -- reason` (color picker spectrum only today) |
+| No hex, no `rgb()` / `hsl()` / `oklch()`…                              | everywhere except `DesignSystem/web/src/palettes/` and `app-theme/` | `stylelint-disable-next-line color-no-hex -- reason` (color picker spectrum only today) |
 | No `color-mix()`                                                       | `pages/`, `shell/`                                                  | `stylelint-disable-next-line function-disallowed-list -- reason`                        |
 | No `font-size` in px                                                   | everywhere                                                          | SVG text in viewBox units, with a reason                                                |
 | `font-size` is a `--text-*` role (or `calc`/`clamp` of one, `em`, `%`) | `pages/`, `shell/`                                                  | crest initials that scale with the crest box, with a reason                             |

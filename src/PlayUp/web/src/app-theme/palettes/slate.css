@@ -8,17 +8,17 @@
 :root,
 .ds-root,
 .ds-root[data-palette='slate'] {
-  --primitive-brand: #1c67c4;
-  --primitive-brand-hover: #0b52a6;
-  --primitive-brand-deep: #154a8f;
-  --primitive-brand-bright: #2f86e0;
-  --primitive-brand-fill: #1c67c4;
-  --primitive-brand-fill-hover: #0b52a6;
-  --primitive-focus: #1c67c4;
-  --primitive-on-brand: #f3faf6;
+  --primitive-brand: oklch(52.21% 0.1619 256.54);
+  --primitive-brand-hover: oklch(44.98% 0.1502 256.79);
+  --primitive-brand-deep: oklch(41.58% 0.1268 256.99);
+  --primitive-brand-bright: oklch(61.39% 0.1588 252.68);
+  --primitive-brand-fill: oklch(52.21% 0.1619 256.54);
+  --primitive-brand-fill-hover: oklch(44.98% 0.1502 256.79);
+  --primitive-focus: oklch(52.21% 0.1619 256.54);
+  --primitive-on-brand: oklch(97.87% 0.0091 161.36);
 
-  --primitive-chrome: #0f1728;
-  --primitive-on-chrome: #e8ecf5;
-  --primitive-chrome-border: color-mix(in srgb, #e8ecf5 14%, transparent);
+  --primitive-chrome: oklch(20.63% 0.0361 264.29);
+  --primitive-on-chrome: oklch(94.27% 0.0129 266.7);
+  --primitive-chrome-border: color-mix(in srgb, oklch(94.27% 0.0129 266.7) 14%, transparent);
   --primitive-chrome-accent: var(--primitive-brand-bright);
 }

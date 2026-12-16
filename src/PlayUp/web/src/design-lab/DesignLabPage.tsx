@@ -28,6 +28,7 @@ import { LabDialog } from './LabDialog';
 import { LabToast } from './LabToast';
 import { LabTooltip } from './LabTooltip';
 import { LabScrollbars } from './LabScrollbars';
+import { LabArbitration } from './LabArbitration';
 import { LabForm } from './LabForm';
 import { LabRegulation } from './LabRegulation';
 import { LabStructurePageHead } from './LabStructurePageHead';
@@ -48,6 +49,7 @@ type LabView =
   | 'toast'
   | 'tooltip'
   | 'scrollbars'
+  | 'arbitration'
   | 'form'
   | 'regulation'
   | 'overview'
@@ -81,6 +83,7 @@ export function DesignLabPage() {
   const isToastBoard = view === 'toast';
   const isTooltipBoard = view === 'tooltip';
   const isScrollbarsBoard = view === 'scrollbars';
+  const isArbitrationBoard = view === 'arbitration';
   const isFormBoard = view === 'form';
   const isRegulationBoard = view === 'regulation';
   const labCollapsed = chromeVp === 'phone' ? false : railCollapsed;
@@ -158,6 +161,10 @@ export function DesignLabPage() {
       ) : isTooltipBoard ? (
         <main className="dlab-toast-board ds-shell-workspace">
           <LabTooltip />
+        </main>
+      ) : isArbitrationBoard ? (
+        <main className="dlab-toast-board ds-shell-workspace">
+          <LabArbitration />
         </main>
       ) : isScrollbarsBoard ? (
         <main className="dlab-toast-board ds-shell-workspace">
@@ -240,6 +247,7 @@ const viewOptions: Array<{ key: LabView; label: string }> = [
   { key: 'toast', label: 'Toast' },
   { key: 'tooltip', label: 'Tooltip' },
   { key: 'scrollbars', label: 'Scrollbars' },
+  { key: 'arbitration', label: 'Arbitrage marque & rayons' },
   { key: 'form', label: 'Form' },
   { key: 'regulation', label: 'Règlement' },
   { key: 'overview', label: "Vue d'ensemble" },

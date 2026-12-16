@@ -769,3 +769,78 @@
   width: var(--shell-rail-width-expanded);
   max-height: 16rem;
 }
+
+/* Arbitration board — brand blue and radius candidates (LabArbitration.tsx). */
+
+.dlab-arb__note {
+  margin: 0 0 var(--space-16);
+  color: var(--color-text-secondary);
+  font-size: var(--text-label);
+}
+
+.dlab-arb__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-16);
+}
+
+@media (max-width: 71.999rem) {
+  .dlab-arb__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dlab-arb__candidate {
+  display: grid;
+  align-content: start;
+  gap: var(--space-12);
+}
+
+.dlab-arb__candidate-title {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dlab-arb__candidate .dlab-arb__note {
+  margin: 0;
+}
+
+.dlab-arb__specimen {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.dlab-arb__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.dlab-arb__ratios {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-meta);
+  color: var(--color-text-secondary);
+}
+
+.dlab-arb__ratios li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.dlab-arb__ratios li[data-pass='false'] {
+  color: var(--color-error);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dlab-arb__panel {
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-16);
+}

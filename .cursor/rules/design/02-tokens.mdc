@@ -11,7 +11,8 @@ Primitives (`DesignSystem/web/src/palettes/default*.css`, then the app theme's b
 and chrome overrides in `app-theme/palettes/slate*.css`) feed semantic tokens
 (`tokens/*.css`). An app theme overrides primitives only, never `--color-*`.
 **Always use semantic tokens** (`--color-*`, `--space-*`, `--radius-*`,
-`--shadow-*`, `--text-*`); never primitives, never raw hex in components.
+`--shadow-*`, `--text-*`); never primitives, never raw colors in components.
+Palettes are authored in OKLCH (`oklch(L% C H)`); tune lightness for contrast.
 
 ## Color roles
 
