@@ -12,7 +12,7 @@
 }
 
 .structure-occupancy-meter--compact {
-  gap: 0.2rem;
+  gap: calc(var(--space-4) * 0.8);
 }
 
 .structure-occupancy-meter__track {
@@ -793,7 +793,7 @@
 }
 
 .structure-operational-gauge--dense.structure-occupancy-meter--compact {
-  gap: 0.15rem;
+  gap: calc(var(--space-4) * 0.6);
 }
 
 .structure-operational-gauge--dense .structure-occupancy-meter__track {
