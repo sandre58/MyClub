@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -58,6 +58,11 @@ export function StructureCascadeReplaceAction({
   const [versionToken, setVersionToken] = useState<string | null>(null);
   const [previewBlockCode, setPreviewBlockCode] = useState<string | null>(null);
   const stageId = stage?.stageId ?? '';
+  const stageStatus = stage?.status ?? null;
+
+  useEffect(() => {
+    setPreviewBlockCode(null);
+  }, [stageId, stageStatus]);
 
   const preview = useMutation({
     mutationFn: (target: StructureResolutionOccupant) =>

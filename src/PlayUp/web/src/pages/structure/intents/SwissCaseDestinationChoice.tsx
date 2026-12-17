@@ -92,7 +92,7 @@ export function SwissCaseDestinationChoice({
           }}
         />
       </div>
-      <p className="structure-qualification__field-hint" role="status">
+      <p className="structure-qualification__field-hint">
         {t('swissDestination.hint')}
       </p>
       {grain !== 'case' ? null : loading ? (
