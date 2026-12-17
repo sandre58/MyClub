@@ -77,8 +77,9 @@ public static class StructureDiagnosticPresentation
         StructureViewDto view) =>
         code switch
         {
-            CompetitionFlowAnalyzer.OverCapacityEdge or CompetitionFlowAnalyzer.ExpectedRankUnreachable => MatrixCell
-                .Attention,
+            CompetitionFlowAnalyzer.OverCapacityEdge
+                or CompetitionFlowAnalyzer.ExpectedRankUnreachable
+                or CompetitionFlowAnalyzer.SameSourcePair => MatrixCell.Attention,
             CompetitionFlowAnalyzer.PopulationShortfall or CompetitionFlowAnalyzer.SourcePopulationShortfall =>
                 bucket == PresentationPhaseBucket.Ready ? MatrixCell.Danger : MatrixCell.Attention,
             CompetitionFlowAnalyzer.SlotFeedMissing => bucket == PresentationPhaseBucket.Draft

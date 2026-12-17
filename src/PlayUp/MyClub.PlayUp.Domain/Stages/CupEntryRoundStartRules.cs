@@ -269,9 +269,7 @@ public static class CupEntryRoundStartRules
     }
 
     private static bool IsSlotPlacementFilled(Stage stage, string slotKey) =>
-        stage.FindSlot(slotKey)?.EntryId is not null
-        || stage.DirectAssignments.Any(assignment =>
-            string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal));
+        stage.FindSlot(slotKey)?.EntryId is not null;
 
     private static IEnumerable<Fixture> FixturesForEntryRoundPairs(
         Stage stage,

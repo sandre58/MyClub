@@ -244,6 +244,7 @@ public static class MaterializeCupFromOccupiedSlots
                 ApplicationErrorCodes.StructureNotMutable);
         }
 
+        var shape = EntryRoundShape.For(stage);
         var requestEmpty = pairKeys is null || pairKeys.Count == 0;
         if (requestEmpty && !planEntireRound)
         {
@@ -260,7 +261,14 @@ public static class MaterializeCupFromOccupiedSlots
             pairKeys,
             requestEmpty,
             pairContext);
-        var shape = EntryRoundShape.For(stage);
+        if (targets.Count > 0
+            && shape.Pairs.All(pair =>
+                targets.Any(target => string.Equals(target.PairKey, pair.PairKey, StringComparison.Ordinal))
+                || CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
+        {
+            SwissRoundOneRoster.EnsureCompositionMatchesSlotOccupants(stage, competitionStages);
+        }
+
         if (targets.Count == 0)
         {
             if (requestEmpty && shape.Pairs.Count > 0 && shape.Pairs.All(pair =>

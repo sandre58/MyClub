@@ -562,14 +562,17 @@ export function StructurePhaseFiche({
               team: teamName,
             }),
         },
+        stage.formatKind,
       );
       const entryById = new Map(
         data.participants.entries.map((row) => [row.entryId, row]),
       );
       return cupItems.map((item) => {
-        const cupPlace = listCupManualPlaces(cases, data.stages).find(
-          (row) => row.slotKey === item.slotKey,
-        );
+        const cupPlace = listCupManualPlaces(
+          cases,
+          data.stages,
+          stage.formatKind,
+        ).find((row) => row.slotKey === item.slotKey);
         const entryId = cupPlace?.entryId;
         const entry = entryId ? entryById.get(entryId) : undefined;
         if (!entry) {
@@ -835,6 +838,7 @@ export function StructurePhaseFiche({
   const editableManualPlaceCount = listCupManualPlaces(
     schematicQuery.data?.cases ?? [],
     data.stages,
+    stage.formatKind,
   ).filter((place) => place.mode === 'editable').length;
   const canManualPlaceCup =
     canAssignEntryToSlot &&

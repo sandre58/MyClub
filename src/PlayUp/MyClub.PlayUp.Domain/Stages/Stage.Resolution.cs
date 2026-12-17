@@ -472,6 +472,13 @@ public sealed partial class Stage
                 StageErrorCodes.SlotFeedConflict);
         }
 
+        if (IsSwiss && IsSlotFedByInboundQualification(key, competitionStages))
+        {
+            throw new DomainException(
+                $"Slot '{key}' already has a declarative qualification feed.",
+                StageErrorCodes.SlotFeedConflict);
+        }
+
         var occupyingSlot = _slots.FirstOrDefault(s =>
             s.EntryId is { } occupied
             && occupied.Equals(entryId)
@@ -591,7 +598,7 @@ public sealed partial class Stage
             && SharesEntryUniquenessGroup(other, key));
         if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
         {
-            if (CupShape is not null)
+            if (CupShape is not null || IsSwiss)
             {
                 throw new DomainException(
                     $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
@@ -620,7 +627,7 @@ public sealed partial class Stage
             proposed,
             materializedParticipants ?? []);
 
-        if (CupShape is null)
+        if (CupShape is null && !IsSwiss)
         {
             foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
             {
@@ -638,6 +645,74 @@ public sealed partial class Stage
 
         var previousEntryId = slot.EntryId;
         slot.SetEntry(entryId, provenance);
+        Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        TryRecordSwissRoundOneBye();
+    }
+
+    /// <summary>
+    /// Substitutes the occupant of one case and keeps that case.
+    /// A direct assignment or a draw placement is updated in place.
+    /// Another case that already holds <paramref name="entryId"/> is refused.
+    /// </summary>
+    /// <param name="slotKey">Case that keeps its position.</param>
+    /// <param name="entryId">Team that takes the case.</param>
+    /// <param name="clock">The clock used for domain events.</param>
+    /// <param name="provenance">Provenance written when the case is not a direct assignment or a draw placement.</param>
+    /// <param name="materializedParticipants">Attached matches used to refuse a case that already has a match.</param>
+    public void ReplaceSlotOccupantKeepingPosition(
+        string slotKey,
+        EntryId entryId,
+        IClock clock,
+        ResolutionProvenance provenance,
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(provenance);
+        EnsureResolutionMutable();
+
+        var key = Slot.NormalizeKey(slotKey);
+        var slot = FindSlot(key)
+                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+        if (slot.EntryId is { } current && current.Equals(entryId))
+        {
+            return;
+        }
+
+        var occupyingSlot = _slots.FirstOrDefault(other =>
+            other.EntryId is { } occupied
+            && occupied.Equals(entryId)
+            && !string.Equals(other.SlotKey, key, StringComparison.Ordinal));
+        if (occupyingSlot is not null)
+        {
+            throw new DomainException(
+                $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
+                StageErrorCodes.DuplicateEntry);
+        }
+
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        proposed[key] = entryId;
+        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+            this,
+            proposed,
+            materializedParticipants ?? []);
+
+        var directIndex = _directAssignments.FindIndex(assignment =>
+            string.Equals(assignment.SlotKey, key, StringComparison.Ordinal));
+        var written = directIndex >= 0
+            ? ResolutionProvenance.Directe(key, entryId)
+            : slot.ResolutionProvenance is { Kind: ResolutionProvenanceKind.Tirage } draw
+                ? new ResolutionProvenance(
+                    ResolutionProvenanceKind.Tirage,
+                    draw.SourcePathId,
+                    ResolutionUpstreamFingerprint.ForDrawPlacement(entryId))
+                : provenance;
+        if (directIndex >= 0)
+        {
+            _directAssignments[directIndex] = new DirectAssignment(key, entryId);
+        }
+
+        var previousEntryId = slot.EntryId;
+        slot.SetEntry(entryId, written);
         Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
         TryRecordSwissRoundOneBye();
     }
