@@ -6,6 +6,8 @@
 
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Development.Runtime;
+using MyClub.PlayUp.Development.Scenarios;
+using MyClub.PlayUp.Domain.Common;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -100,6 +102,37 @@ internal static class QaSeeds
     }
 
     /// <summary>
+    /// Deferred participants QA (T5). Three running two-team "Poule" (match won 2–0 at home) feeding a
+    /// "Demi-finale" whose match is planned before anyone qualifies: planned (no side known), one side
+    /// (rank 1 applied, then rank 2 added to the rules but not applied) and both sides (ranks 1 and 2
+    /// applied). Plus running "Poules" (two groups of two, one match played 1–0) whose winners feed a planned
+    /// "Demi-finale" match that stays out of the group standing.
+    /// </summary>
+    public static async Task BuildDeferredParticipantsAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.Planned, 2, cancellationToken)
+            .ConfigureAwait(false);
+
+        var oneSide = await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.OneSide, 1, cancellationToken)
+            .ConfigureAwait(false);
+        await oneSide.Seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
+        await oneSide.Seed.QualifyOverallToPlacesAsync(oneSide.Semi, 1, 2, cancellationToken).ConfigureAwait(false);
+
+        var both = await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.BothSides, 2, cancellationToken)
+            .ConfigureAwait(false);
+        await both.Seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
+
+        var pool = await DraftAsync(context, DeferredParticipantsRecetteNames.PoolStanding, 4, StructureIntent.Groups(2, 2, "Poules"), cancellationToken)
+            .ConfigureAwait(false);
+        var poolStage = pool.PrimaryStageId!.Value;
+        await pool.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var poolSemi = await pool.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken).ConfigureAwait(false);
+        await pool.FocusStage(poolStage).QualifyGroupsToPlacesAsync(poolSemi, 1, 1, cancellationToken).ConfigureAwait(false);
+        await PlanSemiThenStartAsync(pool, poolStage, poolSemi, cancellationToken).ConfigureAwait(false);
+        await pool.PlayScoreAsync(1, 0, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Resolution freshness QA (T3), twice (qualification rule replace, upstream score correction): a
     /// running two-team "League" with its match won 2–0 at home, whose winner is auto placed on the first
     /// place of a "Terminal" final. Occupants start current; the QA protocol makes them stale.
@@ -108,6 +141,37 @@ internal static class QaSeeds
     {
         await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Qual slot fraîcheur", cancellationToken).ConfigureAwait(false);
         await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Score upstream fraîcheur", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Two-team "Poule" (ranks 1..<paramref name="qualified"/> → "Demi-finale"), semi planned, poule started and played 2–0.</summary>
+    private static async Task<(CompetitionSeed Seed, StageId Semi)> PouleToPlannedSemiAsync(
+        ScenarioContext context,
+        string name,
+        int qualified,
+        CancellationToken cancellationToken)
+    {
+        var seed = await DraftAsync(context, name, 2, StructureIntent.Championship("Poule"), cancellationToken)
+            .ConfigureAwait(false);
+        var poule = seed.PrimaryStageId!.Value;
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var semi = await seed.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poule).QualifyOverallToPlacesAsync(semi, 1, qualified, cancellationToken).ConfigureAwait(false);
+        await PlanSemiThenStartAsync(seed, poule, semi, cancellationToken).ConfigureAwait(false);
+        await seed.PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
+        return (seed, semi);
+    }
+
+    /// <summary>Semi prepared with its match planned (no participant yet), then the first stage prepared and started.</summary>
+    private static async Task PlanSemiThenStartAsync(
+        CompetitionSeed seed,
+        StageId first,
+        StageId semi,
+        CancellationToken cancellationToken)
+    {
+        await seed.FocusStage(semi).PrepareStageWithoutMatchesAsync(cancellationToken).ConfigureAwait(false);
+        await seed.MaterializePairsAsync(1, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(first).PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Two-team "League" running, match won 2–0 at home, winner placed on a "Terminal" final.</summary>

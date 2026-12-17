@@ -75,7 +75,7 @@ public sealed class DeferredParticipantsRecetteIntegrationTests(DevelopmentPostg
             var cup = (await stages.GetByIdsForUpdateAsync(forUpdate.StageIds))
                 .Single(stage => stage.Name.Value == "Demi-finale");
             var stageMatches = await matches.ListByStageForUpdateAsync(cup.Id);
-            var semi = cup.Rounds.Single(round => round.Name == "SF").Fixtures.Single();
+            var semi = cup.Rounds.SelectMany(round => round.Fixtures).Single();
             return stageMatches.Should().ContainSingle(match => semi.MatchIds.Any(id => id.Equals(match.Id))).Subject;
         }
     }

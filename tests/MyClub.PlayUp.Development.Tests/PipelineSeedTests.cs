@@ -633,6 +633,39 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Deferred_participants_plan_semis_before_qualificationAsync()
+    {
+        var (store, _) = await RunAsync(new DeferredParticipantsRecetteScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Select(c => c.Name.Value).Should().Equal(
+            DeferredParticipantsRecetteNames.Planned,
+            DeferredParticipantsRecetteNames.OneSide,
+            DeferredParticipantsRecetteNames.BothSides,
+            DeferredParticipantsRecetteNames.PoolStanding);
+        Match SemiOf(string name)
+        {
+            var (competition, _, semi) = TwoStages(store, store.Competitions.Single(c => c.Name.Value == name));
+            competition.Status.Should().Be(CompetitionStatus.Running);
+            semi.Name.Value.Should().Be("Demi-finale");
+            return store.Matches.Should().ContainSingle(m => m.StageId == semi.Id).Subject;
+        }
+
+        var planned = SemiOf(DeferredParticipantsRecetteNames.Planned);
+        planned.HomeEntryId.Should().BeNull();
+        planned.AwayEntryId.Should().BeNull();
+        var oneSide = SemiOf(DeferredParticipantsRecetteNames.OneSide);
+        oneSide.ParticipantsResolved.Should().BeFalse();
+        new[] { oneSide.HomeEntryId, oneSide.AwayEntryId }.Count(id => id is not null).Should().Be(1);
+        var both = SemiOf(DeferredParticipantsRecetteNames.BothSides);
+        both.HomeEntryId.Should().NotBeNull();
+        both.AwayEntryId.Should().NotBeNull().And.NotBe(both.HomeEntryId);
+        var poolSemi = SemiOf(DeferredParticipantsRecetteNames.PoolStanding);
+        poolSemi.ParticipantsResolved.Should().BeFalse();
+        poolSemi.Status.Should().Be(MatchStatus.Scheduled);
+        store.Matches.Count(m => m.Status == MatchStatus.Finished).Should().Be(4);
+    }
+
+    [Fact]
     public async Task Resolution_freshness_qual_slot_places_league_winner_on_terminalAsync()
     {
         var (store, _) = await RunAsync(new ResolutionFreshnessQualSlotScenario(), SeedProgress.Prepared);
