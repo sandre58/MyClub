@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 
 namespace MyClub.PlayUp.Development.Scenarios;
@@ -34,6 +34,12 @@ public sealed class SwissRunningRoundOneCompleteScenario : IScenario
     public Recipes.CompetitionRecipe? Recipe { get; }
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildSwissRunningRoundOneCompleteAsync(context, cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var seed = await CompetitionSeed.CreateSwissDraftAsync(context, "Suisse — tour 1 joué, tour 2 non généré", 8, 3, "Suisse", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.StartSwissFromCasesAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
+    }
 }

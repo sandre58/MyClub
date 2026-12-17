@@ -95,6 +95,33 @@ public sealed class CompetitionSeed
         return seed;
     }
 
+    /// <summary>
+    /// Swiss baseline: create → teams (+ rosters) → configure Swiss → affectation. Stage stays Draft, cases empty.
+    /// </summary>
+    /// <param name="context">Scenario context.</param>
+    /// <param name="name">Competition display name.</param>
+    /// <param name="teamCount">Teams (= Swiss cases).</param>
+    /// <param name="roundCount">Planned rounds.</param>
+    /// <param name="stageName">Stage name.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The seed.</returns>
+    public static async Task<CompetitionSeed> CreateSwissDraftAsync(
+        ScenarioContext context,
+        string name,
+        int teamCount,
+        int roundCount,
+        string? stageName,
+        CancellationToken cancellationToken = default)
+    {
+        var seed = await CreateAsync(context, name, cancellationToken).ConfigureAwait(false);
+        await seed.AddTeamsAsync(teamCount, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Swiss(roundCount, teamCount, stageName), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        return seed;
+    }
+
     /// <summary>Replaces the regulation (<c>ReplaceRegulation</c>) from the current one.</summary>
     /// <param name="build">Builds the replacement from the current regulation.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -237,7 +264,14 @@ public sealed class CompetitionSeed
         var stageId = RequireStage();
         Tick(TimeSpan.FromHours(1));
         await _useCases.PrepareStageAsync(stageId, cancellationToken).ConfigureAwait(false);
-        if (IsCup(await RequireStageAsync(cancellationToken).ConfigureAwait(false)))
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        if (stage.IsSwiss)
+        {
+            // Swiss round 1 comes from the cases (MaterializeSwissRoundOneAsync), later rounds from GenerateNextRound.
+            return this;
+        }
+
+        if (IsCup(stage))
         {
             await _useCases.MaterializeCupFromOccupiedSlotsAsync(stageId, pairKeys: null, planEntireRound: true, cancellationToken)
                 .ConfigureAwait(false);
@@ -458,8 +492,14 @@ public sealed class CompetitionSeed
     /// <returns>This seed.</returns>
     public async Task<CompetitionSeed> ApplyProgressAsync(
         SeedProgress progress,
-        CancellationToken cancellationToken = default) =>
-        progress switch
+        CancellationToken cancellationToken = default)
+    {
+        if ((await RequireStageAsync(cancellationToken).ConfigureAwait(false)).IsSwiss)
+        {
+            return await ApplySwissProgressAsync(progress, cancellationToken).ConfigureAwait(false);
+        }
+
+        return progress switch
         {
             SeedProgress.Prepared => this,
             SeedProgress.Running => await PlayPercentAsync(50, cancellationToken).ConfigureAwait(false),
@@ -467,6 +507,92 @@ public sealed class CompetitionSeed
                 .CompleteAsync(cancellationToken).ConfigureAwait(false),
             _ => throw new InvalidOperationException($"Unsupported seed progress '{progress}'.")
         };
+    }
+
+    /// <summary>
+    /// Every entry on a case → prepare → round 1 from the cases → start (round 1 unplayed).
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> StartSwissFromCasesAsync(CancellationToken cancellationToken = default)
+    {
+        await PlaceOnSwissCasesAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+        await PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await MaterializeSwissRoundOneAsync(cancellationToken).ConfigureAwait(false);
+        return await StartAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Engages Random draw rules on the current stage (<c>ReplaceStageDrawRules</c>).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> UseRandomDrawRulesAsync(CancellationToken cancellationToken = default)
+    {
+        await _useCases.ReplaceStageDrawRulesAsync(RequireStage(), new DrawRules(DrawMode.Random), cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Places the first <paramref name="count"/> active entries (registration order) on Swiss cases
+    /// S1, S2… (<c>AssignEntryToSlot</c>); all of them when <paramref name="count"/> is null.
+    /// </summary>
+    /// <param name="count">Entries to place.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlaceOnSwissCasesAsync(
+        int? count = null,
+        CancellationToken cancellationToken = default)
+    {
+        var stageId = RequireStage();
+        var entryIds = await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false);
+        var placed = Math.Min(count ?? entryIds.Length, entryIds.Length);
+        Tick(TimeSpan.FromMinutes(5));
+        for (var index = 0; index < placed; index++)
+        {
+            await _useCases.AssignEntryToSlotAsync(
+                    stageId,
+                    SwissEntryRound.SlotKey(index + 1),
+                    entryIds[index],
+                    expectedEntryId: null,
+                    cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
+    /// <summary>
+    /// Creates Swiss round 1 matches from occupied cases (<c>MaterializeCupFromOccupiedSlots</c>):
+    /// the given pairs only, or the whole round when <paramref name="pairNumbers"/> is empty.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <param name="pairNumbers">1-based pair numbers (P1, P2…).</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> MaterializeSwissRoundOneAsync(
+        CancellationToken cancellationToken = default,
+        params int[] pairNumbers)
+    {
+        ArgumentNullException.ThrowIfNull(pairNumbers);
+        Tick(TimeSpan.FromMinutes(5));
+        var pairKeys = pairNumbers.Length == 0 ? null : pairNumbers.Select(SwissEntryRound.PairKey).ToArray();
+        await _useCases.MaterializeCupFromOccupiedSlotsAsync(
+                RequireStage(),
+                pairKeys,
+                planEntireRound: pairKeys is null,
+                cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Generates the next Swiss round (<c>GenerateNextRound</c>).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> GenerateNextRoundAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromDays(2));
+        await _useCases.GenerateNextRoundAsync(RequireStage(), cancellationToken: cancellationToken).ConfigureAwait(false);
+        return this;
+    }
 
     /// <summary>Same rule as the product's structure inference: rounds without Swiss settings.</summary>
     private static bool IsCup(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
@@ -496,6 +622,39 @@ public sealed class CompetitionSeed
         await _useCases.ConfigureDrawInputsAsync(stageId, drawId, cancellationToken: cancellationToken).ConfigureAwait(false);
         await _useCases.GenerateDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
         await _useCases.PublishAndApplyDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Swiss progress on a started stage (round 1 materialized): prepared = round 1 unplayed;
+    /// running = round 1 played, round 2 generated and half played; finished = every planned round
+    /// generated and played, then completion.
+    /// </summary>
+    private async Task<CompetitionSeed> ApplySwissProgressAsync(
+        SeedProgress progress,
+        CancellationToken cancellationToken)
+    {
+        var rounds = (await RequireStageAsync(cancellationToken).ConfigureAwait(false)).SwissSettings!.RoundCount;
+        switch (progress)
+        {
+            case SeedProgress.Prepared:
+                return this;
+            case SeedProgress.Running:
+                await PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
+                await GenerateNextRoundAsync(cancellationToken).ConfigureAwait(false);
+                var roundTwo = (await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false)).Length;
+                return await PlayAsync(Math.Max(1, roundTwo / 2), cancellationToken).ConfigureAwait(false);
+            case SeedProgress.Finished:
+                await PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
+                for (var round = 2; round <= rounds; round++)
+                {
+                    await GenerateNextRoundAsync(cancellationToken).ConfigureAwait(false);
+                    await PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
+                }
+
+                return await CompleteAsync(cancellationToken).ConfigureAwait(false);
+            default:
+                throw new InvalidOperationException($"Unsupported seed progress '{progress}'.");
+        }
     }
 
     private void Tick(TimeSpan delta)

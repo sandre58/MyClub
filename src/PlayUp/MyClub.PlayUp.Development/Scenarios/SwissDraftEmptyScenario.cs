@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 
 namespace MyClub.PlayUp.Development.Scenarios;
@@ -34,6 +34,10 @@ public sealed class SwissDraftEmptyScenario : IScenario
     public Recipes.CompetitionRecipe? Recipe { get; }
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildSwissDraftEmptyAsync(context, cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _ = await CompetitionSeed.CreateSwissDraftAsync(context, "Suisse — brouillon cases vides", 8, 3, "Suisse", cancellationToken)
+            .ConfigureAwait(false);
+    }
 }

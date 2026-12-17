@@ -122,6 +122,89 @@ public sealed class PipelineSeedTests
         semiMatches.Count(match => match.Status == MatchStatus.Finished).Should().Be(1);
     }
 
+    /// <remarks>Same table as <c>SwissDevScenariosIntegrationTests</c> (Postgres), run on the in-memory store.</remarks>
+    [Theory]
+    [InlineData("swiss-draft-empty", CompetitionStatus.Draft, StageStatus.Draft, 8, 0, 0)]
+    [InlineData("swiss-ready-odd-7", CompetitionStatus.Ready, StageStatus.Ready, 7, 0, 0)]
+    [InlineData("swiss-ready-manual-partial", CompetitionStatus.Ready, StageStatus.Ready, 8, 2, 0)]
+    [InlineData("swiss-ready-cases-full", CompetitionStatus.Ready, StageStatus.Ready, 8, 8, 0)]
+    [InlineData("swiss-ready-partial-matches", CompetitionStatus.Ready, StageStatus.Ready, 8, 2, 1)]
+    [InlineData("swiss-ready-r1-complete", CompetitionStatus.Ready, StageStatus.Ready, 8, 8, 4)]
+    [InlineData("swiss-running-r1-unplayed", CompetitionStatus.Running, StageStatus.Running, 8, 8, 4)]
+    [InlineData("swiss-running-r1-complete", CompetitionStatus.Running, StageStatus.Running, 8, 8, 4)]
+    [InlineData("swiss-suspended", CompetitionStatus.Suspended, StageStatus.Suspended, 8, 8, 8)]
+    public async Task Swiss_dev_scenario_reaches_expected_state_through_use_casesAsync(
+        string scenarioId,
+        CompetitionStatus competitionStatus,
+        StageStatus stageStatus,
+        int expectedSlots,
+        int expectedFilledSlots,
+        int expectedMatches)
+    {
+        IScenario[] swiss =
+        [
+            new SwissDraftEmptyScenario(),
+            new SwissReadyOddSevenScenario(),
+            new SwissReadyManualPartialScenario(),
+            new SwissReadyCasesFullNoMatchesScenario(),
+            new SwissReadyPartialMatchesScenario(),
+            new SwissReadyRoundOneCompleteScenario(),
+            new SwissRunningRoundOneUnplayedScenario(),
+            new SwissRunningRoundOneCompleteScenario(),
+            new SwissSuspendedScenario()
+        ];
+        var (store, _) = await RunAsync(swiss.Single(candidate => candidate.Id == scenarioId), SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(competitionStatus);
+        stage.Status.Should().Be(stageStatus);
+        stage.IsSwiss.Should().BeTrue();
+        stage.Slots.Should().HaveCount(expectedSlots);
+        stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(expectedFilledSlots);
+        store.Matches.Should().HaveCount(expectedMatches);
+        if (scenarioId == "swiss-running-r1-complete")
+        {
+            store.Matches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
+        }
+
+        if (scenarioId == "swiss-suspended")
+        {
+            stage.Matchdays.Should().HaveCount(2);
+            store.Matches.Should().Contain(match => match.Status == MatchStatus.Finished)
+                .And.Contain(match => match.Status == MatchStatus.Scheduled);
+        }
+    }
+
+    [Theory]
+    [InlineData(SeedProgress.Prepared, CompetitionStatus.Running, 1, 4, 0)]
+    [InlineData(SeedProgress.Running, CompetitionStatus.Running, 2, 8, 6)]
+    [InlineData(SeedProgress.Finished, CompetitionStatus.Completed, 3, 12, 12)]
+    public async Task Swiss_8x3_reaches_progress_through_use_casesAsync(
+        SeedProgress progress,
+        CompetitionStatus expectedStatus,
+        int expectedMatchdays,
+        int expectedMatches,
+        int expectedFinished)
+    {
+        var (store, _) = await RunAsync(new Swiss8X3Scenario(), progress);
+
+        store.Competitions.Single().Status.Should().Be(expectedStatus);
+        store.AllStages.Single().Matchdays.Should().HaveCount(expectedMatchdays);
+        store.Matches.Should().HaveCount(expectedMatches);
+        store.Matches.Count(match => match.Status == MatchStatus.Finished).Should().Be(expectedFinished);
+    }
+
+    [Fact]
+    public async Task Swiss_ready_is_ready_with_empty_casesAsync()
+    {
+        var (store, _) = await RunAsync(new SwissReadyScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Single().Status.Should().Be(CompetitionStatus.Ready);
+        store.AllStages.Single().Status.Should().Be(StageStatus.Ready);
+        store.Matches.Should().BeEmpty();
+    }
+
     [Fact]
     public async Task Draft_empty_is_a_bare_draftAsync()
     {
