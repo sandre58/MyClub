@@ -141,6 +141,45 @@ describe('Swiss upstream correction', () => {
     expect(notify.error).not.toHaveBeenCalled();
   });
 
+  it('clears the preview alert when the phase status changes', async () => {
+    vi.mocked(previewCascadeReplace).mockRejectedValue(
+      new ApiError(409, 'played', undefined, 'Stage.SwissRoundOnePlayed'),
+    );
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+    const view = render(
+      <QueryClientProvider client={queryClient}>
+        <StructureCascadeReplaceAction
+          stage={stage('Swiss', 'Running')}
+          competitionId="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+        >
+          <ReplaceBadge />
+        </StructureCascadeReplaceAction>
+      </QueryClientProvider>,
+    );
+    await requestReplace();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'En cours — Correction impossible : tour 1 joué.',
+    );
+
+    view.rerender(
+      <QueryClientProvider client={queryClient}>
+        <StructureCascadeReplaceAction
+          stage={stage('Swiss', 'Ready')}
+          competitionId="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+        >
+          <ReplaceBadge />
+        </StructureCascadeReplaceAction>
+      </QueryClientProvider>,
+    );
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('keeps a Cup refusal as a toast', async () => {
     vi.mocked(previewCascadeReplace).mockRejectedValue(
       new ApiError(
