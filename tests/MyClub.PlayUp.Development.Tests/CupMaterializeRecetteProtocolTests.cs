@@ -277,33 +277,6 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
     }
 
-    [Fact]
-    public async Task R8_groups_running_not_mutable_not_same_as_unresolvedAsync()
-    {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
-
-        using var scope = fixture.Services.CreateScope();
-        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-
-        var summary = (await competitions.ListAsync())
-            .Should()
-            .ContainSingle(c => c.Name.Value.StartsWith("RECETTE R1", StringComparison.Ordinal))
-            .Subject;
-        var competition = await competitions.GetByIdForUpdateAsync(summary.Id);
-        var stage = (await stages.GetByIdsForUpdateAsync(competition!.StageIds)).Single();
-        stage.Status.Should().Be(StageStatus.Running);
-
-        var matchList = await matches.ListByStageForUpdateAsync(stage.Id);
-        var hub = AssembleHub(competition, [stage], matchList);
-        hub.Materialize!.CommandEnabled.Should().BeFalse();
-        hub.Materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.StructureNotMutable);
-        hub.Materialize.DeterminedCount.Should().BeGreaterThan(hub.Materialize.MaterializedCount);
-        hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
-    }
-
     private Stage CreateSemiStage(Competition competition)
     {
         var regulation = StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true);

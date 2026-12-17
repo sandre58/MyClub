@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -23,7 +23,7 @@ public sealed class StructureMaterializeRecetteScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "RECETTE G1–G3, C1–C3, R1–R3 — deterministic materialize states for Structure production UI QA.";
+        "RECETTE G1, G3, C1–C3, R3 — deterministic materialize states for Structure production UI QA.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Construction;
@@ -36,5 +36,5 @@ public sealed class StructureMaterializeRecetteScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildStructureMaterializeRecetteAsync(context, cancellationToken);
+        QaSeeds.BuildStructureMaterializeAsync(context, cancellationToken);
 }

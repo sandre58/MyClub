@@ -730,6 +730,53 @@ public sealed class CompetitionSeed
         return this;
     }
 
+    /// <summary>
+    /// Places active entries (registration order) by hand on the first <paramref name="pairCount"/>
+    /// entry-round pairs of the current knockout stage, A then B (<c>AssignEntryToSlot</c>).
+    /// </summary>
+    /// <param name="pairCount">Pairs to fill, in pair-key order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlaceOnPairsAsync(int pairCount, CancellationToken cancellationToken = default)
+    {
+        var stageId = RequireStage();
+        var keys = await PairSlotKeysAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var entryIds = await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false);
+        var slots = keys.Take(pairCount).SelectMany(pair => new[] { pair.A, pair.B }).ToArray();
+        Tick(TimeSpan.FromMinutes(5));
+        for (var index = 0; index < slots.Length; index++)
+        {
+            await _useCases.AssignEntryToSlotAsync(stageId, slots[index], entryIds[index], expectedEntryId: null, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
+    /// <summary>
+    /// Materializes the matches of the first <paramref name="pairCount"/> entry-round pairs of the
+    /// current (Ready) knockout stage only (<c>MaterializeCupFromOccupiedSlots</c>).
+    /// </summary>
+    /// <param name="pairCount">Pairs to materialize, in pair-key order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> MaterializePairsAsync(int pairCount, CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var firstRound = stage.BracketPairs.Min(pair => pair.RoundNumber);
+        string[] pairKeys =
+        [
+            .. stage.BracketPairs
+                .Where(pair => pair.RoundNumber == firstRound && !pair.IsThirdPlace)
+                .Select(pair => pair.PairKey)
+                .Order(StringComparer.Ordinal)
+                .Take(pairCount)
+        ];
+        await _useCases.MaterializeCupFromOccupiedSlotsAsync(stage.Id, pairKeys, planEntireRound: false, cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>Prepares the current stage only (<c>PrepareStage</c>), without materializing matches.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>

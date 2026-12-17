@@ -8,6 +8,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.Media.Application.Media;
 using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Datasets;
@@ -17,6 +18,7 @@ using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -497,6 +499,79 @@ public sealed class PipelineSeedTests
         Stage.ResolveEffectiveDefault(final.Regulation).NumberOfLegs.Should().Be(TieFormat.TwoLegs);
         final.Rounds.Should().ContainSingle().Which.TieFormat!.PenaltyShootoutRule.Should().NotBeNull();
         final.Regulation.PlacementAwardRules!.Paths.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Structure_materialize_recette_seeds_reachable_materialize_statesAsync()
+    {
+        var (store, _) = await RunAsync(new StructureMaterializeRecetteScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Select(c => c.Name.Value[..10]).Should().Equal(
+            "RECETTE G1", "RECETTE G3", "RECETTE C1", "RECETTE C2", "RECETTE C3", "RECETTE R3");
+
+        var g1 = Single("RECETTE G1");
+        g1.Stage.Status.Should().Be(StageStatus.Ready);
+        g1.Competition.Status.Should().Be(CompetitionStatus.Draft);
+        g1.Matches.Should().BeEmpty();
+
+        var g3 = Single("RECETTE G3");
+        g3.Stage.Status.Should().Be(StageStatus.Ready);
+        g3.Matches.Should().HaveCount(6);
+
+        var c1 = Single("RECETTE C1");
+        c1.Stage.Status.Should().Be(StageStatus.Draft);
+        c1.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(2);
+        c1.Matches.Should().BeEmpty();
+
+        var c2 = Single("RECETTE C2");
+        c2.Stage.Status.Should().Be(StageStatus.Ready);
+        c2.Competition.Status.Should().Be(CompetitionStatus.Draft);
+        c2.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
+        var c2Hub = Hub(c2);
+        c2Hub.Materialize!.MaterializedCount.Should().Be(1);
+        c2Hub.Materialize.DeterminedCount.Should().Be(2);
+        c2Hub.Materialize.EligibleCount.Should().Be(3);
+
+        var c3 = Single("RECETTE C3");
+        c3.Stage.Status.Should().Be(StageStatus.Ready);
+        c3.Stage.Draws.Should().NotBeEmpty();
+        c3.Matches.Should().HaveCount(4);
+        var c3Hub = Hub(c3);
+        c3Hub.Materialize!.MaterializedCount.Should().Be(c3Hub.Materialize.DeterminedCount);
+        c3Hub.Materialize.CommandEnabled.Should().BeFalse();
+
+        var r3 = Single("RECETTE R3");
+        r3.Competition.Status.Should().Be(CompetitionStatus.Running);
+        r3.Stage.Status.Should().Be(StageStatus.Running);
+        r3.Matches.Should().HaveCount(6);
+        return;
+
+        (Competition Competition, Stage Stage, Match[] Matches) Single(string prefix)
+        {
+            var competition = store.Competitions.Single(c => c.Name.Value.StartsWith(prefix, StringComparison.Ordinal));
+            var stage = store.AllStages.Single(s => s.Id == competition.StageIds.Single());
+            return (competition, stage, [.. store.Matches.Where(match => match.StageId == stage.Id)]);
+        }
+
+        static StructureStageHubSummaryDto Hub((Competition Competition, Stage Stage, Match[] Matches) seeded) =>
+            StructureViewAssembler.Assemble(
+                    seeded.Competition,
+                    [seeded.Stage],
+                    matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+                    {
+                        [seeded.Stage.Id] =
+                        [
+                            .. seeded.Matches.Select(match => new MatchSummaryRow(
+                                match.Id,
+                                match.StageId,
+                                match.Status,
+                                match.HomeEntryId,
+                                match.AwayEntryId,
+                                match.Result,
+                                match.HasObservedLive))
+                        ]
+                    })
+                .Stages.Single();
     }
 
     [Fact]
