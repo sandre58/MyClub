@@ -388,6 +388,45 @@ public sealed class CompetitionSeed
     }
 
     /// <summary>
+    /// Confrontation formats of the current knockout stage (<c>ReplaceStageDefaultTieFormat</c>, then
+    /// <c>ReplaceRoundTieFormat</c> per round in bracket order).
+    /// </summary>
+    /// <param name="defaultTie">Stage default format.</param>
+    /// <param name="roundTies">One format per round, first round first; fewer leaves later rounds on the default.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> UseTieFormatsAsync(
+        TieFormat defaultTie,
+        IReadOnlyList<TieFormat> roundTies,
+        CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceStageDefaultTieFormatAsync(stage.Id, defaultTie, cancellationToken).ConfigureAwait(false);
+        var rounds = stage.Rounds.OrderBy(round => round.CupTreeRoundNumber ?? int.MaxValue).ToArray();
+        for (var index = 0; index < roundTies.Count; index++)
+        {
+            await _useCases.ReplaceRoundTieFormatAsync(stage.Id, rounds[index].Id, roundTies[index], cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
+    /// <summary>Standing rules of the current stage (<c>ReplaceStageStandingRules</c>).</summary>
+    /// <param name="standingRules">Points policy and ranking criteria.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ReplaceStandingRulesAsync(
+        StandingRules standingRules,
+        CancellationToken cancellationToken = default)
+    {
+        await _useCases.ReplaceStageStandingRulesAsync(RequireStage(), standingRules, cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
     /// Sends the winners of the current stage's first round to the places of
     /// <paramref name="destinationStageId"/> (<c>ReplaceStageProgressionIntents</c>, Prog Auto Place).
     /// </summary>
@@ -439,7 +478,7 @@ public sealed class CompetitionSeed
     }
 
     /// <summary>
-    /// Final placement (Attribution) of the current single-pair stage: winner and loser of its pair take
+    /// Final placement (Attribution) of the current knockout stage: winner and loser of its final pair take
     /// <paramref name="winnerRank"/> and <paramref name="loserRank"/> (<c>ReplaceStagePlacementAwardRules</c>).
     /// </summary>
     /// <param name="winnerRank">Rank awarded to the winner.</param>
@@ -452,7 +491,8 @@ public sealed class CompetitionSeed
         CancellationToken cancellationToken = default)
     {
         var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
-        var pairKey = stage.BracketPairs.Single(pair => !pair.IsThirdPlace).PairKey;
+        var finalRound = stage.BracketPairs.Max(pair => pair.RoundNumber);
+        var pairKey = stage.BracketPairs.Single(pair => pair.RoundNumber == finalRound && !pair.IsThirdPlace).PairKey;
         await _useCases.ReplaceStagePlacementAwardRulesAsync(
                 stage.Id,
                 [

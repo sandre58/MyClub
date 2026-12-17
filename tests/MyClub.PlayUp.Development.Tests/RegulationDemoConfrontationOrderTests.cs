@@ -43,9 +43,9 @@ public sealed class RegulationDemoConfrontationOrderTests(DevelopmentPostgresFix
             StageLoadProfile.Structure);
 
         var knockout = loaded.Single(stage => stage.Name.Value == "Phase finale");
-        knockout.Rounds.Select(round => round.Name).Should().Equal(
+        knockout.Rounds.OrderBy(round => round.CupTreeRoundNumber).Select(round => round.Name).Should().Equal(
             "Quarts de finale",
-            "Demis de finale",
+            "Demi-finales",
             "Finale");
 
         var stageId = knockout.Id;
@@ -60,10 +60,8 @@ public sealed class RegulationDemoConfrontationOrderTests(DevelopmentPostgresFix
             })
             .ToListAsync();
 
-        sortOrders.Select(row => row.Name).Should().Equal(
-            "Quarts de finale",
-            "Demis de finale",
-            "Finale");
+        // Persisted SortOrder round-trips the aggregate order (the product cup tree stores the final first).
+        sortOrders.Select(row => row.Name).Should().Equal(knockout.Rounds.Select(round => round.Name));
         sortOrders.Select(row => row.SortOrder).Should().Equal(0, 1, 2);
 
         var view = StructureViewAssembler.Assemble(competition, loaded);
@@ -72,7 +70,7 @@ public sealed class RegulationDemoConfrontationOrderTests(DevelopmentPostgresFix
         hub.ConfrontationSegments.Should().HaveCount(2);
         hub.ConfrontationSegments[0].Rounds.Select(round => round.Name).Should().Equal(
             "Quarts de finale",
-            "Demis de finale");
+            "Demi-finales");
         hub.ConfrontationSegments[1].Rounds.Select(round => round.Name).Should().Equal("Finale");
     }
 }

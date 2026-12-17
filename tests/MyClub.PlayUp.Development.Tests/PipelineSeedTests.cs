@@ -439,6 +439,67 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Confrontation_multi_round_seeds_a_cup_tree_with_feed_linksAsync()
+    {
+        var (store, _) = await RunAsync(new ConfrontationMultiRoundScenario(), SeedProgress.Prepared);
+
+        var (competition, tableau, downstream) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        tableau.Status.Should().Be(StageStatus.Draft);
+        tableau.CupShape!.FirstRoundConfrontations.Should().Be(4);
+        tableau.CupShape.RoundCount.Should().Be(3);
+        tableau.Regulation.DrawRules.Should().BeNull();
+        tableau.CompositionEntries.Should().HaveCount(8);
+        tableau.BracketPairs.Should().HaveCount(7);
+        tableau.BracketPairs.Where(pair => pair.RoundNumber > 1).Should().OnlyContain(pair =>
+            pair.SlotAFeed != null && pair.SlotBFeed != null);
+        var rounds = tableau.Rounds.OrderBy(round => round.CupTreeRoundNumber).ToArray();
+        rounds.Select(round => round.Name).Should().Equal("Quarts de finale", "Demi-finales", "Finale");
+        rounds.Select(round => round.TieFormat!.NumberOfLegs).Should().Equal(TieFormat.SingleLeg, TieFormat.TwoLegs, TieFormat.SingleLeg);
+        Stage.ResolveEffectiveDefault(tableau.Regulation).NumberOfLegs.Should().Be(TieFormat.TwoLegs);
+        downstream.Regulation.ProgressionRules?.Paths.Should().BeNullOrEmpty();
+
+        var schematic = StageSchematicAssembler.Assemble(tableau, competition, [tableau, downstream]);
+        schematic.FeedWires.Should().Contain(wire =>
+            wire.SourcePairKey == "P1"
+            && wire.TargetSlotKey.StartsWith("T2-", StringComparison.Ordinal)
+            && wire.Outcome == ProgressionOutcome.Winner);
+    }
+
+    [Fact]
+    public async Task Regulation_demo_splits_confrontation_segments_by_formatAsync()
+    {
+        var (store, _) = await RunAsync(new RegulationDemoScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, knockout) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        competition.Regulation.EntryRules.MaximumTeams.Should().Be(16);
+        groups.Regulation.DrawRules!.PotRules.Should().NotBeNull();
+        groups.Regulation.QualificationRules!.Paths.Should().OnlyContain(path => path.Destination.StageId.Equals(knockout.Id));
+        knockout.Regulation.PlacementAwardRules!.Paths.Select(path => path.Rank).Should().BeEquivalentTo([1, 2]);
+        knockout.Rounds.OrderBy(round => round.CupTreeRoundNumber).Select(round => round.Name)
+            .Should().Equal("Quarts de finale", "Demi-finales", "Finale");
+
+        var hub = StructureViewAssembler.Assemble(competition, [groups, knockout]).Stages
+            .Single(stage => stage.StageId == knockout.Id.Value);
+        hub.ConfrontationSegments.Should().HaveCount(2);
+        hub.ConfrontationSegments[0].Rounds.Select(round => round.Name).Should().Equal("Quarts de finale", "Demi-finales");
+        hub.ConfrontationSegments[1].Rounds.Select(round => round.Name).Should().Equal("Finale");
+    }
+
+    [Fact]
+    public async Task Regulation_tie_homogeneous_uses_rich_two_legs_finalAsync()
+    {
+        var (store, _) = await RunAsync(new RegulationTieHomogeneousScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Draft);
+        var final = store.AllStages.Should().ContainSingle().Subject;
+        Stage.ResolveEffectiveDefault(final.Regulation).NumberOfLegs.Should().Be(TieFormat.TwoLegs);
+        final.Rounds.Should().ContainSingle().Which.TieFormat!.PenaltyShootoutRule.Should().NotBeNull();
+        final.Regulation.PlacementAwardRules!.Paths.Should().HaveCount(2);
+    }
+
+    [Fact]
     public async Task Draft_empty_is_a_bare_draftAsync()
     {
         var (store, _) = await RunAsync(new DraftEmptyScenario(), SeedProgress.Prepared);
