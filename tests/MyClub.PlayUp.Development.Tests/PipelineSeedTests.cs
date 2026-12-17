@@ -32,6 +32,9 @@ namespace MyClub.PlayUp.Development.Tests;
 /// </summary>
 public sealed class PipelineSeedTests
 {
+    /// <summary>Place the T3 league winner lands on; the e2e helper replaceQualificationRulesForStaleBadge targets it.</summary>
+    private const string TerminalWinnerSlotKey = "S1";
+
     private static readonly DateTimeOffset Epoch = new(2026, 8, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Theory]
@@ -630,6 +633,29 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Resolution_freshness_qual_slot_places_league_winner_on_terminalAsync()
+    {
+        var (store, _) = await RunAsync(new ResolutionFreshnessQualSlotScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Select(c => c.Name.Value).Should().Equal(
+            "RECETTE T3 — Qual slot fraîcheur",
+            "RECETTE T3 — Score upstream fraîcheur");
+        foreach (var competition in store.Competitions)
+        {
+            var (_, league, terminal) = TwoStages(store, competition);
+            competition.Status.Should().Be(CompetitionStatus.Running);
+            league.Name.Value.Should().Be("League");
+            terminal.Name.Value.Should().Be("Terminal");
+            var match = store.Matches.Should().ContainSingle(m => m.StageId == league.Id).Subject;
+            match.Result!.Score.HomeGoals.Should().Be(2);
+            match.Result.Score.AwayGoals.Should().Be(0);
+            var occupied = terminal.Slots.Where(slot => slot.EntryId is not null).ToArray();
+            occupied.Should().ContainSingle().Which.EntryId.Should().Be(match.HomeEntryId);
+            occupied[0].Id.Should().Be(TerminalWinnerSlotKey, "the e2e helper replaceQualificationRulesForStaleBadge targets it");
+        }
+    }
+
+    [Fact]
     public async Task Draft_empty_is_a_bare_draftAsync()
     {
         var (store, _) = await RunAsync(new DraftEmptyScenario(), SeedProgress.Prepared);
@@ -732,9 +758,11 @@ public sealed class PipelineSeedTests
         }
     }
 
-    private static (Competition Competition, Stage First, Stage Second) TwoStages(InMemoryPlayUpStore store)
+    private static (Competition Competition, Stage First, Stage Second) TwoStages(InMemoryPlayUpStore store) =>
+        TwoStages(store, store.Competitions.Should().ContainSingle().Subject);
+
+    private static (Competition Competition, Stage First, Stage Second) TwoStages(InMemoryPlayUpStore store, Competition competition)
     {
-        var competition = store.Competitions.Should().ContainSingle().Subject;
         competition.StageIds.Should().HaveCount(2);
         return (
             competition,

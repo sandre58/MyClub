@@ -99,6 +99,36 @@ internal static class QaSeeds
         await s8.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Resolution freshness QA (T3), twice (qualification rule replace, upstream score correction): a
+    /// running two-team "League" with its match won 2–0 at home, whose winner is auto placed on the first
+    /// place of a "Terminal" final. Occupants start current; the QA protocol makes them stale.
+    /// </summary>
+    public static async Task BuildResolutionFreshnessQualSlotAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Qual slot fraîcheur", cancellationToken).ConfigureAwait(false);
+        await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Score upstream fraîcheur", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Two-team "League" running, match won 2–0 at home, winner placed on a "Terminal" final.</summary>
+    private static async Task<CompetitionSeed> LeagueWinnerToTerminalAsync(
+        ScenarioContext context,
+        string name,
+        CancellationToken cancellationToken)
+    {
+        var seed = await DraftAsync(context, name, 2, StructureIntent.Championship("League"), cancellationToken)
+            .ConfigureAwait(false);
+        var league = seed.PrimaryStageId!.Value;
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var terminal = await seed.AddStageAsync(StructureIntent.Cup(2, "Terminal"), cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(league).QualifyOverallToPlacesAsync(terminal, 1, 1, cancellationToken).ConfigureAwait(false);
+        await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
+        await seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
+        return seed;
+    }
+
     /// <summary>Groups 2×3 prepared and started, 3 of 6 matches played.</summary>
     private static async Task<CompetitionSeed> GroupsHalfPlayedAsync(
         ScenarioContext context,

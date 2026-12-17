@@ -904,6 +904,52 @@ public sealed class CompetitionSeed
             .ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Overall ranks <paramref name="positionFrom"/>–<paramref name="positionTo"/> of the current stage
+    /// (single table) → the first places of the destination knockout stage, auto placed on apply.
+    /// </summary>
+    /// <param name="destinationStageId">Knockout destination stage.</param>
+    /// <param name="positionFrom">First qualifying rank.</param>
+    /// <param name="positionTo">Last qualifying rank.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> QualifyOverallToPlacesAsync(
+        StageId destinationStageId,
+        int positionFrom,
+        int positionTo,
+        CancellationToken cancellationToken = default)
+    {
+        var keys = await PairSlotKeysAsync(destinationStageId, cancellationToken).ConfigureAwait(false);
+        string[] places = [.. keys.SelectMany(pair => new[] { pair.A, pair.B }).Take(positionTo - positionFrom + 1)];
+        return await ReplaceQualificationAsync(
+                [
+                    QualificationIntent(
+                        "qual-overall",
+                        1,
+                        positionFrom,
+                        positionTo,
+                        destinationStageId,
+                        destinationSlotKeys: places,
+                        sourceKind: QualificationIntentSourceKind.Overall)
+                ],
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Finishes the next unplayed match of the current stage with an explicit score (<c>FinishMatch</c>).</summary>
+    /// <param name="homeGoals">Home goals.</param>
+    /// <param name="awayGoals">Away goals.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlayScoreAsync(int homeGoals, int awayGoals, CancellationToken cancellationToken = default)
+    {
+        var matchId = (await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false)).First();
+        Tick(TimeSpan.FromHours(2));
+        await _useCases.FinishMatchAsync(matchId, ResultGenerator.Played(homeGoals, awayGoals), cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>Applies the current stage's qualification from its standings (<c>ApplyQualification</c>).</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
@@ -994,11 +1040,12 @@ public sealed class CompetitionSeed
         int positionTo,
         StageId destinationStageId,
         IReadOnlyList<string>? destinationSlotKeys = null,
-        bool destinationForm = false) =>
+        bool destinationForm = false,
+        QualificationIntentSourceKind sourceKind = QualificationIntentSourceKind.EachGroup) =>
         new(
             _context.Ids.Intent(key).Value,
             order,
-            QualificationIntentSourceKind.EachGroup,
+            sourceKind,
             positionFrom,
             positionTo,
             destinationStageId.Value,
