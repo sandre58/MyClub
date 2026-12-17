@@ -417,6 +417,7 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
     private StageScenario CreateDraftCupStage()

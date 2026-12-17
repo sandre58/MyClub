@@ -232,6 +232,7 @@ public sealed class UseCaseExecutorCompletionTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork);
     }

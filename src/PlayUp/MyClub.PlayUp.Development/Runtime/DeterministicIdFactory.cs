@@ -91,6 +91,11 @@ public sealed class DeterministicIdFactory
     /// <returns>Typed identity.</returns>
     public ResourceId Resource(string localKey = "resource") => new(Create("resource", localKey));
 
+    /// <summary>Derives a stable RNG seed (e.g. for product draws) scoped to this scenario run.</summary>
+    /// <param name="localKey">What the seed is for.</param>
+    /// <returns>The same value for the same scenario, workspace seed and key.</returns>
+    public int Seed(string localKey) => BitConverter.ToInt32(Create("seed", localKey).ToByteArray(), 0);
+
     /// <summary>
     /// RFC 4122 UUID version 5 (SHA-1 name-based).
     /// </summary>

@@ -166,6 +166,7 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             _logger);
 
         return (executor, competition.Id);

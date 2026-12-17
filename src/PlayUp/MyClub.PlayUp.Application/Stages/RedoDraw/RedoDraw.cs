@@ -38,13 +38,15 @@ public static class RedoDraw
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">All competition stages (Rerun launch-vacancy guard, feed resolution).</param>
     /// <param name="stageMatches">Matches attached on the stage (opponent coherence); empty when none.</param>
+    /// <param name="randomSource">Randomness for the regenerated draw; system random when null.</param>
     /// <returns>The new draw's identity and generation outcome.</returns>
     public static RedoDrawResult Execute(
         Stage stage,
         DrawId drawId,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<Match>? stageMatches = null)
+        IReadOnlyList<Match>? stageMatches = null,
+        IRandomSource? randomSource = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
@@ -129,6 +131,7 @@ public static class RedoDraw
             competitionStages,
             slotTargets,
             groupTargets,
+            randomSource: randomSource,
             stageMatches: stageMatches);
 
         return new RedoDrawResult(created.Id, generation.IsResolved, generation.IsNoSolution);

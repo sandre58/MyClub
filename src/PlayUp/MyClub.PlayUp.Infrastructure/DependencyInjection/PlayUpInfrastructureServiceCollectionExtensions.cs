@@ -70,6 +70,7 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlayUpDatabaseReset, PlayUpDatabaseReset>();
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IIdentityGenerator>(VersionSevenIdentityGenerator.Instance);
+        services.AddSingleton<IRandomSource, SystemRandomSource>();
 
         return services;
     }

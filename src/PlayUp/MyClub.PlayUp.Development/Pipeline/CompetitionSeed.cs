@@ -6,12 +6,14 @@
 
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Pipeline;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Development.Generators;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -42,6 +44,12 @@ public sealed class CompetitionSeed
 
     /// <summary>Gets the primary stage identity once <see cref="ConfigureAsync"/> ran.</summary>
     public StageId? PrimaryStageId { get; private set; }
+
+    /// <summary>
+    /// Gets the stage that stage-scoped steps act on: the primary stage, or the one picked with
+    /// <see cref="FocusStage"/>.
+    /// </summary>
+    public StageId? CurrentStageId { get; private set; }
 
     /// <summary>
     /// Creates a Draft competition through <see cref="UseCaseExecutor.CreateCompetitionAsync"/>.
@@ -173,6 +181,7 @@ public sealed class CompetitionSeed
         Tick(TimeSpan.FromMinutes(5));
         var (result, _) = await _useCases.ConfigureStructureAsync(Id, intent, cancellationToken).ConfigureAwait(false);
         PrimaryStageId = result.Stage.Id;
+        CurrentStageId = result.Stage.Id;
         return this;
     }
 
@@ -190,8 +199,13 @@ public sealed class CompetitionSeed
         await _useCases.ReplaceStageAffectationAuthoringAsync(stageId, entryIds, cancellationToken)
             .ConfigureAwait(false);
 
-        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException($"Stage '{stageId}' not found after configure.");
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        if (IsCup(stage))
+        {
+            await DrawSlotsAsync(stageId, cancellationToken).ConfigureAwait(false);
+            return this;
+        }
+
         var groups = stage.Groups.Select(group => group.Id).ToArray();
         for (var g = 0; g < groups.Length; g++)
         {
@@ -210,15 +224,33 @@ public sealed class CompetitionSeed
     /// <returns>This seed.</returns>
     public async Task<CompetitionSeed> PrepareAsync(CancellationToken cancellationToken = default)
     {
-        var stageId = RequireStage();
-        Tick(TimeSpan.FromHours(1));
-        await _useCases.PrepareStageAsync(stageId, cancellationToken).ConfigureAwait(false);
-        await _useCases.MaterializeMatchesAsync(stageId, cancellationToken).ConfigureAwait(false);
+        await PrepareStageAsync(cancellationToken).ConfigureAwait(false);
         await _useCases.PrepareCompetitionAsync(Id, cancellationToken).ConfigureAwait(false);
         return this;
     }
 
-    /// <summary>Starts the primary stage then the competition.</summary>
+    /// <summary>Prepares the current stage and materializes its matches (cup: from occupied slots).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PrepareStageAsync(CancellationToken cancellationToken = default)
+    {
+        var stageId = RequireStage();
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.PrepareStageAsync(stageId, cancellationToken).ConfigureAwait(false);
+        if (IsCup(await RequireStageAsync(cancellationToken).ConfigureAwait(false)))
+        {
+            await _useCases.MaterializeCupFromOccupiedSlotsAsync(stageId, pairKeys: null, planEntireRound: true, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        else
+        {
+            await _useCases.MaterializeMatchesAsync(stageId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
+    /// <summary>Starts the current stage then the competition.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
     public async Task<CompetitionSeed> StartAsync(CancellationToken cancellationToken = default)
@@ -226,6 +258,119 @@ public sealed class CompetitionSeed
         Tick(TimeSpan.FromDays(1));
         await _useCases.StartStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
         await _useCases.StartCompetitionAsync(Id, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Starts the current stage only (later stage of a Running competition).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> StartStageAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromDays(1));
+        await _useCases.StartStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Completes the current stage only (the competition keeps running).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> CompleteStageAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.CompleteStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Appends a stage to the competition (<c>AddCompetitionStage</c>); focus is unchanged.</summary>
+    /// <param name="intent">Structure of the new stage.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The new stage identity.</returns>
+    public async Task<StageId> AddStageAsync(StructureIntent intent, CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromMinutes(5));
+        var (stage, _) = await _useCases.AddCompetitionStageAsync(Id, intent, cancellationToken).ConfigureAwait(false);
+        return stage.Id;
+    }
+
+    /// <summary>Makes <paramref name="stageId"/> the stage that stage-scoped steps act on.</summary>
+    /// <param name="stageId">A stage of this competition.</param>
+    /// <returns>This seed.</returns>
+    public CompetitionSeed FocusStage(StageId stageId)
+    {
+        CurrentStageId = stageId;
+        return this;
+    }
+
+    /// <summary>Sets the current stage's first round to a single leg decided on penalties (<c>ReplaceRoundTieFormat</c>).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> UseSingleLegAsync(CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        await _useCases.ReplaceRoundTieFormatAsync(
+                stage.Id,
+                stage.Rounds[0].Id,
+                new TieFormat(TieFormat.SingleLeg, aggregateScoring: false, penaltyShootoutRule: new PenaltyShootoutRule()),
+                cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Sends the winners of the current stage's first round to the places of
+    /// <paramref name="destinationStageId"/> (<c>ReplaceStageProgressionIntents</c>, Prog Auto Place).
+    /// </summary>
+    /// <param name="destinationStageId">Knockout stage whose places receive the winners.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> SendWinnersToAsync(
+        StageId destinationStageId,
+        CancellationToken cancellationToken = default)
+    {
+        var source = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var destination = await _context.Stages.GetByIdForUpdateAsync(destinationStageId, cancellationToken)
+                              .ConfigureAwait(false)
+                          ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
+        var slotKeys = destination.PlaceableSlotKeys.Order(StringComparer.Ordinal).ToArray();
+        await _useCases.ReplaceStageProgressionIntentsAsync(
+                source.Id,
+                [
+                    new ProgressionIntentSpec(
+                        IntentId: null,
+                        Order: 1,
+                        source.Rounds[0].Id,
+                        ProgressionOutcome.Winner,
+                        destinationStageId,
+                        DestinationSlotKeys: slotKeys)
+                ],
+                cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Applies the progression outcome of every decided fixture of the current stage
+    /// (<c>ApplyProgressionOutcome</c>): winners take their destination places.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ApplyProgressionsAsync(CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var finished = (await StageMatchesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(match => match.Status == MatchStatus.Finished)
+            .Select(match => match.Id)
+            .ToHashSet();
+        var decided = stage.Rounds
+            .SelectMany(round => round.Fixtures)
+            .Where(fixture => fixture.MatchIds.Count > 0 && fixture.MatchIds.All(finished.Contains))
+            .Select(fixture => fixture.Id)
+            .ToArray();
+        foreach (var fixtureId in decided)
+        {
+            await _useCases.ApplyProgressionOutcomeAsync(stage.Id, fixtureId, cancellationToken).ConfigureAwait(false);
+        }
+
         return this;
     }
 
@@ -240,10 +385,17 @@ public sealed class CompetitionSeed
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         var unplayed = await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false);
+        var knockout = IsCup(await RequireStageAsync(cancellationToken).ConfigureAwait(false));
         foreach (var matchId in unplayed.Take(count))
         {
             Tick(TimeSpan.FromHours(2));
             var (home, away) = ScoreGenerator.Create(_context.Entropy);
+            if (knockout && home == away)
+            {
+                // A single-leg knockout tie needs a winner.
+                home++;
+            }
+
             await _useCases.FinishMatchAsync(matchId, ResultGenerator.Played(home, away), cancellationToken)
                 .ConfigureAwait(false);
         }
@@ -316,8 +468,35 @@ public sealed class CompetitionSeed
             _ => throw new InvalidOperationException($"Unsupported seed progress '{progress}'.")
         };
 
+    /// <summary>Same rule as the product's structure inference: rounds without Swiss settings.</summary>
+    private static bool IsCup(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
+
     private StageId RequireStage() =>
-        PrimaryStageId ?? throw new InvalidOperationException("Call ConfigureAsync before stage steps.");
+        CurrentStageId ?? throw new InvalidOperationException("Call ConfigureAsync before stage steps.");
+
+    private async Task<Stage> RequireStageAsync(CancellationToken cancellationToken)
+    {
+        var stageId = RequireStage();
+        return await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
+    }
+
+    /// <summary>
+    /// Product Slot Draw on a cup stage: Random draw rules → create → generate → publish and apply.
+    /// Reproducible because the seed's executor draws from a seeded random source.
+    /// </summary>
+    private async Task DrawSlotsAsync(StageId stageId, CancellationToken cancellationToken)
+    {
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceStageDrawRulesAsync(stageId, new DrawRules(DrawMode.Random), cancellationToken)
+            .ConfigureAwait(false);
+        var draw = await _useCases.CreateDrawAsync(stageId, DrawResolutionKind.Slot, cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        var drawId = new DrawId(draw.DrawId);
+        await _useCases.ConfigureDrawInputsAsync(stageId, drawId, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await _useCases.GenerateDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
+        await _useCases.PublishAndApplyDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
+    }
 
     private void Tick(TimeSpan delta)
     {

@@ -66,5 +66,6 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 }

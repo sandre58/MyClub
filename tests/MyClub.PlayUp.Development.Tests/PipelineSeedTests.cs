@@ -7,6 +7,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.Media.Application.Media;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Datasets;
@@ -64,6 +65,61 @@ public sealed class PipelineSeedTests
         competition.Entries.Should().HaveCount(16);
         store.Matches.Should().HaveCount(24, "4 groups of 4, single round robin");
         store.Matches.Count(match => match.Status == MatchStatus.Finished).Should().Be(expectedFinished);
+    }
+
+    [Theory]
+    [InlineData(SeedProgress.Prepared, 0, CompetitionStatus.Running)]
+    [InlineData(SeedProgress.Running, 4, CompetitionStatus.Running)]
+    [InlineData(SeedProgress.Finished, 8, CompetitionStatus.Completed)]
+    public async Task Cup_reaches_progress_through_use_casesAsync(
+        SeedProgress progress,
+        int expectedFinished,
+        CompetitionStatus expectedStatus)
+    {
+        var (store, _) = await RunAsync(new CupScenario(), progress);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(expectedStatus);
+        store.AllStages.Single().Slots.Should().OnlyContain(slot => slot.EntryId != null);
+        store.Matches.Should().HaveCount(8, "16 teams, one knockout round");
+        store.Matches.Count(match => match.Status == MatchStatus.Finished).Should().Be(expectedFinished);
+    }
+
+    [Fact]
+    public async Task Cup_qf_sf_fills_semi_places_from_quarter_winnersAsync()
+    {
+        var (store, _) = await RunAsync(new CupQfSfScenario(), SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(CompetitionStatus.Running);
+        competition.StageIds.Should().HaveCount(2);
+        var quarter = store.AllStages.Single(stage => stage.Id == competition.StageIds[0]);
+        var semi = store.AllStages.Single(stage => stage.Id == competition.StageIds[1]);
+        quarter.Regulation.DrawRules.Should().NotBeNull();
+        quarter.Draws.Should().NotBeEmpty().And.OnlyContain(draw => draw.Status != DrawStatus.Cancelled);
+        quarter.CompositionEntries.Should().HaveCount(8);
+        semi.Status.Should().Be(StageStatus.Draft);
+        semi.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
+        semi.Rounds[0].Fixtures.Should().BeEmpty();
+        quarter.Regulation.ProgressionRules!.Paths.Should().OnlyContain(path =>
+            path.Destination.TargetsSlot && path.Destination.StageId.Equals(semi.Id));
+        store.Matches.Should().HaveCount(4).And.OnlyContain(match => match.Status == MatchStatus.Finished);
+    }
+
+    [Fact]
+    public async Task Cup_sf_running_has_semi_half_playedAsync()
+    {
+        var (store, _) = await RunAsync(new CupSfRunningScenario(), SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(CompetitionStatus.Running);
+        var quarter = store.AllStages.Single(stage => stage.Id == competition.StageIds[0]);
+        var semi = store.AllStages.Single(stage => stage.Id == competition.StageIds[1]);
+        quarter.Status.Should().Be(StageStatus.Completed);
+        semi.Status.Should().Be(StageStatus.Running);
+        var semiMatches = store.Matches.Where(match => match.StageId == semi.Id).ToArray();
+        semiMatches.Should().HaveCount(2);
+        semiMatches.Count(match => match.Status == MatchStatus.Finished).Should().Be(1);
     }
 
     [Fact]
@@ -187,6 +243,7 @@ public sealed class PipelineSeedTests
             clock,
             media,
             new DeterministicIdentityGenerator(ids),
+            new SeededRandomSource(ids.Seed("draws")),
             NullLogger<UseCaseExecutor>.Instance);
         var context = new ScenarioContext(
             scenario.Id,

@@ -153,6 +153,7 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             _logger);
 
         return (executor, stage.Id);

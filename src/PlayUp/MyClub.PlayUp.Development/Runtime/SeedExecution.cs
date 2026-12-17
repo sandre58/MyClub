@@ -6,6 +6,7 @@
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Datasets;
@@ -62,6 +63,7 @@ internal static class SeedExecution
                 clock,
                 scope.ServiceProvider.GetRequiredService<IMediaReferenceChecker>(),
                 new DeterministicIdentityGenerator(ids),
+                new SeededRandomSource(ids.Seed("draws")),
                 NullLogger<UseCaseExecutor>.Instance)
         };
 

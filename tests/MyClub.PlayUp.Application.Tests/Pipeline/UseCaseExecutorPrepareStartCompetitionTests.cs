@@ -167,7 +167,7 @@ public sealed class UseCaseExecutorPrepareStartCompetitionTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork);
     }
 

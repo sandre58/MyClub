@@ -180,6 +180,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
             _clock,
             new PermissiveMediaReferenceChecker(),
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
     private sealed class PermissiveMediaReferenceChecker : IMediaReferenceChecker

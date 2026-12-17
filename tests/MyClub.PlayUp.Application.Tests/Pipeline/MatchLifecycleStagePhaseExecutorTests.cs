@@ -229,6 +229,7 @@ public sealed class MatchLifecycleStagePhaseExecutorTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
         return (executor, unitOfWork);

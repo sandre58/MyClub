@@ -130,6 +130,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
     }
 

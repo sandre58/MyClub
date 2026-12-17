@@ -237,7 +237,7 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var result = RedoDraw.Execute(stage, drawId, clock, competitionStages, stageMatches);
+                var result = RedoDraw.Execute(stage, drawId, clock, competitionStages, stageMatches, randomSource);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 var newDraw = stage.GetDraw(result.DrawId);
                 LogDrawRedone(logger, stageId.Value, drawId.Value, newDraw.Id.Value, stage.CompetitionId.Value);
@@ -363,7 +363,8 @@ public sealed partial class UseCaseExecutor
                     clock,
                     competitionStages,
                     slotTargets,
-                    groupTargets);
+                    groupTargets,
+                    randomSource: randomSource);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 var updated = stage.GetDraw(drawId);
                 dto = new DrawGenerationDto(

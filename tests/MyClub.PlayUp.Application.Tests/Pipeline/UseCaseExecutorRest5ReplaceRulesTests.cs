@@ -465,6 +465,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             new FakeClock(new DateTimeOffset(2026, 11, 23, 19, 0, 0, TimeSpan.Zero)),
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
         var act = () => invoke(stageId)(executor);
 
@@ -508,6 +509,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             _clock,
             AlwaysExistingMedia.Instance,
             VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
     private StageScenario CreateDraftCupStage()

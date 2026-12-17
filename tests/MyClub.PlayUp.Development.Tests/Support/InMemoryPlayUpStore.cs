@@ -27,6 +27,8 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
 
     public IReadOnlyCollection<Competition> Competitions => _competitions.Values;
 
+    public IReadOnlyCollection<Stage> AllStages => _stages.Values;
+
     public IReadOnlyCollection<Match> Matches => _matches.Values;
 
     // ICompetitionRepository
