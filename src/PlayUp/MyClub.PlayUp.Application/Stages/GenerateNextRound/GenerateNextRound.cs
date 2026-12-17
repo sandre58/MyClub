@@ -83,11 +83,11 @@ public static class GenerateNextRound
 
         if (nextRound >= 2)
         {
-            SwissRoundOneRoster.EnsureLaterRoundDefense(competition, stage);
+            SwissRoundOneRoster.EnsureLaterRoundDefense(competition, stage, competitionStages);
         }
 
         var participants = nextRound >= 2
-            ? SwissRoundOneRoster.ResolveActiveCaseRoster(competition, stage)
+            ? SwissRoundOneRoster.ResolveActiveCaseRoster(competition, stage, competitionStages)
             : ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
         if (participants.Count < 2)
         {

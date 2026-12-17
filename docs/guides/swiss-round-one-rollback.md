@@ -55,4 +55,6 @@ The pass also reports, without writing:
 - `orphanCupSlotPaths` — paths that target a Cup case which does not exist.
 - `progressionRelations` — progression paths whose destination is a Swiss phase, including paths that do not name a case.
 
-These counts are the inventory to read before a deployment. The pass does not clear assignments, rewrite composition, or move paths.
+These counts are the inventory to read before a deployment. The pass does not clear assignments, rewrite composition, or move paths. `runningCompositionSlotGaps` includes a root Swiss phase: the count is the data gap, including a phase whose start still allows a composition larger than its cases.
+
+A phase that already stores a team count keeps that count. When the count computed from the phase differs from the stored one, the pass does not install a new count and does not abort. Installing would throw, and the inventory would not be written.

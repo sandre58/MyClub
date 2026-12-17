@@ -81,8 +81,7 @@ public static class MaterializedOpponentCoherence
             {
                 if (!byMatchId.TryGetValue(attachment.MatchId, out var snapshot))
                 {
-                    throw Materialized(
-                        stage,
+                    throw Conflict(
                         $"Materialized match '{attachment.MatchId}' on fixture '{fixture.Id}' was not provided in participant snapshots.");
                 }
 
