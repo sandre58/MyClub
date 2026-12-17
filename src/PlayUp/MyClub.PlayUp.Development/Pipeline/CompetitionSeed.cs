@@ -218,10 +218,20 @@ public sealed class CompetitionSeed
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
-    public async Task<CompetitionSeed> AssignAllEntriesAsync(CancellationToken cancellationToken = default)
+    public async Task<CompetitionSeed> AssignAllEntriesAsync(CancellationToken cancellationToken = default) =>
+        await AssignEntriesAsync(.., cancellationToken).ConfigureAwait(false);
+
+    /// <summary>
+    /// Same as <see cref="AssignAllEntriesAsync"/> for the active entries in <paramref name="registrations"/>
+    /// (registration order), e.g. group-stage teams versus teams entering a later stage directly.
+    /// </summary>
+    /// <param name="registrations">Range over active entries in registration order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> AssignEntriesAsync(Range registrations, CancellationToken cancellationToken = default)
     {
         var stageId = RequireStage();
-        var entryIds = await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false);
+        var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
         Tick(TimeSpan.FromMinutes(5));
         await _useCases.ReplaceStageAffectationAuthoringAsync(stageId, entryIds, cancellationToken)
             .ConfigureAwait(false);
@@ -594,6 +604,133 @@ public sealed class CompetitionSeed
         return this;
     }
 
+    /// <summary>Prepares the current stage only (<c>PrepareStage</c>), without materializing matches.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PrepareStageWithoutMatchesAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.PrepareStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Prepares the competition (<c>PrepareCompetition</c>).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PrepareCompetitionAsync(CancellationToken cancellationToken = default)
+    {
+        await _useCases.PrepareCompetitionAsync(Id, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Product Slot Draw on the current stage's places: Random draw rules, then the default inputs
+    /// (partial when some places are already filled), generate, publish and apply.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> DrawPlacesAsync(CancellationToken cancellationToken = default)
+    {
+        await DrawSlotsAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Top <paramref name="positionFrom"/>–<paramref name="positionTo"/> of each group → destination population.</summary>
+    /// <param name="destinationStageId">Destination stage.</param>
+    /// <param name="positionFrom">First qualifying rank.</param>
+    /// <param name="positionTo">Last qualifying rank.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public Task<CompetitionSeed> QualifyGroupsToPopulationAsync(
+        StageId destinationStageId,
+        int positionFrom,
+        int positionTo,
+        CancellationToken cancellationToken = default) =>
+        ReplaceQualificationAsync(
+            [QualificationIntent("qual-each", 1, positionFrom, positionTo, destinationStageId)],
+            cancellationToken);
+
+    /// <summary>
+    /// Top ranks of each group → destination places, auto placed (pair order, A then B) on apply.
+    /// </summary>
+    /// <param name="destinationStageId">Knockout destination stage.</param>
+    /// <param name="positionFrom">First qualifying rank.</param>
+    /// <param name="positionTo">Last qualifying rank.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> QualifyGroupsToPlacesAsync(
+        StageId destinationStageId,
+        int positionFrom,
+        int positionTo,
+        CancellationToken cancellationToken = default)
+    {
+        var keys = await PairSlotKeysAsync(destinationStageId, cancellationToken).ConfigureAwait(false);
+        return await ReplaceQualificationAsync(
+                [
+                    QualificationIntent(
+                        "qual-place",
+                        1,
+                        positionFrom,
+                        positionTo,
+                        destinationStageId,
+                        destinationSlotKeys: [.. keys.SelectMany(pair => new[] { pair.A, pair.B })])
+                ],
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Top ranks of each group → destination stage form (championship / Swiss composition).</summary>
+    /// <param name="destinationStageId">Destination stage.</param>
+    /// <param name="positionFrom">First qualifying rank.</param>
+    /// <param name="positionTo">Last qualifying rank.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public Task<CompetitionSeed> QualifyGroupsToFormAsync(
+        StageId destinationStageId,
+        int positionFrom,
+        int positionTo,
+        CancellationToken cancellationToken = default) =>
+        ReplaceQualificationAsync(
+            [QualificationIntent("qual-form", 1, positionFrom, positionTo, destinationStageId, destinationForm: true)],
+            cancellationToken);
+
+    /// <summary>
+    /// Hybrid: group winners auto placed on side A of each destination pair, runners-up to the
+    /// population (left for a Slot Draw).
+    /// </summary>
+    /// <param name="destinationStageId">Knockout destination stage.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> QualifyGroupsHybridAsync(
+        StageId destinationStageId,
+        CancellationToken cancellationToken = default)
+    {
+        var keys = await PairSlotKeysAsync(destinationStageId, cancellationToken).ConfigureAwait(false);
+        return await ReplaceQualificationAsync(
+                [
+                    QualificationIntent(
+                        "qual-hybrid-p1-place",
+                        1,
+                        1,
+                        1,
+                        destinationStageId,
+                        destinationSlotKeys: [.. keys.Select(pair => pair.A)]),
+                    QualificationIntent("qual-hybrid-p2-pop", 2, 2, 2, destinationStageId)
+                ],
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Applies the current stage's qualification from its standings (<c>ApplyQualification</c>).</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ApplyQualificationAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.ApplyQualificationAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>Same rule as the product's structure inference: rounds without Swiss settings.</summary>
     private static bool IsCup(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
 
@@ -614,12 +751,22 @@ public sealed class CompetitionSeed
     private async Task DrawSlotsAsync(StageId stageId, CancellationToken cancellationToken)
     {
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageDrawRulesAsync(stageId, new DrawRules(DrawMode.Random), cancellationToken)
-            .ConfigureAwait(false);
+        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
+        if (stage?.Regulation.DrawRules is null)
+        {
+            // Draw rules are a structure edit: only possible before the competition starts.
+            await _useCases.ReplaceStageDrawRulesAsync(stageId, new DrawRules(DrawMode.Random), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        // Places already filled (auto placed qualification) stay out of the pool: partial draw.
+        var intent = stage?.Slots.Any(slot => slot.EntryId is not null) == true
+            ? DrawInputsIntent.Partial
+            : DrawInputsIntent.Default;
         var draw = await _useCases.CreateDrawAsync(stageId, DrawResolutionKind.Slot, cancellationToken: cancellationToken)
             .ConfigureAwait(false);
         var drawId = new DrawId(draw.DrawId);
-        await _useCases.ConfigureDrawInputsAsync(stageId, drawId, cancellationToken: cancellationToken).ConfigureAwait(false);
+        await _useCases.ConfigureDrawInputsAsync(stageId, drawId, intent, cancellationToken).ConfigureAwait(false);
         await _useCases.GenerateDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
         await _useCases.PublishAndApplyDrawAsync(stageId, drawId, cancellationToken).ConfigureAwait(false);
     }
@@ -655,6 +802,49 @@ public sealed class CompetitionSeed
             default:
                 throw new InvalidOperationException($"Unsupported seed progress '{progress}'.");
         }
+    }
+
+    private QualificationIntentSpec QualificationIntent(
+        string key,
+        int order,
+        int positionFrom,
+        int positionTo,
+        StageId destinationStageId,
+        IReadOnlyList<string>? destinationSlotKeys = null,
+        bool destinationForm = false) =>
+        new(
+            _context.Ids.Intent(key).Value,
+            order,
+            QualificationIntentSourceKind.EachGroup,
+            positionFrom,
+            positionTo,
+            destinationStageId.Value,
+            DestinationSlotKeys: destinationSlotKeys,
+            DestinationForm: destinationForm);
+
+    private async Task<CompetitionSeed> ReplaceQualificationAsync(
+        IReadOnlyList<QualificationIntentSpec> intents,
+        CancellationToken cancellationToken)
+    {
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceStageQualificationIntentsAsync(RequireStage(), intents, cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Entry-round pairs of a knockout stage, in pair-key order.</summary>
+    private async Task<(string A, string B)[]> PairSlotKeysAsync(StageId stageId, CancellationToken cancellationToken)
+    {
+        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
+        var firstRound = stage.BracketPairs.Min(pair => pair.RoundNumber);
+        return
+        [
+            .. stage.BracketPairs
+                .Where(pair => pair.RoundNumber == firstRound && !pair.IsThirdPlace)
+                .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
+                .Select(pair => (pair.SlotAKey, pair.SlotBKey))
+        ];
     }
 
     private void Tick(TimeSpan delta)

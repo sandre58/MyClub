@@ -349,497 +349,6 @@ internal static partial class ScenarioOrchestration
     }
 
     /// <summary>
-    /// Case 1 mid-state: Groups 2×4 finished → Top2 → QF population → Slot Draw; KO stays Draft.
-    /// Structure UX — root Affectation + inbound Qualif (population) then Draw placement.
-    /// WhoFeeds on QF Places = Draw (not Qual). Auto Place / hybrid = dedicated scenarios.
-    /// </summary>
-    public static async Task BuildGroupsToKoMidAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Groupes → QF (mi-parcours)",
-            Format = RecipeFormat.Groups,
-            TeamCount = 8,
-            GroupCount = 2,
-            PlacesPerGroup = 4,
-            StageName = "Phase de groupes",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(context, recipe, cancellationToken)
-            .ConfigureAwait(false);
-        var entries = await RegisterTeamsAsync(context, competition, recipe, cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var groups = ConfigurePrimaryStage(context, competition, recipe);
-
-        var qfSlotKeys = PairSlotKeys("QF", pairCount: 2);
-        var quarter = CreateKnockoutStage(
-            context, competition, "qf", "Quarts de finale", "Quarts de finale", qfSlotKeys);
-        MatchEnrichment.SpecializeWithExtraTimeAndPenalties(quarter, context.Clock);
-
-        WireEachGroupQualificationToPopulation(
-            context.Ids, groups, quarter, positionFrom: 1, positionTo: 2, context.Clock);
-
-        var groupMatches = SeedMaterialization.AssignThenMaterializeGroups(context, competition, groups, entries);
-        SeedLifecycle.PrepareAndStart(context, competition, groups, [groups, quarter], []);
-        PlayMatches(context, competition, groupMatches, count: groupMatches.Count);
-
-        var groupStandings = new Dictionary<GroupId, Standing>();
-        foreach (var group in groups.Groups)
-        {
-            groupStandings[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                groupMatches,
-                groups.Regulation.StandingRules ?? BootstrapRegulation.Standard().StandingRules);
-        }
-
-        ApplyQualification.Execute(
-            groups,
-            overallStanding: null,
-            groupStandings,
-            [groups, quarter],
-            context.Clock);
-
-        SeedSlotDraw.PlacePopulationIntoSlotsViaDraw(context, competition, quarter, qfSlotKeys);
-
-        groups.Complete(context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Case 2 mid-state: Groups 2×4 finished → Top2 Qual Auto Place into QF slots (dual-write);
-    /// no Slot Draw. KO stays Draft. WhoFeeds on QF Places = Qual.
-    /// </summary>
-    public static async Task BuildQualAutoPlaceMidAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Qual Auto Place → QF",
-            Format = RecipeFormat.Groups,
-            TeamCount = 8,
-            GroupCount = 2,
-            PlacesPerGroup = 4,
-            StageName = "Phase de groupes",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(context, recipe, cancellationToken)
-            .ConfigureAwait(false);
-        var entries = await RegisterTeamsAsync(context, competition, recipe, cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var groups = ConfigurePrimaryStage(context, competition, recipe);
-
-        var qfSlotKeys = PairSlotKeys("QF", pairCount: 2);
-        var quarter = CreateKnockoutStage(
-            context, competition, "qf", "Quarts de finale", "Quarts de finale", qfSlotKeys);
-        MatchEnrichment.SpecializeWithExtraTimeAndPenalties(quarter, context.Clock);
-
-        WireEachGroupQualificationToSlots(
-            context.Ids, groups, quarter, positionFrom: 1, positionTo: 2, qfSlotKeys, context.Clock);
-
-        var groupMatches = SeedMaterialization.AssignThenMaterializeGroups(context, competition, groups, entries);
-        SeedLifecycle.PrepareAndStart(context, competition, groups, [groups, quarter], []);
-        PlayMatches(context, competition, groupMatches, count: groupMatches.Count);
-
-        var groupStandings = new Dictionary<GroupId, Standing>();
-        foreach (var group in groups.Groups)
-        {
-            groupStandings[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                groupMatches,
-                groups.Regulation.StandingRules ?? BootstrapRegulation.Standard().StandingRules);
-        }
-
-        ApplyQualification.Execute(
-            groups,
-            overallStanding: null,
-            groupStandings,
-            [groups, quarter],
-            context.Clock);
-
-        groups.Complete(context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Groups 2×2 finished → Top1 Qual ForForm → Championship Composition + provenance.
-    /// Directs stay on Champ; FormPathResolutions recorded. Champ stays Draft.
-    /// </summary>
-    public static async Task BuildQualFormToChampMidAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Qual Forme → Championnat",
-            Format = RecipeFormat.Groups,
-            TeamCount = 4,
-            GroupCount = 2,
-            PlacesPerGroup = 2,
-            StageName = "Phase de groupes",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(context, recipe, cancellationToken)
-            .ConfigureAwait(false);
-
-        // 4 in groups + 2 directs on Championship (recipe TeamCount stays 4 for Groups skeleton).
-        var entries = await RegisterTeamsAsync(
-                context, competition, recipe, countOverride: 6, cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var groups = ConfigurePrimaryStage(context, competition, recipe);
-        groups.ReplaceDrawRules(null, context.Clock);
-
-        var ordered = entries.OrderBy(entry => entry.Id.Value).ToList();
-        var groupPool = ordered.Take(4).ToList();
-        var directs = ordered.Skip(4).Take(2).ToList();
-        SeedMaterialization.AssignGroupsRoundRobin(groups, groupPool);
-        AssignRootComposition(groups, groupPool, context.Clock);
-
-        var champ = CreateChampionshipStage(context, competition, "champ", "Championnat");
-        AssignRootComposition(champ, directs, context.Clock);
-
-        WireEachGroupQualificationToForm(
-            context.Ids, groups, champ, positionFrom: 1, positionTo: 1, context.Clock);
-
-        var groupMatches = SeedMaterialization.MaterializeGroupsMatches(context, competition, groups);
-        SeedLifecycle.PrepareAndStart(context, competition, groups, [groups, champ], []);
-        PlayMatches(context, competition, groupMatches, count: groupMatches.Count);
-
-        var groupStandings = new Dictionary<GroupId, Standing>();
-        foreach (var group in groups.Groups)
-        {
-            groupStandings[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                groupMatches,
-                groups.Regulation.StandingRules ?? BootstrapRegulation.Standard().StandingRules);
-        }
-
-        ApplyQualification.Execute(
-            groups,
-            overallStanding: null,
-            groupStandings,
-            [groups, champ],
-            context.Clock);
-
-        groups.Complete(context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Flux Qual→Forme: Championnat <see cref="StageStatus.Ready"/> with partial composition (2 directs, qualifiés en attente).
-    /// Recette colonne Matchs — <c>PhaseRosterIncomplete</c>, Start bloqué.
-    /// </summary>
-    public static async Task BuildQualFormChampReadyPartialAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        var (_, groups, champ) = await SeedQualFormSixTeamDraftGraphAsync(context, cancellationToken)
-            .ConfigureAwait(false);
-
-        PrepareStage.Execute(champ, [groups, champ], context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Qual appliquée, composition complète (4), Prêt sans matérialisation — recette Materialize + Start bloqué.
-    /// </summary>
-    public static async Task BuildQualFormChampReadyFullAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        var (competition, groups, champ) = await SeedQualFormSixTeamDraftGraphAsync(context, cancellationToken)
-            .ConfigureAwait(false);
-
-        await FinishGroupsAndApplyQualFormAsync(context, competition, groups, champ)
-            .ConfigureAwait(false);
-
-        SeedLifecycle.PrepareOnly(context, competition, champ, [groups, champ]);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Championnat matérialisé et démarré après flux Qual→Forme (poules terminées).
-    /// </summary>
-    public static async Task BuildQualFormChampRunningAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        var (competition, groups, champ) = await SeedQualFormSixTeamDraftGraphAsync(context, cancellationToken)
-            .ConfigureAwait(false);
-
-        await FinishGroupsAndApplyQualFormAsync(context, competition, groups, champ)
-            .ConfigureAwait(false);
-
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(
-            competition, champ, [groups, champ], context.Clock);
-        var materialized = MaterializeMatches.Execute(
-            competition,
-            champ,
-            [],
-            context.Clock,
-            [groups, champ]);
-        foreach (var match in materialized.CreatedMatches)
-        {
-            context.Matches.Add(match);
-        }
-
-        PrepareCompetition.Execute(competition, context.Clock);
-        StartStage.ExecuteForLoadedMatches(champ, context.Clock, materialized.CreatedMatches);
-        StartCompetition.Execute(competition, context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    private static async Task<(Competition Competition, Stage Groups, Stage Champ)> SeedQualFormSixTeamDraftGraphAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken,
-        string competitionLocalKey = "competition",
-        string groupsStageLocalKey = "stage",
-        string champStageLocalKey = "champ")
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Qual Forme → Championnat",
-            Format = RecipeFormat.Groups,
-            TeamCount = 4,
-            GroupCount = 2,
-            PlacesPerGroup = 2,
-            StageName = "Phase de groupes",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(
-                context,
-                recipe,
-                cancellationToken,
-                competitionLocalKey: competitionLocalKey)
-            .ConfigureAwait(false);
-        var entries = await RegisterTeamsAsync(
-                context,
-                competition,
-                recipe,
-                countOverride: 6,
-                identityScope: competitionLocalKey,
-                cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var groups = ConfigurePrimaryStage(
-            context,
-            competition,
-            recipe,
-            stageLocalKey: groupsStageLocalKey);
-        groups.ReplaceDrawRules(null, context.Clock);
-
-        var ordered = entries.OrderBy(entry => entry.Id.Value).ToList();
-        var groupPool = ordered.Take(4).ToList();
-        var directs = ordered.Skip(4).Take(2).ToList();
-        SeedMaterialization.AssignGroupsRoundRobin(groups, groupPool);
-        AssignRootComposition(groups, groupPool, context.Clock);
-
-        var champ = CreateChampionshipStage(context, competition, champStageLocalKey, "Championnat");
-        AssignRootComposition(champ, directs, context.Clock);
-
-        WireEachGroupQualificationToForm(
-            context.Ids, groups, champ, positionFrom: 1, positionTo: 1, context.Clock);
-
-        return (competition, groups, champ);
-    }
-
-    private static async Task FinishGroupsAndApplyQualFormAsync(
-        ScenarioContext context,
-        Competition competition,
-        Stage groups,
-        Stage champ)
-    {
-        var groupMatches = SeedMaterialization.MaterializeGroupsMatches(context, competition, groups);
-        SeedLifecycle.PrepareAndStartStageOnly(context, competition, groups, [groups, champ], []);
-        PlayMatches(context, competition, groupMatches, count: groupMatches.Count);
-
-        var groupStandings = new Dictionary<GroupId, Standing>();
-        foreach (var group in groups.Groups)
-        {
-            groupStandings[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                groupMatches,
-                groups.Regulation.StandingRules ?? BootstrapRegulation.Standard().StandingRules);
-        }
-
-        ApplyQualification.Execute(
-            groups,
-            overallStanding: null,
-            groupStandings,
-            [groups, champ],
-            context.Clock);
-
-        groups.Complete(context.Clock);
-        await Task.CompletedTask.ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Case 7 hybrid mid-state: Groups 2×4 finished → Top1 Auto Place + Top2 Population;
-    /// remaining QF Places filled by Slot Draw from leftover Population pool. KO Draft.
-    /// WhoFeeds: Auto slots = Qual; drawn slots = Draw.
-    /// </summary>
-    public static async Task BuildQualHybridAutoDrawMidAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Qual hybride Auto + Tirage",
-            Format = RecipeFormat.Groups,
-            TeamCount = 8,
-            GroupCount = 2,
-            PlacesPerGroup = 4,
-            StageName = "Phase de groupes",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(context, recipe, cancellationToken)
-            .ConfigureAwait(false);
-        var entries = await RegisterTeamsAsync(context, competition, recipe, cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var groups = ConfigurePrimaryStage(context, competition, recipe);
-
-        var qfSlotKeys = PairSlotKeys("QF", pairCount: 2);
-        var quarter = CreateKnockoutStage(
-            context, competition, "qf", "Quarts de finale", "Quarts de finale", qfSlotKeys);
-        MatchEnrichment.SpecializeWithExtraTimeAndPenalties(quarter, context.Clock);
-
-        // Top1 → QF-1-A / QF-2-A (Auto Place); Top2 → Population; Draw fills QF-*-B.
-        WireHybridQualificationTop1PlaceTop2Population(
-            context.Ids,
-            groups,
-            quarter,
-            autoSlotKeys: [qfSlotKeys[0], qfSlotKeys[2]],
-            context.Clock);
-
-        var groupMatches = SeedMaterialization.AssignThenMaterializeGroups(context, competition, groups, entries);
-        SeedLifecycle.PrepareAndStart(context, competition, groups, [groups, quarter], []);
-        PlayMatches(context, competition, groupMatches, count: groupMatches.Count);
-
-        var groupStandings = new Dictionary<GroupId, Standing>();
-        foreach (var group in groups.Groups)
-        {
-            groupStandings[group.Id] = CalculateStanding.Execute(
-                group.EntryIds,
-                groupMatches,
-                groups.Regulation.StandingRules ?? BootstrapRegulation.Standard().StandingRules);
-        }
-
-        ApplyQualification.Execute(
-            groups,
-            overallStanding: null,
-            groupStandings,
-            [groups, quarter],
-            context.Clock);
-
-        SeedSlotDraw.PlaceRemainingPopulationIntoEmptySlotsViaDraw(context, competition, quarter);
-
-        groups.Complete(context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Case 3 mid-state: Cup QF played → winners Prog Auto Place into SF slots (dual-write);
-    /// no orchestration PlacePopulation helper. SF Draft for materialize-from-slots.
-    /// WhoFeeds on SF Places = Prog.
-    /// </summary>
-    public static async Task BuildProgAutoPlaceMidAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Prog Auto Place → SF",
-            Format = RecipeFormat.Cup,
-            TeamCount = 8,
-            BracketSize = 8,
-            StageName = "Quart de finale",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(context, recipe, cancellationToken)
-            .ConfigureAwait(false);
-        var entries = await RegisterTeamsAsync(context, competition, recipe, cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var quarter = ConfigurePrimaryStage(context, competition, recipe);
-        AssignRootComposition(quarter, entries, context.Clock);
-        quarter.ReplaceRoundTieFormat(
-            quarter.Rounds[0].Id,
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-            context.Clock);
-        SeedSlotDraw.EngageRandomDrawRules(quarter, context.Clock);
-        SeedSlotDraw.ApplyCupSlotDrawDeterministic(context, quarter);
-
-        var destinationKeys = new[] { "SF1-A", "SF1-B", "SF2-A", "SF2-B" };
-        var situation = TestCompetition.For(competition, context.Clock, quarter);
-        var semi = situation.AddKnockoutStage(
-            "Demi-finale",
-            "Demi-finales",
-            destinationKeys,
-            context.Ids.Stage("sf"));
-        context.Stages.Add(semi);
-
-        WireWinnerProgressionToSlotsPreMaterialize(
-            context.Ids, quarter, semi, destinationKeys, context.Clock);
-
-        var qfMatches = SeedMaterialization.MaterializeFromSlots(
-            context, competition, quarter, pairKeys: null, situation.Stages);
-
-        var qfFixtures = quarter.Rounds[0].Fixtures
-            .OrderBy(fixture => fixture.Id.Value)
-            .Take(4)
-            .ToArray();
-        if (qfFixtures.Length != 4)
-        {
-            throw new InvalidOperationException(
-                $"Expected 4 QF fixtures for prog-auto-place-mid, found {qfFixtures.Length}.");
-        }
-
-        SeedLifecycle.RegisterMaterializedMatches(situation, qfMatches);
-        situation
-            .PrepareCompetition()
-            .StartPrimaryStage()
-            .StartCompetition();
-
-        PlayDecisiveMatches(context, competition, qfMatches);
-        ApplyAllProgressions(context, quarter, qfFixtures, qfMatches, situation.Stages);
-
-        quarter.Complete(context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
     /// Structure flux QA — root Affectation + Qualification Auto Place exits, stays Draft.
     /// Groups 2×4 → QF (Top1/Top2 → Places); no matches played.
     /// WhoFeeds on QF Places = Qual paths (jump / edit on source).
@@ -2408,60 +1917,6 @@ internal static partial class ScenarioOrchestration
     }
 
     /// <summary>
-    /// Case 7 authoring: Top1 EachGroup → Auto Place (N→N); Top2 EachGroup → Population (Draw fills rest).
-    /// </summary>
-    private static void WireHybridQualificationTop1PlaceTop2Population(
-        DeterministicIdFactory ids,
-        Stage source,
-        Stage destination,
-        string[] autoSlotKeys,
-        IClock clock)
-    {
-        ArgumentNullException.ThrowIfNull(ids);
-        ArgumentNullException.ThrowIfNull(source);
-        ArgumentNullException.ThrowIfNull(destination);
-        ArgumentNullException.ThrowIfNull(autoSlotKeys);
-        ArgumentNullException.ThrowIfNull(clock);
-
-        var groups = source.Groups
-            .OrderBy(group => group.Name, StringComparer.Ordinal)
-            .ToArray();
-        if (groups.Length == 0)
-        {
-            throw new InvalidOperationException(
-                $"Stage '{source.Name.Value}' has no groups for hybrid qualification.");
-        }
-
-        if (autoSlotKeys.Length != groups.Length)
-        {
-            throw new InvalidOperationException(
-                $"Hybrid Auto Place requires one slot per group ({groups.Length}), found {autoSlotKeys.Length}.");
-        }
-
-        source.ReplaceQualificationRules(
-            QualificationRules.FromIntents(
-                [
-                    new QualificationIntent(
-                        ids.Intent("qual-hybrid-p1-place"),
-                        order: 1,
-                        QualificationIntentSourceKind.EachGroup,
-                        positionFrom: 1,
-                        positionTo: 1,
-                        destination.Id,
-                        destinationSlotKeys: autoSlotKeys),
-                    new QualificationIntent(
-                        ids.Intent("qual-hybrid-p2-pop"),
-                        order: 2,
-                        QualificationIntentSourceKind.EachGroup,
-                        positionFrom: 2,
-                        positionTo: 2,
-                        destination.Id)
-                ],
-                [.. groups.Select(group => group.Id)]),
-            clock);
-    }
-
-    /// <summary>
     /// Winner→Population authoring while the source stage is still Draft (before cup materialize).
     /// </summary>
     private static void WireWinnerProgressionToPopulationPreMaterialize(
@@ -3129,6 +2584,93 @@ internal static partial class ScenarioOrchestration
             matchIdentityScope: identityScope);
         SeedLifecycle.PrepareAndStart(context, competition, stage, [stage], []);
         return (competition, stage);
+    }
+
+    private static async Task<(Competition Competition, Stage Groups, Stage Champ)> SeedQualFormSixTeamDraftGraphAsync(
+        ScenarioContext context,
+        CancellationToken cancellationToken,
+        string competitionLocalKey = "competition",
+        string groupsStageLocalKey = "stage",
+        string champStageLocalKey = "champ")
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var recipe = new CompetitionRecipe
+        {
+            DisplayName = "Qual Forme → Championnat",
+            Format = RecipeFormat.Groups,
+            TeamCount = 4,
+            GroupCount = 2,
+            PlacesPerGroup = 2,
+            StageName = "Phase de groupes",
+            TeamNames = TeamNameSource.Generated
+        };
+
+        var competition = await CreateCompetitionFromRecipeAsync(
+                context,
+                recipe,
+                cancellationToken,
+                competitionLocalKey: competitionLocalKey)
+            .ConfigureAwait(false);
+        var entries = await RegisterTeamsAsync(
+                context,
+                competition,
+                recipe,
+                countOverride: 6,
+                identityScope: competitionLocalKey,
+                cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+        var groups = ConfigurePrimaryStage(
+            context,
+            competition,
+            recipe,
+            stageLocalKey: groupsStageLocalKey);
+        groups.ReplaceDrawRules(null, context.Clock);
+
+        var ordered = entries.OrderBy(entry => entry.Id.Value).ToList();
+        var groupPool = ordered.Take(4).ToList();
+        var directs = ordered.Skip(4).Take(2).ToList();
+        SeedMaterialization.AssignGroupsRoundRobin(groups, groupPool);
+        AssignRootComposition(groups, groupPool, context.Clock);
+
+        var champ = CreateChampionshipStage(context, competition, champStageLocalKey, "Championnat");
+        AssignRootComposition(champ, directs, context.Clock);
+
+        WireEachGroupQualificationToForm(
+            context.Ids, groups, champ, positionFrom: 1, positionTo: 1, context.Clock);
+
+        return (competition, groups, champ);
+    }
+
+    private static async Task FinishGroupsAndApplyQualFormAsync(
+        ScenarioContext context,
+        Competition competition,
+        Stage groups,
+        Stage champ)
+    {
+        var groupMatches = SeedMaterialization.MaterializeGroupsMatches(context, competition, groups);
+        SeedLifecycle.PrepareAndStartStageOnly(context, competition, groups, [groups, champ], []);
+        PlayMatches(context, competition, groupMatches, count: groupMatches.Count);
+
+        var groupStandings = new Dictionary<GroupId, Standing>();
+        foreach (var group in groups.Groups)
+        {
+            groupStandings[group.Id] = CalculateStanding.Execute(
+                group.EntryIds,
+                groupMatches,
+                groups.Regulation.StandingRules ?? BootstrapRegulation.Standard().StandingRules);
+        }
+
+        ApplyQualification.Execute(
+            groups,
+            overallStanding: null,
+            groupStandings,
+            [groups, champ],
+            context.Clock);
+
+        groups.Complete(context.Clock);
+        await Task.CompletedTask.ConfigureAwait(false);
     }
 
     private static async Task BuildCtrlO3MatS3ChampStageSuspendedAsync(

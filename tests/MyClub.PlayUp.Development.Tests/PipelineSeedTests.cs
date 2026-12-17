@@ -16,6 +16,8 @@ using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;
@@ -206,6 +208,115 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Groups_to_ko_mid_draws_qualified_population_into_quarter_placesAsync()
+    {
+        var (store, _) = await RunAsync(new GroupsToKoMidScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, ko) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Running);
+        groups.Status.Should().Be(StageStatus.Completed);
+        ko.Status.Should().Be(StageStatus.Draft);
+        ko.CompositionEntries.Should().HaveCount(4);
+        ko.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
+        ko.Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
+    }
+
+    [Fact]
+    public async Task Qual_auto_place_mid_places_qualified_without_drawAsync()
+    {
+        var (store, _) = await RunAsync(new QualAutoPlaceMidScenario(), SeedProgress.Prepared);
+
+        var (_, _, quarter) = TwoStages(store);
+        quarter.Status.Should().Be(StageStatus.Draft);
+        quarter.CompositionEntries.Should().HaveCount(4);
+        quarter.Draws.Should().BeEmpty();
+        var occupants = quarter.Slots.Where(slot => slot.EntryId is not null).Select(slot => slot.EntryId!.Value).ToArray();
+        occupants.Should().HaveCount(4).And.OnlyHaveUniqueItems();
+        occupants.Should().BeSubsetOf(quarter.CompositionEntries.Select(entry => entry.EntryId));
+    }
+
+    [Fact]
+    public async Task Qual_hybrid_auto_draw_mid_draws_only_the_runners_upAsync()
+    {
+        var (store, _) = await RunAsync(new QualHybridAutoDrawMidScenario(), SeedProgress.Prepared);
+
+        var (_, _, quarter) = TwoStages(store);
+        quarter.CompositionEntries.Should().HaveCount(4);
+        quarter.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
+        quarter.Draws.Should().ContainSingle(draw =>
+            draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
+        quarter.Draws.Single().Inputs!.Entries.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Prog_auto_place_mid_completes_quarters_and_fills_semisAsync()
+    {
+        var (store, _) = await RunAsync(new ProgAutoPlaceMidScenario(), SeedProgress.Prepared);
+
+        var (_, quarter, semi) = TwoStages(store);
+        quarter.Status.Should().Be(StageStatus.Completed);
+        semi.Status.Should().Be(StageStatus.Draft);
+        semi.CompositionEntries.Should().HaveCount(4);
+        semi.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
+        semi.Draws.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Qual_form_to_champ_mid_records_form_path_resolutionsAsync()
+    {
+        var (store, _) = await RunAsync(new QualFormToChampMidScenario(), SeedProgress.Prepared);
+
+        var (_, groups, champ) = TwoStages(store);
+        groups.Status.Should().Be(StageStatus.Completed);
+        champ.Status.Should().Be(StageStatus.Draft);
+        champ.CompositionEntries.Should().HaveCount(4);
+        champ.FormPathResolutions.Should().HaveCount(2);
+        groups.Regulation.QualificationRules!.Paths.Should().OnlyContain(path => path.Destination.TargetsForm);
+    }
+
+    [Fact]
+    public async Task Qual_form_champ_ready_partial_blocks_materialize_and_startAsync()
+    {
+        var (store, _) = await RunAsync(new QualFormChampReadyPartialScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, champ) = TwoStages(store);
+        champ.Status.Should().Be(StageStatus.Ready);
+        champ.CompositionEntries.Should().HaveCount(2);
+        var hub = StructureViewAssembler.Assemble(competition, [groups, champ]).Stages
+            .Single(stage => stage.StageId == champ.Id.Value);
+        hub.MatchCount.Should().Be(0);
+        hub.Materialize!.CommandEnabled.Should().BeFalse();
+        hub.Materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.PhaseRosterIncomplete);
+        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Qual_form_champ_ready_full_allows_materialize_blocks_startAsync()
+    {
+        var (store, _) = await RunAsync(new QualFormChampReadyFullScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, champ) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+        champ.CompositionEntries.Should().HaveCount(4);
+        var hub = StructureViewAssembler.Assemble(competition, [groups, champ]).Stages
+            .Single(stage => stage.StageId == champ.Id.Value);
+        hub.Materialize!.CommandEnabled.Should().BeTrue();
+        hub.Materialize.DeterminedCount.Should().Be(6);
+        hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Qual_form_champ_running_has_materialized_matchesAsync()
+    {
+        var (store, _) = await RunAsync(new QualFormChampRunningScenario(), SeedProgress.Prepared);
+
+        var (competition, _, champ) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Running);
+        champ.Status.Should().Be(StageStatus.Running);
+        store.Matches.Count(match => match.StageId == champ.Id).Should().Be(6);
+    }
+
+    [Fact]
     public async Task Draft_empty_is_a_bare_draftAsync()
     {
         var (store, _) = await RunAsync(new DraftEmptyScenario(), SeedProgress.Prepared);
@@ -306,6 +417,16 @@ public sealed class PipelineSeedTests
                     $"{names[match.HomeEntryId!.Value]}-{names[match.AwayEntryId!.Value]}:{match.Status}:{match.Result}")
                 .Order(StringComparer.Ordinal);
         }
+    }
+
+    private static (Competition Competition, Stage First, Stage Second) TwoStages(InMemoryPlayUpStore store)
+    {
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.StageIds.Should().HaveCount(2);
+        return (
+            competition,
+            store.AllStages.Single(stage => stage.Id == competition.StageIds[0]),
+            store.AllStages.Single(stage => stage.Id == competition.StageIds[1]));
     }
 
     private static async Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(

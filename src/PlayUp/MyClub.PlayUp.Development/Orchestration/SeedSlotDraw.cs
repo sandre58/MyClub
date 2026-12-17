@@ -135,48 +135,6 @@ internal static class SeedSlotDraw
         RecordAndApplySlotDraw(context, stage, pool, slotKeys);
     }
 
-    /// <summary>
-    /// Case 7: Slot Draw only for vacant Places from Population members not already occupying a Place.
-    /// Auto-fed Places stay untouched; Occupants ⊆ Population remains.
-    /// </summary>
-    internal static void PlaceRemainingPopulationIntoEmptySlotsViaDraw(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(competition);
-        ArgumentNullException.ThrowIfNull(stage);
-
-        var occupiedEntryIds = stage.Slots
-            .SelectMany(slot => slot.EntryId is { } entryId ? [entryId] : Array.Empty<EntryId>())
-            .ToHashSet();
-        var emptySlotKeys = stage.Slots
-            .Where(slot => slot.EntryId is null)
-            .Select(slot => slot.SlotKey)
-            .OrderBy(key => key, StringComparer.Ordinal)
-            .ToArray();
-        var remainingPool = stage.CompositionEntries
-            .Select(entry => entry.EntryId)
-            .Where(entryId => !occupiedEntryIds.Contains(entryId))
-            .ToArray();
-
-        if (emptySlotKeys.Length == 0)
-        {
-            return;
-        }
-
-        if (remainingPool.Length != emptySlotKeys.Length)
-        {
-            throw new InvalidOperationException(
-                $"Hybrid draw requires remaining population ({remainingPool.Length}) to match empty slots ({emptySlotKeys.Length}) on '{stage.Name.Value}'.");
-        }
-
-        EngageRandomDrawRules(stage, context.Clock);
-        RecordAndApplySlotDraw(context, stage, remainingPool, emptySlotKeys);
-        _ = competition;
-    }
-
     internal static void RecordAndApplySlotDraw(
         ScenarioContext context,
         Stage stage,
