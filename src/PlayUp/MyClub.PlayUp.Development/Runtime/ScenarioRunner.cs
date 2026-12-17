@@ -28,12 +28,19 @@ public sealed class ScenarioRunner(
     private readonly DatasetCatalog _datasets = datasets ?? throw new ArgumentNullException(nameof(datasets));
 
     /// <summary>
-    /// Runs scenarios in order (no reset). Fail-fast; on failure clears the workspace.
+    /// Runs scenarios in order (no reset). Fail-fast.
     /// </summary>
     /// <param name="specs">Scenario seed specs.</param>
+    /// <param name="resetOnFailure">
+    /// When <see langword="true"/>, clears the workspace on failure. Only safe when the caller started
+    /// from an empty workspace: otherwise a failing scenario would wipe data seeded earlier.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when all scenarios are seeded.</returns>
-    public async Task RunAsync(IEnumerable<SeedSpec> specs, CancellationToken cancellationToken = default)
+    public async Task RunAsync(
+        IEnumerable<SeedSpec> specs,
+        bool resetOnFailure = false,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(specs);
         var items = specs.ToArray();
@@ -45,7 +52,7 @@ public sealed class ScenarioRunner(
                 await ExecuteOneAsync(spec, cancellationToken).ConfigureAwait(false);
             }
         }
-        catch
+        catch when (resetOnFailure)
         {
             await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
             throw;
@@ -63,7 +70,7 @@ public sealed class ScenarioRunner(
         CancellationToken cancellationToken = default)
     {
         await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
-        await RunAsync(specs, cancellationToken).ConfigureAwait(false);
+        await RunAsync(specs, resetOnFailure: true, cancellationToken).ConfigureAwait(false);
     }
 
     private async Task ExecuteOneAsync(SeedSpec spec, CancellationToken cancellationToken)

@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Datasets;
 
 namespace MyClub.PlayUp.Development.Runtime;
@@ -81,4 +82,10 @@ public sealed class ScenarioContext
 
     /// <summary>Gets the seed logo importer (asset path → Media id cache).</summary>
     public SeedLogoImporter Logos { get; }
+
+    /// <summary>
+    /// Gets the product use-case pipeline bound to <see cref="Clock"/> (same path as HTTP).
+    /// Pipeline-first scenarios build their situation through it; see <see cref="Pipeline.CompetitionSeed"/>.
+    /// </summary>
+    public UseCaseExecutor? UseCases { get; init; }
 }

@@ -5,7 +5,9 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Datasets;
 
 namespace MyClub.PlayUp.Development.Runtime;
@@ -48,7 +50,18 @@ internal static class SeedExecution
             ids,
             entropy,
             datasets,
-            logos);
+            logos)
+        {
+            // Same use-case pipeline as HTTP, bound to the scenario's controlled clock.
+            UseCases = new UseCaseExecutor(
+                stages,
+                matches,
+                competitions,
+                unitOfWork,
+                clock,
+                scope.ServiceProvider.GetRequiredService<IMediaReferenceChecker>(),
+                NullLogger<UseCaseExecutor>.Instance)
+        };
 
         await execute(context, cancellationToken).ConfigureAwait(false);
     }

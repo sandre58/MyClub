@@ -143,7 +143,8 @@ if (options.Templates.Count > 0)
 
 if (options.Scenarios.Count > 0)
 {
-    await scenarioRunner.RunAsync(options.Scenarios).ConfigureAwait(false);
+    // Wipe on failure only after --reset: never destroy a workspace the user seeded earlier.
+    await scenarioRunner.RunAsync(options.Scenarios, resetOnFailure: options.Reset).ConfigureAwait(false);
 }
 
 using var scope = provider.CreateScope();

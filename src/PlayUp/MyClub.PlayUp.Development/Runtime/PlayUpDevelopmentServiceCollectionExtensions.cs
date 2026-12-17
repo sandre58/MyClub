@@ -5,7 +5,10 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Datasets;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Development.Templates;
 
@@ -33,6 +36,7 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         services.AddSingleton(options);
         services.AddSingleton(_ => DatasetCatalog.LoadFromAssembly(typeof(DatasetCatalog).Assembly));
         services.AddScoped<SeedLogoImporter>();
+        services.TryAddScoped<IMediaReferenceChecker, SeedMediaReferenceChecker>();
 
         services.AddSingleton<IScenario, EmptyWorkspaceScenario>();
         services.AddSingleton<IScenario, DraftEmptyScenario>();
@@ -96,6 +100,10 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         services.AddSingleton<IScenario, DeferredParticipantsRecetteScenario>();
         services.AddSingleton<IScenario, CascadeReplaceRecetteScenario>();
         services.AddSingleton<IScenario, FreshnessActionsRecetteScenario>();
+
+        // Pipeline-first prototype (UseCaseExecutor only) — see Pipeline/CompetitionSeed.
+        services.AddSingleton<IScenario, PipelineChampionshipScenario>();
+        services.AddSingleton<IScenario, PipelineGroupsScenario>();
         services.AddSingleton(static sp => new ScenarioCatalog(sp.GetServices<IScenario>()));
 
         // Templates = inspired competitions only (datasets / capacity demos). Situations → IScenario.

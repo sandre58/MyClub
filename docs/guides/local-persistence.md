@@ -138,6 +138,15 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 | `structure-materialize-recette` | no | Structure Materialize recette — G1–G3, C1–C3 (Cup 8: partial **slot draw** + SingleLeg TieFormat on C1/C2), R1–R3 |
 | `swiss-8x3` | yes | Swiss 8×3; Matchdays via `GenerateNextRound` |
 | `swiss-ready` | no | Swiss Ready (0 rounds yet) — also Règlement Swiss schematic |
+| `pipeline-championship` / `pipeline-groups` | yes | **Prototype pipeline-first**: championship 8 / groups 2×4 built only through `UseCaseExecutor` (`Pipeline/CompetitionSeed`) |
+
+### Pipeline-first seeds (prototype)
+
+Most scenarios above call Domain / Application functions directly (`ScenarioOrchestration`) and skip the `UseCaseExecutor` guards that HTTP goes through. `pipeline-*` scenarios use `CompetitionSeed`, which only calls product use cases (create, add entries, configure, affectation, prepare, materialize, start, finish match, complete). A seeded state is therefore one the UI can reach.
+
+Trade-offs: each step commits on its own, like a user clicking through the app. Ids come from the product (`Guid.CreateVersion7`), so they change on every run; names, order and scores stay deterministic for a given `--seed`.
+
+On failure, DevRunner wipes the workspace only when `--reset` was passed. Without `--reset`, data seeded earlier is kept and a partial competition may remain.
 
 Multi-stage **templates** `coupe-de-france` and `world-cup` also ignore `:progress` (fixed seed contracts).
 
