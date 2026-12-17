@@ -591,13 +591,24 @@ public sealed class SwissRoundOneSlotFeedTests
     public void Reprise_counts_existing_data_without_writing_it()
     {
         var competition = Competition.Create(new CompetitionName("Reprise"), SampleRegulations.Standard(), _clock);
-        var swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        swiss.SetSwissSettings(new SwissSettings(3, 4));
-        var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
-        swiss.ReplaceAffectationAuthoring([entry], _clock);
-        swiss.AssignEntryToSlot("S1", entry, [swiss]);
+        var directOnly = Stage.Create(competition.Id, new StageName("DirectOnly"), SampleRegulations.Standard(), _clock);
+        directOnly.SetSwissSettings(new SwissSettings(3, 4));
+        var directEntries = Enumerable.Range(0, 4)
+            .Select(index => competition.AddEntry(TeamId.New(), $"D{index}", _clock).Id)
+            .ToArray();
+        directOnly.ReplaceAffectationAuthoring(directEntries, _clock);
+        for (var index = 0; index < directEntries.Length; index++)
+        {
+            directOnly.AssignEntryToSlot($"S{index + 1}", directEntries[index], [directOnly]);
+        }
+
+        directOnly.Prepare(_clock);
+        SwissCaseRoundOne.Materialize(competition, directOnly, _clock, [directOnly]);
         var clearEntry = typeof(Slot).GetMethod("ClearEntry", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-        clearEntry!.Invoke(swiss.FindSlot("S1"), null);
+        clearEntry!.Invoke(directOnly.FindSlot("S1"), null);
+
+        var slotTarget = Stage.Create(competition.Id, new StageName("SlotTarget"), SampleRegulations.Standard(), _clock);
+        slotTarget.SetSwissSettings(new SwissSettings(3));
 
         var running = Stage.Create(competition.Id, new StageName("Running"), SampleRegulations.Standard(), _clock);
         running.SetSwissSettings(new SwissSettings(3, 4));
@@ -624,30 +635,31 @@ public sealed class SwissRoundOneSlotFeedTests
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
-                new QualificationPath(1, QualificationSource.FromGroup(group.Id), new QualificationSelection(SelectionMode.Top, 1), QualificationDestination.ForSlot(swiss.Id, "S1")),
+                new QualificationPath(1, QualificationSource.FromGroup(group.Id), new QualificationSelection(SelectionMode.Top, 1), QualificationDestination.ForSlot(slotTarget.Id, "S1")),
                 new QualificationPath(2, QualificationSource.FromGroup(group.Id), new QualificationSelection(SelectionMode.Top, 2), QualificationDestination.ForSlot(cup.Id, "GONE"))
             ]),
             _clock);
         cup.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath(cup.BracketPairs.Single().PairKey, ProgressionOutcome.Winner, ProgressionDestination.ForForm(swiss.Id))
+                new ProgressionPath(cup.BracketPairs.Single().PairKey, ProgressionOutcome.Winner, ProgressionDestination.ForForm(slotTarget.Id))
             ]),
             _clock,
-            [cup, swiss]);
+            [cup, slotTarget]);
         var bare = Stage.Create(competition.Id, new StageName("Bare"), SampleRegulations.Standard(), _clock);
         bare.SetSwissSettings(new SwissSettings(2));
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
                 .. source.Regulation.QualificationRules!.Paths,
-                new QualificationPath(3, QualificationSource.FromGroup(group.Id), new QualificationSelection(SelectionMode.Top, 1), QualificationDestination.ForPopulation(bare.Id))
+                new QualificationPath(3, QualificationSource.FromGroup(group.Id), new QualificationSelection(SelectionMode.Top, 1), QualificationDestination.ForPopulation(bare.Id)),
+                new QualificationPath(4, QualificationSource.FromGroup(group.Id), new QualificationSelection(SelectionMode.Top, 3), QualificationDestination.ForForm(running.Id))
             ]),
             _clock);
 
         var report = SwissRoundOneReprise.Apply(
         [
-            new SwissRoundOneRepriseCompetition(competition, [swiss, running, cup, source, bare], new Dictionary<StageId, IReadOnlyList<MyClub.PlayUp.Domain.Matches.Match>>())
+            new SwissRoundOneRepriseCompetition(competition, [directOnly, running, cup, source, bare, slotTarget], new Dictionary<StageId, IReadOnlyList<MyClub.PlayUp.Domain.Matches.Match>>())
         ]);
 
         report.DirectAssignmentsWithoutOccupant.Should().Be(1);
@@ -656,7 +668,7 @@ public sealed class SwissRoundOneSlotFeedTests
         report.OrphanCupSlotPaths.Should().Be(1);
         report.ProgressionRelations.Should().Be(1);
         report.NonRootLeftWithoutTeamCount.Should().BeGreaterThan(0);
-        swiss.FindSlot("S1")!.EntryId.Should().BeNull();
+        directOnly.FindSlot("S1")!.EntryId.Should().BeNull();
         bare.SwissSettings!.TeamCount.Should().BeNull();
         running.SwissSettings!.TeamCount.Should().Be(4);
     }

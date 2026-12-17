@@ -226,7 +226,8 @@ public static class SwissRoundOneReprise
 
             if (stage.IsSwiss
                 && stage.Status == StageStatus.Running
-                && stage.SwissSettings?.TeamCount is not null)
+                && stage.SwissSettings?.TeamCount is not null
+                && !StructureStageInboundTopology.IsRootComposition(stage, item.Stages))
             {
                 var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
                 var occupants = stage.Slots
@@ -382,10 +383,7 @@ public static class SwissRoundOneReprise
         IReadOnlyDictionary<string, EntryId>? occupants,
         IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
     {
-        // A stored count that differs from the computed one is left unchanged.
-        // Install would throw and stop the inventory before the report is written.
-        if (stage.SwissSettings?.TeamCount is { } current
-            && (current != teamCount || CasesMatch(stage, teamCount, occupants, fixtureLinks)))
+        if (stage.SwissSettings?.TeamCount is { } current && current == teamCount && CasesMatch(stage, teamCount, occupants, fixtureLinks))
         {
             return false;
         }

@@ -50,11 +50,9 @@ The same pass also counts data it does not rewrite. A non-root Swiss phase that 
 The pass also reports, without writing:
 
 - `directAssignmentsWithoutOccupant` — a direct assignment whose case has no occupant. That case is empty for start.
-- `runningCompositionSlotGaps` — a Swiss phase already in progress whose composition does not match the occupants of its cases (including a composition of N + 1).
+- `runningCompositionSlotGaps` — a non-root Swiss phase already in progress whose composition does not match the occupants of its cases (including a composition of N + 1).
 - `swissSlotPaths` — qualification or progression paths that already target a Swiss case.
 - `orphanCupSlotPaths` — paths that target a Cup case which does not exist.
 - `progressionRelations` — progression paths whose destination is a Swiss phase, including paths that do not name a case.
 
-These counts are the inventory to read before a deployment. The pass does not clear assignments, rewrite composition, or move paths. `runningCompositionSlotGaps` includes a root Swiss phase: the count is the data gap, including a phase whose start still allows a composition larger than its cases.
-
-A phase that already stores a team count keeps that count. When the count computed from the phase differs from the stored one, the pass does not install a new count and does not abort. Installing would throw, and the inventory would not be written.
+These counts are the inventory to read before a deployment. The pass does not clear assignments, rewrite composition, or move paths. A root Swiss whose composition exceeds its round-1 cases is tracked separately (`rootEntriesExceedRoundOne`), not in `runningCompositionSlotGaps`.
