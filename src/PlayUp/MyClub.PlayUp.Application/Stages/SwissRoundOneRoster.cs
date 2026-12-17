@@ -16,7 +16,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Once another phase feeds the Swiss, composition (every status) must match the case occupants
 /// when round 1 is otherwise complete: every entry-round pair is about to have a match, or the phase is ready to start.
 /// A root Swiss keeps today's manual placement, which may start with a composition larger than the filled cases.
-/// Later rounds read the still-active occupants of those cases.
+/// Later rounds of a fed Swiss read the still-active occupants of those cases.
+/// A root Swiss keeps the composition roster, so a larger composition can still produce round 2.
 /// </summary>
 internal static class SwissRoundOneRoster
 {
@@ -65,32 +66,34 @@ internal static class SwissRoundOneRoster
         return composition.SetEquals(occupants);
     }
 
-    public static IReadOnlyList<EntryId> ResolveActiveCaseRoster(Competition competition, Stage stage)
+    public static IReadOnlyList<EntryId> ResolveActiveCaseRoster(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.SwissSettings?.TeamCount is null)
+        if (stage.SwissSettings?.TeamCount is null || IsRoot(stage, competitionStages))
         {
             return ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
         }
 
-        return stage.Slots
-            .Select(slot => slot.EntryId)
-            .Where(entryId => entryId is not null && IsActive(competition, entryId.Value))
-            .Select(entryId => entryId!.Value)
-            .ToArray();
+        return ActiveCaseOccupants(competition, stage);
     }
 
-    public static void EnsureLaterRoundDefense(Competition competition, Stage stage)
+    public static void EnsureLaterRoundDefense(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage>? competitionStages = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.SwissSettings?.TeamCount is null)
+        if (stage.SwissSettings?.TeamCount is null || IsRoot(stage, competitionStages))
         {
             return;
         }
 
-        var fromCases = ResolveActiveCaseRoster(competition, stage).ToHashSet();
+        var fromCases = ActiveCaseOccupants(competition, stage).ToHashSet();
         var fromComposition = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage).ToHashSet();
         if (fromCases.SetEquals(fromComposition))
         {
@@ -101,6 +104,18 @@ internal static class SwissRoundOneRoster
             "Swiss round 2 roster must be the still-active occupants of the round-1 cases.",
             ApplicationErrorCodes.SwissCompositionSlotMismatch);
     }
+
+    private static bool IsRoot(Stage stage, IReadOnlyList<Stage>? competitionStages) =>
+        competitionStages is not null
+        && StructureStageInboundTopology.IsRootComposition(stage, competitionStages);
+
+    private static EntryId[] ActiveCaseOccupants(Competition competition, Stage stage) =>
+    [
+        .. stage.Slots
+            .Select(slot => slot.EntryId)
+            .Where(entryId => entryId is not null && IsActive(competition, entryId.Value))
+            .Select(entryId => entryId!.Value)
+    ];
 
     private static bool IsActive(Competition competition, EntryId entryId)
     {

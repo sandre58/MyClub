@@ -8,10 +8,13 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
+using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
@@ -384,6 +387,184 @@ public sealed class SwissRoundOneSlotFeedTests
     }
 
     [Fact]
+    public void A_root_swiss_with_a_larger_composition_still_generates_round_two()
+    {
+        var competition = CreateCompetition.Execute("Root round 2", _clock);
+        var entries = Enumerable.Range(0, 6).Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id).ToArray();
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(2, 4), competition.Regulation.EntryRules);
+        competition.AddStage(stage.Id, _clock);
+        stage.ReplaceAffectationAuthoring(entries, _clock);
+        for (var i = 0; i < entries.Length; i++)
+        {
+            stage.AddResolvedPopulationEntry(entries[i], _clock);
+        }
+
+        for (var i = 0; i < 4; i++)
+        {
+            stage.AssignEntryToSlot($"S{i + 1}", entries[i], [stage]);
+        }
+
+        stage.Prepare(_clock);
+        competition.Prepare(_clock);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        competition.Start(_clock);
+        stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
+        foreach (var match in roundOne)
+        {
+            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
+        }
+
+        var roundTwo = GenerateNextRound.Execute(competition, stage, roundOne, _clock, [stage]);
+        var players = roundTwo.CreatedMatches
+            .SelectMany(match => new[] { match.HomeEntryId, match.AwayEntryId })
+            .ToHashSet();
+        players.Should().Contain(entries[4]);
+        players.Should().Contain(entries[5]);
+    }
+
+    [Fact]
+    public void Round_two_defense_still_blocks_a_fed_swiss_whose_composition_exceeds_the_cases()
+    {
+        var competition = CreateCompetition.Execute("Fed defense", _clock);
+        var entries = Enumerable.Range(0, 4).Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id).ToArray();
+        var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        stage.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
+        competition.AddStage(stage.Id, _clock);
+        stage.ReplaceAffectationAuthoring(entries.Take(3).ToArray(), _clock);
+        for (var i = 0; i < 3; i++)
+        {
+            stage.AssignEntryToSlot($"S{i + 1}", entries[i], [stage]);
+        }
+
+        stage.AddResolvedPopulationEntry(entries[3], _clock);
+        var source = Stage.Create(competition.Id, new StageName("Groups"), SampleRegulations.Standard(), _clock);
+        var group = source.AddGroup("A", _clock);
+        source.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.FromGroup(group.Id),
+                    new QualificationSelection(SelectionMode.Top, 1),
+                    QualificationDestination.ForForm(stage.Id))
+            ]),
+            _clock);
+
+        var act = () => SwissRoundOneRoster.EnsureLaterRoundDefense(competition, stage, [source, stage]);
+        act.Should().Throw<ApplicationFailureException>().Which.Code.Should().Be(ApplicationErrorCodes.SwissCompositionSlotMismatch);
+    }
+
+    [Fact]
+    public void A_swiss_source_that_extracts_more_than_n_is_over_extraction()
+    {
+        var competition = CreateCompetition.Execute("Extract", _clock);
+        var swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        swiss.SetSwissSettings(new SwissSettings(3, 4));
+        var destination = Stage.Create(competition.Id, new StageName("Next"), SampleRegulations.Standard(), _clock);
+        swiss.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                .. Enumerable.Range(1, 5).Select(position => new QualificationPath(
+                    position,
+                    QualificationSource.Overall(),
+                    new QualificationSelection(SelectionMode.Position, position),
+                    QualificationDestination.ForForm(destination.Id)))
+            ]),
+            _clock);
+
+        var diagnostics = CompetitionFlowAnalyzer.AnalyzeCapacity([swiss, destination]);
+        diagnostics.Should().Contain(diagnostic =>
+            diagnostic.Code == CompetitionFlowAnalyzer.OverExtraction && diagnostic.StageId == swiss.Id.Value);
+        CompetitionFlowAnalyzer.IsPrepareGateIssue(CompetitionFlowAnalyzer.OverExtraction).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Replace_keeps_the_swiss_case_for_a_draw_and_a_direct_assignment()
+    {
+        QualifiedSwiss(out var competition, out var league, out var swiss, out var entries, out var matches);
+        swiss.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Tirage(DrawId.New(), "S1", entries[0]));
+        Promote(matches, entries);
+        CascadeReplace.Execute(
+            competition,
+            swiss.Id,
+            new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
+            [league, swiss],
+            matches,
+            _clock);
+
+        swiss.FindSlot("S1")!.EntryId.Should().Be(entries[1]);
+        swiss.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Tirage);
+        swiss.CompositionEntries.Select(entry => entry.EntryId).Should().Equal(entries[1]);
+
+        QualifiedSwiss(out competition, out league, out swiss, out entries, out matches);
+        swiss.AssignEntryToSlot("S1", entries[0], [league, swiss]);
+        Promote(matches, entries);
+        CascadeReplace.Execute(
+            competition,
+            swiss.Id,
+            new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
+            [league, swiss],
+            matches,
+            _clock);
+
+        swiss.FindSlot("S1")!.EntryId.Should().Be(entries[1]);
+        swiss.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Directe);
+        swiss.CompositionEntries.Select(entry => entry.EntryId).Should().Equal(entries[1]);
+    }
+
+    [Fact]
+    public void Replace_refuses_a_team_that_already_occupies_another_swiss_case()
+    {
+        QualifiedSwiss(out var competition, out var league, out var swiss, out var entries, out var matches);
+        swiss.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Tirage(DrawId.New(), "S1", entries[0]));
+        swiss.AddResolvedPopulationEntry(entries[1], _clock);
+        swiss.AssignEntryToSlot("S2", entries[1], [league, swiss]);
+        Promote(matches, entries);
+
+        var act = () => CascadeReplace.Execute(
+            competition,
+            swiss.Id,
+            new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
+            [league, swiss],
+            matches,
+            _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
+        swiss.FindSlot("S1")!.EntryId.Should().Be(entries[0]);
+        swiss.FindSlot("S2")!.EntryId.Should().Be(entries[1]);
+    }
+
+    [Fact]
+    public void Replace_refuses_a_swiss_case_whose_pair_already_has_a_match()
+    {
+        QualifiedSwiss(out var competition, out var league, out var swiss, out var entries, out var matches);
+        swiss.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Tirage(DrawId.New(), "S1", entries[0]));
+        swiss.AddResolvedPopulationEntry(entries[2], _clock);
+        swiss.AssignEntryToSlot("S2", entries[2], [league, swiss]);
+        PrepareStage.Execute(swiss, [league, swiss], _clock);
+        var created = MaterializeCupFromOccupiedSlots.Execute(
+            competition,
+            swiss,
+            ["P1"],
+            [],
+            _clock,
+            [league, swiss]);
+        Promote(matches, entries);
+
+        var act = () => CascadeReplace.Execute(
+            competition,
+            swiss.Id,
+            new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
+            [league, swiss],
+            [.. matches, .. created.CreatedMatches],
+            _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
+        swiss.FindSlot("S1")!.EntryId.Should().Be(entries[0]);
+    }
+
+    [Fact]
     public void Schematic_exposes_expected_form_teams_and_fed_cases_are_not_placeable()
     {
         var competition = Competition.Create(new CompetitionName("Schematic"), SampleRegulations.Standard(), _clock);
@@ -477,6 +658,60 @@ public sealed class SwissRoundOneSlotFeedTests
         report.NonRootLeftWithoutTeamCount.Should().BeGreaterThan(0);
         swiss.FindSlot("S1")!.EntryId.Should().BeNull();
         bare.SwissSettings!.TeamCount.Should().BeNull();
+        running.SwissSettings!.TeamCount.Should().Be(4);
+    }
+
+    private void QualifiedSwiss(
+        out Competition competition,
+        out Stage league,
+        out Stage swiss,
+        out EntryId[] entries,
+        out List<Match> matches)
+    {
+        competition = CreateCompetition.Execute($"League {Guid.NewGuid():N}", _clock);
+        entries = new EntryId[4];
+        for (var index = 0; index < entries.Length; index++)
+        {
+            entries[index] = AddEntry.Execute(competition, $"T{index}", _clock).Id;
+        }
+
+        Array.Sort(entries, (left, right) => left.Value.CompareTo(right.Value));
+        league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
+        league.AddMatchday(1, _clock);
+        competition.AddStage(league.Id, _clock);
+        swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
+        swiss.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
+        competition.AddStage(swiss.Id, _clock);
+        matches = [];
+        for (var home = 0; home < entries.Length; home++)
+        {
+            for (var away = home + 1; away < entries.Length; away++)
+            {
+                var match = Match.Create(competition.Id, league.Id, entries[home], entries[away], _clock);
+                match.Finish(new MatchResult(ResultType.Played, new Score(entries.Length - home, 0)), _clock);
+                matches.Add(match);
+            }
+        }
+
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!);
+        league.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.Overall(),
+                    new QualificationSelection(SelectionMode.Position, 1),
+                    QualificationDestination.ForForm(swiss.Id))
+            ]),
+            _clock);
+        ApplyQualification.Execute(league, standing, [league, swiss], _clock);
+    }
+
+    private void Promote(IReadOnlyList<Match> matches, EntryId[] entries)
+    {
+        var match = matches.Single(candidate =>
+            candidate.HomeEntryId.Equals(entries[0]) && candidate.AwayEntryId.Equals(entries[1]));
+        match.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 10)), _clock);
     }
 
     private (Stage Source, Group Group, Stage Swiss) GroupsIntoSwiss(int teamCount)

@@ -382,6 +382,8 @@ public static class SwissRoundOneReprise
         IReadOnlyDictionary<string, EntryId>? occupants,
         IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
     {
+        // A stored count that differs from the computed one is left unchanged.
+        // Install would throw and stop the inventory before the report is written.
         if (stage.SwissSettings?.TeamCount is { } current
             && (current != teamCount || CasesMatch(stage, teamCount, occupants, fixtureLinks)))
         {

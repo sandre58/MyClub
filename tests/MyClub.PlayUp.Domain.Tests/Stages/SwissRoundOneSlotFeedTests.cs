@@ -58,6 +58,39 @@ public sealed class SwissRoundOneSlotFeedTests
     }
 
     [Fact]
+    public void A_cup_direct_assignment_without_an_occupant_still_fills_the_pair()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        stage.AddSlot("S1");
+        stage.AddSlot("S2");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "S1", "S2")]);
+        var home = EntryId.New();
+        var away = EntryId.New();
+        stage.ReplaceAffectationAuthoring([home, away], _clock);
+        stage.AssignEntryToSlot("S1", home, [stage]);
+        stage.AssignEntryToSlot("S2", away, [stage]);
+        stage.FindSlot("S1")!.ClearEntry();
+
+        CupEntryRoundStartRules.IsPairPlacementComplete(stage, stage.BracketPairs.Single()).Should().BeTrue();
+    }
+
+    [Fact]
+    public void A_missing_match_snapshot_stays_a_coherence_conflict_while_running()
+    {
+        var (stage, home, away, _, snapshots) = MaterializeOddSwiss();
+        stage.Prepare(_clock);
+        stage.Start(_clock, snapshots);
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        proposed["S1"] = EntryId.New();
+
+        var act = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, proposed, []);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
+        stage.FindSlot("S1")!.EntryId.Should().Be(home);
+        stage.FindSlot("S2")!.EntryId.Should().Be(away);
+    }
+
+    [Fact]
     public void AssignEntryToSlot_refuses_a_swiss_case_fed_by_qualification_or_progression()
     {
         var swiss = CreateSwiss(4);
