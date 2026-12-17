@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -56,31 +56,42 @@ export function StructureCascadeReplaceAction({
   );
   const [played, setPlayed] = useState<CascadePlayedMatch[]>([]);
   const [versionToken, setVersionToken] = useState<string | null>(null);
-  const [previewBlockCode, setPreviewBlockCode] = useState<string | null>(null);
+  const [previewBlock, setPreviewBlock] = useState<{
+    code: string;
+    stageId: string;
+    status: string | null;
+  } | null>(null);
   const stageId = stage?.stageId ?? '';
   const stageStatus = stage?.status ?? null;
-
-  useEffect(() => {
-    setPreviewBlockCode(null);
-  }, [stageId, stageStatus]);
+  const previewBlockCode =
+    previewBlock?.stageId === stageId && previewBlock.status === stageStatus
+      ? previewBlock.code
+      : null;
 
   const preview = useMutation({
-    mutationFn: (target: StructureResolutionOccupant) =>
-      previewCascadeReplace(stageId, toRequest(target)),
-    onSuccess: (result, target) => {
-      setPreviewBlockCode(null);
-      setOccupant(target);
+    mutationFn: (input: {
+      target: StructureResolutionOccupant;
+      stageId: string;
+      status: string | null;
+    }) => previewCascadeReplace(input.stageId, toRequest(input.target)),
+    onSuccess: (result, input) => {
+      setPreviewBlock(null);
+      setOccupant(input.target);
       setPlayed(result.playedMatches);
       setVersionToken(result.versionToken);
     },
-    onError: (error) => {
+    onError: (error, input) => {
       const code = error instanceof ApiError ? (error.code ?? null) : null;
       if (swissUpstreamCorrection(code, stage)) {
-        setPreviewBlockCode(code);
+        setPreviewBlock({
+          code: code ?? '',
+          stageId: input.stageId,
+          status: input.status,
+        });
         preview.reset();
         return;
       }
-      setPreviewBlockCode(null);
+      setPreviewBlock(null);
       notify.error(resolveLifecycleMutationMessage(t, error));
       preview.reset();
     },
@@ -115,9 +126,13 @@ export function StructureCascadeReplaceAction({
       if (!stage || !isReplayableStale(target)) {
         return;
       }
-      setPreviewBlockCode(null);
+      setPreviewBlock(null);
       confirm.reset();
-      preview.mutate(target);
+      preview.mutate({
+        target,
+        stageId: stage.stageId,
+        status: stage.status ?? null,
+      });
     },
     [confirm, preview, stage],
   );
