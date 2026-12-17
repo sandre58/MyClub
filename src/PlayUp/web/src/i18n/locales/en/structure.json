@@ -936,7 +936,19 @@
     "group": "Group {{name}}",
     "groupWhere": "Group {{name}}",
     "groupWhereIndexed": "Group {{name}}, slot {{index}}",
-    "form": "Organisation"
+    "form": "Organisation",
+    "swissExempt": "{{slot}} · {{exempt}}"
+  },
+  "swissDestination": {
+    "kind": "Form or place",
+    "form": "Form",
+    "formHint": "Teams join the phase, without a case.",
+    "case": "Place",
+    "caseHint": "One case S1…SN, including Exempt when N is odd.",
+    "hint": "A case already placed by hand must be emptied first. A case already fed by a flow can no longer be edited by hand. A resolved path can no longer switch between the form and a place.",
+    "slotManual": "Already placed by hand",
+    "slotFed": "Already fed by a flow",
+    "emptyCases": "No case is available yet."
   },
   "resolution": {
     "freshness": {
@@ -987,6 +999,7 @@
           "action": "Open the rules"
         }
       },
+      "swissRemoveRoundMessage": "Remove round 1 before correcting the upstream phase.",
       "cascadeNotReplaceable": "This place cannot be replaced automatically.",
       "cascadeNotReplaceableHint": "Manual placement remains available.",
       "multiplePlacements": "Placed in several spots: act from the schematic.",

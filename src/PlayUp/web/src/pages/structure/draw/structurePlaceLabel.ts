@@ -176,6 +176,73 @@ export function listLabeledCupPlaces(
   return out;
 }
 
+export type SwissCaseDisabledReason = 'manual' | 'fed';
+
+export type SwissCaseChoice = {
+  slotKey: string;
+  label: string;
+  disabled: boolean;
+  disabledReason: SwissCaseDisabledReason | null;
+};
+
+/** True when a Swiss phase already projects round-1 cases (S1..SN). */
+export function swissDestinationHasCases(
+  schematic: StageSchematic | null | undefined,
+): boolean {
+  if (!schematic || schematic.formatKind !== 'Swiss') return false;
+  return schematic.cases.some(
+    (place) =>
+      place.formPosition.kind === 'CupSlot' &&
+      !!place.formPosition.slotKey?.trim(),
+  );
+}
+
+/**
+ * Every Swiss case, including Exempt and cases a flow already feeds.
+ * A hand-placed case (Direct) and a case fed by another path stay disabled.
+ * Keys already on this draft stay selectable so the path can be kept.
+ */
+export function listSwissCaseChoices(
+  schematic: StageSchematic | null | undefined,
+  t: DynamicTranslate,
+  keptSlotKeys: ReadonlySet<string>,
+): SwissCaseChoice[] {
+  if (!schematic || schematic.formatKind !== 'Swiss') return [];
+  const out: SwissCaseChoice[] = [];
+  const seen = new Set<string>();
+  for (const place of schematic.cases) {
+    if (place.formPosition.kind !== 'CupSlot') continue;
+    const slotKey = place.formPosition.slotKey?.trim();
+    if (!slotKey || seen.has(slotKey)) continue;
+    seen.add(slotKey);
+    const feed = place.feedOrigin?.kind;
+    const manual = feed === 'Direct';
+    const fed =
+      (feed === 'Qualification' || feed === 'Progression') &&
+      !keptSlotKeys.has(slotKey);
+    const chrome = placeChromeLabel(place.formPosition) ?? slotKey;
+    const exempt = place.formPosition.roundName?.trim() === 'Exempt';
+    out.push({
+      slotKey,
+      label: exempt
+        ? t('place.swissExempt', {
+            slot: chrome,
+            exempt: t('fiche.swissNextRoundPreview.bye'),
+          })
+        : chrome,
+      disabled: manual || fed,
+      disabledReason: manual ? 'manual' : fed ? 'fed' : null,
+    });
+  }
+  out.sort((left, right) =>
+    left.slotKey.localeCompare(right.slotKey, undefined, {
+      numeric: true,
+      sensitivity: 'base',
+    }),
+  );
+  return out;
+}
+
 /**
  * Place picker options for the destination schematic.
  * Cup → SlotKeys; Groups → groupId; Champ/Swiss → single Form option.

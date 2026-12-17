@@ -2027,3 +2027,77 @@ async function readFirstTwoLegFixture(
     leg1HomeEntryId: leg1Body.home.entryId,
   };
 }
+
+export type SwissCaseFeedCompetition = {
+  competitionId: string;
+  sourceId: string;
+  swissId: string;
+  cupId: string;
+  alphaId: string;
+  alphaName: string;
+};
+
+/** Isolated championship + odd Swiss (S3 Exempt) + cup, for slot-feed UI. */
+export async function createSwissCaseFeedCompetition(
+  request: APIRequestContext,
+): Promise<SwissCaseFeedCompetition> {
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const alphaName = `Alpha ${suffix}`;
+  const competitionId = await postId(request, '/competitions', {
+    name: `Cases suisses ${suffix}`,
+  });
+  const alphaId = await addNamedEntry(request, competitionId, alphaName);
+  const betaId = await addNamedEntry(request, competitionId, `Beta ${suffix}`);
+  const sourceId = await postId(
+    request,
+    `/competitions/${competitionId}/stages`,
+    {
+      format: 'Championship',
+      name: 'Source',
+      matchGenerationFormat: 'SingleRoundRobin',
+    },
+  );
+  // Cup sits before Swiss so a progression path has a downstream Swiss phase.
+  const cupId = await postId(request, `/competitions/${competitionId}/stages`, {
+    format: 'Cup',
+    name: 'Coupe',
+    bracketSize: 2,
+  });
+  const swissId = await postId(
+    request,
+    `/competitions/${competitionId}/stages`,
+    {
+      format: 'Swiss',
+      name: 'Suisse',
+      swissRoundCount: 2,
+      swissTeamCount: 3,
+    },
+  );
+  await sendOk(request, 'PUT', `/stages/${sourceId}/affectation`, {
+    entryIds: [alphaId, betaId],
+  });
+  return { competitionId, sourceId, swissId, cupId, alphaId, alphaName };
+}
+
+/** Play the source match so the named entry is first, then apply qualification. */
+export async function playSourceAndApplyQualification(
+  request: APIRequestContext,
+  competitionId: string,
+  sourceId: string,
+  winnerEntryId: string,
+): Promise<void> {
+  await sendOk(request, 'POST', `/stages/${sourceId}/prepare`);
+  await sendOk(request, 'POST', `/competitions/${competitionId}/prepare`);
+  await sendOk(request, 'POST', `/stages/${sourceId}/matches/materialize`);
+  await sendOk(request, 'POST', `/stages/${sourceId}/start`);
+  await sendOk(request, 'POST', `/competitions/${competitionId}/start`);
+  const match = await readStageMatch(request, sourceId);
+  const winnerAtHome = match.homeEntryId === winnerEntryId;
+  await sendOk(request, 'POST', `/matches/${match.matchId}/start`);
+  await sendOk(request, 'POST', `/matches/${match.matchId}/finish`, {
+    type: 'Played',
+    homeGoals: winnerAtHome ? 2 : 0,
+    awayGoals: winnerAtHome ? 0 : 2,
+  });
+  await sendOk(request, 'POST', `/stages/${sourceId}/qualification/apply`);
+}

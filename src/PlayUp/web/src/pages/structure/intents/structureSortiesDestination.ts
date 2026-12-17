@@ -130,6 +130,48 @@ export function normalizeFormOnlyDestinationDraft<
   return applyDestinationToDraft(draft, draft.destinationStageId, formatKind);
 }
 
+export type SwissDestinationGrain = 'form' | 'case';
+
+/**
+ * Swiss with cases: the organizer picks Form or a precise case.
+ * A new destination stays on Form until that choice; nothing converts it.
+ */
+export function swissDestinationGrain(
+  draft: SortiesDestinationFields,
+): SwissDestinationGrain {
+  if (
+    draft.targetKind === 'place' &&
+    !draft.destinationForm &&
+    draft.destinationGroupIds.length === 0
+  ) {
+    return 'case';
+  }
+  return 'form';
+}
+
+/** Explicit Form ↔ case switch. Does not run on open or on save. */
+export function applySwissDestinationGrain<T extends SortiesDestinationFields>(
+  draft: T,
+  grain: SwissDestinationGrain,
+): T {
+  if (grain === 'form') {
+    return {
+      ...draft,
+      targetKind: 'place',
+      destinationForm: true,
+      destinationSlotKeys: [],
+      destinationGroupIds: [],
+    };
+  }
+  return {
+    ...draft,
+    targetKind: 'place',
+    destinationForm: false,
+    destinationSlotKeys: [],
+    destinationGroupIds: [],
+  };
+}
+
 /** Whether UI should show Population | Place tiles for this destination format. */
 export function showsPopulationPlaceChoice(
   formatKind: StructureFormatKind | string | null | undefined,

@@ -567,6 +567,35 @@
   min-width: 0;
 }
 
+.regulation-schematic__swiss-expected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: 0;
+}
+
+.regulation-schematic__swiss-expected-title {
+  margin: 0;
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.regulation-schematic__swiss-expected-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.regulation-schematic__swiss-expected-item {
+  font-size: var(--text-meta);
+  color: var(--color-text-secondary);
+}
+
 /* -- Cup: HTML slots + SVG wires sharing pixel geometry -- */
 .regulation-schematic--cup {
   align-items: center;
