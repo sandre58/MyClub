@@ -112,6 +112,29 @@ internal static class PhaseFlowSeeds
     }
 
     /// <summary>
+    /// 6 teams: 4 in groups 2×2, 2 entered directly in a championship stage fed by each group winner
+    /// (form). Everything Draft. Focus: groups.
+    /// </summary>
+    internal static async Task<(CompetitionSeed Seed, StageId Champ)> QualFormGraphAsync(
+        ScenarioContext context,
+        CancellationToken cancellationToken,
+        string name = "Qual Forme → Championnat")
+    {
+        var seed = await CompetitionSeed.CreateAsync(context, name, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(6, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups(2, 2, "Phase de groupes"), cancellationToken).ConfigureAwait(false);
+        var groups = seed.PrimaryStageId!.Value;
+        await seed.AssignEntriesAsync(..4, cancellationToken).ConfigureAwait(false);
+        var champ = await seed.AddStageAsync(StructureIntent.Championship("Championnat"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(champ).AssignEntriesAsync(4.., cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupsToFormAsync(champ, 1, 1, cancellationToken).ConfigureAwait(false);
+        return (seed, champ);
+    }
+
+    /// <summary>
     /// 8 teams in groups 2×4 + QF knockout stage (single leg, penalties) wired by <paramref name="qualify"/>;
     /// groups played to the end and qualification applied. Focus: groups.
     /// </summary>
@@ -143,28 +166,6 @@ internal static class PhaseFlowSeeds
         await seed.PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
         await seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
         return (seed, quarter);
-    }
-
-    /// <summary>
-    /// 6 teams: 4 in groups 2×2, 2 entered directly in a championship stage fed by each group winner
-    /// (form). Everything Draft. Focus: groups.
-    /// </summary>
-    private static async Task<(CompetitionSeed Seed, StageId Champ)> QualFormGraphAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken)
-    {
-        var seed = await CompetitionSeed.CreateAsync(context, "Qual Forme → Championnat", cancellationToken)
-            .ConfigureAwait(false);
-        await seed.AddTeamsAsync(6, cancellationToken).ConfigureAwait(false);
-        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
-        await seed.ConfigureAsync(StructureIntent.Groups(2, 2, "Phase de groupes"), cancellationToken).ConfigureAwait(false);
-        var groups = seed.PrimaryStageId!.Value;
-        await seed.AssignEntriesAsync(..4, cancellationToken).ConfigureAwait(false);
-        var champ = await seed.AddStageAsync(StructureIntent.Championship("Championnat"), cancellationToken)
-            .ConfigureAwait(false);
-        await seed.FocusStage(champ).AssignEntriesAsync(4.., cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(groups).QualifyGroupsToFormAsync(champ, 1, 1, cancellationToken).ConfigureAwait(false);
-        return (seed, champ);
     }
 
     /// <summary>Groups stage only (competition not started): prepare, start, play, apply qualification, complete.</summary>

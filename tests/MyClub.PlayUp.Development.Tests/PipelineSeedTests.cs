@@ -17,6 +17,7 @@ using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -314,6 +315,127 @@ public sealed class PipelineSeedTests
         competition.Status.Should().Be(CompetitionStatus.Running);
         champ.Status.Should().Be(StageStatus.Running);
         store.Matches.Count(match => match.StageId == champ.Id).Should().Be(6);
+    }
+
+    [Theory]
+    [InlineData(typeof(CupDrawPendingScenario), 0, true)]
+    [InlineData(typeof(CupCompositionPartialScenario), 10, false)]
+    [InlineData(typeof(CupCompositionCompleteScenario), 16, true)]
+    public async Task Cup_composition_ladder_stays_draftAsync(Type scenarioType, int composition, bool drawRules)
+    {
+        var (store, _) = await RunAsync((IScenario)Activator.CreateInstance(scenarioType)!, SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+        stage.CompositionEntries.Should().HaveCount(composition);
+        stage.Slots.Should().OnlyContain(slot => slot.EntryId == null);
+        (stage.Regulation.DrawRules is not null).Should().Be(drawRules);
+    }
+
+    [Fact]
+    public async Task Groups_draw_pending_has_pots_and_empty_groupsAsync()
+    {
+        var (store, _) = await RunAsync(new GroupsDrawPendingScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Draft);
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+        stage.CompositionEntries.Should().HaveCount(16);
+        stage.Groups.Should().HaveCount(4).And.OnlyContain(group => group.EntryIds.Count == 0);
+        stage.Regulation.DrawRules!.PotRules.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task Groups_manual_placement_seeds_three_placement_statesAsync()
+    {
+        var (store, _) = await RunAsync(new GroupsManualPlacementScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Should().HaveCount(3);
+        var ready = store.Competitions.Single(c => c.Name.Value.EndsWith("match", StringComparison.Ordinal));
+        ready.Status.Should().Be(CompetitionStatus.Ready);
+        var readyStage = store.AllStages.Single(stage => stage.Id == ready.StageIds[0]);
+        readyStage.Status.Should().Be(StageStatus.Ready);
+        readyStage.Groups.Select(group => group.EntryIds.Count).Should().Equal(3, 4);
+        store.Matches.Should().NotBeEmpty().And.OnlyContain(m => m.StageId == readyStage.Id);
+        store.Competitions.Where(c => c != ready).Should().OnlyContain(c => c.Status == CompetitionStatus.Draft);
+    }
+
+    [Fact]
+    public async Task Championship_structure_draft_has_composition_and_stays_draftAsync()
+    {
+        var (store, _) = await RunAsync(new ChampionshipStructureDraftScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Draft);
+        store.AllStages.Should().ContainSingle().Which.Status.Should().Be(StageStatus.Draft);
+        store.AllStages.Single().CompositionEntries.Should().HaveCount(8);
+        store.Matches.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Flux_qualif_draft_wires_auto_place_intentsAsync()
+    {
+        var (store, _) = await RunAsync(new FluxQualifDraftScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, quarter) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        var rules = groups.Regulation.QualificationRules!;
+        rules.Intents.Should().ContainSingle().Which.DestinationSlotKeys.Should().HaveCount(4);
+        rules.Intents.Should().OnlyContain(intent => !intent.TargetsPopulation);
+        rules.Paths.Should().OnlyContain(path => !path.Destination.TargetsPopulation);
+        quarter.Slots.Should().HaveCount(4);
+    }
+
+    [Fact]
+    public async Task Flux_qual_form_draft_wires_for_form_intentsAsync()
+    {
+        var (store, _) = await RunAsync(new FluxQualFormDraftScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, champ) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        competition.Entries.Should().HaveCount(6);
+        groups.Groups.Should().HaveCount(2);
+        groups.Regulation.QualificationRules!.Intents.Should().ContainSingle(intent => intent.TargetsForm);
+        groups.Regulation.QualificationRules.Paths.Should().HaveCount(2)
+            .And.OnlyContain(path => path.Destination.TargetsForm);
+        champ.CompositionEntries.Should().HaveCount(2);
+        champ.FormPathResolutions.Should().BeEmpty();
+        champ.Slots.Should().BeEmpty();
+        champ.Groups.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Flux_prog_group_draft_wires_for_group_progressionAsync()
+    {
+        var (store, _) = await RunAsync(new FluxProgGroupDraftScenario(), SeedProgress.Prepared);
+
+        var (competition, semi, groups) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        groups.Groups.Should().HaveCount(2);
+        semi.Regulation.ProgressionRules!.Paths.Should().HaveCount(2).And.OnlyContain(path =>
+            path.Destination.TargetsGroup && path.Outcome == ProgressionOutcome.Winner);
+        groups.CompositionEntries.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData(typeof(FluxProgPlacementDraftScenario), 3)]
+    [InlineData(typeof(FluxEmptyRelationsDraftScenario), 2)]
+    [InlineData(typeof(FluxFullGraphDraftScenario), 4)]
+    public async Task Flux_draft_graphs_stay_draftAsync(Type scenarioType, int stageCount)
+    {
+        var (store, _) = await RunAsync((IScenario)Activator.CreateInstance(scenarioType)!, SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        competition.StageIds.Should().HaveCount(stageCount);
+        store.AllStages.Should().OnlyContain(stage => stage.Status == StageStatus.Draft);
+        if (stageCount > 2)
+        {
+            var awards = store.AllStages
+                .Where(stage => stage.Regulation.PlacementAwardRules is not null)
+                .SelectMany(stage => stage.Regulation.PlacementAwardRules!.Paths)
+                .Select(path => path.Rank);
+            awards.Should().BeEquivalentTo([1, 2, 3, 4]);
+        }
     }
 
     [Fact]

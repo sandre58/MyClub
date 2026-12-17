@@ -346,19 +346,4 @@ internal static class SeedLifecycle
             context.Clock);
         StartStage.ExecuteForLoadedMatches(stage, context.Clock, stageMatches);
     }
-
-    /// <summary>
-    /// Registers materialized matches on the situation so Start can pass participant snapshots.
-    /// </summary>
-    internal static void RegisterMaterializedMatches(
-        TestCompetition situation,
-        IEnumerable<Match> matches)
-    {
-        ArgumentNullException.ThrowIfNull(situation);
-        ArgumentNullException.ThrowIfNull(matches);
-        foreach (var match in matches)
-        {
-            situation.TrackMatch(match);
-        }
-    }
 }

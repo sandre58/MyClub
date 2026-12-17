@@ -231,10 +231,7 @@ public sealed class CompetitionSeed
     public async Task<CompetitionSeed> AssignEntriesAsync(Range registrations, CancellationToken cancellationToken = default)
     {
         var stageId = RequireStage();
-        var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
-        Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageAffectationAuthoringAsync(stageId, entryIds, cancellationToken)
-            .ConfigureAwait(false);
+        var entryIds = await AffectAsync(registrations, cancellationToken).ConfigureAwait(false);
 
         var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
         if (IsCup(stage))
@@ -251,6 +248,36 @@ public sealed class CompetitionSeed
                 .ConfigureAwait(false);
         }
 
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the current stage's affectation (composition) to the active entries in
+    /// <paramref name="registrations"/>, without placing them on groups or places.
+    /// </summary>
+    /// <param name="registrations">Range over active entries in registration order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> AffectEntriesAsync(Range registrations, CancellationToken cancellationToken = default)
+    {
+        await AffectAsync(registrations, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Places the given active entries (registration order) in one group of the current stage.</summary>
+    /// <param name="groupIndex">Group index, groups ordered by name.</param>
+    /// <param name="registrations">Range over active entries in registration order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlaceInGroupAsync(
+        int groupIndex,
+        Range registrations,
+        CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var group = stage.Groups.OrderBy(g => g.Name, StringComparer.Ordinal).ElementAt(groupIndex);
+        var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
+        await _useCases.AssignEntriesToGroupAsync(stage.Id, group.Id, entryIds, cancellationToken).ConfigureAwait(false);
         return this;
     }
 
@@ -367,25 +394,70 @@ public sealed class CompetitionSeed
     /// <param name="destinationStageId">Knockout stage whose places receive the winners.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
-    public async Task<CompetitionSeed> SendWinnersToAsync(
+    public Task<CompetitionSeed> SendWinnersToAsync(
         StageId destinationStageId,
+        CancellationToken cancellationToken = default) =>
+        RouteAsync([(ProgressionOutcome.Winner, destinationStageId)], cancellationToken);
+
+    /// <summary>
+    /// Replaces the current stage's progression (<c>ReplaceStageProgressionIntents</c>): each outcome of
+    /// the first round goes to a destination stage, on its places (knockout) or into its groups.
+    /// </summary>
+    /// <param name="routes">Outcome → destination stage, in order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> RouteAsync(
+        IReadOnlyList<(ProgressionOutcome Outcome, StageId Destination)> routes,
         CancellationToken cancellationToken = default)
     {
         var source = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
-        var destination = await _context.Stages.GetByIdForUpdateAsync(destinationStageId, cancellationToken)
-                              .ConfigureAwait(false)
-                          ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
-        var slotKeys = destination.PlaceableSlotKeys.Order(StringComparer.Ordinal).ToArray();
-        await _useCases.ReplaceStageProgressionIntentsAsync(
-                source.Id,
+        var intents = new List<ProgressionIntentSpec>();
+        foreach (var (outcome, destinationStageId) in routes)
+        {
+            var destination = await _context.Stages.GetByIdForUpdateAsync(destinationStageId, cancellationToken)
+                                  .ConfigureAwait(false)
+                              ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
+            var toGroups = destination.Groups.Count > 0;
+            string[]? slotKeys = toGroups ? null : [.. destination.PlaceableSlotKeys.Order(StringComparer.Ordinal)];
+            GroupId[]? groupIds = toGroups
+                ? [.. destination.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id)]
+                : null;
+            intents.Add(
+                new ProgressionIntentSpec(
+                    IntentId: null,
+                    Order: intents.Count + 1,
+                    source.Rounds[0].Id,
+                    outcome,
+                    destinationStageId,
+                    DestinationSlotKeys: slotKeys,
+                    DestinationGroupIds: groupIds));
+        }
+
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceStageProgressionIntentsAsync(source.Id, intents, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Final placement (Attribution) of the current single-pair stage: winner and loser of its pair take
+    /// <paramref name="winnerRank"/> and <paramref name="loserRank"/> (<c>ReplaceStagePlacementAwardRules</c>).
+    /// </summary>
+    /// <param name="winnerRank">Rank awarded to the winner.</param>
+    /// <param name="loserRank">Rank awarded to the loser.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> AwardPlacesAsync(
+        int winnerRank,
+        int loserRank,
+        CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var pairKey = stage.BracketPairs.Single(pair => !pair.IsThirdPlace).PairKey;
+        await _useCases.ReplaceStagePlacementAwardRulesAsync(
+                stage.Id,
                 [
-                    new ProgressionIntentSpec(
-                        IntentId: null,
-                        Order: 1,
-                        source.Rounds[0].Id,
-                        ProgressionOutcome.Winner,
-                        destinationStageId,
-                        DestinationSlotKeys: slotKeys)
+                    new PlacementAwardPathSpec(pairKey, ProgressionOutcome.Winner, winnerRank),
+                    new PlacementAwardPathSpec(pairKey, ProgressionOutcome.Loser, loserRank)
                 ],
                 cancellationToken)
             .ConfigureAwait(false);
@@ -538,6 +610,20 @@ public sealed class CompetitionSeed
     public async Task<CompetitionSeed> UseRandomDrawRulesAsync(CancellationToken cancellationToken = default)
     {
         await _useCases.ReplaceStageDrawRulesAsync(RequireStage(), new DrawRules(DrawMode.Random), cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Random draw rules with <paramref name="potCount"/> pots (<c>ReplaceStageDrawRules</c>).</summary>
+    /// <param name="potCount">Number of pots.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> UsePotDrawRulesAsync(int potCount, CancellationToken cancellationToken = default)
+    {
+        await _useCases.ReplaceStageDrawRulesAsync(
+                RequireStage(),
+                new DrawRules(DrawMode.Random, potRules: new PotRules(potCount)),
+                cancellationToken)
             .ConfigureAwait(false);
         return this;
     }
@@ -845,6 +931,15 @@ public sealed class CompetitionSeed
                 .OrderBy(pair => pair.PairKey, StringComparer.Ordinal)
                 .Select(pair => (pair.SlotAKey, pair.SlotBKey))
         ];
+    }
+
+    private async Task<EntryId[]> AffectAsync(Range registrations, CancellationToken cancellationToken)
+    {
+        var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceStageAffectationAuthoringAsync(RequireStage(), entryIds, cancellationToken)
+            .ConfigureAwait(false);
+        return entryIds;
     }
 
     private void Tick(TimeSpan delta)

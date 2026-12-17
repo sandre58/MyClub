@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -36,5 +36,5 @@ public sealed class FluxEmptyRelationsDraftScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildFluxEmptyRelationsDraftAsync(context, cancellationToken);
+        DraftSeeds.BuildFluxEmptyRelationsDraftAsync(context, cancellationToken);
 }
