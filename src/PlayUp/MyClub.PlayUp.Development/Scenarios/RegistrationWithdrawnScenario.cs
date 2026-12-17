@@ -4,7 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Application.Competitions;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -15,6 +16,9 @@ namespace MyClub.PlayUp.Development.Scenarios;
 /// </summary>
 public sealed class RegistrationWithdrawnScenario : IScenario
 {
+    /// <summary>Competition display name.</summary>
+    public const string CompetitionName = "Championnat — forfait";
+
     /// <inheritdoc />
     public string Id => "registration-withdrawn";
 
@@ -34,6 +38,17 @@ public sealed class RegistrationWithdrawnScenario : IScenario
     public CompetitionRecipe? Recipe => null;
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildRegistrationWithdrawnAsync(context, cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        var seed = await CompetitionSeed.CreateReadyAsync(
+                context,
+                CompetitionName,
+                teamCount: 8,
+                StructureIntent.Championship("Championnat"),
+                cancellationToken)
+            .ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PlayPercentAsync(50, cancellationToken).ConfigureAwait(false);
+        await seed.WithdrawEntryAsync(registrationIndex: 0, cancellationToken).ConfigureAwait(false);
+    }
 }

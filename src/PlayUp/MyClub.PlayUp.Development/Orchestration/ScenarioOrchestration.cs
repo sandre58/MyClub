@@ -349,41 +349,6 @@ internal static partial class ScenarioOrchestration
     }
 
     /// <summary>
-    /// Championship Running mid-state then one withdrawal (forfait) — Domain allows Withdraw only when Running/Suspended.
-    /// </summary>
-    public static async Task BuildRegistrationWithdrawnAsync(
-        ScenarioContext context,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var recipe = new CompetitionRecipe
-        {
-            DisplayName = "Championnat — forfait",
-            Format = RecipeFormat.Championship,
-            TeamCount = 8,
-            StageName = "Championnat",
-            TeamNames = TeamNameSource.Generated
-        };
-
-        var competition = await CreateCompetitionFromRecipeAsync(context, recipe, cancellationToken)
-            .ConfigureAwait(false);
-        var entries = await RegisterTeamsAsync(context, competition, recipe, cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
-        var stage = ConfigurePrimaryStage(context, competition, recipe);
-        AssignRootComposition(stage, entries, context.Clock);
-        var matches = SeedMaterialization.MaterializeForFormat(context, competition, stage, recipe, entries);
-        SeedLifecycle.PrepareAndStart(context, competition, stage, [stage], []);
-        SeedLifecycle.ApplyProgress(context, competition, stage, matches, SeedProgress.Running);
-
-        var withdrawn = entries.OrderBy(entry => entry.Id.Value).First();
-        competition.WithdrawEntry(withdrawn.Id, context.Clock);
-
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
     /// Case 1 mid-state: Groups 2×4 finished → Top2 → QF population → Slot Draw; KO stays Draft.
     /// Structure UX — root Affectation + inbound Qualif (population) then Draw placement.
     /// WhoFeeds on QF Places = Draw (not Qual). Auto Place / hybrid = dedicated scenarios.

@@ -11,6 +11,7 @@ using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -20,13 +21,15 @@ namespace MyClub.PlayUp.Development.Pipeline;
 /// </summary>
 /// <remarks>
 /// Each step commits on its own, like a user clicking through the app. Identities come from the
-/// product (<c>Guid.CreateVersion7</c>), not from <see cref="DeterministicIdFactory"/>; names, order
-/// and scores stay deterministic through <see cref="ScenarioContext.Entropy"/>.
+/// product (<c>Guid.CreateVersion7</c>), not from <see cref="DeterministicIdFactory"/>. Team names,
+/// counts and the drawn score sequence are stable for a seed; fixtures are not, because the product
+/// orders entries by id when materializing matches.
 /// </remarks>
 public sealed class CompetitionSeed
 {
     private readonly ScenarioContext _context;
     private readonly UseCaseExecutor _useCases;
+    private readonly List<EntryId> _registered = [];
 
     private CompetitionSeed(ScenarioContext context, UseCaseExecutor useCases, CompetitionId id)
     {
@@ -60,6 +63,85 @@ public sealed class CompetitionSeed
         return new CompetitionSeed(context, useCases, new CompetitionId(summary.Id));
     }
 
+    /// <summary>
+    /// Create → teams (+ rosters) → configure → affectation → prepare: the common “Prêt” baseline.
+    /// </summary>
+    /// <param name="context">Scenario context.</param>
+    /// <param name="name">Competition display name.</param>
+    /// <param name="teamCount">Generated teams to register.</param>
+    /// <param name="intent">Primary stage structure.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The seed, competition Ready with matches Scheduled.</returns>
+    public static async Task<CompetitionSeed> CreateReadyAsync(
+        ScenarioContext context,
+        string name,
+        int teamCount,
+        StructureIntent intent,
+        CancellationToken cancellationToken = default)
+    {
+        var seed = await CreateAsync(context, name, cancellationToken).ConfigureAwait(false);
+        await seed.AddTeamsAsync(teamCount, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(intent, cancellationToken).ConfigureAwait(false);
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        return seed;
+    }
+
+    /// <summary>Replaces the regulation (<c>ReplaceRegulation</c>) from the current one.</summary>
+    /// <param name="build">Builds the replacement from the current regulation.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ReplaceRegulationAsync(
+        Func<Regulation, Regulation> build,
+        CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceRegulationAsync(Id, build, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Declares a generated squad (players + staff) on every entry without members
+    /// (one <c>AddDeclaredMember</c> per member).
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> AddRostersAsync(CancellationToken cancellationToken = default)
+    {
+        var entries = await EntriesInRegistrationOrderAsync(cancellationToken).ConfigureAwait(false);
+        for (var teamIndex = 0; teamIndex < entries.Count; teamIndex++)
+        {
+            var entry = entries[teamIndex];
+            if (entry.DeclaredMembers.Count > 0)
+            {
+                continue;
+            }
+
+            foreach (var member in SquadGenerator.ForTeam(teamIndex, entry.DisplayName))
+            {
+                await _useCases.AddDeclaredMemberAsync(Id, entry.Id, member.DisplayName, member.Role, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+        }
+
+        return this;
+    }
+
+    /// <summary>Withdraws (forfait) the entry registered at <paramref name="registrationIndex"/>.</summary>
+    /// <param name="registrationIndex">0-based registration order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> WithdrawEntryAsync(
+        int registrationIndex,
+        CancellationToken cancellationToken = default)
+    {
+        var entries = await EntriesInRegistrationOrderAsync(cancellationToken).ConfigureAwait(false);
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.WithdrawEntryAsync(Id, entries[registrationIndex].Id, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>Registers <paramref name="count"/> generated teams (one <c>AddEntry</c> each).</summary>
     /// <param name="count">Number of teams.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -70,8 +152,12 @@ public sealed class CompetitionSeed
         for (var i = 0; i < count; i++)
         {
             Tick(TimeSpan.FromMinutes(5));
-            await _useCases.AddEntryAsync(Id, TeamNameGenerator.Create(i), cancellationToken: cancellationToken)
+            await _useCases.AddEntryAsync(Id, TeamNameGenerator.Create(_registered.Count), cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
+
+            // Product ids are not ordered within a millisecond: remember registration order explicitly.
+            var competition = await RequireCompetitionAsync(cancellationToken).ConfigureAwait(false);
+            _registered.Add(competition.Entries.Select(entry => entry.Id).Except(_registered).Single());
         }
 
         return this;
@@ -191,6 +277,27 @@ public sealed class CompetitionSeed
         return this;
     }
 
+    /// <summary>Suspends the primary stage then the competition.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> SuspendAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.SuspendStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        await _useCases.SuspendCompetitionAsync(Id, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Archives a completed competition.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ArchiveAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromDays(1));
+        await _useCases.ArchiveCompetitionAsync(Id, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>
     /// Applies <see cref="SeedProgress"/> to a started competition: prepared = 0 %, running = 50 %,
     /// finished = 100 % + completion.
@@ -221,12 +328,24 @@ public sealed class CompetitionSeed
         }
     }
 
-    private async Task<EntryId[]> ActiveEntryIdsAsync(CancellationToken cancellationToken)
+    private async Task<Competition> RequireCompetitionAsync(CancellationToken cancellationToken) =>
+        await _context.Competitions.GetByIdReadOnlyAsync(Id, cancellationToken).ConfigureAwait(false)
+        ?? throw new InvalidOperationException($"Competition '{Id}' not found.");
+
+    private async Task<IReadOnlyList<CompetitionEntry>> EntriesInRegistrationOrderAsync(
+        CancellationToken cancellationToken)
     {
-        var competition = await _context.Competitions.GetByIdReadOnlyAsync(Id, cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidOperationException($"Competition '{Id}' not found.");
-        return [.. competition.Entries.Where(entry => entry.Status == EntryStatus.Active).Select(entry => entry.Id)];
+        var byId = (await RequireCompetitionAsync(cancellationToken).ConfigureAwait(false)).Entries
+            .ToDictionary(entry => entry.Id);
+        return [.. _registered.Select(id => byId[id])];
     }
+
+    private async Task<EntryId[]> ActiveEntryIdsAsync(CancellationToken cancellationToken) =>
+    [
+        .. (await EntriesInRegistrationOrderAsync(cancellationToken).ConfigureAwait(false))
+            .Where(entry => entry.Status == EntryStatus.Active)
+            .Select(entry => entry.Id)
+    ];
 
     private async Task<IReadOnlyList<Match>> StageMatchesAsync(CancellationToken cancellationToken)
     {
@@ -236,11 +355,39 @@ public sealed class CompetitionSeed
         return byStage.TryGetValue(stageId, out var list) ? list : [];
     }
 
-    private async Task<MatchId[]> UnplayedMatchIdsAsync(CancellationToken cancellationToken) =>
-    [
-        .. (await StageMatchesAsync(cancellationToken).ConfigureAwait(false))
-            .Where(match => match.Status != MatchStatus.Finished)
-            .OrderBy(match => match.Id.Value)
-            .Select(match => match.Id)
-    ];
+    /// <summary>
+    /// Unplayed matches in a run-stable order: matchday / round number, then home and away
+    /// registration order. Product match ids are not ordered within a millisecond, so they are not used.
+    /// </summary>
+    private async Task<MatchId[]> UnplayedMatchIdsAsync(CancellationToken cancellationToken)
+    {
+        var stageId = RequireStage();
+        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
+        var slotOf = new Dictionary<MatchId, int>();
+        var number = 0;
+        foreach (var fixtures in stage.Matchdays.OrderBy(matchday => matchday.Number).Select(matchday => matchday.Fixtures)
+                     .Concat(stage.Rounds.Select(round => round.Fixtures)))
+        {
+            number++;
+            foreach (var matchId in fixtures.SelectMany(fixture => fixture.MatchIds))
+            {
+                slotOf.TryAdd(matchId, number);
+            }
+        }
+
+        var registration = _registered.Select((id, index) => (id, index)).ToDictionary(pair => pair.id, pair => pair.index);
+        int Rank(EntryId? entryId) =>
+            entryId is { } id && registration.TryGetValue(id, out var index) ? index : int.MaxValue;
+
+        return
+        [
+            .. (await StageMatchesAsync(cancellationToken).ConfigureAwait(false))
+                .Where(match => match.Status != MatchStatus.Finished)
+                .OrderBy(match => slotOf.GetValueOrDefault(match.Id, int.MaxValue))
+                .ThenBy(match => Rank(match.HomeEntryId))
+                .ThenBy(match => Rank(match.AwayEntryId))
+                .Select(match => match.Id)
+        ];
+    }
 }

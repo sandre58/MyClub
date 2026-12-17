@@ -138,13 +138,15 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 | `structure-materialize-recette` | no | Structure Materialize recette — G1–G3, C1–C3 (Cup 8: partial **slot draw** + SingleLeg TieFormat on C1/C2), R1–R3 |
 | `swiss-8x3` | yes | Swiss 8×3; Matchdays via `GenerateNextRound` |
 | `swiss-ready` | no | Swiss Ready (0 rounds yet) — also Règlement Swiss schematic |
-| `pipeline-championship` / `pipeline-groups` | yes | **Prototype pipeline-first**: championship 8 / groups 2×4 built only through `UseCaseExecutor` (`Pipeline/CompetitionSeed`) |
+| `pipeline-groups` | yes | **Pipeline-first pilot**: groups 2×4 built only through `UseCaseExecutor`, until `groups` itself migrates |
 
-### Pipeline-first seeds (prototype)
+### Pipeline-first seeds
 
-Most scenarios above call Domain / Application functions directly (`ScenarioOrchestration`) and skip the `UseCaseExecutor` guards that HTTP goes through. `pipeline-*` scenarios use `CompetitionSeed`, which only calls product use cases (create, add entries, configure, affectation, prepare, materialize, start, finish match, complete). A seeded state is therefore one the UI can reach.
+Most scenarios above call Domain / Application functions directly (`ScenarioOrchestration`) and skip the `UseCaseExecutor` guards that HTTP goes through. Pipeline-first scenarios use `Pipeline/CompetitionSeed`, which only calls product use cases (create, regulation, entries, rosters, configure, affectation, prepare, materialize, start, finish match, withdraw, suspend, complete, archive). A seeded state is therefore one the UI can reach.
 
-Trade-offs: each step commits on its own, like a user clicking through the app. Ids come from the product (`Guid.CreateVersion7`), so they change on every run; names, order and scores stay deterministic for a given `--seed`.
+Migrated so far: `draft-empty`, `registration-open`, `registration-withdrawn`, `championship` (all progress values), `championship-ready`, `championship-archived`, `groups-suspended`, plus the `pipeline-groups` pilot. Not yet covered by the builder: match sheets, goals and cards on played matches, kickoffs, dataset names and logos, draws, multi-stage flows and Swiss — the corresponding scenarios still use `ScenarioOrchestration`.
+
+Trade-offs: each step commits on its own, like a user clicking through the app. Ids come from the product (`Guid.CreateVersion7`), so they change on every run. Team names, counts and the drawn score sequence stay stable for a given `--seed`, but fixtures (who plays whom, on which matchday) do not: the product orders entries by id when materializing matches. Find seeded data by name, not by id.
 
 On failure, DevRunner wipes the workspace only when `--reset` was passed. Without `--reset`, data seeded earlier is kept and a partial competition may remain.
 

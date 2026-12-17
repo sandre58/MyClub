@@ -102,7 +102,6 @@ public static class PlayUpDevelopmentServiceCollectionExtensions
         services.AddSingleton<IScenario, FreshnessActionsRecetteScenario>();
 
         // Pipeline-first prototype (UseCaseExecutor only) — see Pipeline/CompetitionSeed.
-        services.AddSingleton<IScenario, PipelineChampionshipScenario>();
         services.AddSingleton<IScenario, PipelineGroupsScenario>();
         services.AddSingleton(static sp => new ScenarioCatalog(sp.GetServices<IScenario>()));
 
