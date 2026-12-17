@@ -136,6 +136,8 @@
     "SwissRoundAlreadyGenerated": "This round already exists. Reload the preview if you meant to replay it.",
     "SwissRoundOneRequiresCaseMaterialization": "Place the teams in the phase cases, then create the round 1 matches (create the matches from the cases).",
     "SwissPairIncomplete": "Complete both slots in the pair before creating its match.",
+    "SwissCompositionSlotMismatch": "The composition does not match the teams in the cases.",
+    "SwissFormPathOccupiesSlot": "The team of this path already occupies a case. Clear the case before applying the path again.",
     "SwissRoundOneRemovalBlockedRunning": "Round 1 cannot be removed while the phase is running. Cancel the start (revert to ready), then remove the round.",
     "TieFormatRequired": "A tie format (TieFormat) is required."
   },
@@ -301,6 +303,8 @@
     "StructureLocked": "The structure is locked.",
     "SwissByeInvalid": "The bye assignment is invalid.",
     "SwissPairingInvalid": "The pairing request is invalid.",
+    "SwissResolvedDestinationLocked": "A resolved path can no longer switch between the form and a case.",
+    "SwissRoundOnePlayed": "Upstream correction is impossible: round 1 has been played.",
     "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase."
   },
   "Standing": {

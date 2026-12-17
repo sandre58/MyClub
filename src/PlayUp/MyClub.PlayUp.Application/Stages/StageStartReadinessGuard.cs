@@ -50,7 +50,7 @@ internal static class StageStartReadinessGuard
         ArgumentNullException.ThrowIfNull(matchSummaries);
         if (stage.IsSwiss)
         {
-            EnsureSwissEntryCasesReady(stage);
+            EnsureSwissEntryCasesReady(stage, competitionStages);
             StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
             return;
         }
@@ -213,6 +213,11 @@ internal static class StageStartReadinessGuard
                 return DisabledUnmaterializedConfrontations;
             }
 
+            if (!SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages))
+            {
+                return ApplicationErrorCodes.SwissCompositionSlotMismatch;
+            }
+
             return null;
         }
 
@@ -354,7 +359,7 @@ internal static class StageStartReadinessGuard
                && !home.Equals(away);
     }
 
-    private static void EnsureSwissEntryCasesReady(Stage stage)
+    private static void EnsureSwissEntryCasesReady(Stage stage, IReadOnlyList<Stage> competitionStages)
     {
         if (stage.SwissSettings?.TeamCount is null)
         {
@@ -381,6 +386,8 @@ internal static class StageStartReadinessGuard
                     ApplicationErrorCodes.StartBlockedUnmaterialized);
             }
         }
+
+        SwissRoundOneRoster.EnsureCompositionMatchesSlotOccupants(stage, competitionStages);
     }
 
     private static void EnsureCupEntryRoundReadyForStart(

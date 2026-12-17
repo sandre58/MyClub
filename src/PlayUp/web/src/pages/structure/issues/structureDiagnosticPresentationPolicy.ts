@@ -106,7 +106,11 @@ function resolveMatrixCell(
     return 'danger';
   }
 
-  if (code === 'OverCapacityEdge' || code === 'ExpectedRankUnreachable') {
+  if (
+    code === 'OverCapacityEdge' ||
+    code === 'ExpectedRankUnreachable' ||
+    code === 'SameSourcePair'
+  ) {
     return 'attention';
   }
 

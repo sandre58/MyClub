@@ -172,6 +172,8 @@ public static class ApplyQualification
             }
 
             var destination = ResolveCanonicalStage(path.Destination.StageId, competitionStages);
+            var destinationSnapshots = MaterializedParticipantSnapshots.FromMatches(
+                coherenceMatches.Where(match => match.StageId.Equals(destination.Id)));
 
             // Population + Form: AddResolvedPopulationEntry materializes Composition once.
             // Form retains Placement intent on Path for WhoFeeds — no second Composition write.
@@ -180,16 +182,31 @@ public static class ApplyQualification
                 path,
                 standing,
                 instruction.EntryId);
-            destination.AddResolvedPopulationEntry(instruction.EntryId, clock, provenance);
+            string? formFingerprint = null;
+            EntryId? previousFormWitness = null;
             if (path.Destination.TargetsForm || path.Destination.TargetsPopulation)
             {
-                destination.RecordFormPathResolution(
-                    FormPathResolutionKey.FromQualification(canonicalSource.Id, path),
+                formFingerprint = FormPathResolutionKey.FromQualification(canonicalSource.Id, path);
+                SwissFormPathReapply.Ensure(
+                    destination,
+                    formFingerprint,
+                    instruction.EntryId,
+                    destinationSnapshots);
+                previousFormWitness = SwissFormPathReapply.PreviousUnplacedWitness(
+                    destination,
+                    formFingerprint,
                     instruction.EntryId);
             }
 
-            var destinationSnapshots = MaterializedParticipantSnapshots.FromMatches(
-                coherenceMatches.Where(match => match.StageId.Equals(destination.Id)));
+            destination.AddResolvedPopulationEntry(instruction.EntryId, clock, provenance);
+            if (formFingerprint is not null)
+            {
+                destination.RecordFormPathResolution(formFingerprint, instruction.EntryId);
+                if (previousFormWitness is { } previous && !previous.Equals(instruction.EntryId))
+                {
+                    destination.RemoveResolvedPopulationEntry(previous, clock, destinationSnapshots);
+                }
+            }
 
             if (path.Destination.TargetsGroup)
             {

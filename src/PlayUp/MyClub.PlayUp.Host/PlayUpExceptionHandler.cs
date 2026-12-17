@@ -231,6 +231,12 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Entry rules invalid", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.MediaNotFound } application =>
                 (StatusCodes.Status400BadRequest, "Media not found", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.OverCapacityEdge } application =>
+                (StatusCodes.Status409Conflict, "Inbound volume exceeds capacity", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissCompositionSlotMismatch } application =>
+                (StatusCodes.Status409Conflict, "Swiss composition does not match the cases", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.SwissFormPathOccupiesSlot } application =>
+                (StatusCodes.Status409Conflict, "Form path team still occupies a case", application.Code),
             ApplicationFailureException application =>
                 (StatusCodes.Status400BadRequest, "Application failure", application.Code),
             DomainException domain =>
