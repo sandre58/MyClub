@@ -41,7 +41,9 @@ import {
   areProgressionPlacesLabeled,
   listLabeledPlaces,
   placeGrainForFormat,
+  swissDestinationHasCases,
 } from '../draw/structurePlaceLabel';
+import { SwissCaseDestinationChoice } from './SwissCaseDestinationChoice';
 import { expectedPopulationWithProgDraft } from '../composition/structurePopulationVolume';
 import {
   expandContribution,
@@ -49,9 +51,11 @@ import {
   fillEmptyPlaceSlotKeys,
   resizeDestinationSlotKeys,
   applyDestinationToDraft,
+  applySwissDestinationGrain,
   applyTargetKindToDraft,
   isFormOnlyDestination,
   showsPopulationPlaceChoice,
+  swissDestinationGrain,
   type ProgIntentDraft,
   type ProgTargetKind,
 } from './structureProgressionDraft';
@@ -154,7 +158,9 @@ export function StructureProgressionIntentEditor({
   const destSchematicQuery = useQuery({
     queryKey: queryKeys.stages.schematic(destStageId),
     queryFn: () => fetchStageSchematic(destStageId),
-    enabled: draft.targetKind === 'place' && !formOnly && !!destStageId,
+    enabled:
+      !!destStageId &&
+      ((draft.targetKind === 'place' && !formOnly) || destFormat === 'Swiss'),
   });
   const placesLabeled =
     formOnly || areProgressionPlacesLabeled(destSchematicQuery.data);
@@ -228,6 +234,22 @@ export function StructureProgressionIntentEditor({
       destinationForm: false,
       destinationSlotKeys: placeGrain === 'slot' ? aligned : [],
       destinationGroupIds: placeGrain === 'group' ? aligned : [],
+    });
+  }
+
+  const swissChooser =
+    destFormat === 'Swiss' &&
+    !!destStageId &&
+    ((destPeer?.slotCount ?? 0) > 0 ||
+      swissDestinationHasCases(destSchematicQuery.data));
+
+  function applySwissSlotKeys(next: string[]) {
+    onChange({
+      ...draft,
+      targetKind: 'place',
+      destinationForm: false,
+      destinationSlotKeys: resizeDestinationSlotKeys(next, expandRows.length),
+      destinationGroupIds: [],
     });
   }
 
@@ -468,6 +490,26 @@ export function StructureProgressionIntentEditor({
                   }}
                 />
               </div>
+            ) : null}
+
+            {swissChooser ? (
+              <SwissCaseDestinationChoice
+                grain={swissDestinationGrain(draft)}
+                onGrain={(grain) =>
+                  onChange(applySwissDestinationGrain(draft, grain))
+                }
+                rows={expandRows.map((row) => ({
+                  key: row.key,
+                  label: row.aria,
+                }))}
+                slotKeys={draft.destinationSlotKeys}
+                onSlotKeys={applySwissSlotKeys}
+                loading={
+                  destSchematicQuery.isLoading && !destSchematicQuery.data
+                }
+                schematic={destSchematicQuery.data}
+                copy="progression"
+              />
             ) : null}
 
             {draft.targetKind === 'place' &&

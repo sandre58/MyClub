@@ -133,7 +133,8 @@ import {
 } from '../draw/manualGroupPlacementUi';
 import {
   listCupManualPlaces,
-  listCupManualPlacementMenuItems,
+  listManualPlacementMenuItemsForFormat,
+  listManualPlacesForFormat,
 } from '../draw/manualPlacementUi';
 import { TeamCrest } from '../../../playup-ui/TeamCrest';
 import '../../regulation/regulation-shared.css';
@@ -548,7 +549,8 @@ export function StructurePhaseFiche({
       );
     }
     if (stage.formatKind === 'Cup' || stage.formatKind === 'Swiss') {
-      const cupItems = listCupManualPlacementMenuItems(
+      const formatKind = stage.formatKind;
+      const cupItems = listManualPlacementMenuItemsForFormat(
         cases,
         data.stages,
         data.participants.entries,
@@ -562,17 +564,15 @@ export function StructurePhaseFiche({
               team: teamName,
             }),
         },
-        stage.formatKind,
+        { formatKind },
       );
       const entryById = new Map(
         data.participants.entries.map((row) => [row.entryId, row]),
       );
       return cupItems.map((item) => {
-        const cupPlace = listCupManualPlaces(
-          cases,
-          data.stages,
-          stage.formatKind,
-        ).find((row) => row.slotKey === item.slotKey);
+        const cupPlace = listManualPlacesForFormat(cases, data.stages, {
+          formatKind,
+        }).find((row) => row.slotKey === item.slotKey);
         const entryId = cupPlace?.entryId;
         const entry = entryId ? entryById.get(entryId) : undefined;
         if (!entry) {
@@ -835,10 +835,14 @@ export function StructurePhaseFiche({
   const canAssignEntryToGroup =
     stage.formatKind === 'Groups' && actions.includes('AssignEntryToGroup');
   /** Same capacity predicate as schematic click: at least one editable Cup place. */
-  const editableManualPlaceCount = listCupManualPlaces(
-    schematicQuery.data?.cases ?? [],
-    data.stages,
-    stage.formatKind,
+  const editableManualPlaceCount = (
+    stage.formatKind
+      ? listManualPlacesForFormat(
+          schematicQuery.data?.cases ?? [],
+          data.stages,
+          { formatKind: stage.formatKind },
+        )
+      : listCupManualPlaces(schematicQuery.data?.cases ?? [], data.stages)
   ).filter((place) => place.mode === 'editable').length;
   const canManualPlaceCup =
     canAssignEntryToSlot &&

@@ -1,0 +1,223 @@
+// -----------------------------------------------------------------------
+// Swiss destination — Form (no case) or one precise case S1..SN.
+// Shared by qualification and progression. Cup and Groups keep their maps.
+// -----------------------------------------------------------------------
+
+import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ChoiceTile } from '@myclub/design-system';
+import { Select } from '@myclub/design-system';
+import { Tooltip } from '@myclub/design-system';
+import { ToastToneIcon } from '@myclub/design-system';
+import {
+  CupFormatIcon,
+  ListPlusIcon,
+  SwissFormatIcon,
+} from '../../../playup-ui/icons/contentIcons';
+import type { StageSchematic } from '../../../types';
+import { listSwissCaseChoices } from '../draw/structurePlaceLabel';
+import {
+  fillEmptyPlaceSlotKeys,
+  resizeDestinationSlotKeys,
+} from './structurePlaceMapping';
+import type { SwissDestinationGrain } from './structureSortiesDestination';
+
+export type SwissDestinationRow = {
+  key: string;
+  label: string;
+};
+
+type SwissCaseDestinationChoiceProps = {
+  grain: SwissDestinationGrain;
+  onGrain: (grain: SwissDestinationGrain) => void;
+  rows: readonly SwissDestinationRow[];
+  slotKeys: readonly string[];
+  onSlotKeys: (keys: string[]) => void;
+  loading: boolean;
+  schematic: StageSchematic | null | undefined;
+  /** Shared Place-map copy already used by Cup and Groups. */
+  copy: 'qualification' | 'progression';
+};
+
+export function SwissCaseDestinationChoice({
+  grain,
+  onGrain,
+  rows,
+  slotKeys,
+  onSlotKeys,
+  loading,
+  schematic,
+  copy,
+}: SwissCaseDestinationChoiceProps) {
+  const { t } = useTranslation('structure');
+  const { t: tCommon } = useTranslation('common');
+  const fillHintId = useId();
+  const kept = new Set(
+    slotKeys.map((key) => key.trim()).filter((key) => key.length > 0),
+  );
+  const choices = listSwissCaseChoices(schematic, t, kept);
+  const keys = resizeDestinationSlotKeys([...slotKeys], rows.length);
+  const enabledIds = choices
+    .filter((choice) => !choice.disabled)
+    .map((choice) => choice.slotKey);
+
+  return (
+    <>
+      <div
+        className="structure-qualification__scope-tiles"
+        data-count="2"
+        role="radiogroup"
+        aria-label={t('swissDestination.kind')}
+      >
+        <ChoiceTile
+          role="radio"
+          label={t('swissDestination.form')}
+          description={t('swissDestination.formHint')}
+          leading={<SwissFormatIcon size="sm" />}
+          selected={grain === 'form'}
+          onChange={(selected) => {
+            if (!selected) return;
+            onGrain('form');
+          }}
+        />
+        <ChoiceTile
+          role="radio"
+          label={t('swissDestination.case')}
+          description={t('swissDestination.caseHint')}
+          leading={<CupFormatIcon size="sm" />}
+          selected={grain === 'case'}
+          onChange={(selected) => {
+            if (!selected) return;
+            onGrain('case');
+          }}
+        />
+      </div>
+      <p className="structure-qualification__field-hint" role="status">
+        {t('swissDestination.hint')}
+      </p>
+      {grain !== 'case' ? null : loading ? (
+        <ul
+          className="structure-qualification__place-map structure-qualification__place-map--skeleton"
+          aria-busy="true"
+          aria-label={tCommon('loading')}
+        >
+          {Array.from({ length: Math.max(rows.length, 3) }).map((_, index) => (
+            <li key={`swiss-skel-${index}`} aria-hidden="true">
+              <span className="structure-qualification__place-map-skel-label" />
+              <span className="structure-qualification__place-map-skel-control" />
+            </li>
+          ))}
+        </ul>
+      ) : choices.length === 0 ? (
+        <p className="structure-qualification__field-hint" role="status">
+          {t('swissDestination.emptyCases')}
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="structure-qualification__field-hint" role="status">
+          {t(`${copy}.placeMapEmptySelection`)}
+        </p>
+      ) : (
+        <div className="structure-qualification__place-map-block">
+          <div className="structure-qualification__place-map-toolbar">
+            <p className="structure-qualification__place-map-heading">
+              {t(`${copy}.placeMapHeading`)}
+            </p>
+            <span className="structure-qualification__place-fill">
+              <span id={fillHintId} className="ds-visually-hidden">
+                {t(`${copy}.placeFillHint`)}
+              </span>
+              <Tooltip content={t(`${copy}.placeFillHint`)}>
+                <button
+                  type="button"
+                  className="ds-btn ds-btn--ghost"
+                  aria-describedby={fillHintId}
+                  disabled={(() => {
+                    const emptyCount = keys.filter((key) => !key.trim()).length;
+                    if (emptyCount === 0 || enabledIds.length === 0)
+                      return true;
+                    const used = new Set(
+                      keys
+                        .map((key) => key.trim())
+                        .filter((key) => key.length > 0),
+                    );
+                    return !enabledIds.some((id) => !used.has(id));
+                  })()}
+                  onClick={() =>
+                    onSlotKeys(fillEmptyPlaceSlotKeys(keys, enabledIds))
+                  }
+                >
+                  <ListPlusIcon size="sm" />
+                  {t(`${copy}.placeFillEmpties`)}
+                </button>
+              </Tooltip>
+            </span>
+          </div>
+          <ul
+            className="structure-qualification__place-map ds-scroll-safe"
+            aria-label={t(`${copy}.placeMapAria`)}
+          >
+            {rows.map((row, index) => {
+              const selected = keys[index]?.trim() || null;
+              const rowInvalid = !selected;
+              const rowId = `swiss-place-${row.key}-${index}`;
+              return (
+                <li key={row.key} data-invalid={rowInvalid ? 'true' : 'false'}>
+                  <label
+                    className="structure-qualification__place-map-label"
+                    htmlFor={rowId}
+                  >
+                    {row.label}
+                  </label>
+                  <div className="structure-qualification__place-map-control">
+                    <Select
+                      id={rowId}
+                      options={choices.map((choice) => {
+                        const taken = keys.some(
+                          (key, other) =>
+                            other !== index && key.trim() === choice.slotKey,
+                        );
+                        const reason =
+                          choice.disabledReason === 'manual'
+                            ? t('swissDestination.slotManual')
+                            : choice.disabledReason === 'fed'
+                              ? t('swissDestination.slotFed')
+                              : null;
+                        return {
+                          value: choice.slotKey,
+                          label: reason
+                            ? `${choice.label} — ${reason}`
+                            : choice.label,
+                          disabled: choice.disabled || taken,
+                        };
+                      })}
+                      value={selected}
+                      invalid={rowInvalid}
+                      placeholder={t(`${copy}.placeSlotPlaceholder`)}
+                      allowClear
+                      aria-label={t(`${copy}.placeMapRowAria`, {
+                        source: row.label,
+                      })}
+                      onChange={(value) => {
+                        const next = keys.slice();
+                        next[index] = value?.trim() ?? '';
+                        onSlotKeys(next);
+                      }}
+                    />
+                    {rowInvalid ? (
+                      <span
+                        className="structure-qualification__place-map-error"
+                        aria-hidden="true"
+                      >
+                        <ToastToneIcon tone="attention" size="sm" />
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </>
+  );
+}

@@ -153,6 +153,46 @@ export function listCupManualPlacementMenuItems(
   return items;
 }
 
+/**
+ * Same decision as {@link resolveManualPlaceMode}, with the phase format named.
+ * Call sites that know the format use this so a Swiss phase cannot omit it.
+ */
+export function resolveManualPlaceModeForFormat(
+  place: SchematicCase,
+  stages: readonly ManualPlacementStage[] | undefined,
+  format: { readonly formatKind: string },
+): ManualPlaceMode {
+  return resolveManualPlaceMode(place, stages, format.formatKind);
+}
+
+export function listManualPlacesForFormat(
+  cases: readonly SchematicCase[],
+  stages: readonly ManualPlacementStage[] | undefined,
+  format: { readonly formatKind: string },
+): ManualPlaceOption[] {
+  return listCupManualPlaces(cases, stages, format.formatKind);
+}
+
+export function listManualPlacementMenuItemsForFormat(
+  cases: readonly SchematicCase[],
+  stages: readonly ManualPlacementStage[] | undefined,
+  entries: readonly StructureEntry[],
+  labels: {
+    free: string;
+    occupiedPrimary: (placeLabel: string) => string;
+    occupiedAria: (placeLabel: string, teamName: string) => string;
+  },
+  format: { readonly formatKind: string },
+): CupManualPlacementMenuItem[] {
+  return listCupManualPlacementMenuItems(
+    cases,
+    stages,
+    entries,
+    labels,
+    format.formatKind,
+  );
+}
+
 export function occupiedEntryIds(
   places: readonly ManualPlaceOption[],
   exceptSlotKey?: string | null,

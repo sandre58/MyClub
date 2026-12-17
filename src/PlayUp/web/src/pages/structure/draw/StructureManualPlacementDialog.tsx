@@ -30,6 +30,7 @@ import type {
 import { EmptyState, MutationError, PendingLabel } from '../../../ui';
 import {
   listCupManualPlaces,
+  listManualPlacesForFormat,
   occupiedCupPlaceLabel,
   occupiedEntryIds,
   type ManualPlaceMode,
@@ -79,7 +80,12 @@ export function StructureManualPlacementDialog({
   const teamsListRef = useRef<HTMLDivElement>(null);
 
   const places = useMemo(
-    () => listCupManualPlaces(cases, structureStages, stage.formatKind),
+    () =>
+      stage.formatKind
+        ? listManualPlacesForFormat(cases, structureStages, {
+            formatKind: stage.formatKind,
+          })
+        : listCupManualPlaces(cases, structureStages),
     [cases, structureStages, stage.formatKind],
   );
   const [slotKey, setSlotKey] = useState<string | null>(null);

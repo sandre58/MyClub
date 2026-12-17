@@ -22,7 +22,7 @@ import {
 } from '../../../playup-ui/icons/contentIcons';
 import { compareBracketPairKeys } from '../structureNaturalCompare';
 import { placeChromeLabel } from '../draw/structurePlaceLabel';
-import { resolveManualPlaceMode } from '../draw/manualPlacementUi';
+import { resolveManualPlaceModeForFormat } from '../draw/manualPlacementUi';
 import { isSchematicPlacePlaceable } from './schematicPlaceable';
 import {
   groupSeatCounter,
@@ -236,7 +236,7 @@ function SlotBox({
   manualPlacementStages?: readonly ManualPlacementStage[];
   /** When set, cup multi-round defers visible winner-feed copy on later rounds. */
   cupEntryRoundOrder?: number;
-  formatKind?: string | null;
+  formatKind: string;
 }) {
   const address = c ? placeChromeLabel(c.formPosition) : null;
   const rawLabels = c
@@ -269,7 +269,9 @@ function SlotBox({
     !!onActivate &&
     !!c &&
     !ghost &&
-    resolveManualPlaceMode(c, manualPlacementStages, formatKind) === 'editable';
+    resolveManualPlaceModeForFormat(c, manualPlacementStages, {
+      formatKind,
+    }) === 'editable';
   const groupInteractive =
     groupInteraction?.kind === 'place' || groupInteraction?.kind === 'edit';
   const interactive = canManualPlace || (!!onActivate && groupInteractive);
@@ -291,8 +293,12 @@ function SlotBox({
     groupInteraction?.kind === 'place' || groupInteraction?.kind === 'edit';
   const nonPlaceableCupSlot =
     c?.formPosition.kind === 'CupSlot' && !isSchematicPlacePlaceable(c!);
+  const swissStructuralFeed =
+    formatKind === 'Swiss' &&
+    (c?.feedOrigin?.kind === 'Qualification' ||
+      c?.feedOrigin?.kind === 'Progression');
   const treeProgressionHint =
-    nonPlaceableCupSlot && !resolvedName
+    !swissStructuralFeed && nonPlaceableCupSlot && !resolvedName
       ? t('structure:fiche.schematicTooltipTreeProgression')
       : null;
   const tipCanManualPlace =
@@ -321,7 +327,8 @@ function SlotBox({
     .filter(Boolean)
     .join(' ');
 
-  const emptyNonPlaceableCup = nonPlaceableCupSlot && !resolvedName;
+  const emptyNonPlaceableCup =
+    !swissStructuralFeed && nonPlaceableCupSlot && !resolvedName;
   const constructionPathLabel =
     emptyNonPlaceableCup ||
     !(
@@ -737,6 +744,7 @@ function GroupsSchematic({
             resolutionIndex={resolutionIndex}
             onActivate={onActivate}
             groupActions={groupActions}
+            formatKind="Groups"
           />
         );
       }}
@@ -776,10 +784,63 @@ function ChampionshipSchematic({
             t={t}
             style={{ width: '100%' }}
             resolutionIndex={resolutionIndex}
+            formatKind="Championship"
           />
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * Form-path teams the server already computed (resolved names and pending feeds).
+ * A team already sitting on a case is shown there, not repeated here.
+ */
+function SwissExpectedTeams({
+  schematic,
+  t,
+}: {
+  schematic: StageSchematic;
+  t: DynamicTranslate;
+}) {
+  const bag = schematic.expectedFormParticipants;
+  if (!bag) return null;
+  const occupantIds = new Set(
+    schematic.cases
+      .map((place) => place.assignment?.entryId ?? place.entry?.entryId)
+      .filter((id): id is string => !!id),
+  );
+  const resolved = bag.resolved.filter(
+    (row) => row.entry.entryId && !occupantIds.has(row.entry.entryId),
+  );
+  const pending = bag.pending ?? [];
+  if (resolved.length === 0 && pending.length === 0) return null;
+  const title = t('regulation:schematic.swissExpected');
+  return (
+    <section
+      className="regulation-schematic__swiss-expected"
+      aria-label={title}
+    >
+      <p className="regulation-schematic__swiss-expected-title">{title}</p>
+      <ul className="regulation-schematic__swiss-expected-list">
+        {resolved.map((row) => (
+          <li
+            key={row.entry.entryId}
+            className="regulation-schematic__swiss-expected-item"
+          >
+            {row.entry.displayName?.trim() || row.entry.entryId}
+          </li>
+        ))}
+        {pending.map((feed, index) => (
+          <li
+            key={`pending-${feed.kind}-${feed.sourceStageId ?? ''}-${feed.pathOrder ?? index}`}
+            className="regulation-schematic__swiss-expected-item"
+          >
+            {feedOriginLabel(feed, t)}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -877,6 +938,7 @@ function SwissSchematic({
             ) : undefined;
           }}
         />
+        <SwissExpectedTeams schematic={schematic} t={t} />
       </div>
     );
   };
@@ -932,6 +994,7 @@ function SwissSchematic({
           />
         ))}
       </div>
+      <SwissExpectedTeams schematic={schematic} t={t} />
     </div>
   );
 }
@@ -1562,6 +1625,7 @@ function CupMultiRoundSchematic({
                     resolutionIndex={resolutionIndex}
                     manualPlacementStages={manualPlacementStages}
                     cupEntryRoundOrder={entryRoundOrder}
+                    formatKind="Cup"
                     style={{
                       position: 'absolute',
                       top: y - m.slotH / 2,
@@ -1613,6 +1677,7 @@ function CupMultiRoundSchematic({
                   resolutionIndex={resolutionIndex}
                   manualPlacementStages={manualPlacementStages}
                   cupEntryRoundOrder={entryRoundOrder}
+                  formatKind="Cup"
                   style={{
                     position: 'absolute',
                     top: y - m.slotH / 2,
