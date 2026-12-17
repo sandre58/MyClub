@@ -50,18 +50,19 @@ public sealed class PipelineSeedTests
 
     [Theory]
     [InlineData(SeedProgress.Prepared, 0, CompetitionStatus.Running)]
-    [InlineData(SeedProgress.Running, 6, CompetitionStatus.Running)]
-    [InlineData(SeedProgress.Finished, 12, CompetitionStatus.Completed)]
-    public async Task Pipeline_groups_reaches_progress_through_use_casesAsync(
+    [InlineData(SeedProgress.Running, 12, CompetitionStatus.Running)]
+    [InlineData(SeedProgress.Finished, 24, CompetitionStatus.Completed)]
+    public async Task Groups_reaches_progress_through_use_casesAsync(
         SeedProgress progress,
         int expectedFinished,
         CompetitionStatus expectedStatus)
     {
-        var (store, _) = await RunAsync(new PipelineGroupsScenario(), progress);
+        var (store, _) = await RunAsync(new GroupsScenario(), progress);
 
         var competition = store.Competitions.Should().ContainSingle().Subject;
         competition.Status.Should().Be(expectedStatus);
-        store.Matches.Should().HaveCount(12, "2 groups of 4, single round robin");
+        competition.Entries.Should().HaveCount(16);
+        store.Matches.Should().HaveCount(24, "4 groups of 4, single round robin");
         store.Matches.Count(match => match.Status == MatchStatus.Finished).Should().Be(expectedFinished);
     }
 

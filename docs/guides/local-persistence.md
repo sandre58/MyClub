@@ -138,13 +138,12 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 | `structure-materialize-recette` | no | Structure Materialize recette — G1–G3, C1–C3 (Cup 8: partial **slot draw** + SingleLeg TieFormat on C1/C2), R1–R3 |
 | `swiss-8x3` | yes | Swiss 8×3; Matchdays via `GenerateNextRound` |
 | `swiss-ready` | no | Swiss Ready (0 rounds yet) — also Règlement Swiss schematic |
-| `pipeline-groups` | yes | **Pipeline-first pilot**: groups 2×4 built only through `UseCaseExecutor`, until `groups` itself migrates |
 
 ### Pipeline-first seeds
 
 Most scenarios above call Domain / Application functions directly (`ScenarioOrchestration`) and skip the `UseCaseExecutor` guards that HTTP goes through. Pipeline-first scenarios use `Pipeline/CompetitionSeed`, which only calls product use cases (create, regulation, entries, rosters, configure, affectation, prepare, materialize, start, finish match, withdraw, suspend, complete, archive). A seeded state is therefore one the UI can reach.
 
-Migrated so far: `draft-empty`, `registration-open`, `registration-withdrawn`, `championship` (all progress values), `championship-ready`, `championship-archived`, `groups-suspended`, plus the `pipeline-groups` pilot. Not yet covered by the builder: match sheets, goals and cards on played matches, kickoffs, dataset names and logos, draws, multi-stage flows and Swiss — the corresponding scenarios still use `ScenarioOrchestration`.
+Migrated so far: `draft-empty`, `registration-open`, `registration-withdrawn`, `championship` (all progress values), `championship-ready`, `championship-archived`, `groups` (all progress values), `groups-suspended`. Not yet covered by the builder: match sheets, goals and cards on played matches, kickoffs, dataset names and logos, draws, multi-stage flows and Swiss — the corresponding scenarios still use `ScenarioOrchestration`.
 
 Trade-offs: each step commits on its own, like a user clicking through the app. Identities the executor creates (competition, team, entry, member) go through the `IIdentityGenerator` port: production registers `VersionSevenIdentityGenerator`, seeds pass `DeterministicIdentityGenerator` (name-based ids per scenario + `--seed`). Since materialization orders entries by id, the same seed gives the same competition id, entries, fixtures and results on every run. Ids created inside aggregates (stages, matchdays, fixtures, matches, goals) still come from Domain `New()` and change between runs.
 
