@@ -575,6 +575,61 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Ctrl_o3_mat_recette_seeds_suspended_and_ready_phasesAsync()
+    {
+        var (store, _) = await RunAsync(new CtrlO3MatRecetteScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Should().HaveCount(8).And.OnlyContain(c => c.Name.Value.Contains("CTRL-O3-MAT", StringComparison.Ordinal));
+
+        var s1 = Primary("S1");
+        s1.Competition.Status.Should().Be(CompetitionStatus.Suspended);
+        s1.Stage.Status.Should().Be(StageStatus.Suspended);
+        s1.Matches.Should().HaveCount(6);
+        s1.Matches.Count(match => match.Status == MatchStatus.Finished).Should().Be(3);
+
+        var s2 = Primary("S2");
+        s2.Competition.Status.Should().Be(CompetitionStatus.Running);
+        s2.Stage.Status.Should().Be(StageStatus.Suspended);
+
+        var s3 = Competition("S3");
+        s3.Status.Should().Be(CompetitionStatus.Running);
+        var champ = store.AllStages.Single(stage => stage.Id == s3.StageIds[1]);
+        champ.Status.Should().Be(StageStatus.Suspended);
+        store.Matches.Count(match => match.StageId == champ.Id).Should().Be(6);
+
+        var s4 = Primary("S4");
+        s4.Stage.Status.Should().Be(StageStatus.Suspended);
+        s4.Matches.Should().HaveCount(4);
+
+        foreach (var (key, composition, placed) in new[] { ("S5", 8, 0), ("S6", 8, 2), ("S7", 5, 0) })
+        {
+            var cup = Primary(key);
+            cup.Competition.Status.Should().Be(CompetitionStatus.Ready, key);
+            cup.Stage.Status.Should().Be(StageStatus.Ready, key);
+            cup.Stage.CompositionEntries.Should().HaveCount(composition, key);
+            cup.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(placed, key);
+            cup.Matches.Should().BeEmpty(key);
+        }
+
+        var s8 = Primary("S8");
+        s8.Competition.Status.Should().Be(CompetitionStatus.Running);
+        s8.Stage.Status.Should().Be(StageStatus.Suspended);
+        s8.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(8);
+        s8.Matches.Should().HaveCount(4).And.OnlyContain(match => match.ParticipantsResolved);
+        return;
+
+        Competition Competition(string key) =>
+            store.Competitions.Single(c => c.Name.Value.StartsWith($"CTRL-O3-MAT {key} ", StringComparison.Ordinal));
+
+        (Competition Competition, Stage Stage, Match[] Matches) Primary(string key)
+        {
+            var competition = Competition(key);
+            var stage = store.AllStages.Single(s => s.Id == competition.StageIds[0]);
+            return (competition, stage, [.. store.Matches.Where(match => match.StageId == stage.Id)]);
+        }
+    }
+
+    [Fact]
     public async Task Draft_empty_is_a_bare_draftAsync()
     {
         var (store, _) = await RunAsync(new DraftEmptyScenario(), SeedProgress.Prepared);

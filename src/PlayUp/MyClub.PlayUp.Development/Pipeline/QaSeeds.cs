@@ -46,6 +46,78 @@ internal static class QaSeeds
         await r3.StartAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Suspended-phase production QA (CTRL-O3-MAT): groups suspended with the competition (S1) or alone
+    /// (S2) after half the matches are played; championship fed by groups, phase suspended (S3); Swiss
+    /// suspended after round 1 (S4); cups Ready with no place filled (S5), one pair placed (S6), 5 of 8
+    /// teams assigned (S7); cup started then suspended (S8).
+    /// </summary>
+    public static async Task BuildCtrlO3MatAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var s1 = await GroupsHalfPlayedAsync(context, "CTRL-O3-MAT S1 — Groups suspendu (comp+phase)", cancellationToken)
+            .ConfigureAwait(false);
+        await s1.SuspendAsync(cancellationToken).ConfigureAwait(false);
+
+        var s2 = await GroupsHalfPlayedAsync(context, "CTRL-O3-MAT S2 — Groups phase suspendue (comp Running)", cancellationToken)
+            .ConfigureAwait(false);
+        await s2.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
+
+        var s3 = await PhaseFlowSeeds.QualFormChampRunningAsync(context, "CTRL-O3-MAT S3 — Championnat suspendu", cancellationToken)
+            .ConfigureAwait(false);
+        await s3.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
+
+        var s4 = await CompetitionSeed.CreateSwissDraftAsync(context, "CTRL-O3-MAT S4 — Swiss suspendu", 8, 3, "Swiss", cancellationToken)
+            .ConfigureAwait(false);
+        await s4.StartSwissFromCasesAsync(cancellationToken).ConfigureAwait(false);
+        await s4.SuspendAsync(cancellationToken).ConfigureAwait(false);
+
+        var s5 = await CupEightAsync(context, "CTRL-O3-MAT S5 — Cup Ready places vides (comp Ready)", cancellationToken)
+            .ConfigureAwait(false);
+        await PrepareWithoutMatchesAsync(s5, cancellationToken).ConfigureAwait(false);
+
+        var s6 = await CupEightAsync(context, "CTRL-O3-MAT S6 — Cup Ready places partielles (comp Ready)", cancellationToken)
+            .ConfigureAwait(false);
+        await s6.PlaceOnPairsAsync(1, cancellationToken).ConfigureAwait(false);
+        await PrepareWithoutMatchesAsync(s6, cancellationToken).ConfigureAwait(false);
+
+        var s7 = await DraftAsync(
+                context,
+                "CTRL-O3-MAT S7 — Cup Ready déficit population (comp Ready)",
+                8,
+                StructureIntent.Cup(8, "Coupe"),
+                cancellationToken)
+            .ConfigureAwait(false);
+        await s7.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await s7.AffectEntriesAsync(..5, cancellationToken).ConfigureAwait(false);
+        await PrepareWithoutMatchesAsync(s7, cancellationToken).ConfigureAwait(false);
+
+        var s8 = await CupEightAsync(context, "CTRL-O3-MAT S8 — Cup suspendu entrée complète (comp Running)", cancellationToken)
+            .ConfigureAwait(false);
+        await s8.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        await s8.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await s8.StartAsync(cancellationToken).ConfigureAwait(false);
+        await s8.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Groups 2×3 prepared and started, 3 of 6 matches played.</summary>
+    private static async Task<CompetitionSeed> GroupsHalfPlayedAsync(
+        ScenarioContext context,
+        string name,
+        CancellationToken cancellationToken)
+    {
+        var seed = await GroupsTwoByThreeAsync(context, name, cancellationToken).ConfigureAwait(false);
+        await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PlayAsync(3, cancellationToken).ConfigureAwait(false);
+        return seed;
+    }
+
+    private static async Task PrepareWithoutMatchesAsync(CompetitionSeed seed, CancellationToken cancellationToken)
+    {
+        await seed.PrepareStageWithoutMatchesAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PrepareCompetitionAsync(cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>6 teams, groups 2×3, composition assigned and spread over the groups.</summary>
     private static async Task<CompetitionSeed> GroupsTwoByThreeAsync(
         ScenarioContext context,

@@ -44,7 +44,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         hub.Status.Should().Be(StageStatus.Suspended);
         hub.Materialize.Should().NotBeNull();
         hub.Materialize!.CommandEnabled.Should().BeFalse();
-        hub.Materialize.MaterializedCount.Should().Be(3);
+        hub.Materialize.MaterializedCount.Should().Be(6);
         hub.Materialize.DeterminedCount.Should().Be(6);
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionResumeStage);
     }

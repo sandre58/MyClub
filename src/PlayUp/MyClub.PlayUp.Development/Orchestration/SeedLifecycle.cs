@@ -39,25 +39,6 @@ internal static class SeedLifecycle
     }
 
     /// <summary>
-    /// Prepares and starts a stage without transitioning the competition (keeps Draft for later Prepare).
-    /// </summary>
-    public static void PrepareAndStartStageOnly(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<Match> stageMatches)
-    {
-        ArgumentNullException.ThrowIfNull(stageMatches);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(
-            competition,
-            stage,
-            competitionStages,
-            context.Clock);
-        StartStage.ExecuteForLoadedMatches(stage, context.Clock, stageMatches);
-    }
-
-    /// <summary>
     /// Transitions stage + competition to Ready without starting.
     /// </summary>
     public static void PrepareOnly(

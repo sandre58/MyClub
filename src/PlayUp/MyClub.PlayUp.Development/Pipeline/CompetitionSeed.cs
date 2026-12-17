@@ -584,6 +584,16 @@ public sealed class CompetitionSeed
         return this;
     }
 
+    /// <summary>Suspends the current stage only; the competition keeps running.</summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> SuspendStageAsync(CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.SuspendStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>Suspends the primary stage then the competition.</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>

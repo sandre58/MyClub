@@ -118,19 +118,6 @@ internal static class SeedMaterialization
         return created;
     }
 
-    /// <summary>
-    /// Creates at most <paramref name="maxMatches"/> group fixtures (stable pair order) for recette seeds.
-    /// </summary>
-    public static IReadOnlyList<Match> MaterializeGroupsMatchesUpTo(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        int maxMatches,
-        string matchIdentityScope = "") =>
-        maxMatches <= 0
-            ? []
-            : MaterializeGroupsMatchesCore(context, competition, stage, maxMatches, matchIdentityScope);
-
     public static IReadOnlyList<Match> MaterializeChampionshipMatches(
         ScenarioContext context,
         Competition competition,

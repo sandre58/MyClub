@@ -103,12 +103,20 @@ internal static class PhaseFlowSeeds
     }
 
     /// <summary>Groups finished, qualification applied, championship materialized and started.</summary>
-    public static async Task BuildQualFormChampRunningAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static Task BuildQualFormChampRunningAsync(ScenarioContext context, CancellationToken cancellationToken) =>
+        QualFormChampRunningAsync(context, "Qual Forme → Championnat", cancellationToken);
+
+    /// <summary>Groups finished, qualification applied, championship materialized and started. Focus: championship.</summary>
+    internal static async Task<CompetitionSeed> QualFormChampRunningAsync(
+        ScenarioContext context,
+        string name,
+        CancellationToken cancellationToken)
     {
-        var (seed, champ) = await QualFormGraphAsync(context, cancellationToken).ConfigureAwait(false);
+        var (seed, champ) = await QualFormGraphAsync(context, cancellationToken, name).ConfigureAwait(false);
         await FinishGroupsStageOnlyAsync(seed, cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(champ).PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        return seed;
     }
 
     /// <summary>
