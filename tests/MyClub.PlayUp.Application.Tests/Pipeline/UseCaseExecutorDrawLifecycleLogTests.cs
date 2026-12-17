@@ -144,6 +144,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             _logger);
 
         return (executor, stage.Id, draw.Id);
@@ -210,6 +211,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             _logger);
 
         return (executor, stage.Id, draw.Id);

@@ -464,6 +464,7 @@ public sealed class UseCaseExecutorRest7PresentationTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork, matches, stages);
     }

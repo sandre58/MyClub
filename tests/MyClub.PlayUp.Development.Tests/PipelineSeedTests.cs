@@ -10,6 +10,7 @@ using MyClub.Media.Application.Media;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Datasets;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Development.Tests.Support;
@@ -141,26 +142,30 @@ public sealed class PipelineSeedTests
     }
 
     /// <remarks>
-    /// Only names, counts and the drawn score sequence are stable. Fixtures are not: the product
-    /// orders entries by id when materializing (<c>MaterializeMatches</c>), and product ids
-    /// (<c>Guid.CreateVersion7</c>) are random within a millisecond.
+    /// Materialization orders entries by id, so fixtures are only stable because the seed issues
+    /// entry ids through <see cref="Pipeline.DeterministicIdentityGenerator"/>.
     /// </remarks>
     [Fact]
-    public async Task Pipeline_seed_is_stable_on_names_counts_and_drawn_scoresAsync()
+    public async Task Pipeline_seed_is_deterministic_on_ids_fixtures_and_resultsAsync()
     {
         var (first, _) = await RunAsync(new ChampionshipScenario(), SeedProgress.Running);
         var (second, _) = await RunAsync(new ChampionshipScenario(), SeedProgress.Running);
 
-        Names(first).Should().Equal(Names(second));
-        Scores(first).Should().Equal(Scores(second));
+        first.Competitions.Single().Id.Should().Be(second.Competitions.Single().Id);
+        EntryIds(first).Should().Equal(EntryIds(second));
+        Fixtures(first).Should().Equal(Fixtures(second));
 
-        static IEnumerable<string> Names(InMemoryPlayUpStore store) =>
-            store.Competitions.Single().Entries.Select(entry => entry.DisplayName).Order(StringComparer.Ordinal);
+        static IEnumerable<Guid> EntryIds(InMemoryPlayUpStore store) =>
+            store.Competitions.Single().Entries.Select(entry => entry.Id.Value);
 
-        static IEnumerable<string> Scores(InMemoryPlayUpStore store) =>
-            store.Matches.Where(match => match.Result is not null)
-                .Select(match => match.Result!.ToString()!)
+        static IEnumerable<string> Fixtures(InMemoryPlayUpStore store)
+        {
+            var names = store.Competitions.Single().Entries.ToDictionary(entry => entry.Id, entry => entry.DisplayName);
+            return store.Matches
+                .Select(match =>
+                    $"{names[match.HomeEntryId!.Value]}-{names[match.AwayEntryId!.Value]}:{match.Status}:{match.Result}")
                 .Order(StringComparer.Ordinal);
+        }
     }
 
     private static async Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
@@ -170,6 +175,9 @@ public sealed class PipelineSeedTests
         var store = new InMemoryPlayUpStore();
         var media = new InMemoryPlayUpStore.NoMedia();
         var clock = new ControlledClock(Epoch);
+        var ids = new DeterministicIdFactory(scenario.Id, 42);
+
+        // Same wiring as SeedExecution.
         var useCases = new UseCaseExecutor(
             store,
             store,
@@ -177,6 +185,7 @@ public sealed class PipelineSeedTests
             store,
             clock,
             media,
+            new DeterministicIdentityGenerator(ids),
             NullLogger<UseCaseExecutor>.Instance);
         var context = new ScenarioContext(
             scenario.Id,
@@ -187,7 +196,7 @@ public sealed class PipelineSeedTests
             store,
             store,
             clock,
-            new DeterministicIdFactory(scenario.Id, 42),
+            ids,
             new DeterministicEntropy(scenario.Id, 42),
             DatasetCatalog.LoadFromAssembly(typeof(DatasetCatalog).Assembly),
             new SeedLogoImporter(new MediaService(media, media)))

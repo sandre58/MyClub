@@ -161,6 +161,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             NullLogger<UseCaseExecutor>.Instance);
 
         var act = () => executor.AddEntryAsync(missingId, "Late Team");
@@ -216,6 +217,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork);
     }

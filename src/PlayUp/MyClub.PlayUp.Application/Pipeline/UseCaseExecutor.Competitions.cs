@@ -172,7 +172,11 @@ public sealed partial class UseCaseExecutor
         string name,
         CancellationToken cancellationToken = default)
     {
-        var competition = CreateCompetition.Execute(name, clock);
+        var competition = CreateCompetition.Execute(
+            name,
+            BootstrapRegulation.Standard(),
+            clock,
+            identities.NewCompetitionId());
         competitions.Add(competition);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         LogCompetitionCreated(logger, competition.Id.Value);
@@ -211,8 +215,9 @@ public sealed partial class UseCaseExecutor
                     loaded,
                     displayName,
                     clock,
-                    teamId is null ? null : new TeamId(teamId.Value),
-                    presentation);
+                    teamId is null ? identities.NewTeamId() : new TeamId(teamId.Value),
+                    presentation,
+                    identities.NewEntryId());
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -455,7 +460,7 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
-                AddDeclaredMember.Execute(loaded, entryId, displayName, role, clock);
+                AddDeclaredMember.Execute(loaded, entryId, displayName, role, identities.NewMemberId(), clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

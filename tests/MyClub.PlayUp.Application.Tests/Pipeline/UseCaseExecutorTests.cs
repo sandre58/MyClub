@@ -1310,7 +1310,7 @@ public sealed class UseCaseExecutorTests
         Mock<IMatchRepository> matches,
         Mock<ICompetitionRepository> competitions,
         Mock<IUnitOfWork> unitOfWork) =>
-        new(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, NullLogger<UseCaseExecutor>.Instance);
+        new(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, NullLogger<UseCaseExecutor>.Instance);
 
     private Competition CreateOpenCompetition() => CreateCompetitionAt(CompetitionStatus.Draft);
 

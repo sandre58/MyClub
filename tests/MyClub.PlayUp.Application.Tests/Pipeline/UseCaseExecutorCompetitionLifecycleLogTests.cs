@@ -165,6 +165,7 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             _logger);
 
         return (executor, competition.Id);

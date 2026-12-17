@@ -231,6 +231,7 @@ public sealed class UseCaseExecutorCompletionTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
             NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork);
     }

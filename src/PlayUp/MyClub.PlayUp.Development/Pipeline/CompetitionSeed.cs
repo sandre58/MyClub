@@ -20,10 +20,9 @@ namespace MyClub.PlayUp.Development.Pipeline;
 /// (same locks, guards and commits as HTTP). A seeded state is therefore reachable from the UI.
 /// </summary>
 /// <remarks>
-/// Each step commits on its own, like a user clicking through the app. Identities come from the
-/// product (<c>Guid.CreateVersion7</c>), not from <see cref="DeterministicIdFactory"/>. Team names,
-/// counts and the drawn score sequence are stable for a seed; fixtures are not, because the product
-/// orders entries by id when materializing matches.
+/// Each step commits on its own, like a user clicking through the app. Competition, team, entry and
+/// member ids come from the executor's <see cref="DeterministicIdentityGenerator"/>, so a seed yields
+/// the same entries and fixtures on every run; ids created inside aggregates still vary.
 /// </remarks>
 public sealed class CompetitionSeed
 {

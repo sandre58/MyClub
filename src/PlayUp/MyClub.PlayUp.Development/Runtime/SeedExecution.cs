@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Datasets;
+using MyClub.PlayUp.Development.Pipeline;
 
 namespace MyClub.PlayUp.Development.Runtime;
 
@@ -60,6 +61,7 @@ internal static class SeedExecution
                 unitOfWork,
                 clock,
                 scope.ServiceProvider.GetRequiredService<IMediaReferenceChecker>(),
+                new DeterministicIdentityGenerator(ids),
                 NullLogger<UseCaseExecutor>.Instance)
         };
 

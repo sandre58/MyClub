@@ -8,6 +8,7 @@ using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Stages;
@@ -178,6 +179,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
             scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
             _clock,
             new PermissiveMediaReferenceChecker(),
+            VersionSevenIdentityGenerator.Instance,
             NullLogger<UseCaseExecutor>.Instance);
 
     private sealed class PermissiveMediaReferenceChecker : IMediaReferenceChecker

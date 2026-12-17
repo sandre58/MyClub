@@ -146,7 +146,7 @@ Most scenarios above call Domain / Application functions directly (`ScenarioOrch
 
 Migrated so far: `draft-empty`, `registration-open`, `registration-withdrawn`, `championship` (all progress values), `championship-ready`, `championship-archived`, `groups-suspended`, plus the `pipeline-groups` pilot. Not yet covered by the builder: match sheets, goals and cards on played matches, kickoffs, dataset names and logos, draws, multi-stage flows and Swiss — the corresponding scenarios still use `ScenarioOrchestration`.
 
-Trade-offs: each step commits on its own, like a user clicking through the app. Ids come from the product (`Guid.CreateVersion7`), so they change on every run. Team names, counts and the drawn score sequence stay stable for a given `--seed`, but fixtures (who plays whom, on which matchday) do not: the product orders entries by id when materializing matches. Find seeded data by name, not by id.
+Trade-offs: each step commits on its own, like a user clicking through the app. Identities the executor creates (competition, team, entry, member) go through the `IIdentityGenerator` port: production registers `VersionSevenIdentityGenerator`, seeds pass `DeterministicIdentityGenerator` (name-based ids per scenario + `--seed`). Since materialization orders entries by id, the same seed gives the same competition id, entries, fixtures and results on every run. Ids created inside aggregates (stages, matchdays, fixtures, matches, goals) still come from Domain `New()` and change between runs.
 
 On failure, DevRunner wipes the workspace only when `--reset` was passed. Without `--reset`, data seeded earlier is kept and a partial competition may remain.
 
