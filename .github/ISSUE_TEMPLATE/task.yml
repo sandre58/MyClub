@@ -1,0 +1,37 @@
+name: Task
+description: Track a piece of work
+title: "[App][Zone] "
+labels: []
+type: Task
+body:
+  - type: dropdown
+    id: application
+    attributes:
+      label: Application
+      options:
+        - Play'Up
+        - Design system
+        - Repository
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Only if needed
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] 
+    validations:
+      required: true
