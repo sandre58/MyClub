@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -23,7 +23,7 @@ public sealed class ResolutionVisualRecetteScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "One competition per staleness case; final UI state seeded directly (no manual API).";
+        "One competition per reachable staleness case (rule replaced, upstream result, upstream phase, empty selection, population, group, withdrawal), each built by its product story.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Operational;
@@ -36,5 +36,5 @@ public sealed class ResolutionVisualRecetteScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildResolutionVisualRecetteAsync(context, cancellationToken);
+        QaSeeds.BuildResolutionVisualAsync(context, cancellationToken);
 }

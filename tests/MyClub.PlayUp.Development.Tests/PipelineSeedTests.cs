@@ -633,6 +633,20 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Resolution_visual_states_come_from_product_storiesAsync()
+    {
+        var (store, _) = await RunAsync(new ResolutionVisualRecetteScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Select(c => c.Name.Value).Should().Equal(ResolutionVisualRecetteChecks.Names);
+        foreach (var competition in store.Competitions)
+        {
+            Stage[] stages = [.. competition.StageIds.Select(id => store.AllStages.Single(stage => stage.Id == id))];
+            Match[] matches = [.. store.Matches.Where(match => competition.StageIds.Contains(match.StageId))];
+            ResolutionVisualRecetteChecks.Check(competition, stages, matches);
+        }
+    }
+
+    [Fact]
     public async Task Freshness_actions_reach_each_state_through_the_product_storyAsync()
     {
         var (store, _) = await RunAsync(new FreshnessActionsRecetteScenario(), SeedProgress.Prepared);

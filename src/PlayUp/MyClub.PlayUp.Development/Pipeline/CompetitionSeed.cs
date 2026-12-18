@@ -1180,6 +1180,32 @@ public sealed class CompetitionSeed
         return await ReplaceQualificationAsync(intents, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Overall ranks <paramref name="positionFrom"/>–<paramref name="positionTo"/> of the current stage →
+    /// the destination stage's population (composition, no place).
+    /// </summary>
+    /// <param name="destinationStageId">Destination stage.</param>
+    /// <param name="positionFrom">First qualifying rank.</param>
+    /// <param name="positionTo">Last qualifying rank.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public Task<CompetitionSeed> QualifyOverallToPopulationAsync(
+        StageId destinationStageId,
+        int positionFrom,
+        int positionTo,
+        CancellationToken cancellationToken = default) =>
+        ReplaceQualificationAsync(
+            [
+                QualificationIntent(
+                    "qual-overall-population",
+                    1,
+                    positionFrom,
+                    positionTo,
+                    destinationStageId,
+                    sourceKind: QualificationIntentSourceKind.Overall)
+            ],
+            cancellationToken);
+
     /// <summary>Applies the current stage's qualification from its standings (<c>ApplyQualification</c>).</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
