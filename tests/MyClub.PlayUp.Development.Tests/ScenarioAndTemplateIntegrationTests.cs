@@ -897,11 +897,15 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         overview.CompetitionOutcome.Places.Should().HaveCount(2);
 
-        foreach (var knockout in loaded.Skip(1))
+        // R16 = Qual→Population→Draw; QF+ = Prog Auto Place (WhoFeeds = Progression).
+        StageSchematicAssembler.Assemble(roundOf16, competition, loaded).Cases
+            .Should().OnlyContain(c =>
+                c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
+        foreach (var knockout in loaded.Skip(2))
         {
             StageSchematicAssembler.Assemble(knockout, competition, loaded).Cases
                 .Should().OnlyContain(c =>
-                    c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
+                    c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Progression);
         }
     }
 
@@ -1114,17 +1118,18 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             .GetByIdForUpdateAsync(competition.StageIds[0]);
         var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
             .ListByStageForUpdateAsync(stage!.Id);
+
+        // The identity port makes competition, team, entry and member ids stable; stage and match ids are
+        // created inside aggregates (UUID v7) and vary between runs, so matches are keyed by their teams.
+        var names = competition.Entries.ToDictionary(e => e.Id, e => e.DisplayName);
         return new
         {
             CompetitionId = competition.Id.Value,
-            StageId = stage.Id.Value,
             EntryIds = competition.Entries.Select(e => e.Id.Value).Order().ToArray(),
             Names = competition.Entries.Select(e => e.DisplayName).Order().ToArray(),
-            MatchIds = matches.Select(m => m.Id.Value).Order().ToArray(),
-            Results = matches
-                .Where(m => m.Result is not null)
-                .OrderBy(m => m.Id.Value)
-                .Select(m => (m.Result!.Score.HomeGoals, m.Result.Score.AwayGoals))
+            Matches = matches
+                .Select(m => $"{names[m.HomeEntryId!.Value]}-{names[m.AwayEntryId!.Value]}:{m.Status}:{m.Result?.Score.HomeGoals}-{m.Result?.Score.AwayGoals}")
+                .Order(StringComparer.Ordinal)
                 .ToArray()
         };
     }

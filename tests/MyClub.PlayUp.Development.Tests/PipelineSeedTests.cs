@@ -708,6 +708,17 @@ public sealed class PipelineSeedTests
         {
             store.AllStages.Should().OnlyContain(stage => stage.Draws.Count == 1, "every round is drawn onto its places");
         }
+
+        // Coupe de France: every phase is drawn onto its places. Euro / World Cup: the round of 16 is drawn,
+        // later phases take the previous winners on their places (WhoFeeds = Progression).
+        var competition = store.Competitions.Single();
+        var knockouts = competition.StageIds.Skip(1).Select(id => store.AllStages.Single(stage => stage.Id == id)).ToList();
+        foreach (var (knockout, index) in knockouts.Select((knockout, index) => (knockout, index)))
+        {
+            var expected = templateId == "coupe-de-france" || index == 0 ? FeedKind.Draw : FeedKind.Progression;
+            StageSchematicAssembler.Assemble(knockout, competition, [.. store.AllStages]).Cases
+                .Should().OnlyContain(c => c.FeedOrigin != null && c.FeedOrigin.Kind == expected, knockout.Name.Value);
+        }
     }
 
     [Fact]
