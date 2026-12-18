@@ -60,7 +60,7 @@
 
 - Application: [`PrepareStageTests.Execute_rejects_when_necessary_progression_confrontation_cannot_decide_draw`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/PrepareStageTests.cs)
 - Read model: [`StructureViewAssemblerIssuesTests.Assemble_projects_ConfrontationUndecidable_without_StructureGraphInvalid`](../../../tests/MyClub.PlayUp.Application.Tests/Reads/StructureViewAssemblerIssuesTests.cs)
-- Development seed: [`BuildInvariantsExecUndecidableAsync`](../../../src/PlayUp/MyClub.PlayUp.Development/Orchestration/ScenarioOrchestration.cs) (multi-stage Demi → Finale, progression wired, **no TAB**)
+- Development seed: [`QaSeeds.BuildInvariantsExecUndecidableAsync`](../../../src/PlayUp/MyClub.PlayUp.Development/Pipeline/QaSeeds.cs) (multi-stage Demi → Finale, progression wired, **no TAB**)
 
 **Expected after contract implementation:**
 
@@ -93,9 +93,9 @@ This is **not** claiming product allows reaching Ready in this state through nor
 
 ### EXEC-001 confirmation (C1 reserve)
 
-- **Intent:** Semi stage (`Demi-finales`) — winners progress to finale slots `F-A` / `F-B` via [`WireWinnerProgressionToSlots`](../../../src/PlayUp/MyClub.PlayUp.Development/Orchestration/ScenarioOrchestration.cs). Each semi fixture’s `BracketPairKey` referenced in `ProgressionRules` is **necessary** for that outbound progression.
+- **Intent:** Semi stage (`Demi-finales`) — winners progress to finale slots `F-A` / `F-B` via [`CompetitionSeed.SendWinnersToAsync`](../../../src/PlayUp/MyClub.PlayUp.Development/Pipeline/CompetitionSeed.cs). Each semi fixture’s `BracketPairKey` referenced in `ProgressionRules` is **necessary** for that outbound progression.
 - **Pair keys:** On a typical entry-round semi, [`SeedEntryRoundBracketPairs`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs) yields **`P1`**, **`P2`** (same convention as [`MaterializeCupFromOccupiedSlotsTests`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/MaterializeCupFromOccupiedSlotsTests.cs)).
-- **Out of G-MAT1 scope:** `WireWinnerProgressionToSlots` calls [`EnsureDecisiveRoundTieFormats`](../../../src/PlayUp/MyClub.PlayUp.Development/Orchestration/ScenarioOrchestration.cs) (may add TAB on EXEC-001 seed). Do **not** change EXEC-001 Dev in this slice. **Canonical command proof** = mono-phase graph in [`PrepareStageTests.Execute_rejects_when_necessary_progression_confrontation_cannot_decide_draw`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/PrepareStageTests.cs).
+- **Out of G-MAT1 scope:** the seed builds the graph through the product use cases and leaves the semis on their default two-legged format, with no shootout (no `UseSingleLegAsync`): the refusal comes at Prepare. Do **not** change EXEC-001 Dev in this slice. **Canonical command proof** = mono-phase graph in [`PrepareStageTests.Execute_rejects_when_necessary_progression_confrontation_cannot_decide_draw`](../../../tests/MyClub.PlayUp.Application.Tests/Stages/PrepareStageTests.cs).
 
 ---
 
