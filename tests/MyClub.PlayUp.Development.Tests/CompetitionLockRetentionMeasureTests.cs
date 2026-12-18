@@ -16,6 +16,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
+using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Infrastructure.Persistence;
@@ -662,18 +663,14 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var target = allMatches.FirstOrDefault(match => match.Status == MatchStatus.Live)
                      ?? allMatches.First(match => match.Status == MatchStatus.Scheduled);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, target.Id).ConfigureAwait(false);
         if (target.Status == MatchStatus.Scheduled)
         {
-            var scheduledId = target.Id;
+            await executor.StartMatchAsync(target.Id).ConfigureAwait(false);
             unitOfWork.ClearTrackedChanges();
-            await executor.StartMatchAsync(scheduledId).ConfigureAwait(false);
         }
 
-        unitOfWork.ClearTrackedChanges();
-        target = (await matches.GetByIdReadOnlyAsync(target.Id).ConfigureAwait(false))!;
-        target.DeclaredParticipations.Should().NotBeEmpty();
-        var participation = target.DeclaredParticipations[0];
-        return new LiveMatchForRecordGoal(competitionId, target.Id, participation.Id);
+        return new LiveMatchForRecordGoal(competitionId, target.Id, scorer);
     }
 
     private async Task<ConcurrentTargets> ResolveConcurrentTargetsAsync()
@@ -696,18 +693,15 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var semiMatches = await matches.ListByStageForUpdateAsync(semiId).ConfigureAwait(false);
         var scheduled = semiMatches.First(match => match.Status == MatchStatus.Scheduled);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        unitOfWork.ClearTrackedChanges();
+        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, scheduled.Id).ConfigureAwait(false);
         await executor.StartMatchAsync(scheduled.Id).ConfigureAwait(false);
         unitOfWork.ClearTrackedChanges();
-        var live = (await matches.GetByIdReadOnlyAsync(scheduled.Id).ConfigureAwait(false))!;
-        live.DeclaredParticipations.Should().NotBeEmpty();
-        var scorer = live.DeclaredParticipations[0].Id;
 
         return new ConcurrentTargets(
             competitionId,
             quarter.Id,
             fixtureId,
-            live.Id,
+            scheduled.Id,
             scorer);
     }
 

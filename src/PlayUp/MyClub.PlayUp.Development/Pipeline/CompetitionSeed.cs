@@ -1249,16 +1249,15 @@ public sealed class CompetitionSeed
     }
 
     /// <summary>
-    /// Reverses the score of the finished match of the current stage that <paramref name="entryId"/> won (the first one)
-    /// (<c>CorrectMatchResult</c>): downstream qualification occupants become stale.
+    /// Reverses the score of the finished match of the current stage that <paramref name="entryId"/> won (the first one in run-stable
+    /// order) (<c>CorrectMatchResult</c>): downstream qualification occupants become stale.
     /// </summary>
     /// <param name="entryId">Entry whose match is corrected.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
     public async Task<CompetitionSeed> ReverseResultOfAsync(EntryId entryId, CancellationToken cancellationToken = default)
     {
-        var stageId = RequireStage();
-        var matches = await MatchesOfStageAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var matches = await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false);
         var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
             && ((candidate.HomeEntryId == entryId && candidate.Result!.Score.HomeGoals > candidate.Result.Score.AwayGoals)
                 || (candidate.AwayEntryId == entryId && candidate.Result!.Score.AwayGoals > candidate.Result.Score.HomeGoals)));
@@ -1284,7 +1283,7 @@ public sealed class CompetitionSeed
         int awayGoals,
         CancellationToken cancellationToken = default)
     {
-        var matches = await MatchesOfStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        var matches = await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false);
         var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
             && (candidate.HomeEntryId == entryId || candidate.AwayEntryId == entryId));
         Tick(TimeSpan.FromHours(1));
@@ -1707,11 +1706,19 @@ public sealed class CompetitionSeed
     private Task<IReadOnlyList<Match>> StageMatchesAsync(CancellationToken cancellationToken) =>
         MatchesOfStageAsync(RequireStage(), cancellationToken);
 
+    private async Task<MatchId[]> UnplayedMatchIdsAsync(CancellationToken cancellationToken) =>
+    [
+        .. (await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(match => match.Status != MatchStatus.Finished)
+            .Select(match => match.Id)
+    ];
+
     /// <summary>
-    /// Unplayed matches in a run-stable order: matchday / round number, then home and away
-    /// registration order. Product match ids are not ordered within a millisecond, so they are not used.
+    /// Matches of the current stage in a run-stable order: matchday / round number, then home and away
+    /// registration order. Neither the store's order (PostgreSQL returns rows unordered) nor product
+    /// match ids (not ordered within a millisecond) are stable, so a seed that picks "the first" match uses this.
     /// </summary>
-    private async Task<MatchId[]> UnplayedMatchIdsAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Match>> OrderedStageMatchesAsync(CancellationToken cancellationToken)
     {
         var stageId = RequireStage();
         var stage = await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
@@ -1735,11 +1742,9 @@ public sealed class CompetitionSeed
         return
         [
             .. (await StageMatchesAsync(cancellationToken).ConfigureAwait(false))
-                .Where(match => match.Status != MatchStatus.Finished)
                 .OrderBy(match => slotOf.GetValueOrDefault(match.Id, int.MaxValue))
                 .ThenBy(match => Rank(match.HomeEntryId))
                 .ThenBy(match => Rank(match.AwayEntryId))
-                .Select(match => match.Id)
         ];
     }
 }

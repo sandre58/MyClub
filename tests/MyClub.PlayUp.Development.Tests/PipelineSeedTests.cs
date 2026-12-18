@@ -39,6 +39,19 @@ public sealed class PipelineSeedTests
 
     private static readonly DateTimeOffset Epoch = new(2026, 8, 1, 12, 0, 0, TimeSpan.Zero);
 
+    /// <summary>Every scenario and template id of the Development assembly.</summary>
+    /// <returns>The ids, ordinal order.</returns>
+    public static TheoryData<string> SeedIds()
+    {
+        var data = new TheoryData<string>();
+        foreach (var id in Seeds().Keys.Order(StringComparer.Ordinal))
+        {
+            data.Add(id);
+        }
+
+        return data;
+    }
+
     [Theory]
     [InlineData(SeedProgress.Prepared, 0, CompetitionStatus.Running)]
     [InlineData(SeedProgress.Running, 14, CompetitionStatus.Running)]
@@ -928,6 +941,67 @@ public sealed class PipelineSeedTests
         }
     }
 
+    /// <summary>
+    /// The Host reads matches from PostgreSQL, which returns rows in no guaranteed order: a seed that picks
+    /// "the first" match of a store list builds a different competition on the Host than in these tests.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SeedIds))]
+    public async Task Seed_does_not_depend_on_the_store_list_orderAsync(string id)
+    {
+        var (insertionOrder, insertionUseCases) = await RunSeedAsync(id, reverseListOrder: false);
+        var (reversedOrder, reversedUseCases) = await RunSeedAsync(id, reverseListOrder: true);
+
+        (await FingerprintAsync(reversedOrder, reversedUseCases)).Should().Equal(await FingerprintAsync(insertionOrder, insertionUseCases));
+
+        static async Task<IReadOnlyList<string>> FingerprintAsync(InMemoryPlayUpStore store, UseCaseExecutor useCases)
+        {
+            var lines = new List<string>();
+            foreach (var competition in store.Competitions.OrderBy(competition => competition.Name.Value, StringComparer.Ordinal))
+            {
+                var names = competition.Entries.ToDictionary(entry => entry.Id, entry => entry.DisplayName);
+                string Name(EntryId? entryId) => entryId is { } value ? names.GetValueOrDefault(value, "?") : "-";
+                var view = await useCases.GetStructureViewAsync(competition.Id);
+                foreach (var stage in store.AllStages.Where(stage => stage.CompetitionId == competition.Id))
+                {
+                    var prefix = $"{competition.Name.Value}/{stage.Name.Value}";
+                    lines.Add($"{prefix} {stage.Status} " + string.Join(",", stage.Slots.Select(slot => $"{slot.SlotKey}={Name(slot.EntryId)}")));
+                    lines.AddRange(store.Matches.Where(match => match.StageId == stage.Id)
+                        .Select(match => $"{prefix} {Name(match.HomeEntryId)}-{Name(match.AwayEntryId)}:{match.Status}:{match.Result}"));
+                    lines.AddRange((view.Stages.Single(row => row.StageId == stage.Id.Value).ResolutionOccupants ?? [])
+                        .Select(occupant =>
+                            $"{prefix} {occupant.Target}:{occupant.SlotKey}:{Name(new EntryId(occupant.EntryId))}:{occupant.State}"
+                            + $":{occupant.StalenessCause}{occupant.IndeterminacyCause}:{occupant.Releasable}"));
+                }
+            }
+
+            return [.. lines.Order(StringComparer.Ordinal)];
+        }
+    }
+
+    private static Dictionary<string, Func<ScenarioContext, CancellationToken, Task>> Seeds()
+    {
+        var assembly = typeof(IScenario).Assembly;
+        var seeds = new Dictionary<string, Func<ScenarioContext, CancellationToken, Task>>(StringComparer.Ordinal);
+        foreach (var type in assembly.GetTypes().Where(type => type is { IsClass: true, IsAbstract: false } && type.GetConstructor(Type.EmptyTypes) is not null))
+        {
+            switch (Activator.CreateInstance(type))
+            {
+                case IScenario scenario:
+                    seeds[scenario.Id] = scenario.ExecuteAsync;
+                    break;
+                case ICompetitionTemplate template:
+                    seeds[template.Id] = template.ExecuteAsync;
+                    break;
+            }
+        }
+
+        return seeds;
+    }
+
+    private static Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunSeedAsync(string id, bool reverseListOrder) =>
+        RunAsync(id, Seeds()[id], SeedProgress.Running, reverseListOrder);
+
     private static (Competition Competition, Stage First, Stage Second) TwoStages(InMemoryPlayUpStore store) =>
         TwoStages(store, store.Competitions.Should().ContainSingle().Subject);
 
@@ -942,20 +1016,23 @@ public sealed class PipelineSeedTests
 
     private static Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
         IScenario scenario,
-        SeedProgress progress) =>
-        RunAsync(scenario.Id, scenario.ExecuteAsync, progress);
+        SeedProgress progress,
+        bool reverseListOrder = false) =>
+        RunAsync(scenario.Id, scenario.ExecuteAsync, progress, reverseListOrder);
 
     private static Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
         ICompetitionTemplate template,
-        SeedProgress progress) =>
-        RunAsync(template.Id, template.ExecuteAsync, progress);
+        SeedProgress progress,
+        bool reverseListOrder = false) =>
+        RunAsync(template.Id, template.ExecuteAsync, progress, reverseListOrder);
 
     private static async Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
         string id,
         Func<ScenarioContext, CancellationToken, Task> execute,
-        SeedProgress progress)
+        SeedProgress progress,
+        bool reverseListOrder = false)
     {
-        var store = new InMemoryPlayUpStore();
+        var store = new InMemoryPlayUpStore(reverseListOrder);
         var media = new InMemoryPlayUpStore.InMemoryMedia();
         var clock = new ControlledClock(Epoch);
         var ids = new DeterministicIdFactory(id, 42);

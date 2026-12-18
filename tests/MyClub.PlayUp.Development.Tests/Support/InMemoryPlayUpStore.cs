@@ -24,7 +24,15 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     private readonly Dictionary<CompetitionId, Competition> _competitions = [];
     private readonly Dictionary<StageId, Stage> _stages = [];
     private readonly Dictionary<MatchId, Match> _matches = [];
+    private readonly bool _reverseListOrder;
     private bool _stageOrMatchTracked;
+
+    /// <summary>Initializes a new instance of the <see cref="InMemoryPlayUpStore"/> class.</summary>
+    /// <param name="reverseListOrder">
+    /// Returns match lists in reverse insertion order. PostgreSQL returns rows without a guaranteed order, so a seed
+    /// that depends on the store's order passes in memory and diverges on the Host: this flag exposes it.
+    /// </param>
+    public InMemoryPlayUpStore(bool reverseListOrder = false) => _reverseListOrder = reverseListOrder;
 
     public IReadOnlyCollection<Competition> Competitions => _competitions.Values;
 
@@ -168,8 +176,11 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     private IReadOnlyList<Stage> Stages(IReadOnlyList<StageId> ids) =>
         [.. ids.Where(_stages.ContainsKey).Select(id => _stages[id])];
 
-    private IReadOnlyList<Match> MatchesOf(StageId stageId) =>
-        [.. _matches.Values.Where(match => match.StageId.Equals(stageId))];
+    private IReadOnlyList<Match> MatchesOf(StageId stageId)
+    {
+        var matches = _matches.Values.Where(match => match.StageId.Equals(stageId));
+        return [.. _reverseListOrder ? matches.Reverse() : matches];
+    }
 
     private Dictionary<StageId, IReadOnlyList<Match>> MatchesByStage(IReadOnlyList<StageId> stageIds) =>
         stageIds.Distinct().ToDictionary(id => id, id => MatchesOf(id));
