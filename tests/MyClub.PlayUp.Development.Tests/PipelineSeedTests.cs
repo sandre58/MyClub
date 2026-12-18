@@ -633,6 +633,16 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Freshness_actions_reach_each_state_through_the_product_storyAsync()
+    {
+        var (store, _) = await RunAsync(new FreshnessActionsRecetteScenario(), SeedProgress.Prepared);
+
+        var competition = store.Competitions.Single();
+        Stage[] stages = [.. competition.StageIds.Select(id => store.AllStages.Single(stage => stage.Id == id))];
+        FreshnessActionsRecetteChecks.Check(competition, stages, [.. store.Matches]);
+    }
+
+    [Fact]
     public async Task Cascade_replace_seeds_stale_occupants_the_product_can_replaceAsync()
     {
         var (store, _) = await RunAsync(new CascadeReplaceRecetteScenario(), SeedProgress.Prepared);

@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -23,7 +23,7 @@ public sealed class FreshnessActionsRecetteScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "Upstream-stale phase, each indeterminate motif, attention rows, and a manually placeable stale slot, on phases of at least four teams.";
+        "Stale qualification with an upstream-stale progression, then empty selection, unmet points condition and drawn tie, with their attention rows.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Operational;
@@ -36,5 +36,5 @@ public sealed class FreshnessActionsRecetteScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildFreshnessActionsRecetteAsync(context, cancellationToken);
+        QaSeeds.BuildFreshnessActionsAsync(context, cancellationToken);
 }

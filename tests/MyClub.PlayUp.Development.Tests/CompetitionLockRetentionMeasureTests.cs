@@ -384,7 +384,7 @@ public sealed class CompetitionLockRetentionMeasureTests(
         skipped.Add(new SkippedMeasure(
             "ConfirmCascadeReplaceAsync",
             "freshness-actions-recette",
-            "Confirm exige un CascadeReplaceTarget + versionToken issu de PreviewCascadeReplaceAsync sur un occupant périmé (slot « Suite ») ; le rejeu consomme l’état et n’est pas idempotent dans ce seed."));
+            "Confirm exige un CascadeReplaceTarget + versionToken issu de PreviewCascadeReplaceAsync sur un occupant périmé (place S1 de « Tableau ») ; le rejeu consomme l’état et n’est pas idempotent dans ce seed."));
 
         skipped.Add(new SkippedMeasure(
             "ConfirmResolutionReleaseAsync",

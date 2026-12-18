@@ -162,6 +162,17 @@ public sealed class CompetitionSeed
         return this;
     }
 
+    /// <summary>Withdraws (forfait) <paramref name="entryId"/>.</summary>
+    /// <param name="entryId">Entry to withdraw.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> WithdrawEntryAsync(EntryId entryId, CancellationToken cancellationToken = default)
+    {
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.WithdrawEntryAsync(Id, entryId, cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
     /// <summary>Withdraws (forfait) the entry registered at <paramref name="registrationIndex"/>.</summary>
     /// <param name="registrationIndex">0-based registration order.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -993,7 +1004,7 @@ public sealed class CompetitionSeed
     }
 
     /// <summary>
-    /// Reverses the score of the finished match of the current stage that <paramref name="entryId"/> played
+    /// Reverses the score of the finished match of the current stage that <paramref name="entryId"/> won (the first one)
     /// (<c>CorrectMatchResult</c>): downstream qualification occupants become stale.
     /// </summary>
     /// <param name="entryId">Entry whose match is corrected.</param>
@@ -1003,11 +1014,36 @@ public sealed class CompetitionSeed
     {
         var stageId = RequireStage();
         var matches = await _context.Matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
-        var match = matches.Single(candidate => candidate.Status == MatchStatus.Finished
-            && (candidate.HomeEntryId == entryId || candidate.AwayEntryId == entryId));
+        var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
+            && ((candidate.HomeEntryId == entryId && candidate.Result!.Score.HomeGoals > candidate.Result.Score.AwayGoals)
+                || (candidate.AwayEntryId == entryId && candidate.Result!.Score.AwayGoals > candidate.Result.Score.HomeGoals)));
         var score = match.Result!.Score;
         Tick(TimeSpan.FromHours(1));
         await _useCases.CorrectMatchResultAsync(match.Id, ResultGenerator.Played(score.AwayGoals, score.HomeGoals), cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Corrects the first finished match of the current stage that <paramref name="entryId"/> played to
+    /// <paramref name="homeGoals"/>–<paramref name="awayGoals"/> (<c>CorrectMatchResult</c>).
+    /// </summary>
+    /// <param name="entryId">Entry whose match is corrected.</param>
+    /// <param name="homeGoals">Home goals.</param>
+    /// <param name="awayGoals">Away goals.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> CorrectResultOfAsync(
+        EntryId entryId,
+        int homeGoals,
+        int awayGoals,
+        CancellationToken cancellationToken = default)
+    {
+        var matches = await _context.Matches.ListByStageForUpdateAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
+            && (candidate.HomeEntryId == entryId || candidate.AwayEntryId == entryId));
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.CorrectMatchResultAsync(match.Id, ResultGenerator.Played(homeGoals, awayGoals), cancellationToken)
             .ConfigureAwait(false);
         return this;
     }
@@ -1088,6 +1124,60 @@ public sealed class CompetitionSeed
                 ],
                 cancellationToken)
             .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Fills every empty first-round place of the current knockout stage by hand, with the active entries
+    /// not already on one of its places, in registration order (<c>ReplaceStageAffectationAuthoring</c>,
+    /// then <c>AssignEntryToSlot</c>).
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> FillEmptyPlacesAsync(CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var keys = await PairSlotKeysAsync(stage.Id, cancellationToken).ConfigureAwait(false);
+        var placed = stage.Slots.Where(slot => slot.EntryId is not null).Select(slot => slot.EntryId!.Value).ToHashSet();
+        string[] empty = [.. keys.SelectMany(pair => new[] { pair.A, pair.B }).Where(key => stage.FindSlot(key)?.EntryId is null)];
+        EntryId[] entries = [.. (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false)).Where(id => !placed.Contains(id)).Take(empty.Length)];
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.ReplaceStageAffectationAuthoringAsync(stage.Id, entries, cancellationToken).ConfigureAwait(false);
+        for (var index = 0; index < entries.Length; index++)
+        {
+            await _useCases.AssignEntryToSlotAsync(stage.Id, empty[index], entries[index], expectedEntryId: null, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return this;
+    }
+
+    /// <summary>
+    /// Overall ranks of the current stage (single table) → the first place of each destination knockout
+    /// stage, with an optional points threshold (<c>ReplaceStageQualificationIntents</c>).
+    /// </summary>
+    /// <param name="routes">Rank → destination stage, with its minimum points if any.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> QualifyOverallRanksAsync(
+        IReadOnlyList<(int Rank, StageId Destination, int? MinimumPoints)> routes,
+        CancellationToken cancellationToken = default)
+    {
+        var intents = new List<QualificationIntentSpec>();
+        foreach (var (rank, destination, minimumPoints) in routes)
+        {
+            var keys = await PairSlotKeysAsync(destination, cancellationToken).ConfigureAwait(false);
+            intents.Add(
+                QualificationIntent(
+                    $"qual-rank-{rank}",
+                    intents.Count + 1,
+                    rank,
+                    rank,
+                    destination,
+                    destinationSlotKeys: [keys[0].A],
+                    sourceKind: QualificationIntentSourceKind.Overall) with { MinimumPoints = minimumPoints });
+        }
+
+        return await ReplaceQualificationAsync(intents, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Applies the current stage's qualification from its standings (<c>ApplyQualification</c>).</summary>

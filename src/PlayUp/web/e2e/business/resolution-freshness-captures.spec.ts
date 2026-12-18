@@ -14,9 +14,13 @@ test.describe('Recette captures (opt-in)', () => {
     test.setTimeout(120_000);
     const competition = await findFreshnessActionsRecetteCompetition(request);
     const poulesId = await getStageIdByName(request, competition.id, 'Poules');
-    const aJouerId = await getStageIdByName(request, competition.id, 'A jouer');
+    const conditionId = await getStageIdByName(
+      request,
+      competition.id,
+      'Condition',
+    );
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${aJouerId}`,
+      `/competitions/${competition.id}/structure?stage=${conditionId}`,
     );
     await expect(
       page.getByRole('heading', { name: 'Structure' }),
@@ -35,9 +39,9 @@ test.describe('Recette captures (opt-in)', () => {
       path: `${artifactsDir}/recette5-release-dialog-one-row.png`,
     });
 
-    const manuelId = await getStageIdByName(request, competition.id, 'Manuel');
+    const avalId = await getStageIdByName(request, competition.id, 'Aval');
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${manuelId}`,
+      `/competitions/${competition.id}/structure?stage=${avalId}`,
     );
     await page.getByRole('button', { name: 'Placer manuellement' }).click();
     await page.getByRole('menuitem').first().click();
@@ -88,8 +92,8 @@ test.describe('Recette captures (opt-in)', () => {
     await drawer
       .getByRole('link', { name: /autre équipe|different team/i })
       .click();
-    await expect(page).toHaveURL(/focus=tile-places&slot=Tete/);
-    await expect(page.locator('[data-slot-key="Tete"]')).toHaveClass(
+    await expect(page).toHaveURL(/focus=tile-places&slot=S1/);
+    await expect(page.locator('[data-slot-key="S1"]')).toHaveClass(
       /schematic-slot--focus/,
     );
     await expect(page.locator('.schematic-slot').first()).toBeVisible();
@@ -105,7 +109,7 @@ test.describe('Recette captures (opt-in)', () => {
     });
 
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${aJouerId}`,
+      `/competitions/${competition.id}/structure?stage=${conditionId}`,
     );
     const releaseForErrorMock = page
       .locator('.structure-composition-qualifiers')

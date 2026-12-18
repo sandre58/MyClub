@@ -18,6 +18,12 @@ namespace MyClub.PlayUp.Development.Pipeline;
 internal static class QaSeeds
 {
     /// <summary>
+    /// Points the "Poules" runner-up needs to qualify for "Condition": exactly what it has when qualification
+    /// is applied (three wins), more than the runner-up has once the leader's two wins are reversed.
+    /// </summary>
+    private const int FreshnessConditionPoints = 9;
+
+    /// <summary>
     /// Structure Materialize QA: groups 2×3 Ready without matches (G1), Ready with every match (G3),
     /// Running with every match (R3); cup 8 with one pair placed, Draft (C1), two pairs placed and the
     /// first one materialized, Ready (C2), drawn and fully materialized, Ready (C3). Competitions with
@@ -99,6 +105,71 @@ internal static class QaSeeds
         await s8.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await s8.StartAsync(cancellationToken).ConfigureAwait(false);
         await s8.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Freshness actions QA: one running competition. "Poules" (five teams, all played) sends rank 1 to
+    /// "Tableau", rank 5 to "Classement" and rank 2 (with a points threshold) to "Condition"; the winners
+    /// of "Tableau" and "Nul" go on to "Aval" and "A départager". Then the product story makes each
+    /// occupant stale or indeterminate: the "Poules" leader loses two wins (stale "Tableau", "Aval" stale
+    /// upstream, runner-up under the "Condition" threshold), "Nul"'s played tie is corrected to a draw, and the last team withdraws (empty rank 5).
+    /// </summary>
+    public static async Task BuildFreshnessActionsAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await DraftAsync(context, FreshnessActionsRecetteNames.Competition, 5, StructureIntent.Championship("Poules"), cancellationToken)
+            .ConfigureAwait(false);
+        var poules = seed.PrimaryStageId!.Value;
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var stages = new Dictionary<string, StageId>(StringComparer.Ordinal);
+        foreach (var name in new[] { "Tableau", "Aval", "Classement", "Condition", "Nul", "A départager" })
+        {
+            var size = name is "Aval" or "A départager" ? 2 : 4;
+            stages[name] = await seed.AddStageAsync(StructureIntent.Cup(size, name), cancellationToken).ConfigureAwait(false);
+            await seed.FocusStage(stages[name]).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        await seed.FocusStage(poules).QualifyOverallRanksAsync(
+                [(1, stages["Tableau"], null), (5, stages["Classement"], null), (2, stages["Condition"], FreshnessConditionPoints)],
+                cancellationToken)
+            .ConfigureAwait(false);
+        foreach (var (source, destination) in new[] { ("Tableau", "Aval"), ("Nul", "A départager") })
+        {
+            await seed.FocusStage(stages[source]).SendWinnersToAsync(stages[destination], cancellationToken).ConfigureAwait(false);
+        }
+
+        // A championship gets its matches only before the competition starts: play it first.
+        await seed.FocusStage(poules).PrepareStageAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartStageAsync(cancellationToken).ConfigureAwait(false);
+        await PlayHomeWinsAndApplyAsync(seed, 10, cancellationToken).ConfigureAwait(false);
+        foreach (var cup in new[] { "Tableau", "Nul" })
+        {
+            await seed.FocusStage(stages[cup]).FillEmptyPlacesAsync(cancellationToken).ConfigureAwait(false);
+            await seed.PrepareStageAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        await seed.PrepareCompetitionAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(stages["Tableau"]).StartAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var cup in new[] { "Tableau", "Nul" })
+        {
+            if (cup != "Tableau")
+            {
+                await seed.FocusStage(stages[cup]).StartStageAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            await seed.FocusStage(stages[cup]).PlayScoreAsync(1, 0, cancellationToken).ConfigureAwait(false);
+            await seed.ApplyProgressionsAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        var leader = await seed.PlaceOccupantAsync(stages["Tableau"], 0, cancellationToken).ConfigureAwait(false);
+        for (var reversed = 0; reversed < 2; reversed++)
+        {
+            await seed.FocusStage(poules).ReverseResultOfAsync(leader, cancellationToken).ConfigureAwait(false);
+        }
+
+        var drawn = await seed.PlaceOccupantAsync(stages["Nul"], 0, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(stages["Nul"]).CorrectResultOfAsync(drawn, 1, 1, cancellationToken).ConfigureAwait(false);
+        var last = await seed.PlaceOccupantAsync(stages["Classement"], 0, cancellationToken).ConfigureAwait(false);
+        await seed.WithdrawEntryAsync(last, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
