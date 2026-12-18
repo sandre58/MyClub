@@ -697,8 +697,12 @@ public sealed class PipelineSeedTests
         store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Completed);
         store.AllStages.Should().HaveCount(phases).And.OnlyContain(stage => stage.Status == StageStatus.Completed);
         store.Matches.Should().HaveCount(matches).And.OnlyContain(match => match.Status == MatchStatus.Finished);
-        store.Matches.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22, "every played match has a match sheet");
-        store.Matches.Sum(match => match.RecordedGoals.Count).Should().Be(store.Matches.Sum(match => match.Result!.Score.HomeGoals + match.Result.Score.AwayGoals));
+        var sheeted = store.Matches.Where(match => match.DeclaredParticipations.Count > 0).ToList();
+        store.AllStages.Should().OnlyContain(
+            stage => sheeted.Any(match => match.StageId == stage.Id),
+            "the last round each phase plays gets match sheets");
+        sheeted.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22)
+            .And.OnlyContain(match => match.RecordedGoals.Count == match.Result!.Score.HomeGoals + match.Result.Score.AwayGoals);
         store.AllStages.SelectMany(stage => stage.MatchPlacements).Should().NotBeEmpty();
         if (templateId == "coupe-de-france")
         {

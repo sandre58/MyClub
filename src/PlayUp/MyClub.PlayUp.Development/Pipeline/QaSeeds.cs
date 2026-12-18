@@ -157,7 +157,8 @@ internal static class QaSeeds
         var stages = new Dictionary<string, StageId>(StringComparer.Ordinal);
         foreach (var name in new[] { "Tableau", "Aval", "Classement", "Condition", "Nul", "A départager" })
         {
-            var size = name is "Aval" or "A départager" ? 2 : 4;
+            // "Aval" keeps two places no rule feeds, for the manual placement e2e spec.
+            var size = name is "A départager" ? 2 : 4;
             stages[name] = await seed.AddStageAsync(StructureIntent.Cup(size, name), cancellationToken).ConfigureAwait(false);
             await seed.FocusStage(stages[name]).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         }

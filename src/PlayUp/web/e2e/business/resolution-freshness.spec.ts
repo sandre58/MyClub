@@ -236,7 +236,8 @@ test.describe('Play’Up business (resolution freshness)', () => {
       `/competitions/${competition.id}/structure?stage=${avalId}`,
     );
     await page.getByRole('button', { name: 'Placer manuellement' }).click();
-    await page.getByRole('menuitem').first().click();
+    // Places fed by a running phase's progression are listed but disabled.
+    await page.getByRole('menuitem', { disabled: false }).first().click();
     const dialog = page.getByRole('dialog', { name: /^Placement —/ });
     await expect(dialog).toBeVisible();
     await expectFooterButtonsOnOneRow(dialog);

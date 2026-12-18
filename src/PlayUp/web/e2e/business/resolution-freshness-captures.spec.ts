@@ -44,7 +44,8 @@ test.describe('Recette captures (opt-in)', () => {
       `/competitions/${competition.id}/structure?stage=${avalId}`,
     );
     await page.getByRole('button', { name: 'Placer manuellement' }).click();
-    await page.getByRole('menuitem').first().click();
+    // Places fed by a running phase's progression are listed but disabled.
+    await page.getByRole('menuitem', { disabled: false }).first().click();
     const placementDialog = page.getByRole('dialog', {
       name: /^Placement —/,
     });

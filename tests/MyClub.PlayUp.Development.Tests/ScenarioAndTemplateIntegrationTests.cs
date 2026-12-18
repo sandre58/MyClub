@@ -290,15 +290,19 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         var finished = matches.Where(match => match.Status == MatchStatus.Finished).ToList();
         finished.Should().NotBeEmpty();
-        finished.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22);
-        foreach (var match in finished)
+        finished.Should().OnlyContain(match => match.Result != null);
+
+        // A few matches of the last matchday the seed plays get match sheets; the others keep a bare result.
+        var sheeted = finished.Where(match => match.DeclaredParticipations.Count > 0).ToList();
+        sheeted.Should().NotBeEmpty().And.HaveCountLessThan(finished.Count);
+        sheeted.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22);
+        foreach (var match in sheeted)
         {
-            match.Result.Should().NotBeNull();
             match.RecordedGoals.Should().HaveCount(
                 match.Result!.Score.HomeGoals + match.Result.Score.AwayGoals);
         }
 
-        finished.SelectMany(match => match.RecordedDisciplinaryEvents).Should().NotBeEmpty();
+        sheeted.SelectMany(match => match.RecordedDisciplinaryEvents).Should().NotBeEmpty();
         stage.MatchPlacements.Should().NotBeEmpty();
     }
 

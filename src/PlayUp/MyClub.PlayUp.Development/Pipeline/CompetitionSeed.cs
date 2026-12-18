@@ -34,6 +34,9 @@ public sealed class CompetitionSeed
     private const int SheetStarters = 11;
     private const int SheetBench = 7;
 
+    /// <summary>Match sheets one <see cref="PlayAsync"/> call fills at most (see <see cref="WithMatchSheets"/>).</summary>
+    private const int SheetsPerPlay = 4;
+
     private static readonly TimeSpan[] KickoffTimes = [new(15, 0, 0), new(17, 0, 0), new(20, 0, 0)];
 
     private readonly ScenarioContext _context;
@@ -610,7 +613,8 @@ public sealed class CompetitionSeed
 
     /// <summary>
     /// Replaces the current stage's progression (<c>ReplaceStageProgressionIntents</c>): each outcome of
-    /// the first round goes to a destination stage, on its places (knockout) or into its groups.
+    /// the first round goes to a destination stage, on its first places (knockout) or into its first groups,
+    /// one per first-round pair. A larger destination keeps its other places free.
     /// </summary>
     /// <param name="routes">Outcome → destination stage, in order.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -620,6 +624,10 @@ public sealed class CompetitionSeed
         CancellationToken cancellationToken = default)
     {
         var source = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+
+        // The product wants exactly one destination place (or group) per first-round pair.
+        var places = source.PlaceableSlotKeys.Count;
+        var pairs = places > 1 ? places / 2 : int.MaxValue;
         var intents = new List<ProgressionIntentSpec>();
         foreach (var (outcome, destinationStageId) in routes)
         {
@@ -627,9 +635,9 @@ public sealed class CompetitionSeed
                                   .ConfigureAwait(false)
                               ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
             var toGroups = destination.Groups.Count > 0;
-            string[]? slotKeys = toGroups ? null : [.. destination.PlaceableSlotKeys.Order(StringComparer.Ordinal)];
+            string[]? slotKeys = toGroups ? null : [.. destination.PlaceableSlotKeys.Order(StringComparer.Ordinal).Take(pairs)];
             GroupId[]? groupIds = toGroups
-                ? [.. destination.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id)]
+                ? [.. destination.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id).Take(pairs)]
                 : null;
             intents.Add(
                 new ProgressionIntentSpec(
@@ -701,10 +709,12 @@ public sealed class CompetitionSeed
     }
 
     /// <summary>
-    /// From now on, every match this seed plays gets a match sheet through the product: eleven starters and a
-    /// bench per side (<c>AddDeclaredParticipation</c>), goals with assists and the odd own goal
-    /// (<c>RecordGoal</c>), cards (<c>RecordDisciplinaryEvent</c>) and substitutions (<c>RecordSubstitution</c>).
-    /// Used by the dataset templates; QA scenarios keep bare results.
+    /// From now on, the first <see cref="SheetsPerPlay"/> matches of the last matchday or round each
+    /// <see cref="PlayAsync"/> call plays get a match sheet through the product: eleven starters and a bench per side (<c>AddDeclaredParticipation</c>), goals
+    /// with assists and the odd own goal (<c>RecordGoal</c>), cards (<c>RecordDisciplinaryEvent</c>) and
+    /// substitutions (<c>RecordSubstitution</c>). Earlier matches keep a bare result: a sheet costs about fifty
+    /// use cases, one transaction each, and a sheet on every played match made the template seeds several times
+    /// slower on PostgreSQL. Used by the dataset templates; QA scenarios keep bare results.
     /// </summary>
     /// <returns>This seed.</returns>
     public CompetitionSeed WithMatchSheets()
@@ -760,10 +770,16 @@ public sealed class CompetitionSeed
     public async Task<CompetitionSeed> PlayAsync(int count, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
-        var unplayed = await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false);
+        var played = (await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false))
+            .Where(match => match.Match.Status != MatchStatus.Finished)
+            .Take(count)
+            .ToArray();
+        var lastRound = played.Length > 0 ? played[^1].Round : 0;
+        var sheets = 0;
         var knockout = IsCup(await RequireStageAsync(cancellationToken).ConfigureAwait(false));
-        foreach (var matchId in unplayed.Take(count))
+        foreach (var (match, round) in played)
         {
+            var matchId = match.Id;
             Tick(TimeSpan.FromHours(2));
             var (home, away) = ScoreGenerator.Create(_context.Entropy);
             if (knockout && home == away)
@@ -772,7 +788,7 @@ public sealed class CompetitionSeed
                 home++;
             }
 
-            if (_matchSheets)
+            if (_matchSheets && round == lastRound && sheets++ < SheetsPerPlay)
             {
                 await FillMatchSheetAsync(matchId, home, away, cancellationToken).ConfigureAwait(false);
             }
@@ -1257,7 +1273,7 @@ public sealed class CompetitionSeed
     /// <returns>This seed.</returns>
     public async Task<CompetitionSeed> ReverseResultOfAsync(EntryId entryId, CancellationToken cancellationToken = default)
     {
-        var matches = await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false);
+        var matches = (await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false)).Select(row => row.Match);
         var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
             && ((candidate.HomeEntryId == entryId && candidate.Result!.Score.HomeGoals > candidate.Result.Score.AwayGoals)
                 || (candidate.AwayEntryId == entryId && candidate.Result!.Score.AwayGoals > candidate.Result.Score.HomeGoals)));
@@ -1283,7 +1299,7 @@ public sealed class CompetitionSeed
         int awayGoals,
         CancellationToken cancellationToken = default)
     {
-        var matches = await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false);
+        var matches = (await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false)).Select(row => row.Match);
         var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
             && (candidate.HomeEntryId == entryId || candidate.AwayEntryId == entryId));
         Tick(TimeSpan.FromHours(1));
@@ -1709,16 +1725,17 @@ public sealed class CompetitionSeed
     private async Task<MatchId[]> UnplayedMatchIdsAsync(CancellationToken cancellationToken) =>
     [
         .. (await OrderedStageMatchesAsync(cancellationToken).ConfigureAwait(false))
-            .Where(match => match.Status != MatchStatus.Finished)
-            .Select(match => match.Id)
+            .Where(match => match.Match.Status != MatchStatus.Finished)
+            .Select(match => match.Match.Id)
     ];
 
     /// <summary>
     /// Matches of the current stage in a run-stable order: matchday / round number, then home and away
     /// registration order. Neither the store's order (PostgreSQL returns rows unordered) nor product
     /// match ids (not ordered within a millisecond) are stable, so a seed that picks "the first" match uses this.
+    /// Each match comes with its matchday / round number (1-based, <see cref="int.MaxValue"/> when outside any).
     /// </summary>
-    private async Task<IReadOnlyList<Match>> OrderedStageMatchesAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<(Match Match, int Round)>> OrderedStageMatchesAsync(CancellationToken cancellationToken)
     {
         var stageId = RequireStage();
         var stage = await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
@@ -1742,9 +1759,10 @@ public sealed class CompetitionSeed
         return
         [
             .. (await StageMatchesAsync(cancellationToken).ConfigureAwait(false))
-                .OrderBy(match => slotOf.GetValueOrDefault(match.Id, int.MaxValue))
-                .ThenBy(match => Rank(match.HomeEntryId))
-                .ThenBy(match => Rank(match.AwayEntryId))
+                .Select(match => (Match: match, Round: slotOf.GetValueOrDefault(match.Id, int.MaxValue)))
+                .OrderBy(match => match.Round)
+                .ThenBy(match => Rank(match.Match.HomeEntryId))
+                .ThenBy(match => Rank(match.Match.AwayEntryId))
         ];
     }
 }
