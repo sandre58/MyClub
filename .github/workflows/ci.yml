@@ -54,7 +54,11 @@ jobs:
         run: bash .github/scripts/verify-dotnet-warnings-baseline.sh "${RUNNER_TEMP}/dotnet-build.log"
 
       - name: Test
-        run: dotnet test --no-build --configuration Release --logger "GitHubActions" --verbosity normal
+        run: dotnet test --no-build --configuration Release --logger "GitHubActions" --logger "trx;LogFilePrefix=tests" --verbosity normal
+
+      - name: Report test durations
+        if: always()
+        run: python3 .github/scripts/report-slow-tests.py TestResults
         
       - name: Publish Host (architecture isolation)
         run: |

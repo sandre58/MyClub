@@ -66,7 +66,9 @@ internal sealed class SeedSnapshotCache(
     private async Task SeedAsync(string kind, IEnumerable<SeedSpec> specs, Func<SeedSpec[], Task> seed)
     {
         var items = specs.ToArray();
-        var key = kind + ":" + string.Join('|', items.Select(item => item.ToString()));
+
+        // "ligue-1" and "ligue-1:running" are the same seed: key on what the runner executes.
+        var key = kind + ":" + string.Join('|', items.Select(item => $"{item.Id}:{item.EffectiveProgress}"));
         if (_snapshots.TryGetValue(key, out var snapshot))
         {
             await CloneDatabaseAsync(snapshot, databaseName).ConfigureAwait(false);
