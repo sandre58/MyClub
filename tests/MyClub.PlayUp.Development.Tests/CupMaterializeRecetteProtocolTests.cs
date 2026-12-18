@@ -226,9 +226,9 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         semi.Status.Should().Be(StageStatus.Draft);
         CompetitionFlowAnalyzer.AnalyzeExecution([semi])
             .Should()
-            .NotContain(
+            .Contain(
                 diagnostic => diagnostic.Code == CompetitionFlowAnalyzer.ConfrontationUndecidable,
-                "EXEC-001 Dev seed: undecidable not projected on semi alone (see g-mat1 doc vs orchestration)");
+                "EXEC-001 Dev seed: the semi has no shootout to decide its ties");
 
         var view = StructureViewAssembler.Assemble(competition, allStages);
         view.Stages.Single(s => s.StageId == final.Id.Value).StructureIssues
@@ -238,8 +238,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 "finale hub: progression-fed places, not undecidable at structure read");
 
         var prepareSemi = () => PrepareStage.Execute(semi, allStages, _clock);
-        prepareSemi.Should().NotThrow();
-        semi.Status.Should().Be(StageStatus.Ready);
+        prepareSemi.Should().Throw<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
+        semi.Status.Should().Be(StageStatus.Draft);
     }
 
     [Fact]

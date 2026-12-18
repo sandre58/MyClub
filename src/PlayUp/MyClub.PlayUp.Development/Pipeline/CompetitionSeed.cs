@@ -547,23 +547,58 @@ public sealed class CompetitionSeed
 
     /// <summary>
     /// Sends the winners of the current stage's first round into the population of
-    /// <paramref name="destinationStageId"/> (<c>ReplaceStageProgressionIntents</c>, no place keys); a draw then
-    /// fills its places.
+    /// <paramref name="destinationStageId"/>; a draw then fills its places.
     /// </summary>
     /// <param name="destinationStageId">Stage whose population receives the winners.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
-    public async Task<CompetitionSeed> SendWinnersToPopulationAsync(
+    public Task<CompetitionSeed> SendWinnersToPopulationAsync(
         StageId destinationStageId,
+        CancellationToken cancellationToken = default) =>
+        RouteToPopulationsAsync([(ProgressionOutcome.Winner, destinationStageId)], cancellationToken);
+
+    /// <summary>
+    /// Sends outcomes of the current stage's first round into destination populations
+    /// (<c>ReplaceStageProgressionIntents</c>, no place keys); a draw then fills their places.
+    /// </summary>
+    /// <param name="routes">Outcome → destination stage, in order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> RouteToPopulationsAsync(
+        IReadOnlyList<(ProgressionOutcome Outcome, StageId Destination)> routes,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(routes);
         var source = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
         Tick(TimeSpan.FromMinutes(5));
         await _useCases.ReplaceStageProgressionIntentsAsync(
                 source.Id,
-                [new ProgressionIntentSpec(null, 1, source.Rounds[0].Id, ProgressionOutcome.Winner, destinationStageId)],
+                [.. routes.Select((route, index) => new ProgressionIntentSpec(null, index + 1, source.Rounds[0].Id, route.Outcome, route.Destination))],
                 cancellationToken)
             .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// FORGED: applies a Domain mutation to <paramref name="stageId"/> directly, without the product's use cases
+    /// and their gates. Only for QA anomalies the product refuses to build (e.g. a qualification aimed at a stage
+    /// that does not exist); never for a state the product can reach.
+    /// </summary>
+    /// <param name="stageId">Stage to mutate.</param>
+    /// <param name="forge">The Domain mutation.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ForgeStageAsync(
+        StageId stageId,
+        Action<Stage, IClock> forge,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(forge);
+        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
+        Tick(TimeSpan.FromMinutes(5));
+        forge(stage, _context.Clock);
+        await _context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return this;
     }
 

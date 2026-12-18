@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -23,7 +23,7 @@ public sealed class InvariantsExecUndecidableScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "Demi → Finale Places avec Progression nécessaire sans TAB — ConfrontationUndecidable (Prepare Gate). Draft persistable.";
+        "Demi → Finale Places avec Progression nécessaire sans TAB — préparer la demi est refusé (ConfrontationUndecidable). Draft persistable.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Construction;
@@ -36,5 +36,5 @@ public sealed class InvariantsExecUndecidableScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildInvariantsExecUndecidableAsync(context, cancellationToken);
+        QaSeeds.BuildInvariantsExecUndecidableAsync(context, cancellationToken);
 }

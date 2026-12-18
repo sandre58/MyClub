@@ -8,6 +8,8 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -534,5 +536,79 @@ internal static class QaSeeds
         await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
         await seed.ConfigureAsync(intent, cancellationToken).ConfigureAwait(false);
         return seed;
+    }
+
+    /// <summary>
+    /// Invariants QA (EXEC-001): a Draft "Demi-finales" cup of four whose winners go to the "Finale" places, left
+    /// on its default two-legged format with no penalty shootout, so preparing the competition is refused with
+    /// ConfrontationUndecidable. Built entirely through the product: the refusal comes at Prepare, not authoring.
+    /// </summary>
+    /// <param name="context">Scenario context.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the Draft graph is seeded.</returns>
+    public static async Task BuildInvariantsExecUndecidableAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed.CreateAsync(context, "Invariants — ConfrontationUndecidable", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(4, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Cup(4, "Demi-finales"), cancellationToken).ConfigureAwait(false);
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
+
+        // Intentionally no UseSingleLegAsync: the necessary progression has no shootout to decide a tie.
+        await seed.SendWinnersToAsync(final, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Structure QA: Draft "Poules" 2×4 whose winners go to a "Barrages" population (single leg, shootout);
+    /// the barrage winner goes to the "Finale" population and the loser to the "Match pour la 3e place" one.
+    /// Then one FORGED step: the runners-up of each group are sent to a stage that does not exist
+    /// (DanglingQualificationTarget → StructureGraphInvalid). The product never lets a qualification aim at a
+    /// missing stage, and no use case removes a stage, so this anomaly can only be forged.
+    /// </summary>
+    /// <param name="context">Scenario context.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that completes when the Draft graph is seeded.</returns>
+    public static async Task BuildStructureGraphInvalidAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed.CreateAsync(context, "Structure — graphe invalide", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(8, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups(2, 4, "Poules"), cancellationToken).ConfigureAwait(false);
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var groups = seed.PrimaryStageId!.Value;
+        var barrages = await seed.AddStageAsync(StructureIntent.Cup(2, "Barrages"), cancellationToken).ConfigureAwait(false);
+        var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
+        var bronze = await seed.AddStageAsync(StructureIntent.Cup(2, "Match pour la 3e place"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(barrages).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await seed.RouteToPopulationsAsync(
+                [(ProgressionOutcome.Winner, final), (ProgressionOutcome.Loser, bronze)],
+                cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(barrages, 1, 1, cancellationToken).ConfigureAwait(false);
+
+        var ghost = context.Ids.Stage("ghost-stage");
+        await seed.ForgeStageAsync(
+                groups,
+                (stage, clock) =>
+                {
+                    var intents = stage.Regulation.QualificationRules!.Intents
+                        .Append(
+                            new QualificationIntent(
+                                context.Ids.Intent("qual-ghost-p2"),
+                                order: 2,
+                                QualificationIntentSourceKind.EachGroup,
+                                positionFrom: 2,
+                                positionTo: 2,
+                                ghost))
+                        .ToArray();
+                    var groupOrder = stage.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id).ToArray();
+                    stage.ReplaceQualificationRules(QualificationRules.FromIntents(intents, groupOrder), clock);
+                },
+                cancellationToken)
+            .ConfigureAwait(false);
     }
 }

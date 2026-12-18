@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Development.Datasets;
 using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
@@ -690,6 +691,44 @@ public sealed class PipelineSeedTests
         {
             store.AllStages.Should().OnlyContain(stage => stage.Draws.Count == 1, "every round is drawn onto its places");
         }
+    }
+
+    [Fact]
+    public async Task Invariants_exec_undecidable_is_a_product_draft_whose_semi_prepare_is_refusedAsync()
+    {
+        var (store, useCases) = await RunAsync(new InvariantsExecUndecidableScenario(), SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        var semi = store.AllStages.Single(stage => stage.Name.Value == "Demi-finales");
+        semi.Status.Should().Be(StageStatus.Draft);
+        var final = store.AllStages.Single(stage => stage.Name.Value == "Finale");
+        StructureViewAssembler.Assemble(competition, [.. store.AllStages]).Stages.Single(stage => stage.StageId == final.Id.Value)
+            .StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.ConfrontationUndecidable);
+
+        // Same witnesses as the PostgreSQL recette test: the semi carries the diagnostic and its prepare gate refuses,
+        // in the Domain-level step and through the product.
+        CompetitionFlowAnalyzer.AnalyzeExecution([semi]).Should()
+            .Contain(diagnostic => diagnostic.Code == CompetitionFlowAnalyzer.ConfrontationUndecidable);
+        var semiAlone = () => PrepareStage.Execute(semi, [.. store.AllStages], new ControlledClock(Epoch));
+        semiAlone.Should().Throw<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
+        var prepare = () => useCases.PrepareStageAsync(semi.Id);
+        await prepare.Should().ThrowAsync<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
+    }
+
+    [Fact]
+    public async Task Structure_graph_invalid_forges_only_the_dangling_qualificationAsync()
+    {
+        var (store, useCases) = await RunAsync(new StructureGraphInvalidScenario(), SeedProgress.Prepared);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+        store.AllStages.Select(stage => stage.Name.Value).Should()
+            .BeEquivalentTo("Poules", "Barrages", "Finale", "Match pour la 3e place");
+        var structure = await useCases.GetStructureViewAsync(competition.Id);
+        structure.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerStructureGraphInvalid);
+        structure.Stages.Single(stage => stage.Name == "Poules").StructureIssues.Should().NotBeNull().And
+            .Contain(StructureViewAssembler.IssueDanglingQualificationTarget);
     }
 
     [Fact]
