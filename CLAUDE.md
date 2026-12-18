@@ -10,7 +10,9 @@ Read the **always-on** files under [`.cursor/rules/`](.cursor/rules/) (see `AGEN
 
 For files you touch, also read the **scoped** rules listed in `AGENTS.md` (for example `csharp.mdc`, `testing.mdc`, Play’Up web quality, design-system, and `design/00`–`11` under `.cursor/rules/design/`).
 
-Durable product and architecture decisions live in **Notion** only. Do not add ADRs, decision journals, or copies of decisions to Git (`documentation.mdc`).
+Durable product and architecture decisions live in **Notion** reference pages only. Do not add ADRs, decision journals, or copies of decisions to Git (`documentation.mdc`).
+
+For **tasks and bugs**, open a **GitHub issue** following `documentation.mdc` (GitHub issues): English, Bug/Task/Feature template, issue type, and one application label (`🏆 playup`, `🎨 design-system`, or `⚙️ repo`).
 
 ## Non-negotiables
 

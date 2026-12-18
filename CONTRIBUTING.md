@@ -46,7 +46,18 @@ git config commit.template .gitmessage
 
 ## Development workflow
 
-Product workflow (Intent → Reconciliation, Cursor Ask / Plan / Agent modes, Notion Décisions, reference business cases for important business phases) is documented in Notion — Forge _Workflow de développement_ (ecosystem SoT) and MyClub _Workflow de développement_ (roles / local links). Agent behaviour: `.cursor/rules/workflow.mdc`. Do not add ADR Markdown under this repo.
+Product workflow (Intent → Reconciliation, Cursor Ask / Plan / Agent modes, reference business cases for important business phases) is documented in Notion — Forge _Workflow de développement_ (ecosystem SoT) and MyClub _Workflow de développement_ (roles / local links). Durable decisions live on Notion reference pages, not in Git. Agent behaviour: `.cursor/rules/workflow.mdc`. Do not add ADR Markdown under this repo.
+
+## Issues
+
+Open **GitHub issues** in English with a professional tone.
+
+- Use a template from [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) (`bug.yml`, `task.yml`, or `feature.yml`) and fill only its fields (Bug: what happens, expected, steps; Task/Feature: goal, optional out of scope, acceptance criteria).
+- Set the issue **type** to `Bug`, `Task`, or `Feature`.
+- Add exactly one application label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo` (and `trial` during the GitHub trial period). No application prefix in the title — optional `[Zone]` prefix only when it helps.
+- Keep issues lightweight (no project, milestone, or status labels). See `.cursor/rules/documentation.mdc` (GitHub issues) for agent rules.
+
+Do **not** open public issues for security vulnerabilities — follow [SECURITY.md](SECURITY.md).
 
 ## Pull requests
 

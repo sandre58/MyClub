@@ -7,7 +7,7 @@ alwaysApply: true
 
 ## SoT
 
-- **Notion** — product, domain, UX intent, durable decisions (Décisions DB; never ADR Markdown in Git).
+- **Notion** — product, domain, UX intent, durable functional and business decisions on the relevant reference pages (never ADR Markdown in Git).
 - **Git** — code, HTTP contract, local persistence, active i18n conventions, contributor docs (`docs/**`).
 - Cross-link Notion ↔ Git docs/README. Do **not** put Notion links or decision provenance in source comments.
 - One normative truth → one SoT; elsewhere link only.
@@ -24,7 +24,7 @@ alwaysApply: true
 
 - Code-only, product truth unchanged → Git only.
 - Product / domain / UX / architecture truth changes → update the Notion reference page.
-- Durable trade-off → Décision row + SoT link + update reference.
+- Durable trade-off → update the relevant Notion reference page (single SoT; link from Git docs when useful).
 - On close: fix false Play’Up status / README summaries when they no longer match reality.
 
 ## Public docs language
@@ -32,3 +32,14 @@ alwaysApply: true
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, contributor-facing `docs/**` → **English**.
 - Pull request **titles and bodies** created or drafted for this repository → **English**, professional tone (clear, concise, no slang or casual asides). Align with `.github/PULL_REQUEST_TEMPLATE.md` when filling a description.
 - Product narratives in Notion may be French.
+
+## GitHub issues
+
+- **Titles and bodies** → **English**, professional tone (same bar as pull requests).
+- Always open issues from a template in `.github/ISSUE_TEMPLATE/` (`bug.yml`, `task.yml`, `feature.yml`) and keep the light fields only:
+  - **Bug** — What happens / Expected / Steps to reproduce.
+  - **Task** and **Feature** — Goal / Out of scope (optional) / Acceptance criteria.
+- Set the GitHub issue **type**: `Bug`, `Task`, or `Feature` (matches the template).
+- Apply exactly one **application** label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo` (plus `trial` during the GitHub trial period).
+- **Title** — no application prefix (the label carries it); optional `[Zone]` prefix when it aids clarity (e.g. `[Structure] Allow groups of different sizes`).
+- Keep issues **lightweight**: no Tracking block, no status labels, no Project, no milestone.

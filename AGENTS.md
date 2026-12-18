@@ -24,7 +24,7 @@ Media and DevRunner keep this coverage: dedicated `.mdc` files stay deferred.
 
 Before a PR, use the **Audit before PR** command (`.cursor/commands/audit-before-pr.md`) — align local checks with CI, especially `npm run build` for Play’Up web.
 
-Product and durable decisions: **Notion** (MyClub project). Git contributor docs: `docs/guides/`, `CONTRIBUTING.md`.
+Product and durable decisions: **Notion** reference pages (MyClub project). Tasks and bugs: **GitHub issues** — `documentation.mdc` (GitHub issues): English, `.github/ISSUE_TEMPLATE/` (`bug.yml`, `task.yml`, `feature.yml`), issue type, one application label. Git contributor docs: `docs/guides/`, `CONTRIBUTING.md`.
 
 ## Cursor Cloud specific instructions
 
