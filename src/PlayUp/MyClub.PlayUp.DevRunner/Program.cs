@@ -138,7 +138,8 @@ var scenarioRunner = provider.GetRequiredService<ScenarioRunner>();
 
 if (options.Templates.Count > 0)
 {
-    await templateRunner.RunAsync(options.Templates).ConfigureAwait(false);
+    // Wipe on failure only after --reset: never destroy a workspace the user seeded earlier.
+    await templateRunner.RunAsync(options.Templates, resetOnFailure: options.Reset).ConfigureAwait(false);
 }
 
 if (options.Scenarios.Count > 0)

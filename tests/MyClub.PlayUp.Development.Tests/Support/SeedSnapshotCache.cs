@@ -54,6 +54,13 @@ internal sealed class SeedSnapshotCache(
         }
 
         Directory.CreateDirectory(target);
+
+        // A seed that stored no media may leave no media folder: the copy is then empty.
+        if (!Directory.Exists(source))
+        {
+            return;
+        }
+
         foreach (var directory in Directory.EnumerateDirectories(source, "*", SearchOption.AllDirectories))
         {
             Directory.CreateDirectory(Path.Combine(target, Path.GetRelativePath(source, directory)));
