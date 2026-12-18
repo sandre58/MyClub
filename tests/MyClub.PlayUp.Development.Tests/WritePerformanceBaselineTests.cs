@@ -86,8 +86,7 @@ public sealed class WritePerformanceBaselineTests(
 
     private async Task<StageId> SeedRunningGroupsStageAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("groups:running")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("groups:running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

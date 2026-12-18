@@ -161,8 +161,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
     [Fact]
     public async Task R7_prog_filled_slots_have_entry_id_on_semiAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("cup-qf-sf")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("cup-qf-sf")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -211,8 +210,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
     [Fact]
     public async Task R4_exec001_development_seed_recette_snapshotAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("invariants-exec-undecidable")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("invariants-exec-undecidable")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -299,8 +297,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
 
     private async Task<RecetteCupScope> OpenRecetteCupScopeAsync(string namePrefix)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
 
         var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

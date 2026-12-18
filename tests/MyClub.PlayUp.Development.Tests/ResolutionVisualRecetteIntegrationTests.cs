@@ -22,8 +22,7 @@ public sealed class ResolutionVisualRecetteIntegrationTests(DevelopmentPostgresF
     [Fact]
     public async Task Resolution_visual_states_survive_a_PostgreSQL_round_tripAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(ResolutionVisualRecetteNames.ScenarioId)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(ResolutionVisualRecetteNames.ScenarioId)]);
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();

@@ -21,8 +21,7 @@ public sealed class FreshnessActionsRecetteTests(DevelopmentPostgresFixture fixt
     [Fact]
     public async Task Scenario_shows_each_freshness_action_after_a_PostgreSQL_round_tripAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(FreshnessActionsRecetteNames.ScenarioId)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(FreshnessActionsRecetteNames.ScenarioId)]);
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stagesRepo = scope.ServiceProvider.GetRequiredService<IStageRepository>();

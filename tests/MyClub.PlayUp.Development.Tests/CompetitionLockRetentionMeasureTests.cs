@@ -606,13 +606,11 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var spec = SeedSpec.Parse(seed);
         if (TemplateSeedIds.Contains(spec.Id) || spec.Id is "world-cup" or "coupe-de-france")
         {
-            await fixture.Services.GetRequiredService<TemplateRunner>()
-                .ResetAndRunAsync([spec]).ConfigureAwait(false);
+            await fixture.ResetAndRunTemplatesAsync([spec]).ConfigureAwait(false);
             return;
         }
 
-        await fixture.Services.GetRequiredService<ScenarioRunner>()
-            .ResetAndRunAsync([spec]).ConfigureAwait(false);
+        await fixture.ResetAndRunAsync([spec]).ConfigureAwait(false);
     }
 
     private async Task<CompetitionShape> LoadPrimaryShapeAsync()

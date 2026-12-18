@@ -30,8 +30,7 @@ public sealed class RecordGoalSqlCeilingTests(LockMeasurePostgresFixture fixture
     [Fact]
     public async Task Record_goal_sql_stays_within_lot1_baseline_plus_lock_overheadAsync()
     {
-        var runner = fixture.Services.GetRequiredService<TemplateRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("champions-league:running")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("champions-league:running")]);
 
         var live = await PrepareLiveMatchForRecordGoalAsync();
 

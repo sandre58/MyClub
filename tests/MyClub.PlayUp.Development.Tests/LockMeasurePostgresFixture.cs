@@ -12,6 +12,7 @@ using MyClub.Media.Infrastructure.Persistence;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
+using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
@@ -33,11 +34,29 @@ public sealed class LockMeasurePostgresFixture : IAsyncLifetime
         Guid.CreateVersion7().ToString("N"));
 
     private ServiceProvider? _provider;
+    private SeedSnapshotCache? _seeds;
 
     public IServiceProvider Services =>
         _provider ?? throw new InvalidOperationException("PostgreSQL fixture is not initialized.");
 
     public string PlayUpConnectionString { get; private set; } = string.Empty;
+
+    private SeedSnapshotCache Seeds =>
+        _seeds ?? throw new InvalidOperationException("PostgreSQL fixture is not initialized.");
+
+    /// <summary>
+    /// Resets the workspace to the given scenarios, from a snapshot after the first run (<see cref="SeedSnapshotCache"/>).
+    /// </summary>
+    /// <param name="specs">Scenario seed specs.</param>
+    /// <returns>A task that completes when the workspace holds the seed.</returns>
+    public Task ResetAndRunAsync(IEnumerable<SeedSpec> specs) => Seeds.ResetAndRunAsync(specs);
+
+    /// <summary>
+    /// Resets the workspace to the given templates, from a snapshot after the first run (<see cref="SeedSnapshotCache"/>).
+    /// </summary>
+    /// <param name="specs">Template seed specs.</param>
+    /// <returns>A task that completes when the workspace holds the seed.</returns>
+    public Task ResetAndRunTemplatesAsync(IEnumerable<SeedSpec> specs) => Seeds.ResetAndRunTemplatesAsync(specs);
 
     public async Task InitializeAsync()
     {
@@ -64,6 +83,7 @@ public sealed class LockMeasurePostgresFixture : IAsyncLifetime
             }
         }
 
+        var adminConnectionString = adminBuilder.ConnectionString;
         adminBuilder.Database = databaseName;
         PlayUpConnectionString = adminBuilder.ConnectionString;
 
@@ -88,6 +108,7 @@ public sealed class LockMeasurePostgresFixture : IAsyncLifetime
         services.AddSingleton<Domain.Common.IClock>(_ =>
             new FakeClock(new DateTimeOffset(2026, 8, 1, 12, 0, 0, TimeSpan.Zero)));
         _provider = services.BuildServiceProvider(validateScopes: true);
+        _seeds = new SeedSnapshotCache(() => Services, adminConnectionString, databaseName, _mediaStorageRoot);
 
         using var scope = _provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
@@ -109,6 +130,8 @@ public sealed class LockMeasurePostgresFixture : IAsyncLifetime
         {
             Directory.Delete(_mediaStorageRoot, recursive: true);
         }
+
+        _seeds?.DeleteSnapshotMedia();
     }
 
     private sealed class AlwaysExistingMediaReferences : IMediaReferenceChecker

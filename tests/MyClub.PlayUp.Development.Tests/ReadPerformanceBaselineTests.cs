@@ -149,8 +149,7 @@ public sealed class ReadPerformanceBaselineTests(
     [Fact]
     public async Task Baseline_ligue_1_running_overview_uses_summary_rows_not_sheet_tablesAsync()
     {
-        var templates = fixture.Services.GetRequiredService<TemplateRunner>();
-        await templates.ResetAndRunAsync([SeedSpec.Parse("ligue-1:running")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("ligue-1:running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -186,8 +185,7 @@ public sealed class ReadPerformanceBaselineTests(
     [Fact]
     public async Task Baseline_champions_league_running_heavy_single_stageAsync()
     {
-        var templates = fixture.Services.GetRequiredService<TemplateRunner>();
-        await templates.ResetAndRunAsync([SeedSpec.Parse("champions-league:running")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("champions-league:running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -214,8 +212,7 @@ public sealed class ReadPerformanceBaselineTests(
 
     private async Task<CompetitionId> SeedAsync(string seedSpec)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

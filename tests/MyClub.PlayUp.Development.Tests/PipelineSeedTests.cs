@@ -960,6 +960,23 @@ public sealed class PipelineSeedTests
     /// The Host reads matches from PostgreSQL, which returns rows in no guaranteed order: a seed that picks
     /// "the first" match of a store list builds a different competition on the Host than in these tests.
     /// </summary>
+    /// <summary>
+    /// No seed runs or suspends a cup whose entry round has an empty slot or a match without its participants.
+    /// The invariant belongs to the domain, not to the store: checked here for every seed rather than by replaying
+    /// them all on PostgreSQL.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(SeedIds))]
+    public async Task Seed_never_runs_or_suspends_a_cup_with_an_incomplete_entryAsync(string id)
+    {
+        var (store, _) = await RunSeedAsync(id, reverseListOrder: false);
+
+        var matchesByStage = store.AllStages.ToDictionary(
+            stage => stage.Id,
+            stage => (IReadOnlyList<Match>)[.. store.Matches.Where(match => match.StageId == stage.Id)]);
+        CupSeedEntryIntegrityIntegrationFactsTests.AssertCupEntryIntegrityForActiveStages([.. store.AllStages], matchesByStage, id);
+    }
+
     [Theory]
     [MemberData(nameof(SeedIds))]
     public async Task Seed_does_not_depend_on_the_store_list_orderAsync(string id)

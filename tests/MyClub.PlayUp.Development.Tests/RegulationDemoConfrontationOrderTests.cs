@@ -26,8 +26,7 @@ public sealed class RegulationDemoConfrontationOrderTests(DevelopmentPostgresFix
     [SuppressMessage("ReSharper", "EntityFramework.ClientSideDbFunctionCall", Justification = "It's for test")]
     public async Task Regulation_demo_confrontation_segments_follow_round_sort_orderAsync()
     {
-        var scenarioRunner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await scenarioRunner.ResetAndRunAsync([SeedSpec.Parse("regulation-demo")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("regulation-demo")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
