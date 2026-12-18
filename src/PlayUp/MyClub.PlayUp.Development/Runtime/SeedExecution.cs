@@ -34,7 +34,9 @@ internal static class SeedExecution
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        // One scope for the whole seed: each locked write still starts untracked, as over HTTP.
+        var unitOfWork = new RequestScopedUnitOfWork(scope.ServiceProvider.GetRequiredService<IUnitOfWork>());
         var logos = scope.ServiceProvider.GetRequiredService<SeedLogoImporter>();
 
         var clock = new ControlledClock(DefaultEpoch);

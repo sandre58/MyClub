@@ -961,11 +961,12 @@ public sealed class PipelineSeedTests
         var ids = new DeterministicIdFactory(id, 42);
 
         // Same wiring as SeedExecution.
+        var unitOfWork = new RequestScopedUnitOfWork(store);
         var useCases = new UseCaseExecutor(
             store,
             store,
             store,
-            store,
+            unitOfWork,
             clock,
             media,
             new DeterministicIdentityGenerator(ids),
@@ -978,7 +979,7 @@ public sealed class PipelineSeedTests
             store,
             store,
             store,
-            store,
+            unitOfWork,
             clock,
             ids,
             new DeterministicEntropy(id, 42),

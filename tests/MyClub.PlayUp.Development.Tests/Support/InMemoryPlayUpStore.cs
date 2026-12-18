@@ -24,6 +24,7 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     private readonly Dictionary<CompetitionId, Competition> _competitions = [];
     private readonly Dictionary<StageId, Stage> _stages = [];
     private readonly Dictionary<MatchId, Match> _matches = [];
+    private bool _stageOrMatchTracked;
 
     public IReadOnlyCollection<Competition> Competitions => _competitions.Values;
 
@@ -48,12 +49,12 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
 
     // IStageRepository
     public Task<Stage?> GetByIdForUpdateAsync(StageId id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_stages.GetValueOrDefault(id));
+        Track(_stages.GetValueOrDefault(id));
 
     public Task<IReadOnlyList<Stage>> GetByIdsForUpdateAsync(
         IReadOnlyList<StageId> ids,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult(Stages(ids));
+        Track(Stages(ids));
 
     public Task<Stage?> GetByIdReadOnlyAsync(
         StageId id,
@@ -91,12 +92,12 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
         Task.FromResult(_matches.TryGetValue(id, out var match) ? match.CompetitionId : (CompetitionId?)null);
 
     public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_matches.GetValueOrDefault(id));
+        Track(_matches.GetValueOrDefault(id));
 
     public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
         IReadOnlyList<MatchId> ids,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<Match>>([.. ids.Where(_matches.ContainsKey).Select(id => _matches[id])]);
+        Track<IReadOnlyList<Match>>([.. ids.Where(_matches.ContainsKey).Select(id => _matches[id])]);
 
     public Task<Match?> GetByIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_matches.GetValueOrDefault(id));
@@ -104,12 +105,12 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public Task<IReadOnlyList<Match>> ListByStageForUpdateAsync(
         StageId stageId,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult(MatchesOf(stageId));
+        Track(MatchesOf(stageId));
 
     public Task<IReadOnlyDictionary<StageId, IReadOnlyList<Match>>> ListByStageIdsForUpdateAsync(
         IReadOnlyList<StageId> stageIds,
         CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyDictionary<StageId, IReadOnlyList<Match>>>(MatchesByStage(stageIds));
+        Track<IReadOnlyDictionary<StageId, IReadOnlyList<Match>>>(MatchesByStage(stageIds));
 
     public Task<IReadOnlyDictionary<StageId, IReadOnlyList<Match>>> ListByStageIdsReadOnlyAsync(
         IReadOnlyList<StageId> stageIds,
@@ -146,15 +147,20 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     // IUnitOfWork
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-    public void ClearTrackedChanges()
-    {
-    }
+    public void ClearTrackedChanges() => _stageOrMatchTracked = false;
 
+    /// <summary>Same guard as PlayUpDbContext: a locked write must load its stages and matches inside the lock.</summary>
     public Task ExecuteExclusiveAsync(
         CompetitionId competitionId,
         Func<CancellationToken, Task> write,
-        CancellationToken cancellationToken = default) =>
-        write(cancellationToken);
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        return _stageOrMatchTracked
+            ? throw new InvalidOperationException(
+                "An exclusive competition write must load its stage and matches inside the lock. A tracked stage or match is already present.")
+            : write(cancellationToken);
+    }
 
     private static MatchSummaryRow ToSummaryRow(Match match) =>
         new(match.Id, match.StageId, match.Status, match.HomeEntryId, match.AwayEntryId, match.Result);
@@ -167,6 +173,13 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
 
     private Dictionary<StageId, IReadOnlyList<Match>> MatchesByStage(IReadOnlyList<StageId> stageIds) =>
         stageIds.Distinct().ToDictionary(id => id, id => MatchesOf(id));
+
+    /// <summary>Like EF, a for-update load stays tracked until the tracker is cleared.</summary>
+    private Task<T> Track<T>(T loaded)
+    {
+        _stageOrMatchTracked = true;
+        return Task.FromResult(loaded);
+    }
 
     /// <summary>Media ports kept in memory: dataset templates import their logos through MediaService.</summary>
     internal sealed class InMemoryMedia : IMediaRepository, IMediaStorage, IMediaReferenceChecker

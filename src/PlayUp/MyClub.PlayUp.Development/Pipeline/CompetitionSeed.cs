@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
@@ -582,7 +583,9 @@ public sealed class CompetitionSeed
     /// <summary>
     /// FORGED: applies a Domain mutation to <paramref name="stageId"/> directly, without the product's use cases
     /// and their gates. Only for QA anomalies the product refuses to build (e.g. a qualification aimed at a stage
-    /// that does not exist); never for a state the product can reach.
+    /// that does not exist); never for a state the product can reach. The only tracked load in the builder: every
+    /// other read is read-only, because a use case refuses to start its locked write with a stage or match
+    /// already tracked.
     /// </summary>
     /// <param name="stageId">Stage to mutate.</param>
     /// <param name="forge">The Domain mutation.</param>
@@ -599,6 +602,9 @@ public sealed class CompetitionSeed
         Tick(TimeSpan.FromMinutes(5));
         forge(stage, _context.Clock);
         await _context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+
+        // The forged stage stays tracked after the save: later use cases must load it inside their lock.
+        _context.UnitOfWork.ClearTrackedChanges();
         return this;
     }
 
@@ -617,7 +623,7 @@ public sealed class CompetitionSeed
         var intents = new List<ProgressionIntentSpec>();
         foreach (var (outcome, destinationStageId) in routes)
         {
-            var destination = await _context.Stages.GetByIdForUpdateAsync(destinationStageId, cancellationToken)
+            var destination = await _context.Stages.GetByIdReadOnlyAsync(destinationStageId, StageLoadProfile.Full, cancellationToken)
                                   .ConfigureAwait(false)
                               ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
             var toGroups = destination.Groups.Count > 0;
@@ -1229,7 +1235,7 @@ public sealed class CompetitionSeed
     public async Task<CompetitionSeed> PlayWithHomeGoalAsync(CancellationToken cancellationToken = default)
     {
         var matchId = (await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false)).First();
-        var match = await _context.Matches.GetByIdForUpdateAsync(matchId, cancellationToken).ConfigureAwait(false)
+        var match = await _context.Matches.GetByIdReadOnlyAsync(matchId, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Match '{matchId}' not found.");
         var entries = await EntriesInRegistrationOrderAsync(cancellationToken).ConfigureAwait(false);
         var scorer = entries.Single(entry => entry.Id == match.HomeEntryId).DeclaredMembers[0].Id;
@@ -1252,7 +1258,7 @@ public sealed class CompetitionSeed
     public async Task<CompetitionSeed> ReverseResultOfAsync(EntryId entryId, CancellationToken cancellationToken = default)
     {
         var stageId = RequireStage();
-        var matches = await _context.Matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var matches = await MatchesOfStageAsync(stageId, cancellationToken).ConfigureAwait(false);
         var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
             && ((candidate.HomeEntryId == entryId && candidate.Result!.Score.HomeGoals > candidate.Result.Score.AwayGoals)
                 || (candidate.AwayEntryId == entryId && candidate.Result!.Score.AwayGoals > candidate.Result.Score.HomeGoals)));
@@ -1278,7 +1284,7 @@ public sealed class CompetitionSeed
         int awayGoals,
         CancellationToken cancellationToken = default)
     {
-        var matches = await _context.Matches.ListByStageForUpdateAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
+        var matches = await MatchesOfStageAsync(RequireStage(), cancellationToken).ConfigureAwait(false);
         var match = matches.First(candidate => candidate.Status == MatchStatus.Finished
             && (candidate.HomeEntryId == entryId || candidate.AwayEntryId == entryId));
         Tick(TimeSpan.FromHours(1));
@@ -1296,7 +1302,7 @@ public sealed class CompetitionSeed
     {
         var keys = await PairSlotKeysAsync(stageId, cancellationToken).ConfigureAwait(false);
         var place = keys.SelectMany(pair => new[] { pair.A, pair.B }).ElementAt(placeIndex);
-        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+        var stage = await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
         return stage.FindSlot(place)?.EntryId ?? throw new InvalidOperationException($"Place '{place}' is empty.");
     }
@@ -1347,7 +1353,7 @@ public sealed class CompetitionSeed
         IReadOnlyList<int> destinationGroupIndexes,
         CancellationToken cancellationToken = default)
     {
-        var destination = await _context.Stages.GetByIdForUpdateAsync(destinationStageId, cancellationToken).ConfigureAwait(false)
+        var destination = await _context.Stages.GetByIdReadOnlyAsync(destinationStageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
         var groups = destination.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id.Value).ToArray();
         Guid[] groupIds = [.. destinationGroupIndexes.Select(index => groups[index])];
@@ -1464,7 +1470,7 @@ public sealed class CompetitionSeed
     private async Task<Stage> RequireStageAsync(CancellationToken cancellationToken)
     {
         var stageId = RequireStage();
-        return await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+        return await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
     }
 
@@ -1475,7 +1481,7 @@ public sealed class CompetitionSeed
     private async Task DrawSlotsAsync(StageId stageId, CancellationToken cancellationToken)
     {
         Tick(TimeSpan.FromMinutes(5));
-        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var stage = await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false);
         if (stage?.Regulation.DrawRules is null)
         {
             // Draw rules are a structure edit: only possible before the competition starts.
@@ -1566,7 +1572,7 @@ public sealed class CompetitionSeed
     /// <summary>Entry-round pairs of a knockout stage, in pair-key order.</summary>
     private async Task<(string A, string B)[]> PairSlotKeysAsync(StageId stageId, CancellationToken cancellationToken)
     {
-        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+        var stage = await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
                     ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
         var firstRound = stage.BracketPairs.Min(pair => pair.RoundNumber);
         return
@@ -1691,13 +1697,15 @@ public sealed class CompetitionSeed
             .Select(entry => entry.Id)
     ];
 
-    private async Task<IReadOnlyList<Match>> StageMatchesAsync(CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<Match>> MatchesOfStageAsync(StageId stageId, CancellationToken cancellationToken)
     {
-        var stageId = RequireStage();
         var byStage = await _context.Matches.ListByStageIdsReadOnlyAsync([stageId], cancellationToken)
             .ConfigureAwait(false);
         return byStage.TryGetValue(stageId, out var list) ? list : [];
     }
+
+    private Task<IReadOnlyList<Match>> StageMatchesAsync(CancellationToken cancellationToken) =>
+        MatchesOfStageAsync(RequireStage(), cancellationToken);
 
     /// <summary>
     /// Unplayed matches in a run-stable order: matchday / round number, then home and away
@@ -1706,7 +1714,7 @@ public sealed class CompetitionSeed
     private async Task<MatchId[]> UnplayedMatchIdsAsync(CancellationToken cancellationToken)
     {
         var stageId = RequireStage();
-        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+        var stage = await _context.Stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
         var slotOf = new Dictionary<MatchId, int>();
         var number = 0;
