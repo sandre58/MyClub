@@ -1,52 +1,37 @@
-name: Feature request
-description: Suggest an enhancement or new capability
-title: "[Feature]: "
-labels:
-  - enhancement
+name: Feature
+description: Track a feature
+title: "[App][Zone] "
+labels: []
+type: Feature
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Describe the problem you are trying to solve and how a change would help.
-
-  - type: textarea
-    id: problem
-    attributes:
-      label: Problem statement
-      description: What limitation or pain point does this address?
-    validations:
-      required: true
-
-  - type: textarea
-    id: proposal
-    attributes:
-      label: Proposed solution
-      description: API sketch, behavior, or example usage if you have one
-      render: csharp
-    validations:
-      required: true
-
-  - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives considered
-      description: Workarounds or different shapes you evaluated
-
   - type: dropdown
-    id: breaking
+    id: application
     attributes:
-      label: Breaking change?
+      label: Application
       options:
-        - "No"
-        - "Yes — acceptable with major version bump"
-        - "Unsure"
+        - Play'Up
+        - Design system
+        - Repository
     validations:
       required: true
-
-  - type: checkboxes
-    id: contribution
+  - type: textarea
+    id: goal
     attributes:
-      label: Contribution
-      options:
-        - label: I am willing to submit a pull request for this feature
-          required: false
+      label: Goal
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Only if needed
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] 
+    validations:
+      required: true
