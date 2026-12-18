@@ -102,6 +102,42 @@ internal static class QaSeeds
     }
 
     /// <summary>
+    /// Cascade replace QA (T4), stale but not confirmed. Simple: running "Championnat" (two groups of two,
+    /// home wins 2–0) sends group A's winner to the first place of a two-team "Finale" whose other place
+    /// holds a group B team placed by hand and whose match is scheduled; then that winner's result is
+    /// reversed. Played: the same with the final played 1–0 (a goal recorded). Transitive: "Poules" (four
+    /// groups of two) → "Milieu" (two groups of two winners) → "Finale", all played, then the finalist's
+    /// "Poules" result is reversed. Completed: the "Finale" played and completed before the correction.
+    /// Direct: a single started "Finale" filled by hand.
+    /// </summary>
+    public static async Task BuildCascadeReplaceAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var simple = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Simple, cancellationToken).ConfigureAwait(false);
+        await ReverseFinalistResultAsync(simple, cancellationToken).ConfigureAwait(false);
+
+        var played = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Played, cancellationToken).ConfigureAwait(false);
+        await played.Seed.FocusStage(played.Final).StartStageAsync(cancellationToken).ConfigureAwait(false);
+        await played.Seed.PlayWithHomeGoalAsync(cancellationToken).ConfigureAwait(false);
+        await ReverseFinalistResultAsync(played, cancellationToken).ConfigureAwait(false);
+
+        var transitive = await TransitiveAsync(context, cancellationToken).ConfigureAwait(false);
+        await ReverseFinalistResultAsync(transitive, cancellationToken).ConfigureAwait(false);
+
+        var completed = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Completed, cancellationToken).ConfigureAwait(false);
+        await completed.Seed.FocusStage(completed.Final).StartStageAsync(cancellationToken).ConfigureAwait(false);
+        await completed.Seed.PlayAsync(1, cancellationToken).ConfigureAwait(false);
+        await completed.Seed.CompleteStageAsync(cancellationToken).ConfigureAwait(false);
+        await ReverseFinalistResultAsync(completed, cancellationToken).ConfigureAwait(false);
+
+        var direct = await DraftAsync(context, CascadeReplaceRecetteNames.Direct, 4, StructureIntent.Cup(2, "Finale"), cancellationToken)
+            .ConfigureAwait(false);
+        await direct.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
+        await direct.PlaceOnPairsAsync(1, cancellationToken).ConfigureAwait(false);
+        await direct.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await direct.StartAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Deferred participants QA (T5). Three running two-team "Poule" (match won 2–0 at home) feeding a
     /// "Demi-finale" whose match is planned before anyone qualifies: planned (no side known), one side
     /// (rank 1 applied, then rank 2 added to the rules but not applied) and both sides (ranks 1 and 2
@@ -141,6 +177,79 @@ internal static class QaSeeds
     {
         await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Qual slot fraîcheur", cancellationToken).ConfigureAwait(false);
         await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Score upstream fraîcheur", cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// "Championnat" groups A (teams 1–2) and B (teams 3–4), home wins 2–0; group A's winner applied to the
+    /// first place of a "Finale" (Cup 2), team 3 placed by hand on the second; the final is scheduled.
+    /// </summary>
+    private static async Task<(CompetitionSeed Seed, StageId First, StageId Final)> GroupWinnerToFinalAsync(
+        ScenarioContext context,
+        string name,
+        CancellationToken cancellationToken)
+    {
+        var seed = await DraftAsync(context, name, 4, StructureIntent.Groups(2, 2, "Championnat"), cancellationToken)
+            .ConfigureAwait(false);
+        var groups = seed.PrimaryStageId!.Value;
+        await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
+        await seed.PlaceInGroupAsync(0, ..2, cancellationToken).ConfigureAwait(false);
+        await seed.PlaceInGroupAsync(1, 2.., cancellationToken).ConfigureAwait(false);
+        var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(final).AffectEntriesAsync(2..3, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupWinnerToFirstPlaceAsync(final, 0, cancellationToken).ConfigureAwait(false);
+        await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await PlayHomeWinsAndApplyAsync(seed, 2, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(final).PlaceEntryAsync(1, 2, cancellationToken).ConfigureAwait(false);
+        await seed.PrepareStageAsync(cancellationToken).ConfigureAwait(false);
+        return (seed, groups, final);
+    }
+
+    /// <summary>"Poules" 4×2 → "Milieu" 2×2 (A, B winners → M1; C, D winners → M2) → "Finale" scheduled.</summary>
+    private static async Task<(CompetitionSeed Seed, StageId First, StageId Final)> TransitiveAsync(
+        ScenarioContext context,
+        CancellationToken cancellationToken)
+    {
+        var seed = await DraftAsync(context, CascadeReplaceRecetteNames.Transitive, 8, StructureIntent.Groups(4, 2, "Poules"), cancellationToken)
+            .ConfigureAwait(false);
+        var poules = seed.PrimaryStageId!.Value;
+        await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
+        var milieu = await seed.AddStageAsync(StructureIntent.Groups(2, 2, "Milieu"), cancellationToken).ConfigureAwait(false);
+        var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poules).QualifyGroupWinnersToGroupsAsync(milieu, [0, 0, 1, 1], cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(milieu).QualifyGroupsToPlacesAsync(final, 1, 1, cancellationToken).ConfigureAwait(false);
+
+        // Groups phases get their matches only before the competition starts: play them first.
+        foreach (var (stage, matchCount) in new[] { (poules, 4), (milieu, 2) })
+        {
+            await seed.FocusStage(stage).PrepareStageAsync(cancellationToken).ConfigureAwait(false);
+            await seed.StartStageAsync(cancellationToken).ConfigureAwait(false);
+            await PlayHomeWinsAndApplyAsync(seed, matchCount, cancellationToken).ConfigureAwait(false);
+        }
+
+        await seed.FocusStage(final).PrepareStageAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PrepareCompetitionAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        return (seed, poules, final);
+    }
+
+    /// <summary>Reverses, in the first stage, the result of the team on the final's first place: it becomes stale.</summary>
+    private static async Task ReverseFinalistResultAsync(
+        (CompetitionSeed Seed, StageId First, StageId Final) graph,
+        CancellationToken cancellationToken)
+    {
+        var finalist = await graph.Seed.PlaceOccupantAsync(graph.Final, 0, cancellationToken).ConfigureAwait(false);
+        await graph.Seed.FocusStage(graph.First).ReverseResultOfAsync(finalist, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task PlayHomeWinsAndApplyAsync(CompetitionSeed seed, int matchCount, CancellationToken cancellationToken)
+    {
+        for (var played = 0; played < matchCount; played++)
+        {
+            await seed.PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
+        }
+
+        await seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Two-team "Poule" (ranks 1..<paramref name="qualified"/> → "Demi-finale"), semi planned, poule started and played 2–0.</summary>

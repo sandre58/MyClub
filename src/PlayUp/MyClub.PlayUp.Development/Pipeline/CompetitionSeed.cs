@@ -950,6 +950,146 @@ public sealed class CompetitionSeed
         return this;
     }
 
+    /// <summary>
+    /// Places the entry registered at <paramref name="registrationIndex"/> on the place at
+    /// <paramref name="placeIndex"/> (pair-key order, A then B) of the current knockout stage (<c>AssignEntryToSlot</c>).
+    /// </summary>
+    /// <param name="placeIndex">0-based place index.</param>
+    /// <param name="registrationIndex">0-based registration order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlaceEntryAsync(int placeIndex, int registrationIndex, CancellationToken cancellationToken = default)
+    {
+        var stageId = RequireStage();
+        var keys = await PairSlotKeysAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var place = keys.SelectMany(pair => new[] { pair.A, pair.B }).ElementAt(placeIndex);
+        var entryId = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrationIndex];
+        Tick(TimeSpan.FromMinutes(5));
+        await _useCases.AssignEntryToSlotAsync(stageId, place, entryId, expectedEntryId: null, cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Finishes the next unplayed match of the current stage 1–0, the home side's first declared member
+    /// starting and scoring (<c>AddDeclaredParticipation</c>, <c>RecordGoal</c>, <c>FinishMatch</c>).
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> PlayWithHomeGoalAsync(CancellationToken cancellationToken = default)
+    {
+        var matchId = (await UnplayedMatchIdsAsync(cancellationToken).ConfigureAwait(false)).First();
+        var match = await _context.Matches.GetByIdForUpdateAsync(matchId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Match '{matchId}' not found.");
+        var entries = await EntriesInRegistrationOrderAsync(cancellationToken).ConfigureAwait(false);
+        var scorer = entries.Single(entry => entry.Id == match.HomeEntryId).DeclaredMembers[0].Id;
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.AddDeclaredParticipationAsync(matchId, scorer, Side.Home, CompositionStatus.Starter, jerseyNumber: 9, cancellationToken)
+            .ConfigureAwait(false);
+        await _useCases.RecordGoalAsync(matchId, scorer, Side.Home, cancellationToken: cancellationToken).ConfigureAwait(false);
+        Tick(TimeSpan.FromHours(2));
+        await _useCases.FinishMatchAsync(matchId, ResultGenerator.Played(1, 0), cancellationToken).ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>
+    /// Reverses the score of the finished match of the current stage that <paramref name="entryId"/> played
+    /// (<c>CorrectMatchResult</c>): downstream qualification occupants become stale.
+    /// </summary>
+    /// <param name="entryId">Entry whose match is corrected.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> ReverseResultOfAsync(EntryId entryId, CancellationToken cancellationToken = default)
+    {
+        var stageId = RequireStage();
+        var matches = await _context.Matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var match = matches.Single(candidate => candidate.Status == MatchStatus.Finished
+            && (candidate.HomeEntryId == entryId || candidate.AwayEntryId == entryId));
+        var score = match.Result!.Score;
+        Tick(TimeSpan.FromHours(1));
+        await _useCases.CorrectMatchResultAsync(match.Id, ResultGenerator.Played(score.AwayGoals, score.HomeGoals), cancellationToken)
+            .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Entry on the place at <paramref name="placeIndex"/> (pair-key order) of a knockout stage.</summary>
+    /// <param name="stageId">Knockout stage.</param>
+    /// <param name="placeIndex">0-based place index.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The occupant.</returns>
+    public async Task<EntryId> PlaceOccupantAsync(StageId stageId, int placeIndex, CancellationToken cancellationToken = default)
+    {
+        var keys = await PairSlotKeysAsync(stageId, cancellationToken).ConfigureAwait(false);
+        var place = keys.SelectMany(pair => new[] { pair.A, pair.B }).ElementAt(placeIndex);
+        var stage = await _context.Stages.GetByIdForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Stage '{stageId}' not found.");
+        return stage.FindSlot(place)?.EntryId ?? throw new InvalidOperationException($"Place '{place}' is empty.");
+    }
+
+    /// <summary>
+    /// Winner of the group at <paramref name="groupIndex"/> (by name) of the current stage → the first place
+    /// of the destination knockout stage.
+    /// </summary>
+    /// <param name="destinationStageId">Knockout destination stage.</param>
+    /// <param name="groupIndex">0-based source group index.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> QualifyGroupWinnerToFirstPlaceAsync(
+        StageId destinationStageId,
+        int groupIndex,
+        CancellationToken cancellationToken = default)
+    {
+        var stage = await RequireStageAsync(cancellationToken).ConfigureAwait(false);
+        var group = stage.Groups.OrderBy(candidate => candidate.Name, StringComparer.Ordinal).ElementAt(groupIndex);
+        var keys = await PairSlotKeysAsync(destinationStageId, cancellationToken).ConfigureAwait(false);
+        return await ReplaceQualificationAsync(
+                [
+                    QualificationIntent(
+                        "qual-group-winner",
+                        1,
+                        1,
+                        1,
+                        destinationStageId,
+                        destinationSlotKeys: [keys[0].A],
+                        sourceKind: QualificationIntentSourceKind.SingleGroup,
+                        groupId: group.Id.Value)
+                ],
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Winner of each group of the current stage → a group of the destination stage: source group
+    /// <c>i</c> (product group order) goes to the destination group at <paramref name="destinationGroupIndexes"/>[i]
+    /// (destination groups by name).
+    /// </summary>
+    /// <param name="destinationStageId">Groups destination stage.</param>
+    /// <param name="destinationGroupIndexes">Destination group index per source group.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> QualifyGroupWinnersToGroupsAsync(
+        StageId destinationStageId,
+        IReadOnlyList<int> destinationGroupIndexes,
+        CancellationToken cancellationToken = default)
+    {
+        var destination = await _context.Stages.GetByIdForUpdateAsync(destinationStageId, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Stage '{destinationStageId}' not found.");
+        var groups = destination.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id.Value).ToArray();
+        Guid[] groupIds = [.. destinationGroupIndexes.Select(index => groups[index])];
+        return await ReplaceQualificationAsync(
+                [
+                    QualificationIntent(
+                        "qual-groups",
+                        1,
+                        1,
+                        1,
+                        destinationStageId,
+                        destinationGroupIds: groupIds)
+                ],
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     /// <summary>Applies the current stage's qualification from its standings (<c>ApplyQualification</c>).</summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
@@ -1041,7 +1181,9 @@ public sealed class CompetitionSeed
         StageId destinationStageId,
         IReadOnlyList<string>? destinationSlotKeys = null,
         bool destinationForm = false,
-        QualificationIntentSourceKind sourceKind = QualificationIntentSourceKind.EachGroup) =>
+        QualificationIntentSourceKind sourceKind = QualificationIntentSourceKind.EachGroup,
+        IReadOnlyList<Guid>? destinationGroupIds = null,
+        Guid? groupId = null) =>
         new(
             _context.Ids.Intent(key).Value,
             order,
@@ -1049,7 +1191,9 @@ public sealed class CompetitionSeed
             positionFrom,
             positionTo,
             destinationStageId.Value,
+            GroupId: groupId,
             DestinationSlotKeys: destinationSlotKeys,
+            DestinationGroupIds: destinationGroupIds,
             DestinationForm: destinationForm);
 
     private async Task<CompetitionSeed> ReplaceQualificationAsync(
