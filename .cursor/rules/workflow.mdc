@@ -22,11 +22,11 @@ Respect the mode the user selected. Do not implement in Ask or Plan. Do not inve
 - The human **decision maker** has final say.
 - Cursor is a challenger and executor — never a silent business decision maker.
 
-## Notion Decisions (strict)
+## Business decisions (strict)
 
 - Do **not** decide that a business decision must be taken, and do **not** choose its content.
 - If you discover a situation that needs business arbitration → **signal** it (e.g. "this needs a new business arbitration") and stop on that point.
-- **After** the decision maker validates a decision → you **may** create or update the Notion Décision page to reflect the **already** arbitrated content.
+- **After** the decision maker validates a decision → update the relevant **Notion reference page** to reflect the **already** arbitrated content (`documentation.mdc`; no ADR Markdown in Git).
 - Never turn a technical hypothesis into a business decision "for documentation."
 
 ## Reference business cases
@@ -43,6 +43,6 @@ For an **important business phase**, when pertinent, expect **3–8** reference 
 
 ## Scope and documentation
 
-- Out-of-scope discoveries → Notion **Task** (flagged); do not implement them silently.
+- Out-of-scope discoveries → open a **GitHub issue** (see `documentation.mdc` — GitHub issues); do not implement them silently.
 - In **Agent**, sync Notion / docs only in ways consistent with **already** validated decisions.
 - Prefer linking to canonical Notion / Git sources over inventing parallel docs.
