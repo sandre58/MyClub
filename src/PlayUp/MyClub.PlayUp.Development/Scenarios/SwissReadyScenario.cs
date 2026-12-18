@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -42,10 +42,15 @@ public sealed class SwissReadyScenario : IScenario
     };
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildStructuredAsync(
-            context,
-            Recipe!,
-            StructuredSeedLifecycle.Ready,
-            cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        _ = await CompetitionSeed.CreateReadyAsync(
+                context,
+                Recipe!.DisplayName,
+                Recipe.TeamCount,
+                CompetitionRecipeValidator.ToStructureIntent(Recipe),
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
 }

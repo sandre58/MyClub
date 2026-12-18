@@ -80,9 +80,17 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetDraws(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetPenalties(stage));
 
+            // One query per stage for each row set, not one per group or fixture: a stage with dozens of
+            // fixtures otherwise costs dozens of SELECTs on every SaveChanges that tracks it.
+            var groupEntries = LoadPersistedRows<Group, GroupEntryRef, GroupId>(
+                context,
+                stage.Groups,
+                group => group.Id,
+                ids => row => ids.AsEnumerable().Contains(row.GroupId),
+                row => row.GroupId);
             foreach (var group in stage.Groups)
             {
-                SyncGroupEntries(context, group);
+                SyncGroupEntries(context, group, groupEntries);
             }
 
             foreach (var round in stage.Rounds)
@@ -95,9 +103,16 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
                 SyncSortOrder(context, StageOrderedCollectionsAccessor.GetMatchdayFixtures(matchday));
             }
 
-            foreach (var fixture in EnumerateFixtures(stage))
+            var fixtures = EnumerateFixtures(stage).ToList();
+            var attachments = LoadPersistedRows<Fixture, FixtureAttachmentRef, FixtureId>(
+                context,
+                fixtures,
+                fixture => fixture.Id,
+                ids => row => ids.AsEnumerable().Contains(row.FixtureId),
+                row => row.FixtureId);
+            foreach (var fixture in fixtures)
             {
-                SyncAttachments(context, fixture);
+                SyncAttachments(context, fixture, attachments);
             }
         }
 
@@ -126,6 +141,27 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
                 StageOrderedCollectionsAccessor.GetMatchdays(stage)
                     .SelectMany(StageOrderedCollectionsAccessor.GetMatchdayFixtures));
 
+    /// <summary>
+    /// Loads (tracked) the stored rows of every owner already in the database, in one query. Added owners have no
+    /// stored rows; detached and deleted owners are not synced.
+    /// </summary>
+    private static ILookup<TKey, TRow> LoadPersistedRows<TOwner, TRow, TKey>(
+        DbContext context,
+        IEnumerable<TOwner> owners,
+        Func<TOwner, TKey> ownerKey,
+        Func<TKey[], System.Linq.Expressions.Expression<Func<TRow, bool>>> rowsOf,
+        Func<TRow, TKey> rowKey)
+        where TOwner : class
+        where TRow : class
+    {
+        var ids = owners
+            .Where(owner => context.Entry(owner).State is EntityState.Unchanged or EntityState.Modified)
+            .Select(ownerKey)
+            .ToArray();
+        List<TRow> rows = ids.Length == 0 ? [] : [.. context.Set<TRow>().Where(rowsOf(ids))];
+        return rows.ToLookup(rowKey);
+    }
+
     private static void SyncSortOrder<TEntity>(DbContext context, IReadOnlyList<TEntity> items)
         where TEntity : class
     {
@@ -145,7 +181,7 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
         }
     }
 
-    private static void SyncGroupEntries(DbContext context, Group group)
+    private static void SyncGroupEntries(DbContext context, Group group, ILookup<GroupId, GroupEntryRef> persisted)
     {
         var groupEntry = context.Entry(group);
         if (groupEntry.State is EntityState.Detached or EntityState.Deleted)
@@ -154,7 +190,7 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
         }
 
         var desired = StageOrderedCollectionsAccessor.GetEntryIds(group);
-        var existing = LoadExistingGroupEntries(context, groupEntry, group);
+        var existing = LoadExistingGroupEntries(context, groupEntry, group, persisted);
 
         foreach (var row in existing.Where(row => !desired.Contains(row.EntryId)))
         {
@@ -184,7 +220,8 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
     private static List<GroupEntryRef> LoadExistingGroupEntries(
         DbContext context,
         EntityEntry<Group> groupEntry,
-        Group group)
+        Group group,
+        ILookup<GroupId, GroupEntryRef> persisted)
     {
         var local = context.Set<GroupEntryRef>().Local
             .Where(row => row.GroupId == group.Id)
@@ -192,10 +229,10 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
 
         return groupEntry.State == EntityState.Added
             ? local
-            : [.. context.Set<GroupEntryRef>().Where(row => row.GroupId == group.Id)];
+            : [.. persisted[group.Id]];
     }
 
-    private static void SyncAttachments(DbContext context, Fixture fixture)
+    private static void SyncAttachments(DbContext context, Fixture fixture, ILookup<FixtureId, FixtureAttachmentRef> persisted)
     {
         var fixtureEntry = context.Entry(fixture);
         if (fixtureEntry.State is EntityState.Detached or EntityState.Deleted)
@@ -204,7 +241,7 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
         }
 
         var desired = StageOrderedCollectionsAccessor.GetAttachments(fixture);
-        var existing = LoadExistingAttachments(context, fixtureEntry, fixture);
+        var existing = LoadExistingAttachments(context, fixtureEntry, fixture, persisted);
 
         foreach (var row in existing.Where(row => desired.All(attachment => attachment.LegIndex != row.LegIndex)))
         {
@@ -233,7 +270,8 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
     private static List<FixtureAttachmentRef> LoadExistingAttachments(
         DbContext context,
         EntityEntry<Fixture> fixtureEntry,
-        Fixture fixture)
+        Fixture fixture,
+        ILookup<FixtureId, FixtureAttachmentRef> persisted)
     {
         var local = context.Set<FixtureAttachmentRef>().Local
             .Where(row => row.FixtureId == fixture.Id)
@@ -241,6 +279,6 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
 
         return fixtureEntry.State == EntityState.Added
             ? local
-            : [.. context.Set<FixtureAttachmentRef>().Where(row => row.FixtureId == fixture.Id)];
+            : [.. persisted[fixture.Id]];
     }
 }

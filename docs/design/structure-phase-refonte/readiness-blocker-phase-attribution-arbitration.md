@@ -310,6 +310,6 @@ The implementation must remain a dedicated Structure readiness projection slice,
 
 ## 10. References
 
-- Seed: `regulation-demo` / « Démo Règlement » — `ScenarioOrchestration.BuildRegulationHubDemoAsync`.
+- Seed: `regulation-demo` / « Démo Règlement » — [`RegulationSeeds.BuildRegulationDemoAsync`](../../../src/PlayUp/MyClub.PlayUp.Development/Pipeline/RegulationSeeds.cs).
 - Phase 3 recette: closed; unrelated.
 - Notion decision: https://app.notion.com/p/3fd75fb92d10815eb9a2e9c340bb472f — Git spec remains the detailed contract.

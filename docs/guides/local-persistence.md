@@ -25,7 +25,7 @@ Docker is also required for **Testcontainers** integration tests (including Deve
 | Layer | Responsibility |
 | :---- | :------------- |
 | **Host** | Product HTTP only. PostgreSQL via `ConnectionStrings:PlayUp`. No Development reference, no seed, no InMemory mode. Default listen URL and exposure risks: [host-exposure.md](host-exposure.md). |
-| **Development** | Scenario/template catalog, JSON datasets, generators, orchestration (library; not shipped with Host). |
+| **Development** | Scenario/template catalog, JSON datasets, generators, product-driven seed builder `Pipeline/CompetitionSeed` (library; not shipped with Host). |
 | **DevRunner** | CLI: reset (`*_dev` DB only), `--templates`, `--scenarios`, progress `prepared\|running\|finished`. |
 | **Infrastructure** | EF Core + Npgsql. |
 | **Docker Compose** | Persistent local PostgreSQL for developers (`compose.yml`). |
@@ -78,22 +78,22 @@ No third catalog. Règlement / Confrontation / Flux seeds are **scenarios**.
 
 ## Templates (inspired competitions)
 
-Five templates today. Capacity demos — not full real calendars:
+Five templates today. Capacity demos — not full real calendars. They are built through product use cases (`Pipeline/CompetitionSeed.CreateFromRecipeAsync`, multi-phase ones in `Pipeline/TemplateSeeds`):
 
 | Id | Approximation |
 | :--- | :------------ |
 | `ligue-1` | Championship, 18 clubs (JSON) — **`DoubleRoundRobin`**, 34 matchdays, PairMirror (`N×(N−1)` = 306). Capacity demo, not a real L1 calendar. Use `:finished` for Standing → `CompetitionOutcome`. |
 | `champions-league` | Groups 8×4 · 32 clubs — **Groups capacity** demo (classic CL group-stage shape). **Not** UEFA League Phase; **not** Swiss; no KO. No competition Outcome (aligned Domain). |
-| `world-cup` | Groups 8×4 → Top2 → R16→QF→SF → Final + Bronze played · PlacementAwards ranks 1–4 · **Completed** + `CompetitionOutcome`. `:progress` ignored. |
-| `coupe-de-france` | Cup 32 · R32 **pairing draw** · Winner→Population **intents** · **Slot draws** R16→…→Final · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
+| `world-cup` | Groups 8×4 → Top2 → R16 population → **Slot Draw** → QF→SF → Final + Bronze played · PlacementAwards ranks 1–4 · **Completed** + `CompetitionOutcome`. `:progress` ignored. |
+| `coupe-de-france` | Cup 32 · R32 **draw** · one single-leg phase per round (32es → Finale) · Winner→Population **intents** · **Slot draws** 16es→…→Finale · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
 | `euro-across-groups` | Groups 6×4 → Top2 + **best 4 thirds** (`AcrossGroups` P=3) → R16 population → Slot Draw → QF→SF→Final · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
 
 Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (display name, short name, colors, `logoAsset`). Inspired templates also seed:
 
-- **Rosters** — real-inspired squads from `Generators/squads.json` (players + staff) on every dataset club
-- **Competition dates** — `scheduledStart` / `scheduledEnd` are applied **randomly** (sometimes both, sometimes start only, sometimes neither), using the dataset window when present
+- **Rosters** — real-inspired squads from `Generators/squads.json` (players + staff) on every dataset club, declared with `AddDeclaredMembers` (one write per squad: one `AddDeclaredMember` per player made every seed several times slower on PostgreSQL)
+- **Competition dates** — the dataset window (`scheduledStart` / `scheduledEnd`)
 - **Match kickoffs** — a subset of matches get a `MatchPlacement` (date + dummy resource); others stay undated
-- **Match sheets, goals, assists, cards, substitutions** — filled on played matches (`:running` / `:finished` / fixed completed templates). Yellow + red are authorized on seeded competitions.
+- **Match sheets, goals, assists, cards, substitutions** — filled through the match use cases on the first four matches of the last matchday or round each phase plays (`:running` / `:finished` / fixed completed templates); earlier matches keep a bare result. A sheet is about fifty use cases, one transaction each, so a sheet on every played match made template seeds several times slower on PostgreSQL. The template regulation authorizes yellow + red.
 
 **Seed logos (internal only):** crest/flag PNGs under `MyClub.PlayUp.Development/Assets/seed-logos/`. Datasets reference relative paths (e.g. `ligue-1/psg.png`); DevRunner imports them into Media on seed (`logo_media_id`). Not for redistribution or product DS.
 
@@ -127,7 +127,7 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 | `flux-prog-group-draft` | no | Structure flux: Semi Winner → Groups ForGroup — Draft |
 | `flux-empty-relations-draft` | no | Structure flux: Groups + QF sans arêtes — Draft |
 | `flux-full-graph-draft` | no | Structure flux: Groups → Demis (Qualif) → Finale/Bronze (Prog + Attribution) — Draft |
-| `regulation-demo` | no | Règlement hub: Groupes → Qual → KO A/R · Finale · ET+TAB · Draft |
+| `regulation-demo` | no | Règlement hub: 4 groupes → Top 2 → QF/SF A/R · Finale · ET+TAB · Draft |
 | `regulation-tie-homogeneous` | no | Confrontation tokens: Finale A/R riche · Draft |
 | `confrontation-multi-round` | no | Confrontation multi-tours + phase aval vide · Draft |
 | `cup-draw-pending` | no | Cup bracket + entries, **composition empty (E0)**, no pairing draw. Contrast: `cup-composition-complete` / `cup:prepared` |
@@ -135,11 +135,23 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 | `cup-composition-complete` | no | Cup 16, composition **16/16 (E2)** — Modifier + tirage pending |
 | `cup-qf-sf` | no | Multi-stage QF→SF: QF played, SF slots occupied, **stops before** `materialize-from-slots` |
 | `cup-sf-running` | no | QF done + SF materialized ~50% played — multi-phase Running |
-| `structure-materialize-recette` | no | Structure Materialize recette — G1–G3, C1–C3 (Cup 8: partial **slot draw** + SingleLeg TieFormat on C1/C2), R1–R3 |
+| `structure-materialize-recette` | no | Structure Materialize recette — G1, G3, C1–C3 (Cup 8 SingleLeg: C1 one pair placed by hand, C2 two pairs placed and one materialized, C3 drawn and materialized), R3. G2, R1, R2 were dropped: the product materializes a group phase all at once |
 | `swiss-8x3` | yes | Swiss 8×3; Matchdays via `GenerateNextRound` |
 | `swiss-ready` | no | Swiss Ready (0 rounds yet) — also Règlement Swiss schematic |
 
-Multi-stage **templates** `coupe-de-france` and `world-cup` also ignore `:progress` (fixed seed contracts).
+### Pipeline-first seeds
+
+Every template and scenario is built with `Pipeline/CompetitionSeed`, which only calls product use cases (create, regulation, entries, rosters, configure, affectation, prepare, materialize, start, finish match, withdraw, suspend, complete, archive). A seeded state is therefore one the UI can reach.
+
+One exception, on purpose: `structure-graph-invalid` needs a qualification aimed at a stage that does not exist, which the product never allows. Its valid graph is built through the product, then a single **forged** step (`CompetitionSeed.ForgeStageAsync`, a direct Domain mutation) adds the dangling qualification. Use `ForgeStageAsync` only for such anomalies. `invariants-exec-undecidable` needs no forging: the product accepts the Draft and refuses only when the semi is prepared.
+
+Where they live: `draft-empty`, `registration-open`, `registration-withdrawn`, `championship` (all progress values), `championship-ready`, `championship-archived`, `groups` (all progress values), `groups-suspended`, `cup` (all progress values), `cup-qf-sf`, `cup-sf-running`, `swiss-8x3` (all progress values), `swiss-ready`, the nine `swiss-draft-empty` / `swiss-ready-*` / `swiss-running-*` / `swiss-suspended` states, `random`, and the phase-chaining states `groups-to-ko-mid`, `qual-auto-place-mid`, `qual-hybrid-auto-draw-mid`, `prog-auto-place-mid`, `qual-form-to-champ-mid` and `qual-form-champ-ready-partial` / `-ready-full` / `-running` (`Pipeline/PhaseFlowSeeds`), and the Draft authoring states `cup-draw-pending`, `cup-composition-partial` / `-complete`, `groups-draw-pending`, `groups-manual-placement`, `championship-structure-draft` and the six `flux-*-draft` graphs (`Pipeline/DraftSeeds`), and the Règlement / Confrontation states `regulation-demo`, `regulation-tie-homogeneous` and `confrontation-multi-round` (`Pipeline/RegulationSeeds`), and the QA states `structure-materialize-recette`, `ctrl-o3-mat-recette`, `resolution-freshness-qual-slot`, `deferred-participants-recette`, `cascade-replace-recette`, `freshness-actions-recette` `resolution-visual-recette`, `invariants-exec-undecidable` and `structure-graph-invalid` (`Pipeline/QaSeeds`), and the five templates (`CompetitionSeed.CreateFromRecipeAsync`, multi-phase ones in `Pipeline/TemplateSeeds`). The builder covers cup Slot draws (product draw, seeded random), multi-stage knockouts (`AddCompetitionStage`, winners → next stage places, `ApplyProgressionOutcome`) and single-leg ties decided on penalties, and Swiss (cases, round 1 from the cases, `GenerateNextRound`), and qualification from groups (`ReplaceStageQualificationIntents` to a population, to places, to a form or hybrid, then `ApplyQualification`; a partial Slot Draw fills the remaining places), progression to places or groups (winners and losers), final placement awards, standing rules and confrontation formats per round. Product rules the seeds follow: matches exist only from Ready (`championship-structure-draft` is a Draft without matches) and every group needs two teams before materialization. Templates add dataset names and logos, match sheets (lineups, goals, cards, substitutions) and kickoffs (`ApplySchedule`).
+
+Trade-offs: each step commits on its own, like a user clicking through the app. A seed runs in a single scope, so `RequestScopedUnitOfWork` clears EF tracking around each locked write: like an HTTP request, every use case loads its stages and matches inside the competition lock. The builder reads with the read-only repository methods. Identities the executor creates (competition, team, entry, member) go through the `IIdentityGenerator` port: production registers `VersionSevenIdentityGenerator`, seeds pass `DeterministicIdentityGenerator` (name-based ids per scenario + `--seed`). Since materialization orders entries by id, the same seed gives the same competition id, entries, fixtures and results on every run. Product draws use the executor's `IRandomSource`: `SystemRandomSource` in production, `SeededRandomSource` (seeded per scenario and `--seed`) in seeds. Ids created inside aggregates (stages, matchdays, fixtures, matches, goals) still come from Domain `New()` and change between runs.
+
+On failure, DevRunner wipes the workspace only when `--reset` was passed. Without `--reset`, data seeded earlier is kept and a partial competition may remain.
+
+Multi-stage **templates** `coupe-de-france`, `world-cup` and `euro-across-groups` also ignore `:progress` (fixed seed contracts).
 
 ### Structure QA quick start
 

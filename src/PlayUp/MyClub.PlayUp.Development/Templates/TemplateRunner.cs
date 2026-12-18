@@ -29,12 +29,19 @@ public sealed class TemplateRunner(
     private readonly DatasetCatalog _datasets = datasets ?? throw new ArgumentNullException(nameof(datasets));
 
     /// <summary>
-    /// Runs templates in order (no reset). Fail-fast; on failure clears the workspace.
+    /// Runs templates in order (no reset). Fail-fast.
     /// </summary>
     /// <param name="specs">Template seed specs.</param>
+    /// <param name="resetOnFailure">
+    /// When <see langword="true"/>, clears the workspace on failure. Only safe when the caller started
+    /// from an empty workspace: otherwise a failing template would wipe data seeded earlier.
+    /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when templates are seeded.</returns>
-    public async Task RunAsync(IEnumerable<SeedSpec> specs, CancellationToken cancellationToken = default)
+    public async Task RunAsync(
+        IEnumerable<SeedSpec> specs,
+        bool resetOnFailure = false,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(specs);
         var items = specs.ToArray();
@@ -46,7 +53,7 @@ public sealed class TemplateRunner(
                 await ExecuteOneAsync(spec, cancellationToken).ConfigureAwait(false);
             }
         }
-        catch
+        catch when (resetOnFailure)
         {
             await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
             throw;
@@ -64,7 +71,7 @@ public sealed class TemplateRunner(
         CancellationToken cancellationToken = default)
     {
         await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
-        await RunAsync(specs, cancellationToken).ConfigureAwait(false);
+        await RunAsync(specs, resetOnFailure: true, cancellationToken).ConfigureAwait(false);
     }
 
     private Task ExecuteOneAsync(SeedSpec spec, CancellationToken cancellationToken)

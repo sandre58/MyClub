@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 
 namespace MyClub.PlayUp.Development.Scenarios;
@@ -33,6 +33,12 @@ public sealed class SwissReadyCasesFullNoMatchesScenario : IScenario
     public Recipes.CompetitionRecipe? Recipe { get; }
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildSwissReadyCasesFullNoMatchesAsync(context, cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var seed = await CompetitionSeed.CreateSwissDraftAsync(context, "Suisse — cases pleines sans matchs", 8, 3, "Suisse", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.PlaceOnSwissCasesAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+        await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+    }
 }

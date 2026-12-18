@@ -28,8 +28,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     [Fact]
     public async Task Ctrl_o3_mat_recette_seeds_eight_competitionsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
 
         using var scope = fixture.Services.CreateScope();
         var list = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().ListAsync();
@@ -44,7 +43,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         hub.Status.Should().Be(StageStatus.Suspended);
         hub.Materialize.Should().NotBeNull();
         hub.Materialize!.CommandEnabled.Should().BeFalse();
-        hub.Materialize.MaterializedCount.Should().Be(3);
+        hub.Materialize.MaterializedCount.Should().Be(6);
         hub.Materialize.DeterminedCount.Should().Be(6);
         hub.Lifecycle!.RevertTransition!.Code.Should().Be(OverviewAssembler.ActionResumeStage);
     }
@@ -210,8 +209,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     private async Task<(Competition Competition, StructureStageHubSummaryDto Hub)> LoadPrimaryStageHubWithCompetitionAsync(
         string namePrefix)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -245,8 +243,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         Stage Stage,
         IReadOnlyList<Match> Matches)> LoadPrimaryStageHubWithCompetitionAndDomainAsync(string namePrefix)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -277,8 +274,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     private async Task<(Competition Competition, StructureStageHubSummaryDto Hub)> LoadChampionshipHubAsync(
         string namePrefix)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

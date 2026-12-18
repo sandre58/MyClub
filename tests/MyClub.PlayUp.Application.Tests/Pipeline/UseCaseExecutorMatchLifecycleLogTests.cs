@@ -97,6 +97,8 @@ public sealed class UseCaseExecutorMatchLifecycleLogTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             _logger);
 
         return (executor, match);

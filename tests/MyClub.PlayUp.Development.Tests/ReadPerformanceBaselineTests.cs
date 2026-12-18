@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
+using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using Xunit;
 using Xunit.Abstractions;
@@ -147,14 +148,16 @@ public sealed class ReadPerformanceBaselineTests(
     }
 
     [Fact]
-    public async Task Baseline_ligue_1_running_overview_uses_summary_rows_not_sheet_tablesAsync()
+    public async Task Baseline_running_championship_overview_uses_summary_rows_not_sheet_tablesAsync()
     {
-        var templates = fixture.Services.GetRequiredService<TemplateRunner>();
-        await templates.ResetAndRunAsync([SeedSpec.Parse("ligue-1:running")]);
+        // A small running championship, not the ligue-1 template: the overview's SQL depends on the stage shape, not
+        // on its size, and seeding ligue-1:running cost about 100 s of the CI test session.
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("championship:running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var competitionId = (await competitions.ListAsync()).Should().ContainSingle().Subject.Id;
+        await DeclareSheetOnFinishedMatchAsync(competitionId);
 
         _ = await MeasureOverviewWithDiagnosticsAsync(competitionId);
 
@@ -162,7 +165,7 @@ public sealed class ReadPerformanceBaselineTests(
 
         WriteScenario(
             """
-            Scenario: ligue-1:running (18 clubs, partial championship results, seeded match sheets on finished matches)
+            Scenario: championship:running (8 clubs, partial results, a declared lineup on a finished match)
             Overview bundle: SummaryRow match projection (F3.1)
             """,
             new Dictionary<string, int>
@@ -174,7 +177,7 @@ public sealed class ReadPerformanceBaselineTests(
         overviewSql.Should().BeGreaterThan(3, "overview still loads competition, stages, and match rows");
         overviewSql.Should().BeLessThanOrEqualTo(
             21,
-            "ligue-1:running warm overview (+1 group provenance include)");
+            "running championship warm overview (+1 group provenance include)");
 
         var combinedSql = string.Join('\n', sqlTexts);
         combinedSql.Should().NotContain("match_declared_participations");
@@ -183,11 +186,32 @@ public sealed class ReadPerformanceBaselineTests(
         combinedSql.Should().NotContain("match_recorded_disciplinary_events");
     }
 
+    /// <summary>
+    /// Gives the overview sheet rows it must not read: the scenario fills no match sheet, so one finished match gets a
+    /// declared starter (a lineup stays editable on a match finished without being played live).
+    /// </summary>
+    private async Task DeclareSheetOnFinishedMatchAsync(CompetitionId competitionId)
+    {
+        using var scope = fixture.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var competition = await competitions.GetByIdReadOnlyAsync(competitionId);
+        competition.Should().NotBeNull();
+        var stageId = competition!.StageIds.Should().ContainSingle().Subject;
+        var finished = (await matches.ListByStageForUpdateAsync(stageId))
+            .First(match => match.Status == MatchStatus.Finished);
+        await LiveMatchScorer.EnsureAsync(
+            scope.ServiceProvider.GetRequiredService<UseCaseExecutor>(),
+            competitions,
+            matches,
+            scope.ServiceProvider.GetRequiredService<IUnitOfWork>(),
+            finished.Id);
+    }
+
     [Fact]
     public async Task Baseline_champions_league_running_heavy_single_stageAsync()
     {
-        var templates = fixture.Services.GetRequiredService<TemplateRunner>();
-        await templates.ResetAndRunAsync([SeedSpec.Parse("champions-league:running")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("champions-league:running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -214,8 +238,7 @@ public sealed class ReadPerformanceBaselineTests(
 
     private async Task<CompetitionId> SeedAsync(string seedSpec)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

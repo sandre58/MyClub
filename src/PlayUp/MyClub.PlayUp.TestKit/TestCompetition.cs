@@ -251,7 +251,7 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Knockout with 4 slots across 3 rounds (regulation-demo style) — invalid entry bracket for readiness.
+    /// Knockout with 4 slots across 3 rounds (former regulation-demo seed shape) — invalid entry bracket for readiness.
     /// </summary>
     public Stage AddRegulationStyleInvalidKnockoutFinal(string name, StageId? stageId = null)
     {

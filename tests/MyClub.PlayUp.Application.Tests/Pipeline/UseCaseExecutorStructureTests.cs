@@ -67,7 +67,7 @@ public sealed class UseCaseExecutorStructureTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
         var (result, view) = await executor.ConfigureStructureAsync(
             competition.Id,
             StructureIntent.Groups(2, 4));
@@ -118,7 +118,7 @@ public sealed class UseCaseExecutorStructureTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>());
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
         var view = await executor.AddEntryAsync(competition.Id, "Team One");
 
         view.Participants.ActiveCount.Should().Be(1);

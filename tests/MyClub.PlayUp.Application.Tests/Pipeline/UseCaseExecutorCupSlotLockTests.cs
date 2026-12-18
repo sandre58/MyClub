@@ -177,6 +177,8 @@ public sealed class UseCaseExecutorCupSlotLockTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
         var actions = new[]
@@ -373,6 +375,8 @@ public sealed class UseCaseExecutorCupSlotLockTests
                 UnitOfWork.Object,
                 new FakeClock(new DateTimeOffset(2026, 11, 20, 12, 0, 0, TimeSpan.Zero)),
                 AlwaysExistingMedia.Instance,
+                VersionSevenIdentityGenerator.Instance,
+                new SystemRandomSource(),
                 NullLogger<UseCaseExecutor>.Instance);
         }
 

@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -35,11 +35,19 @@ public sealed class RandomScenario : IScenario
     public CompetitionRecipe? Recipe => null;
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
         var recipe = BuildRecipe(context);
-        return ScenarioOrchestration.BuildStructuredAsync(context, recipe, cancellationToken: cancellationToken);
+        var seed = await CompetitionSeed.CreateReadyAsync(
+                context,
+                recipe.DisplayName,
+                recipe.TeamCount,
+                CompetitionRecipeValidator.ToStructureIntent(recipe),
+                cancellationToken)
+            .ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ApplyProgressAsync(context.Progress, cancellationToken).ConfigureAwait(false);
     }
 
     private static CompetitionRecipe BuildRecipe(ScenarioContext context)

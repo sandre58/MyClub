@@ -29,6 +29,8 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// <param name="unitOfWork">Unit of work for a single commit after the use case.</param>
 /// <param name="clock">Clock forwarded to Domain / Application.</param>
 /// <param name="mediaReferences">Port that verifies Media identities exist before storing logo refs.</param>
+/// <param name="identities">Issues competition, team, entry and member identities created here.</param>
+/// <param name="randomSource">Randomness for generated draws (seeded in the Development Workspace).</param>
 /// <param name="logger">Structured logger for lifecycle milestones.</param>
 public sealed partial class UseCaseExecutor(
     IStageRepository stages,
@@ -37,4 +39,6 @@ public sealed partial class UseCaseExecutor(
     IUnitOfWork unitOfWork,
     IClock clock,
     IMediaReferenceChecker mediaReferences,
+    IIdentityGenerator identities,
+    IRandomSource randomSource,
     ILogger<UseCaseExecutor> logger);

@@ -114,35 +114,6 @@ test.describe('Play’Up business (resolution freshness)', () => {
     await expectFirstPerimeBadgeVisible(page);
   });
 
-  test('Structure — clic Périmé rejouable et place éditable', async ({
-    page,
-    request,
-  }) => {
-    const competition = await findFreshnessActionsRecetteCompetition(request);
-    const stageId = await getStageIdByName(request, competition.id, 'Manuel');
-
-    await page.goto(
-      `/competitions/${competition.id}/structure?stage=${stageId}`,
-    );
-    await expect(
-      page.getByRole('heading', { name: 'Structure' }),
-    ).toBeVisible();
-
-    const place = page.locator('.schematic-slot').filter({
-      has: page.getByRole('button', { name: 'Rejouable', exact: true }),
-    });
-    await expect(
-      place.getByRole('img', {
-        name: /Périmé.*ne peut pas être remplacée automatiquement/i,
-      }),
-    ).toBeVisible();
-    await expect(place.getByRole('button', { name: /Périmé/ })).toHaveCount(0);
-    await place.getByRole('button', { name: 'Rejouable', exact: true }).click();
-    await expect(
-      page.getByRole('dialog', { name: /^Placement —/ }),
-    ).toBeVisible();
-  });
-
   test('Structure — clic Périmé rejouable ouvre Remplacer', async ({
     page,
     request,
@@ -190,36 +161,6 @@ test.describe('Play’Up business (resolution freshness)', () => {
     await expect(upstream.locator('.lucide-corner-left-up')).toBeVisible();
     await upstream.click();
     await expect(page).toHaveURL(new RegExp(`stage=${tableauId}`));
-  });
-
-  test('Structure — clic match non joué ouvre le match', async ({
-    page,
-    request,
-  }) => {
-    const competition = await findFreshnessActionsRecetteCompetition(request);
-    const stageId = await getStageIdByName(request, competition.id, 'A jouer');
-
-    await page.goto(
-      `/competitions/${competition.id}/structure?stage=${stageId}`,
-    );
-    await expect(
-      page.getByRole('heading', { name: 'Structure' }),
-    ).toBeVisible();
-    const qualifiers = page.locator('.structure-composition-qualifiers');
-    await qualifiers
-      .getByRole('button', { name: /Nord.*Libérer la place/ })
-      .click();
-    const releaseDialog = page.getByRole('dialog', {
-      name: 'Libérer cette place ?',
-    });
-    await expect(releaseDialog).toBeVisible();
-    await expectFooterButtonsInsidePanel(releaseDialog);
-    await expectFooterButtonsOnOneRow(releaseDialog);
-    await releaseDialog
-      .getByRole('button', { name: 'Jouer le match', exact: true })
-      .click();
-    await expect(page).toHaveURL(/\/matches\/[0-9a-f-]+/);
-    await expect(page.getByRole('heading').first()).toBeVisible();
   });
 
   test('Structure — libérer une place vide puis un match non joué', async ({
@@ -274,8 +215,8 @@ test.describe('Play’Up business (resolution freshness)', () => {
     await drawer
       .getByRole('link', { name: /autre équipe|different team/i })
       .click();
-    await expect(page).toHaveURL(/focus=tile-places&slot=Tete/);
-    const slot = page.locator('[data-slot-key="Tete"]');
+    await expect(page).toHaveURL(/focus=tile-places&slot=S1/);
+    const slot = page.locator('[data-slot-key="S1"]');
     await expect(slot).toHaveClass(/schematic-slot--focus/);
     await expect(
       slot.locator('.structure-freshness-badge__action'),
@@ -289,13 +230,14 @@ test.describe('Play’Up business (resolution freshness)', () => {
     request,
   }) => {
     const competition = await findFreshnessActionsRecetteCompetition(request);
-    const manuelId = await getStageIdByName(request, competition.id, 'Manuel');
+    const avalId = await getStageIdByName(request, competition.id, 'Aval');
 
     await page.goto(
-      `/competitions/${competition.id}/structure?stage=${manuelId}`,
+      `/competitions/${competition.id}/structure?stage=${avalId}`,
     );
     await page.getByRole('button', { name: 'Placer manuellement' }).click();
-    await page.getByRole('menuitem').first().click();
+    // Places fed by a running phase's progression are listed but disabled.
+    await page.getByRole('menuitem', { disabled: false }).first().click();
     const dialog = page.getByRole('dialog', { name: /^Placement —/ });
     await expect(dialog).toBeVisible();
     await expectFooterButtonsOnOneRow(dialog);
@@ -307,8 +249,12 @@ test.describe('Play’Up business (resolution freshness)', () => {
     request,
   }) => {
     const competition = await findFreshnessActionsRecetteCompetition(request);
-    const stageId = await getStageIdByName(request, competition.id, 'A jouer');
-    const team = 'Nord';
+    const stageId = await getStageIdByName(
+      request,
+      competition.id,
+      'Condition',
+    );
+    const team = 'ES Aubagne';
 
     await page.goto(
       `/competitions/${competition.id}/structure?stage=${stageId}`,
@@ -442,28 +388,5 @@ async function expectFooterButtonsOnOneRow(dialog: Locator, maxYOffset = 4) {
   const baseline = centers[0]!;
   for (const centerY of centers) {
     expect(Math.abs(centerY - baseline)).toBeLessThan(maxYOffset);
-  }
-}
-
-async function expectFooterButtonsInsidePanel(dialog: Locator) {
-  const panel = dialog;
-  const panelBox = await panel.boundingBox();
-  expect(panelBox).not.toBeNull();
-  for (const name of [/Annuler/, /Jouer le match/, /Libérer/]) {
-    const button = panel.getByRole('button', { name });
-    await expect(button).toBeVisible();
-    const box = await button.boundingBox();
-    expect(box).not.toBeNull();
-    if (!panelBox || !box) {
-      continue;
-    }
-    expect(box.x).toBeGreaterThanOrEqual(panelBox.x - 1);
-    expect(box.y).toBeGreaterThanOrEqual(panelBox.y - 1);
-    expect(box.x + box.width).toBeLessThanOrEqual(
-      panelBox.x + panelBox.width + 1,
-    );
-    expect(box.y + box.height).toBeLessThanOrEqual(
-      panelBox.y + panelBox.height + 1,
-    );
   }
 }

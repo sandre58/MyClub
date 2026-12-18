@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Rules;
@@ -43,25 +43,17 @@ public sealed class RegistrationOpenScenario : IScenario
     /// <inheritdoc />
     public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var regulation = new Regulation(
-            new EntryRules(minimumTeams: 16, maximumTeams: 16),
-            BootstrapRegulation.Standard().MatchRules,
-            BootstrapRegulation.Standard().StandingRules);
-
-        var competition = await ScenarioOrchestration.CreateCompetitionAsync(
-            context,
-            Recipe!.DisplayName,
-            regulation,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
-        await ScenarioOrchestration.RegisterTeamsAsync(
-            context,
-            competition,
-            Recipe,
-            countOverride: 3,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateAsync(context, Recipe!.DisplayName, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.ReplaceRegulationAsync(
+                current => new Regulation(
+                    new EntryRules(minimumTeams: Recipe.TeamCount, maximumTeams: Recipe.TeamCount),
+                    current.MatchRules,
+                    current.StandingRules,
+                    current.DisciplinaryRules),
+                cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(3, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
     }
 }

@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -45,5 +45,5 @@ public sealed class EuroAcrossGroupsTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildEuroAcrossGroupsAsync(context, cancellationToken);
+        TemplateSeeds.BuildEuroAsync(context, Recipe, cancellationToken);
 }

@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Development.Tests;
 public sealed class DevelopmentArchitectureIsolationTests
 {
     [Fact]
-    public void Development_csproj_references_TestKit_and_not_Infrastructure_or_Host()
+    public void Development_csproj_references_Domain_and_Application_only()
     {
         var csproj = LocateDevelopmentCsproj();
         var references = XDocument.Load(csproj)
@@ -24,8 +24,6 @@ public sealed class DevelopmentArchitectureIsolationTests
             .Select(static e => (string?)e.Attribute("Include") ?? string.Empty)
             .ToArray();
 
-        references.Should().Contain(static path =>
-            path.Contains("MyClub.PlayUp.TestKit", StringComparison.OrdinalIgnoreCase));
         references.Should().Contain(static path =>
             path.Contains("MyClub.PlayUp.Domain", StringComparison.OrdinalIgnoreCase));
         references.Should().Contain(static path =>
@@ -36,6 +34,9 @@ public sealed class DevelopmentArchitectureIsolationTests
             path.Contains("MyClub.PlayUp.Host", StringComparison.OrdinalIgnoreCase));
         references.Should().NotContain(static path =>
             path.Contains("MyClub.PlayUp.DevRunner", StringComparison.OrdinalIgnoreCase));
+        references.Should().NotContain(
+            static path => path.Contains("MyClub.PlayUp.TestKit", StringComparison.OrdinalIgnoreCase),
+            "seeds go through product use cases, not TestKit builders");
     }
 
     private static string LocateDevelopmentCsproj()

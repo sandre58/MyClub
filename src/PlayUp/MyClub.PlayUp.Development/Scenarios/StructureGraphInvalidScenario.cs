@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -24,7 +24,7 @@ public sealed class StructureGraphInvalidScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "Poules → Barrages → Finale/Bronze Draft — DanglingQualificationTarget → StructureGraphInvalid. Barrages Prog avec TAB (pas EXEC).";
+        "Poules → Barrages → Finale/Bronze Draft — DanglingQualificationTarget (forgée) → StructureGraphInvalid. Barrages Prog avec TAB (pas EXEC).";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Construction;
@@ -37,5 +37,5 @@ public sealed class StructureGraphInvalidScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildStructureGraphInvalidAsync(context, cancellationToken);
+        QaSeeds.BuildStructureGraphInvalidAsync(context, cancellationToken);
 }

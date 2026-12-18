@@ -121,8 +121,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
 
     private async Task<RecetteCupScope> OpenRecetteCupScopeAsync(string namePrefix)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
 
         var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

@@ -47,14 +47,14 @@ test('Structure — zone de tap du badge sans activer la case', async ({
   request,
 }) => {
   const competition = await findFreshnessActionsRecetteCompetition(request);
-  const stageId = await getStageIdByName(request, competition.id, 'A jouer');
+  const stageId = await getStageIdByName(request, competition.id, 'Condition');
 
   await page.goto(`/competitions/${competition.id}/structure?stage=${stageId}`);
   await expect(page.getByRole('heading', { name: 'Structure' })).toBeVisible();
 
   const qualifiers = page.locator('.structure-composition-qualifiers');
   const qualifierBadge = qualifiers.getByRole('button', {
-    name: /Nord.*Libérer la place/,
+    name: /ES Aubagne.*Libérer la place/,
   });
   await expect(qualifierBadge).toHaveCount(1);
   const qualifierChrome = await measureFreshnessChrome(qualifierBadge);
@@ -63,20 +63,18 @@ test('Structure — zone de tap du badge sans activer la case', async ({
   expectPaintNear20(qualifierChrome);
 
   const tableauId = await getStageIdByName(request, competition.id, 'Tableau');
-  const barrageId = await getStageIdByName(request, competition.id, 'Barrage');
+  const nulId = await getStageIdByName(request, competition.id, 'Nul');
 
   await page.goto(
     `/competitions/${competition.id}/structure?stage=${tableauId}`,
   );
-  const teteSlot = page
-    .locator('.schematic-cup .schematic-slot')
-    .filter({ hasText: 'Nord' });
+  const teteSlot = page.locator('.schematic-cup [data-slot-key="S1"]');
   await expect(
     teteSlot.getByRole('button', { name: /Périmé.*remplacer/i }),
   ).toHaveCount(1);
   await expectCupSlotsTextVisible(page);
 
-  for (const phaseId of [tableauId, barrageId, stageId]) {
+  for (const phaseId of [tableauId, nulId, stageId]) {
     await page.goto(
       `/competitions/${competition.id}/structure?stage=${phaseId}`,
     );
@@ -96,7 +94,7 @@ test('Structure — zone de tap du badge sans activer la case', async ({
   await expectCupSlotsTextVisible(page);
   await page.setViewportSize({ width: 412, height: 915 });
 
-  const slot = page.locator('.schematic-slot').filter({ hasText: 'Nord' });
+  const slot = page.locator('[data-slot-key="S1"]');
   await page.goto(`/competitions/${competition.id}/structure?stage=${stageId}`);
   await expect(
     slot.locator('.schematic-slot__name-row .schematic-slot__freshness'),

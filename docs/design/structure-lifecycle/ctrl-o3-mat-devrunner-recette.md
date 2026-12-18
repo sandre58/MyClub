@@ -84,7 +84,7 @@ Competition IDs are **stable** for a given identity scope after `--reset` (S1–
 |----------|----------|
 | `groups-suspended` | Same family as **S1** (single competition) |
 | `qual-form-champ-running` | Baseline **Running** before manual Suspend — compare **S3** |
-| `structure-materialize-recette` (`RECETTE R1`) | Running 3/6 frozen — contrast with **S1/S2** Suspended |
+| `structure-materialize-recette` (`RECETTE R3`) | Running 6/6 — contrast with **S1/S2** Suspended (R1 “Running 3/6” was dropped: the product materializes a group phase all at once) |
 
 ## Scenario matrix (product assertions)
 
@@ -102,7 +102,7 @@ Competition IDs are **stable** for a given identity scope after `--reset` (S1–
 
 When `presentation === 'frozen'` and `materializedCount < determinedCount`:
 
-- **Running** recette (`RECETTE R1`) may show **gauge + exploitation copy** without materialize primary (see strip test).
+- **Running** recette (`RECETTE R3`) may show **gauge + exploitation copy** without materialize primary (see strip test).
 - **Suspended** must follow the same **no primary materialize** rule; gauge visibility follows `shouldShowProductionInMatchsSection` (typically **shows** when dematerialize enabled or policy keeps consultative ratio — if implementation differs, **fail the gate** and fix under Δ-O3, not by weakening assertions).
 
 ## Manual UI checklist (per seed row)

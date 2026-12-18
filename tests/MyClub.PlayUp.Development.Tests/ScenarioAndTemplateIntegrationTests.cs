@@ -42,12 +42,6 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "ctrl-o3-mat-recette",
             "structure-materialize-recette",
             "invariants-exec-undecidable",
-            "invariants-feed-missing",
-            "invariants-flow-cycle",
-            "invariants-flow-routing",
-            "invariants-num-overcapacity",
-            "invariants-num-overextraction",
-            "invariants-result-unreachable",
             "groups",
             "groups-suspended",
             "groups-draw-pending",
@@ -93,11 +87,12 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "swiss-suspended",
             "random"
         ];
-        string[] progressiveIds = ["championship", "groups", "cup", "swiss-8x3", "random"];
+        string[] progressiveIds =
+            ["championship", "groups", "cup", "swiss-8x3", "random"];
 
         catalog.All.Select(s => s.Id).OrderBy(id => id, StringComparer.Ordinal)
             .Should().Equal(expectedIds.OrderBy(id => id, StringComparer.Ordinal));
-        catalog.All.Should().HaveCount(62);
+        catalog.All.Should().HaveCount(56);
 
         foreach (var id in progressiveIds)
         {
@@ -116,8 +111,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Cup_composition_ladder_stays_draft_with_expected_sizesAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("cup-draw-pending"),
             SeedSpec.Parse("cup-composition-partial"),
@@ -154,8 +148,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Flux_remainder_and_structure_graph_invalid_seed_draft_graphsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("flux-prog-placement-draft"),
             SeedSpec.Parse("flux-empty-relations-draft"),
@@ -180,8 +173,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Empty_workspace_has_no_competitionsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("empty-workspace")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("empty-workspace")]);
 
         using var scope = fixture.Services.CreateScope();
         var list = await scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().ListAsync();
@@ -191,8 +183,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Draft_and_registration_fixed_scenariosAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("draft-empty"),
             SeedSpec.Parse("registration-open")
@@ -208,23 +199,20 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Groups_prepared_running_finished_progressAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-
-        await runner.ResetAndRunAsync([SeedSpec.Parse("groups:prepared")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("groups:prepared")]);
         await AssertMatchSplitAsync(finished: 0, requireScheduled: true);
 
-        await runner.ResetAndRunAsync([SeedSpec.Parse("groups:running")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("groups:running")]);
         await AssertPartialAsync();
 
-        await runner.ResetAndRunAsync([SeedSpec.Parse("groups:finished")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("groups:finished")]);
         await AssertAllFinishedAsync();
     }
 
     [Fact]
     public async Task Cup_and_championship_accept_progressAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("cup:prepared"),
             SeedSpec.Parse("championship:running")
@@ -238,16 +226,14 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Alias_group_stage_mid_maps_to_groups_runningAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("group-stage-mid")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("group-stage-mid")]);
         await AssertPartialAsync();
     }
 
     [Fact]
     public async Task Ligue1_prepared_template_and_use_case_readAsync()
     {
-        var templates = fixture.Services.GetRequiredService<TemplateRunner>();
-        await templates.ResetAndRunAsync([SeedSpec.Parse("ligue-1:prepared")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("ligue-1:prepared")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -280,8 +266,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task ChampionsLeague_running_seeds_match_factsAsync()
     {
-        var templates = fixture.Services.GetRequiredService<TemplateRunner>();
-        await templates.ResetAndRunAsync([SeedSpec.Parse("champions-league:running")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("champions-league:running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -295,23 +280,26 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         var finished = matches.Where(match => match.Status == MatchStatus.Finished).ToList();
         finished.Should().NotBeEmpty();
-        finished.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22);
-        foreach (var match in finished)
+        finished.Should().OnlyContain(match => match.Result != null);
+
+        // A few matches of the last matchday the seed plays get match sheets; the others keep a bare result.
+        var sheeted = finished.Where(match => match.DeclaredParticipations.Count > 0).ToList();
+        sheeted.Should().NotBeEmpty().And.HaveCountLessThan(finished.Count);
+        sheeted.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22);
+        foreach (var match in sheeted)
         {
-            match.Result.Should().NotBeNull();
             match.RecordedGoals.Should().HaveCount(
                 match.Result!.Score.HomeGoals + match.Result.Score.AwayGoals);
         }
 
-        finished.SelectMany(match => match.RecordedDisciplinaryEvents).Should().NotBeEmpty();
+        sheeted.SelectMany(match => match.RecordedDisciplinaryEvents).Should().NotBeEmpty();
         stage.MatchPlacements.Should().NotBeEmpty();
     }
 
     [Fact]
     public async Task Structure_lifecycle_and_draw_pending_scenariosAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("championship-ready"),
             SeedSpec.Parse("groups-suspended"),
@@ -335,8 +323,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Registration_withdrawn_seed_matches_population_witness_on_structure_and_attentionAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("registration-withdrawn")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("registration-withdrawn")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -364,8 +351,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Groups_to_ko_mid_and_cup_sf_running_multi_phaseAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("groups-to-ko-mid"),
             SeedSpec.Parse("cup-sf-running")
@@ -407,8 +393,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Qual_auto_place_and_hybrid_draw_mid_scenariosAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("qual-auto-place-mid"),
             SeedSpec.Parse("qual-hybrid-auto-draw-mid"),
@@ -467,8 +452,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Flux_qualif_draft_wires_auto_place_intentsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("flux-qualif-draft")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("flux-qualif-draft")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -491,8 +475,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Flux_qual_form_draft_wires_for_form_intentsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("flux-qual-form-draft")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("flux-qual-form-draft")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -521,8 +504,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Flux_prog_group_draft_wires_for_group_progressionAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("flux-prog-group-draft")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("flux-prog-group-draft")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -547,8 +529,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Qual_form_champ_ready_partial_projects_lifecycle_and_materialize_gatesAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("qual-form-champ-ready-partial")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("qual-form-champ-ready-partial")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -578,8 +559,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Qual_form_champ_ready_full_allows_materialize_blocks_startAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("qual-form-champ-ready-full")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("qual-form-champ-ready-full")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -603,8 +583,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Qual_form_champ_running_has_materialized_matchesAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("qual-form-champ-running")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("qual-form-champ-running")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -648,8 +627,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Qual_form_to_champ_mid_records_form_path_resolutionsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("qual-form-to-champ-mid")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("qual-form-to-champ-mid")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -672,8 +650,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Flux_form_and_group_draft_scenarios_seed_draftAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("flux-qual-form-draft"),
             SeedSpec.Parse("flux-prog-group-draft")
@@ -688,8 +665,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Structure_qa_scenario_matrix_seeds_statusesAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync(
+        await fixture.ResetAndRunAsync(
         [
             SeedSpec.Parse("championship-ready"),
             SeedSpec.Parse("groups-suspended"),
@@ -716,8 +692,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Cup_qf_sf_fills_semi_slots_and_projects_from_slots_overview_actionAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("cup-qf-sf")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("cup-qf-sf")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -770,8 +745,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Coupe_de_france_completes_with_final_placement_outcomeAsync()
     {
-        var runner = fixture.Services.GetRequiredService<TemplateRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("coupe-de-france")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("coupe-de-france")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -839,8 +813,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Euro_across_groups_completes_with_across_groups_qualification_and_outcomeAsync()
     {
-        var runner = fixture.Services.GetRequiredService<TemplateRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("euro-across-groups")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("euro-across-groups")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -898,19 +871,22 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         overview.CompetitionOutcome.Places.Should().HaveCount(2);
 
-        foreach (var knockout in loaded.Skip(1))
+        // R16 = Qual→Population→Draw; QF+ = Prog Auto Place (WhoFeeds = Progression).
+        StageSchematicAssembler.Assemble(roundOf16, competition, loaded).Cases
+            .Should().OnlyContain(c =>
+                c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
+        foreach (var knockout in loaded.Skip(2))
         {
             StageSchematicAssembler.Assemble(knockout, competition, loaded).Cases
                 .Should().OnlyContain(c =>
-                    c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
+                    c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Progression);
         }
     }
 
     [Fact]
     public async Task World_cup_completes_with_final_and_bronze_placement_outcomeAsync()
     {
-        var runner = fixture.Services.GetRequiredService<TemplateRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("world-cup")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("world-cup")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -979,9 +955,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     [Fact]
     public async Task Swiss_8x3_prepared_running_finished_progressAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-
-        await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:prepared")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:prepared")]);
         using (var scope = fixture.Services.CreateScope())
         {
             var (competition, stage, matches) = await LoadPrimaryAsync(scope);
@@ -1009,7 +983,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             generate.BlockerCodes.Should().Contain(OverviewAssembler.BlockerSwissAwaitingRoundResults);
         }
 
-        await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:running")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:running")]);
         using (var scope = fixture.Services.CreateScope())
         {
             var (competition, stage, matches) = await LoadPrimaryAsync(scope);
@@ -1020,7 +994,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             matches.Count(match => match.Status == MatchStatus.Scheduled).Should().BeGreaterThan(0);
         }
 
-        await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:finished")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:finished")]);
         using (var scope = fixture.Services.CreateScope())
         {
             var (competition, stage, matches) = await LoadPrimaryAsync(scope);
@@ -1115,17 +1089,18 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             .GetByIdForUpdateAsync(competition.StageIds[0]);
         var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
             .ListByStageForUpdateAsync(stage!.Id);
+
+        // The identity port makes competition, team, entry and member ids stable; stage and match ids are
+        // created inside aggregates (UUID v7) and vary between runs, so matches are keyed by their teams.
+        var names = competition.Entries.ToDictionary(e => e.Id, e => e.DisplayName);
         return new
         {
             CompetitionId = competition.Id.Value,
-            StageId = stage.Id.Value,
             EntryIds = competition.Entries.Select(e => e.Id.Value).Order().ToArray(),
             Names = competition.Entries.Select(e => e.DisplayName).Order().ToArray(),
-            MatchIds = matches.Select(m => m.Id.Value).Order().ToArray(),
-            Results = matches
-                .Where(m => m.Result is not null)
-                .OrderBy(m => m.Id.Value)
-                .Select(m => (m.Result!.Score.HomeGoals, m.Result.Score.AwayGoals))
+            Matches = matches
+                .Select(m => $"{names[m.HomeEntryId!.Value]}-{names[m.AwayEntryId!.Value]}:{m.Status}:{m.Result?.Score.HomeGoals}-{m.Result?.Score.AwayGoals}")
+                .Order(StringComparer.Ordinal)
                 .ToArray()
         };
     }

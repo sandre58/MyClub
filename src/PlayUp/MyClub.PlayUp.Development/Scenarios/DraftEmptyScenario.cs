@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -39,14 +39,6 @@ public sealed class DraftEmptyScenario : IScenario
     };
 
     /// <inheritdoc />
-    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        cancellationToken.ThrowIfCancellationRequested();
-        await ScenarioOrchestration.CreateCompetitionAsync(
-            context,
-            Recipe!.DisplayName,
-            cancellationToken: cancellationToken).ConfigureAwait(false);
-        await context.UnitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-    }
+    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
+        CompetitionSeed.CreateAsync(context, Recipe!.DisplayName, cancellationToken);
 }

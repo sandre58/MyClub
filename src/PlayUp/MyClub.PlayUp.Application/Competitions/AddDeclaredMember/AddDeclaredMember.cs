@@ -51,7 +51,7 @@ public static class AddDeclaredMember
         return competition.AddDeclaredMember(entryId, displayName, role, memberId, clock);
     }
 
-    private static void EnsureDefinedRole(DeclaredMemberRole role)
+    internal static void EnsureDefinedRole(DeclaredMemberRole role)
     {
         if (!Enum.IsDefined(role))
         {

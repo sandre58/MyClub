@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -40,10 +40,17 @@ public sealed class ChampionshipArchivedScenario : IScenario
     };
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildStructuredAsync(
-            context,
-            Recipe!,
-            StructuredSeedLifecycle.Archived,
-            cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        var seed = await CompetitionSeed.CreateReadyAsync(
+                context,
+                Recipe!.DisplayName,
+                Recipe.TeamCount,
+                CompetitionRecipeValidator.ToStructureIntent(Recipe),
+                cancellationToken)
+            .ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ApplyProgressAsync(SeedProgress.Finished, cancellationToken).ConfigureAwait(false);
+        await seed.ArchiveAsync(cancellationToken).ConfigureAwait(false);
+    }
 }
