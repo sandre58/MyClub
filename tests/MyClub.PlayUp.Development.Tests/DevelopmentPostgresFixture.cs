@@ -79,6 +79,11 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
 
         var adminConnectionString = adminBuilder.ConnectionString;
         adminBuilder.Database = databaseName;
+
+        // Pooling stays off for the admin connections above (CREATE/DROP DATABASE), not for the product: without a
+        // pool every connection EF opens starts a new PostgreSQL backend and authenticates, which cost the seeds more
+        // than their SQL. SeedSnapshotCache and the workspace reset clear the pools before dropping the database.
+        adminBuilder.Pooling = true;
         var connectionString = adminBuilder.ConnectionString;
 
         Directory.CreateDirectory(_mediaStorageRoot);
