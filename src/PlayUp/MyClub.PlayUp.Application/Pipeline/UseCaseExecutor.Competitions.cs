@@ -468,6 +468,29 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
+    /// Adds several declared members to an entry roster atomically (one write for a whole squad) and returns the
+    /// updated structure view.
+    /// </summary>
+    public async Task<StructureViewDto> AddDeclaredMembersAsync(
+        CompetitionId competitionId,
+        EntryId entryId,
+        IReadOnlyList<DeclaredMemberSpec> members,
+        CancellationToken cancellationToken = default)
+    {
+        Competition? loaded = null;
+        await ExecuteOnCompetitionAsync(
+            competitionId,
+            async innerToken =>
+            {
+                loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                AddDeclaredMembers.Execute(loaded, entryId, members, identities.NewMemberId, clock);
+                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
+        return await AssembleStructureViewAsync(loaded!, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Removes a declared member from an entry roster and returns the updated structure view.
     /// </summary>
     public async Task<StructureViewDto> RemoveDeclaredMemberAsync(

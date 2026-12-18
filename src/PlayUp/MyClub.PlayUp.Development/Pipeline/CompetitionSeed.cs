@@ -194,7 +194,7 @@ public sealed class CompetitionSeed
 
     /// <summary>
     /// Declares a generated squad (players + staff) on every entry without members
-    /// (one <c>AddDeclaredMember</c> per member).
+    /// (one <c>AddDeclaredMembers</c> per entry: the whole squad in one write).
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
@@ -209,11 +209,12 @@ public sealed class CompetitionSeed
                 continue;
             }
 
-            foreach (var member in SquadGenerator.ForTeam(teamIndex, entry.DisplayName))
-            {
-                await _useCases.AddDeclaredMemberAsync(Id, entry.Id, member.DisplayName, member.Role, cancellationToken)
-                    .ConfigureAwait(false);
-            }
+            DeclaredMemberSpec[] squad =
+            [
+                .. SquadGenerator.ForTeam(teamIndex, entry.DisplayName)
+                    .Select(member => new DeclaredMemberSpec(member.DisplayName, member.Role))
+            ];
+            await _useCases.AddDeclaredMembersAsync(Id, entry.Id, squad, cancellationToken).ConfigureAwait(false);
         }
 
         return this;

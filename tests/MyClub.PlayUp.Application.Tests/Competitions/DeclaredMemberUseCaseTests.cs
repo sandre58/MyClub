@@ -50,6 +50,56 @@ public sealed class DeclaredMemberUseCaseTests
     }
 
     [Fact]
+    public void AddDeclaredMembers_adds_the_squad_in_order_with_issued_ids()
+    {
+        var competition = CreateCompetition.Execute("Roster Cup", _clock);
+        var entry = AddEntry.Execute(competition, "FC Local", _clock);
+        var ids = new Queue<MemberId>([MemberId.New(), MemberId.New()]);
+        var expected = ids.ToArray();
+
+        var added = AddDeclaredMembers.Execute(
+            competition,
+            entry.Id,
+            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player), new DeclaredMemberSpec("Coach", DeclaredMemberRole.Staff)],
+            ids.Dequeue,
+            _clock);
+
+        added.Select(member => member.Id).Should().Equal(expected);
+        competition.GetEntry(entry.Id).DeclaredMembers.Select(member => (member.DisplayName, member.Role))
+            .Should().Equal(("Dupont", DeclaredMemberRole.Player), ("Coach", DeclaredMemberRole.Staff));
+    }
+
+    [Fact]
+    public void AddDeclaredMembers_rejects_an_empty_lot()
+    {
+        var competition = CreateCompetition.Execute("Roster Cup", _clock);
+        var entry = AddEntry.Execute(competition, "FC Local", _clock);
+
+        var act = () => AddDeclaredMembers.Execute(competition, entry.Id, [], MemberId.New, _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.EmptyEntryLot);
+    }
+
+    [Fact]
+    public void AddDeclaredMembers_rejects_an_unknown_role_before_adding_anyone()
+    {
+        var competition = CreateCompetition.Execute("Roster Cup", _clock);
+        var entry = AddEntry.Execute(competition, "FC Local", _clock);
+
+        var act = () => AddDeclaredMembers.Execute(
+            competition,
+            entry.Id,
+            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player), new DeclaredMemberSpec("X", (DeclaredMemberRole)99)],
+            MemberId.New,
+            _clock);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.InvalidDeclaredMemberRole);
+        competition.GetEntry(entry.Id).DeclaredMembers.Should().BeEmpty();
+    }
+
+    [Fact]
     public void RemoveDeclaredMember_removes_member_when_not_on_match_sheet()
     {
         var competition = CreateCompetition.Execute("Roster Cup", _clock);
