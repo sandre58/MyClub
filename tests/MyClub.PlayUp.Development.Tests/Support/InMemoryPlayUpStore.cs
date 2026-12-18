@@ -168,32 +168,39 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     private Dictionary<StageId, IReadOnlyList<Match>> MatchesByStage(IReadOnlyList<StageId> stageIds) =>
         stageIds.Distinct().ToDictionary(id => id, id => MatchesOf(id));
 
-    /// <summary>Media ports that refuse any use: pipeline prototypes seed without logos.</summary>
-    internal sealed class NoMedia : IMediaRepository, IMediaStorage, IMediaReferenceChecker
+    /// <summary>Media ports kept in memory: dataset templates import their logos through MediaService.</summary>
+    internal sealed class InMemoryMedia : IMediaRepository, IMediaStorage, IMediaReferenceChecker
     {
+        private readonly Dictionary<MediaId, MediaItem> _items = [];
+        private readonly Dictionary<string, byte[]> _blobs = new(StringComparer.Ordinal);
+
         public Task<MediaItem?> GetByIdAsync(MediaId id, CancellationToken cancellationToken = default) =>
-            Task.FromResult<MediaItem?>(null);
+            Task.FromResult(_items.GetValueOrDefault(id));
 
-        public void Add(MediaItem media) => throw new NotSupportedException();
+        public void Add(MediaItem media) => _items[media.Id] = media;
 
-        public void Remove(MediaItem media) => throw new NotSupportedException();
+        public void Remove(MediaItem media) => _items.Remove(media.Id);
 
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
 
-        public Task SaveAsync(
+        public async Task SaveAsync(
             string storageKey,
             Stream content,
             string contentType,
-            CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
+            CancellationToken cancellationToken = default)
+        {
+            using var buffer = new MemoryStream();
+            await content.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
+            _blobs[storageKey] = buffer.ToArray();
+        }
 
         public Task<Stream> OpenReadAsync(string storageKey, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
+            Task.FromResult<Stream>(new MemoryStream(_blobs[storageKey], writable: false));
 
         public Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
+            Task.FromResult(_blobs.Remove(storageKey));
 
         public Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(false);
+            Task.FromResult(_items.Keys.Any(id => id.Value == mediaId));
     }
 }

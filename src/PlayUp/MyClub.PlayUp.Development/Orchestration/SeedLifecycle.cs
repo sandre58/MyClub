@@ -38,23 +38,6 @@ internal static class SeedLifecycle
         StartCompetition.Execute(competition, context.Clock);
     }
 
-    /// <summary>
-    /// Transitions stage + competition to Ready without starting.
-    /// </summary>
-    public static void PrepareOnly(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(
-            competition,
-            stage,
-            competitionStages,
-            context.Clock);
-        PrepareCompetition.Execute(competition, context.Clock);
-    }
-
     public static void CompleteRunning(ScenarioContext context, Competition competition, Stage stage) =>
         CompleteAllRunning(context, competition, [stage]);
 
@@ -79,110 +62,6 @@ internal static class SeedLifecycle
         }
 
         competition.Complete(CompletionMode.Normal, context.Clock);
-    }
-
-    internal static void ApplyStructuredLifecycle(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Match> matches,
-        StructuredSeedLifecycle lifecycle)
-    {
-        switch (lifecycle)
-        {
-            case StructuredSeedLifecycle.Ready:
-                PrepareOnly(context, competition, stage, [stage]);
-                return;
-            case StructuredSeedLifecycle.Suspended:
-                PrepareAndStart(context, competition, stage, [stage], matches);
-                ApplyProgress(context, competition, stage, matches, SeedProgress.Running);
-                stage.Suspend(context.Clock);
-                competition.Suspend(context.Clock);
-                return;
-            case StructuredSeedLifecycle.Archived:
-                PrepareAndStart(context, competition, stage, [stage], matches);
-                ApplyProgress(context, competition, stage, matches, SeedProgress.Finished);
-                competition.Archive(context.Clock);
-                return;
-            case StructuredSeedLifecycle.Progressive:
-                PrepareAndStart(context, competition, stage, [stage], matches);
-                ApplyProgress(context, competition, stage, matches, context.Progress);
-                return;
-            default:
-                throw new InvalidOperationException($"Unsupported structured lifecycle '{lifecycle}'.");
-        }
-    }
-
-    internal static void ApplyStructuredLifecycleSwiss(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        StructuredSeedLifecycle lifecycle)
-    {
-        switch (lifecycle)
-        {
-            case StructuredSeedLifecycle.Ready:
-                PrepareOnly(context, competition, stage, [stage]);
-                return;
-            case StructuredSeedLifecycle.Suspended:
-                ApplySwissProgress(
-                    context,
-                    competition,
-                    stage,
-                    SeedProgress.Running,
-                    StartSwissFromCases(context, competition, stage));
-                stage.Suspend(context.Clock);
-                competition.Suspend(context.Clock);
-                return;
-            case StructuredSeedLifecycle.Archived:
-                ApplySwissProgress(
-                    context,
-                    competition,
-                    stage,
-                    SeedProgress.Finished,
-                    StartSwissFromCases(context, competition, stage));
-                competition.Archive(context.Clock);
-                return;
-            case StructuredSeedLifecycle.Progressive:
-                ApplySwissProgress(
-                    context,
-                    competition,
-                    stage,
-                    context.Progress,
-                    StartSwissFromCases(context, competition, stage));
-                return;
-            default:
-                throw new InvalidOperationException($"Unsupported structured lifecycle '{lifecycle}'.");
-        }
-    }
-
-    public static void ApplyProgress(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Match> matches,
-        SeedProgress progress)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(competition);
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(matches);
-
-        switch (progress)
-        {
-            case SeedProgress.Prepared:
-                ScenarioOrchestration.PlayMatches(context, competition, matches, count: 0);
-                return;
-            case SeedProgress.Running:
-                ScenarioOrchestration.PlayMatches(context, competition, matches, count: matches.Count / 2);
-                return;
-            case SeedProgress.Finished:
-                ScenarioOrchestration.PlayMatches(context, competition, matches, count: matches.Count);
-                CompleteRunning(context, competition, stage);
-                return;
-            default:
-                throw new InvalidOperationException($"Unsupported seed progress '{progress}'.");
-        }
     }
 
     /// <summary>
@@ -247,54 +126,6 @@ internal static class SeedLifecycle
         }
     }
 
-    private static IReadOnlyList<Match> StartSwissFromCases(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage)
-    {
-        PlaceSwissEntriesOnCases(stage);
-        PrepareOnly(context, competition, stage, [stage]);
-        var round1 = MaterializeSwissRoundOne(context, competition, stage);
-        StartStage.ExecuteForLoadedMatches(stage, context.Clock, round1);
-        StartCompetition.Execute(competition, context.Clock);
-        return round1;
-    }
-
-    private static void PlaceSwissEntriesOnCases(Stage stage)
-    {
-        var slots = stage.Slots
-            .OrderBy(slot => int.Parse(slot.SlotKey[1..], System.Globalization.CultureInfo.InvariantCulture))
-            .ToArray();
-        var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
-        var count = Math.Min(slots.Length, entries.Length);
-        for (var index = 0; index < count; index++)
-        {
-            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], [stage]);
-        }
-    }
-
-    private static IReadOnlyList<Match> MaterializeSwissRoundOne(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage)
-    {
-        var result = MaterializeCupFromOccupiedSlots.Execute(
-            competition,
-            stage,
-            pairKeys: null,
-            existingMatches: [],
-            context.Clock,
-            competitionStages: [stage],
-            planEntireRound: true);
-        foreach (var match in result.CreatedMatches)
-        {
-            context.Matches.Add(match);
-        }
-
-        MatchEnrichment.ApplyKickoffs(context, competition, stage, result.CreatedMatches);
-        return result.CreatedMatches;
-    }
-
     internal static IReadOnlyList<Match> GenerateSwissRound(
         ScenarioContext context,
         Competition competition,
@@ -310,21 +141,5 @@ internal static class SeedLifecycle
 
         MatchEnrichment.ApplyKickoffs(context, competition, stage, result.CreatedMatches);
         return result.CreatedMatches;
-    }
-
-    internal static void PrepareAndStartStage(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<Match> stageMatches)
-    {
-        ArgumentNullException.ThrowIfNull(stageMatches);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(
-            competition,
-            stage,
-            competitionStages,
-            context.Clock);
-        StartStage.ExecuteForLoadedMatches(stage, context.Clock, stageMatches);
     }
 }

@@ -78,22 +78,22 @@ No third catalog. Règlement / Confrontation / Flux seeds are **scenarios**.
 
 ## Templates (inspired competitions)
 
-Five templates today. Capacity demos — not full real calendars:
+Five templates today. Capacity demos — not full real calendars. They are built through product use cases (`Pipeline/CompetitionSeed.CreateFromRecipeAsync`, multi-phase ones in `Pipeline/TemplateSeeds`):
 
 | Id | Approximation |
 | :--- | :------------ |
 | `ligue-1` | Championship, 18 clubs (JSON) — **`DoubleRoundRobin`**, 34 matchdays, PairMirror (`N×(N−1)` = 306). Capacity demo, not a real L1 calendar. Use `:finished` for Standing → `CompetitionOutcome`. |
 | `champions-league` | Groups 8×4 · 32 clubs — **Groups capacity** demo (classic CL group-stage shape). **Not** UEFA League Phase; **not** Swiss; no KO. No competition Outcome (aligned Domain). |
-| `world-cup` | Groups 8×4 → Top2 → R16→QF→SF → Final + Bronze played · PlacementAwards ranks 1–4 · **Completed** + `CompetitionOutcome`. `:progress` ignored. |
-| `coupe-de-france` | Cup 32 · R32 **pairing draw** · Winner→Population **intents** · **Slot draws** R16→…→Final · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
+| `world-cup` | Groups 8×4 → Top2 → R16 population → **Slot Draw** → QF→SF → Final + Bronze played · PlacementAwards ranks 1–4 · **Completed** + `CompetitionOutcome`. `:progress` ignored. |
+| `coupe-de-france` | Cup 32 · R32 **draw** · one single-leg phase per round (32es → Finale) · Winner→Population **intents** · **Slot draws** 16es→…→Finale · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
 | `euro-across-groups` | Groups 6×4 → Top2 + **best 4 thirds** (`AcrossGroups` P=3) → R16 population → Slot Draw → QF→SF→Final · PlacementAwards 1–2 · **Completed** + Outcome. `:progress` ignored. |
 
 Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (display name, short name, colors, `logoAsset`). Inspired templates also seed:
 
 - **Rosters** — real-inspired squads from `Generators/squads.json` (players + staff) on every dataset club
-- **Competition dates** — `scheduledStart` / `scheduledEnd` are applied **randomly** (sometimes both, sometimes start only, sometimes neither), using the dataset window when present
+- **Competition dates** — the dataset window (`scheduledStart` / `scheduledEnd`)
 - **Match kickoffs** — a subset of matches get a `MatchPlacement` (date + dummy resource); others stay undated
-- **Match sheets, goals, assists, cards, substitutions** — filled on played matches (`:running` / `:finished` / fixed completed templates). Yellow + red are authorized on seeded competitions.
+- **Match sheets, goals, assists, cards, substitutions** — filled on played matches (`:running` / `:finished` / fixed completed templates) through the match use cases. The template regulation authorizes yellow + red.
 
 **Seed logos (internal only):** crest/flag PNGs under `MyClub.PlayUp.Development/Assets/seed-logos/`. Datasets reference relative paths (e.g. `ligue-1/psg.png`); DevRunner imports them into Media on seed (`logo_media_id`). Not for redistribution or product DS.
 
@@ -149,7 +149,7 @@ Trade-offs: each step commits on its own, like a user clicking through the app. 
 
 On failure, DevRunner wipes the workspace only when `--reset` was passed. Without `--reset`, data seeded earlier is kept and a partial competition may remain.
 
-Multi-stage **templates** `coupe-de-france` and `world-cup` also ignore `:progress` (fixed seed contracts).
+Multi-stage **templates** `coupe-de-france`, `world-cup` and `euro-across-groups` also ignore `:progress` (fixed seed contracts).
 
 ### Structure QA quick start
 

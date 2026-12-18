@@ -15,6 +15,7 @@ using MyClub.PlayUp.Development.Datasets;
 using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
+using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -632,6 +633,65 @@ public sealed class PipelineSeedTests
         }
     }
 
+    [Theory]
+    [InlineData(SeedProgress.Prepared, 0)]
+    [InlineData(SeedProgress.Running, 50)]
+    [InlineData(SeedProgress.Finished, 100)]
+    public async Task Ligue1_template_plays_its_dataset_league_through_the_productAsync(SeedProgress progress, int playedPercent)
+    {
+        var template = new Ligue1Template();
+        var (store, _) = await RunAsync(template, progress);
+
+        var competition = store.Competitions.Should().ContainSingle().Subject;
+        competition.Name.Value.Should().Be("Ligue 1");
+        competition.ShortName.Should().NotBeNull();
+        competition.ScheduledStart.Should().NotBeNull();
+        competition.Entries.Should().HaveCount(18).And.OnlyContain(entry => entry.LogoMediaId != null);
+        var datasetNames = DatasetCatalog.LoadFromAssembly(typeof(DatasetCatalog).Assembly).Get("ligue-1").Teams.Select(team => team.DisplayName);
+        competition.Entries.Select(entry => entry.DisplayName).Should().BeEquivalentTo(datasetNames);
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+        stage.Name.Value.Should().Be("Championnat");
+        store.Matches.Should().HaveCount(18 * 17);
+        (store.Matches.Count(match => match.Status == MatchStatus.Finished) * 100 / store.Matches.Count).Should().Be(playedPercent);
+    }
+
+    [Fact]
+    public async Task Champions_league_template_runs_eight_groups_of_fourAsync()
+    {
+        var (store, _) = await RunAsync(new ChampionsLeagueTemplate(), SeedProgress.Prepared);
+
+        store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Running);
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+        stage.Groups.Should().HaveCount(8).And.OnlyContain(group => group.EntryIds.Count == 4);
+        store.Matches.Should().HaveCount(8 * 6);
+    }
+
+    public static TheoryData<string, int, int> CupTemplates => new()
+    {
+        { "coupe-de-france", 5, 31 },
+        { "euro-across-groups", 5, 36 + 15 },
+        { "world-cup", 6, 48 + 16 }
+    };
+
+    [Theory]
+    [MemberData(nameof(CupTemplates))]
+    public async Task Cup_templates_play_every_phase_to_a_completed_competitionAsync(string templateId, int phases, int matches)
+    {
+        var template = new TemplateCatalog([new CoupeDeFranceTemplate(), new EuroAcrossGroupsTemplate(), new WorldCupTemplate()]).Get(templateId);
+        var (store, _) = await RunAsync(template, SeedProgress.Prepared);
+
+        store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Completed);
+        store.AllStages.Should().HaveCount(phases).And.OnlyContain(stage => stage.Status == StageStatus.Completed);
+        store.Matches.Should().HaveCount(matches).And.OnlyContain(match => match.Status == MatchStatus.Finished);
+        store.Matches.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22, "every played match has a match sheet");
+        store.Matches.Sum(match => match.RecordedGoals.Count).Should().Be(store.Matches.Sum(match => match.Result!.Score.HomeGoals + match.Result.Score.AwayGoals));
+        store.AllStages.SelectMany(stage => stage.MatchPlacements).Should().NotBeEmpty();
+        if (templateId == "coupe-de-france")
+        {
+            store.AllStages.Should().OnlyContain(stage => stage.Draws.Count == 1, "every round is drawn onto its places");
+        }
+    }
+
     [Fact]
     public async Task Resolution_visual_states_come_from_product_storiesAsync()
     {
@@ -841,14 +901,25 @@ public sealed class PipelineSeedTests
             store.AllStages.Single(stage => stage.Id == competition.StageIds[1]));
     }
 
-    private static async Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
+    private static Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
         IScenario scenario,
+        SeedProgress progress) =>
+        RunAsync(scenario.Id, scenario.ExecuteAsync, progress);
+
+    private static Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
+        ICompetitionTemplate template,
+        SeedProgress progress) =>
+        RunAsync(template.Id, template.ExecuteAsync, progress);
+
+    private static async Task<(InMemoryPlayUpStore Store, UseCaseExecutor UseCases)> RunAsync(
+        string id,
+        Func<ScenarioContext, CancellationToken, Task> execute,
         SeedProgress progress)
     {
         var store = new InMemoryPlayUpStore();
-        var media = new InMemoryPlayUpStore.NoMedia();
+        var media = new InMemoryPlayUpStore.InMemoryMedia();
         var clock = new ControlledClock(Epoch);
-        var ids = new DeterministicIdFactory(scenario.Id, 42);
+        var ids = new DeterministicIdFactory(id, 42);
 
         // Same wiring as SeedExecution.
         var useCases = new UseCaseExecutor(
@@ -862,7 +933,7 @@ public sealed class PipelineSeedTests
             new SeededRandomSource(ids.Seed("draws")),
             NullLogger<UseCaseExecutor>.Instance);
         var context = new ScenarioContext(
-            scenario.Id,
+            id,
             seed: 42,
             progress,
             store,
@@ -871,14 +942,14 @@ public sealed class PipelineSeedTests
             store,
             clock,
             ids,
-            new DeterministicEntropy(scenario.Id, 42),
+            new DeterministicEntropy(id, 42),
             DatasetCatalog.LoadFromAssembly(typeof(DatasetCatalog).Assembly),
             new SeedLogoImporter(new MediaService(media, media)))
         {
             UseCases = useCases
         };
 
-        await scenario.ExecuteAsync(context);
+        await execute(context, CancellationToken.None);
         return (store, useCases);
     }
 }

@@ -89,52 +89,6 @@ internal static class SeedSlotDraw
             $"Stage '{stage.Name.Value}' must have DrawRules before creating a draw (seed incoherence).");
     }
 
-    /// <summary>
-    /// Engages random DrawRules when absent — call immediately before a seed Create/Apply Draw.
-    /// </summary>
-    internal static void EngageRandomDrawRules(Stage stage, IClock clock)
-    {
-        if (stage.Regulation.DrawRules is not null)
-        {
-            return;
-        }
-
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), clock);
-    }
-
-    /// <summary>
-    /// Case 1: after ApplyQualification filled <see cref="Stage.CompositionEntries"/>,
-    /// place them into form slots via a deterministic Slot Draw (then Publish + Apply).
-    /// </summary>
-    internal static void PlacePopulationIntoSlotsViaDraw(
-        ScenarioContext context,
-        Competition competition,
-        Stage stage,
-        string[] slotKeys)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(competition);
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(slotKeys);
-
-        var pool = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
-        if (pool.Length == 0)
-        {
-            throw new InvalidOperationException(
-                $"Stage '{stage.Name.Value}' has no population entries to place into slots.");
-        }
-
-        if (pool.Length != slotKeys.Length)
-        {
-            throw new InvalidOperationException(
-                $"Population count ({pool.Length}) must match slot count ({slotKeys.Length}) for stage '{stage.Name.Value}'.");
-        }
-
-        _ = competition;
-        EngageRandomDrawRules(stage, context.Clock);
-        RecordAndApplySlotDraw(context, stage, pool, slotKeys);
-    }
-
     internal static void RecordAndApplySlotDraw(
         ScenarioContext context,
         Stage stage,
