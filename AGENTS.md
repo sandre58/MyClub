@@ -1,6 +1,6 @@
 # Agent context (MyClub)
 
-Cursor loads project guidance from **`.cursor/rules/`**. Inventory: [`docs/audit/cursor-rules-inventory.md`](docs/audit/cursor-rules-inventory.md).
+Cursor loads project guidance from **`.cursor/rules/`**. Claude Code: [`CLAUDE.md`](CLAUDE.md). Inventory: [`docs/audit/cursor-rules-inventory.md`](docs/audit/cursor-rules-inventory.md).
 
 | Always-on | Scoped |
 | --- | --- |
