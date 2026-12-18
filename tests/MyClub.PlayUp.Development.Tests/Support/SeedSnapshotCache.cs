@@ -4,10 +4,12 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics;
 using System.Globalization;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Templates;
+using MyClub.PlayUp.Development.Tests.Diagnostics;
 
 namespace MyClub.PlayUp.Development.Tests.Support;
 
@@ -76,7 +78,12 @@ internal sealed class SeedSnapshotCache(
             return;
         }
 
+        var profiler = services().GetRequiredService<SeedSqlProfiler>();
+        profiler.Start();
+        var watch = Stopwatch.StartNew();
         await seed(items).ConfigureAwait(false);
+        var profile = profiler.Stop(key, watch.Elapsed);
+        await File.AppendAllTextAsync(Path.Combine(AppContext.BaseDirectory, $"seed-profile-{databaseName}.txt"), profile).ConfigureAwait(false);
         snapshot = databaseName + "_seed_" + _snapshots.Count.ToString(CultureInfo.InvariantCulture);
         await CloneDatabaseAsync(databaseName, snapshot).ConfigureAwait(false);
         CopyDirectory(mediaStorageRoot, Path.Combine(SnapshotMediaRoot, snapshot));

@@ -92,12 +92,14 @@ public sealed class LockMeasurePostgresFixture : IAsyncLifetime
         var services = new ServiceCollection();
         services.AddLogging();
         var sqlCommandCounter = new SqlCommandCounterInterceptor();
+        var seedProfiler = new SeedSqlProfiler();
+        services.AddSingleton(seedProfiler);
         var lockTiming = new CompetitionAdvisoryLockTimingInterceptor();
         var lockTransactionTiming = new CompetitionAdvisoryLockTransactionInterceptor();
         services.AddSingleton(sqlCommandCounter);
         services.AddSingleton(lockTiming);
         services.AddPlayUpInfrastructure(PlayUpConnectionString,
-            options => options.AddInterceptors(sqlCommandCounter, lockTiming, lockTransactionTiming));
+            options => options.AddInterceptors(seedProfiler, sqlCommandCounter, lockTiming, lockTransactionTiming));
         services.AddMediaInfrastructure(PlayUpConnectionString, _mediaStorageRoot);
         services.AddScoped<IMediaReferenceChecker, AlwaysExistingMediaReferences>();
         services.AddSingleton<IWorkspaceStore>(sp => new FixturePostgresWorkspaceStore(

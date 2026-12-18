@@ -86,9 +86,11 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
         var services = new ServiceCollection();
         services.AddLogging();
         var sqlCommandCounter = new SqlCommandCounterInterceptor();
+        var seedProfiler = new SeedSqlProfiler();
+        services.AddSingleton(seedProfiler);
         services.AddSingleton(sqlCommandCounter);
         services.AddPlayUpInfrastructure(connectionString,
-            options => options.AddInterceptors(sqlCommandCounter));
+            options => options.AddInterceptors(seedProfiler, sqlCommandCounter));
         services.AddMediaInfrastructure(connectionString, _mediaStorageRoot);
         services.AddScoped<IMediaReferenceChecker, AlwaysExistingMediaReferences>();
         services.AddSingleton<IWorkspaceStore>(sp => new FixturePostgresWorkspaceStore(

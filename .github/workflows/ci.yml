@@ -58,7 +58,7 @@ jobs:
 
       - name: Report test durations
         if: always()
-        run: python3 .github/scripts/report-slow-tests.py TestResults
+        run: python3 .github/scripts/report-slow-tests.py TestResults tests
         
       - name: Publish Host (architecture isolation)
         run: |

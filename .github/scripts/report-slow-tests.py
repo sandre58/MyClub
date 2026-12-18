@@ -5,7 +5,10 @@ The test session has a 10-minute budget (.runsettings TestSessionTimeout): one n
 assembly gives its wall-clock time, and one notice lists the slowest test methods
 (theory rows summed), so a suite drifting toward the budget shows up before it fails.
 
-Usage: report-slow-tests.py <directory containing .trx files> [top count]
+Seed profiles (seed-profile-*.txt, written by the Development.Tests Postgres fixtures) found under
+the optional second directory are printed as one notice each.
+
+Usage: report-slow-tests.py <directory containing .trx files> [directory with seed profiles]
 """
 
 import pathlib
@@ -34,7 +37,7 @@ def escape(text: str) -> str:
 
 def main() -> int:
     root = pathlib.Path(sys.argv[1])
-    top = int(sys.argv[2]) if len(sys.argv) > 2 else 25
+    top = 25
     methods: dict[str, float] = defaultdict(float)
     for trx in sorted(root.rglob("*.trx")):
         run = ET.parse(trx).getroot()
@@ -53,6 +56,9 @@ def main() -> int:
     if slowest:
         lines = "\n".join(f"{value:7.1f} s  {name}" for name, value in slowest)
         print(f"::notice title=Slowest test methods (theory rows summed)::{escape(lines)}")
+    if len(sys.argv) > 2:
+        for profile in sorted(pathlib.Path(sys.argv[2]).rglob("seed-profile-*.txt")):
+            print(f"::notice title=Seed profile {escape(profile.stem)}::{escape(profile.read_text(encoding='utf-8'))}")
     return 0
 
 
