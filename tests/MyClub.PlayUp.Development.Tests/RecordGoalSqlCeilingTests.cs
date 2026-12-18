@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
+using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using Xunit;
@@ -29,8 +30,7 @@ public sealed class RecordGoalSqlCeilingTests(LockMeasurePostgresFixture fixture
     [Fact]
     public async Task Record_goal_sql_stays_within_lot1_baseline_plus_lock_overheadAsync()
     {
-        var runner = fixture.Services.GetRequiredService<TemplateRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("champions-league:running")]);
+        await fixture.ResetAndRunTemplatesAsync([SeedSpec.Parse("champions-league:running")]);
 
         var live = await PrepareLiveMatchForRecordGoalAsync();
 
@@ -70,17 +70,14 @@ public sealed class RecordGoalSqlCeilingTests(LockMeasurePostgresFixture fixture
         var target = allMatches.FirstOrDefault(match => match.Status == MatchStatus.Live)
                      ?? allMatches.First(match => match.Status == MatchStatus.Scheduled);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, target.Id).ConfigureAwait(false);
         if (target.Status == MatchStatus.Scheduled)
         {
-            var scheduledId = target.Id;
+            await executor.StartMatchAsync(target.Id).ConfigureAwait(false);
             unitOfWork.ClearTrackedChanges();
-            await executor.StartMatchAsync(scheduledId).ConfigureAwait(false);
         }
 
-        unitOfWork.ClearTrackedChanges();
-        target = (await matches.GetByIdReadOnlyAsync(target.Id).ConfigureAwait(false))!;
-        target.DeclaredParticipations.Should().NotBeEmpty();
-        return new LiveMatchTarget(target.Id, target.DeclaredParticipations[0].Id);
+        return new LiveMatchTarget(target.Id, scorer);
     }
 
     private readonly record struct LiveMatchTarget(MatchId MatchId, MemberId ScorerMemberId);

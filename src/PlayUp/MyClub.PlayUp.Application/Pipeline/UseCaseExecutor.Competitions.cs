@@ -172,7 +172,11 @@ public sealed partial class UseCaseExecutor
         string name,
         CancellationToken cancellationToken = default)
     {
-        var competition = CreateCompetition.Execute(name, clock);
+        var competition = CreateCompetition.Execute(
+            name,
+            BootstrapRegulation.Standard(),
+            clock,
+            identities.NewCompetitionId());
         competitions.Add(competition);
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         LogCompetitionCreated(logger, competition.Id.Value);
@@ -211,8 +215,9 @@ public sealed partial class UseCaseExecutor
                     loaded,
                     displayName,
                     clock,
-                    teamId is null ? null : new TeamId(teamId.Value),
-                    presentation);
+                    teamId is null ? identities.NewTeamId() : new TeamId(teamId.Value),
+                    presentation,
+                    identities.NewEntryId());
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -455,7 +460,30 @@ public sealed partial class UseCaseExecutor
             async innerToken =>
             {
                 loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
-                AddDeclaredMember.Execute(loaded, entryId, displayName, role, clock);
+                AddDeclaredMember.Execute(loaded, entryId, displayName, role, identities.NewMemberId(), clock);
+                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
+        return await AssembleStructureViewAsync(loaded!, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Adds several declared members to an entry roster atomically (one write for a whole squad) and returns the
+    /// updated structure view.
+    /// </summary>
+    public async Task<StructureViewDto> AddDeclaredMembersAsync(
+        CompetitionId competitionId,
+        EntryId entryId,
+        IReadOnlyList<DeclaredMemberSpec> members,
+        CancellationToken cancellationToken = default)
+    {
+        Competition? loaded = null;
+        await ExecuteOnCompetitionAsync(
+            competitionId,
+            async innerToken =>
+            {
+                loaded = await RequireCompetitionAsync(competitionId, innerToken).ConfigureAwait(false);
+                AddDeclaredMembers.Execute(loaded, entryId, members, identities.NewMemberId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

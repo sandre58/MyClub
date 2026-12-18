@@ -115,7 +115,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         }
     }
 
-    private static void AssertCupEntryIntegrityForActiveStages(
+    internal static void AssertCupEntryIntegrityForActiveStages(
         IReadOnlyList<Stage> stages,
         Dictionary<StageId, IReadOnlyList<Match>> matchesByStage,
         string scenarioId)
@@ -176,40 +176,6 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
     }
 
     [Fact]
-    public async Task All_registered_scenario_seeds_never_run_or_suspend_cup_with_incomplete_entryAsync()
-    {
-        var catalog = fixture.Services.GetRequiredService<ScenarioCatalog>();
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-
-        foreach (var scenario in catalog.All.OrderBy(item => item.Id, StringComparer.Ordinal))
-        {
-            await runner.ResetAndRunAsync([SeedSpec.Parse(scenario.Id)]);
-
-            using var scope = fixture.Services.CreateScope();
-            var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-            var matchRepository = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-
-            var competitionSummaries = await competitions.ListAsync();
-            var allStages = new List<Stage>();
-            foreach (var summary in competitionSummaries)
-            {
-                var competition = await competitions.GetByIdForUpdateAsync(summary.Id);
-                competition.Should().NotBeNull();
-                allStages.AddRange(await stages.GetByIdsForUpdateAsync(competition!.StageIds));
-            }
-
-            var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>();
-            foreach (var stage in allStages)
-            {
-                matchesByStage[stage.Id] = await matchRepository.ListByStageForUpdateAsync(stage.Id);
-            }
-
-            AssertCupEntryIntegrityForActiveStages(allStages, matchesByStage, scenario.Id);
-        }
-    }
-
-    [Fact]
     public async Task Cup_sf_running_seed_has_no_empty_entry_slots_on_running_stageAsync()
     {
         await SeedAsync("cup-sf-running");
@@ -231,8 +197,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
 
     private async Task SeedAsync(string scenarioId)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(scenarioId)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(scenarioId)]);
     }
 
     private async Task<(Stage Stage, IReadOnlyList<Match> Matches)> LoadCupStageAsync(string competitionNamePrefix)

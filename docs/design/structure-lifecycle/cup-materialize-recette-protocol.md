@@ -43,7 +43,7 @@ dotnet run --project src/PlayUp/MyClub.PlayUp.DevRunner -- --reset --scenarios s
 
 | Seed | Use |
 |------|-----|
-| `structure-materialize-recette` | RECETTE C1–C3, G*, R* materialize hub states |
+| `structure-materialize-recette` | RECETTE C1–C3, G1, G3, R3 materialize hub states (seeded through the product) |
 | `cup-qf-sf` | R7 — semi phase with progression-fed occupied slots |
 | `regulation-tie-homogeneous` | Two-leg format labels (SPA jauge / copy spot-check) |
 

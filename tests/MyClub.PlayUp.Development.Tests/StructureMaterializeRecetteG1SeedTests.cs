@@ -24,8 +24,7 @@ public sealed class StructureMaterializeRecetteG1SeedTests(DevelopmentPostgresFi
     [Fact]
     public async Task G1_after_structure_materialize_recette_is_ready_with_zero_attached_matchesAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

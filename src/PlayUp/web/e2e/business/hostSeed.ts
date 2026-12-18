@@ -1255,7 +1255,7 @@ export async function replaceQualificationRulesForStaleBadge(
             positionFrom: 2,
             positionTo: 2,
             destinationStageId: terminalStageId,
-            destinationSlotKeys: ['Champ'],
+            destinationSlotKeys: ['S1'],
           },
         ],
       },

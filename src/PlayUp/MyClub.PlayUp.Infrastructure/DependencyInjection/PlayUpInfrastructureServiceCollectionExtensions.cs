@@ -6,6 +6,7 @@
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.Persistence;
@@ -68,6 +69,8 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
         services.AddScoped<IStageRepository, StageRepository>();
         services.AddScoped<IPlayUpDatabaseReset, PlayUpDatabaseReset>();
         services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<IIdentityGenerator>(VersionSevenIdentityGenerator.Instance);
+        services.AddSingleton<IRandomSource, SystemRandomSource>();
 
         return services;
     }

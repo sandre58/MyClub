@@ -24,8 +24,7 @@ public sealed class DeferredParticipantsRecetteIntegrationTests(DevelopmentPostg
     [Fact]
     public async Task Apply_fills_one_side_then_the_other_and_the_deferred_match_stays_out_of_the_pool_standingAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(DeferredParticipantsRecetteNames.ScenarioId)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(DeferredParticipantsRecetteNames.ScenarioId)]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -75,7 +74,7 @@ public sealed class DeferredParticipantsRecetteIntegrationTests(DevelopmentPostg
             var cup = (await stages.GetByIdsForUpdateAsync(forUpdate.StageIds))
                 .Single(stage => stage.Name.Value == "Demi-finale");
             var stageMatches = await matches.ListByStageForUpdateAsync(cup.Id);
-            var semi = cup.Rounds.Single(round => round.Name == "SF").Fixtures.Single();
+            var semi = cup.Rounds.SelectMany(round => round.Fixtures).Single();
             return stageMatches.Should().ContainSingle(match => semi.MatchIds.Any(id => id.Equals(match.Id))).Subject;
         }
     }

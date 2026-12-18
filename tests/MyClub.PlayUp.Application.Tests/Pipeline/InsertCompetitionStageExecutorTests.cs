@@ -45,6 +45,8 @@ public sealed class InsertCompetitionStageExecutorTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
         var act = () => executor.InsertCompetitionStageAsync(
@@ -85,6 +87,8 @@ public sealed class InsertCompetitionStageExecutorTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
         var act = () => executor.SetCompetitionStageOrderAsync(competition.Id, [second.Id, first.Id]);

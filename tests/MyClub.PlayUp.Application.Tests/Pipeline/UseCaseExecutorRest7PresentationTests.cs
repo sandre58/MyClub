@@ -222,6 +222,43 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
+    public async Task AddDeclaredMembersAsync_persists_a_squad_once_under_competition_lockAsync()
+    {
+        var competition = CreateCompetition.Execute("Add members", _clock);
+        var entry = competition.AddEntry(TeamId.New(), "A", _clock);
+        var (executor, unitOfWork) = CreateExecutor(competition);
+
+        _ = await executor.AddDeclaredMembersAsync(
+            competition.Id,
+            entry.Id,
+            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player), new DeclaredMemberSpec("Coach", DeclaredMemberRole.Staff)]);
+
+        competition.GetEntry(entry.Id).DeclaredMembers.Should().HaveCount(2);
+        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        unitOfWork.Verify(
+            uow => uow.ExecuteExclusiveAsync(
+                competition.Id,
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task AddDeclaredMembersAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    {
+        var missingId = CompetitionId.New();
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+
+        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        return;
+
+        Task<Application.Reads.StructureViewDto> act() => executor.AddDeclaredMembersAsync(
+            missingId,
+            EntryId.New(),
+            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player)]);
+    }
+
+    [Fact]
     public async Task RemoveDeclaredMemberAsync_persists_once_under_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Remove member", _clock);
@@ -464,6 +501,8 @@ public sealed class UseCaseExecutorRest7PresentationTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork, matches, stages);
     }

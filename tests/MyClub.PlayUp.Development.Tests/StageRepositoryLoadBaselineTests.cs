@@ -118,8 +118,7 @@ public sealed class StageRepositoryLoadBaselineTests(
 
     private async Task<CompetitionId> SeedCompetitionAsync(string seedSpec)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(seedSpec)]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

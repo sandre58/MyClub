@@ -39,8 +39,7 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
         int expectedMatches,
         int expectedPairs)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(scenarioId)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(scenarioId)]);
 
         using var scope = fixture.Services.CreateScope();
         var (competition, stage, matches) = await LoadPrimaryAsync(scope);
@@ -78,9 +77,7 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
     [Fact]
     public async Task Swiss_8x3_covers_mid_and_finished_progress_variantsAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-
-        await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:running")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:running")]);
         using (var scope = fixture.Services.CreateScope())
         {
             var (competition, stage, matches) = await LoadPrimaryAsync(scope);
@@ -89,7 +86,7 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
             matches.Should().HaveCount(8);
         }
 
-        await runner.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:finished")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("swiss-8x3:finished")]);
         using (var scope = fixture.Services.CreateScope())
         {
             var (competition, stage, matches) = await LoadPrimaryAsync(scope);

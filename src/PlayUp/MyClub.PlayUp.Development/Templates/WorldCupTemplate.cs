@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -47,5 +47,5 @@ public sealed class WorldCupTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildWorldCupAsync(context, cancellationToken);
+        TemplateSeeds.BuildWorldCupAsync(context, Recipe, cancellationToken);
 }

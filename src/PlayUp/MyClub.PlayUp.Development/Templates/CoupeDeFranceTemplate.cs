@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -29,7 +29,7 @@ public sealed class CoupeDeFranceTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public string Description =>
-        "Cup 32 (JSON) · Affectation R32 only · Winner→Population · Slot draws R16→Final · PlacementAwards 1–2 · Completed. :progress ignored.";
+        "Cup 32 (JSON) · R32 slot draw · one single-leg phase per round · Winner→Population · slot draws R16→Final · PlacementAwards 1–2 · Completed. :progress ignored.";
 
     /// <inheritdoc />
     public CompetitionRecipe Recipe { get; } = new()
@@ -45,5 +45,5 @@ public sealed class CoupeDeFranceTemplate : ICompetitionTemplate
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildCoupeDeFranceMultiStageAsync(context, cancellationToken);
+        TemplateSeeds.BuildCoupeDeFranceAsync(context, Recipe, cancellationToken);
 }

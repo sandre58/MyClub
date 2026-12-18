@@ -65,5 +65,7 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
             new Mock<IUnitOfWork>(MockBehavior.Strict).Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 }

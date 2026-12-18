@@ -4,7 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
+using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -41,9 +41,10 @@ public sealed class ChampionshipReadyScenario : IScenario
 
     /// <inheritdoc />
     public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildStructuredAsync(
+        CompetitionSeed.CreateReadyAsync(
             context,
-            Recipe!,
-            StructuredSeedLifecycle.Ready,
+            Recipe!.DisplayName,
+            Recipe.TeamCount,
+            CompetitionRecipeValidator.ToStructureIntent(Recipe),
             cancellationToken);
 }

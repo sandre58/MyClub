@@ -161,8 +161,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
     [Fact]
     public async Task R7_prog_filled_slots_have_entry_id_on_semiAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("cup-qf-sf")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("cup-qf-sf")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -211,8 +210,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
     [Fact]
     public async Task R4_exec001_development_seed_recette_snapshotAsync()
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("invariants-exec-undecidable")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("invariants-exec-undecidable")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -226,9 +224,9 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         semi.Status.Should().Be(StageStatus.Draft);
         CompetitionFlowAnalyzer.AnalyzeExecution([semi])
             .Should()
-            .NotContain(
+            .Contain(
                 diagnostic => diagnostic.Code == CompetitionFlowAnalyzer.ConfrontationUndecidable,
-                "EXEC-001 Dev seed: undecidable not projected on semi alone (see g-mat1 doc vs orchestration)");
+                "EXEC-001 Dev seed: the semi has no shootout to decide its ties");
 
         var view = StructureViewAssembler.Assemble(competition, allStages);
         view.Stages.Single(s => s.StageId == final.Id.Value).StructureIssues
@@ -238,8 +236,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 "finale hub: progression-fed places, not undecidable at structure read");
 
         var prepareSemi = () => PrepareStage.Execute(semi, allStages, _clock);
-        prepareSemi.Should().NotThrow();
-        semi.Status.Should().Be(StageStatus.Ready);
+        prepareSemi.Should().Throw<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
+        semi.Status.Should().Be(StageStatus.Draft);
     }
 
     [Fact]
@@ -277,33 +275,6 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
     }
 
-    [Fact]
-    public async Task R8_groups_running_not_mutable_not_same_as_unresolvedAsync()
-    {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
-
-        using var scope = fixture.Services.CreateScope();
-        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
-        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
-        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-
-        var summary = (await competitions.ListAsync())
-            .Should()
-            .ContainSingle(c => c.Name.Value.StartsWith("RECETTE R1", StringComparison.Ordinal))
-            .Subject;
-        var competition = await competitions.GetByIdForUpdateAsync(summary.Id);
-        var stage = (await stages.GetByIdsForUpdateAsync(competition!.StageIds)).Single();
-        stage.Status.Should().Be(StageStatus.Running);
-
-        var matchList = await matches.ListByStageForUpdateAsync(stage.Id);
-        var hub = AssembleHub(competition, [stage], matchList);
-        hub.Materialize!.CommandEnabled.Should().BeFalse();
-        hub.Materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.StructureNotMutable);
-        hub.Materialize.DeterminedCount.Should().BeGreaterThan(hub.Materialize.MaterializedCount);
-        hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
-    }
-
     private Stage CreateSemiStage(Competition competition)
     {
         var regulation = StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true);
@@ -326,8 +297,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
 
     private async Task<RecetteCupScope> OpenRecetteCupScopeAsync(string namePrefix)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("structure-materialize-recette")]);
 
         var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

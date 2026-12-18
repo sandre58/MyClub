@@ -5,8 +5,12 @@
 // -----------------------------------------------------------------------
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Datasets;
+using MyClub.PlayUp.Development.Pipeline;
 
 namespace MyClub.PlayUp.Development.Runtime;
 
@@ -30,7 +34,9 @@ internal static class SeedExecution
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+
+        // One scope for the whole seed: each locked write still starts untracked, as over HTTP.
+        var unitOfWork = new RequestScopedUnitOfWork(scope.ServiceProvider.GetRequiredService<IUnitOfWork>());
         var logos = scope.ServiceProvider.GetRequiredService<SeedLogoImporter>();
 
         var clock = new ControlledClock(DefaultEpoch);
@@ -48,7 +54,20 @@ internal static class SeedExecution
             ids,
             entropy,
             datasets,
-            logos);
+            logos)
+        {
+            // Same use-case pipeline as HTTP, bound to the scenario's controlled clock.
+            UseCases = new UseCaseExecutor(
+                stages,
+                matches,
+                competitions,
+                unitOfWork,
+                clock,
+                scope.ServiceProvider.GetRequiredService<IMediaReferenceChecker>(),
+                new DeterministicIdentityGenerator(ids),
+                new SeededRandomSource(ids.Seed("draws")),
+                NullLogger<UseCaseExecutor>.Instance)
+        };
 
         await execute(context, cancellationToken).ConfigureAwait(false);
     }

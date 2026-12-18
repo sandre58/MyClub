@@ -27,8 +27,7 @@ public sealed class ResolutionFreshnessScenarioTests(DevelopmentPostgresFixture 
 
     private async Task AssertSeededResolutionIsCurrentAsync(string seed)
     {
-        var runner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await runner.ResetAndRunAsync([SeedSpec.Parse(seed)]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse(seed)]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();

@@ -68,6 +68,7 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
         "RenameEntryAsync",
         "RemoveDeclaredMembersAsync",
         "AddDeclaredMemberAsync",
+        "AddDeclaredMembersAsync",
         "RemoveDeclaredMemberAsync",
         "RenameDeclaredMemberAsync",
         "ReplaceRegulationAsync",

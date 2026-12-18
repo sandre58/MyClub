@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Development.Orchestration;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
@@ -35,6 +34,16 @@ public sealed class CupSfRunningScenario : IScenario
     public CompetitionRecipe? Recipe => null;
 
     /// <inheritdoc />
-    public Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default) =>
-        ScenarioOrchestration.BuildCupSfRunningAsync(context, cancellationToken);
+    public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var (seed, semi) = await CupQfSfScenario
+            .BuildQuarterFinalsPlayedAsync(context, "Coupe QF → SF (running)", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.CompleteStageAsync(cancellationToken).ConfigureAwait(false);
+        seed.FocusStage(semi);
+        await seed.PrepareStageAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartStageAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PlayAsync(1, cancellationToken).ConfigureAwait(false);
+    }
 }

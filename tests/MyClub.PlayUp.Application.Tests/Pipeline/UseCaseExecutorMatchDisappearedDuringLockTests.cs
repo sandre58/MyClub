@@ -69,6 +69,8 @@ public sealed class UseCaseExecutorMatchDisappearedDuringLockTests
             unitOfWork.Object,
             _clock,
             AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
 
         var act = async () => await executor.StartMatchAsync(matchId);

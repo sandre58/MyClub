@@ -25,8 +25,7 @@ public sealed class ConfrontationMultiRoundScenarioTests(DevelopmentPostgresFixt
     [Fact]
     public async Task Confrontation_multi_round_materializes_cup_tree_with_feed_linksAsync()
     {
-        var scenarioRunner = fixture.Services.GetRequiredService<ScenarioRunner>();
-        await scenarioRunner.ResetAndRunAsync([SeedSpec.Parse("confrontation-multi-round")]);
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("confrontation-multi-round")]);
 
         using var scope = fixture.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
