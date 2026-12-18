@@ -36,10 +36,12 @@ export {
 
 export {
   applyDestinationToDraft,
+  applySwissDestinationGrain,
   applyTargetKindToDraft,
   isFormOnlyDestination,
   normalizeFormOnlyDestinationDraft,
   showsPopulationPlaceChoice,
+  swissDestinationGrain,
 } from './structureSortiesDestination';
 
 export type ProgTargetKind = 'population' | 'place';

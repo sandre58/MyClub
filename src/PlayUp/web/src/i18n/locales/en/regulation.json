@@ -162,7 +162,8 @@
     "swissCurrentRound": "Swiss system · {{rounds}} rounds · round {{round}} in progress",
     "swissCurrentRoundGeneric": "Swiss system · round {{round}} in progress",
     "swissEntryRound": "Swiss system · {{rounds}} rounds · round 1 entry",
-    "swissEntryRoundGeneric": "Swiss system · round 1 entry"
+    "swissEntryRoundGeneric": "Swiss system · round 1 entry",
+    "swissExpected": "Expected teams"
   },
   "title": "Regulations",
   "tokens": {
