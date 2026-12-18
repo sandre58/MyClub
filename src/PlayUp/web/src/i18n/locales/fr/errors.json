@@ -136,6 +136,8 @@
     "SwissRoundAlreadyGenerated": "Ce tour existe déjà. Rechargez l'aperçu si vous souhaitez le rejouer.",
     "SwissRoundOneRequiresCaseMaterialization": "Placez les équipes dans les cases de la phase, puis créez les matchs du tour 1 (création des matchs depuis les cases).",
     "SwissPairIncomplete": "Complétez les deux cases de la paire avant de créer son match.",
+    "SwissCompositionSlotMismatch": "La composition ne correspond pas aux occupants des cases.",
+    "SwissFormPathOccupiesSlot": "L’équipe de ce chemin occupe déjà une case. Videz la case avant de réappliquer le chemin.",
     "SwissRoundOneRemovalBlockedRunning": "Le tour 1 ne peut pas être retiré tant que la phase est en cours. Annuler le démarrage (retour à Prête), puis retirer le tour.",
     "TieFormatRequired": "Un format de confrontation (TieFormat) est requis."
   },
@@ -301,6 +303,8 @@
     "StructureLocked": "La structure est verrouillée.",
     "SwissByeInvalid": "L’attribution d’exempt est invalide.",
     "SwissPairingInvalid": "La demande d’appariement est invalide.",
+    "SwissResolvedDestinationLocked": "La destination d’un chemin déjà résolu ne peut plus passer de la forme à une case, ni l’inverse.",
+    "SwissRoundOnePlayed": "Correction impossible : tour 1 joué.",
     "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides."
   },
   "Standing": {

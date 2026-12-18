@@ -52,7 +52,12 @@ public static class PrepareStage
                 ApplicationErrorCodes.CupBracketNotPowerOfTwo);
         }
 
-        if (target.IsSwiss || target.Slots.Count == 0)
+        if (target.IsSwiss)
+        {
+            EnsureSwissInboundVolume(target, competitionStages);
+        }
+
+        if (target.Slots.Count == 0)
         {
             target.Prepare(clock);
             return [];
@@ -118,6 +123,28 @@ public static class PrepareStage
         throw new ApplicationFailureException(
             $"Stage '{target.Id}' prepare refused: {string.Join(", ", gateCodes)}.",
             code);
+    }
+
+    /// <summary>
+    /// Swiss-only volume gate. <see cref="CompetitionFlowAnalyzer.IsPrepareGateIssue"/> stays unchanged,
+    /// so Cup and Groups are not refused for <see cref="CompetitionFlowAnalyzer.OverCapacityEdge"/>.
+    /// </summary>
+    private static void EnsureSwissInboundVolume(Stage target, IReadOnlyList<Stage> competitionStages)
+    {
+        if (target.SwissSettings?.TeamCount is not int teamCount)
+        {
+            return;
+        }
+
+        var inbound = StructurePopulationVolume.InboundConfiguredVolume(competitionStages, target.Id);
+        if (inbound <= teamCount)
+        {
+            return;
+        }
+
+        throw new ApplicationFailureException(
+            $"Stage '{target.Id}' prepare refused: inbound volume {inbound} exceeds Swiss team count {teamCount}.",
+            ApplicationErrorCodes.OverCapacityEdge);
     }
 
     private static void EnsureStageInCompetition(

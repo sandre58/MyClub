@@ -86,6 +86,7 @@ public static class ReplaceStageProgressionRules
             competitionStages,
             upstreamMatches,
             destinationMatchesByStage);
+        SwissSlotDestinationAuthoring.EnsureProgression(stage, afterRules, competitionStages);
 
         stage.ReplaceProgressionRulesOperationally(afterRules, clock, competitionStages);
     }

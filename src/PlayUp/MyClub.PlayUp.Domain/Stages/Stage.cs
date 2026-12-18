@@ -1265,6 +1265,19 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private bool IsSlotFedByInboundProgression(string slotKey, IReadOnlyList<Stage> competitionStages) =>
         IsSlotReferencedByInboundProgression(slotKey, competitionStages);
 
+    private bool IsSlotFedByInboundQualification(string slotKey, IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+        var key = Slot.NormalizeKey(slotKey);
+        return competitionStages.Any(source =>
+            !source.Id.Equals(Id)
+            && source.Regulation.QualificationRules?.Paths.Any(path =>
+                path.Destination.StageId.Equals(Id)
+                && path.Destination.SlotKey is not null
+                && string.Equals(Slot.NormalizeKey(path.Destination.SlotKey), key, StringComparison.Ordinal))
+            == true);
+    }
+
     private bool IsSlotReferencedByInboundProgression(
         string slotKey,
         IReadOnlyList<Stage> competitionStages)

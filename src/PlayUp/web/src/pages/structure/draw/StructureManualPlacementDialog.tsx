@@ -79,8 +79,8 @@ export function StructureManualPlacementDialog({
   const teamsListRef = useRef<HTMLDivElement>(null);
 
   const places = useMemo(
-    () => listCupManualPlaces(cases, structureStages),
-    [cases, structureStages],
+    () => listCupManualPlaces(cases, structureStages, stage.formatKind),
+    [cases, structureStages, stage.formatKind],
   );
   const [slotKey, setSlotKey] = useState<string | null>(null);
   const [entryId, setEntryId] = useState<string | null>(null);

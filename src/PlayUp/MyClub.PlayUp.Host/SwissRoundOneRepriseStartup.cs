@@ -36,7 +36,7 @@ internal static class SwissRoundOneRepriseStartup
             cancellationToken).ConfigureAwait(false);
 
         Log.Information(
-            "Swiss round-one reprise readyWithoutRoundOne={ReadyWithoutRoundOne} readyEven={ReadyWithEvenRoundOne} readyOdd={ReadyWithOddRoundOne} runningUnplayed={RunningRoundOneUnplayed} runningLater={RunningLaterRoundsPlayed} suspended={Suspended} withdrawn={RoundOneContainsWithdrawn} entriesExceedRound={RootEntriesExceedRoundOne} nonRoot={NonRoot} nonRootWithoutTeamCount={NonRootLeftWithoutTeamCount} completed={Completed} qualificationRelations={QualificationRelations} leftWithoutTeamCount={LeftWithoutTeamCount} installed={Installed}",
+            "Swiss round-one reprise readyWithoutRoundOne={ReadyWithoutRoundOne} readyEven={ReadyWithEvenRoundOne} readyOdd={ReadyWithOddRoundOne} runningUnplayed={RunningRoundOneUnplayed} runningLater={RunningLaterRoundsPlayed} suspended={Suspended} withdrawn={RoundOneContainsWithdrawn} entriesExceedRound={RootEntriesExceedRoundOne} nonRoot={NonRoot} nonRootWithoutTeamCount={NonRootLeftWithoutTeamCount} completed={Completed} qualificationRelations={QualificationRelations} leftWithoutTeamCount={LeftWithoutTeamCount} installed={Installed} directAssignmentsWithoutOccupant={DirectAssignmentsWithoutOccupant} runningCompositionSlotGaps={RunningCompositionSlotGaps} swissSlotPaths={SwissSlotPaths} orphanCupSlotPaths={OrphanCupSlotPaths} progressionRelations={ProgressionRelations}",
             report.ReadyWithoutRoundOne,
             report.ReadyWithEvenRoundOne,
             report.ReadyWithOddRoundOne,
@@ -50,6 +50,11 @@ internal static class SwissRoundOneRepriseStartup
             report.Completed,
             report.QualificationRelations,
             report.LeftWithoutTeamCount,
-            report.Installed);
+            report.Installed,
+            report.DirectAssignmentsWithoutOccupant,
+            report.RunningCompositionSlotGaps,
+            report.SwissSlotPaths,
+            report.OrphanCupSlotPaths,
+            report.ProgressionRelations);
     }
 }

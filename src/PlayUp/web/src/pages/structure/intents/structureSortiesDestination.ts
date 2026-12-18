@@ -111,6 +111,15 @@ export function normalizeFormOnlyDestinationDraft<
     return draft;
   }
   if (
+    formatKind === 'Swiss' &&
+    draft.targetKind === 'place' &&
+    !draft.destinationForm &&
+    draft.destinationSlotKeys.length > 0 &&
+    draft.destinationGroupIds.length === 0
+  ) {
+    return draft;
+  }
+  if (
     draft.targetKind === 'place' &&
     draft.destinationForm &&
     draft.destinationSlotKeys.length === 0 &&

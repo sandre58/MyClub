@@ -82,7 +82,7 @@ public static class StructurePopulationVolume
 
         if (stage.IsSwiss)
         {
-            return null;
+            return stage.SwissSettings?.TeamCount;
         }
 
         return stage.Slots.Count > 0

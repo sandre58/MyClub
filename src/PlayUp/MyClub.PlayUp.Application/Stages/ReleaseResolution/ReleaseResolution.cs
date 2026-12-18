@@ -155,6 +155,25 @@ public static class ReleaseResolution
         var releases = new List<ResolutionReleaseRow> { ReleaseRow(competition, stage, origin) };
         var snapshots = MaterializedParticipantSnapshots.FromMatches(
             matches.Where(match => match.StageId.Equals(stage.Id)));
+        if (stage.IsSwiss && origin.Target == StructureResolutionOccupantTarget.Population)
+        {
+            foreach (var occupied in stage.Slots
+                         .Where(slot => slot.EntryId is { } occupant && occupant.Equals(entryId))
+                         .Select(slot => slot.SlotKey)
+                         .ToArray())
+            {
+                if (stage.DirectAssignments.Any(assignment =>
+                        string.Equals(assignment.SlotKey, occupied, StringComparison.Ordinal)))
+                {
+                    stage.ClearSlotAssignment(occupied, snapshots);
+                }
+                else
+                {
+                    stage.ClearResolvedEntry(occupied, clock, snapshots);
+                }
+            }
+        }
+
         switch (origin)
         {
             case { Target: StructureResolutionOccupantTarget.Slot, SlotKey: not null }:

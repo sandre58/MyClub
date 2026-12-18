@@ -91,17 +91,61 @@ public static class MaterializedOpponentCoherence
                 var expectedAway = slotAIsHome ? occB : occA;
                 if (snapshot.HomeEntryId is { } home && !Nullable.Equals(home, expectedHome))
                 {
-                    throw Conflict(
+                    throw Materialized(
+                        stage,
                         $"Bracket pair '{pair.PairKey}' is materialized; a known home participant cannot diverge from the slot occupant.");
                 }
 
                 if (snapshot.AwayEntryId is { } away && !Nullable.Equals(away, expectedAway))
                 {
-                    throw Conflict(
+                    throw Materialized(
+                        stage,
                         $"Bracket pair '{pair.PairKey}' is materialized; a known away participant cannot diverge from the slot occupant.");
                 }
             }
         }
+
+        EnsureSwissExemptCoherent(stage, current, slotOccupantsAfter);
+    }
+
+    private static void EnsureSwissExemptCoherent(
+        Stage stage,
+        Dictionary<string, EntryId?> current,
+        IReadOnlyDictionary<string, EntryId?> slotOccupantsAfter)
+    {
+        if (!stage.IsSwiss || !stage.SwissByeHistory.Any(bye => bye.RoundIndex == 1))
+        {
+            return;
+        }
+
+        var orphan = EntryRoundShape.For(stage).OrphanSlotKey;
+        if (orphan is null)
+        {
+            return;
+        }
+
+        current.TryGetValue(orphan, out var before);
+        slotOccupantsAfter.TryGetValue(orphan, out var after);
+        if (Nullable.Equals(before, after))
+        {
+            return;
+        }
+
+        throw Materialized(
+            stage,
+            $"Swiss exempt case '{orphan}' is materialized; its occupant cannot change while round 1 exists.");
+    }
+
+    private static DomainException Materialized(Stage stage, string message)
+    {
+        if (stage.IsSwiss && stage.Status is StageStatus.Running or StageStatus.Suspended)
+        {
+            return new DomainException(
+                "Upstream correction is impossible: round 1 has been played (correction impossible : tour 1 joué).",
+                StageErrorCodes.SwissRoundOnePlayed);
+        }
+
+        return Conflict(message);
     }
 
     /// <summary>

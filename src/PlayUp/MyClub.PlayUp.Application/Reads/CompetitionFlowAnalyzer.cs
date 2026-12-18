@@ -44,6 +44,12 @@ public static class CompetitionFlowAnalyzer
     /// <summary>Capacity: inbound + affectation exceeds structural places capacity.</summary>
     public const string OverCapacityEdge = "OverCapacityEdge";
 
+    /// <summary>
+    /// Capacity signal: two qualification paths from the same Groups source meet in one Swiss pair.
+    /// Not a Prepare gate.
+    /// </summary>
+    public const string SameSourcePair = "SameSourcePair";
+
     /// <summary>Capacity: outbound extraction exceeds source structural capacity.</summary>
     public const string OverExtraction = "OverExtraction";
 
@@ -183,8 +189,9 @@ public static class CompetitionFlowAnalyzer
         {
             var capacity = StructurePopulationVolume.ResolvePlacesCapacity(stage);
             var expected = StructurePopulationVolume.ExpectedOccupancy(stage, stages);
+            var rootSwiss = stage.IsSwiss && StructureStageInboundTopology.IsRootComposition(stage, stages);
 
-            if (capacity is { } places)
+            if (capacity is { } places && !rootSwiss)
             {
                 if (expected > places)
                 {
@@ -226,7 +233,70 @@ public static class CompetitionFlowAnalyzer
             }
         }
 
+        AppendSameGroupPairWarnings(stages, diagnostics);
         return diagnostics;
+    }
+
+    /// <summary>
+    /// Non-blocking warning when two ranks from the same group land on one Swiss pair.
+    /// </summary>
+    private static void AppendSameGroupPairWarnings(
+        IReadOnlyList<Stage> stages,
+        List<CompetitionFlowDiagnostic> diagnostics)
+    {
+        foreach (var stage in stages)
+        {
+            if (!stage.IsSwiss || stage.SwissSettings?.TeamCount is null)
+            {
+                continue;
+            }
+
+            var shape = EntryRoundShape.For(stage);
+            if (shape.Pairs.Count == 0)
+            {
+                continue;
+            }
+
+            var hits = new List<(Guid SourceId, Guid GroupId, string SlotKey, string PairKey)>();
+            foreach (var source in stages)
+            {
+                if (source.Groups.Count == 0 || source.Regulation.QualificationRules is not { } rules)
+                {
+                    continue;
+                }
+
+                foreach (var path in rules.Paths)
+                {
+                    if (!path.Destination.StageId.Equals(stage.Id)
+                        || !path.Destination.TargetsSlot
+                        || path.Source.GroupId is not { } groupId
+                        || path.Destination.SlotKey is not { } slotKey)
+                    {
+                        continue;
+                    }
+
+                    var pair = shape.Pairs.FirstOrDefault(candidate =>
+                        string.Equals(candidate.SlotAKey, slotKey, StringComparison.Ordinal)
+                        || string.Equals(candidate.SlotBKey, slotKey, StringComparison.Ordinal));
+                    if (pair is null)
+                    {
+                        continue;
+                    }
+
+                    hits.Add((source.Id.Value, groupId.Value, slotKey, pair.PairKey));
+                }
+            }
+
+            foreach (var group in hits.GroupBy(hit => (hit.SourceId, hit.GroupId, hit.PairKey)))
+            {
+                if (group.Select(hit => hit.SlotKey).Distinct(StringComparer.Ordinal).Count() < 2)
+                {
+                    continue;
+                }
+
+                diagnostics.Add(new CompetitionFlowDiagnostic(SameSourcePair, stage.Id.Value, group.Key.PairKey));
+            }
+        }
     }
 
     /// <summary>
@@ -307,6 +377,7 @@ public static class CompetitionFlowAnalyzer
             SlotFeedMissing => false,
             NonRootUnfed => false,
             OverCapacityEdge => false,
+            SameSourcePair => false,
             OverExtraction => false,
             SourcePopulationShortfall => false,
             PopulationShortfall => false,
@@ -330,6 +401,7 @@ public static class CompetitionFlowAnalyzer
             CycleDetected => true,
             RoutingNondeterminism => true,
             OverCapacityEdge => false,
+            SameSourcePair => false,
             OverExtraction => true,
             ConfrontationUndecidable => true,
             _ => false

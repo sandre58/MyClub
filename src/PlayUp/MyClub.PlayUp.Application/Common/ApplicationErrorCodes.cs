@@ -415,6 +415,16 @@ public static class ApplicationErrorCodes
     public const string SwissPairIncomplete = "Application.SwissPairIncomplete";
 
     /// <summary>
+    /// Swiss composition (every status) does not match the occupants of the round-1 cases.
+    /// </summary>
+    public const string SwissCompositionSlotMismatch = "Application.SwissCompositionSlotMismatch";
+
+    /// <summary>
+    /// Reapplying a Swiss form path would leave the previous team in a case.
+    /// </summary>
+    public const string SwissFormPathOccupiesSlot = "Application.SwissFormPathOccupiesSlot";
+
+    /// <summary>
     /// Gets the code when Start/Finish is refused because the Competition is Completed or Archived.
     /// </summary>
     public const string MatchOperationNotAllowed = "Application.MatchOperationNotAllowed";

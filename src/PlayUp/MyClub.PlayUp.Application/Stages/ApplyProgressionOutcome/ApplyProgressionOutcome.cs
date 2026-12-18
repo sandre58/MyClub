@@ -153,19 +153,36 @@ namespace MyClub.PlayUp.Application.Stages;
                 canonicalSource.Id,
                 path,
                 outcome);
+            var destinationSnapshots = MaterializedParticipantSnapshots.FromMatches(
+                effectiveCoherence.Where(match => match.StageId.Equals(destinations[i].Id)));
+            string? formFingerprint = null;
+            EntryId? previousFormWitness = null;
+            if (path.Destination.TargetsForm)
+            {
+                formFingerprint = FormPathResolutionKey.FromProgression(canonicalSource.Id, path);
+                SwissFormPathReapply.Ensure(
+                    destinations[i],
+                    formFingerprint,
+                    instruction.EntryId,
+                    destinationSnapshots);
+                previousFormWitness = SwissFormPathReapply.PreviousUnplacedWitness(
+                    destinations[i],
+                    formFingerprint,
+                    instruction.EntryId);
+            }
+
             destinations[i].AddResolvedPopulationEntry(instruction.EntryId, clock, provenance);
 
             // Form: Path.Destination.TargetsForm retains Placement intent; materialization is
             // AddResolvedPopulationEntry only (no second Composition write).
-            if (path.Destination.TargetsForm)
+            if (formFingerprint is not null)
             {
-                destinations[i].RecordFormPathResolution(
-                    FormPathResolutionKey.FromProgression(canonicalSource.Id, path),
-                    instruction.EntryId);
+                destinations[i].RecordFormPathResolution(formFingerprint, instruction.EntryId);
+                if (previousFormWitness is { } previous && !previous.Equals(instruction.EntryId))
+                {
+                    destinations[i].RemoveResolvedPopulationEntry(previous, clock, destinationSnapshots);
+                }
             }
-
-            var destinationSnapshots = MaterializedParticipantSnapshots.FromMatches(
-                effectiveCoherence.Where(match => match.StageId.Equals(destinations[i].Id)));
 
             if (instruction.TargetsGroup)
             {

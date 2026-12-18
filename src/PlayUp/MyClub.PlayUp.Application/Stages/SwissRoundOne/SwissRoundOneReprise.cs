@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -87,6 +88,11 @@ public static class SwissRoundOneReprise
         var qualificationRelations = 0;
         var leftWithoutTeamCount = 0;
         var installed = 0;
+        var directAssignmentsWithoutOccupant = 0;
+        var runningCompositionSlotGaps = 0;
+        var swissSlotPaths = 0;
+        var orphanCupSlotPaths = 0;
+        var progressionRelations = 0;
 
         foreach (var item in competitions)
         {
@@ -163,6 +169,14 @@ public static class SwissRoundOneReprise
                     }
                 }
             }
+
+            CountReadOnlyInventory(
+                item,
+                ref directAssignmentsWithoutOccupant,
+                ref runningCompositionSlotGaps,
+                ref swissSlotPaths,
+                ref orphanCupSlotPaths,
+                ref progressionRelations);
         }
 
         return new SwissRoundOneRepriseReport(
@@ -179,7 +193,128 @@ public static class SwissRoundOneReprise
             completed,
             qualificationRelations,
             leftWithoutTeamCount,
-            installed);
+            installed,
+            directAssignmentsWithoutOccupant,
+            runningCompositionSlotGaps,
+            swissSlotPaths,
+            orphanCupSlotPaths,
+            progressionRelations);
+    }
+
+    /// <summary>
+    /// Counts existing data the pass does not rewrite: direct assignments without an occupant,
+    /// running Swiss phases whose composition does not match the cases, Swiss case paths,
+    /// cup paths whose case no longer exists, and progression paths toward a Swiss phase.
+    /// </summary>
+    private static void CountReadOnlyInventory(
+        SwissRoundOneRepriseCompetition item,
+        ref int directAssignmentsWithoutOccupant,
+        ref int runningCompositionSlotGaps,
+        ref int swissSlotPaths,
+        ref int orphanCupSlotPaths,
+        ref int progressionRelations)
+    {
+        foreach (var stage in item.Stages)
+        {
+            foreach (var assignment in stage.DirectAssignments)
+            {
+                if (stage.FindSlot(assignment.SlotKey)?.EntryId is null)
+                {
+                    directAssignmentsWithoutOccupant++;
+                }
+            }
+
+            if (stage.IsSwiss
+                && stage.Status == StageStatus.Running
+                && stage.SwissSettings?.TeamCount is not null
+                && !StructureStageInboundTopology.IsRootComposition(stage, item.Stages))
+            {
+                var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
+                var occupants = stage.Slots
+                    .Select(slot => slot.EntryId)
+                    .Where(entryId => entryId is not null)
+                    .Select(entryId => entryId!.Value)
+                    .ToHashSet();
+                if (!composition.SetEquals(occupants))
+                {
+                    runningCompositionSlotGaps++;
+                }
+            }
+        }
+
+        foreach (var source in item.Stages)
+        {
+            if (source.Regulation.QualificationRules is { } qualification)
+            {
+                foreach (var path in qualification.Paths)
+                {
+                    CountDestinationPath(
+                        item.Stages,
+                        path.Destination.StageId,
+                        path.Destination.TargetsSlot,
+                        path.Destination.SlotKey,
+                        progression: false,
+                        ref swissSlotPaths,
+                        ref orphanCupSlotPaths,
+                        ref progressionRelations);
+                }
+            }
+
+            if (source.Regulation.ProgressionRules is { } progression)
+            {
+                foreach (var path in progression.Paths)
+                {
+                    CountDestinationPath(
+                        item.Stages,
+                        path.Destination.StageId,
+                        path.Destination.TargetsSlot,
+                        path.Destination.SlotKey,
+                        progression: true,
+                        ref swissSlotPaths,
+                        ref orphanCupSlotPaths,
+                        ref progressionRelations);
+                }
+            }
+        }
+    }
+
+    private static void CountDestinationPath(
+        IReadOnlyList<Stage> stages,
+        StageId destinationId,
+        bool targetsSlot,
+        string? slotKey,
+        bool progression,
+        ref int swissSlotPaths,
+        ref int orphanCupSlotPaths,
+        ref int progressionRelations)
+    {
+        var destination = stages.FirstOrDefault(stage => stage.Id.Equals(destinationId));
+        if (destination is null)
+        {
+            return;
+        }
+
+        if (progression && destination.IsSwiss)
+        {
+            progressionRelations++;
+        }
+
+        if (!targetsSlot)
+        {
+            return;
+        }
+
+        if (destination.IsSwiss)
+        {
+            swissSlotPaths++;
+            return;
+        }
+
+        if (StructureSkeleton.InferFormat(destination) == StructureFormatKind.Cup
+            && destination.FindSlot(slotKey) is null)
+        {
+            orphanCupSlotPaths++;
+        }
     }
 
     private static void CountRoundOne(
@@ -447,6 +582,11 @@ public sealed record SwissRoundOneRepriseCompetition(
 /// <param name="QualificationRelations">Qualification paths whose destination is a Swiss phase.</param>
 /// <param name="LeftWithoutTeamCount">Swiss phases still without a team count after the pass.</param>
 /// <param name="Installed">Phases whose team count was stored by this pass.</param>
+/// <param name="DirectAssignmentsWithoutOccupant">Direct assignments whose case has no occupant. Counted, not cleared.</param>
+/// <param name="RunningCompositionSlotGaps">Running Swiss phases whose composition does not match the case occupants. Counted, not rewritten.</param>
+/// <param name="SwissSlotPaths">Qualification or progression paths that target a Swiss case. Counted, not rewritten.</param>
+/// <param name="OrphanCupSlotPaths">Paths that target a Cup case which does not exist. Counted, not rewritten.</param>
+/// <param name="ProgressionRelations">Progression paths whose destination is a Swiss phase. Counted, not rewritten.</param>
 public sealed record SwissRoundOneRepriseReport(
     int ReadyWithoutRoundOne,
     int ReadyWithEvenRoundOne,
@@ -461,4 +601,9 @@ public sealed record SwissRoundOneRepriseReport(
     int Completed,
     int QualificationRelations,
     int LeftWithoutTeamCount,
-    int Installed);
+    int Installed,
+    int DirectAssignmentsWithoutOccupant = 0,
+    int RunningCompositionSlotGaps = 0,
+    int SwissSlotPaths = 0,
+    int OrphanCupSlotPaths = 0,
+    int ProgressionRelations = 0);
