@@ -1,6 +1,5 @@
 name: Bug
 description: Report something that does not work
-title: "[App][Zone] "
 labels: []
 type: Bug
 body:
