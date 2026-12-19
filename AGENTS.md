@@ -19,12 +19,14 @@ Pointers that are easy to miss from this page alone (existing rules and guides; 
 | HTTP wire contract (`Request` / `Dto`) | `csharp.mdc`; [`docs/guides/http-api-contract.md`](docs/guides/http-api-contract.md) |
 | MediatR-style dispatch, Platform layer | `architecture.mdc`, `no-cargo-cult.mdc` |
 | Organisation hotspots (Class A/B/C) | [`docs/audit/organization-hotspots.md`](docs/audit/organization-hotspots.md) |
+| Task levels, `⚠️ sensitive` workflow (design, blind challenge, `go design` / `go implementation`, draft PR only) | `workflow.mdc` — **Task levels & ⚠️ sensitive workflow** |
+| GitHub issue labels (application, priority, `⚠️ sensitive`, topics) | `documentation.mdc` — **GitHub issues** |
 
 Media and DevRunner keep this coverage: dedicated `.mdc` files stay deferred.
 
 Before a PR, use the **Audit before PR** command (`.cursor/commands/audit-before-pr.md`) — align local checks with CI, especially `npm run build` for Play’Up web.
 
-Product and durable decisions: **Notion** reference pages (MyClub project). Tasks and bugs: **GitHub issues** — `documentation.mdc` (GitHub issues): English, `.github/ISSUE_TEMPLATE/` (`bug.yml`, `task.yml`, `feature.yml`), issue type, one application label. Git contributor docs: `docs/guides/`, `CONTRIBUTING.md`.
+Product and durable decisions: **Notion** reference pages (MyClub project). Tasks and bugs: **GitHub issues** — `documentation.mdc` (GitHub issues): English, templates, issue type, one application label, optional `🔴 high` / `🟡 medium` / `⚠️ sensitive`. **`⚠️ sensitive`** tasks: `workflow.mdc` (**Task levels & ⚠️ sensitive workflow**). Git contributor docs: `docs/guides/`, `CONTRIBUTING.md`.
 
 ## Cursor Cloud specific instructions
 

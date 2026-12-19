@@ -54,8 +54,15 @@ Open **GitHub issues** in English with a professional tone.
 
 - Use a template from [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) (`bug.yml`, `task.yml`, or `feature.yml`) and fill only its fields (Bug: what happens, expected, steps; Task/Feature: goal, optional out of scope, acceptance criteria).
 - Set the issue **type** to `Bug`, `Task`, or `Feature`.
-- Add exactly one application label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo` (and `trial` during the GitHub trial period). No application prefix in the title — optional `[Zone]` prefix only when it helps.
+- Add exactly one application label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo`.
+- Optional priority: `🔴 high` or `🟡 medium` (no priority label = low).
+- Optional `⚠️ sensitive` when the work needs the sensitive task process (see below).
+- Optional topic labels when helpful: `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
+- `🏷️ trial` during the GitHub trial period.
+- No application prefix in the title — optional `[Zone]` prefix only when it helps.
 - Keep issues lightweight (no project, milestone, or status labels). See `.cursor/rules/documentation.mdc` (GitHub issues) for agent rules.
+
+Issues labeled **`⚠️ sensitive`** follow `.cursor/rules/workflow.mdc` (**Task levels & ⚠️ sensitive workflow**): full design, blind challenge, separate `go design` and `go implementation`, stronger verification, and draft pull requests only.
 
 Do **not** open public issues for security vulnerabilities — follow [SECURITY.md](SECURITY.md).
 
