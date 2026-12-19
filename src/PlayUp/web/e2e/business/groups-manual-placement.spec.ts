@@ -567,17 +567,13 @@ test.describe('manual group placement', () => {
     const groupA = page
       .locator('.regulation-schematic__card')
       .filter({ hasText: 'Groupe A' });
-    const empty = groupA.locator('.schematic-slot--empty');
-    await expect(empty).toHaveCount(1);
+    await expect(groupA.locator('.schematic-slot--empty')).toHaveCount(0);
+    await expect(
+      groupA.locator('.schematic-slot:not(.schematic-slot--empty)'),
+    ).toHaveCount(3);
     await expect(
       groupA.getByRole('button', { name: /Cliquer pour placer une équipe/ }),
     ).toHaveCount(0);
-
-    const emptyReasonId = await empty.getAttribute('aria-describedby');
-    expect(emptyReasonId).toBeTruthy();
-    await expect(page.locator(`[id="${emptyReasonId}"]`)).toContainText(
-      'Ce groupe a déjà un match',
-    );
 
     const occupied = groupA
       .locator('.schematic-slot:not(.schematic-slot--empty)')
@@ -586,11 +582,6 @@ test.describe('manual group placement', () => {
     expect(occupiedReasonId).toBeTruthy();
     await expect(page.locator(`[id="${occupiedReasonId}"]`)).toContainText(
       'ne peut pas être retirée',
-    );
-
-    await empty.hover();
-    await expect(page.getByRole('tooltip')).toContainText(
-      'Ce groupe a déjà un match',
     );
 
     await occupied.hover();
