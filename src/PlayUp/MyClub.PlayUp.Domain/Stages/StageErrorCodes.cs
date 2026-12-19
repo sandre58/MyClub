@@ -137,6 +137,16 @@ public static class StageErrorCodes
     public const string MaterializedOpponentConflict = "Stage.MaterializedOpponentConflict";
 
     /// <summary>
+    /// Gets the code when an upstream correction is impossible because Swiss round 1 has been played.
+    /// </summary>
+    public const string SwissRoundOnePlayed = "Stage.SwissRoundOnePlayed";
+
+    /// <summary>
+    /// Gets the code when a resolved Swiss path would switch between form and a case.
+    /// </summary>
+    public const string SwissResolvedDestinationLocked = "Stage.SwissResolvedDestinationLocked";
+
+    /// <summary>
     /// Gets the code when a slot has more than one local feed (Direct and/or Progression).
     /// </summary>
     public const string MultipleFeeds = "Stage.MultipleFeeds";

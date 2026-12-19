@@ -335,6 +335,45 @@ public static class CascadeReplace
             }
         }
 
+        if (stage.IsSwiss)
+        {
+            foreach (var previousId in members.Select(member => member.EntryId).Distinct())
+            {
+                if (previousId == next.Value)
+                {
+                    continue;
+                }
+
+                var previous = new EntryId(previousId);
+                var occupied = stage.Slots.FirstOrDefault(candidate =>
+                    candidate.EntryId is { } occupant && occupant.Equals(previous));
+                if (occupied is null)
+                {
+                    continue;
+                }
+
+                if (slot?.SlotKey is { } targeted
+                    && string.Equals(targeted, occupied.SlotKey, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
+                stage.ReplaceSlotOccupantKeepingPosition(
+                    occupied.SlotKey,
+                    next,
+                    clock,
+                    provenance,
+                    snapshots);
+                replacements.Add(new CascadeReplacement(
+                    stage.Id.Value,
+                    StructureResolutionOccupantTarget.Slot,
+                    occupied.SlotKey,
+                    null,
+                    previous.Value,
+                    next.Value));
+            }
+        }
+
         if (group?.GroupId is { } groupValue)
         {
             var groupId = new GroupId(groupValue);

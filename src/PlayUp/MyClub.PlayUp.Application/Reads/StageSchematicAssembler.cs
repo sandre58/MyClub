@@ -183,6 +183,7 @@ public static class StageSchematicAssembler
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
         var feedBySlot = ResolveFeedsTolerant(stage, competitionStages);
+        var expected = ResolveExpectedFormParticipants(stage, competitionStages, entries);
         var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
         var orderedPairs = stage.BracketPairs
             .OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer)
@@ -209,7 +210,7 @@ public static class StageSchematicAssembler
                         MapFeedOrigin(stage, exemptFeed, slot.SlotKey, competitionStages),
                         MapEntry(slot.EntryId, entries),
                         MapAssignment(slot.EntryId, entries),
-                        Placeable: true);
+                        Placeable: SwissCaseManuallyPlaceable(exemptFeed));
                 }
 
                 var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
@@ -226,7 +227,7 @@ public static class StageSchematicAssembler
                     MapFeedOrigin(stage, feed, slot.SlotKey, competitionStages),
                     MapEntry(slot.EntryId, entries),
                     MapAssignment(slot.EntryId, entries),
-                    Placeable: true);
+                    Placeable: SwissCaseManuallyPlaceable(feed));
             })
             .ToArray();
 
@@ -252,8 +253,12 @@ public static class StageSchematicAssembler
             StructureFormatKind.Swiss,
             cases,
             connections,
-            SwissRoundCount: stage.SwissSettings?.RoundCount);
+            SwissRoundCount: stage.SwissSettings?.RoundCount,
+            ExpectedFormParticipants: expected);
     }
+
+    private static bool SwissCaseManuallyPlaceable(SlotFeedResolution? feed) =>
+        feed?.ContributingKinds.Any(kind => kind is FeedKind.Qualification or FeedKind.Progression) != true;
 
     private readonly record struct CupPlaceAddress(
         int RoundOrder,

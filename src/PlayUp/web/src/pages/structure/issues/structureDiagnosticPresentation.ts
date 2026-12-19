@@ -158,6 +158,13 @@ const BY_CODE: Record<string, StructureDiagnosticMeta> = {
     tone: 'danger',
     titleKey: 'graph.issues.OverCapacityEdge',
   },
+  SameSourcePair: {
+    family: 'capacity',
+    tile: 'places',
+    cta: 'qualification',
+    tone: 'attention',
+    titleKey: 'graph.issues.SameSourcePair',
+  },
   OverExtraction: {
     family: 'capacity',
     tile: 'exits',

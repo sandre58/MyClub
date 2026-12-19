@@ -38,6 +38,7 @@ export function sourceAllowsManualOverwrite(
 export function resolveManualPlaceMode(
   place: SchematicCase,
   stages?: readonly ManualPlacementStage[],
+  formatKind?: string | null,
 ): ManualPlaceMode {
   if (place.formPosition.kind !== 'CupSlot' || !place.formPosition.slotKey) {
     return 'unavailable';
@@ -48,6 +49,9 @@ export function resolveManualPlaceMode(
 
   const feed = place.feedOrigin?.kind as SchematicFeedKind | undefined;
   if (feed === 'Qualification' || feed === 'Progression') {
+    if (formatKind === 'Swiss') {
+      return 'qualProg';
+    }
     return sourceAllowsManualOverwrite(place.feedOrigin?.sourceStageId, stages)
       ? 'editable'
       : 'qualProg';
@@ -76,6 +80,7 @@ export type ManualPlaceOption = {
 export function listCupManualPlaces(
   cases: readonly SchematicCase[],
   stages?: readonly ManualPlacementStage[],
+  formatKind?: string | null,
 ): ManualPlaceOption[] {
   const options: ManualPlaceOption[] = [];
   for (const place of cases) {
@@ -89,7 +94,7 @@ export function listCupManualPlaces(
     options.push({
       slotKey,
       label: placeChromeLabel(place.formPosition) || slotKey,
-      mode: resolveManualPlaceMode(place, stages),
+      mode: resolveManualPlaceMode(place, stages, formatKind),
       entryId: place.entry?.entryId ?? place.assignment?.entryId ?? null,
     });
   }
@@ -116,10 +121,11 @@ export function listCupManualPlacementMenuItems(
     occupiedPrimary: (placeLabel: string) => string;
     occupiedAria: (placeLabel: string, teamName: string) => string;
   },
+  formatKind?: string | null,
 ): CupManualPlacementMenuItem[] {
   const entryById = new Map(entries.map((entry) => [entry.entryId, entry]));
   const items: CupManualPlacementMenuItem[] = [];
-  for (const place of listCupManualPlaces(cases, stages)) {
+  for (const place of listCupManualPlaces(cases, stages, formatKind)) {
     const occupiedId = place.entryId;
     if (occupiedId) {
       const entry = entryById.get(occupiedId);

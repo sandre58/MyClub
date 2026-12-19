@@ -223,6 +223,7 @@ function SlotBox({
   groupActions = [],
   manualPlacementStages,
   cupEntryRoundOrder,
+  formatKind,
 }: {
   c?: SchematicCase | null;
   t: DynamicTranslate;
@@ -235,6 +236,7 @@ function SlotBox({
   manualPlacementStages?: readonly ManualPlacementStage[];
   /** When set, cup multi-round defers visible winner-feed copy on later rounds. */
   cupEntryRoundOrder?: number;
+  formatKind?: string | null;
 }) {
   const address = c ? placeChromeLabel(c.formPosition) : null;
   const rawLabels = c
@@ -267,7 +269,7 @@ function SlotBox({
     !!onActivate &&
     !!c &&
     !ghost &&
-    resolveManualPlaceMode(c, manualPlacementStages) === 'editable';
+    resolveManualPlaceMode(c, manualPlacementStages, formatKind) === 'editable';
   const groupInteractive =
     groupInteraction?.kind === 'place' || groupInteraction?.kind === 'edit';
   const interactive = canManualPlace || (!!onActivate && groupInteractive);
@@ -857,6 +859,7 @@ function SwissSchematic({
                   resolutionIndex={resolutionIndex}
                   onActivate={onPlaceActivate}
                   manualPlacementStages={manualPlacementStages}
+                  formatKind="Swiss"
                 />
               ) : undefined;
             }
@@ -869,6 +872,7 @@ function SwissSchematic({
                 resolutionIndex={resolutionIndex}
                 onActivate={onPlaceActivate}
                 manualPlacementStages={manualPlacementStages}
+                formatKind="Swiss"
               />
             ) : undefined;
           }}
@@ -924,6 +928,7 @@ function SwissSchematic({
             resolutionIndex={resolutionIndex}
             onActivate={onPlaceActivate}
             manualPlacementStages={manualPlacementStages}
+            formatKind="Swiss"
           />
         ))}
       </div>

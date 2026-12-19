@@ -81,7 +81,14 @@ public static class GenerateNextRound
                 ApplicationErrorCodes.SwissRoundGenerationFailure);
         }
 
-        var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
+        if (nextRound >= 2)
+        {
+            SwissRoundOneRoster.EnsureLaterRoundDefense(competition, stage, competitionStages);
+        }
+
+        var participants = nextRound >= 2
+            ? SwissRoundOneRoster.ResolveActiveCaseRoster(competition, stage, competitionStages)
+            : ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
         if (participants.Count < 2)
         {
             throw new ApplicationFailureException(

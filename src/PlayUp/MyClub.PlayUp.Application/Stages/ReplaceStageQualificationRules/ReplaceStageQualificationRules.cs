@@ -88,6 +88,8 @@ public static class ReplaceStageQualificationRules
             {
                 CupPlaceableSlotDestinationGuard.EnsureQualificationDestinations(afterRules, competitionStages);
             }
+
+            SwissSlotDestinationAuthoring.EnsureQualification(stage, afterRules, competitionStages);
         }
 
         StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, afterRules);
