@@ -57,7 +57,11 @@ import { persistentStructureMutationSotHref } from '../../../persistentStructure
 import { StructureQualificationIntentEditor } from './StructureQualificationIntentEditor';
 import { invalidateAfterQualificationRulesReplace } from '../structureInvalidation';
 import { sortiesAvalPeerStages } from './structureSortiesDestinations';
-import { isMissingDestinationStage } from './structureSortiesDestination';
+import {
+  buildOpeningSwissGrainMap,
+  isMissingDestinationStage,
+  type SwissDestinationGrain,
+} from './structureSortiesDestination';
 import { areProgressionPlacesLabeled } from '../draw/structurePlaceLabel';
 import { expectedPopulationWithQualDraft } from '../composition/structurePopulationVolume';
 import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
@@ -166,6 +170,9 @@ export function StructureQualificationDialog({
 
   const [intents, setIntents] = useState<QualIntentDraft[]>([]);
   const [baselineSerialized, setBaselineSerialized] = useState('');
+  const [openingSwissGrains, setOpeningSwissGrains] = useState<
+    Map<string, SwissDestinationGrain>
+  >(() => new Map());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   /** False until source schematic has settled for this open session. */
   const [sessionReady, setSessionReady] = useState(false);
@@ -269,6 +276,7 @@ export function StructureQualificationDialog({
       });
       setIntents(next);
       setBaselineSerialized(serializeIntents(next, groups));
+      setOpeningSwissGrains(buildOpeningSwissGrainMap(next, stageById));
       setExpandedId(null);
       setSessionReady(true);
       resetDiscard();
@@ -821,6 +829,9 @@ export function StructureQualificationDialog({
                               draftEntriesByDestination
                             }
                             locale={locale}
+                            openingSwissGrain={
+                              openingSwissGrains.get(intent.id) ?? null
+                            }
                             onChange={updateIntent}
                           />
                         </div>

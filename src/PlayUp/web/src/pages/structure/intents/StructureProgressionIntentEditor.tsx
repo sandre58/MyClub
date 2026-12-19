@@ -59,6 +59,7 @@ import {
   type ProgIntentDraft,
   type ProgTargetKind,
 } from './structureProgressionDraft';
+import type { SwissDestinationGrain } from './structureSortiesDestination';
 
 export type ProgRoundOption = {
   id: string;
@@ -131,6 +132,7 @@ export function StructureProgressionIntentEditor({
   bracketPairs,
   roundsLoading,
   draftEntriesByDestination,
+  openingSwissGrain,
   onChange,
 }: {
   draft: ProgIntentDraft;
@@ -143,6 +145,7 @@ export function StructureProgressionIntentEditor({
   bracketPairs: readonly StageBracketPair[];
   roundsLoading: boolean;
   draftEntriesByDestination: Map<string, number>;
+  openingSwissGrain: SwissDestinationGrain | null;
   onChange: (next: ProgIntentDraft) => void;
 }) {
   const { t } = useTranslation('structure');
@@ -495,6 +498,10 @@ export function StructureProgressionIntentEditor({
             {swissChooser ? (
               <SwissCaseDestinationChoice
                 grain={swissDestinationGrain(draft)}
+                openingSwissGrain={openingSwissGrain}
+                sourceStageId={sourceStage.stageId}
+                destinationHub={destPeer}
+                destinationDraft={draft}
                 onGrain={(grain) =>
                   onChange(applySwissDestinationGrain(draft, grain))
                 }

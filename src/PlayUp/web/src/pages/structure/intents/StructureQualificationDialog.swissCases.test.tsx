@@ -182,7 +182,7 @@ describe('Qualification dialog — Swiss cases', () => {
     await user.click(
       await screen.findByRole('button', { name: /1er du classement général/ }),
     );
-    const form = await screen.findByRole('radio', { name: 'Forme' });
+    const form = await screen.findByRole('radio', { name: 'Entrées' });
     expect(form).toHaveAttribute('aria-checked', 'true');
     expect(
       screen.queryByRole('list', {
@@ -207,10 +207,9 @@ describe('Qualification dialog — Swiss cases', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Ajouter une qualification' }),
     );
-    expect(await screen.findByRole('radio', { name: 'Forme' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    expect(
+      await screen.findByRole('radio', { name: 'Entrées' }),
+    ).toHaveAttribute('aria-checked', 'true');
     await user.click(screen.getByRole('radio', { name: 'Place' }));
 
     const map = await screen.findByRole('list', {
@@ -310,7 +309,7 @@ describe('Qualification dialog — Swiss cases', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Entrées' }),
     ).toHaveAttribute('aria-checked', 'true');
-    expect(screen.queryByRole('radio', { name: 'Forme' })).toBeNull();
+    expect(screen.queryByRole('radio', { name: 'Entrées' })).toBeNull();
     await user.click(screen.getByRole('checkbox', { name: 'Place' }));
     expect(
       await screen.findByText('Association des places'),

@@ -793,58 +793,6 @@ function ChampionshipSchematic({
 }
 
 /**
- * Form-path teams the server already computed (resolved names and pending feeds).
- * A team already sitting on a case is shown there, not repeated here.
- */
-function SwissExpectedTeams({
-  schematic,
-  t,
-}: {
-  schematic: StageSchematic;
-  t: DynamicTranslate;
-}) {
-  const bag = schematic.expectedFormParticipants;
-  if (!bag) return null;
-  const occupantIds = new Set(
-    schematic.cases
-      .map((place) => place.assignment?.entryId ?? place.entry?.entryId)
-      .filter((id): id is string => !!id),
-  );
-  const resolved = bag.resolved.filter(
-    (row) => row.entry.entryId && !occupantIds.has(row.entry.entryId),
-  );
-  const pending = bag.pending ?? [];
-  if (resolved.length === 0 && pending.length === 0) return null;
-  const title = t('regulation:schematic.swissExpected');
-  return (
-    <section
-      className="regulation-schematic__swiss-expected"
-      aria-label={title}
-    >
-      <p className="regulation-schematic__swiss-expected-title">{title}</p>
-      <ul className="regulation-schematic__swiss-expected-list">
-        {resolved.map((row) => (
-          <li
-            key={row.entry.entryId}
-            className="regulation-schematic__swiss-expected-item"
-          >
-            {row.entry.displayName?.trim() || row.entry.entryId}
-          </li>
-        ))}
-        {pending.map((feed, index) => (
-          <li
-            key={`pending-${feed.kind}-${feed.sourceStageId ?? ''}-${feed.pathOrder ?? index}`}
-            className="regulation-schematic__swiss-expected-item"
-          >
-            {feedOriginLabel(feed, t)}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/**
  * Swiss ≠ Championship: places are a participant pool (no structural ranks)
  * and the planned round count K is the format's structural signature.
  */
@@ -938,7 +886,6 @@ function SwissSchematic({
             ) : undefined;
           }}
         />
-        <SwissExpectedTeams schematic={schematic} t={t} />
       </div>
     );
   };
@@ -994,7 +941,6 @@ function SwissSchematic({
           />
         ))}
       </div>
-      <SwissExpectedTeams schematic={schematic} t={t} />
     </div>
   );
 }

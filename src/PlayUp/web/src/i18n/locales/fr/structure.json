@@ -940,12 +940,6 @@
     "swissExempt": "{{slot}} · {{exempt}}"
   },
   "swissDestination": {
-    "kind": "Forme ou place",
-    "form": "Forme",
-    "formHint": "Les équipes rejoignent la phase, sans case.",
-    "case": "Place",
-    "caseHint": "Une case S1…SN, y compris Exempt lorsque N est impair.",
-    "hint": "Une case déjà placée à la main doit d’abord être vidée. Une case déjà alimentée par un flux ne se modifie plus à la main. Un chemin déjà résolu ne peut plus passer de la forme à une place, ni l’inverse.",
     "slotManual": "Déjà placée à la main",
     "slotFed": "Déjà alimentée par un flux",
     "emptyCases": "Aucune case n’est encore disponible."

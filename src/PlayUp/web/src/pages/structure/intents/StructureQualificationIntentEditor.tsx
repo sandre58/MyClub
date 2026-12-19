@@ -58,6 +58,7 @@ import {
   type QualIntentDraft,
   type QualTargetKind,
 } from './structureQualificationDraft';
+import type { SwissDestinationGrain } from './structureSortiesDestination';
 
 function scopeKindIcon(
   kind: QualificationIntentSourceKind,
@@ -208,6 +209,7 @@ export function StructureQualificationIntentEditor({
   peerStages,
   draftEntriesByDestination,
   locale,
+  openingSwissGrain,
   onChange,
 }: {
   draft: QualIntentDraft;
@@ -218,6 +220,7 @@ export function StructureQualificationIntentEditor({
   peerStages: StructureStageHubSummary[];
   draftEntriesByDestination: Map<string, number>;
   locale: string;
+  openingSwissGrain: SwissDestinationGrain | null;
   onChange: (next: QualIntentDraft) => void;
 }) {
   const { t } = useTranslation('structure');
@@ -681,6 +684,10 @@ export function StructureQualificationIntentEditor({
             {swissChooser ? (
               <SwissCaseDestinationChoice
                 grain={swissDestinationGrain(draft)}
+                openingSwissGrain={openingSwissGrain}
+                sourceStageId={sourceStageId}
+                destinationHub={destPeer}
+                destinationDraft={draft}
                 onGrain={(grain) =>
                   onChange(applySwissDestinationGrain(draft, grain))
                 }

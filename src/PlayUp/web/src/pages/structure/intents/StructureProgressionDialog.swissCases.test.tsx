@@ -179,10 +179,9 @@ describe('Progression dialog — Swiss cases', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Ajouter une règle' }),
     );
-    expect(await screen.findByRole('radio', { name: 'Forme' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    expect(
+      await screen.findByRole('radio', { name: 'Entrées' }),
+    ).toHaveAttribute('aria-checked', 'true');
     expect(screen.queryByRole('combobox')).toBeNull();
 
     await user.click(screen.getByRole('radio', { name: 'Place' }));

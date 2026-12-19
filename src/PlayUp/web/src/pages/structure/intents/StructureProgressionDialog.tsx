@@ -59,7 +59,11 @@ import {
 } from './StructureProgressionIntentEditor';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { sortiesAvalPeerStages } from './structureSortiesDestinations';
-import { isMissingDestinationStage } from './structureSortiesDestination';
+import {
+  buildOpeningSwissGrainMap,
+  isMissingDestinationStage,
+  type SwissDestinationGrain,
+} from './structureSortiesDestination';
 import { structureIssuePresentation } from '../../../shell/functionalProblemPresentation';
 import { findStructureIssueProblem } from '../../../shell/organizerProblemRead';
 import {
@@ -149,6 +153,9 @@ export function StructureProgressionDialog({
 
   const [intents, setIntents] = useState<ProgIntentDraft[]>([]);
   const [baselineSerialized, setBaselineSerialized] = useState('');
+  const [openingSwissGrains, setOpeningSwissGrains] = useState<
+    Map<string, SwissDestinationGrain>
+  >(() => new Map());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   /** False until overview + source schematic have settled for this open session. */
   const [sessionReady, setSessionReady] = useState(false);
@@ -284,6 +291,7 @@ export function StructureProgressionDialog({
       });
       setIntents(next);
       setBaselineSerialized(serializeIntents(next));
+      setOpeningSwissGrains(buildOpeningSwissGrainMap(next, stageById));
       setExpandedId(null);
       setSessionReady(true);
       resetDiscard();
@@ -807,6 +815,9 @@ export function StructureProgressionDialog({
                             roundsLoading={overviewQuery.isLoading}
                             draftEntriesByDestination={
                               draftEntriesByDestination
+                            }
+                            openingSwissGrain={
+                              openingSwissGrains.get(intent.id) ?? null
                             }
                             onChange={(next) => {
                               const round = roundById.get(next.roundId);

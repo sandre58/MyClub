@@ -3,7 +3,11 @@
 // Championship/Swiss → ForForm lock; Cup/Groups → Population | Place.
 // -----------------------------------------------------------------------
 
-import type { StructureFormatKind } from '../../../types';
+import type {
+  StructureFormatKind,
+  StructureResolutionOccupant,
+  StructureStageHubSummary,
+} from '../../../types';
 import { placeGrainForFormat } from '../draw/structurePlaceLabel';
 
 export type SortiesTargetKind = 'population' | 'place';
@@ -178,4 +182,60 @@ export function showsPopulationPlaceChoice(
 ): boolean {
   const grain = placeGrainForFormat(formatKind);
   return grain === 'slot' || grain === 'group';
+}
+
+type IntentWithId = SortiesDestinationFields & { id: string };
+
+/** Swiss destination grain captured when a Sorties dialog session opens. */
+export function buildOpeningSwissGrainMap<T extends IntentWithId>(
+  intents: readonly T[],
+  stageById: ReadonlyMap<string, StructureStageHubSummary>,
+): Map<string, SwissDestinationGrain> {
+  const map = new Map<string, SwissDestinationGrain>();
+  for (const intent of intents) {
+    const destId = intent.destinationStageId.trim();
+    if (!destId) continue;
+    if (stageById.get(destId)?.formatKind !== 'Swiss') continue;
+    map.set(intent.id, swissDestinationGrain(intent));
+  }
+  return map;
+}
+
+/**
+ * Resolved inbound paths can no longer flip between entries (form) and a case.
+ * Uses hub resolution occupants and the grain at dialog open.
+ */
+export function isSwissDestinationGrainSwitchLocked(
+  openingGrain: SwissDestinationGrain | null | undefined,
+  draft: SortiesDestinationFields,
+  destHub: StructureStageHubSummary | null | undefined,
+  sourceStageId: string,
+): boolean {
+  if (openingGrain == null) return false;
+  const occupants =
+    destHub?.resolutionOccupants?.filter(
+      (occupant) =>
+        occupant.upstreamStageId === sourceStageId &&
+        resolutionProvenanceSupportsGrain(occupant),
+    ) ?? [];
+  if (occupants.length === 0) return false;
+  if (openingGrain === 'case') {
+    const slot = draft.destinationSlotKeys
+      .map((key) => key.trim())
+      .find(Boolean);
+    if (!slot) return false;
+    return occupants.some(
+      (occupant) => occupant.target === 'Slot' && occupant.slotKey === slot,
+    );
+  }
+  return occupants.some((occupant) => occupant.target === 'Population');
+}
+
+function resolutionProvenanceSupportsGrain(
+  occupant: StructureResolutionOccupant,
+): boolean {
+  return (
+    occupant.provenanceKind === 'Qualification' ||
+    occupant.provenanceKind === 'Progression'
+  );
 }

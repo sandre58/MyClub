@@ -1,9 +1,9 @@
 // -----------------------------------------------------------------------
-// Swiss destination — Form (no case) or one precise case S1..SN.
+// Swiss destination — entries (form) or one precise case S1..SN.
 // Shared by qualification and progression. Cup and Groups keep their maps.
 // -----------------------------------------------------------------------
 
-import { useId } from 'react';
+import { useId, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChoiceTile } from '@myclub/design-system';
 import { Select } from '@myclub/design-system';
@@ -12,7 +12,7 @@ import { ToastToneIcon } from '@myclub/design-system';
 import {
   CupFormatIcon,
   ListPlusIcon,
-  SwissFormatIcon,
+  StructureIcon,
 } from '../../../playup-ui/icons/contentIcons';
 import type { StageSchematic } from '../../../types';
 import { listSwissCaseChoices } from '../draw/structurePlaceLabel';
@@ -20,7 +20,12 @@ import {
   fillEmptyPlaceSlotKeys,
   resizeDestinationSlotKeys,
 } from './structurePlaceMapping';
-import type { SwissDestinationGrain } from './structureSortiesDestination';
+import type { StructureStageHubSummary } from '../../../types';
+import {
+  isSwissDestinationGrainSwitchLocked,
+  type SortiesDestinationFields,
+  type SwissDestinationGrain,
+} from './structureSortiesDestination';
 
 export type SwissDestinationRow = {
   key: string;
@@ -30,6 +35,10 @@ export type SwissDestinationRow = {
 type SwissCaseDestinationChoiceProps = {
   grain: SwissDestinationGrain;
   onGrain: (grain: SwissDestinationGrain) => void;
+  openingSwissGrain?: SwissDestinationGrain | null;
+  sourceStageId?: string;
+  destinationHub?: StructureStageHubSummary | null;
+  destinationDraft?: SortiesDestinationFields;
   rows: readonly SwissDestinationRow[];
   slotKeys: readonly string[];
   onSlotKeys: (keys: string[]) => void;
@@ -39,9 +48,18 @@ type SwissCaseDestinationChoiceProps = {
   copy: 'qualification' | 'progression';
 };
 
+function wrapTile(node: ReactElement, locked: boolean, tooltip: string | null) {
+  if (!locked || !tooltip) return node;
+  return <Tooltip content={tooltip}>{node}</Tooltip>;
+}
+
 export function SwissCaseDestinationChoice({
   grain,
   onGrain,
+  openingSwissGrain = null,
+  sourceStageId = '',
+  destinationHub,
+  destinationDraft,
   rows,
   slotKeys,
   onSlotKeys,
@@ -51,6 +69,7 @@ export function SwissCaseDestinationChoice({
 }: SwissCaseDestinationChoiceProps) {
   const { t } = useTranslation('structure');
   const { t: tCommon } = useTranslation('common');
+  const { t: tErrors } = useTranslation('errors');
   const fillHintId = useId();
   const kept = new Set(
     slotKeys.map((key) => key.trim()).filter((key) => key.length > 0),
@@ -60,6 +79,49 @@ export function SwissCaseDestinationChoice({
   const enabledIds = choices
     .filter((choice) => !choice.disabled)
     .map((choice) => choice.slotKey);
+  const grainSwitchLocked =
+    destinationDraft != null
+      ? isSwissDestinationGrainSwitchLocked(
+          openingSwissGrain,
+          destinationDraft,
+          destinationHub,
+          sourceStageId,
+        )
+      : false;
+  const grainLockMessage = grainSwitchLocked
+    ? tErrors('Stage.SwissResolvedDestinationLocked')
+    : null;
+  const copyPrefix = copy;
+
+  const populationTile = (
+    <ChoiceTile
+      role="radio"
+      label={t(`${copyPrefix}.kindPopulation`)}
+      description={t(`${copyPrefix}.kindPopulationHint`)}
+      leading={<StructureIcon size="sm" />}
+      selected={grain === 'form'}
+      disabled={grainSwitchLocked && grain !== 'form'}
+      onChange={(selected) => {
+        if (!selected || grainSwitchLocked) return;
+        onGrain('form');
+      }}
+    />
+  );
+
+  const placeTile = (
+    <ChoiceTile
+      role="radio"
+      label={t(`${copyPrefix}.kindPlace`)}
+      description={t(`${copyPrefix}.kindPlaceHint`)}
+      leading={<CupFormatIcon size="sm" />}
+      selected={grain === 'case'}
+      disabled={grainSwitchLocked && grain !== 'case'}
+      onChange={(selected) => {
+        if (!selected || grainSwitchLocked) return;
+        onGrain('case');
+      }}
+    />
+  );
 
   return (
     <>
@@ -67,34 +129,19 @@ export function SwissCaseDestinationChoice({
         className="structure-qualification__scope-tiles"
         data-count="2"
         role="radiogroup"
-        aria-label={t('swissDestination.kind')}
+        aria-label={t(`${copyPrefix}.destinationKind`)}
       >
-        <ChoiceTile
-          role="radio"
-          label={t('swissDestination.form')}
-          description={t('swissDestination.formHint')}
-          leading={<SwissFormatIcon size="sm" />}
-          selected={grain === 'form'}
-          onChange={(selected) => {
-            if (!selected) return;
-            onGrain('form');
-          }}
-        />
-        <ChoiceTile
-          role="radio"
-          label={t('swissDestination.case')}
-          description={t('swissDestination.caseHint')}
-          leading={<CupFormatIcon size="sm" />}
-          selected={grain === 'case'}
-          onChange={(selected) => {
-            if (!selected) return;
-            onGrain('case');
-          }}
-        />
+        {wrapTile(
+          populationTile,
+          grainSwitchLocked && grain !== 'form',
+          grainLockMessage,
+        )}
+        {wrapTile(
+          placeTile,
+          grainSwitchLocked && grain !== 'case',
+          grainLockMessage,
+        )}
       </div>
-      <p className="structure-qualification__field-hint">
-        {t('swissDestination.hint')}
-      </p>
       {grain !== 'case' ? null : loading ? (
         <ul
           className="structure-qualification__place-map structure-qualification__place-map--skeleton"

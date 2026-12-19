@@ -52,7 +52,7 @@ function swiss(): StageSchematic {
 }
 
 describe('Swiss schematic feeds', () => {
-  it('shows the feed on a fed case, the team once, and pending form teams', () => {
+  it('shows the feed on a fed case and the team once', () => {
     const { container } = render(<PhaseSchematic schematic={swiss()} />);
 
     expect(screen.getByText('1er du groupe A')).toBeInTheDocument();
@@ -60,9 +60,7 @@ describe('Swiss schematic feeds', () => {
       screen.queryByText(/Se remplit par la progression de l.arbre/),
     ).toBeNull();
     expect(screen.getAllByText('Alpha')).toHaveLength(1);
-    expect(screen.getByText('Équipes attendues')).toBeInTheDocument();
-    expect(screen.getByText('Gamma')).toBeInTheDocument();
-    expect(screen.getByText('2e du classement')).toBeInTheDocument();
+    expect(screen.queryByText('Équipes attendues')).toBeNull();
     const fed = container.querySelector('[data-slot-key="S1"]');
     expect(fed).not.toBeNull();
     expect(fed).not.toHaveClass('schematic-slot--interactive');
