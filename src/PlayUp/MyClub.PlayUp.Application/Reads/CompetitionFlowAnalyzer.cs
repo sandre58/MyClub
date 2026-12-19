@@ -247,23 +247,44 @@ public static class CompetitionFlowAnalyzer
             return false;
         }
 
+        var extractedVolumeByGroup = new Dictionary<GroupId, int>();
         foreach (var path in qualification.Paths)
         {
-            var highestRank = HighestSelectedRank(path.Selection);
             if (path.Source.GroupId is { } groupId)
             {
                 var group = stage.FindGroup(groupId);
-                if (group is not null && highestRank > group.Capacity)
+                if (group is null)
+                {
+                    continue;
+                }
+
+                var highestRank = HighestSelectedRank(path.Selection);
+                if (highestRank > group.Capacity)
                 {
                     return true;
                 }
 
+                extractedVolumeByGroup[groupId] =
+                    extractedVolumeByGroup.GetValueOrDefault(groupId)
+                    + StructurePopulationVolume.QualificationPathVolume(path);
                 continue;
             }
 
             if (path.Source.Scope == RankingScope.AcrossGroups
-                && path.Source.AcrossGroupsPosition is { } position
-                && !stage.Groups.Any(group => group.Capacity >= position))
+                && path.Source.AcrossGroupsPosition is { } position)
+            {
+                var requiredCount = StructurePopulationVolume.QualificationPathVolume(path);
+                var eligibleGroups = stage.Groups.Count(group => group.Capacity >= position);
+                if (eligibleGroups < requiredCount)
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (var group in stage.Groups)
+        {
+            if (extractedVolumeByGroup.GetValueOrDefault(group.Id) > group.Capacity)
             {
                 return true;
             }

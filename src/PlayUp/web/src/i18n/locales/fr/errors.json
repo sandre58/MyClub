@@ -273,7 +273,7 @@
     "GroupCapacityLockedByGroupMatches": "La capacité du groupe ne peut pas être modifiée dès que des matchs sont rattachés au groupe.",
     "GroupCapacityRequired": "Une capacité de groupe est requise car les groupes de cette phase n’ont pas tous la même taille.",
     "GroupClearLockedByStageMatches": "Impossible de retirer une équipe d’un groupe : cette phase a déjà au moins un match.",
-    "GroupFull": "Ce groupe comporte déjà le nombre maximum d’équipes autorisé (places par groupe).",
+    "GroupFull": "Ce groupe comporte déjà le nombre maximum d’équipes autorisé pour sa capacité.",
     "GroupNotFound": "Groupe introuvable.",
     "GroupPlacementResolutionLocked": "Cette affectation de groupe provient d’une qualification ou d’une progression et ne peut pas être modifiée ainsi.",
     "InvalidComposition": "La composition de la phase est invalide.",

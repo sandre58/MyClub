@@ -32,6 +32,20 @@ public static class SetGroupCapacity
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
+        if (!stage.CompetitionId.Equals(competition.Id))
+        {
+            throw new ApplicationFailureException(
+                $"Stage '{stage.Id}' does not belong to competition '{competition.Id}'.",
+                ApplicationErrorCodes.StageNotInCompetition);
+        }
+
+        if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
+        {
+            throw new ApplicationFailureException(
+                $"Lifecycle mutations are not allowed when competition is '{competition.Status}'.",
+                ApplicationErrorCodes.CompetitionClosed);
+        }
+
         var pending = GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId);
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
         var appliedDrawExists = stage.Draws.Any(draw => DrawAppliedState.IsApplied(draw, stage));

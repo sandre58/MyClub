@@ -273,7 +273,7 @@
     "GroupCapacityLockedByGroupMatches": "The group capacity cannot be changed once matches are attached to the group.",
     "GroupCapacityRequired": "A group capacity is required because the groups in this phase do not share the same size.",
     "GroupClearLockedByStageMatches": "This phase already has a match, so a team cannot be removed from a group.",
-    "GroupFull": "This group already has the maximum number of teams allowed (places per group).",
+    "GroupFull": "This group already has the maximum number of teams allowed for its capacity.",
     "GroupNotFound": "Group not found.",
     "GroupPlacementResolutionLocked": "This group placement was produced by qualification or progression and cannot be changed this way.",
     "InvalidComposition": "The phase composition is invalid.",

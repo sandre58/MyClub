@@ -223,6 +223,30 @@ public sealed class HeterogeneousGroupCapacityTests
     }
 
     [Fact]
+    public void SetGroupCapacity_refuses_mismatched_competition()
+    {
+        var owned = CreateCompetition.Execute("Owned", _clock);
+        var other = CreateCompetition.Execute("Other", _clock);
+        var stage = ConfigureStructure.Execute(
+                owned,
+                null,
+                StructureIntent.Groups([3, 4]),
+                _clock,
+                [])
+            .Stage;
+
+        var act = () => SetGroupCapacity.Execute(
+            stage,
+            other,
+            stage.Groups[0].Id,
+            5,
+            [stage]);
+
+        act.Should().Throw<ApplicationFailureException>()
+            .Which.Code.Should().Be(ApplicationErrorCodes.StageNotInCompetition);
+    }
+
+    [Fact]
     public void SetGroupCapacity_refuses_pending_inbound_feeds()
     {
         var competition = CreateCompetition.Execute("CapFeed", _clock);
