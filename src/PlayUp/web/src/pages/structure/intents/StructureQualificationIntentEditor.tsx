@@ -37,7 +37,9 @@ import {
   areProgressionPlacesLabeled,
   listLabeledPlaces,
   placeGrainForFormat,
+  swissDestinationHasCases,
 } from '../draw/structurePlaceLabel';
+import { SwissCaseDestinationChoice } from './SwissCaseDestinationChoice';
 import { expectedPopulationWithQualDraft } from '../composition/structurePopulationVolume';
 import {
   expandOccurrences,
@@ -48,12 +50,15 @@ import {
   parsePositiveInt,
   resizeDestinationSlotKeys,
   applyDestinationToDraft,
+  applySwissDestinationGrain,
   applyTargetKindToDraft,
   isFormOnlyDestination,
   showsPopulationPlaceChoice,
+  swissDestinationGrain,
   type QualIntentDraft,
   type QualTargetKind,
 } from './structureQualificationDraft';
+import type { SwissDestinationGrain } from './structureSortiesDestination';
 
 function scopeKindIcon(
   kind: QualificationIntentSourceKind,
@@ -204,6 +209,7 @@ export function StructureQualificationIntentEditor({
   peerStages,
   draftEntriesByDestination,
   locale,
+  openingSwissGrain,
   onChange,
 }: {
   draft: QualIntentDraft;
@@ -214,6 +220,7 @@ export function StructureQualificationIntentEditor({
   peerStages: StructureStageHubSummary[];
   draftEntriesByDestination: Map<string, number>;
   locale: string;
+  openingSwissGrain: SwissDestinationGrain | null;
   onChange: (next: QualIntentDraft) => void;
 }) {
   const { t } = useTranslation('structure');
@@ -233,7 +240,9 @@ export function StructureQualificationIntentEditor({
   const destSchematicQuery = useQuery({
     queryKey: queryKeys.stages.schematic(destStageId),
     queryFn: () => fetchStageSchematic(destStageId),
-    enabled: draft.targetKind === 'place' && !formOnly && !!destStageId,
+    enabled:
+      !!destStageId &&
+      ((draft.targetKind === 'place' && !formOnly) || destFormat === 'Swiss'),
   });
   const placesLabeled =
     formOnly || areProgressionPlacesLabeled(destSchematicQuery.data);
@@ -290,6 +299,29 @@ export function StructureQualificationIntentEditor({
       destinationForm: false,
       destinationSlotKeys: placeGrain === 'slot' ? next : [],
       destinationGroupIds: placeGrain === 'group' ? next : [],
+    });
+  }
+
+  const swissChooser =
+    destFormat === 'Swiss' &&
+    !!destStageId &&
+    ((destPeer?.slotCount ?? 0) > 0 ||
+      swissDestinationHasCases(destSchematicQuery.data));
+  const swissRows = useMemo(() => {
+    if (!swissChooser) return [];
+    return expandOccurrences(draft, groups).map((occurrence, index) => ({
+      key: `${occurrence.scope}:${occurrence.groupId ?? ''}:${occurrence.position}:${occurrence.acrossGroupsPosition ?? ''}:${index}`,
+      label: occurrenceLabel(occurrence, (n) => ordinalRank(n, locale), t),
+    }));
+  }, [swissChooser, draft, groups, locale, t]);
+
+  function applySwissSlotKeys(next: string[]) {
+    onChange({
+      ...draft,
+      targetKind: 'place',
+      destinationForm: false,
+      destinationSlotKeys: next,
+      destinationGroupIds: [],
     });
   }
 
@@ -647,6 +679,27 @@ export function StructureQualificationIntentEditor({
                   }}
                 />
               </div>
+            ) : null}
+
+            {swissChooser ? (
+              <SwissCaseDestinationChoice
+                grain={swissDestinationGrain(draft)}
+                openingSwissGrain={openingSwissGrain}
+                sourceStageId={sourceStageId}
+                destinationHub={destPeer}
+                destinationDraft={draft}
+                onGrain={(grain) =>
+                  onChange(applySwissDestinationGrain(draft, grain))
+                }
+                rows={swissRows}
+                slotKeys={draft.destinationSlotKeys}
+                onSlotKeys={applySwissSlotKeys}
+                loading={
+                  destSchematicQuery.isLoading && !destSchematicQuery.data
+                }
+                schematic={destSchematicQuery.data}
+                copy="qualification"
+              />
             ) : null}
 
             {draft.targetKind === 'place' &&

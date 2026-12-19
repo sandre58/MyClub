@@ -936,7 +936,13 @@
     "group": "Groupe {{name}}",
     "groupWhere": "Groupe {{name}}",
     "groupWhereIndexed": "Groupe {{name}}, place {{index}}",
-    "form": "Organisation"
+    "form": "Organisation",
+    "swissExempt": "{{slot}} · {{exempt}}"
+  },
+  "swissDestination": {
+    "slotManual": "Déjà placée à la main",
+    "slotFed": "Déjà alimentée par un flux",
+    "emptyCases": "Aucune case n’est encore disponible."
   },
   "resolution": {
     "freshness": {
@@ -987,6 +993,7 @@
           "action": "Voir le règlement"
         }
       },
+      "swissRemoveRoundMessage": "Retirez le tour 1 avant de corriger l’amont.",
       "cascadeNotReplaceable": "Cette place ne peut pas être remplacée automatiquement.",
       "cascadeNotReplaceableHint": "Le placement manuel reste possible.",
       "multiplePlacements": "Placée à plusieurs endroits : agir depuis la schématique.",

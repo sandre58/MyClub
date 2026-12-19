@@ -936,7 +936,13 @@
     "group": "Group {{name}}",
     "groupWhere": "Group {{name}}",
     "groupWhereIndexed": "Group {{name}}, slot {{index}}",
-    "form": "Organisation"
+    "form": "Organisation",
+    "swissExempt": "{{slot}} · {{exempt}}"
+  },
+  "swissDestination": {
+    "slotManual": "Already placed by hand",
+    "slotFed": "Already fed by a flow",
+    "emptyCases": "No case is available yet."
   },
   "resolution": {
     "freshness": {
@@ -987,6 +993,7 @@
           "action": "Open the rules"
         }
       },
+      "swissRemoveRoundMessage": "Remove round 1 before correcting the upstream phase.",
       "cascadeNotReplaceable": "This place cannot be replaced automatically.",
       "cascadeNotReplaceableHint": "Manual placement remains available.",
       "multiplePlacements": "Placed in several spots: act from the schematic.",

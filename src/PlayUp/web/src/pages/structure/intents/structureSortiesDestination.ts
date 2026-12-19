@@ -3,7 +3,11 @@
 // Championship/Swiss → ForForm lock; Cup/Groups → Population | Place.
 // -----------------------------------------------------------------------
 
-import type { StructureFormatKind } from '../../../types';
+import type {
+  StructureFormatKind,
+  StructureResolutionOccupant,
+  StructureStageHubSummary,
+} from '../../../types';
 import { placeGrainForFormat } from '../draw/structurePlaceLabel';
 
 export type SortiesTargetKind = 'population' | 'place';
@@ -130,10 +134,108 @@ export function normalizeFormOnlyDestinationDraft<
   return applyDestinationToDraft(draft, draft.destinationStageId, formatKind);
 }
 
+export type SwissDestinationGrain = 'form' | 'case';
+
+/**
+ * Swiss with cases: the organizer picks Form or a precise case.
+ * A new destination stays on Form until that choice; nothing converts it.
+ */
+export function swissDestinationGrain(
+  draft: SortiesDestinationFields,
+): SwissDestinationGrain {
+  if (
+    draft.targetKind === 'place' &&
+    !draft.destinationForm &&
+    draft.destinationGroupIds.length === 0
+  ) {
+    return 'case';
+  }
+  return 'form';
+}
+
+/** Explicit Form ↔ case switch. Does not run on open or on save. */
+export function applySwissDestinationGrain<T extends SortiesDestinationFields>(
+  draft: T,
+  grain: SwissDestinationGrain,
+): T {
+  if (grain === 'form') {
+    return {
+      ...draft,
+      targetKind: 'place',
+      destinationForm: true,
+      destinationSlotKeys: [],
+      destinationGroupIds: [],
+    };
+  }
+  return {
+    ...draft,
+    targetKind: 'place',
+    destinationForm: false,
+    destinationSlotKeys: [],
+    destinationGroupIds: [],
+  };
+}
+
 /** Whether UI should show Population | Place tiles for this destination format. */
 export function showsPopulationPlaceChoice(
   formatKind: StructureFormatKind | string | null | undefined,
 ): boolean {
   const grain = placeGrainForFormat(formatKind);
   return grain === 'slot' || grain === 'group';
+}
+
+type IntentWithId = SortiesDestinationFields & { id: string };
+
+/** Swiss destination grain captured when a Sorties dialog session opens. */
+export function buildOpeningSwissGrainMap<T extends IntentWithId>(
+  intents: readonly T[],
+  stageById: ReadonlyMap<string, StructureStageHubSummary>,
+): Map<string, SwissDestinationGrain> {
+  const map = new Map<string, SwissDestinationGrain>();
+  for (const intent of intents) {
+    const destId = intent.destinationStageId.trim();
+    if (!destId) continue;
+    if (stageById.get(destId)?.formatKind !== 'Swiss') continue;
+    map.set(intent.id, swissDestinationGrain(intent));
+  }
+  return map;
+}
+
+/**
+ * Resolved inbound paths can no longer flip between entries (form) and a case.
+ * Uses hub resolution occupants and the grain at dialog open.
+ */
+export function isSwissDestinationGrainSwitchLocked(
+  openingGrain: SwissDestinationGrain | null | undefined,
+  draft: SortiesDestinationFields,
+  destHub: StructureStageHubSummary | null | undefined,
+  sourceStageId: string,
+): boolean {
+  if (openingGrain == null) return false;
+  const occupants =
+    destHub?.resolutionOccupants?.filter(
+      (occupant) =>
+        occupant.upstreamStageId === sourceStageId &&
+        resolutionProvenanceSupportsGrain(occupant),
+    ) ?? [];
+  if (occupants.length === 0) return false;
+  if (openingGrain === 'case') {
+    const slot = draft.destinationSlotKeys
+      .map((key) => key.trim())
+      .find(Boolean);
+    if (!slot) return false;
+    return occupants.some(
+      (occupant) => occupant.target === 'Slot' && occupant.slotKey === slot,
+    );
+  }
+  return occupants.some((occupant) => occupant.target === 'Population');
+}
+
+function resolutionProvenanceSupportsGrain(
+  occupant: StructureResolutionOccupant,
+): boolean {
+  return (
+    occupant.provenanceKind === 'Qualification' ||
+    occupant.provenanceKind === 'Progression'
+  );
 }
