@@ -41,6 +41,27 @@ For an **important business phase**, when pertinent, expect **3–8** reference 
 - A reference case is a design/validation artefact — **not** automatically a unit test; it may become automated tests when useful.
 - Do not confuse with Notion **Tasks**, roadmap phases, or product use-case catalogs.
 
+## Task levels & ⚠️ sensitive workflow
+
+### Default (no `⚠️ sensitive` label)
+
+**Light** — clear scope in the issue; one explicit **`go implementation`** from the decision maker before any implementation code.
+
+**Standard** — short design proposal first; explicit **`go design`**, then explicit **`go implementation`**, before any implementation code.
+
+### When `⚠️ sensitive` is required
+
+Apply or request the **`⚠️ sensitive`** label whenever work touches high business risk, domain invariants, persisted data or schema migrations, public HTTP/API contracts, security or auth, or cross-module / phase structure — regardless of apparent size. If an agent qualifies a task as sensitive, it must **flag** it and apply or request the label (see `documentation.mdc` — GitHub issues).
+
+### Mandatory process for `⚠️ sensitive` tasks
+
+1. **Full design first** — propose options, trade-offs, and a recommendation before writing any implementation code.
+2. **Mandatory blind challenge** — before design sign-off, run an independent / blind challenge whose prompt includes only the problem, constraints, and reference files (never the design link, proposed options, recommendation, model name, or CI status).
+3. **Two separate human validations** — explicit **`go design`** (after the challenge) and explicit **`go implementation`** (before coding). A bare "go" is ambiguous — ask which one.
+4. **Stronger verification** — unit tests plus integration or E2E coverage on the affected path, and an independent / blind review of the diff (without relying on the implementer's summary).
+5. **Stop on scope or design drift** — if a new fact invalidates the design or scope during implementation, stop, return to design, and obtain fresh validation.
+6. **Draft PR only** — always open pull requests as **draft**; only Stéphane marks ready for review and merges.
+
 ## Scope and documentation
 
 - Out-of-scope discoveries → open a **GitHub issue** (see `documentation.mdc` — GitHub issues); do not implement them silently.

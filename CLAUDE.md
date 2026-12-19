@@ -12,7 +12,9 @@ For files you touch, also read the **scoped** rules listed in `AGENTS.md` (for e
 
 Durable product and architecture decisions live in **Notion** reference pages only. Do not add ADRs, decision journals, or copies of decisions to Git (`documentation.mdc`).
 
-For **tasks and bugs**, open a **GitHub issue** following `documentation.mdc` (GitHub issues): English, Bug/Task/Feature template, issue type, and one application label (`🏆 playup`, `🎨 design-system`, or `⚙️ repo`).
+For **tasks and bugs**, open a **GitHub issue** following `documentation.mdc` (GitHub issues): English, Bug/Task/Feature template, issue type, one application label (`🏆 playup`, `🎨 design-system`, or `⚙️ repo`), and optional priority (`🔴 high`, `🟡 medium`; none = low) and `⚠️ sensitive` when applicable.
+
+Tasks labeled **`⚠️ sensitive`** follow the mandatory process in `workflow.mdc` (**Task levels & ⚠️ sensitive workflow**): full design, blind challenge before sign-off, separate **`go design`** and **`go implementation`**, stronger verification, stop on design drift, draft PR only.
 
 ## Non-negotiables
 

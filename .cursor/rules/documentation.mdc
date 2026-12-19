@@ -40,6 +40,10 @@ alwaysApply: true
   - **Bug** — What happens / Expected / Steps to reproduce.
   - **Task** and **Feature** — Goal / Out of scope (optional) / Acceptance criteria.
 - Set the GitHub issue **type**: `Bug`, `Task`, or `Feature` (matches the template).
-- Apply exactly one **application** label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo` (plus `trial` during the GitHub trial period).
+- Apply exactly one **application** label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo`.
+- Optional **priority** label: `🔴 high` or `🟡 medium` (no priority label = low).
+- Optional **sensitivity** label: `⚠️ sensitive` (triggers the sensitive workflow in `workflow.mdc`).
+- Optional **topic** labels when helpful on tasks: `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
+- `🏷️ trial` during the GitHub trial period.
 - **Title** — no application prefix (the label carries it); optional `[Zone]` prefix when it aids clarity (e.g. `[Structure] Allow groups of different sizes`).
 - Keep issues **lightweight**: no Tracking block, no status labels, no Project, no milestone.
