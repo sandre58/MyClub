@@ -411,7 +411,7 @@ public sealed class CascadeReplaceTests
             groups.Regulation.StandingRules!);
 
         var middle = Stage.Create(competition.Id, new StageName("Middle"), SampleRegulations.Standard(), _clock);
-        var middleGroup = middle.AddGroup("M", _clock);
+        var middleGroup = middle.AddGroup("M", 5, _clock);
         competition.AddStage(middle.Id, _clock);
         for (var index = 2; index < 6; index++)
         {

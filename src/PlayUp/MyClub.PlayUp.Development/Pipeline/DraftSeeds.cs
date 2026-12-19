@@ -56,8 +56,8 @@ internal static class DraftSeeds
 
     /// <summary>
     /// Three group competitions for the manual placement screen: empty groups, pot rules with empty
-    /// groups, and a Ready stage with matches: three teams in group A (one empty seat), four in group B.
-    /// The product materializes groups only when each has at least two teams.
+    /// groups, and a Ready stage with matches on a full heterogeneous grid (3 and 4).
+    /// Materialize requires every group to hold exactly its declared capacity.
     /// </summary>
     public static async Task BuildGroupsManualPlacementAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
@@ -68,7 +68,13 @@ internal static class DraftSeeds
         await draw.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await draw.UsePotDrawRulesAsync(4, cancellationToken).ConfigureAwait(false);
 
-        var match = await GroupsTwoByFourAsync(context, "Placement groupes — match", cancellationToken).ConfigureAwait(false);
+        var match = await DraftAsync(
+                context,
+                "Placement groupes — match",
+                8,
+                StructureIntent.Groups([3, 4], "Phase de groupes"),
+                cancellationToken)
+            .ConfigureAwait(false);
         await match.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await match.PlaceInGroupAsync(0, ..3, cancellationToken).ConfigureAwait(false);
         await match.PlaceInGroupAsync(1, 3..7, cancellationToken).ConfigureAwait(false);

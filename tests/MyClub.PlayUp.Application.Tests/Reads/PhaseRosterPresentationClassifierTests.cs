@@ -159,6 +159,7 @@ public sealed class PhaseRosterPresentationClassifierTests
         competition.AddStage(groups.Id, _clock);
         _ = groups.AddGroup("A", _clock);
         _ = groups.AddGroup("B", _clock);
+        groups.SetPlacesPerGroup(2);
         groups.AddMatchday(1, _clock);
 
         var champ = Stage.Create(competition.Id, new StageName("Championnat"), SampleRegulations.Standard(), _clock);

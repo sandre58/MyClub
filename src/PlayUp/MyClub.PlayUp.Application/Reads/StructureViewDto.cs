@@ -256,7 +256,11 @@ public sealed record StructureReadinessDto(
 /// <param name="AffectationPreviewNames">Display names for Affectation authoring.</param>
 /// <param name="AffectationIneligibleCount">Affectation authoring entries that are no longer Active.</param>
 /// <param name="IsRootComposition">True when the phase has no inbound Qualif/Prog feeds.</param>
-/// <param name="PlacesPerGroup">Groups form fact: places per group (SoT for Places N). Independent of Draw <paramref name="NumberOfPots"/>.</param>
+/// <param name="PlacesPerGroup">
+/// Transitional Groups projection: shared capacity when every group has the same value; otherwise <see langword="null"/>.
+/// Independent of Draw <paramref name="NumberOfPots"/>. Removed after the Web SPA reads per-group capacity.
+/// </param>
+/// <param name="GroupCapacities">Per-group declared capacities in group order. Null when the stage has no groups.</param>
 /// <param name="DefaultTieFormat">Stage regulation TieFormat (AddRound copy source); null when unset.</param>
 /// <param name="DrawExecutionBadge">Topology execution badge when DrawRules engaged; null otherwise.</param>
 /// <param name="Materialize">Workspace materialize capability (null when the format has no Materialize command).</param>
@@ -353,6 +357,7 @@ public sealed record StructureStageHubSummaryDto(
     int AffectationIneligibleCount = 0,
     bool IsRootComposition = true,
     int? PlacesPerGroup = null,
+    IReadOnlyList<int>? GroupCapacities = null,
     StructureTieFormatSummaryDto? DefaultTieFormat = null,
     StructureDrawExecutionBadge? DrawExecutionBadge = null,
     StructureMaterializeDto? Materialize = null,

@@ -186,11 +186,30 @@ internal static class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 var group = await executor
-                    .AddStageGroupAsync(new StageId(stageId), request?.Name, cancellationToken)
+                    .AddStageGroupAsync(new StageId(stageId), request?.Name, request?.Capacity, cancellationToken)
                     .ConfigureAwait(false);
                 return Results.Created(
                     $"/stages/{stageId}/groups/{group.Id.Value}",
-                    new AddStageGroupResponse(group.Id.Value, group.Name));
+                    new AddStageGroupResponse(group.Id.Value, group.Name, group.Capacity));
+            });
+
+        app.MapPut(
+            "/stages/{stageId:guid}/groups/{groupId:guid}/capacity",
+            async (
+                Guid stageId,
+                Guid groupId,
+                SetGroupCapacityRequest request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
+            {
+                await executor
+                    .SetGroupCapacityAsync(
+                        new StageId(stageId),
+                        new GroupId(groupId),
+                        request.Capacity,
+                        cancellationToken)
+                    .ConfigureAwait(false);
+                return Results.NoContent();
             });
 
         app.MapPut(

@@ -17,8 +17,14 @@ public static class AddStageGroup
 {
     /// <summary>
     /// Adds a group. When <paramref name="name"/> is null/blank, uses A, B, … labels.
+    /// When <paramref name="capacity"/> is omitted, reuses the shared capacity of existing groups.
     /// </summary>
-    public static Group Execute(Stage stage, Competition competition, string? name, IClock clock)
+    public static Group Execute(
+        Stage stage,
+        Competition competition,
+        string? name,
+        IClock clock,
+        int? capacity = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -29,7 +35,9 @@ public static class AddStageGroup
         var resolved = string.IsNullOrWhiteSpace(name)
             ? DefaultGroupLabel(stage.Groups.Count)
             : name.Trim();
-        return stage.AddGroup(resolved, clock);
+        return capacity is { } explicitCapacity
+            ? stage.AddGroup(resolved, explicitCapacity, clock)
+            : stage.AddGroup(resolved, clock);
     }
 
     private static string DefaultGroupLabel(int index) =>

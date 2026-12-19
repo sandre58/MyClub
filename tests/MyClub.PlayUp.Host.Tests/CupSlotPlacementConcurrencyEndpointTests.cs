@@ -250,13 +250,13 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedReadyGroupsAsync(factory);
         using var client = factory.CreateClient();
-        var next = new[] { seed.Entries[0], seed.Entries[1], seed.Entries[4] };
+        var next = new[] { seed.Entries[0], seed.Entries[1], seed.Entries[6] };
 
         var responses = await OverlapOnCompetitionLockAsync(
             seed.CompetitionId,
             () => client.PutAsJsonAsync(
                 MembershipPath(seed.StageId, seed.GroupId),
-                new SetGroupEntriesRequest(next, [seed.Entries[0], seed.Entries[1]]),
+                new SetGroupEntriesRequest(next, [seed.Entries[0], seed.Entries[1], seed.Entries[2]]),
                 HostJson.Options),
             () => client.PostAsync(MaterializePath(seed.StageId), content: null));
         var outcomes = await ReadAsync(responses);
@@ -435,15 +435,17 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
     private async Task<GroupSeed> SeedReadyGroupsAsync(PlayUpWebApplicationFactory factory)
     {
         var competition = CreateCompetition.Execute("A10-groups", _clock);
-        var entries = Enumerable.Range(0, 5)
+        var entries = Enumerable.Range(0, 7)
             .Select(index => AddEntry.Execute(competition, $"G{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
         stage.ReplaceAffectationAuthoring(entries, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[1]);
-        stage.AssignEntryToGroup(stage.Groups[1].Id, entries[2]);
+        stage.AssignEntryToGroup(stage.Groups[0].Id, entries[2]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, entries[3]);
+        stage.AssignEntryToGroup(stage.Groups[1].Id, entries[4]);
+        stage.AssignEntryToGroup(stage.Groups[1].Id, entries[5]);
         stage.Prepare(_clock);
         await SaveAsync(factory, competition, stage, matches: null);
         return new GroupSeed(

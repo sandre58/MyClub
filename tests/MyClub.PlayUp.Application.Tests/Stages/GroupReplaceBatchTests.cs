@@ -45,7 +45,7 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(places: 4, entryCount: 4);
         var group = stage.Groups[0];
-        stage.SetPlacesPerGroup(null);
+        stage.SetPlacesPerGroup(3);
         stage.AssignEntryToGroup(group.Id, ids[0]);
         stage.AssignEntryToGroup(group.Id, ids[1]);
         stage.AssignEntryToGroup(group.Id, ids[2]);
@@ -387,16 +387,14 @@ public sealed class GroupReplaceBatchTests
     }
 
     [Fact]
-    public void Batch_refuses_when_places_per_group_is_absent()
+    public void Batch_uses_the_declared_group_capacity()
     {
         var (competition, stage, ids) = Groups(places: 2, entryCount: 1);
-        stage.SetPlacesPerGroup(null);
 
-        var act = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
+        AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
 
-        act.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
-        stage.Groups[0].EntryIds.Should().BeEmpty();
+        stage.Groups[0].Capacity.Should().Be(2);
+        stage.Groups[0].EntryIds.Should().Equal(ids);
     }
 
     [Fact]
@@ -406,13 +404,6 @@ public sealed class GroupReplaceBatchTests
         var setter = () => stage.SetPlacesPerGroup(0);
         setter.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
 
-        SetPlacesPerGroup(stage, 0);
-        var zero = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
-        zero.Should().Throw<ApplicationFailureException>()
-            .Which.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
-        stage.Groups[0].EntryIds.Should().BeEmpty();
-
-        SetPlacesPerGroup(stage, null);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
         var running = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
@@ -456,11 +447,6 @@ public sealed class GroupReplaceBatchTests
             [match]);
         refused.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
     }
-
-    private static void SetPlacesPerGroup(Stage stage, int? places) =>
-        typeof(Stage).GetProperty(nameof(Stage.PlacesPerGroup))!
-            .GetSetMethod(nonPublic: true)!
-            .Invoke(stage, [places]);
 
     private static SchematicCaseDto Seat(
         Stage stage,

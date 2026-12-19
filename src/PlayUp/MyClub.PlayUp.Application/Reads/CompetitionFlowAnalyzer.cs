@@ -209,7 +209,7 @@ public static class CompetitionFlowAnalyzer
                 continue;
             }
 
-            if (capacity is { } sourcePlaces && outbound > sourcePlaces)
+            if (HasPerGroupOverExtraction(stage) || (capacity is { } sourcePlaces && outbound > sourcePlaces))
             {
                 diagnostics.Add(new CompetitionFlowDiagnostic(OverExtraction, stage.Id.Value));
             }
@@ -236,6 +236,49 @@ public static class CompetitionFlowAnalyzer
         AppendSameGroupPairWarnings(stages, diagnostics);
         return diagnostics;
     }
+
+    /// <summary>
+    /// True when a qualification path extracts a rank that a targeted group cannot hold.
+    /// </summary>
+    private static bool HasPerGroupOverExtraction(Stage stage)
+    {
+        if (stage.Groups.Count == 0 || stage.Regulation.QualificationRules is not { } qualification)
+        {
+            return false;
+        }
+
+        foreach (var path in qualification.Paths)
+        {
+            var highestRank = HighestSelectedRank(path.Selection);
+            if (path.Source.GroupId is { } groupId)
+            {
+                var group = stage.FindGroup(groupId);
+                if (group is not null && highestRank > group.Capacity)
+                {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if (path.Source.Scope == RankingScope.AcrossGroups
+                && path.Source.AcrossGroupsPosition is { } position
+                && !stage.Groups.Any(group => group.Capacity >= position))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int HighestSelectedRank(QualificationSelection selection) =>
+        selection.Mode switch
+        {
+            SelectionMode.Range => selection.EndValue ?? selection.Value,
+            SelectionMode.Top or SelectionMode.Bottom => selection.Value,
+            _ => selection.Value
+        };
 
     /// <summary>
     /// Non-blocking warning when two ranks from the same group land on one Swiss pair.

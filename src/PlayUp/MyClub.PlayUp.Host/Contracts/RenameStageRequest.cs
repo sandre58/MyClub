@@ -19,10 +19,15 @@ public sealed record AddStageMatchdayResponse(Guid MatchdayId, int Number);
 
 /// <summary>HTTP body for adding a group.</summary>
 /// <param name="Name">Optional group name; A/B/… when omitted.</param>
-public sealed record AddStageGroupRequest(string? Name = null);
+/// <param name="Capacity">Declared seat capacity (≥ 2). When omitted, reuses the shared capacity of existing groups.</param>
+public sealed record AddStageGroupRequest(string? Name = null, int? Capacity = null);
 
 /// <summary>HTTP response after adding a group.</summary>
-public sealed record AddStageGroupResponse(Guid GroupId, string Name);
+public sealed record AddStageGroupResponse(Guid GroupId, string Name, int Capacity);
+
+/// <summary>HTTP body for changing one group's declared capacity.</summary>
+/// <param name="Capacity">New capacity (≥ 2).</param>
+public sealed record SetGroupCapacityRequest(int Capacity);
 
 /// <summary>HTTP body for match generation format.</summary>
 /// <param name="Format">SingleRoundRobin | DoubleRoundRobin.</param>

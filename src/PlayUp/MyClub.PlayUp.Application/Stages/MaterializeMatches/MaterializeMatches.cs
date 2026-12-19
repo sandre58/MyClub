@@ -234,10 +234,10 @@ public static class MaterializeMatches
         var perGroupRounds = new List<IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>>>();
         foreach (var group in stage.Groups)
         {
-            if (group.EntryIds.Count < 2)
+            if (group.EntryIds.Count != group.Capacity)
             {
                 throw new ApplicationFailureException(
-                    $"Group '{group.Name}' needs at least two assigned entries before materialization (apply the Group draw first).",
+                    $"Group '{group.Name}' needs exactly {group.Capacity} assigned entries before materialization.",
                     ApplicationErrorCodes.MaterializationFailure);
             }
 

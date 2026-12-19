@@ -46,10 +46,12 @@ public sealed record StageOverviewDto(
 /// <param name="Id">Group identity.</param>
 /// <param name="Name">Group display name.</param>
 /// <param name="EntryIds">Entries currently assigned to the group.</param>
+/// <param name="Capacity">Declared seat capacity of the group.</param>
 public sealed record StageGroupOverviewDto(
     Guid Id,
     string Name,
-    IReadOnlyList<Guid> EntryIds);
+    IReadOnlyList<Guid> EntryIds,
+    int Capacity);
 
 /// <summary>
 /// Structural Cup confrontation potential (PairKey P1… = SlotA ↔ SlotB).

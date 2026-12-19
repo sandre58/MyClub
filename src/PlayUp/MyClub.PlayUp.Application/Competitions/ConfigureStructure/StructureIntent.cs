@@ -25,6 +25,7 @@ public sealed class StructureIntent
         string stageName,
         int groupCount,
         int participantsPerGroup,
+        IReadOnlyList<int> groupCapacities,
         int bracketSize,
         MatchGenerationFormat matchGenerationFormat,
         int swissRoundCount,
@@ -37,6 +38,7 @@ public sealed class StructureIntent
         StageName = stageName;
         GroupCount = groupCount;
         ParticipantsPerGroup = participantsPerGroup;
+        GroupCapacities = groupCapacities;
         BracketSize = bracketSize;
         MatchGenerationFormat = matchGenerationFormat;
         SwissRoundCount = swissRoundCount;
@@ -55,8 +57,15 @@ public sealed class StructureIntent
     /// <summary>Gets group count (Groups only).</summary>
     public int GroupCount { get; }
 
-    /// <summary>Gets places per group (Groups only) — maps to Stage.PlacesPerGroup.</summary>
+    /// <summary>
+    /// Gets the uniform places-per-group shortcut (Groups only). Zero when capacities are heterogeneous.
+    /// </summary>
     public int ParticipantsPerGroup { get; }
+
+    /// <summary>
+    /// Gets per-group declared capacities (Groups only). Empty for other formats.
+    /// </summary>
+    public IReadOnlyList<int> GroupCapacities { get; }
 
     /// <summary>Gets cup bracket size — power of two (Cup only).</summary>
     public int BracketSize { get; }
@@ -102,6 +111,7 @@ public sealed class StructureIntent
                 NormalizeStageName(stageName, "Championnat"),
                 groupCount: 0,
                 participantsPerGroup: 0,
+                groupCapacities: [],
                 bracketSize: 0,
                 matchGenerationFormat,
                 swissRoundCount: 0,
@@ -110,13 +120,12 @@ public sealed class StructureIntent
                 thirdPlaceEnabled: false);
 
     /// <summary>
-    /// Builds a groups intent (empty groups + technical initial matchday + PlacesPerGroup form fact).
+    /// Builds a groups intent (empty groups + technical initial matchday + per-group capacity).
     /// Does not seed DrawRules — draw remains an optional post-birth mechanism.
     /// </summary>
     /// <param name="groupCount">Number of groups (≥ 2).</param>
     /// <param name="participantsPerGroup">
-    /// Places per group (≥ 2) — stored as <c>Stage.PlacesPerGroup</c>.
-    /// Does not seed DrawRules / PotRules — draw remains an optional post-birth mechanism.
+    /// Uniform places per group (≥ 2). Does not seed DrawRules / PotRules.
     /// </param>
     /// <param name="stageName">Optional stage name.</param>
     /// <param name="matchGenerationFormat">Single or double round-robin (default single).</param>
@@ -125,8 +134,78 @@ public sealed class StructureIntent
         int groupCount,
         int participantsPerGroup,
         string? stageName = null,
-        MatchGenerationFormat matchGenerationFormat = MatchGenerationFormat.SingleRoundRobin) =>
-        groupCount < 2 ? throw new ApplicationFailureException("Groups format requires at least two groups.", ApplicationErrorCodes.InvalidStructureIntent) : participantsPerGroup < 2 ? throw new ApplicationFailureException("Groups format requires at least two places per group.", ApplicationErrorCodes.InvalidStructureIntent) : !Enum.IsDefined(matchGenerationFormat) ? throw new ApplicationFailureException($"Unknown match generation format '{matchGenerationFormat}'.", ApplicationErrorCodes.InvalidStructureIntent) : new StructureIntent(StructureFormatKind.Groups, NormalizeStageName(stageName, "Phase de groupes"), groupCount, participantsPerGroup, bracketSize: 0, matchGenerationFormat, swissRoundCount: 0, firstRoundConfrontations: null, cupRoundCount: null, thirdPlaceEnabled: false);
+        MatchGenerationFormat matchGenerationFormat = MatchGenerationFormat.SingleRoundRobin)
+    {
+        if (groupCount < 2)
+        {
+            throw new ApplicationFailureException(
+                "Groups format requires at least two groups.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (participantsPerGroup < 2)
+        {
+            throw new ApplicationFailureException(
+                "Groups format requires at least two places per group.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        return Groups(
+            [.. Enumerable.Repeat(participantsPerGroup, groupCount)],
+            stageName,
+            matchGenerationFormat);
+    }
+
+    /// <summary>
+    /// Builds a groups intent with an explicit capacity per group.
+    /// </summary>
+    /// <param name="groupCapacities">Capacity of each group (≥ 2 each). Length is the group count (≥ 2).</param>
+    /// <param name="stageName">Optional stage name.</param>
+    /// <param name="matchGenerationFormat">Single or double round-robin (default single).</param>
+    /// <returns>Validated intent.</returns>
+    public static StructureIntent Groups(
+        IReadOnlyList<int> groupCapacities,
+        string? stageName = null,
+        MatchGenerationFormat matchGenerationFormat = MatchGenerationFormat.SingleRoundRobin)
+    {
+        ArgumentNullException.ThrowIfNull(groupCapacities);
+
+        if (groupCapacities.Count < 2)
+        {
+            throw new ApplicationFailureException(
+                "Groups format requires at least two groups.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (groupCapacities.Any(capacity => capacity < 2))
+        {
+            throw new ApplicationFailureException(
+                "Groups format requires at least two places per group.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        if (!Enum.IsDefined(matchGenerationFormat))
+        {
+            throw new ApplicationFailureException(
+                $"Unknown match generation format '{matchGenerationFormat}'.",
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        var first = groupCapacities[0];
+        var uniform = groupCapacities.All(capacity => capacity == first) ? first : 0;
+        return new StructureIntent(
+            StructureFormatKind.Groups,
+            NormalizeStageName(stageName, "Phase de groupes"),
+            groupCapacities.Count,
+            uniform,
+            [.. groupCapacities],
+            bracketSize: 0,
+            matchGenerationFormat,
+            swissRoundCount: 0,
+            firstRoundConfrontations: null,
+            cupRoundCount: null,
+            thirdPlaceEnabled: false);
+    }
 
     /// <summary>
     /// Builds a cup intent. Bracket size must be a power of two (no bye matrix).
@@ -164,6 +243,7 @@ public sealed class StructureIntent
             NormalizeStageName(stageName, "Coupe"),
             groupCount: 0,
             participantsPerGroup: 0,
+            groupCapacities: [],
             bracketSize,
             MatchGenerationFormat.SingleRoundRobin,
             swissRoundCount: 0,
@@ -213,6 +293,7 @@ public sealed class StructureIntent
             NormalizeStageName(stageName, "Coupe"),
             groupCount: 0,
             participantsPerGroup: 0,
+            groupCapacities: [],
             bracketSize: firstRoundConfrontations * 2,
             MatchGenerationFormat.SingleRoundRobin,
             swissRoundCount: 0,
@@ -261,6 +342,7 @@ public sealed class StructureIntent
             NormalizeStageName(stageName, "Swiss"),
             groupCount: 0,
             participantsPerGroup: 0,
+            groupCapacities: [],
             bracketSize: 0,
             MatchGenerationFormat.SingleRoundRobin,
             roundCount,

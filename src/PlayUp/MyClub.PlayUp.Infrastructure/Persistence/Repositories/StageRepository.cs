@@ -248,7 +248,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         {
             StageLoadProfile.Summary => query,
             StageLoadProfile.Structure => query
-                .Include(candidate => candidate.Groups)
+                .Include(candidate => candidate.Groups.OrderBy(group => EF.Property<int>(group, "SortOrder")))
                 .Include(candidate => candidate.Rounds.OrderBy(round => EF.Property<int>(round, "SortOrder")))
                 .ThenInclude(round => round.Fixtures)
                 .Include(candidate => candidate.Matchdays)
@@ -259,7 +259,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .Include(candidate => candidate.FormPathResolutions)
                 .Include(candidate => candidate.GroupResolutionProvenances),
             StageLoadProfile.Full => query
-                .Include(candidate => candidate.Groups)
+                .Include(candidate => candidate.Groups.OrderBy(group => EF.Property<int>(group, "SortOrder")))
                 .Include(candidate => candidate.Rounds.OrderBy(round => EF.Property<int>(round, "SortOrder")))
                 .ThenInclude(round => round.Fixtures)
                 .Include(candidate => candidate.Matchdays)

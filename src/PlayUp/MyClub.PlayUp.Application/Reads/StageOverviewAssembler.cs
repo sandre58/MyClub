@@ -93,7 +93,8 @@ public static class StageOverviewAssembler
             .Select(group => new StageGroupOverviewDto(
                 group.Id.Value,
                 group.Name,
-                [.. group.EntryIds.Select(entryId => entryId.Value)]))
+                [.. group.EntryIds.Select(entryId => entryId.Value)],
+                group.Capacity))
             .ToArray();
 
         var drawBracketLaunchFacts =

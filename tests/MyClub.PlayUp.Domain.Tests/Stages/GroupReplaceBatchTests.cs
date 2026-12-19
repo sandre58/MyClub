@@ -75,16 +75,15 @@ public sealed class GroupReplaceBatchTests
     }
 
     [Fact]
-    public void Batch_refuses_when_places_per_group_is_absent()
+    public void Batch_uses_the_declared_group_capacity()
     {
         var stage = Groups(2);
         var ids = Composition(stage, 2);
-        stage.SetPlacesPerGroup(null);
 
-        var act = () => stage.AssignManualEntriesToGroup(stage.Groups[0].Id, [ids[0]]);
+        stage.AssignManualEntriesToGroup(stage.Groups[0].Id, [ids[0]]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
-        stage.Groups[0].EntryIds.Should().BeEmpty();
+        stage.Groups[0].Capacity.Should().Be(2);
+        stage.Groups[0].EntryIds.Should().Equal(ids[0]);
     }
 
     private Stage Groups(int places)

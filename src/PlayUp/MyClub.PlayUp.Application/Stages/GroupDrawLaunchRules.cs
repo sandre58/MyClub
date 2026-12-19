@@ -19,7 +19,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// An empty grid is allowed when pots and shape are valid. A full grid is not a refusal of this rule.
 /// <c>entriesBeingReleased</c> are treated as vacant, so a redo can test the grid it is about to free.
 /// Inbound seats must leave the same drawable count in every group, equal to <c>NumberOfPots</c> and to
-/// entries ÷ groups. When <c>NumberOfPots</c> equals <see cref="Stage.PlacesPerGroup"/>, any unresolved feed refuses.
+/// entries ÷ groups. When <c>NumberOfPots</c> equals the uniform group capacity, any unresolved feed refuses.
+/// Heterogeneous group capacities are refused until draw pots become degressive.
 /// </remarks>
 public static class GroupDrawLaunchRules
 {
@@ -42,7 +43,15 @@ public static class GroupDrawLaunchRules
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var compositionSet = composition.ToHashSet();
         var numberOfPots = stage.Regulation.DrawRules?.PotRules?.NumberOfPots;
-        var placesPerGroup = stage.PlacesPerGroup;
+        if (groups.Count > 0 && stage.UniformGroupCapacity is null)
+        {
+            return GroupDrawLaunchDecision.Deny(
+                ApplicationErrorCodes.DrawGroupShapeInvalid,
+                "The group shape cannot be drawn. Align the number of teams, groups, and pots before drawing.",
+                ["shape"]);
+        }
+
+        var placesPerGroup = stage.UniformGroupCapacity;
         var pendingByGroup = CountPending(stage, competitionStages, groups);
         var occupantsByGroup = groups.ToDictionary(
             group => group.Id, IReadOnlyList<EntryId> (group) =>

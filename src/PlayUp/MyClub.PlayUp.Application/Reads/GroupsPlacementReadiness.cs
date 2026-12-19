@@ -38,18 +38,21 @@ internal static class GroupsPlacementReadiness
         }
 
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
-        var validCounts = stage.Groups
-            .Select(group => CountValidGroupMembers(group, composition))
-            .ToArray();
-
-        if (stage.PlacesPerGroup is not { } placesPerGroup || placesPerGroup < 1)
+        var filled = 0;
+        var capacity = 0;
+        var blocks = false;
+        foreach (var group in stage.Groups)
         {
-            return (0, 0, validCounts.Any(valid => valid < 2));
+            var valid = CountValidGroupMembers(group, composition);
+            filled += Math.Min(valid, group.Capacity);
+            capacity += group.Capacity;
+            if (valid != group.Capacity)
+            {
+                blocks = true;
+            }
         }
 
-        var filled = validCounts.Sum(valid => Math.Min(valid, placesPerGroup));
-        var capacity = stage.Groups.Count * placesPerGroup;
-        return (filled, capacity, validCounts.Any(valid => valid != placesPerGroup));
+        return (filled, capacity, blocks);
     }
 
     private static int CountValidGroupMembers(Group group, HashSet<EntryId> composition) =>

@@ -96,7 +96,6 @@ internal static class StructureSkeleton
 
         stage.ClearCompositionEntries(clock);
         stage.ReplaceDrawRules(null, clock);
-        stage.SetPlacesPerGroup(null);
         stage.ClearCupShape();
         return impact;
     }
@@ -118,7 +117,7 @@ internal static class StructureSkeleton
                 BuildChampionship(stage, clock);
                 break;
             case StructureFormatKind.Groups:
-                BuildGroups(stage, intent.GroupCount, intent.ParticipantsPerGroup, clock);
+                BuildGroups(stage, intent.GroupCapacities, clock);
                 break;
             case StructureFormatKind.Cup:
                 EnsureCupIntentFitsEntryRules(entryRules, intent);
@@ -251,16 +250,15 @@ internal static class StructureSkeleton
         stage.ReplaceDrawRules(null, clock);
     }
 
-    private static void BuildGroups(Stage stage, int groupCount, int participantsPerGroup, IClock clock)
+    private static void BuildGroups(Stage stage, IReadOnlyList<int> groupCapacities, IClock clock)
     {
-        for (var index = 0; index < groupCount; index++)
+        for (var index = 0; index < groupCapacities.Count; index++)
         {
-            stage.AddGroup(GroupLabel(index), clock);
+            stage.AddGroup(GroupLabel(index), groupCapacities[index], clock);
         }
 
         // Technical initial match structure — not a product matchday-count contract.
         stage.AddMatchday(1, clock);
-        stage.SetPlacesPerGroup(participantsPerGroup);
         stage.ReplaceDrawRules(null, clock);
     }
 

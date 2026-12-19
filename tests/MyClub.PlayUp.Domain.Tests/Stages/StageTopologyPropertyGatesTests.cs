@@ -97,7 +97,8 @@ public sealed class StageTopologyPropertyGatesTests
 
         stage.SetPlacesPerGroup(4);
 
-        stage.PlacesPerGroup.Should().Be(4);
+        stage.UniformGroupCapacity.Should().Be(4);
+        stage.Groups[0].Capacity.Should().Be(4);
     }
 
     [Fact]
@@ -109,29 +110,6 @@ public sealed class StageTopologyPropertyGatesTests
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.PlacesPerGroupNotApplicable);
-    }
-
-    [Fact]
-    public void SetPlacesPerGroup_null_clears_without_groups()
-    {
-        var stage = Stage.Create(_competitionId, new StageName("Empty"), SampleRegulations.Standard(), _clock);
-
-        stage.SetPlacesPerGroup(null);
-
-        stage.PlacesPerGroup.Should().BeNull();
-    }
-
-    [Fact]
-    public void SetPlacesPerGroup_null_clears_after_groups_removed()
-    {
-        var stage = Stage.Create(_competitionId, new StageName("Poules"), SampleRegulations.Standard(), _clock);
-        var group = stage.AddGroup("A", _clock);
-        stage.SetPlacesPerGroup(3);
-        stage.RemoveGroup(group.Id, _clock);
-
-        stage.SetPlacesPerGroup(null);
-
-        stage.PlacesPerGroup.Should().BeNull();
     }
 
     [Fact]
