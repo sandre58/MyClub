@@ -12,7 +12,7 @@ Entry point for agents: [`AGENTS.md`](../../AGENTS.md).
 | [`architecture.mdc`](../../.cursor/rules/architecture.mdc) | Modular monolith boundaries, Host flow (`UseCaseExecutor`, Media via `MediaService`), tooling isolation, anti-patterns (no MediatR-style bus, no Platform layer without a trigger) |
 | [`workflow.mdc`](../../.cursor/rules/workflow.mdc) | Ask / Plan / Agent modes, Notion decisions, reference business cases |
 | [`general.mdc`](../../.cursor/rules/general.mdc) | Minimal diffs, no unjustified abstractions, Central Package Management |
-| [`documentation.mdc`](../../.cursor/rules/documentation.mdc) | Notion vs Git source of truth, English source comments |
+| [`documentation.mdc`](../../.cursor/rules/documentation.mdc) | Notion vs Git source of truth, GitHub Issues + Project task tracking, English source comments |
 | [`no-cargo-cult.mdc`](../../.cursor/rules/no-cargo-cult.mdc) | Require a real problem, alternatives, and a trade-off before a new pattern or library |
 
 ## Scoped product / tech

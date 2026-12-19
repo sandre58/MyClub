@@ -48,19 +48,19 @@ git config commit.template .gitmessage
 
 Product workflow (Intent → Reconciliation, Cursor Ask / Plan / Agent modes, reference business cases for important business phases) is documented in Notion — Forge _Workflow de développement_ (ecosystem SoT) and MyClub _Workflow de développement_ (roles / local links). Durable decisions live on Notion reference pages, not in Git. Agent behaviour: `.cursor/rules/workflow.mdc`. Do not add ADR Markdown under this repo.
 
-## Issues
+## Issues and task board
 
-Open **GitHub issues** in English with a professional tone.
+**GitHub Issues** on this repository and GitHub Project **[MyClub](https://github.com/users/sandre58/projects/9)** (#9) are the definitive task tracker (replacing Notion Tasks). Open issues in English with a professional tone.
 
 - Use a template from [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) (`bug.yml`, `task.yml`, or `feature.yml`) and fill only its fields (Bug: what happens, expected, steps; Task/Feature: goal, optional out of scope, acceptance criteria).
 - Set the issue **type** to `Bug`, `Task`, or `Feature`.
+- Add the issue to project **MyClub** (#9). Track progress with project **Status** (`Draft`, `Backlog`, `Todo`, `In Progress`, `In review`, `Done`, `Not planned`) — not status labels on the issue.
 - Add exactly one application label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo`.
 - Optional priority: `🔴 high` or `🟡 medium` (no priority label = low).
 - Optional `⚠️ sensitive` when the work needs the sensitive task process (see below).
 - Optional topic labels when helpful: `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
-- `🏷️ trial` during the GitHub trial period.
 - No application prefix in the title — optional `[Zone]` prefix only when it helps.
-- Keep issues lightweight (no project, milestone, or status labels). See `.cursor/rules/documentation.mdc` (GitHub issues) for agent rules.
+- Keep issue bodies lightweight (no Tracking block, no milestone). Agent and label rules: `.cursor/rules/documentation.mdc` (**GitHub issues and project**).
 
 Issues labeled **`⚠️ sensitive`** follow `.cursor/rules/workflow.mdc` (**Task levels & ⚠️ sensitive workflow**): full design, blind challenge, separate `go design` and `go implementation`, stronger verification, and draft pull requests only.
 

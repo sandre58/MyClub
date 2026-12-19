@@ -12,6 +12,7 @@ Contributor-facing documentation for **MyClub**. Product vision, detailed archit
 ## Canonical sources
 
 - **Code / CI / releases:** this GitHub repository
+- **Tasks / bugs:** [GitHub Issues](https://github.com/sandre58/MyClub/issues) and GitHub Project [MyClub](https://github.com/users/sandre58/projects/9) (#9) — see [CONTRIBUTING.md](../CONTRIBUTING.md) and `.cursor/rules/documentation.mdc`
 - **Vision / products / architecture / decisions:** Notion project *MyClub*
 - **Play'Up technical reference:** Notion *Architecture technique*
 - **Development workflow:** Notion Forge *Workflow de développement* (ecosystem SoT) and MyClub *Workflow de développement* (project application); includes reference business cases / Phase Contract for important business phases; Cursor summary in `.cursor/rules/workflow.mdc`

@@ -20,13 +20,13 @@ Pointers that are easy to miss from this page alone (existing rules and guides; 
 | MediatR-style dispatch, Platform layer | `architecture.mdc`, `no-cargo-cult.mdc` |
 | Organisation hotspots (Class A/B/C) | [`docs/audit/organization-hotspots.md`](docs/audit/organization-hotspots.md) |
 | Task levels, `⚠️ sensitive` workflow (design, blind challenge, `go design` / `go implementation`, draft PR only) | `workflow.mdc` — **Task levels & ⚠️ sensitive workflow** |
-| GitHub issue labels (application, priority, `⚠️ sensitive`, topics) | `documentation.mdc` — **GitHub issues** |
+| GitHub Issues + Project **MyClub** (#9), labels, project Status | `documentation.mdc` — **GitHub issues and project** |
 
 Media and DevRunner keep this coverage: dedicated `.mdc` files stay deferred.
 
 Before a PR, use the **Audit before PR** command (`.cursor/commands/audit-before-pr.md`) — align local checks with CI, especially `npm run build` for Play’Up web.
 
-Product and durable decisions: **Notion** reference pages (MyClub project). Tasks and bugs: **GitHub issues** — `documentation.mdc` (GitHub issues): English, templates, issue type, one application label, optional `🔴 high` / `🟡 medium` / `⚠️ sensitive`. **`⚠️ sensitive`** tasks: `workflow.mdc` (**Task levels & ⚠️ sensitive workflow**). Git contributor docs: `docs/guides/`, `CONTRIBUTING.md`.
+Product and durable decisions: **Notion** reference pages (MyClub project). **Tasks and bugs:** GitHub Issues + Project [MyClub](https://github.com/users/sandre58/projects/9) (#9) — see `documentation.mdc` (**GitHub issues and project**). **`⚠️ sensitive`** tasks: `workflow.mdc` (**Task levels & ⚠️ sensitive workflow**). Git contributor docs: `docs/guides/`, `CONTRIBUTING.md`.
 
 ## Cursor Cloud specific instructions
 
