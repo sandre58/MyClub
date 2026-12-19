@@ -33,17 +33,20 @@ alwaysApply: true
 - Pull request **titles and bodies** created or drafted for this repository → **English**, professional tone (clear, concise, no slang or casual asides). Align with `.github/PULL_REQUEST_TEMPLATE.md` when filling a description.
 - Product narratives in Notion may be French.
 
-## GitHub issues
+## GitHub issues and project (task tracking)
 
+- **Definitive task tracker:** [GitHub Issues](https://github.com/sandre58/MyClub/issues) on `sandre58/MyClub` plus GitHub Project **[MyClub](https://github.com/users/sandre58/projects/9)** (#9). Notion is not used for tasks or bugs.
+- Add new work to the **MyClub** project; track progress with the project **Status** field (not status labels on the issue).
+- **Status** values on project #9: `Draft`, `Backlog`, `Todo`, `In Progress`, `In review`, `Done`, `Not planned`.
+- Only Stéphane sets **Status** to `Done` or `Not planned`, closes issues, or merges pull requests — unless explicitly asked otherwise (`workflow.mdc`).
 - **Titles and bodies** → **English**, professional tone (same bar as pull requests).
 - Always open issues from a template in `.github/ISSUE_TEMPLATE/` (`bug.yml`, `task.yml`, `feature.yml`) and keep the light fields only:
   - **Bug** — What happens / Expected / Steps to reproduce.
   - **Task** and **Feature** — Goal / Out of scope (optional) / Acceptance criteria.
 - Set the GitHub issue **type**: `Bug`, `Task`, or `Feature` (matches the template).
-- Apply exactly one **application** label: `🏆 playup`, `🎨 design-system`, or `⚙️ repo`.
-- Optional **priority** label: `🔴 high` or `🟡 medium` (no priority label = low).
-- Optional **sensitivity** label: `⚠️ sensitive` (triggers the sensitive workflow in `workflow.mdc`).
-- Optional **topic** labels when helpful on tasks: `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
-- `🏷️ trial` during the GitHub trial period.
+- Use only these **10 permanent labels** (do not create, rename, or delete repo labels or issue templates without explicit human approval):
+  - **Apps:** `🏆 playup`, `🎨 design-system`, `⚙️ repo` — apply exactly one per issue.
+  - **Workflow & priority:** `⚠️ sensitive` (triggers `workflow.mdc`); `🔴 high` or `🟡 medium` (no priority label = low).
+  - **Topics (optional on tasks):** `🔧 ci`, `📝 docs`, `🔒 security`, `🧪 tests`.
 - **Title** — no application prefix (the label carries it); optional `[Zone]` prefix when it aids clarity (e.g. `[Structure] Allow groups of different sizes`).
-- Keep issues **lightweight**: no Tracking block, no status labels, no Project, no milestone.
+- Keep issue bodies **lightweight**: no Tracking block, no milestone; no extra status labels on the issue itself.
