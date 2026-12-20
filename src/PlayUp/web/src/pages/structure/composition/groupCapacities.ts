@@ -70,6 +70,62 @@ export function groupLetter(index: number): string {
   return index < 26 ? String.fromCharCode(65 + index) : `G${index + 1}`;
 }
 
+/** Spread between largest and smallest group capacity (`max − min`). */
+export function groupCapacitySpread(
+  capacities: readonly number[] | null | undefined,
+): number | null {
+  const min = minGroupCapacity(capacities);
+  const max = maxGroupCapacity(capacities);
+  if (min == null || max == null) {
+    return null;
+  }
+  return max - min;
+}
+
+/** True when every group size differs by at most one place (`max − min ≤ 1`). */
+export function isGroupCapacityBalanced(
+  capacities: readonly number[] | null | undefined,
+): boolean {
+  const spread = groupCapacitySpread(capacities);
+  return spread != null && spread <= 1;
+}
+
+/** True when `totalTeams` can be split across `groupCount` groups with at least 2 each. */
+export function canBalanceGroupCapacities(
+  totalTeams: number,
+  groupCount: number,
+): boolean {
+  if (groupCount < 2 || totalTeams < MINIMUM_GROUP_CAPACITY * groupCount) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Distributes `totalTeams` across `groupCount` groups as evenly as possible
+ * (larger sizes first), with at least 2 places per group.
+ */
+export function balancedGroupCapacities(
+  totalTeams: number,
+  groupCount: number,
+): number[] | null {
+  if (!canBalanceGroupCapacities(totalTeams, groupCount)) {
+    return null;
+  }
+  const base = Math.floor(totalTeams / groupCount);
+  const remainder = totalTeams % groupCount;
+  return Array.from({ length: groupCount }, (_, index) =>
+    index < remainder ? base + 1 : base,
+  );
+}
+
+export function hasSignificantGroupCapacitySpread(
+  capacities: readonly number[] | null | undefined,
+): boolean {
+  const spread = groupCapacitySpread(capacities);
+  return spread != null && spread >= 2;
+}
+
 export function resizeGroupCapacities(
   count: number,
   current: readonly number[],

@@ -204,6 +204,8 @@
     "heterogeneousGroupSizes": "Tailles différentes par groupe",
     "heterogeneousGroupSizesHint": "Définissez le nombre de places de chaque groupe. Chaque groupe a au moins 2 places.",
     "groupCapacity": "Places du groupe {{name}}",
+    "distributeGroupCapacitiesEvenly": "Répartir équitablement",
+    "groupCapacitySpreadWarning": "Les groupes ont des tailles très différentes (de {{min}} à {{max}} places). Vous pouvez continuer si cette répartition vous convient.",
     "capacitySaveSubmit": "Enregistrer",
     "capacityEditImpact": "Les capacités des groupes seront mises à jour. Les équipes déjà placées restent en place.",
     "bracketSize": "Taille du tableau",

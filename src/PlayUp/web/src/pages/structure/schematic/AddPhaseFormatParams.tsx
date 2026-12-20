@@ -6,12 +6,10 @@ import { SwitchPanel } from '@myclub/design-system';
 import { ToggleButtonGroup } from '@myclub/design-system';
 import { matchGenerationFormatLabel } from '../../../i18n/enumLabels';
 import type { MatchGenerationFormat } from '../../../types';
-import {
-  groupLetter,
-  resizeGroupCapacities,
-} from '../composition/groupCapacities';
+import { resizeGroupCapacities } from '../composition/groupCapacities';
 import type { SkeletonFormState } from './structureSkeletonForm';
 import { CupTreeFormatParams } from './CupTreeFormatParams';
+import { HeterogeneousGroupCapacitiesFields } from './HeterogeneousGroupCapacitiesFields';
 
 type Props = {
   state: SkeletonFormState;
@@ -151,37 +149,10 @@ export function AddPhaseFormatParams({
             switchLabel={t('structure.heterogeneousGroupSizes')}
           />
           {state.heterogeneousGroupSizes ? (
-            <div className="ds-form--inline">
-              {resizeGroupCapacities(
-                state.groupCount,
-                state.groupCapacities,
-                state.participantsPerGroup,
-              ).map((capacity, index) => {
-                const name = groupLetter(index);
-                return (
-                  <Field
-                    key={name}
-                    label={t('structure.groupCapacity', { name })}
-                    required
-                  >
-                    <InputNumber
-                      min={2}
-                      value={capacity}
-                      aria-label={t('structure.groupCapacity', { name })}
-                      onChange={(value) => {
-                        const next = resizeGroupCapacities(
-                          state.groupCount,
-                          state.groupCapacities,
-                          state.participantsPerGroup,
-                        );
-                        next[index] = value ?? 2;
-                        onChange({ ...state, groupCapacities: next });
-                      }}
-                    />
-                  </Field>
-                );
-              })}
-            </div>
+            <HeterogeneousGroupCapacitiesFields
+              state={state}
+              onChange={onChange}
+            />
           ) : null}
           {matchGeneration}
         </>

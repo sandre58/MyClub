@@ -204,6 +204,8 @@
     "heterogeneousGroupSizes": "Different sizes per group",
     "heterogeneousGroupSizesHint": "Set the number of places in each group. Each group has at least 2 places.",
     "groupCapacity": "Places in group {{name}}",
+    "distributeGroupCapacitiesEvenly": "Distribute evenly",
+    "groupCapacitySpreadWarning": "Groups have very different sizes (from {{min}} to {{max}} places). You can continue if this distribution works for you.",
     "capacitySaveSubmit": "Save",
     "capacityEditImpact": "Group capacities will be updated. Teams already placed stay in place.",
     "bracketSize": "Bracket size",

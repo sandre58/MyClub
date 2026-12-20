@@ -158,6 +158,33 @@ describe('EditSkeletonDialog group capacities', () => {
     expect(rebuildStageStructure).not.toHaveBeenCalled();
   });
 
+  it('does not block save when group capacity spread is 2 or more', async () => {
+    const user = userEvent.setup();
+    vi.mocked(setGroupCapacity).mockResolvedValue(undefined);
+    const onClose = renderDialog();
+
+    await user.click(
+      screen.getByRole('switch', { name: 'Tailles différentes par groupe' }),
+    );
+
+    const groupA = await screen.findByLabelText('Places du groupe A');
+    const groupB = screen.getByLabelText('Places du groupe B');
+    await user.clear(groupA);
+    await user.type(groupA, '6');
+    await user.clear(groupB);
+    await user.type(groupB, '3');
+
+    expect(
+      screen.getByText(/tailles très différentes \(de 3 à 6 places\)/i),
+    ).toBeInTheDocument();
+
+    const save = screen.getByRole('button', { name: 'Enregistrer' });
+    await waitFor(() => expect(save).toBeEnabled());
+    await user.click(save);
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
   it('refreshes the structure after a partial capacity save failure', async () => {
     const user = userEvent.setup();
     vi.mocked(setGroupCapacity)
