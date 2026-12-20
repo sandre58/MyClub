@@ -118,8 +118,8 @@ public sealed class DrawGenerationRequest
 
     /// <summary>
     /// Gets seats reserved by unresolved inbound feeds, keyed by group.
-    /// Missing keys count as zero reserved seats. Any positive count is refused:
-    /// a Group draw fills every declared seat and cannot leave a reserved place empty.
+    /// Missing keys count as zero reserved seats. Pot eligibility and drawable seat checks
+    /// use declared capacity minus reserved seats per group.
     /// </summary>
     public IReadOnlyDictionary<GroupId, int>? ReservedGroupSeats { get; }
 }

@@ -218,6 +218,7 @@ public static class GroupDrawLaunchRules
         Dictionary<GroupId, IReadOnlyList<EntryId>> occupantsByGroup,
         Dictionary<GroupId, int> pendingByGroup)
     {
+        // TryRefuseInbound runs first, so reserved is zero on the normal launch path.
         foreach (var group in groups)
         {
             var occupants = occupantsByGroup[group.Id].Count;

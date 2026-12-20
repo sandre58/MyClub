@@ -160,11 +160,6 @@ public static class DrawResolutionGenerator
                 throw Invalid("Reserved inbound seats exceed group capacity.");
             }
 
-            if (reservedSeats > 0)
-            {
-                throw Invalid("Group generation refuses reserved inbound seats.");
-            }
-
             drawableTotal += capacities[index] - reservedSeats;
         }
 
@@ -211,15 +206,17 @@ public static class DrawResolutionGenerator
             throw Invalid("PotMembership contains an entry outside the pool.");
         }
 
+        var drawableCapacities = DrawableCapacities(capacities, reserved, request.GroupTargets!);
         var capacityByGroup = CapacityByGroup(request.GroupTargets!, capacities);
+        var drawableByGroup = CapacityByGroup(request.GroupTargets!, drawableCapacities);
         for (var pot = 1; pot <= numberOfPots; pot++)
         {
             var potSize = pots.Count(pair => pair.Value == pot);
-            var eligible = capacities.Count(capacity => capacity >= pot);
+            var eligible = drawableCapacities.Count(capacity => capacity >= pot);
             if (potSize != eligible)
             {
                 throw Invalid(
-                    "Each pot must contain exactly as many entries as there are eligible groups.",
+                    "Each pot must contain exactly as many entries as there are drawable eligible groups.",
                     StageErrorCodes.DrawPotSizeMismatch);
             }
         }
@@ -245,7 +242,7 @@ public static class DrawResolutionGenerator
             }
 
             var pot = pots[fixedPlacement.EntryId];
-            if (capacityByGroup[fixedPlacement.GroupId] < pot)
+            if (drawableByGroup[fixedPlacement.GroupId] < pot)
             {
                 throw Invalid(
                     "Fixed group placements assign a pot to a group that cannot hold that rank.",
@@ -315,6 +312,20 @@ public static class DrawResolutionGenerator
         }
 
         return reserved;
+    }
+
+    private static int[] DrawableCapacities(
+        int[] declaredCapacities,
+        Dictionary<GroupId, int> reserved,
+        IReadOnlyList<GroupId> groupTargets)
+    {
+        var drawable = new int[groupTargets.Count];
+        for (var index = 0; index < groupTargets.Count; index++)
+        {
+            drawable[index] = declaredCapacities[index] - reserved[groupTargets[index]];
+        }
+
+        return drawable;
     }
 
     private static Dictionary<GroupId, int> CapacityByGroup(
@@ -483,8 +494,12 @@ public static class DrawResolutionGenerator
         // With MaxSameAssociationPerGroup: NoSolution is a real business outcome when Required-feasible
         // placements do not exist (do not pre-classify that case as Invalid).
         var groupTargets = request.GroupTargets!;
-        var capacities = CapacityByGroup(groupTargets, ResolveGroupCapacities(request));
+        var declaredCapacities = ResolveGroupCapacities(request);
+        var capacities = CapacityByGroup(groupTargets, declaredCapacities);
         var reserved = ResolveReservedSeats(request);
+        var drawableCapacities = CapacityByGroup(
+            groupTargets,
+            DrawableCapacities(declaredCapacities, reserved, groupTargets));
         var pots = request.PotMembership!.Pots;
         var maxSameAssociation = ResolveMaxSameAssociation(request.Constraints);
         var associationMap = request.ConstraintContext.AssociationMap;
@@ -512,11 +527,30 @@ public static class DrawResolutionGenerator
             }
         }
 
-        var remaining = Shuffle(
+        var remaining = ShuffleRemainingByDescendingPot(
             [.. request.Entries.Where(e => !usedEntries.Contains(e))],
+            pots,
             request.RandomSource);
 
-        return !TryAssignGroups(remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacities, reserved, groupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
+        if (!TryAssignGroups(
+                remaining,
+                placements,
+                occupiedPots,
+                counts,
+                associationCounts,
+                pots,
+                associationMap,
+                maxSameAssociation,
+                capacities,
+                drawableCapacities,
+                reserved,
+                groupTargets,
+                request.RandomSource))
+        {
+            return DrawGenerationResult.NoSolution();
+        }
+
+        return DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
     }
 
     private static bool TryAssignGroups(
@@ -529,6 +563,7 @@ public static class DrawResolutionGenerator
         IReadOnlyDictionary<EntryId, AssociationId>? associationMap,
         int? maxSameAssociation,
         IReadOnlyDictionary<GroupId, int> capacities,
+        IReadOnlyDictionary<GroupId, int> drawableCapacities,
         IReadOnlyDictionary<GroupId, int> reserved,
         IReadOnlyList<GroupId> groupTargets,
         IRandomSource random)
@@ -545,7 +580,7 @@ public static class DrawResolutionGenerator
             [
                 .. groupTargets
                     .Where(g =>
-                        capacities[g] >= pot
+                        drawableCapacities[g] >= pot
                         && counts[g] + reserved[g] < capacities[g]
                         && !occupiedPots[g].Contains(pot)
                         && IsAssociationAllowed(associationCounts[g], associationId, maxSameAssociation))
@@ -573,6 +608,7 @@ public static class DrawResolutionGenerator
                     associationMap,
                     maxSameAssociation,
                     capacities,
+                    drawableCapacities,
                     reserved,
                     groupTargets,
                     random))
@@ -633,6 +669,20 @@ public static class DrawResolutionGenerator
         }
 
         return items;
+    }
+
+    private static List<EntryId> ShuffleRemainingByDescendingPot(
+        List<EntryId> remaining,
+        IReadOnlyDictionary<EntryId, int> pots,
+        IRandomSource random)
+    {
+        List<EntryId> ordered = [];
+        foreach (var pot in pots.Values.Distinct().OrderByDescending(pot => pot))
+        {
+            ordered.AddRange(Shuffle([.. remaining.Where(entry => pots[entry] == pot)], random));
+        }
+
+        return ordered;
     }
 
     private static DomainException Invalid(string message, string? code = null) =>

@@ -398,15 +398,17 @@ public sealed class DrawResolutionGeneratorTests
     }
 
     [Fact]
-    public void Group_reserved_inbound_seats_are_refused()
+    public void Group_reserved_inbound_seats_use_drawable_capacities_for_pots_and_limits()
     {
-        var entries = NewEntries(11);
         var groups = NewGroups(3);
         var capacities = new[] { 4, 4, 3 };
-        var pots = DegressivePots(entries, capacities);
-        var reserved = new Dictionary<GroupId, int> { [groups[0]] = 1 };
+        var drawable = new[] { 3, 4, 3 };
+        var entries = NewEntries(10);
+        var pots = DegressivePots(entries, drawable);
+        var reserved = groups.ToDictionary(group => group, _ => 0);
+        reserved[groups[0]] = 1;
 
-        var fullPool = () => DrawResolutionGenerator.Generate(
+        var result = DrawResolutionGenerator.Generate(
             GroupRequest(
                 entries,
                 groups,
@@ -416,21 +418,39 @@ public sealed class DrawResolutionGeneratorTests
                 seed: 8,
                 groupCapacities: capacities,
                 reservedGroupSeats: reserved));
-        fullPool.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
 
-        var reducedEntries = entries.Take(10).ToArray();
-        var reducedPots = reducedEntries.ToDictionary(entry => entry, entry => pots[entry]);
-        var reducedPool = () => DrawResolutionGenerator.Generate(
+        result.IsResolved.Should().BeTrue();
+        foreach (var groupId in groups)
+        {
+            var index = Array.IndexOf(groups, groupId);
+            var placed = result.Resolution!.GroupResults.Count(placement => placement.GroupId.Equals(groupId));
+            placed.Should().Be(drawable[index]);
+            (placed + reserved[groupId]).Should().BeLessThanOrEqualTo(capacities[index]);
+        }
+    }
+
+    [Fact]
+    public void Group_reserved_inbound_seats_reject_mismatched_pot_pool()
+    {
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 3 };
+        var entries = NewEntries(11);
+        var pots = DegressivePots(entries, capacities);
+        var reserved = groups.ToDictionary(group => group, _ => 0);
+        reserved[groups[0]] = 1;
+
+        var act = () => DrawResolutionGenerator.Generate(
             GroupRequest(
-                reducedEntries,
+                entries,
                 groups,
-                reducedPots,
+                pots,
                 4,
                 [],
                 seed: 8,
                 groupCapacities: capacities,
                 reservedGroupSeats: reserved));
-        reducedPool.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
     }
 
     [Fact]
