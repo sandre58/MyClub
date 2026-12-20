@@ -398,7 +398,6 @@ export function EditSkeletonDialog({
   });
   const capacityOnlyEdit =
     format === 'Groups' &&
-    dirty &&
     skeleton.groupCount === baseline.groupCount &&
     skeleton.matchGenerationFormat === baseline.matchGenerationFormat;
 
@@ -446,6 +445,9 @@ export function EditSkeletonDialog({
         );
       }
       onClose();
+      scheduleStructureRefresh(queryClient, data.competitionId, ['graph']);
+    },
+    onError: () => {
       scheduleStructureRefresh(queryClient, data.competitionId, ['graph']);
     },
   });
@@ -596,7 +598,6 @@ function skeletonFormEqual(
     a.format === b.format &&
     a.groupCount === b.groupCount &&
     a.participantsPerGroup === b.participantsPerGroup &&
-    a.heterogeneousGroupSizes === b.heterogeneousGroupSizes &&
     skeletonCapacitiesEqual(a, b) &&
     a.bracketSize === b.bracketSize &&
     a.swissRoundCount === b.swissRoundCount &&
