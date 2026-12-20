@@ -34,10 +34,16 @@ public sealed record CompetitionRecipe
     public int? GroupCount { get; init; }
 
     /// <summary>
-    /// Gets structural places per group (Groups) — form fact for Places N (= groupCount × placesPerGroup).
-    /// Independent of DrawRules.
+    /// Gets structural places per group (Groups) when every group has the same capacity.
+    /// Independent of DrawRules. Ignored when <see cref="GroupCapacities"/> is set.
     /// </summary>
     public int? PlacesPerGroup { get; init; }
+
+    /// <summary>
+    /// Gets per-group declared capacities (Groups). Each value ≥ 2. Length is the group count.
+    /// When set, Places N is the sum of these capacities.
+    /// </summary>
+    public IReadOnlyList<int>? GroupCapacities { get; init; }
 
     /// <summary>Gets cup bracket size (Cup, power of two).</summary>
     public int? BracketSize { get; init; }

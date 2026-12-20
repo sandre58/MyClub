@@ -1270,7 +1270,9 @@ describe('PhaseSchematic', () => {
     );
     const card = container.querySelector('.regulation-schematic__card');
     expect(card).not.toBeNull();
-    expect(card!.querySelector('.regulation-schematic__card-feed')).toBeNull();
+    expect(
+      card!.querySelector('.regulation-schematic__card-feed'),
+    ).toHaveTextContent('0/2');
     expect(screen.getByText('Groupe A')).toBeInTheDocument();
     expect(screen.getByText(/Vainqueur · Match #1/)).toBeInTheDocument();
     expect(card!.querySelectorAll('.schematic-slot--empty')).toHaveLength(1);

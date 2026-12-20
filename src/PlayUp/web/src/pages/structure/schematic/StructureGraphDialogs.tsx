@@ -1,12 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   addCompetitionStage,
+  fetchStageOverview,
   insertCompetitionStage,
   rebuildStageStructure,
   removeCompetitionStage,
   replaceCupShape,
+  setGroupCapacity,
 } from '../../../api';
 import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
@@ -44,7 +46,9 @@ import { StructureProgressionDialog } from '../intents/StructureProgressionDialo
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
 import {
   defaultSkeletonForm,
+  skeletonCapacitiesEqual,
   skeletonFromStage,
+  skeletonGroupCapacities,
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
@@ -387,19 +391,53 @@ export function EditSkeletonDialog({
 
   const cupShapeEdit = stage.cupShape != null && stage.matchCount === 0;
   const cupLegacyWithoutTreeEdit = format === 'Cup' && stage.cupShape == null;
+  const overviewQuery = useQuery({
+    queryKey: queryKeys.stages.detail(stage.stageId),
+    queryFn: () => fetchStageOverview(stage.stageId),
+    enabled: open && format === 'Groups',
+  });
+  const capacityOnlyEdit =
+    format === 'Groups' &&
+    dirty &&
+    skeleton.groupCount === baseline.groupCount &&
+    skeleton.matchGenerationFormat === baseline.matchGenerationFormat;
 
   const mutation = useMutation({
-    mutationFn: () =>
-      cupShapeEdit
-        ? replaceCupShape(stage.stageId, {
-            roundCount: skeleton.cupRoundCount,
-            thirdPlace: skeleton.thirdPlace,
-          }).then(() => null)
-        : rebuildStageStructure(stage.stageId, {
+    mutationFn: async () => {
+      if (cupShapeEdit) {
+        await replaceCupShape(stage.stageId, {
+          roundCount: skeleton.cupRoundCount,
+          thirdPlace: skeleton.thirdPlace,
+        });
+        return null;
+      }
+      if (capacityOnlyEdit) {
+        const overview =
+          overviewQuery.data ?? (await fetchStageOverview(stage.stageId));
+        const groups = overview.groups ?? [];
+        const next = skeletonGroupCapacities(skeleton);
+        if (groups.length !== next.length) {
+          return rebuildStageStructure(stage.stageId, {
             format: skeleton.format,
             stageName: null,
             ...skeletonPayload(skeleton),
-          }),
+          });
+        }
+        for (let index = 0; index < groups.length; index += 1) {
+          const group = groups[index]!;
+          const capacity = next[index]!;
+          if (group.capacity !== capacity) {
+            await setGroupCapacity(stage.stageId, group.id, capacity);
+          }
+        }
+        return null;
+      }
+      return rebuildStageStructure(stage.stageId, {
+        format: skeleton.format,
+        stageName: null,
+        ...skeletonPayload(skeleton),
+      });
+    },
     onSuccess: (response) => {
       if (response) {
         queryClient.setQueryData(
@@ -414,7 +452,9 @@ export function EditSkeletonDialog({
 
   useClearMutationsOnOpen(open, mutation);
 
-  const canSubmit = skeletonStepValid(skeleton);
+  const canSubmit =
+    skeletonStepValid(skeleton) &&
+    (!capacityOnlyEdit || overviewQuery.isSuccess || overviewQuery.isError);
 
   function requestClose() {
     requestDiscardClose(mutation.isPending);
@@ -454,8 +494,12 @@ export function EditSkeletonDialog({
             >
               {mutation.isPending ? (
                 <PendingLabel>{t('structure.configuring')}</PendingLabel>
-              ) : cupShapeEdit ? (
-                t('cupShape.saveSubmit')
+              ) : cupShapeEdit || capacityOnlyEdit ? (
+                t(
+                  capacityOnlyEdit
+                    ? 'structure.capacitySaveSubmit'
+                    : 'cupShape.saveSubmit',
+                )
               ) : (
                 <>
                   <StructureIcon size="sm" />
@@ -523,7 +567,9 @@ export function EditSkeletonDialog({
           <Alert tone="warning" role="status">
             {cupShapeEdit
               ? t('cupShape.editImpact')
-              : t('structure.rebuildImpact')}
+              : capacityOnlyEdit
+                ? t('structure.capacityEditImpact')
+                : t('structure.rebuildImpact')}
           </Alert>
         </form>
       </Dialog>
@@ -550,6 +596,8 @@ function skeletonFormEqual(
     a.format === b.format &&
     a.groupCount === b.groupCount &&
     a.participantsPerGroup === b.participantsPerGroup &&
+    a.heterogeneousGroupSizes === b.heterogeneousGroupSizes &&
+    skeletonCapacitiesEqual(a, b) &&
     a.bracketSize === b.bracketSize &&
     a.swissRoundCount === b.swissRoundCount &&
     a.matchGenerationFormat === b.matchGenerationFormat &&

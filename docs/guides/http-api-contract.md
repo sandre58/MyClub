@@ -407,7 +407,7 @@ Creates the primary skeleton (first time) or **explicitly rebuilds** it (clears 
 | :--- | :--- |
 | `format` | `Championship` \| `Groups` \| `Cup` \| `Swiss` (case-insensitive) |
 | `groupCount` / `participantsPerGroup` | Uniform Groups birth. `participantsPerGroup` is copied onto every group as `Group.Capacity`. |
-| `groupCapacities` | Optional Groups birth list (`int[]`, each ≥ 2). Length is the group count. When set, `participantsPerGroup` is ignored. Read models expose `groupCapacities` and a transitional nullable `placesPerGroup` (the shared value when every group has the same capacity, otherwise `null`). Hub rows also expose `hasHeterogeneousGroupCapacities` when those capacities differ, so AcrossGroups comparisons can warn that groups did not play the same number of matches. |
+| `groupCapacities` | Optional Groups birth list (`int[]`, each ≥ 2). Length is the group count. When set, `participantsPerGroup` is ignored. Read models expose `groupCapacities` and `hasHeterogeneousGroupCapacities` when those capacities differ, so AcrossGroups comparisons can warn that groups did not play the same number of matches. |
 | `bracketSize` | Mono-round Cup only: power of two (2–64). Creates a single round with `bracketSize / 2` confrontations. **Ignored** when `firstRoundConfrontations` is set (multi-round cup tree). |
 | `firstRoundConfrontations` | Cup **tree** (Lot 1): first-round confrontation count (1–128). When set, `ConfigureStructure` materializes rounds, slots, and bracket pairs from `CupShape` instead of the legacy mono-round skeleton. |
 | `roundCount` | Cup tree competitive rounds (≥ 1, ≤ halving prefix for `firstRoundConfrontations`). Optional on create — defaults to the maximum halving prefix. |

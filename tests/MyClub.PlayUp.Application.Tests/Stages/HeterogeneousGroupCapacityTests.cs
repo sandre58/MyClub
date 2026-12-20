@@ -43,7 +43,7 @@ public sealed class HeterogeneousGroupCapacityTests
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.GroupCapacities.Should().Equal(capacities);
-        hub.PlacesPerGroup.Should().BeNull();
+        hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         hub.CompositionCapacity.Should().Be(capacities.Sum());
         StructurePopulationVolume.ResolvePlacesCapacity(stage).Should().Be(capacities.Sum());
     }
@@ -61,8 +61,8 @@ public sealed class HeterogeneousGroupCapacityTests
 
         stage.Groups.Should().OnlyContain(group => group.Capacity == 4);
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
-        hub.PlacesPerGroup.Should().Be(4);
         hub.GroupCapacities.Should().Equal(4, 4);
+        hub.HasHeterogeneousGroupCapacities.Should().BeFalse();
         hub.CompositionCapacity.Should().Be(8);
     }
 

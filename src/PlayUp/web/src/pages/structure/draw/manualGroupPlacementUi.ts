@@ -9,6 +9,10 @@ import type {
 } from '../../../types';
 import type { DynamicTranslate } from '../../../i18n/dynamicTranslate';
 import { isSchematicPlacePlaceable } from '../schematic/schematicPlaceable';
+import {
+  groupDeclaredCapacity,
+  groupOccupiedCount,
+} from '../composition/groupCapacities';
 
 const assignEntryToGroupAction = 'AssignEntryToGroup';
 const assignEntriesToGroupAction = 'AssignEntriesToGroup';
@@ -178,7 +182,7 @@ export function listAvailableGroupEntries(
 
 /**
  * Occupied counts every projected member, including excess and outside composition.
- * Capacity is PlacesPerGroup, so a full group is not shown short of its places.
+ * Capacity is the group's declared seats, so a full smaller group is not shown short.
  */
 export type GroupManualTarget = {
   groupId: string;
@@ -227,7 +231,6 @@ export type GroupStatusSuffix =
 export function resolveGroupStatusSuffix(
   cases: readonly SchematicCase[],
   groupId: string,
-  _placesPerGroup: number,
 ): GroupStatusSuffix {
   const seats = cases.filter(
     (place) =>
@@ -260,7 +263,6 @@ export type GroupSelectTarget = {
 /** Every group in display order, including full or read-only groups (batch Select). */
 export function listGroupSelectTargets(
   cases: readonly SchematicCase[],
-  placesPerGroup: number,
   labelForGroup: (name: string) => string,
 ): GroupSelectTarget[] {
   const buckets = groupSeatBuckets(cases);
@@ -270,7 +272,7 @@ export function listGroupSelectTargets(
       groupId,
       groupName: name,
       label: labelForGroup(name),
-      suffix: resolveGroupStatusSuffix(cases, groupId, placesPerGroup),
+      suffix: resolveGroupStatusSuffix(cases, groupId),
     };
   });
 }
@@ -567,15 +569,8 @@ export function resolveSeatLive(
   return null;
 }
 
-export function canBatchAssignToGroup(
-  actions: readonly string[],
-  placesPerGroup: number | null | undefined,
-): boolean {
-  return (
-    actions.includes(assignEntriesToGroupAction) &&
-    placesPerGroup != null &&
-    placesPerGroup > 0
-  );
+export function canBatchAssignToGroup(actions: readonly string[]): boolean {
+  return actions.includes(assignEntriesToGroupAction);
 }
 
 export function canReplaceInGroup(actions: readonly string[]): boolean {
@@ -585,14 +580,11 @@ export function canReplaceInGroup(actions: readonly string[]): boolean {
 export function groupSeatCounter(
   group: { id: string },
   cases: readonly SchematicCase[],
-  placesPerGroup: number,
 ): { occupied: number; capacity: number } {
-  const occupied = cases.filter((place) => {
-    if (place.formPosition.kind !== 'GroupPlace') return false;
-    if (place.formPosition.groupId !== group.id) return false;
-    return occupantId(place) != null;
-  }).length;
-  return { occupied, capacity: placesPerGroup };
+  return {
+    occupied: groupOccupiedCount(cases, group.id),
+    capacity: groupDeclaredCapacity(cases, group.id),
+  };
 }
 
 /** CTA menu: Draft/Ready Groups or Cup, including when every group is full. */
@@ -636,31 +628,22 @@ export function canShowManualPlacementTargetMenu(
   return false;
 }
 
-export function canSetGroupMembership(
-  actions: readonly string[],
-  placesPerGroup: number | null | undefined,
-): boolean {
-  return (
-    actions.includes(setGroupEntriesAction) &&
-    placesPerGroup != null &&
-    placesPerGroup > 0
-  );
+export function canSetGroupMembership(actions: readonly string[]): boolean {
+  return actions.includes(setGroupEntriesAction);
 }
 
 export function groupAssignLockedByMatches(
   cases: readonly SchematicCase[],
   groupId: string,
-  placesPerGroup: number,
 ): boolean {
-  return resolveGroupStatusSuffix(cases, groupId, placesPerGroup) === 'match';
+  return resolveGroupStatusSuffix(cases, groupId) === 'match';
 }
 
 export function groupDialogAdditionsOnly(
   cases: readonly SchematicCase[],
   groupId: string,
-  placesPerGroup: number,
 ): boolean {
-  return groupAssignLockedByMatches(cases, groupId, placesPerGroup);
+  return groupAssignLockedByMatches(cases, groupId);
 }
 
 export function memberEntryClearable(
@@ -803,7 +786,6 @@ export function reseedMembershipSelection(
 
 export function listGroupManualPlacementMenuItems(
   cases: readonly SchematicCase[],
-  placesPerGroup: number,
   labelForGroup: (name: string) => string,
   labels: {
     excessSuffix: string;
@@ -819,11 +801,7 @@ export function listGroupManualPlacementMenuItems(
   for (const groupId of sortedGroupIds(buckets, labelForGroup)) {
     const { name } = buckets.get(groupId)!;
     const groupLabel = labelForGroup(name);
-    const { occupied, capacity } = groupSeatCounter(
-      { id: groupId },
-      cases,
-      placesPerGroup,
-    );
+    const { occupied, capacity } = groupSeatCounter({ id: groupId }, cases);
     const ratio =
       occupied > capacity && capacity > 0
         ? `${occupied}/${capacity} · ${labels.excessSuffix}`
@@ -833,7 +811,7 @@ export function listGroupManualPlacementMenuItems(
       label: groupLabel,
       secondary: ratio,
       'aria-label': labels.ariaTeamsOnCapacity(groupLabel, occupied, capacity),
-      disabled: groupAssignLockedByMatches(cases, groupId, placesPerGroup),
+      disabled: groupAssignLockedByMatches(cases, groupId),
     });
   }
   return items;
@@ -860,18 +838,18 @@ export function membershipAdditionLimit(
 
 /** Batch save is blocked when the selection exceeds capacity (excess may shrink only). */
 export function batchSelectionExceedsCapacity(
-  placesPerGroup: number,
+  capacity: number,
   expectedEntryIds: readonly string[],
   selectedIds: readonly string[],
 ): boolean {
-  if (placesPerGroup <= 0) {
+  if (capacity <= 0) {
     return false;
   }
-  if (selectedIds.length <= placesPerGroup) {
+  if (selectedIds.length <= capacity) {
     return false;
   }
   return !(
-    expectedEntryIds.length > placesPerGroup &&
+    expectedEntryIds.length > capacity &&
     selectedIds.length <= expectedEntryIds.length
   );
 }

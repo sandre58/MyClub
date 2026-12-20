@@ -46,6 +46,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "groups-suspended",
             "groups-draw-pending",
             "groups-manual-placement",
+            "groups-heterogeneous",
             "groups-to-ko-mid",
             "qual-auto-place-mid",
             "qual-hybrid-auto-draw-mid",
@@ -92,7 +93,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         catalog.All.Select(s => s.Id).OrderBy(id => id, StringComparer.Ordinal)
             .Should().Equal(expectedIds.OrderBy(id => id, StringComparer.Ordinal));
-        catalog.All.Should().HaveCount(56);
+        catalog.All.Should().HaveCount(57);
 
         foreach (var id in progressiveIds)
         {

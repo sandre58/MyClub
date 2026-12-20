@@ -34,6 +34,17 @@ export function rebuildStageStructure(
   return sendJson('PUT', `/stages/${stageId}/structure`, request);
 }
 
+/** PUT /stages/{stageId}/groups/{groupId}/capacity → 204 */
+export function setGroupCapacity(
+  stageId: string,
+  groupId: string,
+  capacity: number,
+): Promise<void> {
+  return sendNoContent('PUT', `/stages/${stageId}/groups/${groupId}/capacity`, {
+    capacity,
+  });
+}
+
 /** PUT /stages/{id}/cup-shape → 204 */
 export function replaceCupShape(
   stageId: string,

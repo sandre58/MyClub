@@ -133,7 +133,7 @@ function overExtractionSource(): StructureStageHubSummary {
     name: 'Poules',
     formatKind: 'Groups',
     groupCount: 2,
-    placesPerGroup: 2,
+    groupCapacities: [2, 2],
     compositionCapacity: 4,
     hasQualificationRules: true,
     qualificationPathCount: 1,
@@ -499,5 +499,69 @@ describe('StructureQualificationDialog hydrate / groups (2b)', () => {
     expect(
       screen.getByText(/même sélection/i).closest('.ds-alert'),
     ).toHaveAttribute('role', 'status');
+  });
+
+  it('warns when AcrossGroups is configured on heterogeneous group capacities', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStageSchematic).mockImplementation(async (id: string) => {
+      if (id === sourceId) {
+        return groupsSchematic([
+          groupCase('g1', 'A', 1),
+          groupCase('g1', 'A', 2),
+          groupCase('g1', 'A', 3),
+          groupCase('g2', 'B', 1),
+          groupCase('g2', 'B', 2),
+          groupCase('g2', 'B', 3),
+          groupCase('g2', 'B', 4),
+          groupCase('g2', 'B', 5),
+        ]);
+      }
+      return {
+        stageId: destId,
+        competitionId,
+        name: 'Phase suivante',
+        status: 'Draft',
+        formatKind: 'Championship',
+        cases: [],
+        connections: [],
+      };
+    });
+
+    renderDialog(
+      hubStage({
+        stageId: sourceId,
+        name: 'Poules',
+        formatKind: 'Groups',
+        groupCount: 2,
+        groupCapacities: [3, 5],
+        hasHeterogeneousGroupCapacities: true,
+        compositionCapacity: 8,
+        hasQualificationRules: true,
+        qualificationPathCount: 1,
+        qualificationIntents: [
+          {
+            intentId: 'qual-across',
+            order: 1,
+            sourceKind: 'AcrossGroups',
+            acrossGroupsPosition: 1,
+            positionFrom: 1,
+            positionTo: 1,
+            destinationStageId: destId,
+            destinationCount: 1,
+          },
+        ],
+      }),
+    );
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: /Meilleur 1er des groupes/i,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        /Les groupes n’ont pas tous la même taille, donc ils ne jouent pas le même nombre de matchs/i,
+      ),
+    ).toBeInTheDocument();
   });
 });

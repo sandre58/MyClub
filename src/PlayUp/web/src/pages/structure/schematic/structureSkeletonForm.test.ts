@@ -127,3 +127,31 @@ describe('skeletonFromStage cup without tree', () => {
     });
   });
 });
+
+describe('skeletonPayload heterogeneous groups', () => {
+  it('sends groupCapacities and keeps uniform participantsPerGroup otherwise', () => {
+    const uniform = {
+      ...defaultSkeletonForm('Groups'),
+      groupCount: 2,
+      participantsPerGroup: 4,
+    };
+    expect(skeletonPayload(uniform)).toMatchObject({
+      groupCount: 2,
+      participantsPerGroup: 4,
+      groupCapacities: null,
+    });
+
+    const heterogeneous = {
+      ...defaultSkeletonForm('Groups'),
+      groupCount: 3,
+      heterogeneousGroupSizes: true,
+      groupCapacities: [4, 4, 3],
+    };
+    expect(skeletonPayload(heterogeneous)).toMatchObject({
+      groupCount: 3,
+      participantsPerGroup: null,
+      groupCapacities: [4, 4, 3],
+    });
+    expect(skeletonStepValid(heterogeneous)).toBe(true);
+  });
+});

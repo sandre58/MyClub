@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchStageSchematic } from '../../../api';
+import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
@@ -32,6 +33,12 @@ import type {
 } from '../../../types';
 import { DestinationDraftMeter } from './DestinationDraftMeter';
 import { resolveDestinationMeterCapacity } from '../composition/structurePlaces';
+import {
+  acrossGroupsEligibleCount,
+  hasHeterogeneousGroupCapacities,
+  qualificationRankMax,
+  type QualificationGroupCapacity,
+} from '../composition/groupCapacities';
 import { SortiesWhoWhereFlow } from './SortiesWhoWhereFlow';
 import {
   areProgressionPlacesLabeled,
@@ -99,6 +106,7 @@ function PositionFields({
   singleLabel,
   rangeLabel,
   message,
+  max,
 }: {
   draft: QualIntentDraft;
   fromId: string;
@@ -107,6 +115,7 @@ function PositionFields({
   singleLabel?: string;
   rangeLabel?: string;
   message?: string;
+  max?: number | null;
 }) {
   const { t } = useTranslation('structure');
   const isRange = draft.positionFrom !== draft.positionTo;
@@ -126,6 +135,7 @@ function PositionFields({
           <InputNumber
             id={fromId}
             min={1}
+            max={max ?? undefined}
             value={parsePositiveInt(draft.positionFrom)}
             controlsLayout="split"
             onChange={(value) => {
@@ -147,6 +157,7 @@ function PositionFields({
               <InputNumber
                 id={toId}
                 min={1}
+                max={max ?? undefined}
                 value={parsePositiveInt(draft.positionTo)}
                 controlsLayout="split"
                 onChange={(value) =>
@@ -215,7 +226,7 @@ export function StructureQualificationIntentEditor({
   draft: QualIntentDraft;
   data: StructureView;
   sourceStageId: string;
-  groups: { id: string; name: string }[];
+  groups: QualificationGroupCapacity[] | { id: string; name: string }[];
   hasGroups: boolean;
   peerStages: StructureStageHubSummary[];
   draftEntriesByDestination: Map<string, number>;
@@ -230,6 +241,36 @@ export function StructureQualificationIntentEditor({
   const acrossId = useId();
   const pointsId = useId();
   const placeFillHintId = useId();
+
+  const sourceStage = data.stages.find((row) => row.stageId === sourceStageId);
+  const capacityGroups: QualificationGroupCapacity[] = groups.map(
+    (group, index) => ({
+      id: group.id,
+      name: group.name,
+      capacity:
+        'capacity' in group && group.capacity >= 2
+          ? group.capacity
+          : (sourceStage?.groupCapacities?.[index] ?? 0),
+    }),
+  );
+  const rankMax = qualificationRankMax({
+    sourceKind: draft.sourceKind,
+    groupId: draft.groupId,
+    groups: capacityGroups,
+  });
+  const acrossPlaceMax = qualificationRankMax({
+    sourceKind: 'AcrossGroups',
+    groupId: '',
+    groups: capacityGroups,
+  });
+  const acrossAmongMax = acrossGroupsEligibleCount(
+    capacityGroups,
+    Math.max(parsePositiveInt(draft.acrossGroupsPosition) ?? 1, 1),
+  );
+  const showAcrossHeterogeneousWarning =
+    draft.sourceKind === 'AcrossGroups' &&
+    sourceStage != null &&
+    hasHeterogeneousGroupCapacities(sourceStage);
 
   const destStageId = draft.destinationStageId.trim();
   const destPeer = peerStages.find((p) => p.stageId === destStageId);
@@ -411,6 +452,12 @@ export function StructureQualificationIntentEditor({
               })}
             </div>
 
+            {showAcrossHeterogeneousWarning ? (
+              <Alert tone="warning" role="status">
+                {t('qualification.acrossGroupsHeterogeneousWarning')}
+              </Alert>
+            ) : null}
+
             {draft.sourceKind === 'AcrossGroups' ? (
               <div className="structure-qualification__fields">
                 <Field
@@ -430,6 +477,7 @@ export function StructureQualificationIntentEditor({
                   <InputNumber
                     id={acrossId}
                     min={1}
+                    max={acrossPlaceMax ?? undefined}
                     value={parsePositiveInt(draft.acrossGroupsPosition)}
                     controlsLayout="split"
                     onChange={(value) =>
@@ -446,6 +494,7 @@ export function StructureQualificationIntentEditor({
                   fromId={fromId}
                   toId={toId}
                   onChange={onChange}
+                  max={acrossAmongMax > 0 ? acrossAmongMax : acrossPlaceMax}
                   singleLabel={t('qualification.position')}
                   rangeLabel={t('qualification.positions')}
                   message={
@@ -520,6 +569,7 @@ export function StructureQualificationIntentEditor({
                   fromId={fromId}
                   toId={toId}
                   onChange={onChange}
+                  max={rankMax}
                 />
               </div>
             ) : (

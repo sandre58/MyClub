@@ -59,7 +59,7 @@ function stage(
       { entryId: 'e2', pot: 1 },
       { entryId: 'e3', pot: 1 },
     ],
-    placesPerGroup: 4,
+    groupCapacities: [4, 4],
     actions: [
       'AssignEntryToGroup',
       'AssignEntriesToGroup',
@@ -82,6 +82,7 @@ function groupPlace(partial: Partial<SchematicCase> = {}): SchematicCase {
       groupId,
       groupName: 'A',
       index: 1,
+      capacity: 4,
     },
     entry: null,
     assignment: null,
@@ -100,6 +101,7 @@ function groupBPlace(partial: Partial<SchematicCase> = {}): SchematicCase {
       groupId: groupBId,
       groupName: 'B',
       index: 1,
+      capacity: 4,
     },
     entry: null,
     assignment: null,
@@ -934,7 +936,7 @@ describe('StructureGroupPlacementDialog', () => {
       place: null,
       cases,
       stage: stage({
-        placesPerGroup: 4,
+        groupCapacities: [4, 4],
         compositionEntryIds: ['e1', 'e2', 'e3', 'e4'],
       }),
       entries: names.map((displayName, index) =>
@@ -1027,6 +1029,46 @@ describe('StructureGroupPlacementDialog', () => {
     );
   });
 
+  it('shows the selected group capacity on a heterogeneous [3, 5] phase', () => {
+    renderDialog({
+      place: null,
+      stage: stage({
+        groupCapacities: [3, 5],
+        hasHeterogeneousGroupCapacities: true,
+      }),
+      cases: [
+        groupPlace({
+          formPosition: {
+            kind: 'GroupPlace',
+            groupId,
+            groupName: 'A',
+            index: 1,
+            capacity: 3,
+          },
+        }),
+        groupPlace({
+          formPosition: {
+            kind: 'GroupPlace',
+            groupId,
+            groupName: 'A',
+            index: 2,
+            capacity: 3,
+          },
+        }),
+        groupPlace({
+          formPosition: {
+            kind: 'GroupPlace',
+            groupId,
+            groupName: 'A',
+            index: 3,
+            capacity: 3,
+          },
+        }),
+      ],
+    });
+    expect(batchFacts()).toEqual({ places: '3', occupied: '0' });
+  });
+
   it('shows batch facts and locks tiles at capacity', async () => {
     const user = userEvent.setup();
     renderDialog({ place: null });
@@ -1065,11 +1107,18 @@ describe('StructureGroupPlacementDialog', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('falls back to PUT when placesPerGroup is absent', async () => {
+  it('falls back to PUT when SetGroupEntries is absent', async () => {
     const user = userEvent.setup();
     renderDialog({
       place: null,
-      stage: stage({ placesPerGroup: null }),
+      stage: stage({
+        actions: [
+          'AssignEntryToGroup',
+          'AssignEntriesToGroup',
+          'ClearEntryFromGroup',
+          'ReplaceEntryInGroup',
+        ],
+      }),
     });
 
     await user.click(screen.getByRole('radio', { name: 'Alpha' }));
