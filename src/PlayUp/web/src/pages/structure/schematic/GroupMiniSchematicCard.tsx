@@ -1,20 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { InputNumber } from '@myclub/design-system';
 import { groupMiniSchematicSlotCount } from './groupMiniSchematicDisplay';
 
 type Props = {
   name: string;
   capacity: number;
-  customize: boolean;
-  onCapacityChange?: (value: number) => void;
 };
 
-export function GroupMiniSchematicCard({
-  name,
-  capacity,
-  customize,
-  onCapacityChange,
-}: Props) {
+export function GroupMiniSchematicCard({ name, capacity }: Props) {
   const { t } = useTranslation('structure');
   const { visibleSlots, overflow } = groupMiniSchematicSlotCount(capacity);
 
@@ -24,23 +16,9 @@ export function GroupMiniSchematicCard({
         <span className="structure-group-mini-card__name">
           {t('structure.groupMiniCardName', { name })}
         </span>
-        <div className="structure-group-mini-card__capacity-slot">
-          {customize ? (
-            <div className="structure-group-mini-card__capacity-input">
-              <InputNumber
-                min={2}
-                value={capacity}
-                controls={false}
-                aria-label={t('structure.groupMiniCardName', { name })}
-                onChange={(value) => onCapacityChange?.(value ?? 2)}
-              />
-            </div>
-          ) : (
-            <span className="structure-group-mini-card__capacity ds-num">
-              {capacity}
-            </span>
-          )}
-        </div>
+        <span className="structure-group-mini-card__capacity ds-num">
+          {capacity}
+        </span>
       </header>
       <div
         className="structure-group-mini-card__slots"

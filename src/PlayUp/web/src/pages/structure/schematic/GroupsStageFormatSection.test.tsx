@@ -31,18 +31,23 @@ function renderSection(
 }
 
 describe('GroupsStageFormatSection', () => {
-  it('uses the same team-count label as Swiss and previews mini cards when customize is off', () => {
+  it('shows a read-only mini-schematic preview below the customize panel when toggle is off', () => {
     renderSection();
     expect(screen.getByLabelText(/Nombre d.équipes/)).toBeInTheDocument();
-    expect(
-      screen.queryByText('13 équipes · 3 groupes'),
-    ).not.toBeInTheDocument();
     expect(screen.getByText('Groupe A')).toBeInTheDocument();
     expect(screen.getByText('5')).toBeInTheDocument();
-    expect(screen.queryByRole('status')).toBeNull();
+
+    const panel = document.querySelector('.structure-groups-customize');
+    const preview = document.querySelector('.structure-groups-preview');
+    const card = preview?.querySelector('.structure-group-mini-card');
+    expect(preview?.contains(card ?? null)).toBe(true);
+    expect(panel?.contains(card ?? null)).toBe(false);
+    expect(
+      preview?.querySelector('.structure-group-mini-card__capacity-input'),
+    ).toBeNull();
   });
 
-  it('shows mismatch counter and danger alert only in customize mode', async () => {
+  it('shows editable inputs and alerts inside the panel while preview updates below', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderSection(
@@ -53,10 +58,16 @@ describe('GroupsStageFormatSection', () => {
       onChange,
     );
 
+    const panel = document.querySelector('.structure-groups-customize');
+    expect(
+      panel?.querySelector('.structure-groups-customize__inputs'),
+    ).not.toBeNull();
+    expect(screen.getByLabelText('Groupe A')).toBeInTheDocument();
     expect(screen.getByText('14 / 13 équipes')).toBeInTheDocument();
     expect(
       screen.getByText('14 places définies pour 13 équipes en entrée'),
     ).toBeInTheDocument();
+    expect(document.querySelector('.structure-groups-preview')).not.toBeNull();
 
     await user.click(
       screen.getByRole('button', { name: 'Répartir automatiquement' }),
@@ -64,7 +75,7 @@ describe('GroupsStageFormatSection', () => {
     expect(onChange).toHaveBeenCalled();
   });
 
-  it('shows spread warning and auto distribute in customize mode', () => {
+  it('shows spread warning inside the customize panel', () => {
     renderSection({
       customizeGroupDistribution: true,
       groupCapacities: [6, 4, 3],
@@ -74,26 +85,22 @@ describe('GroupsStageFormatSection', () => {
       screen.getByText(/tailles très différentes \(de 3 à 6 places\)/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: 'Répartir automatiquement' }),
-    ).toBeInTheDocument();
+      document
+        .querySelector('.structure-groups-customize')
+        ?.contains(screen.getByRole('status')),
+    ).toBe(true);
   });
 
-  it('caps mini-schematic slots at eight with overflow label', () => {
+  it('caps mini-schematic slots at eight with overflow label in the preview', () => {
     renderSection({
       groupInputTeamCount: 24,
       groupCount: 2,
       customizeGroupDistribution: false,
     });
 
+    const preview = document.querySelector('.structure-groups-preview');
     expect(screen.getAllByText('+4')).toHaveLength(2);
-    const slots = document.querySelectorAll('.structure-group-mini-card__slot');
+    const slots = preview?.querySelectorAll('.structure-group-mini-card__slot');
     expect(slots).toHaveLength(16);
-  });
-
-  it('keeps group cards inside the customize panel container', () => {
-    renderSection();
-    const panel = document.querySelector('.structure-groups-distribution');
-    const card = document.querySelector('.structure-group-mini-card');
-    expect(panel?.contains(card ?? null)).toBe(true);
   });
 });

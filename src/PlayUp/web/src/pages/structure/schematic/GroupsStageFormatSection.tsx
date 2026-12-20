@@ -90,6 +90,23 @@ export function GroupsStageFormatSection({
     </Field>
   );
 
+  const miniPreview = (
+    <div
+      className="structure-groups-preview__grid"
+      role="list"
+      aria-label={t('structure.groupDistributionPreview')}
+    >
+      {capacities.map((capacity, index) => {
+        const name = groupLetter(index);
+        return (
+          <div key={name} role="listitem">
+            <GroupMiniSchematicCard name={name} capacity={capacity} />
+          </div>
+        );
+      })}
+    </div>
+  );
+
   return (
     <>
       <div className="ds-form--inline">
@@ -121,7 +138,7 @@ export function GroupsStageFormatSection({
       </div>
 
       <section
-        className="structure-groups-distribution ds-switch-panel"
+        className="structure-groups-customize ds-switch-panel"
         data-enabled={customize ? 'true' : 'false'}
         aria-labelledby={customizeId}
       >
@@ -143,67 +160,73 @@ export function GroupsStageFormatSection({
           />
         </header>
 
-        <div className="structure-groups-distribution__body">
-          {customize && !sumMatchesTarget ? (
-            <p className="structure-groups-distribution__sum structure-groups-distribution__sum--danger">
-              {t('structure.groupCapacitySum', {
-                defined: definedTotal,
-                target: state.groupInputTeamCount,
-              })}
-            </p>
-          ) : null}
+        {customize ? (
+          <div className="ds-switch-panel__body structure-groups-customize__body">
+            {!sumMatchesTarget ? (
+              <p className="structure-groups-customize__sum structure-groups-customize__sum--danger">
+                {t('structure.groupCapacitySum', {
+                  defined: definedTotal,
+                  target: state.groupInputTeamCount,
+                })}
+              </p>
+            ) : null}
 
-          <div
-            className="structure-groups-distribution__grid"
-            role="list"
-            aria-label={t('structure.groupDistributionPreview')}
-          >
-            {capacities.map((capacity, index) => {
-              const name = groupLetter(index);
-              return (
-                <div key={name} role="listitem">
-                  <GroupMiniSchematicCard
-                    name={name}
-                    capacity={capacity}
-                    customize={customize}
-                    onCapacityChange={(value) =>
-                      onChange(applyManualGroupCapacity(state, index, value))
-                    }
-                  />
+            <div className="structure-groups-customize__inputs">
+              {capacities.map((capacity, index) => {
+                const name = groupLetter(index);
+                return (
+                  <Field
+                    key={name}
+                    label={t('structure.groupMiniCardName', { name })}
+                    required
+                  >
+                    <InputNumber
+                      min={2}
+                      value={capacity}
+                      aria-label={t('structure.groupMiniCardName', { name })}
+                      onChange={(value) =>
+                        onChange(
+                          applyManualGroupCapacity(state, index, value ?? 2),
+                        )
+                      }
+                    />
+                  </Field>
+                );
+              })}
+            </div>
+
+            {showMismatchAlert ? (
+              <Alert tone="danger" role="alert">
+                <div className="structure-groups-customize__alert">
+                  <p>
+                    {t('structure.groupCapacityTotalMismatch', {
+                      defined: definedTotal,
+                      target: state.groupInputTeamCount,
+                    })}
+                  </p>
+                  {autoDistributeButton}
                 </div>
-              );
-            })}
+              </Alert>
+            ) : null}
+
+            {showSpreadWarning && minCapacity != null && maxCapacity != null ? (
+              <Alert tone="warning" role="status">
+                <div className="structure-groups-customize__alert">
+                  <p>
+                    {t('structure.groupCapacitySpreadWarning', {
+                      min: minCapacity,
+                      max: maxCapacity,
+                    })}
+                  </p>
+                  {autoDistributeButton}
+                </div>
+              </Alert>
+            ) : null}
           </div>
-        </div>
+        ) : null}
       </section>
 
-      {showMismatchAlert ? (
-        <Alert tone="danger" role="alert">
-          <div className="structure-groups-distribution__alert">
-            <p>
-              {t('structure.groupCapacityTotalMismatch', {
-                defined: definedTotal,
-                target: state.groupInputTeamCount,
-              })}
-            </p>
-            {autoDistributeButton}
-          </div>
-        </Alert>
-      ) : null}
-
-      {showSpreadWarning && minCapacity != null && maxCapacity != null ? (
-        <Alert tone="warning" role="status">
-          <div className="structure-groups-distribution__alert">
-            <p>
-              {t('structure.groupCapacitySpreadWarning', {
-                min: minCapacity,
-                max: maxCapacity,
-              })}
-            </p>
-            {autoDistributeButton}
-          </div>
-        </Alert>
-      ) : null}
+      <div className="structure-groups-preview">{miniPreview}</div>
 
       {matchGeneration}
     </>
