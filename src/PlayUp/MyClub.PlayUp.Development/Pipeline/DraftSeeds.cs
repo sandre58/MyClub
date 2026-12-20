@@ -40,6 +40,26 @@ internal static class DraftSeeds
         await seed.UseRandomDrawRulesAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Groups 3×[6,4,3] (13 teams): full composition, empty groups, six degressive pots,
+    /// <c>MaxSameAssociationPerGroup(1)</c>. Association labels in entry names hint shared pools.
+    /// </summary>
+    public static async Task BuildGroupsHeterogeneousDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed.CreateAsync(context, "Groupes hétérogènes — pré-tirage", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddNamedTeamsAsync(HeterogeneousDraftTeamNames(), cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups([6, 4, 3], "Phase de groupes"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
+        await seed.UsePotDrawRulesAsync(
+                6,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     /// <summary>Groups 4×4: full composition, empty groups, draw rules with 4 pots.</summary>
     public static async Task BuildGroupsDrawPendingAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
@@ -183,6 +203,23 @@ internal static class DraftSeeds
 
     private static Task<CompetitionSeed> GroupsTwoByFourAsync(ScenarioContext context, string name, CancellationToken cancellationToken) =>
         DraftAsync(context, name, 8, StructureIntent.Groups(2, 4, "Phase de groupes"), cancellationToken);
+
+    private static string[] HeterogeneousDraftTeamNames() =>
+    [
+        "Asso Est — Nord 1",
+        "Asso Est — Nord 2",
+        "Asso Est — Nord 3",
+        "Asso Ouest — Mer 1",
+        "Asso Ouest — Mer 2",
+        "Asso Ouest — Mer 3",
+        "Asso Sud — Plaine 1",
+        "Asso Sud — Plaine 2",
+        "Asso Sud — Plaine 3",
+        "Asso Centre — Haut 1",
+        "Asso Centre — Haut 2",
+        "Asso Libre — A",
+        "Asso Libre — B"
+    ];
 
     /// <summary>Create → teams → rosters → configure the primary stage. Nothing assigned.</summary>
     private static async Task<CompetitionSeed> DraftAsync(

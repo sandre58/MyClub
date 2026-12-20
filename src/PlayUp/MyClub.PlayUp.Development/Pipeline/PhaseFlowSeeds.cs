@@ -8,6 +8,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -17,6 +18,33 @@ namespace MyClub.PlayUp.Development.Pipeline;
 /// </summary>
 internal static class PhaseFlowSeeds
 {
+    /// <summary>
+    /// Groups [4, 4, 5] (13 teams) fully played → Qual (Top2 + 2 best thirds) pending on an 8-team Cup.
+    /// </summary>
+    public static async Task BuildGroupsHeterogeneousToKoAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed.CreateAsync(context, "Groupes hétérogènes → KO 8", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddTeamsAsync(13, cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups([4, 4, 5], "Phase de groupes"), cancellationToken)
+            .ConfigureAwait(false);
+        var groups = seed.PrimaryStageId!.Value;
+        var knockout = await seed.AddStageAsync(StructureIntent.Cup(8, "Phase à élimination"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(knockout).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups)
+            .QualifyGroupsAndBestRankedToPopulationAsync(knockout, 2, 3, 2, cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(groups).AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
+        await seed.PlaceInGroupAsync(0, ..4, cancellationToken).ConfigureAwait(false);
+        await seed.PlaceInGroupAsync(1, 4..8, cancellationToken).ConfigureAwait(false);
+        await seed.PlaceInGroupAsync(2, 8.., cancellationToken).ConfigureAwait(false);
+        await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        await seed.StartAsync(cancellationToken).ConfigureAwait(false);
+        await seed.PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Groups 2×4 finished → top 2 of each group → QF population → product Slot Draw. QF stays Draft.
     /// </summary>
