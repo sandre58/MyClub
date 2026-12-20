@@ -3,6 +3,8 @@ import type { SchematicCase, StructureStageHubSummary } from '../../../types';
 import {
   acrossGroupsEligibleCount,
   balancedGroupCapacities,
+  capacitiesMatchBalancedDistribution,
+  clampGroupCount,
   groupCapacitySpread,
   groupDeclaredCapacity,
   hasHeterogeneousGroupCapacities,
@@ -178,6 +180,17 @@ describe('groupCapacities', () => {
     expect(balancedGroupCapacities(14, 3)).toEqual([5, 5, 4]);
     expect(balancedGroupCapacities(11, 3)).toEqual([4, 4, 3]);
     expect(balancedGroupCapacities(5, 3)).toBeNull();
+  });
+
+  it('clamps group count to at most half the input teams', () => {
+    expect(clampGroupCount(13, 8)).toBe(6);
+    expect(clampGroupCount(8, 8)).toBe(4);
+  });
+
+  it('detects when capacities already match balanced distribution', () => {
+    expect(capacitiesMatchBalancedDistribution([5, 4, 4], 13)).toBe(true);
+    expect(capacitiesMatchBalancedDistribution([6, 4, 3], 13)).toBe(false);
+    expect(capacitiesMatchBalancedDistribution([4, 4, 5], 13)).toBe(false);
   });
 
   it('detects balanced vs significant capacity spread', () => {

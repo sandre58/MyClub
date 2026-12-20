@@ -46,9 +46,9 @@ import { StructureProgressionDialog } from '../intents/StructureProgressionDialo
 import { StructureQualificationDialog } from '../intents/StructureQualificationDialog';
 import {
   defaultSkeletonForm,
-  skeletonCapacitiesEqual,
   skeletonFromStage,
   skeletonGroupCapacities,
+  skeletonGroupsConfigEqual,
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
@@ -295,7 +295,9 @@ export function AddPhaseDialog({
                 onChange={(selected) => {
                   if (!selected) return;
                   setFormatPicked(true);
-                  setSkeleton(defaultSkeletonForm(format));
+                  setSkeleton(
+                    defaultSkeletonForm(format, competitionMaximumTeams),
+                  );
                 }}
               />
             ))}
@@ -594,14 +596,18 @@ function skeletonFormEqual(
   a: ReturnType<typeof defaultSkeletonForm>,
   b: ReturnType<typeof defaultSkeletonForm>,
 ): boolean {
+  const groupsEqual =
+    a.format !== 'Groups' ||
+    (skeletonGroupsConfigEqual(a, b) &&
+      a.matchGenerationFormat === b.matchGenerationFormat);
   return (
     a.format === b.format &&
-    a.groupCount === b.groupCount &&
-    a.participantsPerGroup === b.participantsPerGroup &&
-    skeletonCapacitiesEqual(a, b) &&
+    groupsEqual &&
     a.bracketSize === b.bracketSize &&
     a.swissRoundCount === b.swissRoundCount &&
-    a.matchGenerationFormat === b.matchGenerationFormat &&
+    (a.format === 'Groups' ||
+      a.matchGenerationFormat === b.matchGenerationFormat) &&
+    a.swissTeamCount === b.swissTeamCount &&
     a.firstRoundConfrontations === b.firstRoundConfrontations &&
     a.cupRoundCount === b.cupRoundCount &&
     a.thirdPlace === b.thirdPlace

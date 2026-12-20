@@ -2,6 +2,37 @@ import type { SchematicCase, StructureStageHubSummary } from '../../../types';
 
 const MINIMUM_GROUP_CAPACITY = 2;
 
+export const MINIMUM_GROUP_INPUT_TEAMS = 4;
+
+export function maxGroupCountForTeamInput(teamCount: number): number {
+  return Math.max(2, Math.floor(teamCount / 2));
+}
+
+export function clampGroupCount(teamCount: number, groupCount: number): number {
+  return Math.min(
+    Math.max(2, groupCount),
+    maxGroupCountForTeamInput(teamCount),
+  );
+}
+
+export function defaultGroupInputTeamCount(
+  maximumTeams?: number | null,
+): number {
+  const target = maximumTeams != null ? Math.min(8, maximumTeams) : 8;
+  return Math.max(MINIMUM_GROUP_INPUT_TEAMS, target);
+}
+
+export function capacitiesMatchBalancedDistribution(
+  capacities: readonly number[],
+  totalTeams: number,
+): boolean {
+  const balanced = balancedGroupCapacities(totalTeams, capacities.length);
+  if (balanced == null || capacities.length !== balanced.length) {
+    return false;
+  }
+  return capacities.every((capacity, index) => capacity === balanced[index]);
+}
+
 /** Declared capacities in group order, or null when the hub has none. */
 export function resolveGroupCapacities(
   stage: Pick<StructureStageHubSummary, 'groupCapacities'>,
@@ -124,6 +155,41 @@ export function hasSignificantGroupCapacitySpread(
 ): boolean {
   const spread = groupCapacitySpread(capacities);
   return spread != null && spread >= 2;
+}
+
+/** Resize manual capacities when group count changes; added slots share the remaining total. */
+export function resizeManualGroupCapacities(
+  groupCount: number,
+  current: readonly number[],
+  targetTotal: number,
+): number[] {
+  const size = Math.max(2, groupCount);
+  const kept = Array.from(
+    { length: Math.min(size, current.length) },
+    (_, index) =>
+      Math.max(
+        MINIMUM_GROUP_CAPACITY,
+        current[index] ?? MINIMUM_GROUP_CAPACITY,
+      ),
+  );
+  if (size <= kept.length) {
+    return kept.slice(0, size);
+  }
+  const result = [...kept];
+  let remaining =
+    targetTotal -
+    (sumGroupCapacities(kept) ?? MINIMUM_GROUP_CAPACITY * kept.length);
+  const toAdd = size - kept.length;
+  for (let added = 0; added < toAdd; added += 1) {
+    const slotsLeft = toAdd - added;
+    const capacity = Math.max(
+      MINIMUM_GROUP_CAPACITY,
+      Math.floor(remaining / slotsLeft),
+    );
+    result.push(capacity);
+    remaining -= capacity;
+  }
+  return result;
 }
 
 export function resizeGroupCapacities(
