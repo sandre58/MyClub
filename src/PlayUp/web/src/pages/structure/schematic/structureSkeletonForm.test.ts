@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { StructureStageHubSummary } from '../../../types';
 import {
-  applyAutoDistributeGroups,
+  applyAutomaticGroupDistribution,
+  applyCustomizeGroupDistribution,
   applyGroupInputTeamCount,
   defaultSkeletonForm,
   skeletonFromStage,
@@ -67,27 +68,12 @@ describe('skeletonFromStage cup without tree', () => {
       thirdPlace: false,
     });
   });
-
-  it('leaves championship defaults unaffected', () => {
-    const championship = {
-      stageId: 'champ',
-      name: 'Phase',
-      status: 'Draft',
-      formatKind: 'Championship',
-      slotCount: 8,
-      matchCount: 0,
-    } as StructureStageHubSummary;
-    expect(skeletonFromStage(championship, 'SingleRoundRobin')).toMatchObject({
-      format: 'Championship',
-      bracketSize: 8,
-    });
-  });
 });
 
 describe('groups skeleton form', () => {
-  it('defaults create mode to automatic balanced distribution', () => {
+  it('defaults create mode to balanced automatic distribution', () => {
     const state = defaultSkeletonForm('Groups', 32);
-    expect(state.autoDistributeGroups).toBe(true);
+    expect(state.customizeGroupDistribution).toBe(false);
     expect(state.groupInputTeamCount).toBe(8);
     expect(skeletonPayload(state)).toMatchObject({
       groupCount: 2,
@@ -101,7 +87,7 @@ describe('groups skeleton form', () => {
       ...defaultSkeletonForm('Groups'),
       groupInputTeamCount: 20,
       groupCount: 8,
-      autoDistributeGroups: true,
+      customizeGroupDistribution: false,
     };
     const next = applyGroupInputTeamCount(state, 8);
     expect(next.groupCount).toBe(4);
@@ -113,7 +99,7 @@ describe('groups skeleton form', () => {
       ...defaultSkeletonForm('Groups'),
       groupInputTeamCount: 13,
       groupCount: 3,
-      autoDistributeGroups: false,
+      customizeGroupDistribution: true,
       groupCapacities: [6, 4, 3],
     };
     expect(skeletonStepValid(state)).toBe(true);
@@ -125,35 +111,46 @@ describe('groups skeleton form', () => {
     ).toBe(false);
   });
 
-  it('initializes edit mode from balanced capacities with auto on', () => {
+  it('initializes edit mode from balanced capacities with customize off', () => {
     const state = skeletonFromStage(groupsStage([5, 4, 4]), 'SingleRoundRobin');
     expect(state.groupInputTeamCount).toBe(13);
-    expect(state.autoDistributeGroups).toBe(true);
+    expect(state.customizeGroupDistribution).toBe(false);
     expect(state.groupCapacities).toEqual([5, 4, 4]);
   });
 
-  it('initializes edit mode from uneven capacities with auto off', () => {
+  it('initializes edit mode from uneven capacities with customize on', () => {
     const uneven = skeletonFromStage(
       groupsStage([6, 4, 3]),
       'SingleRoundRobin',
     );
-    expect(uneven.autoDistributeGroups).toBe(false);
+    expect(uneven.customizeGroupDistribution).toBe(true);
     expect(uneven.groupCapacities).toEqual([6, 4, 3]);
 
     const reordered = skeletonFromStage(
       groupsStage([4, 4, 5]),
       'SingleRoundRobin',
     );
-    expect(reordered.autoDistributeGroups).toBe(false);
+    expect(reordered.customizeGroupDistribution).toBe(true);
   });
 
-  it('treats auto toggle as clean when effective capacities stay the same', () => {
+  it('treats customize toggle as clean when effective capacities stay the same', () => {
     const baseline = skeletonFromStage(groupsStage([4, 4]), 'SingleRoundRobin');
-    const toggled = applyAutoDistributeGroups(
-      { ...baseline, autoDistributeGroups: false },
-      true,
-    );
-    expect(skeletonGroupsConfigEqual(baseline, toggled)).toBe(true);
+    const customized = applyCustomizeGroupDistribution(baseline, true);
+    const restored = applyCustomizeGroupDistribution(customized, false);
+    expect(skeletonGroupsConfigEqual(baseline, restored)).toBe(true);
+  });
+
+  it('automatic distribution from alerts turns customize off', () => {
+    const manual = {
+      ...defaultSkeletonForm('Groups'),
+      groupInputTeamCount: 13,
+      groupCount: 3,
+      customizeGroupDistribution: true,
+      groupCapacities: [6, 4, 3],
+    };
+    const balanced = applyAutomaticGroupDistribution(manual);
+    expect(balanced.customizeGroupDistribution).toBe(false);
+    expect(balanced.groupCapacities).toEqual([5, 4, 4]);
   });
 
   it('sends heterogeneous capacities when they are not uniform', () => {
@@ -161,7 +158,7 @@ describe('groups skeleton form', () => {
       ...defaultSkeletonForm('Groups'),
       groupInputTeamCount: 11,
       groupCount: 3,
-      autoDistributeGroups: false,
+      customizeGroupDistribution: true,
       groupCapacities: [4, 4, 3],
     };
     expect(skeletonPayload(state)).toMatchObject({

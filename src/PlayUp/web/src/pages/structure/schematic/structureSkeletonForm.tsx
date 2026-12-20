@@ -22,7 +22,7 @@ export type SkeletonFormState = {
   format: StructureFormatKind;
   groupInputTeamCount: number;
   groupCount: number;
-  autoDistributeGroups: boolean;
+  customizeGroupDistribution: boolean;
   groupCapacities: number[];
   bracketSize: number;
   swissRoundCount: number;
@@ -36,7 +36,7 @@ export type SkeletonFormState = {
 function groupsFromStage(stage: StructureStageHubSummary): {
   groupInputTeamCount: number;
   groupCount: number;
-  autoDistributeGroups: boolean;
+  customizeGroupDistribution: boolean;
   groupCapacities: number[];
 } {
   const capacities = resolveGroupCapacities(stage);
@@ -47,14 +47,14 @@ function groupsFromStage(stage: StructureStageHubSummary): {
     capacities ?? Array.from({ length: groupCount }, () => fallbackPerGroup);
   const groupInputTeamCount =
     sumGroupCapacities(resolvedCapacities) ?? groupCount * fallbackPerGroup;
-  const autoDistributeGroups = capacitiesMatchBalancedDistribution(
+  const customizeGroupDistribution = !capacitiesMatchBalancedDistribution(
     resolvedCapacities,
     groupInputTeamCount,
   );
   return {
     groupInputTeamCount,
     groupCount,
-    autoDistributeGroups,
+    customizeGroupDistribution,
     groupCapacities: [...resolvedCapacities],
   };
 }
@@ -65,12 +65,12 @@ export function defaultGroupsSkeletonFields(
   SkeletonFormState,
   | 'groupInputTeamCount'
   | 'groupCount'
-  | 'autoDistributeGroups'
+  | 'customizeGroupDistribution'
   | 'groupCapacities'
 > {
   const groupInputTeamCount = defaultGroupInputTeamCount(maximumTeams);
   const groupCount = 2;
-  const autoDistributeGroups = true;
+  const customizeGroupDistribution = false;
   const groupCapacities = balancedGroupCapacities(
     groupInputTeamCount,
     groupCount,
@@ -78,7 +78,7 @@ export function defaultGroupsSkeletonFields(
   return {
     groupInputTeamCount,
     groupCount,
-    autoDistributeGroups,
+    customizeGroupDistribution,
     groupCapacities,
   };
 }
@@ -155,7 +155,7 @@ export function skeletonGroupCapacities(state: SkeletonFormState): number[] {
   if (state.format !== 'Groups') {
     return [];
   }
-  if (state.autoDistributeGroups) {
+  if (!state.customizeGroupDistribution) {
     return (
       balancedGroupCapacities(state.groupInputTeamCount, state.groupCount) ?? []
     );
@@ -216,7 +216,7 @@ export function skeletonStepValid(state: SkeletonFormState): boolean {
       ) {
         return false;
       }
-      if (!state.autoDistributeGroups) {
+      if (state.customizeGroupDistribution) {
         return sumGroupCapacities(capacities) === state.groupInputTeamCount;
       }
       return (
@@ -268,7 +268,7 @@ export function applyGroupInputTeamCount(
     groupInputTeamCount,
     groupCount,
   };
-  if (state.autoDistributeGroups) {
+  if (!state.customizeGroupDistribution) {
     const balanced = balancedGroupCapacities(groupInputTeamCount, groupCount);
     return {
       ...next,
@@ -291,7 +291,7 @@ export function applyGroupCount(
 ): SkeletonFormState {
   const nextCount = clampGroupCount(state.groupInputTeamCount, groupCount ?? 2);
   const next: SkeletonFormState = { ...state, groupCount: nextCount };
-  if (state.autoDistributeGroups) {
+  if (!state.customizeGroupDistribution) {
     const balanced = balancedGroupCapacities(
       state.groupInputTeamCount,
       nextCount,
@@ -311,18 +311,18 @@ export function applyGroupCount(
   };
 }
 
-export function applyAutoDistributeGroups(
+export function applyCustomizeGroupDistribution(
   state: SkeletonFormState,
-  autoDistributeGroups: boolean,
+  customizeGroupDistribution: boolean,
 ): SkeletonFormState {
-  if (autoDistributeGroups) {
+  if (!customizeGroupDistribution) {
     const balanced = balancedGroupCapacities(
       state.groupInputTeamCount,
       state.groupCount,
     );
     return {
       ...state,
-      autoDistributeGroups: true,
+      customizeGroupDistribution: false,
       groupCapacities: balanced ?? state.groupCapacities,
     };
   }
@@ -331,7 +331,7 @@ export function applyAutoDistributeGroups(
     skeletonGroupCapacities(state);
   return {
     ...state,
-    autoDistributeGroups: false,
+    customizeGroupDistribution: true,
     groupCapacities: [...balanced],
   };
 }
@@ -349,7 +349,7 @@ export function applyManualGroupCapacity(
   next[index] = Math.max(2, capacity);
   return {
     ...state,
-    autoDistributeGroups: false,
+    customizeGroupDistribution: true,
     groupCapacities: next,
   };
 }
@@ -357,5 +357,5 @@ export function applyManualGroupCapacity(
 export function applyAutomaticGroupDistribution(
   state: SkeletonFormState,
 ): SkeletonFormState {
-  return applyAutoDistributeGroups(state, true);
+  return applyCustomizeGroupDistribution(state, false);
 }

@@ -129,12 +129,12 @@ describe('EditSkeletonDialog group capacities', () => {
     await i18n.changeLanguage('fr');
   });
 
-  it('keeps cancel quiet when only automatic distribution is toggled off and on', async () => {
+  it('keeps cancel quiet when only customize distribution is toggled off and on', async () => {
     const user = userEvent.setup();
     const onClose = renderDialog();
 
     const toggle = screen.getByRole('switch', {
-      name: 'Répartition automatique',
+      name: 'Personnaliser la répartition',
     });
     await user.click(toggle);
     await user.click(toggle);
@@ -225,7 +225,7 @@ describe('EditSkeletonDialog group capacities', () => {
     renderDialog();
 
     await user.click(
-      screen.getByRole('switch', { name: 'Répartition automatique' }),
+      screen.getByRole('switch', { name: 'Personnaliser la répartition' }),
     );
     const groupA = await screen.findByLabelText('Groupe A');
     const groupB = screen.getByLabelText('Groupe B');

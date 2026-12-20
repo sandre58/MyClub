@@ -1,10 +1,9 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@myclub/design-system';
-import { Chip } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
-import { SwitchPanel } from '@myclub/design-system';
+import { Switch } from '@myclub/design-system';
 import { ToggleButtonGroup } from '@myclub/design-system';
 import { matchGenerationFormatLabel } from '../../../i18n/enumLabels';
 import type { MatchGenerationFormat } from '../../../types';
@@ -15,18 +14,18 @@ import {
   minGroupCapacity,
   maxGroupCapacity,
   sumGroupCapacities,
+  MINIMUM_GROUP_INPUT_TEAMS,
 } from '../composition/groupCapacities';
+import { GroupMiniSchematicCard } from './GroupMiniSchematicCard';
 import {
-  applyAutoDistributeGroups,
   applyAutomaticGroupDistribution,
+  applyCustomizeGroupDistribution,
   applyGroupCount,
   applyGroupInputTeamCount,
   applyManualGroupCapacity,
   skeletonGroupCapacities,
-  skeletonStepValid,
   type SkeletonFormState,
 } from './structureSkeletonForm';
-import { MINIMUM_GROUP_INPUT_TEAMS } from '../composition/groupCapacities';
 
 type Props = {
   state: SkeletonFormState;
@@ -42,13 +41,15 @@ export function GroupsStageFormatSection({
   const { t } = useTranslation('structure');
   const teamsId = useId();
   const groupsId = useId();
+  const customizeId = useId();
   const capacities = skeletonGroupCapacities(state);
   const definedTotal = sumGroupCapacities(capacities) ?? 0;
   const maxGroups = maxGroupCountForTeamInput(state.groupInputTeamCount);
+  const customize = state.customizeGroupDistribution;
   const sumMatchesTarget = definedTotal === state.groupInputTeamCount;
-  const showMismatchAlert = !state.autoDistributeGroups && !sumMatchesTarget;
+  const showMismatchAlert = customize && !sumMatchesTarget;
   const showSpreadWarning =
-    !state.autoDistributeGroups &&
+    customize &&
     sumMatchesTarget &&
     hasSignificantGroupCapacitySpread(capacities);
   const minCapacity = minGroupCapacity(capacities);
@@ -92,11 +93,7 @@ export function GroupsStageFormatSection({
   return (
     <>
       <div className="ds-form--inline">
-        <Field
-          label={t('structure.groupInputTeamCount')}
-          htmlFor={teamsId}
-          required
-        >
+        <Field label={t('structure.swissTeamCount')} htmlFor={teamsId} required>
           <InputNumber
             id={teamsId}
             min={MINIMUM_GROUP_INPUT_TEAMS}
@@ -123,81 +120,62 @@ export function GroupsStageFormatSection({
         </Field>
       </div>
 
-      <SwitchPanel
-        title={t('structure.autoDistributeGroups')}
-        description={t('structure.autoDistributeGroupsHint')}
-        checked={state.autoDistributeGroups}
-        onChange={(checked) =>
-          onChange(applyAutoDistributeGroups(state, checked))
-        }
-        switchLabel={t('structure.autoDistributeGroups')}
-      />
+      <section
+        className="structure-groups-distribution ds-switch-panel"
+        data-enabled={customize ? 'true' : 'false'}
+        aria-labelledby={customizeId}
+      >
+        <header className="ds-switch-panel__head">
+          <div className="ds-switch-panel__copy">
+            <h4 id={customizeId} className="ds-switch-panel__title">
+              {t('structure.customizeGroupDistribution')}
+            </h4>
+            <p className="ds-switch-panel__description">
+              {t('structure.customizeGroupDistributionHint')}
+            </p>
+          </div>
+          <Switch
+            checked={customize}
+            onChange={(checked) =>
+              onChange(applyCustomizeGroupDistribution(state, checked))
+            }
+            label={t('structure.customizeGroupDistribution')}
+          />
+        </header>
 
-      <div className="structure-groups-distribution ds-panel">
-        <div className="structure-groups-distribution__header">
-          <p className="structure-groups-distribution__summary">
-            {t('structure.groupDistributionSummary', {
-              teams: state.groupInputTeamCount,
-              groups: state.groupCount,
-            })}
-          </p>
-          {!state.autoDistributeGroups ? (
-            <p
-              className={
-                sumMatchesTarget
-                  ? 'structure-groups-distribution__sum structure-groups-distribution__sum--ok'
-                  : 'structure-groups-distribution__sum structure-groups-distribution__sum--danger'
-              }
-            >
+        <div className="structure-groups-distribution__body">
+          {customize && !sumMatchesTarget ? (
+            <p className="structure-groups-distribution__sum structure-groups-distribution__sum--danger">
               {t('structure.groupCapacitySum', {
                 defined: definedTotal,
                 target: state.groupInputTeamCount,
               })}
             </p>
           ) : null}
-        </div>
 
-        {state.autoDistributeGroups ? (
           <div
-            className="structure-groups-distribution__chips"
+            className="structure-groups-distribution__grid"
             role="list"
             aria-label={t('structure.groupDistributionPreview')}
           >
             {capacities.map((capacity, index) => {
               const name = groupLetter(index);
               return (
-                <Chip key={name} tone="soft" role="listitem">
-                  {t('structure.groupCapacityChip', { name, count: capacity })}
-                </Chip>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="structure-groups-distribution__grid">
-            {capacities.map((capacity, index) => {
-              const name = groupLetter(index);
-              return (
-                <Field
-                  key={name}
-                  label={t('structure.groupCapacityShort', { name })}
-                  required
-                >
-                  <InputNumber
-                    min={2}
-                    value={capacity}
-                    aria-label={t('structure.groupCapacityShort', { name })}
-                    onChange={(value) =>
-                      onChange(
-                        applyManualGroupCapacity(state, index, value ?? 2),
-                      )
+                <div key={name} role="listitem">
+                  <GroupMiniSchematicCard
+                    name={name}
+                    capacity={capacity}
+                    customize={customize}
+                    onCapacityChange={(value) =>
+                      onChange(applyManualGroupCapacity(state, index, value))
                     }
                   />
-                </Field>
+                </div>
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      </section>
 
       {showMismatchAlert ? (
         <Alert tone="danger" role="alert">
@@ -228,11 +206,6 @@ export function GroupsStageFormatSection({
       ) : null}
 
       {matchGeneration}
-      <span className="visually-hidden" aria-live="polite">
-        {skeletonStepValid(state)
-          ? t('structure.groupDistributionValid')
-          : t('structure.groupDistributionInvalid')}
-      </span>
     </>
   );
 }

@@ -17,7 +17,7 @@ function renderSection(
     ...defaultSkeletonForm('Groups'),
     groupInputTeamCount: 13,
     groupCount: 3,
-    autoDistributeGroups: true,
+    customizeGroupDistribution: false,
     ...overrides,
   };
   render(
@@ -31,20 +31,23 @@ function renderSection(
 }
 
 describe('GroupsStageFormatSection', () => {
-  it('previews balanced groups when automatic distribution is on', () => {
+  it('uses the same team-count label as Swiss and previews mini cards when customize is off', () => {
     renderSection();
-    expect(screen.getByText('13 équipes · 3 groupes')).toBeInTheDocument();
-    expect(screen.getByText('Groupe A · 5')).toBeInTheDocument();
-    expect(screen.getByText('Groupe B · 4')).toBeInTheDocument();
-    expect(screen.getByText('Groupe C · 4')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Nombre d.équipes/)).toBeInTheDocument();
+    expect(
+      screen.queryByText('13 équipes · 3 groupes'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Groupe A')).toBeInTheDocument();
+    expect(screen.getByText('5')).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('blocks submit state on manual total mismatch and offers auto distribute', async () => {
+  it('shows mismatch counter and danger alert only in customize mode', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     renderSection(
       {
-        autoDistributeGroups: false,
+        customizeGroupDistribution: true,
         groupCapacities: [6, 4, 4],
       },
       onChange,
@@ -61,15 +64,11 @@ describe('GroupsStageFormatSection', () => {
     expect(onChange).toHaveBeenCalled();
   });
 
-  it('shows a non-blocking spread warning with auto distribute in manual mode', async () => {
-    const onChange = vi.fn();
-    renderSection(
-      {
-        autoDistributeGroups: false,
-        groupCapacities: [6, 4, 3],
-      },
-      onChange,
-    );
+  it('shows spread warning and auto distribute in customize mode', () => {
+    renderSection({
+      customizeGroupDistribution: true,
+      groupCapacities: [6, 4, 3],
+    });
 
     expect(
       screen.getByText(/tailles très différentes \(de 3 à 6 places\)/i),
@@ -77,5 +76,24 @@ describe('GroupsStageFormatSection', () => {
     expect(
       screen.getByRole('button', { name: 'Répartir automatiquement' }),
     ).toBeInTheDocument();
+  });
+
+  it('caps mini-schematic slots at eight with overflow label', () => {
+    renderSection({
+      groupInputTeamCount: 24,
+      groupCount: 2,
+      customizeGroupDistribution: false,
+    });
+
+    expect(screen.getAllByText('+4')).toHaveLength(2);
+    const slots = document.querySelectorAll('.structure-group-mini-card__slot');
+    expect(slots).toHaveLength(16);
+  });
+
+  it('keeps group cards inside the customize panel container', () => {
+    renderSection();
+    const panel = document.querySelector('.structure-groups-distribution');
+    const card = document.querySelector('.structure-group-mini-card');
+    expect(panel?.contains(card ?? null)).toBe(true);
   });
 });
