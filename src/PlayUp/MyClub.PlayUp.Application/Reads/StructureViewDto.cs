@@ -289,6 +289,10 @@ public sealed record StructureReadinessDto(
 /// <param name="SwissGenerateNextRound">
 /// Swiss next-round readiness for this phase; omitted for non-Swiss formats.
 /// </param>
+/// <param name="HasHeterogeneousGroupCapacities">
+/// True when the stage has at least two groups whose declared capacities differ.
+/// AcrossGroups then compares positions drawn from groups that did not play the same number of matches.
+/// </param>
 public sealed record StructureStageHubSummaryDto(
     Guid StageId,
     string Name,
@@ -377,7 +381,8 @@ public sealed record StructureStageHubSummaryDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     int? CupEntryRoundConfrontationCount = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    SwissGenerateNextRoundReadinessDto? SwissGenerateNextRound = null);
+    SwissGenerateNextRoundReadinessDto? SwissGenerateNextRound = null,
+    bool HasHeterogeneousGroupCapacities = false);
 
 /// <summary>Persisted cup-tree shape on a phase (read projection).</summary>
 /// <param name="FirstRoundConfrontations">Confrontations at competitive round 1.</param>

@@ -159,11 +159,13 @@ public static class DrawInputsFactory
 
     private static PotMembership BuildSequentialPots(List<EntryId> entries, Stage stage)
     {
-        var numberOfPots = stage.Regulation.DrawRules?.PotRules?.NumberOfPots
-            ?? throw new ApplicationFailureException(
+        if (stage.Regulation.DrawRules?.PotRules?.NumberOfPots is null)
+        {
+            throw new ApplicationFailureException(
                 "Group draw requires PotRules on the stage regulation.",
                 ApplicationErrorCodes.DrawGenerationFailure);
+        }
 
-        return new PotMembership(GroupDrawPots.Compute(entries, numberOfPots));
+        return new PotMembership(GroupDrawPots.Compute(entries, GroupDrawPots.CapacitiesOf(stage)));
     }
 }

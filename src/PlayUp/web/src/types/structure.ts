@@ -281,6 +281,13 @@ export interface StructureStageHubSummary {
   compositionCapacity?: number | null;
   /** Groups form fact: places per group (SoT for Places N); independent of Draw. */
   placesPerGroup?: number | null;
+  /** Per-group declared capacities in group order. */
+  groupCapacities?: number[] | null;
+  /**
+   * True when group capacities differ. AcrossGroups then compares teams from groups
+   * that did not play the same number of matches.
+   */
+  hasHeterogeneousGroupCapacities?: boolean;
   /** Display names for runtime composition (Draw / Live). */
   compositionPreviewNames?: string[] | null;
   /** Runtime composition entries that are no longer Active (list chrome). */

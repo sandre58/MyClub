@@ -260,8 +260,8 @@ public sealed class GenerateDrawResolutionTests
     {
         var stage = CreateStageWithPots(2);
         var entries = NewEntries(4);
-        var groupA = stage.AddGroup("A", _clock);
-        var groupB = stage.AddGroup("B", _clock);
+        var groupA = stage.AddGroup("A", 2, _clock);
+        var groupB = stage.AddGroup("B", 2, _clock);
         var pots = BalancedPots(entries, 2);
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(
@@ -295,8 +295,8 @@ public sealed class GenerateDrawResolutionTests
     {
         var stage = CreateStageWithPots(2);
         var entries = NewEntries(4);
-        var groupA = stage.AddGroup("A", _clock);
-        var groupB = stage.AddGroup("B", _clock);
+        var groupA = stage.AddGroup("A", 2, _clock);
+        var groupB = stage.AddGroup("B", 2, _clock);
         var pots = BalancedPots(entries, 2);
         var association = AssociationId.New();
         var associations = entries.ToDictionary(e => e, _ => association);
@@ -329,8 +329,8 @@ public sealed class GenerateDrawResolutionTests
     {
         var stage = CreateStageWithPots(2);
         var entries = NewEntries(4);
-        var groupA = stage.AddGroup("A", _clock);
-        var groupB = stage.AddGroup("B", _clock);
+        var groupA = stage.AddGroup("A", 2, _clock);
+        var groupB = stage.AddGroup("B", 2, _clock);
         var pots = BalancedPots(entries, 2);
         var a1 = AssociationId.New();
         var a2 = AssociationId.New();

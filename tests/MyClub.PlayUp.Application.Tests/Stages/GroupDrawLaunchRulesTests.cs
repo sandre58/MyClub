@@ -138,8 +138,7 @@ public sealed class GroupDrawLaunchRulesTests
 
         var decision = GroupDrawLaunchRules.Evaluate(stage, [stage]);
 
-        decision.Code.Should().Be(ApplicationErrorCodes.DrawFixedExceedsCapacity);
-        decision.Reasons.Should().ContainSingle().Which.Should().Contain("occupants:3:capacity:2");
+        decision.Code.Should().Be(ApplicationErrorCodes.DrawGroupShapeInvalid);
     }
 
     [Fact]

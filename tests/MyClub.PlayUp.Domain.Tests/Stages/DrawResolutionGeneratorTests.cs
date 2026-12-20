@@ -256,6 +256,105 @@ public sealed class DrawResolutionGeneratorTests
     }
 
     [Fact]
+    public void Group_heterogeneous_4_4_3_places_pot_four_only_in_capacity_four_groups()
+    {
+        var entries = NewEntries(11);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 3 };
+        var pots = DegressivePots(entries, capacities);
+        var request = GroupRequest(entries, groups, pots, 4, [], seed: 11, groupCapacities: capacities);
+
+        var result = DrawResolutionGenerator.Generate(request);
+
+        result.IsResolved.Should().BeTrue();
+        AssertHeterogeneousResolution(result.Resolution!.GroupResults, entries, groups, pots, capacities);
+        var potFourGroups = result.Resolution.GroupResults
+            .Where(placement => pots[placement.EntryId] == 4)
+            .Select(placement => placement.GroupId)
+            .ToArray();
+        potFourGroups.Should().HaveCount(2);
+        potFourGroups.Should().NotContain(groups[2]);
+    }
+
+    [Fact]
+    public void Group_heterogeneous_4_4_5_places_the_single_pot_five_entry_in_the_capacity_five_group()
+    {
+        var entries = NewEntries(13);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 5 };
+        var pots = DegressivePots(entries, capacities);
+        var request = GroupRequest(entries, groups, pots, 5, [], seed: 13, groupCapacities: capacities);
+
+        var result = DrawResolutionGenerator.Generate(request);
+
+        result.IsResolved.Should().BeTrue();
+        AssertHeterogeneousResolution(result.Resolution!.GroupResults, entries, groups, pots, capacities);
+        var potFive = result.Resolution.GroupResults.Single(placement => pots[placement.EntryId] == 5);
+        potFive.GroupId.Should().Be(groups[2]);
+    }
+
+    [Fact]
+    public void Group_heterogeneous_respects_max_same_association()
+    {
+        var entries = NewEntries(11);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 3 };
+        var pots = DegressivePots(entries, capacities);
+        var associations = entries.Select((entry, index) => (entry, Association: AssociationId.New()))
+            .ToDictionary(pair => pair.entry, pair => pair.Association);
+        var constraints = new[] { DrawConstraint.MaxSameAssociationPerGroup(1) };
+        var context = new DrawConstraintContext(null, null, associations);
+
+        var result = DrawResolutionGenerator.Generate(
+            GroupRequest(entries, groups, pots, 4, [], seed: 21, constraints, context, capacities));
+
+        result.IsResolved.Should().BeTrue();
+        AssertHeterogeneousResolution(result.Resolution!.GroupResults, entries, groups, pots, capacities);
+        AssertMaxAssociation(result.Resolution.GroupResults, associations, 1);
+    }
+
+    [Fact]
+    public void Group_heterogeneous_fixed_placement_is_respected()
+    {
+        var entries = NewEntries(11);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 3 };
+        var pots = DegressivePots(entries, capacities);
+        var fixedGroups = new[] { new GroupDrawPlacement(entries[0], groups[0]) };
+
+        var result = DrawResolutionGenerator.Generate(
+            GroupRequest(entries, groups, pots, 4, fixedGroups, seed: 8, groupCapacities: capacities));
+
+        result.IsResolved.Should().BeTrue();
+        result.Resolution!.GroupResults.Should()
+            .Contain(placement => placement.EntryId.Equals(entries[0]) && placement.GroupId.Equals(groups[0]));
+        AssertHeterogeneousResolution(result.Resolution.GroupResults, entries, groups, pots, capacities);
+    }
+
+    [Fact]
+    public void Group_reserved_inbound_seats_reduce_drawable_capacity()
+    {
+        var entries = NewEntries(11);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 3 };
+        var pots = DegressivePots(entries, capacities);
+        var reserved = new Dictionary<GroupId, int> { [groups[0]] = 1 };
+
+        var act = () => DrawResolutionGenerator.Generate(
+            GroupRequest(
+                entries,
+                groups,
+                pots,
+                4,
+                [],
+                seed: 8,
+                groupCapacities: capacities,
+                reservedGroupSeats: reserved));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
+    }
+
+    [Fact]
     public void Group_RC_4_2_2_resolves()
     {
         var entries = NewEntries(4);
@@ -693,7 +792,9 @@ public sealed class DrawResolutionGeneratorTests
         IReadOnlyList<GroupDrawPlacement> fixedGroups,
         int seed,
         IReadOnlyList<DrawConstraint>? constraints = null,
-        DrawConstraintContext? context = null) =>
+        DrawConstraintContext? context = null,
+        IReadOnlyList<int>? groupCapacities = null,
+        IReadOnlyDictionary<GroupId, int>? reservedGroupSeats = null) =>
         new(
             DrawResolutionKind.Group,
             entries,
@@ -703,7 +804,9 @@ public sealed class DrawResolutionGeneratorTests
             groupTargets: groupTargets,
             numberOfPots: numberOfPots,
             potMembership: new PotMembership(pots),
-            fixedGroups: fixedGroups);
+            fixedGroups: fixedGroups,
+            groupCapacities: groupCapacities,
+            reservedGroupSeats: reservedGroupSeats);
 
     private static GroupId[] NewGroups(int count) =>
         [.. Enumerable.Range(0, count).Select(_ => GroupId.New())];
@@ -716,6 +819,23 @@ public sealed class DrawResolutionGeneratorTests
         for (var pot = 1; pot <= numberOfPots; pot++)
         {
             for (var i = 0; i < groupsCount; i++)
+            {
+                pots[entries[index++]] = pot;
+            }
+        }
+
+        return pots;
+    }
+
+    private static Dictionary<EntryId, int> DegressivePots(EntryId[] entries, int[] capacities)
+    {
+        var pots = new Dictionary<EntryId, int>();
+        var index = 0;
+        var numberOfPots = capacities.Max();
+        for (var pot = 1; pot <= numberOfPots; pot++)
+        {
+            var size = capacities.Count(capacity => capacity >= pot);
+            for (var slot = 0; slot < size; slot++)
             {
                 pots[entries[index++]] = pot;
             }
@@ -771,6 +891,24 @@ public sealed class DrawResolutionGeneratorTests
             inGroup.Should().HaveCount(capacity);
             inGroup.Select(p => pots[p.EntryId]).Should().OnlyHaveUniqueItems();
             inGroup.Select(p => pots[p.EntryId]).Should().BeEquivalentTo(Enumerable.Range(1, capacity));
+        }
+    }
+
+    private static void AssertHeterogeneousResolution(
+        IReadOnlyList<GroupDrawPlacement> placements,
+        EntryId[] entries,
+        GroupId[] groups,
+        Dictionary<EntryId, int> pots,
+        int[] capacities)
+    {
+        placements.Should().HaveCount(entries.Length);
+        placements.Select(p => p.EntryId).Should().BeEquivalentTo(entries);
+        for (var index = 0; index < groups.Length; index++)
+        {
+            var inGroup = placements.Where(p => p.GroupId.Equals(groups[index])).ToList();
+            inGroup.Should().HaveCount(capacities[index]);
+            inGroup.Select(p => pots[p.EntryId]).Should().OnlyHaveUniqueItems();
+            inGroup.Select(p => pots[p.EntryId]).Should().BeEquivalentTo(Enumerable.Range(1, capacities[index]));
         }
     }
 

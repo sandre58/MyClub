@@ -278,10 +278,11 @@ public sealed class CompetitionFlowAnalyzerTests
                 new QualificationPath(
                     1,
                     QualificationSource.AcrossGroups(position: 4),
-                    new QualificationSelection(SelectionMode.Top, 3),
+                    new QualificationSelection(SelectionMode.Top, 2),
                     QualificationDestination.ForPopulation(dest.Id))
             ]),
             _clock);
+        source.SetGroupCapacity(source.Groups[1].Id, 3, pendingInboundFeeds: 0);
 
         var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest]);
 

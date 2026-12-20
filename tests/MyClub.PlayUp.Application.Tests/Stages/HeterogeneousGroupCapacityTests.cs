@@ -179,7 +179,9 @@ public sealed class HeterogeneousGroupCapacityTests
         var large = source.AddGroup("A", 4, _clock);
         var small = source.AddGroup("B", 3, _clock);
         source.AddMatchday(1, _clock);
-        source.ReplaceQualificationRules(
+
+        large.Capacity.Should().Be(4);
+        var act = () => source.ReplaceQualificationRules(
             new QualificationRules(
             [
                 new QualificationPath(
@@ -189,15 +191,47 @@ public sealed class HeterogeneousGroupCapacityTests
                     QualificationDestination.ForPopulation(dest.Id))
             ]),
             _clock);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+    }
 
-        large.Capacity.Should().Be(4);
+    [Fact]
+    public void AnalyzeCapacity_detects_over_extraction_after_capacity_drops_below_a_saved_rank()
+    {
+        var competition = CreateCompetition.Execute("OverGroupLater", _clock);
+        var source = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            _clock);
+        var dest = Stage.Create(
+            competition.Id,
+            new StageName("KO"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            _clock);
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(dest.Id, _clock);
+        source.AddGroup("A", 4, _clock);
+        var shrinking = source.AddGroup("B", 4, _clock);
+        source.AddMatchday(1, _clock);
+        source.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.FromGroup(shrinking.Id),
+                    new QualificationSelection(SelectionMode.Top, 4),
+                    QualificationDestination.ForPopulation(dest.Id))
+            ]),
+            _clock);
+        source.SetGroupCapacity(shrinking.Id, 3, pendingInboundFeeds: 0);
+
         var diagnostics = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest]);
         diagnostics.Should().Contain(item =>
             item.Code == CompetitionFlowAnalyzer.OverExtraction && item.StageId == source.Id.Value);
     }
 
     [Fact]
-    public void Draw_launch_refuses_heterogeneous_group_capacities()
+    public void Draw_launch_refuses_when_pots_do_not_match_the_largest_capacity()
     {
         var competition = CreateCompetition.Execute("DrawHet", _clock);
         var ids = Enumerable.Range(0, 7)
@@ -220,6 +254,36 @@ public sealed class HeterogeneousGroupCapacityTests
 
         decision.IsAllowed.Should().BeFalse();
         decision.Code.Should().Be(ApplicationErrorCodes.DrawGroupShapeInvalid);
+    }
+
+    [Fact]
+    public void Draw_launch_allows_heterogeneous_group_capacities_when_pots_match()
+    {
+        var competition = CreateCompetition.Execute("DrawHetOk", _clock);
+        var ids = Enumerable.Range(0, 7)
+            .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
+            .ToArray();
+        var stage = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.Groups([4, 3]),
+            _clock,
+            []).Stage;
+        stage.ReplaceAffectationAuthoring(ids, _clock);
+        ReplaceStageDrawRules.Execute(
+            stage,
+            competition,
+            new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
+            _clock);
+
+        var decision = GroupDrawLaunchRules.Evaluate(stage, [stage]);
+
+        decision.IsAllowed.Should().BeTrue();
+        decision.Pots.Should().NotBeNull();
+        GroupDrawPots.PotSizes([4, 3]).Should().Equal(2, 2, 2, 1);
+        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
+        hub.DrawCreateLaunch.Allowed.Should().BeTrue();
     }
 
     [Fact]

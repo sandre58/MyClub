@@ -13,9 +13,9 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Pure Domain service: proposes one admissible <see cref="DrawResolution"/> under Required constraints,
 /// or <see cref="DrawGenerationResult.NoSolution"/>.
 /// Does not mutate Draw / Stage. Slot and Group (pots). Invalid request → <see cref="DomainException"/>.
-/// Group: uniform capacity, mandatory pots, ≤1 entry per pot per group;
+/// Group: per-group capacity, mandatory degressive pots, ≤1 entry per pot per eligible group;
 /// optional Required <c>MaxSameAssociationPerGroup</c>. Soft Group constraints are out of scope.
-/// Without MaxSameAssociation, G3–G7 alone always resolve; with MaxSameAssociation, NoSolution is a real outcome.
+/// Without MaxSameAssociation, pot and capacity constraints alone always resolve; with MaxSameAssociation, NoSolution is a real outcome.
 /// </summary>
 public static class DrawResolutionGenerator
 {
@@ -148,22 +148,37 @@ public static class DrawResolutionGenerator
             throw Invalid("Group targets must be unique.");
         }
 
-        if (request.Entries.Count % request.GroupTargets.Count != 0)
+        var capacities = ResolveGroupCapacities(request);
+        var reserved = ResolveReservedSeats(request);
+        var drawableTotal = 0;
+        for (var index = 0; index < request.GroupTargets.Count; index++)
         {
-            throw Invalid("Group capacity requires an exact division of entries by group targets.");
+            var groupId = request.GroupTargets[index];
+            var reservedSeats = reserved[groupId];
+            if (reservedSeats < 0 || reservedSeats > capacities[index])
+            {
+                throw Invalid("Reserved inbound seats exceed group capacity.");
+            }
+
+            drawableTotal += capacities[index] - reservedSeats;
         }
 
-        var capacity = request.Entries.Count / request.GroupTargets.Count;
+        if (request.Entries.Count != drawableTotal)
+        {
+            throw Invalid("Group capacity requires the entry pool to fill every drawable seat.");
+        }
+
         if (request.NumberOfPots is null or < 2)
         {
             throw Invalid("Group generation requires PotRules.NumberOfPots (≥ 2).");
         }
 
         var numberOfPots = request.NumberOfPots.Value;
-        if (numberOfPots != capacity)
+        var maxCapacity = capacities.Max();
+        if (numberOfPots != maxCapacity)
         {
             throw Invalid(
-                "Group V1 requires NumberOfPots to equal uniform group capacity.",
+                "Group generation requires NumberOfPots to equal the largest group capacity.",
                 StageErrorCodes.DrawPotCountNotEqualCapacity);
         }
 
@@ -191,13 +206,15 @@ public static class DrawResolutionGenerator
             throw Invalid("PotMembership contains an entry outside the pool.");
         }
 
+        var capacityByGroup = CapacityByGroup(request.GroupTargets!, capacities);
         for (var pot = 1; pot <= numberOfPots; pot++)
         {
             var potSize = pots.Count(pair => pair.Value == pot);
-            if (potSize != request.GroupTargets.Count)
+            var eligible = capacities.Count(capacity => capacity >= pot);
+            if (potSize != eligible)
             {
                 throw Invalid(
-                    "Each pot must contain exactly as many entries as there are group targets.",
+                    "Each pot must contain exactly as many entries as there are eligible groups.",
                     StageErrorCodes.DrawPotSizeMismatch);
             }
         }
@@ -223,6 +240,13 @@ public static class DrawResolutionGenerator
             }
 
             var pot = pots[fixedPlacement.EntryId];
+            if (capacityByGroup[fixedPlacement.GroupId] < pot)
+            {
+                throw Invalid(
+                    "Fixed group placements assign a pot to a group that cannot hold that rank.",
+                    StageErrorCodes.DrawFixedExceedsCapacity);
+            }
+
             if (!occupiedPotsByGroup[fixedPlacement.GroupId].Add(pot))
             {
                 throw Invalid(
@@ -232,13 +256,73 @@ public static class DrawResolutionGenerator
 
             groupCount++;
             countByGroup[fixedPlacement.GroupId] = groupCount;
-            if (groupCount > capacity)
+            if (groupCount + reserved[fixedPlacement.GroupId] > capacityByGroup[fixedPlacement.GroupId])
             {
                 throw Invalid(
                     "Fixed group placements exceed group capacity.",
                     StageErrorCodes.DrawFixedExceedsCapacity);
             }
         }
+    }
+
+    private static int[] ResolveGroupCapacities(DrawGenerationRequest request)
+    {
+        if (request.GroupCapacities is { } declared)
+        {
+            if (declared.Count != request.GroupTargets!.Count)
+            {
+                throw Invalid("Group capacities must align with group targets.");
+            }
+
+            if (declared.Any(capacity => capacity < 2))
+            {
+                throw Invalid("Each group capacity must be at least 2.");
+            }
+
+            return [.. declared];
+        }
+
+        if (request.Entries.Count % request.GroupTargets!.Count != 0)
+        {
+            throw Invalid("Group capacity requires an exact division of entries by group targets.");
+        }
+
+        var uniform = request.Entries.Count / request.GroupTargets.Count;
+        return [.. Enumerable.Repeat(uniform, request.GroupTargets.Count)];
+    }
+
+    private static Dictionary<GroupId, int> ResolveReservedSeats(DrawGenerationRequest request)
+    {
+        var reserved = request.GroupTargets!.ToDictionary(groupId => groupId, _ => 0);
+        if (request.ReservedGroupSeats is null)
+        {
+            return reserved;
+        }
+
+        foreach (var pair in request.ReservedGroupSeats)
+        {
+            if (!reserved.ContainsKey(pair.Key))
+            {
+                throw Invalid("Reserved inbound seats reference a group outside the targets.");
+            }
+
+            reserved[pair.Key] = pair.Value;
+        }
+
+        return reserved;
+    }
+
+    private static Dictionary<GroupId, int> CapacityByGroup(
+        IReadOnlyList<GroupId> groupTargets,
+        int[] capacities)
+    {
+        var map = new Dictionary<GroupId, int>(groupTargets.Count);
+        for (var index = 0; index < groupTargets.Count; index++)
+        {
+            map[groupTargets[index]] = capacities[index];
+        }
+
+        return map;
     }
 
     private static void EnsureNoGroupFields(DrawGenerationRequest request, string kindLabel)
@@ -393,14 +477,16 @@ public static class DrawResolutionGenerator
         // Without MaxSameAssociationPerGroup (G3–G7 alone): always structurally resolvable.
         // With MaxSameAssociationPerGroup: NoSolution is a real business outcome when Required-feasible
         // placements do not exist (do not pre-classify that case as Invalid).
-        var capacity = request.Entries.Count / request.GroupTargets!.Count;
+        var groupTargets = request.GroupTargets!;
+        var capacities = CapacityByGroup(groupTargets, ResolveGroupCapacities(request));
+        var reserved = ResolveReservedSeats(request);
         var pots = request.PotMembership!.Pots;
         var maxSameAssociation = ResolveMaxSameAssociation(request.Constraints);
         var associationMap = request.ConstraintContext.AssociationMap;
         var placements = new List<GroupDrawPlacement>();
-        var occupiedPots = request.GroupTargets.ToDictionary(g => g, _ => new HashSet<int>());
-        var counts = request.GroupTargets.ToDictionary(g => g, _ => 0);
-        var associationCounts = request.GroupTargets.ToDictionary(
+        var occupiedPots = groupTargets.ToDictionary(g => g, _ => new HashSet<int>());
+        var counts = groupTargets.ToDictionary(g => g, _ => 0);
+        var associationCounts = groupTargets.ToDictionary(
             g => g,
             _ => new Dictionary<AssociationId, int>());
         var usedEntries = new HashSet<EntryId>();
@@ -425,7 +511,7 @@ public static class DrawResolutionGenerator
             [.. request.Entries.Where(e => !usedEntries.Contains(e))],
             request.RandomSource);
 
-        return !TryAssignGroups(remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacity, request.GroupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
+        return !TryAssignGroups(remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacities, reserved, groupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
     }
 
     private static bool TryAssignGroups(
@@ -437,7 +523,8 @@ public static class DrawResolutionGenerator
         IReadOnlyDictionary<EntryId, int> pots,
         IReadOnlyDictionary<EntryId, AssociationId>? associationMap,
         int? maxSameAssociation,
-        int capacity,
+        IReadOnlyDictionary<GroupId, int> capacities,
+        IReadOnlyDictionary<GroupId, int> reserved,
         IReadOnlyList<GroupId> groupTargets,
         IRandomSource random)
     {
@@ -453,7 +540,8 @@ public static class DrawResolutionGenerator
             [
                 .. groupTargets
                     .Where(g =>
-                        counts[g] < capacity
+                        capacities[g] >= pot
+                        && counts[g] + reserved[g] < capacities[g]
                         && !occupiedPots[g].Contains(pot)
                         && IsAssociationAllowed(associationCounts[g], associationId, maxSameAssociation))
             ],
@@ -479,7 +567,8 @@ public static class DrawResolutionGenerator
                     pots,
                     associationMap,
                     maxSameAssociation,
-                    capacity,
+                    capacities,
+                    reserved,
                     groupTargets,
                     random))
             {

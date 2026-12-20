@@ -612,6 +612,7 @@ public static class StructureViewAssembler
             IsRootComposition: isRootComposition,
             PlacesPerGroup: stage.UniformGroupCapacity,
             GroupCapacities: stage.Groups.Count == 0 ? null : [.. stage.Groups.Select(group => group.Capacity)],
+            HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null,
             DefaultTieFormat: MapDefaultTieFormat(regulation.TieFormat),
             DrawExecutionBadge: drawExecutionBadge,
             Materialize: materialize,

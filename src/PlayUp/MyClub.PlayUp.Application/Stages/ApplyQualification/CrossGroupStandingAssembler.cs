@@ -18,7 +18,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Builds a derived standing from the same position across every group on a stage.
 /// </summary>
 /// <remarks>
-/// Missing <c>EntryAt(P)</c> is skipped. Every stage group must have a standing.
+/// Groups whose capacity is below <c>P</c> are excluded. Missing <c>EntryAt(P)</c> on an eligible group is skipped.
+/// Every stage group must have a standing.
 /// Duplicate candidates and an empty candidate set fail explicitly.
 /// Match statistics reuse <see cref="CalculateStanding"/> with stage standing rules
 /// (opponents outside the candidate set still count).
@@ -59,33 +60,7 @@ public static class CrossGroupStandingAssembler
                 ApplicationErrorCodes.QualificationCandidatesEmpty);
         }
 
-        var candidates = new List<EntryId>(groups.Count);
-        var seen = new HashSet<EntryId>();
-
-        foreach (var group in groups)
-        {
-            if (!groupStandings.TryGetValue(group.Id, out var standing))
-            {
-                throw new ApplicationFailureException(
-                    $"No standing was provided for qualification group '{group.Id}'.",
-                    ApplicationErrorCodes.QualificationStandingMissing);
-            }
-
-            if (standing.EntryAt(position) is not { } candidate)
-            {
-                continue;
-            }
-
-            if (!seen.Add(candidate))
-            {
-                throw new ApplicationFailureException(
-                    $"Across-groups candidate '{candidate}' appears more than once.",
-                    ApplicationErrorCodes.QualificationCandidateDuplicate);
-            }
-
-            candidates.Add(candidate);
-        }
-
+        var candidates = CollectCandidates(groups, groupStandings, position);
         return candidates.Count == 0
             ? throw new ApplicationFailureException(
                 "Across-groups qualification has no candidates.",
@@ -116,33 +91,7 @@ public static class CrossGroupStandingAssembler
                 ApplicationErrorCodes.QualificationCandidatesEmpty);
         }
 
-        var candidates = new List<EntryId>(groups.Count);
-        var seen = new HashSet<EntryId>();
-
-        foreach (var group in groups)
-        {
-            if (!groupStandings.TryGetValue(group.Id, out var standing))
-            {
-                throw new ApplicationFailureException(
-                    $"No standing was provided for qualification group '{group.Id}'.",
-                    ApplicationErrorCodes.QualificationStandingMissing);
-            }
-
-            if (standing.EntryAt(position) is not { } candidate)
-            {
-                continue;
-            }
-
-            if (!seen.Add(candidate))
-            {
-                throw new ApplicationFailureException(
-                    $"Across-groups candidate '{candidate}' appears more than once.",
-                    ApplicationErrorCodes.QualificationCandidateDuplicate);
-            }
-
-            candidates.Add(candidate);
-        }
-
+        var candidates = CollectCandidates(groups, groupStandings, position);
         return candidates.Count == 0
             ? throw new ApplicationFailureException(
                 "Across-groups qualification has no candidates.",
@@ -173,6 +122,19 @@ public static class CrossGroupStandingAssembler
                 ApplicationErrorCodes.QualificationCandidatesEmpty);
         }
 
+        var candidates = CollectCandidates(groups, groupStandings, position);
+        return candidates.Count == 0
+            ? throw new ApplicationFailureException(
+                "Across-groups qualification has no candidates.",
+                ApplicationErrorCodes.QualificationCandidatesEmpty)
+            : CalculateStanding.Execute(candidates, matches, standingRules, penalties: penalties);
+    }
+
+    private static List<EntryId> CollectCandidates(
+        IReadOnlyList<Group> groups,
+        IReadOnlyDictionary<GroupId, Standing> groupStandings,
+        int position)
+    {
         var candidates = new List<EntryId>(groups.Count);
         var seen = new HashSet<EntryId>();
 
@@ -183,6 +145,11 @@ public static class CrossGroupStandingAssembler
                 throw new ApplicationFailureException(
                     $"No standing was provided for qualification group '{group.Id}'.",
                     ApplicationErrorCodes.QualificationStandingMissing);
+            }
+
+            if (group.Capacity < position)
+            {
+                continue;
             }
 
             if (standing.EntryAt(position) is not { } candidate)
@@ -200,10 +167,6 @@ public static class CrossGroupStandingAssembler
             candidates.Add(candidate);
         }
 
-        return candidates.Count == 0
-            ? throw new ApplicationFailureException(
-                "Across-groups qualification has no candidates.",
-                ApplicationErrorCodes.QualificationCandidatesEmpty)
-            : CalculateStanding.Execute(candidates, matches, standingRules, penalties: penalties);
+        return candidates;
     }
 }
