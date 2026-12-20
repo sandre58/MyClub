@@ -56,9 +56,11 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
     public void Draw_pipeline_respects_max_same_association_on_four_four_three()
     {
         var (competition, stage, ids) = OpenDrawable([4, 4, 3], 4);
-        var associations = ids.Select(_ => AssociationId.New()).ToArray();
-        var associationMap = ids.Select((id, index) => (id, associations[index]))
-            .ToDictionary(pair => pair.id, pair => pair.Item2);
+        var shared = AssociationId.New();
+        var associationMap = ids.ToDictionary(id => id, _ => AssociationId.New());
+        associationMap[ids[0]] = shared;
+        associationMap[ids[3]] = shared;
+        associationMap[ids[6]] = shared;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
@@ -89,6 +91,88 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         {
             group.Select(row => associationMap[row.EntryId]).Should().OnlyHaveUniqueItems();
         }
+
+        stage.GetDraw(draw.Id).Resolution.GroupResults
+            .Where(row => associationMap[row.EntryId].Equals(shared))
+            .Select(row => row.GroupId)
+            .Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
+    public void Draw_pipeline_returns_no_solution_when_four_teams_share_an_association_on_four_four_three()
+    {
+        var (competition, stage, ids) = OpenDrawable([4, 4, 3], 4);
+        var shared = AssociationId.New();
+        var associationMap = ids.ToDictionary(id => id, _ => AssociationId.New());
+        associationMap[ids[0]] = shared;
+        associationMap[ids[3]] = shared;
+        associationMap[ids[6]] = shared;
+        associationMap[ids[9]] = shared;
+        ReplaceStageDrawRules.Execute(
+            stage,
+            competition,
+            new DrawRules(
+                DrawMode.Random,
+                potRules: new PotRules(4),
+                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)]),
+            _clock);
+
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        ConfigureDrawInputs.Execute(
+            stage,
+            draw.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
+        var generated = GenerateDrawResolution.Execute(
+            stage,
+            draw.Id,
+            _clock,
+            [stage],
+            groupTargets: [.. stage.Groups.Select(group => group.Id)],
+            constraintContext: new DrawConstraintContext(null, null, associationMap),
+            seed: 19);
+
+        generated.IsNoSolution.Should().BeTrue();
+        generated.IsResolved.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Draw_pipeline_returns_no_solution_when_pot_five_collides_on_four_four_five()
+    {
+        var (competition, stage, ids) = OpenDrawable([4, 4, 5], 5);
+        var pots = GroupDrawPots.Compute(ids, [4, 4, 5]);
+        var potFive = ids.Single(id => pots[id] == 5);
+        var shared = AssociationId.New();
+        var associationMap = ids.ToDictionary(id => id, _ => AssociationId.New());
+        associationMap[ids[0]] = shared;
+        associationMap[potFive] = shared;
+        stage.AssignEntryToGroup(stage.Groups[2].Id, ids[0]);
+        ReplaceStageDrawRules.Execute(
+            stage,
+            competition,
+            new DrawRules(
+                DrawMode.Random,
+                potRules: new PotRules(5),
+                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)]),
+            _clock);
+
+        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        ConfigureDrawInputs.Execute(
+            stage,
+            draw.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
+            [stage]);
+        var generated = GenerateDrawResolution.Execute(
+            stage,
+            draw.Id,
+            _clock,
+            [stage],
+            groupTargets: [.. stage.Groups.Select(group => group.Id)],
+            constraintContext: new DrawConstraintContext(null, null, associationMap),
+            seed: 13);
+
+        generated.IsNoSolution.Should().BeTrue();
+        generated.IsResolved.Should().BeFalse();
     }
 
     [Fact]

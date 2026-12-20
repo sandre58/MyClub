@@ -300,8 +300,11 @@ public sealed class DrawResolutionGeneratorTests
         var groups = NewGroups(3);
         var capacities = new[] { 4, 4, 3 };
         var pots = DegressivePots(entries, capacities);
-        var associations = entries.Select((entry, index) => (entry, Association: AssociationId.New()))
-            .ToDictionary(pair => pair.entry, pair => pair.Association);
+        var shared = AssociationId.New();
+        var associations = UniqueAssociations(entries);
+        associations[entries[0]] = shared;
+        associations[entries[3]] = shared;
+        associations[entries[6]] = shared;
         var constraints = new[] { DrawConstraint.MaxSameAssociationPerGroup(1) };
         var context = new DrawConstraintContext(null, null, associations);
 
@@ -311,6 +314,69 @@ public sealed class DrawResolutionGeneratorTests
         result.IsResolved.Should().BeTrue();
         AssertHeterogeneousResolution(result.Resolution!.GroupResults, entries, groups, pots, capacities);
         AssertMaxAssociation(result.Resolution.GroupResults, associations, 1);
+        result.Resolution.GroupResults
+            .Where(placement => associations[placement.EntryId].Equals(shared))
+            .Select(placement => placement.GroupId)
+            .Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
+    public void Group_heterogeneous_max_same_association_returns_no_solution_when_four_share_three_groups()
+    {
+        var entries = NewEntries(11);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 3 };
+        var pots = DegressivePots(entries, capacities);
+        var shared = AssociationId.New();
+        var associations = UniqueAssociations(entries);
+        associations[entries[0]] = shared;
+        associations[entries[3]] = shared;
+        associations[entries[6]] = shared;
+        associations[entries[9]] = shared;
+
+        var result = DrawResolutionGenerator.Generate(
+            GroupRequest(
+                entries,
+                groups,
+                pots,
+                4,
+                [],
+                seed: 21,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations),
+                capacities));
+
+        result.IsNoSolution.Should().BeTrue();
+        result.IsResolved.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Group_heterogeneous_pot_five_association_collision_returns_no_solution()
+    {
+        var entries = NewEntries(13);
+        var groups = NewGroups(3);
+        var capacities = new[] { 4, 4, 5 };
+        var pots = DegressivePots(entries, capacities);
+        var shared = AssociationId.New();
+        var associations = UniqueAssociations(entries);
+        associations[entries[0]] = shared;
+        associations[entries[12]] = shared;
+        pots[entries[12]].Should().Be(5);
+
+        var result = DrawResolutionGenerator.Generate(
+            GroupRequest(
+                entries,
+                groups,
+                pots,
+                5,
+                [new GroupDrawPlacement(entries[0], groups[2])],
+                seed: 13,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations),
+                capacities));
+
+        result.IsNoSolution.Should().BeTrue();
+        result.IsResolved.Should().BeFalse();
     }
 
     [Fact]
@@ -332,7 +398,7 @@ public sealed class DrawResolutionGeneratorTests
     }
 
     [Fact]
-    public void Group_reserved_inbound_seats_reduce_drawable_capacity()
+    public void Group_reserved_inbound_seats_are_refused()
     {
         var entries = NewEntries(11);
         var groups = NewGroups(3);
@@ -340,7 +406,7 @@ public sealed class DrawResolutionGeneratorTests
         var pots = DegressivePots(entries, capacities);
         var reserved = new Dictionary<GroupId, int> { [groups[0]] = 1 };
 
-        var act = () => DrawResolutionGenerator.Generate(
+        var fullPool = () => DrawResolutionGenerator.Generate(
             GroupRequest(
                 entries,
                 groups,
@@ -350,8 +416,21 @@ public sealed class DrawResolutionGeneratorTests
                 seed: 8,
                 groupCapacities: capacities,
                 reservedGroupSeats: reserved));
+        fullPool.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
+        var reducedEntries = entries.Take(10).ToArray();
+        var reducedPots = reducedEntries.ToDictionary(entry => entry, entry => pots[entry]);
+        var reducedPool = () => DrawResolutionGenerator.Generate(
+            GroupRequest(
+                reducedEntries,
+                groups,
+                reducedPots,
+                4,
+                [],
+                seed: 8,
+                groupCapacities: capacities,
+                reservedGroupSeats: reserved));
+        reducedPool.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
     }
 
     [Fact]
@@ -843,6 +922,9 @@ public sealed class DrawResolutionGeneratorTests
 
         return pots;
     }
+
+    private static Dictionary<EntryId, AssociationId> UniqueAssociations(EntryId[] entries) =>
+        entries.ToDictionary(entry => entry, _ => AssociationId.New());
 
     private static Dictionary<EntryId, AssociationId> FourAssociationsTwice(EntryId[] entries)
     {

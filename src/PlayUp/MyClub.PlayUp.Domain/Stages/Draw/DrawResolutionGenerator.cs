@@ -160,6 +160,11 @@ public static class DrawResolutionGenerator
                 throw Invalid("Reserved inbound seats exceed group capacity.");
             }
 
+            if (reservedSeats > 0)
+            {
+                throw Invalid("Group generation refuses reserved inbound seats.");
+            }
+
             drawableTotal += capacities[index] - reservedSeats;
         }
 
