@@ -229,6 +229,43 @@ public sealed class PipelineSeedTests
     }
 
     [Fact]
+    public async Task Groups_heterogeneous_draft_seeds_capacities_pots_and_empty_groupsAsync()
+    {
+        var (store, _) = await RunAsync(new GroupsHeterogeneousDraftScenario(), SeedProgress.Prepared);
+
+        store.Competitions.Should().ContainSingle().Which.Status.Should().Be(CompetitionStatus.Draft);
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+        stage.Groups.Select(group => group.Capacity).Should().Equal(6, 4, 3);
+        stage.Groups.Should().OnlyContain(group => group.EntryIds.Count == 0);
+        stage.CompositionEntries.Should().HaveCount(13);
+        stage.Regulation.DrawRules!.PotRules!.NumberOfPots.Should().Be(6);
+        stage.Regulation.DrawRules.Constraints.Should().ContainSingle(constraint =>
+            constraint.ConstraintType == DrawConstraintType.MaxSameAssociationPerGroup);
+    }
+
+    [Fact]
+    public async Task Groups_heterogeneous_to_ko_plays_groups_and_leaves_qual_pendingAsync()
+    {
+        var (store, useCases) = await RunAsync(new GroupsHeterogeneousToKoScenario(), SeedProgress.Prepared);
+
+        var (competition, groups, knockout) = TwoStages(store);
+        competition.Status.Should().Be(CompetitionStatus.Running);
+        groups.Status.Should().Be(StageStatus.Running);
+        groups.Groups.Select(group => group.Capacity).Should().Equal(4, 4, 5);
+        groups.Matchdays.Should().HaveCount(5);
+        store.Matches.Where(match => match.StageId == groups.Id).Should().OnlyContain(match => match.Status == MatchStatus.Finished);
+        knockout.Status.Should().Be(StageStatus.Draft);
+        knockout.CompositionEntries.Should().BeEmpty();
+        groups.Regulation.QualificationRules!.Paths.Should().HaveCount(8);
+        groups.Regulation.QualificationRules.Paths.Should().Contain(path =>
+            path.Source.Scope == RankingScope.AcrossGroups);
+
+        await useCases.ApplyQualificationAsync(groups.Id);
+        knockout = store.AllStages.Single(stage => stage.Id == competition.StageIds[1]);
+        knockout.CompositionEntries.Should().HaveCount(8);
+    }
+
+    [Fact]
     public async Task Groups_to_ko_mid_draws_qualified_population_into_quarter_placesAsync()
     {
         var (store, _) = await RunAsync(new GroupsToKoMidScenario(), SeedProgress.Prepared);

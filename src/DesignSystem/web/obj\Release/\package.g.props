@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project>
+  <PropertyGroup>
+    <PackageJsonName Condition="$(PackageJsonName) == ''">@myclub/design-system</PackageJsonName>
+    <PackageJsonPrivate Condition="$(PackageJsonPrivate) == ''">true</PackageJsonPrivate>
+    <PackageJsonVersion Condition="$(PackageJsonVersion) == ''">0.0.0</PackageJsonVersion>
+    <PackageJsonDescription Condition="$(PackageJsonDescription) == ''">Application-agnostic design system: tokens, default palette, foundations, React primitives, theme runtime.</PackageJsonDescription>
+    <PackageJsonType Condition="$(PackageJsonType) == ''">module</PackageJsonType>
+    <PackageJsonSideeffects Condition="$(PackageJsonSideeffects) == ''">[
+  "*.css"
+]</PackageJsonSideeffects>
+    <PackageJsonExports Condition="$(PackageJsonExports) == ''">./src/index.ts</PackageJsonExports>
+    <PackageJsonExportsTesting Condition="$(PackageJsonExportsTesting) == ''">./src/testing/index.ts</PackageJsonExportsTesting>
+    <PackageJsonExportsCss Condition="$(PackageJsonExportsCss) == ''">./src/*.css</PackageJsonExportsCss>
+    <PackageJsonScriptsLint Condition="$(PackageJsonScriptsLint) == ''">oxlint --deny-warnings</PackageJsonScriptsLint>
+    <PackageJsonScriptsLintCss Condition="$(PackageJsonScriptsLintCss) == ''">stylelint "src/**/*.css"</PackageJsonScriptsLintCss>
+    <PackageJsonScriptsTypecheck Condition="$(PackageJsonScriptsTypecheck) == ''">tsc -p tsconfig.json --noEmit</PackageJsonScriptsTypecheck>
+    <PackageJsonScriptsTest Condition="$(PackageJsonScriptsTest) == ''">vitest</PackageJsonScriptsTest>
+    <PackageJsonScriptsTestRun Condition="$(PackageJsonScriptsTestRun) == ''">vitest run</PackageJsonScriptsTestRun>
+    <PackageJsonScriptsFormat Condition="$(PackageJsonScriptsFormat) == ''">prettier --write .</PackageJsonScriptsFormat>
+    <PackageJsonScriptsFormatCheck Condition="$(PackageJsonScriptsFormatCheck) == ''">prettier --check .</PackageJsonScriptsFormatCheck>
+    <PackageJsonPeerdependenciesLucideReact Condition="$(PackageJsonPeerdependenciesLucideReact) == ''">^1.90.0</PackageJsonPeerdependenciesLucideReact>
+    <PackageJsonPeerdependenciesReact Condition="$(PackageJsonPeerdependenciesReact) == ''">^19.3.1</PackageJsonPeerdependenciesReact>
+    <PackageJsonPeerdependenciesReactDom Condition="$(PackageJsonPeerdependenciesReactDom) == ''">^19.3.1</PackageJsonPeerdependenciesReactDom>
+    <PackageJsonDevdependenciesTestingLibraryJestDom Condition="$(PackageJsonDevdependenciesTestingLibraryJestDom) == ''">^7.0.1</PackageJsonDevdependenciesTestingLibraryJestDom>
+    <PackageJsonDevdependenciesTestingLibraryReact Condition="$(PackageJsonDevdependenciesTestingLibraryReact) == ''">^16.3.3</PackageJsonDevdependenciesTestingLibraryReact>
+    <PackageJsonDevdependenciesTestingLibraryUserEvent Condition="$(PackageJsonDevdependenciesTestingLibraryUserEvent) == ''">^14.6.15</PackageJsonDevdependenciesTestingLibraryUserEvent>
+    <PackageJsonDevdependenciesTypesNode Condition="$(PackageJsonDevdependenciesTypesNode) == ''">^26.6.12</PackageJsonDevdependenciesTypesNode>
+    <PackageJsonDevdependenciesTypesReact Condition="$(PackageJsonDevdependenciesTypesReact) == ''">^19.3.3</PackageJsonDevdependenciesTypesReact>
+    <PackageJsonDevdependenciesTypesReactDom Condition="$(PackageJsonDevdependenciesTypesReactDom) == ''">^19.3.0</PackageJsonDevdependenciesTypesReactDom>
+    <PackageJsonDevdependenciesVitejsPluginReact Condition="$(PackageJsonDevdependenciesVitejsPluginReact) == ''">^6.3.1</PackageJsonDevdependenciesVitejsPluginReact>
+    <PackageJsonDevdependenciesJsdom Condition="$(PackageJsonDevdependenciesJsdom) == ''">^30.1.3</PackageJsonDevdependenciesJsdom>
+    <PackageJsonDevdependenciesLucideReact Condition="$(PackageJsonDevdependenciesLucideReact) == ''">^1.90.0</PackageJsonDevdependenciesLucideReact>
+    <PackageJsonDevdependenciesOxlint Condition="$(PackageJsonDevdependenciesOxlint) == ''">^1.97.0</PackageJsonDevdependenciesOxlint>
+    <PackageJsonDevdependenciesPrettier Condition="$(PackageJsonDevdependenciesPrettier) == ''">^3.10.2</PackageJsonDevdependenciesPrettier>
+    <PackageJsonDevdependenciesReact Condition="$(PackageJsonDevdependenciesReact) == ''">^19.3.1</PackageJsonDevdependenciesReact>
+    <PackageJsonDevdependenciesReactDom Condition="$(PackageJsonDevdependenciesReactDom) == ''">^19.3.1</PackageJsonDevdependenciesReactDom>
+    <PackageJsonDevdependenciesStylelint Condition="$(PackageJsonDevdependenciesStylelint) == ''">^17.16.0</PackageJsonDevdependenciesStylelint>
+    <PackageJsonDevdependenciesStylelintConfigStandard Condition="$(PackageJsonDevdependenciesStylelintConfigStandard) == ''">^40.0.0</PackageJsonDevdependenciesStylelintConfigStandard>
+    <PackageJsonDevdependenciesTypescript Condition="$(PackageJsonDevdependenciesTypescript) == ''">~7.0.2</PackageJsonDevdependenciesTypescript>
+    <PackageJsonDevdependenciesVite Condition="$(PackageJsonDevdependenciesVite) == ''">^8.4.2</PackageJsonDevdependenciesVite>
+    <PackageJsonDevdependenciesVitest Condition="$(PackageJsonDevdependenciesVitest) == ''">^5.0.5</PackageJsonDevdependenciesVitest>
+  </PropertyGroup>
+</Project>
