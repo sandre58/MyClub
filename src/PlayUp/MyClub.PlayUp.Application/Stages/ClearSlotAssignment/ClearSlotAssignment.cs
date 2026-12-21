@@ -43,7 +43,7 @@ public static class ClearSlotAssignment
 
         var slot = stage.FindSlot(slotKey)
                    ?? throw new DomainException(
-                       $"Slot '{slotKey.Trim()}' was not found.",
+                       $"Slot '{slotKey}' was not found.",
                        StageErrorCodes.SlotNotFound);
 
         if (slot.EntryId != expectedEntryId)

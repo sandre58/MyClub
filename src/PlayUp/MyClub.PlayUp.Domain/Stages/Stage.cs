@@ -216,7 +216,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Gets slot keys that accept draw, manual, or cross-phase placement (entry round only on multi-round trees).
     /// </summary>
     public IReadOnlyList<string> PlaceableSlotKeys =>
-        !IsMultiRoundCupTree ? [.. Slots.Select(slot => slot.SlotKey)] : [..Slots.Where(slot => IsCupEntryRoundSlot(slot.SlotKey)).Select(slot => slot.SlotKey)];
+        !IsMultiRoundCupTree ? [.. Slots.Select(slot => slot.SlotKey)] : [.. Slots.Where(slot => IsCupEntryRoundSlot(slot.SlotKey)).Select(slot => slot.SlotKey)];
 
     /// <summary>
     /// Gets the structural place count exposed for hubs and draw metrics (entry round on multi-round trees).
@@ -706,9 +706,9 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="pairKey">The persistent pair key (e.g. P1).</param>
     /// <returns>The fixture, or <see langword="null" />.</returns>
-    public Fixture? FindFixtureByBracketPairKey(string pairKey)
+    public Fixture? FindFixtureByBracketPairKey(PairKey pairKey)
     {
-        var key = BracketPair.NormalizePairKey(pairKey);
+        var key = PairKey.Create(pairKey).Value;
         return EnumerateFixtures()
             .FirstOrDefault(fixture =>
                 fixture.BracketPairKey is not null
@@ -1290,49 +1290,49 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
     }
 
-    private bool IsSlotFedByLocalProgression(string slotKey)
+    private bool IsSlotFedByLocalProgression(SlotKey slotKey)
     {
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         return Regulation.ProgressionRules?.Paths.Any(p =>
             p.Destination.StageId.Equals(Id)
             && p.Destination.SlotKey is not null
-            && string.Equals(Slot.NormalizeKey(p.Destination.SlotKey), key, StringComparison.Ordinal))
+            && string.Equals(SlotKey.Create(p.Destination.SlotKey).Value, key, StringComparison.Ordinal))
         == true;
     }
 
-    private bool IsSlotFedByInboundQualification(string slotKey, IReadOnlyList<Stage> competitionStages)
+    private bool IsSlotFedByInboundQualification(SlotKey slotKey, IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         return competitionStages.Any(source =>
             !source.Id.Equals(Id)
             && source.Regulation.QualificationRules?.Paths.Any(path =>
                 path.Destination.StageId.Equals(Id)
                 && path.Destination.SlotKey is not null
-                && string.Equals(Slot.NormalizeKey(path.Destination.SlotKey), key, StringComparison.Ordinal))
+                && string.Equals(SlotKey.Create(path.Destination.SlotKey).Value, key, StringComparison.Ordinal))
             == true);
     }
 
     private bool IsSlotReferencedByInboundProgression(
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
 
         return competitionStages.Any(source =>
             !source.Id.Equals(Id)
             && source.Regulation.ProgressionRules?.Paths.Any(path =>
                 path.Destination.StageId.Equals(Id)
                 && path.Destination.SlotKey is not null
-                && string.Equals(Slot.NormalizeKey(path.Destination.SlotKey), key, StringComparison.Ordinal))
+                && string.Equals(SlotKey.Create(path.Destination.SlotKey).Value, key, StringComparison.Ordinal))
             == true);
     }
 
-    private bool IsSlotReferencedByFixture(string slotKey) =>
+    private bool IsSlotReferencedByFixture(SlotKey slotKey) =>
         EnumerateFixtures().Any(f =>
-            string.Equals(f.SlotAKey, slotKey, StringComparison.Ordinal)
-            || string.Equals(f.SlotBKey, slotKey, StringComparison.Ordinal));
+            string.Equals(f.SlotAKey, slotKey.Value, StringComparison.Ordinal)
+            || string.Equals(f.SlotBKey, slotKey.Value, StringComparison.Ordinal));
 
     private IEnumerable<Fixture> EnumerateFixtures() =>
         _rounds.SelectMany(r => r.Fixtures).Concat(_matchdays.SelectMany(m => m.Fixtures));
@@ -1342,20 +1342,20 @@ public sealed partial class Stage : AggregateRoot<StageId>
         if (slotAKey is not null && FindSlot(slotAKey) is null)
         {
             throw new DomainException(
-                $"Slot '{Slot.NormalizeKey(slotAKey)}' was not found.",
+                $"Slot '{SlotKey.Create(slotAKey).Value}' was not found.",
                 StageErrorCodes.SlotNotFound);
         }
 
         if (slotBKey is not null && FindSlot(slotBKey) is null)
         {
             throw new DomainException(
-                $"Slot '{Slot.NormalizeKey(slotBKey)}' was not found.",
+                $"Slot '{SlotKey.Create(slotBKey).Value}' was not found.",
                 StageErrorCodes.SlotNotFound);
         }
     }
 
     private void EnsureStructuralConfrontationSource(
-        string sourcePairKey,
+        PairKey sourcePairKey,
         string errorCode = RulesErrorCodes.ProgressionRulesInvalid)
     {
         // Cup: structural identity is BracketPair.PairKey only (not FixtureId).
@@ -1423,11 +1423,11 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Resolves the round that owns a confrontation source PairKey (fixture bound to BracketPairKey,
     /// or entry-round when a structural BracketPair exists on a multi-round Cup).
     /// </summary>
-    public Round? FindRoundForConfrontationKey(string sourcePairKey)
+    public Round? FindRoundForConfrontationKey(PairKey sourcePairKey)
     {
         var byPairKey = _rounds.FirstOrDefault(r =>
             r.Fixtures.Any(f =>
-                string.Equals(f.BracketPairKey, sourcePairKey, StringComparison.Ordinal)));
+                string.Equals(f.BracketPairKey, sourcePairKey.Value, StringComparison.Ordinal)));
         if (byPairKey is not null)
         {
             return byPairKey;
@@ -1444,25 +1444,25 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Returns whether <paramref name="slotKey" /> can receive draw, manual, or cross-phase placement.
     /// </summary>
-    public bool IsPlaceableSlot(string slotKey)
+    public bool IsPlaceableSlot(SlotKey slotKey)
     {
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         return FindSlot(key) is not null && (!IsMultiRoundCupTree || IsCupEntryRoundSlot(key));
     }
 
     /// <summary>
     /// Returns whether <paramref name="slotKey" /> belongs to the cup entry round (assignable / drawable).
     /// </summary>
-    public bool IsCupEntryRoundSlot(string slotKey) =>
+    public bool IsCupEntryRoundSlot(SlotKey slotKey) =>
         CupShape is { } shape
         && CupShape.IsEntryRoundSlotKey(
-            Slot.NormalizeKey(slotKey),
+            SlotKey.Create(slotKey).Value,
             shape.EntrySlotCount);
 
     /// <summary>
     /// Resolves the effective TieFormat for a confrontation key on this stage.
     /// </summary>
-    public TieFormat ResolveEffectiveTieFormatForKey(string sourcePairKey)
+    public TieFormat ResolveEffectiveTieFormatForKey(PairKey sourcePairKey)
     {
         var round = FindRoundForConfrontationKey(sourcePairKey);
 
@@ -1476,7 +1476,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Resolves the round that owns a path source PairKey (fixture bound to BracketPairKey,
     /// or entry round when a structural BracketPair exists).
     /// </summary>
-    private Round? FindRoundForProgressionSource(string sourcePairKey) =>
+    private Round? FindRoundForProgressionSource(PairKey sourcePairKey) =>
         FindRoundForConfrontationKey(sourcePairKey);
 
     /// <summary>
@@ -1625,20 +1625,20 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
     }
 
-    private bool SharesEntryUniquenessGroup(Slot slot, string targetSlotKey)
+    private bool SharesEntryUniquenessGroup(Slot slot, SlotKey targetSlotKey)
     {
-        var target = FindSlot(targetSlotKey);
+        var target = FindSlot(targetSlotKey.Value);
         return target is not null && slot.EntryUniquenessGroup == target.EntryUniquenessGroup;
     }
 
     /// <summary>
     /// Whether <paramref name="entryId" /> already occupies another placeable slot in the same uniqueness group.
     /// </summary>
-    internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, string targetSlotKey)
+    internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey)
     {
         foreach (var slotKey in PlaceableSlotKeys)
         {
-            if (string.Equals(slotKey, targetSlotKey, StringComparison.Ordinal))
+            if (string.Equals(slotKey, targetSlotKey.Value, StringComparison.Ordinal))
             {
                 continue;
             }
@@ -1653,7 +1653,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
                 continue;
             }
 
-            if (FindSlot(targetSlotKey) is { } target
+            if (FindSlot(targetSlotKey.Value) is { } target
                 && FindSlot(slotKey) is { } other
                 && other.EntryUniquenessGroup == target.EntryUniquenessGroup)
             {
@@ -1676,7 +1676,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         return slotA?.EntryId is not null && slotB?.EntryId is not null;
     }
 
-    private void EnsureProgressionThirdPlaceExitForbidden(string sourcePairKey)
+    private void EnsureProgressionThirdPlaceExitForbidden(PairKey sourcePairKey)
     {
         var pair = FindBracketPair(sourcePairKey);
         if (pair?.IsThirdPlace == true)
@@ -1725,9 +1725,9 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
     internal void ClearInboundProgressionRegistry() => _inboundProgressionSourceStageIds.Clear();
 
-    internal void RegisterInboundProgressionSource(StageId sourceStageId, string slotKey)
+    internal void RegisterInboundProgressionSource(StageId sourceStageId, SlotKey slotKey)
     {
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         if (!_inboundProgressionSourceStageIds.TryGetValue(key, out var sources))
         {
             sources = [];
@@ -1744,7 +1744,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             return;
         }
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         if (!_inboundProgressionSourceStageIds.TryGetValue(key, out var sources))
         {
             return;
@@ -1759,7 +1759,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
     private static IEnumerable<StageId> InboundProgressionSourceStageIds(
         Stage destination,
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
         foreach (var source in competitionStages)
@@ -1775,8 +1775,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
                 if (path.Destination.StageId.Equals(destination.Id)
                     && path.Destination.SlotKey is not null
                     && string.Equals(
-                        Slot.NormalizeKey(path.Destination.SlotKey),
-                        slotKey,
+                        SlotKey.Create(path.Destination.SlotKey).Value,
+                        slotKey.Value,
                         StringComparison.Ordinal))
                 {
                     yield return source.Id;
@@ -1785,10 +1785,10 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
     }
 
-    private void EnsureInboundProgressionContextComplete(string slotKey, IReadOnlyList<Stage> competitionStages)
+    private void EnsureInboundProgressionContextComplete(SlotKey slotKey, IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
-        var normalized = Slot.NormalizeKey(slotKey);
+        var normalized = SlotKey.Create(slotKey).Value;
         var requiredSources = new HashSet<StageId>();
 
         if (_inboundProgressionSourceStageIds.TryGetValue(normalized, out var registered))
@@ -1815,9 +1815,9 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Rejects cross-phase feeds and placements that target a non-placeable cup slot.
     /// </summary>
-    internal void EnsurePlaceableSlotTarget(string slotKey)
+    internal void EnsurePlaceableSlotTarget(SlotKey slotKey)
     {
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         if (FindSlot(key) is null)
         {
             return;

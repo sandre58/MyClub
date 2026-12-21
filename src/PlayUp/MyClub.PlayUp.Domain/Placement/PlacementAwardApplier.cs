@@ -29,13 +29,13 @@ public static class PlacementAwardApplier
     [SuppressMessage("ReSharper", "ParameterOnlyUsedForPreconditionCheck.Global", Justification = "False positive")]
     public static FinalPlacementInstruction Apply(
         PlacementAwardPath path,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         FixtureOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(outcome);
 
-        if (!string.Equals(path.SourcePairKey, BracketPair.NormalizePairKey(sourcePairKey), StringComparison.Ordinal))
+        if (!string.Equals(path.SourcePairKey, PairKey.Create(sourcePairKey).Value, StringComparison.Ordinal))
         {
             throw new DomainException(
                 "Placement award path source does not match the supplied confrontation key.",
@@ -54,13 +54,13 @@ public static class PlacementAwardApplier
     /// <returns>Instructions for that source (empty when no path matches).</returns>
     public static IReadOnlyList<FinalPlacementInstruction> ApplyForSource(
         PlacementAwardRules rules,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         FixtureOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentNullException.ThrowIfNull(outcome);
 
-        var key = BracketPair.NormalizePairKey(sourcePairKey);
+        var key = PairKey.Create(sourcePairKey).Value;
         return
         [
             .. rules.Paths

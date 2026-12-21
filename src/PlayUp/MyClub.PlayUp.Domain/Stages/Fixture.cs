@@ -112,8 +112,8 @@ public sealed class Fixture : Entity<FixtureId>
     internal void BindBracketPair(string? bracketPairKey) =>
         BracketPairKey = string.IsNullOrWhiteSpace(bracketPairKey)
             ? null
-            : BracketPair.NormalizePairKey(bracketPairKey);
+            : PairKey.Create(bracketPairKey).Value;
 
     private static string? NormalizeOptionalSlotKey(string? slotKey) =>
-        slotKey is null ? null : Slot.NormalizeKey(slotKey);
+        slotKey is null ? null : SlotKey.Create(slotKey).Value;
 }

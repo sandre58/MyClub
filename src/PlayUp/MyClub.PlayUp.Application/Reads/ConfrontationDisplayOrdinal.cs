@@ -17,12 +17,11 @@ internal static class ConfrontationDisplayOrdinal
     /// <summary>
     /// 1-based ordinal of a <see cref="BracketPair"/> in structural order (PairKey sort), when present on the stage.
     /// </summary>
-    public static int? TryGetForPairKey(Stage stage, string pairKey)
+    public static int? TryGetForPairKey(Stage stage, PairKey pairKey)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        ArgumentException.ThrowIfNullOrWhiteSpace(pairKey);
 
-        var normalized = BracketPair.NormalizePairKey(pairKey);
+        var normalized = PairKey.Create(pairKey).Value;
         var ordered = GetOrderedBracketPairs(stage);
         for (var i = 0; i < ordered.Count; i++)
         {

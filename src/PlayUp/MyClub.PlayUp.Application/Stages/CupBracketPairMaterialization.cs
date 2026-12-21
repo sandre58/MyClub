@@ -19,9 +19,9 @@ internal static class CupBracketPairMaterialization
 {
     internal static EntryId? ResolveSlotEntry(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         ResolutionContext? context = null) =>
-        stage.FindSlot(slotKey)?.EntryId ?? (context is null
+        stage.FindSlot(slotKey.Value)?.EntryId ?? (context is null
             ? null
             : CupInboundSlotEntryResolver.TryResolve(
                 stage,

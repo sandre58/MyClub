@@ -179,7 +179,7 @@ public sealed partial class Stage
         foreach (var link in fixtureLinks)
         {
             var fixture = GetFixture(link.FixtureId);
-            var pairKey = BracketPair.NormalizePairKey(link.PairKey);
+            var pairKey = PairKey.Create(link.PairKey).Value;
             if (fixture.BracketPairKey is null)
             {
                 fixture.BindBracketPair(pairKey);

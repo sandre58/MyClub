@@ -19,14 +19,14 @@ internal static class CupInboundSlotEntryResolver
 {
     internal static EntryId? TryResolve(
         Stage destination,
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
     {
         ArgumentNullException.ThrowIfNull(destination);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        if (destination.FindSlot(slotKey)?.EntryId is { } occupant)
+        if (destination.FindSlot(slotKey.Value)?.EntryId is { } occupant)
         {
             return occupant;
         }
@@ -81,8 +81,8 @@ internal static class CupInboundSlotEntryResolver
         return null;
     }
 
-    private static bool TargetsSlot(PathDestination destination, StageId stageId, string slotKey) =>
+    private static bool TargetsSlot(PathDestination destination, StageId stageId, SlotKey slotKey) =>
         destination.StageId.Equals(stageId)
         && destination.TargetsSlot
-        && string.Equals(destination.SlotKey, slotKey, StringComparison.Ordinal);
+        && string.Equals(destination.SlotKey, slotKey.Value, StringComparison.Ordinal);
 }

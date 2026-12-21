@@ -22,10 +22,8 @@ public sealed record SlotAssignmentInstruction
     /// <param name="entryId">Entry to place in the destination slot.</param>
     public SlotAssignmentInstruction(StageId stageId, string slotKey, EntryId entryId)
     {
-        ArgumentNullException.ThrowIfNull(slotKey);
-
         StageId = stageId;
-        SlotKey = slotKey;
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
         EntryId = entryId;
     }
 

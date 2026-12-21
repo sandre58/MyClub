@@ -263,27 +263,27 @@ public static class StageSchematicAssembler
 
     private static void RememberCupAddress(
         Dictionary<string, CupPlaceAddress> addressBySlot,
-        string slotKey,
+        SlotKey slotKey,
         CupPlaceAddress address) =>
-        addressBySlot.TryAdd(slotKey, address);
+        addressBySlot.TryAdd(slotKey.Value, address);
 
     private static void AttachFixtureToCupAddress(
         Dictionary<string, CupPlaceAddress> addressBySlot,
-        string slotKey,
+        SlotKey slotKey,
         Guid fixtureId,
         int roundOrder,
         string roundName,
         int? pairOrdinal,
         string side)
     {
-        if (addressBySlot.TryGetValue(slotKey, out var existing))
+        if (addressBySlot.TryGetValue(slotKey.Value, out var existing))
         {
             // Keep topology Round/Side/PairOrdinal; only attach fixture id.
-            addressBySlot[slotKey] = existing with { FixtureId = fixtureId };
+            addressBySlot[slotKey.Value] = existing with { FixtureId = fixtureId };
             return;
         }
 
-        addressBySlot[slotKey] = new CupPlaceAddress(
+        addressBySlot[slotKey.Value] = new CupPlaceAddress(
             roundOrder,
             roundName,
             pairOrdinal,
@@ -799,10 +799,10 @@ public static class StageSchematicAssembler
             if (source.Regulation.QualificationRules is { } qualification)
             {
                 pending.AddRange(from path in qualification.Paths
-                    where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
-                    let fingerprint = FormPathResolutionKey.FromQualification(source.Id, path)
-                    where !applied.Contains(fingerprint)
-                    select MapQualificationPathOrigin(path, source, null));
+                                 where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
+                                 let fingerprint = FormPathResolutionKey.FromQualification(source.Id, path)
+                                 where !applied.Contains(fingerprint)
+                                 select MapQualificationPathOrigin(path, source, null));
             }
 
             if (source.Regulation.ProgressionRules is not { } progression)
@@ -811,10 +811,10 @@ public static class StageSchematicAssembler
             }
 
             pending.AddRange(from path in progression.Paths
-                where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
-                let fingerprint = FormPathResolutionKey.FromProgression(source.Id, path)
-                where !applied.Contains(fingerprint)
-                select MapProgressionPathOrigin(path, source, competitionStages, null));
+                             where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
+                             let fingerprint = FormPathResolutionKey.FromProgression(source.Id, path)
+                             where !applied.Contains(fingerprint)
+                             select MapProgressionPathOrigin(path, source, competitionStages, null));
         }
 
         var orderedPending =
@@ -859,24 +859,24 @@ public static class StageSchematicAssembler
     private static IReadOnlyList<Fixture> OrderedFixtures(Round round) =>
         ConfrontationDisplayOrdinal.FixturesInRoundDisplayOrder(round);
 
-    private static BracketPairSlotFeed? TryResolveCupFormFeed(Stage stage, string slotKey)
+    private static BracketPairSlotFeed? TryResolveCupFormFeed(Stage stage, SlotKey slotKey)
     {
         if (stage.CupShape is null)
         {
             return null;
         }
 
-        var normalized = Slot.NormalizeKey(slotKey);
+        var normalized = SlotKey.Create(slotKey).Value;
         foreach (var pair in stage.BracketPairs)
         {
             if (pair.SlotAFeed is not null
-                && string.Equals(Slot.NormalizeKey(pair.SlotAKey), normalized, StringComparison.Ordinal))
+                && string.Equals(SlotKey.Create(pair.SlotAKey).Value, normalized, StringComparison.Ordinal))
             {
                 return pair.SlotAFeed;
             }
 
             if (pair.SlotBFeed is not null
-                && string.Equals(Slot.NormalizeKey(pair.SlotBKey), normalized, StringComparison.Ordinal))
+                && string.Equals(SlotKey.Create(pair.SlotBKey).Value, normalized, StringComparison.Ordinal))
             {
                 return pair.SlotBFeed;
             }
@@ -888,7 +888,7 @@ public static class StageSchematicAssembler
     private static SchematicFeedOriginDto? MapFeedOrigin(
         Stage stage,
         SlotFeedResolution? resolution,
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
         var cupFormFeed = TryResolveCupFormFeed(stage, slotKey);
@@ -910,11 +910,11 @@ public static class StageSchematicAssembler
             FeedKind.Direct => new SchematicFeedOriginDto(
                 FeedKind.Direct,
                 ConfiguredEntryId: source.Direct!.ConfiguredEntryId.Value,
-                SlotKey: slotKey),
+                SlotKey: slotKey.Value),
             FeedKind.Draw => new SchematicFeedOriginDto(
                 FeedKind.Draw,
                 DrawId: source.Draw!.DrawId.Value,
-                SlotKey: slotKey),
+                SlotKey: slotKey.Value),
             FeedKind.Progression => MapProgressionFeedRef(
                 source.Progression!,
                 slotKey,
@@ -949,7 +949,7 @@ public static class StageSchematicAssembler
 
     private static SchematicFeedOriginDto MapProgressionFeedRef(
         ProgressionFeedRef progression,
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
         var sourceStage = competitionStages.FirstOrDefault(s => s.Id.Equals(progression.SourceStageId));
@@ -966,10 +966,10 @@ public static class StageSchematicAssembler
             SourcePairKey: progression.SourcePairKey,
             SourceFixtureNumber: sourceFixtureNumber,
             Outcome: progression.Outcome,
-            SlotKey: slotKey);
+            SlotKey: slotKey.Value);
     }
 
-    private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, string sourcePairKey) =>
+    private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, PairKey sourcePairKey) =>
         stage.FindFixtureByBracketPairKey(sourcePairKey);
 
     private static string? FindStageName(
@@ -979,7 +979,7 @@ public static class StageSchematicAssembler
 
     private static SchematicFeedOriginDto MapQualificationOrigin(
         QualificationFeedRef qualification,
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
         var sourceStage = competitionStages.FirstOrDefault(s => s.Id.Equals(qualification.SourceStageId));
@@ -1004,7 +1004,7 @@ public static class StageSchematicAssembler
             path?.Source.GroupId?.Value,
             groupName,
             path?.Source.AcrossGroupsPosition,
-            SlotKey: slotKey);
+            SlotKey: slotKey.Value);
     }
 
     private static SchematicEntryRefDto? MapEntry(
@@ -1062,7 +1062,7 @@ public static class StageSchematicAssembler
             _ => stage.TotalGroupCapacity
         };
 
-    private static bool? CupPlaceableWire(Stage stage, string slotKey) =>
+    private static bool? CupPlaceableWire(Stage stage, SlotKey slotKey) =>
         stage.IsPlaceableSlot(slotKey) ? null : false;
 
     private readonly record struct CupPlaceAddress(

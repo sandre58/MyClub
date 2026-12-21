@@ -38,7 +38,7 @@ public sealed record ProgressionPath
                 RulesErrorCodes.ProgressionRulesInvalid);
         }
 
-        SourcePairKey = BracketPair.NormalizePairKey(sourcePairKey);
+        SourcePairKey = PairKey.Create(sourcePairKey).Value;
         Outcome = outcome;
         Destination = destination;
     }

@@ -290,6 +290,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     public void RenameEntry(EntryId entryId, string displayName, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
+        EnsureEntryEditable();
 
         var entry = GetEntry(entryId);
         entry.Rename(displayName);
@@ -306,6 +307,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(clock);
+        EnsureEntryEditable();
 
         var entry = GetEntry(entryId);
         entry.UpdatePresentation(presentation);
@@ -600,18 +602,33 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     }
 
     /// <summary>
-    /// Declared-roster mutations: entry must be Active. Allowed for every competition status,
-    /// including Completed and Archived. Removal of a member still referenced on a match sheet
-    /// is refused in Application (sporting history).
+    /// Declared-roster mutations: entry must be Active and the competition must not be Archived.
+    /// Allowed in Completed (corrections to the record). Removal of a member still referenced on a
+    /// match sheet is refused in Application (sporting history).
     /// </summary>
     private CompetitionEntry GetEntryForDeclaredRosterMutation(EntryId entryId)
     {
+        EnsureEntryEditable();
         var entry = GetEntry(entryId);
         return entry.Status != EntryStatus.Active
             ? throw new DomainException(
                 $"Declared roster cannot be mutated when entry status is '{entry.Status}'.",
                 CompetitionErrorCodes.InvalidTransition)
             : entry;
+    }
+
+    /// <summary>
+    /// Entry identity and presentation edits (rename, presentation, declared roster) are refused
+    /// once the competition is Archived. Completed competitions remain editable.
+    /// </summary>
+    private void EnsureEntryEditable()
+    {
+        if (Status == CompetitionStatus.Archived)
+        {
+            throw new DomainException(
+                $"Operation is not allowed when status is '{Status}'.",
+                CompetitionErrorCodes.InvalidTransition);
+        }
     }
 
     private void EnsureCanWithdraw()

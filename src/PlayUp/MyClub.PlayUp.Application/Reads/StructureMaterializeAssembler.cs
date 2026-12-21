@@ -453,14 +453,14 @@ internal static class StructureMaterializeAssembler
 
     private static string SideLabel(
         IReadOnlyDictionary<EntryId, string> names,
-        string slotKey,
+        SlotKey slotKey,
         Stage stage,
         CupBracketPairMaterialization.ResolutionContext pairContext)
     {
         var entryId = CupBracketPairMaterialization.ResolveSlotEntry(stage, slotKey, pairContext);
         return entryId is { } resolved
-            ? EntryDisplayNames.Resolve(names, resolved) ?? slotKey
-            : slotKey;
+            ? EntryDisplayNames.Resolve(names, resolved) ?? slotKey.Value
+            : slotKey.Value;
     }
 
     /// <summary>

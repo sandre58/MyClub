@@ -92,7 +92,7 @@ public sealed class CompetitionDeclaredMembersTests
     }
 
     [Fact]
-    public void Case4_mutations_allowed_when_completed_or_archived()
+    public void Case4_mutations_allowed_when_completed()
     {
         var competition = CreateRunning();
         var entry = competition.Entries[0];
@@ -101,7 +101,6 @@ public sealed class CompetitionDeclaredMembersTests
         var member = competition.AddDeclaredMember(entry.Id, "Late", DeclaredMemberRole.Player, _clock);
         member.DisplayName.Should().Be("Late");
 
-        competition.Archive(_clock);
         competition.RenameDeclaredMember(entry.Id, member.Id, "Jean Late", _clock);
         member.DisplayName.Should().Be("Jean Late");
     }

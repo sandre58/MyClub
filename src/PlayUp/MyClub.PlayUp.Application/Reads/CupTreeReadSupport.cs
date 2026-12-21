@@ -284,7 +284,7 @@ internal static class CupTreeReadSupport
 
     internal static SchematicFeedOriginDto MapCupFormFeedOrigin(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         BracketPairSlotFeed feed)
     {
         var sourcePair = stage.BracketPairs.FirstOrDefault(pair =>
@@ -297,7 +297,7 @@ internal static class CupTreeReadSupport
             SourcePairKey: feed.SourcePairKey,
             SourceFixtureNumber: fixture is null ? null : FindFixtureNumber(stage, fixture.Id),
             Outcome: feed.Outcome,
-            SlotKey: slotKey);
+            SlotKey: slotKey.Value);
     }
 
     internal static IReadOnlyDictionary<string, int> MaterializeEligibleCountByCupRound(
@@ -344,29 +344,29 @@ internal static class CupTreeReadSupport
         List<SchematicFeedWireDto> wires,
         BracketPair targetPair,
         BracketPairSlotFeed? feed,
-        string targetSlotKey)
+        SlotKey targetSlotKey)
     {
         if (feed is null)
         {
             return;
         }
 
-        wires.Add(new SchematicFeedWireDto(feed.SourcePairKey, targetSlotKey, feed.Outcome, targetPair.PairKey));
+        wires.Add(new SchematicFeedWireDto(feed.SourcePairKey, targetSlotKey.Value, feed.Outcome, targetPair.PairKey));
     }
 
     private static void TryAttentionForFeed(
         Stage stage,
-        string normalizedSourcePairKey,
+        PairKey normalizedSourcePairKey,
         FixtureOutcome outcome,
-        string slotKey,
+        SlotKey slotKey,
         BracketPairSlotFeed? feed,
         Fixture sourceFixture,
         List<NeedsAttentionItemDto> items)
     {
         if (feed is null
             || !string.Equals(
-                BracketPair.NormalizePairKey(feed.SourcePairKey),
-                BracketPair.NormalizePairKey(normalizedSourcePairKey),
+                PairKey.Create(feed.SourcePairKey).Value,
+                PairKey.Create(normalizedSourcePairKey).Value,
                 StringComparison.Ordinal))
         {
             return;
@@ -375,7 +375,7 @@ internal static class CupTreeReadSupport
         var expected = feed.Outcome == ProgressionOutcome.Winner
             ? outcome.WinnerEntryId
             : outcome.LoserEntryId;
-        var slot = stage.FindSlot(slotKey);
+        var slot = stage.FindSlot(slotKey.Value);
         if (slot?.EntryId is null)
         {
             items.Add(new NeedsAttentionItemDto(
@@ -472,15 +472,15 @@ internal static class CupTreeReadSupport
 
     private static bool IsFeedPending(
         Stage stage,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         FixtureOutcome outcome,
-        string slotKey,
+        SlotKey slotKey,
         BracketPairSlotFeed? feed)
     {
         if (feed is null
             || !string.Equals(
-                BracketPair.NormalizePairKey(feed.SourcePairKey),
-                BracketPair.NormalizePairKey(sourcePairKey),
+                PairKey.Create(feed.SourcePairKey).Value,
+                PairKey.Create(sourcePairKey).Value,
                 StringComparison.Ordinal))
         {
             return false;
@@ -489,7 +489,7 @@ internal static class CupTreeReadSupport
         var expected = feed.Outcome == ProgressionOutcome.Winner
             ? outcome.WinnerEntryId
             : outcome.LoserEntryId;
-        var slot = stage.FindSlot(slotKey);
+        var slot = stage.FindSlot(slotKey.Value);
         return slot?.EntryId is null || !slot.EntryId.Equals(expected);
     }
 

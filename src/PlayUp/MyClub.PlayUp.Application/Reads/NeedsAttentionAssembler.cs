@@ -418,7 +418,7 @@ public static class NeedsAttentionAssembler
     /// <summary>
     /// Resolves the execution fixture for a structural SourcePairKey (Cup = PairKey).
     /// </summary>
-    private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, string sourcePairKey) =>
+    private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, PairKey sourcePairKey) =>
         stage.FindFixtureByBracketPairKey(sourcePairKey);
 
     private static string ResolveAttentionTargetType(PathDestination destination) =>

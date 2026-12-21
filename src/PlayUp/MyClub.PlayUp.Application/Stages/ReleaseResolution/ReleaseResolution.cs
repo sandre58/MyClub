@@ -219,7 +219,7 @@ public static class ReleaseResolution
     private static void UnresolveBracket(
         Competition competition,
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IReadOnlyList<Match> matches,
         IClock clock,
@@ -230,8 +230,8 @@ public static class ReleaseResolution
             .ToDictionary(match => match.Id);
         foreach (var fixture in stage.Rounds.SelectMany(round => round.Fixtures))
         {
-            var onA = string.Equals(fixture.SlotAKey, slotKey, StringComparison.Ordinal);
-            var onB = string.Equals(fixture.SlotBKey, slotKey, StringComparison.Ordinal);
+            var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
+            var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);
             if (!onA && !onB)
             {
                 continue;

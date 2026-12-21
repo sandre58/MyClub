@@ -152,13 +152,13 @@ internal static class DrawReleaseReleasability
         }
     }
 
-    private static bool IsFixedSlot(Draw draw, string slotKey) =>
+    private static bool IsFixedSlot(Draw draw, SlotKey slotKey) =>
         draw.Inputs?.FixedSlots.Any(fixedPlacement =>
-            string.Equals(fixedPlacement.SlotKey, slotKey, StringComparison.Ordinal)) == true;
+            string.Equals(fixedPlacement.SlotKey, slotKey.Value, StringComparison.Ordinal)) == true;
 
-    private static bool SlotProvenanceBlocksRelease(Stage stage, string slotKey)
+    private static bool SlotProvenanceBlocksRelease(Stage stage, SlotKey slotKey)
     {
-        var kind = stage.FindSlot(slotKey)?.ResolutionProvenanceKind;
+        var kind = stage.FindSlot(slotKey.Value)?.ResolutionProvenanceKind;
         return kind is ResolutionProvenanceKind.Qualification
             or ResolutionProvenanceKind.Progression
             or ResolutionProvenanceKind.Directe;
@@ -178,9 +178,9 @@ internal static class DrawReleaseReleasability
         return slot?.EntryId is { } current && current.Equals(placement.EntryId);
     }
 
-    private static bool IsDirectAssignment(Stage stage, string slotKey) =>
+    private static bool IsDirectAssignment(Stage stage, SlotKey slotKey) =>
         stage.DirectAssignments.Any(assignment =>
-            string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal));
+            string.Equals(assignment.SlotKey, slotKey.Value, StringComparison.Ordinal));
 
     internal sealed class LastDrawnAuthorIndex
     {

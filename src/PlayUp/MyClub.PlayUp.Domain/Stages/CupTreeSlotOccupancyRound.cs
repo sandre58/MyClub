@@ -20,31 +20,29 @@ public static class CupTreeSlotOccupancyRound
     /// Resolves the occupancy group for <paramref name="slotKey" /> on a cup tree, or <see cref="NonCupTreeGroup"/> when
     /// unknown.
     /// </summary>
-    public static int ResolveGroup(string slotKey)
+    public static int ResolveGroup(SlotKey slotKey)
     {
-        ArgumentNullException.ThrowIfNull(slotKey);
-
-        if (slotKey.StartsWith("PF-", StringComparison.Ordinal))
+        if (slotKey.Value.StartsWith("PF-", StringComparison.Ordinal))
         {
             return CupShape.ThirdPlaceRoundNumber;
         }
 
-        if (slotKey.StartsWith('S', StringComparison.Ordinal)
-            && !slotKey.Contains('-', StringComparison.Ordinal)
-            && int.TryParse(slotKey.AsSpan(1), out _))
+        if (slotKey.Value.StartsWith('S', StringComparison.Ordinal)
+            && !slotKey.Value.Contains('-', StringComparison.Ordinal)
+            && int.TryParse(slotKey.Value.AsSpan(1), out _))
         {
             return 1;
         }
 
-        if (!slotKey.StartsWith('T', StringComparison.Ordinal))
+        if (!slotKey.Value.StartsWith('T', StringComparison.Ordinal))
         {
             return NonCupTreeGroup;
         }
 
-        var dash = slotKey.IndexOf('-', StringComparison.Ordinal);
+        var dash = slotKey.Value.IndexOf('-', StringComparison.Ordinal);
         return dash <= 1
             ? NonCupTreeGroup
-            : int.TryParse(slotKey.AsSpan(1, dash - 1), out var roundNumber)
+            : int.TryParse(slotKey.Value.AsSpan(1, dash - 1), out var roundNumber)
                 ? roundNumber
                 : NonCupTreeGroup;
     }
