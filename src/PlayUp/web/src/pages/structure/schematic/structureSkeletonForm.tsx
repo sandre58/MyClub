@@ -357,5 +357,16 @@ export function applyManualGroupCapacity(
 export function applyAutomaticGroupDistribution(
   state: SkeletonFormState,
 ): SkeletonFormState {
-  return applyCustomizeGroupDistribution(state, false);
+  const balanced = balancedGroupCapacities(
+    state.groupInputTeamCount,
+    state.groupCount,
+  );
+  if (!balanced) {
+    return state;
+  }
+  return {
+    ...state,
+    customizeGroupDistribution: true,
+    groupCapacities: [...balanced],
+  };
 }

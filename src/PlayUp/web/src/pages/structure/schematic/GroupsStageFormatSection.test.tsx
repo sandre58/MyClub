@@ -2,7 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../../i18n';
-import { defaultSkeletonForm } from './structureSkeletonForm';
+import {
+  applyAutomaticGroupDistribution,
+  defaultSkeletonForm,
+} from './structureSkeletonForm';
 import { GroupsStageFormatSection } from './GroupsStageFormatSection';
 
 beforeEach(async () => {
@@ -63,16 +66,33 @@ describe('GroupsStageFormatSection', () => {
       panel?.querySelector('.structure-groups-customize__inputs'),
     ).not.toBeNull();
     expect(screen.getByLabelText('Groupe A')).toBeInTheDocument();
-    expect(screen.getByText('14 / 13 équipes')).toBeInTheDocument();
     expect(
-      screen.getByText('14 places définies pour 13 équipes en entrée'),
-    ).toBeInTheDocument();
+      document.querySelector('.structure-groups-customize__sum'),
+    ).toBeNull();
+    const mismatchAlert = screen.getByRole('alert');
+    expect(mismatchAlert).toHaveTextContent('14 / 13 équipes');
+    expect(mismatchAlert).toHaveTextContent('retirez 1 place');
     expect(document.querySelector('.structure-groups-preview')).not.toBeNull();
 
     await user.click(
       screen.getByRole('button', { name: 'Répartir automatiquement' }),
     );
     expect(onChange).toHaveBeenCalled();
+    const next = onChange.mock.calls[0]?.[0];
+    expect(next.customizeGroupDistribution).toBe(true);
+    expect(next.groupCapacities).toEqual([5, 4, 4]);
+  });
+
+  it('shows under-capacity guidance in the mismatch alert', () => {
+    renderSection({
+      customizeGroupDistribution: true,
+      groupInputTeamCount: 20,
+      groupCapacities: [8, 6, 4],
+    });
+
+    const mismatchAlert = screen.getByRole('alert');
+    expect(mismatchAlert).toHaveTextContent('18 / 20 équipes');
+    expect(mismatchAlert).toHaveTextContent('ajoutez 2 places');
   });
 
   it('shows spread warning inside the customize panel', () => {
@@ -89,6 +109,32 @@ describe('GroupsStageFormatSection', () => {
         .querySelector('.structure-groups-customize')
         ?.contains(screen.getByRole('status')),
     ).toBe(true);
+  });
+
+  it('keeps customize on when auto-distributing from spread warning', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const state = {
+      ...defaultSkeletonForm('Groups'),
+      groupInputTeamCount: 13,
+      groupCount: 3,
+      customizeGroupDistribution: true,
+      groupCapacities: [6, 4, 3],
+    };
+    render(
+      <GroupsStageFormatSection
+        state={state}
+        onChange={onChange}
+        competitionMaximumTeams={32}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole('button', { name: 'Répartir automatiquement' }),
+    );
+    expect(onChange).toHaveBeenCalledWith(
+      applyAutomaticGroupDistribution(state),
+    );
   });
 
   it('caps mini-schematic slots at eight with overflow label in the preview', () => {

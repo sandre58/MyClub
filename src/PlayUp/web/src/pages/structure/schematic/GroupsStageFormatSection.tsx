@@ -162,15 +162,6 @@ export function GroupsStageFormatSection({
 
         {customize ? (
           <div className="ds-switch-panel__body structure-groups-customize__body">
-            {!sumMatchesTarget ? (
-              <p className="structure-groups-customize__sum structure-groups-customize__sum--danger">
-                {t('structure.groupCapacitySum', {
-                  defined: definedTotal,
-                  target: state.groupInputTeamCount,
-                })}
-              </p>
-            ) : null}
-
             <div className="structure-groups-customize__inputs">
               {capacities.map((capacity, index) => {
                 const name = groupLetter(index);
@@ -199,10 +190,23 @@ export function GroupsStageFormatSection({
               <Alert tone="danger" role="alert">
                 <div className="structure-groups-customize__alert">
                   <p>
-                    {t('structure.groupCapacityTotalMismatch', {
-                      defined: definedTotal,
-                      target: state.groupInputTeamCount,
-                    })}
+                    <strong className="structure-groups-customize__ratio">
+                      {t('structure.groupCapacityRatio', {
+                        defined: definedTotal,
+                        target: state.groupInputTeamCount,
+                      })}
+                    </strong>
+                    {': '}
+                    {t(
+                      definedTotal > state.groupInputTeamCount
+                        ? 'structure.groupCapacityMismatchRemove'
+                        : 'structure.groupCapacityMismatchAdd',
+                      {
+                        count: Math.abs(
+                          definedTotal - state.groupInputTeamCount,
+                        ),
+                      },
+                    )}
                   </p>
                   {autoDistributeButton}
                 </div>

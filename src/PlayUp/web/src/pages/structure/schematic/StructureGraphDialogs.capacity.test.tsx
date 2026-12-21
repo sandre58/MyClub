@@ -210,6 +210,57 @@ describe('EditSkeletonDialog group capacities', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
+  it('keeps customized mode on after distributing automatically from the spread warning', async () => {
+    const user = userEvent.setup();
+    const unevenStage = {
+      ...stage,
+      groupCapacities: [6, 4, 3],
+      groupCount: 3,
+      teamCount: 13,
+      hasHeterogeneousGroupCapacities: true,
+    } as StructureStageHubSummary;
+    const unevenData = {
+      ...data,
+      stages: [unevenStage],
+    } as StructureView;
+    vi.mocked(fetchStageOverview).mockResolvedValue({
+      ...overview(),
+      groups: [
+        { id: 'group-a', name: 'Groupe A', entryIds: [], capacity: 6 },
+        { id: 'group-b', name: 'Groupe B', entryIds: [], capacity: 4 },
+        { id: 'group-c', name: 'Groupe C', entryIds: [], capacity: 3 },
+      ],
+    });
+    const queryClient = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <EditSkeletonDialog
+          data={unevenData}
+          stage={unevenStage}
+          open
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>,
+    );
+
+    const toggle = screen.getByRole('switch', {
+      name: 'Personnaliser la répartition',
+    });
+    await waitFor(() => expect(toggle).toBeChecked());
+
+    await user.click(
+      screen.getByRole('button', { name: 'Répartir automatiquement' }),
+    );
+
+    expect(toggle).toBeChecked();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('refreshes the structure after a partial capacity save failure', async () => {
     const user = userEvent.setup();
     vi.mocked(setGroupCapacity)

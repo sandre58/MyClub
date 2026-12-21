@@ -140,7 +140,7 @@ describe('groups skeleton form', () => {
     expect(skeletonGroupsConfigEqual(baseline, restored)).toBe(true);
   });
 
-  it('automatic distribution from alerts turns customize off', () => {
+  it('automatic distribution from alerts rebalances while keeping customize on', () => {
     const manual = {
       ...defaultSkeletonForm('Groups'),
       groupInputTeamCount: 13,
@@ -149,7 +149,7 @@ describe('groups skeleton form', () => {
       groupCapacities: [6, 4, 3],
     };
     const balanced = applyAutomaticGroupDistribution(manual);
-    expect(balanced.customizeGroupDistribution).toBe(false);
+    expect(balanced.customizeGroupDistribution).toBe(true);
     expect(balanced.groupCapacities).toEqual([5, 4, 4]);
   });
 

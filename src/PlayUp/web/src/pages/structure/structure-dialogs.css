@@ -797,16 +797,6 @@
   gap: var(--space-12);
 }
 
-.structure-groups-customize__sum {
-  margin: 0;
-  font-size: var(--text-label);
-  font-weight: var(--font-weight-semibold);
-}
-
-.structure-groups-customize__sum--danger {
-  color: var(--color-error);
-}
-
 .structure-groups-customize__inputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -830,6 +820,11 @@
 .structure-groups-customize__alert p {
   margin: 0;
   flex: 1 1 12rem;
+}
+
+.structure-groups-customize__ratio {
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-semibold);
 }
 
 .structure-groups-preview {
