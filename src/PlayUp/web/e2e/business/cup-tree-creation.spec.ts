@@ -29,7 +29,9 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
     await openAddPhaseDialog(page, 'Tableau principal');
     await selectConfrontationTile(page, 8);
     await expectCupMiniSchematicInDialog(page);
-    await expect(page.getByRole('dialog').getByText('Finale')).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByText('Finale', { exact: true }),
+    ).toBeVisible();
     await submitAddPhaseDialog(page);
 
     await expect(page.getByText('Tableau principal').first()).toBeVisible();
