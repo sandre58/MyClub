@@ -119,38 +119,6 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             executor.ReplaceStageProgressionIntentsAsync(stageId, null));
 
     [Fact]
-    public async Task ReplaceStageQualificationRulesAsync_saves_once_under_stage_competition_lockAsync()
-    {
-        var scenario = CreateQualificationPair();
-        var (stages, matches, competitions, unitOfWork) = CreateRepositories();
-        SetupMultiStageWriteEnvelope(
-            stages,
-            matches,
-            competitions,
-            unitOfWork,
-            scenario.Competition,
-            scenario.League,
-            [scenario.League, scenario.Terminal]);
-
-        var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        var path = new QualificationPathSpec(
-            1,
-            SelectionMode.Position,
-            1,
-            scenario.Terminal.Id.Value,
-            DestinationSlotKey: "Champ");
-        await executor.ReplaceStageQualificationRulesAsync(scenario.League.Id, [path]);
-
-        scenario.League.Regulation.QualificationRules.Should().NotBeNull();
-        unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task ReplaceStageQualificationRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
-        await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageQualificationRulesAsync(stageId, null));
-
-    [Fact]
     public async Task ReplaceStageQualificationIntentsAsync_saves_once_under_stage_competition_lockAsync()
     {
         var scenario = CreateQualificationPair();

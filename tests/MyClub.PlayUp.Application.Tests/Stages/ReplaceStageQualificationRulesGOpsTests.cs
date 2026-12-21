@@ -55,7 +55,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
 
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,
-            (IReadOnlyList<QualificationPathSpec>?)null,
+            (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             [stage],
             attached);
@@ -114,7 +114,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
 
         var act = () => ReplaceStageQualificationRules.Execute(
             upstream,
-            (IReadOnlyList<QualificationPathSpec>?)null,
+            (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             stages,
             []);
@@ -147,12 +147,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         ReplaceStageQualificationRules.Execute(
             upstream,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Top,
-                    1,
-                    downstream.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, downstream.Id.Value)
             ],
             _clock,
             stages,
@@ -207,12 +202,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
             ReplaceStageQualificationRules.Execute(
                 upstream,
                 [
-                    new QualificationPathSpec(
-                        1,
-                        SelectionMode.Top,
-                        2,
-                        downstream.Id.Value,
-                        RankingScope.Overall)
+                    new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 2, downstream.Id.Value)
                 ],
                 _clock,
                 [upstream]);

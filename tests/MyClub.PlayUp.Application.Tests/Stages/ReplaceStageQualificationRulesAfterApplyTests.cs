@@ -126,12 +126,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var act = () => ReplaceStageQualificationRules.Execute(
             league,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    1,
-                    terminal.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, terminal.Id.Value)
             ],
             _clock,
             [league, terminal],
@@ -191,12 +186,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    2,
-                    downstream.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 2, 2, downstream.Id.Value)
             ],
             _clock,
             [stage, downstream],
@@ -249,13 +239,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         ReplaceStageQualificationRules.Execute(
             league,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    position,
-                    terminal.Id.Value,
-                    RankingScope.Overall,
-                    DestinationSlotKey: "Champ")
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, position, position, terminal.Id.Value, DestinationSlotKeys: ["Champ"])
             ],
             _clock,
             stages,

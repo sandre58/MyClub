@@ -13,7 +13,7 @@ namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Application use case: replace QualificationRules on a Stage (thin authoring).
-/// Prefers <see cref="QualificationIntentSpec"/> when provided; otherwise path specs.
+/// Authoring is intent-based only: each intent expands to Position paths at commit.
 /// </summary>
 public static class ReplaceStageQualificationRules
 {
@@ -51,23 +51,6 @@ public static class ReplaceStageQualificationRules
         EnsureAndApply(sourceStage, afterRules, clock, competitionStages, upstreamMatches);
     }
 
-    /// <summary>
-    /// Replaces qualification paths on the stage (null/empty clears rules).
-    /// </summary>
-    public static void Execute(
-        Stage stage,
-        IReadOnlyList<QualificationPathSpec>? paths,
-        IClock clock,
-        IReadOnlyList<Stage> competitionStages,
-        IReadOnlyList<Match>? upstreamMatches = null)
-    {
-        ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(clock);
-
-        var afterRules = paths is null || paths.Count == 0 ? null : BuildRulesFromPaths(paths);
-        EnsureAndApply(stage, afterRules, clock, competitionStages, upstreamMatches);
-    }
-
     private static void EnsureAndApply(
         Stage stage,
         QualificationRules? afterRules,
@@ -102,58 +85,6 @@ public static class ReplaceStageQualificationRules
         stage.ReplaceQualificationRulesOperationally(afterRules, clock);
     }
 
-    private static QualificationRules BuildRulesFromPaths(IReadOnlyList<QualificationPathSpec> paths)
-    {
-        var domainPaths = new List<QualificationPath>(paths.Count);
-        foreach (var spec in paths)
-        {
-            ArgumentNullException.ThrowIfNull(spec);
-            if (!Enum.IsDefined(spec.SelectionMode))
-            {
-                throw new ApplicationFailureException(
-                    $"Unknown qualification selection mode '{spec.SelectionMode}'.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
-            }
-
-            if (spec.RankingScope is { } scope && !Enum.IsDefined(scope))
-            {
-                throw new ApplicationFailureException(
-                    $"Unknown ranking scope '{scope}'.",
-                    ApplicationErrorCodes.InvalidStructureIntent);
-            }
-
-            GroupId? groupId = spec.GroupId is { } gid ? new GroupId(gid) : null;
-            var source = new QualificationSource(spec.RankingScope, groupId, spec.AcrossGroupsPosition);
-            var selection = new QualificationSelection(spec.SelectionMode, spec.SelectionValue, spec.SelectionEndValue);
-            var destStageId = new StageId(spec.DestinationStageId);
-            var destination = ResolvePathDestination(
-                destStageId,
-                spec.DestinationSlotKey,
-                spec.DestinationGroupId,
-                spec.DestinationForm);
-            var condition = spec.MinimumPoints is { } points
-                ? QualificationCondition.PointsAtLeast(points)
-                : null;
-
-            domainPaths.Add(
-                new QualificationPath(spec.Order, source, selection, destination, condition));
-        }
-
-        return new QualificationRules(domainPaths);
-    }
-
-    private static PathDestination ResolvePathDestination(
-        StageId stageId,
-        string? slotKey,
-        Guid? destinationGroupId,
-        bool destinationForm)
-    {
-        var hasSlot = !string.IsNullOrWhiteSpace(slotKey);
-        var hasGroup = destinationGroupId is not null;
-        var modes = (destinationForm ? 1 : 0) + (hasSlot ? 1 : 0) + (hasGroup ? 1 : 0);
-        return modes > 1 ? throw new ApplicationFailureException( "Qualification path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? PathDestination.ForForm(stageId) : hasGroup ? PathDestination.ForGroup(stageId, new GroupId(destinationGroupId!.Value)) : hasSlot ? PathDestination.ForSlot(stageId, slotKey!) : PathDestination.ForPopulation(stageId);
-    }
-
     private static QualificationIntent ToDomainIntent(QualificationIntentSpec spec)
     {
         if (!Enum.IsDefined(spec.SourceKind))
@@ -181,23 +112,6 @@ public static class ReplaceStageQualificationRules
             spec.DestinationForm);
     }
 }
-
-/// <summary>
-/// Application DTO for one qualification path (not a Domain VO).
-/// </summary>
-public sealed record QualificationPathSpec(
-    int Order,
-    SelectionMode SelectionMode,
-    int SelectionValue,
-    Guid DestinationStageId,
-    RankingScope? RankingScope = null,
-    Guid? GroupId = null,
-    int? AcrossGroupsPosition = null,
-    int? SelectionEndValue = null,
-    int? MinimumPoints = null,
-    string? DestinationSlotKey = null,
-    Guid? DestinationGroupId = null,
-    bool DestinationForm = false);
 
 /// <summary>
 /// Application DTO for one qualification authoring intent.

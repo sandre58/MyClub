@@ -32,14 +32,9 @@ internal static class QualificationContractSeed
         var terminal = situation.AddBareStage("Terminal");
         terminal.AddSlot("Champ");
 
-        situation.WithQualificationPaths(
+        situation.WithQualificationIntents(
             league,
-            new QualificationPathSpec(
-                1,
-                SelectionMode.Position,
-                1,
-                terminal.Id.Value,
-                RankingScope.Overall));
+            new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, terminal.Id.Value));
 
         var entries = situation.Competition.Entries.Select(e => e.Id).ToArray();
         for (var i = 0; i < entries.Length; i++)
