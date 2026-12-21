@@ -49,6 +49,7 @@ import {
 import { SwissCaseDestinationChoice } from './SwissCaseDestinationChoice';
 import { expectedPopulationWithQualDraft } from '../composition/structurePopulationVolume';
 import {
+  clampQualIntentRanks,
   expandOccurrences,
   fillEmptyPlaceKeysAllowingReuse,
   fillEmptyPlaceSlotKeys,
@@ -119,6 +120,8 @@ function PositionFields({
 }) {
   const { t } = useTranslation('structure');
   const isRange = draft.positionFrom !== draft.positionTo;
+  const fromValue = parsePositiveInt(draft.positionFrom) ?? 1;
+  const canExpandRange = max == null || fromValue < max;
 
   return (
     <div className="structure-qualification__positions">
@@ -189,11 +192,13 @@ function PositionFields({
               className="ds-btn ds-btn--ghost ds-icon-button structure-qualification__range-toggle"
               aria-label={t('qualification.addPositionRange')}
               aria-pressed="false"
+              disabled={!canExpandRange}
               onClick={() => {
-                const from = parsePositiveInt(draft.positionFrom) ?? 1;
+                const nextTo =
+                  max != null ? Math.min(fromValue + 1, max) : fromValue + 1;
                 onChange({
                   ...draft,
-                  positionTo: String(from + 1),
+                  positionTo: String(nextTo),
                 });
               }}
             >
@@ -271,6 +276,10 @@ export function StructureQualificationIntentEditor({
     draft.sourceKind === 'AcrossGroups' &&
     sourceStage != null &&
     hasHeterogeneousGroupCapacities(sourceStage);
+
+  const applyDraft = (next: QualIntentDraft) => {
+    onChange(clampQualIntentRanks(next, capacityGroups));
+  };
 
   const destStageId = draft.destinationStageId.trim();
   const destPeer = peerStages.find((p) => p.stageId === destStageId);
@@ -432,14 +441,14 @@ export function StructureQualificationIntentEditor({
                     onChange={(sel) => {
                       if (!sel) return;
                       if (value === 'EachGroup') {
-                        onChange({
+                        applyDraft({
                           ...draft,
                           sourceKind: 'EachGroup',
                           groupId: '',
                           groupName: '',
                         });
                       } else {
-                        onChange({
+                        applyDraft({
                           ...draft,
                           sourceKind: value,
                           groupId: '',
@@ -481,7 +490,7 @@ export function StructureQualificationIntentEditor({
                     value={parsePositiveInt(draft.acrossGroupsPosition)}
                     controlsLayout="split"
                     onChange={(value) =>
-                      onChange({
+                      applyDraft({
                         ...draft,
                         acrossGroupsPosition:
                           value != null ? String(value) : '',
@@ -493,7 +502,7 @@ export function StructureQualificationIntentEditor({
                   draft={draft}
                   fromId={fromId}
                   toId={toId}
-                  onChange={onChange}
+                  onChange={applyDraft}
                   max={acrossAmongMax > 0 ? acrossAmongMax : acrossPlaceMax}
                   singleLabel={t('qualification.position')}
                   rangeLabel={t('qualification.positions')}
@@ -547,7 +556,7 @@ export function StructureQualificationIntentEditor({
                     onChange={(value) => {
                       const id = value ?? '';
                       if (!id) {
-                        onChange({
+                        applyDraft({
                           ...draft,
                           sourceKind: 'EachGroup',
                           groupId: '',
@@ -555,7 +564,7 @@ export function StructureQualificationIntentEditor({
                         });
                         return;
                       }
-                      onChange({
+                      applyDraft({
                         ...draft,
                         sourceKind: 'SingleGroup',
                         groupId: id,
@@ -568,7 +577,7 @@ export function StructureQualificationIntentEditor({
                   draft={draft}
                   fromId={fromId}
                   toId={toId}
-                  onChange={onChange}
+                  onChange={applyDraft}
                   max={rankMax}
                 />
               </div>
@@ -577,7 +586,7 @@ export function StructureQualificationIntentEditor({
                 draft={draft}
                 fromId={fromId}
                 toId={toId}
-                onChange={onChange}
+                onChange={applyDraft}
               />
             )}
 

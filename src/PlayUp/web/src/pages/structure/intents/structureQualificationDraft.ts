@@ -13,6 +13,11 @@ import type {
 } from '../../../types';
 import { isPopulationDestination } from './structureProgressionDraft';
 import {
+  acrossGroupsEligibleCount,
+  qualificationRankMax,
+  type QualificationGroupCapacity,
+} from '../composition/groupCapacities';
+import {
   coerceDestinationGroupIds,
   coerceDestinationSlotKeys,
   wireLegacyDestinationSlotKey,
@@ -288,6 +293,140 @@ export function parsePositiveInt(raw: string): number | null {
   return n;
 }
 
+export type QualificationGroupRef = {
+  id: string;
+  name: string;
+  capacity?: number;
+};
+
+function capacityGroupsFromRefs(
+  groups: QualificationGroupRef[],
+): QualificationGroupCapacity[] {
+  return groups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    capacity:
+      group.capacity != null && group.capacity >= 2 ? group.capacity : 0,
+  }));
+}
+
+function hasDeclaredGroupCapacities(
+  groups: readonly QualificationGroupCapacity[],
+): boolean {
+  return groups.some((group) => group.capacity >= 2);
+}
+
+/**
+ * Keeps rank fields within schematic-derived bounds when scope or group changes.
+ */
+export function clampQualIntentRanks(
+  draft: QualIntentDraft,
+  capacityGroups: readonly QualificationGroupCapacity[],
+): QualIntentDraft {
+  if (draft.sourceKind === 'Overall') {
+    return draft;
+  }
+
+  let acrossGroupsPosition = Math.max(
+    parsePositiveInt(draft.acrossGroupsPosition) ?? 1,
+    1,
+  );
+  let positionFrom = parsePositiveInt(draft.positionFrom) ?? 1;
+  let positionTo = parsePositiveInt(draft.positionTo) ?? positionFrom;
+
+  if (draft.sourceKind === 'AcrossGroups') {
+    const acrossPlaceMax = qualificationRankMax({
+      sourceKind: 'AcrossGroups',
+      groupId: '',
+      groups: capacityGroups,
+    });
+    if (acrossPlaceMax != null && acrossPlaceMax >= 2) {
+      acrossGroupsPosition = Math.min(acrossGroupsPosition, acrossPlaceMax);
+    }
+    const amongMax = acrossGroupsEligibleCount(
+      capacityGroups,
+      acrossGroupsPosition,
+    );
+    const max =
+      amongMax > 0
+        ? amongMax
+        : acrossPlaceMax != null && acrossPlaceMax >= 2
+          ? acrossPlaceMax
+          : null;
+    if (max != null) {
+      positionFrom = Math.min(Math.max(positionFrom, 1), max);
+      positionTo = Math.min(Math.max(positionTo, positionFrom), max);
+    }
+  } else {
+    const rankMax = qualificationRankMax({
+      sourceKind: draft.sourceKind,
+      groupId: draft.groupId,
+      groups: capacityGroups,
+    });
+    if (rankMax != null && rankMax >= 2) {
+      positionFrom = Math.min(Math.max(positionFrom, 1), rankMax);
+      positionTo = Math.min(Math.max(positionTo, positionFrom), rankMax);
+    }
+  }
+
+  return {
+    ...draft,
+    positionFrom: String(positionFrom),
+    positionTo: String(positionTo),
+    acrossGroupsPosition: String(acrossGroupsPosition),
+  };
+}
+
+function qualRankBoundsIncomplete(
+  draft: QualIntentDraft,
+  capacityGroups: QualificationGroupCapacity[],
+): QualIncompleteReason | null {
+  if (!hasDeclaredGroupCapacities(capacityGroups)) {
+    return null;
+  }
+
+  const from = parsePositiveInt(draft.positionFrom);
+  const to = parsePositiveInt(draft.positionTo);
+  if (from == null || to == null) return 'Selection';
+  if (from > to) return 'Selection';
+
+  if (draft.sourceKind === 'AcrossGroups') {
+    const place = parsePositiveInt(draft.acrossGroupsPosition);
+    if (place == null) return 'Selection';
+    const acrossPlaceMax = qualificationRankMax({
+      sourceKind: 'AcrossGroups',
+      groupId: '',
+      groups: capacityGroups,
+    });
+    if (
+      acrossPlaceMax != null &&
+      acrossPlaceMax >= 2 &&
+      place > acrossPlaceMax
+    ) {
+      return 'Selection';
+    }
+    const amongMax = acrossGroupsEligibleCount(capacityGroups, place);
+    if (amongMax > 0 && (from > amongMax || to > amongMax)) {
+      return 'Selection';
+    }
+    return null;
+  }
+
+  if (draft.sourceKind === 'Overall') {
+    return null;
+  }
+
+  const rankMax = qualificationRankMax({
+    sourceKind: draft.sourceKind,
+    groupId: draft.groupId,
+    groups: capacityGroups,
+  });
+  if (rankMax != null && rankMax >= 2 && (from > rankMax || to > rankMax)) {
+    return 'Selection';
+  }
+  return null;
+}
+
 export function expandOccurrences(
   draft: QualIntentDraft,
   groups: { id: string; name: string }[],
@@ -510,7 +649,7 @@ export function ordinalRank(n: number, locale: string): string {
 
 export function isIntentComplete(
   draft: QualIntentDraft,
-  groups: { id: string; name: string }[],
+  groups: QualificationGroupRef[],
   placesLabeled = true,
   all: QualIntentDraft[] = [draft],
 ): boolean {
@@ -523,7 +662,7 @@ export function isIntentComplete(
  */
 export function incompleteIntentReason(
   draft: QualIntentDraft,
-  groups: { id: string; name: string }[],
+  groups: QualificationGroupRef[],
   placesLabeled = true,
   all: QualIntentDraft[] = [draft],
 ): QualIncompleteReason | null {
@@ -543,6 +682,10 @@ export function incompleteIntentReason(
     const pts = Number(draft.minimumPoints);
     if (!Number.isFinite(pts) || pts < 0) return 'Points';
   }
+
+  const capacityGroups = capacityGroupsFromRefs(groups);
+  const rankBounds = qualRankBoundsIncomplete(draft, capacityGroups);
+  if (rankBounds != null) return rankBounds;
 
   const occurrences = expandOccurrences(draft, groups);
   if (occurrences.length === 0) return 'Selection';

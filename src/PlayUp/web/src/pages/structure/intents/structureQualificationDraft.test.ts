@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clampQualIntentRanks,
   emptyQualIntent,
   hasDuplicateSourceOccurrence,
   incompleteIntentReason,
@@ -16,6 +17,104 @@ const groups = [
   { id: 'g1', name: 'Groupe A' },
   { id: 'g2', name: 'Groupe B' },
 ];
+
+const heterogeneousCapacityGroups = [
+  { id: 'g6', name: 'Groupe F', capacity: 6 },
+  { id: 'g4', name: 'Groupe D', capacity: 4 },
+];
+
+describe('qualification rank bounds', () => {
+  it('clampQualIntentRanks shrinks SingleGroup range when switching to a smaller group', () => {
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'SingleGroup';
+    draft.groupId = 'g6';
+    draft.groupName = 'Groupe F';
+    draft.positionFrom = '2';
+    draft.positionTo = '6';
+
+    const clamped = clampQualIntentRanks(
+      {
+        ...draft,
+        groupId: 'g4',
+        groupName: 'Groupe D',
+      },
+      heterogeneousCapacityGroups,
+    );
+
+    expect(clamped.positionFrom).toBe('2');
+    expect(clamped.positionTo).toBe('4');
+  });
+
+  it('clampQualIntentRanks shrinks EachGroup range to minimum group capacity', () => {
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'SingleGroup';
+    draft.groupId = 'g6';
+    draft.positionFrom = '2';
+    draft.positionTo = '6';
+
+    const clamped = clampQualIntentRanks(
+      {
+        ...draft,
+        sourceKind: 'EachGroup',
+        groupId: '',
+        groupName: '',
+      },
+      heterogeneousCapacityGroups,
+    );
+
+    expect(clamped.positionFrom).toBe('2');
+    expect(clamped.positionTo).toBe('4');
+  });
+
+  it('clampQualIntentRanks shrinks among selection when across place increases', () => {
+    const acrossGroups = [
+      { id: 'a', name: 'A', capacity: 3 },
+      { id: 'b', name: 'B', capacity: 5 },
+    ];
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'AcrossGroups';
+    draft.acrossGroupsPosition = '1';
+    draft.positionFrom = '1';
+    draft.positionTo = '2';
+
+    const clamped = clampQualIntentRanks(
+      { ...draft, acrossGroupsPosition: '5' },
+      acrossGroups,
+    );
+
+    expect(clamped.acrossGroupsPosition).toBe('5');
+    expect(clamped.positionTo).toBe('1');
+  });
+
+  it('incompleteIntentReason rejects out-of-bounds SingleGroup ranks', () => {
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'SingleGroup';
+    draft.groupId = 'g4';
+    draft.groupName = 'Groupe D';
+    draft.positionFrom = '2';
+    draft.positionTo = '6';
+    draft.destinationStageId = 'dest';
+
+    expect(incompleteIntentReason(draft, heterogeneousCapacityGroups)).toBe(
+      'Selection',
+    );
+  });
+
+  it('incompleteIntentReason rejects AcrossGroups among count above eligible groups', () => {
+    const acrossGroups = [
+      { id: 'a', name: 'A', capacity: 3 },
+      { id: 'b', name: 'B', capacity: 5 },
+    ];
+    const draft = emptyQualIntent('dest');
+    draft.sourceKind = 'AcrossGroups';
+    draft.acrossGroupsPosition = '5';
+    draft.positionFrom = '1';
+    draft.positionTo = '2';
+    draft.destinationStageId = 'dest';
+
+    expect(incompleteIntentReason(draft, acrossGroups)).toBe('Selection');
+  });
+});
 
 describe('qualification duplicate source detection', () => {
   it('flags overlapping source occurrences across destinations (soft)', () => {
