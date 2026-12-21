@@ -22,6 +22,16 @@ public static class CompetitionErrorCodes
     public const string DuplicateTeam = "Competition.DuplicateTeam";
 
     /// <summary>
+    /// Gets the code when AddEntry would exceed <c>EntryRules.MaximumTeams</c>.
+    /// </summary>
+    public const string EntryCapacityExceeded = "Competition.EntryCapacityExceeded";
+
+    /// <summary>
+    /// Gets the code when ReplaceRegulation would set <c>MaximumTeams</c> below the occupying entry count.
+    /// </summary>
+    public const string EntryMaxBelowOccupying = "Competition.EntryMaxBelowOccupying";
+
+    /// <summary>
     /// Gets the code when a StageId is already attached.
     /// </summary>
     public const string DuplicateStage = "Competition.DuplicateStage";

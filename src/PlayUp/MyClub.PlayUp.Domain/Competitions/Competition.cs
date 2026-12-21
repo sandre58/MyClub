@@ -117,6 +117,15 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     {
         ArgumentNullException.ThrowIfNull(regulation);
         ArgumentNullException.ThrowIfNull(clock);
+
+        var occupying = _entries.Count;
+        if (regulation.EntryRules.MaximumTeams < occupying)
+        {
+            throw new DomainException(
+                $"Cannot lower maximum teams to {regulation.EntryRules.MaximumTeams}: {occupying} entries currently occupy places.",
+                CompetitionErrorCodes.EntryMaxBelowOccupying);
+        }
+
         EnsureDraftOrReady();
         DemoteToDraftIfReady();
 
@@ -243,6 +252,15 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         EntryPresentation? presentation = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
+
+        var maximumTeams = Regulation.EntryRules.MaximumTeams;
+        if (_entries.Count >= maximumTeams)
+        {
+            throw new DomainException(
+                $"Competition already has the maximum of {maximumTeams} occupying entries.",
+                CompetitionErrorCodes.EntryCapacityExceeded);
+        }
+
         EnsureDraftOrReady();
         DemoteToDraftIfReady();
 
