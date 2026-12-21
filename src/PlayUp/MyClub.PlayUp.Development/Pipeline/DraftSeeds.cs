@@ -41,8 +41,8 @@ internal static class DraftSeeds
     }
 
     /// <summary>
-    /// Groups 3×[6,4,3] (13 teams): full composition, empty groups, six degressive pots,
-    /// <c>MaxSameAssociationPerGroup(1)</c>. Association labels in entry names hint shared pools.
+    /// Groups 3×[6,4,3] (13 teams): full composition, empty groups, six degressive pots.
+    /// Association labels in entry names hint shared pools for manual QA.
     /// </summary>
     public static async Task BuildGroupsHeterogeneousDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
@@ -53,11 +53,7 @@ internal static class DraftSeeds
         await seed.ConfigureAsync(StructureIntent.Groups([6, 4, 3], "Phase de groupes"), cancellationToken)
             .ConfigureAwait(false);
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
-        await seed.UsePotDrawRulesAsync(
-                6,
-                [DrawConstraint.MaxSameAssociationPerGroup(1)],
-                cancellationToken)
-            .ConfigureAwait(false);
+        await seed.UsePotDrawRulesAsync(6, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Groups 4×4: full composition, empty groups, draw rules with 4 pots.</summary>

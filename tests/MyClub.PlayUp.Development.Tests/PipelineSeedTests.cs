@@ -239,8 +239,25 @@ public sealed class PipelineSeedTests
         stage.Groups.Should().OnlyContain(group => group.EntryIds.Count == 0);
         stage.CompositionEntries.Should().HaveCount(13);
         stage.Regulation.DrawRules!.PotRules!.NumberOfPots.Should().Be(6);
-        stage.Regulation.DrawRules.Constraints.Should().ContainSingle(constraint =>
-            constraint.ConstraintType == DrawConstraintType.MaxSameAssociationPerGroup);
+        stage.Regulation.DrawRules.Constraints.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Groups_heterogeneous_draft_group_draw_generates_end_to_endAsync()
+    {
+        var (store, useCases) = await RunAsync(new GroupsHeterogeneousDraftScenario(), SeedProgress.Prepared);
+        var stage = store.AllStages.Should().ContainSingle().Subject;
+
+        var created = await useCases.CreateDrawAsync(stage.Id, DrawResolutionKind.Group);
+        var drawId = new DrawId(created.DrawId);
+        await useCases.ConfigureDrawInputsAsync(stage.Id, drawId);
+
+        var generated = await useCases.GenerateDrawAsync(stage.Id, drawId);
+
+        generated.IsResolved.Should().BeTrue();
+        generated.IsNoSolution.Should().BeFalse();
+        generated.ResolutionState.Should().Be(DrawResolutionState.Resolved);
+        stage.GetDraw(drawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
     }
 
     [Fact]

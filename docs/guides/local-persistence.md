@@ -114,7 +114,7 @@ Team lists live in embedded JSON under `MyClub.PlayUp.Development/Datasets/` (di
 | `groups-draw-pending` | no | Groups + pot DrawRules + full composition, empty groups — Draft awaiting draw (E4) |
 | `groups-manual-placement` | no | Two pools of four: empty manual grid, pot rules with an empty grid, and a Ready pool that already has a match |
 | `groups-heterogeneous` | no | Three groups with capacities 4, 4 and 3 (11 teams) |
-| `groups-heterogeneous-draft` | no | 13 teams · capacities [6,4,3] · composition full · groups empty · 6 pots · `MaxSameAssociationPerGroup(1)` — Structure spread / balance / manual placement / draw QA |
+| `groups-heterogeneous-draft` | no | 13 teams · capacities [6,4,3] · composition full · groups empty · 6 pots — Structure spread / balance / manual placement / draw QA |
 | `groups-heterogeneous-to-ko` | no | 13 teams · groups [4,4,5] all matches played (5 matchdays) · EachGroup 1–2 + AcrossGroups best 3rd ×2 → KO 8 · qualification **not** applied |
 | `groups-to-ko-mid` | no | Groups 2×4 finished → Top2 in QF slots — KO Draft (healthy multi-phase mid) |
 | `qual-auto-place-mid` | no | Qual Auto Place into QF mid — WhoFeeds = Qual |

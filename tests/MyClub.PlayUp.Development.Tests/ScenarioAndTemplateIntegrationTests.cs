@@ -352,6 +352,47 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     }
 
     [Fact]
+    public async Task Groups_heterogeneous_draft_group_draw_generates_end_to_endAsync()
+    {
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("groups-heterogeneous-draft")]);
+
+        StageId stageId;
+        using (var readScope = fixture.Services.CreateScope())
+        {
+            var readExecutor = readScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            var competitions = readScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+            var summary = (await competitions.ListAsync()).Should().ContainSingle().Subject;
+            var structure = await readExecutor.GetStructureViewAsync(summary.Id);
+            stageId = new StageId(structure.Stages.Should().ContainSingle().Subject.StageId);
+        }
+
+        DrawSummaryDto created;
+        using (var createScope = fixture.Services.CreateScope())
+        {
+            var executor = createScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            created = await executor.CreateDrawAsync(stageId, DrawResolutionKind.Group);
+        }
+
+        var drawId = new DrawId(created.DrawId);
+        using (var configureScope = fixture.Services.CreateScope())
+        {
+            var executor = configureScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            await executor.ConfigureDrawInputsAsync(stageId, drawId);
+        }
+
+        DrawGenerationDto generated;
+        using (var generateScope = fixture.Services.CreateScope())
+        {
+            var executor = generateScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            generated = await executor.GenerateDrawAsync(stageId, drawId);
+        }
+
+        generated.IsResolved.Should().BeTrue();
+        generated.IsNoSolution.Should().BeFalse();
+        generated.ResolutionState.Should().Be(DrawResolutionState.Resolved);
+    }
+
+    [Fact]
     public async Task Groups_heterogeneous_draft_and_to_ko_scenariosAsync()
     {
         await fixture.ResetAndRunAsync(
@@ -383,8 +424,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         draftStage.Should().NotBeNull();
         draftStage.Groups.Should().OnlyContain(group => group.EntryIds.Count == 0);
         draftStage.Regulation.DrawRules!.PotRules!.NumberOfPots.Should().Be(6);
-        draftStage.Regulation.DrawRules.Constraints.Should().ContainSingle(constraint =>
-            constraint.ConstraintType == DrawConstraintType.MaxSameAssociationPerGroup && constraint.MaxPerGroup == 1);
+        draftStage.Regulation.DrawRules.Constraints.Should().BeEmpty();
 
         var koSummary = list.Single(c => c.Name.Value.Contains("KO 8", StringComparison.Ordinal));
         koSummary.Status.Should().Be(CompetitionStatus.Running);

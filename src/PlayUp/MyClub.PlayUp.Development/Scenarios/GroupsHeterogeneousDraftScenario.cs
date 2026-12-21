@@ -23,7 +23,7 @@ public sealed class GroupsHeterogeneousDraftScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "13 teams · capacities [6,4,3] · composition full · groups empty · 6 pots · MaxSameAssociationPerGroup(1).";
+        "13 teams · capacities [6,4,3] · composition full · groups empty · 6 pots.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Construction;
