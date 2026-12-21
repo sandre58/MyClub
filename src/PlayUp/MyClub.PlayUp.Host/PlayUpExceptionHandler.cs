@@ -283,6 +283,8 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Form path team still occupies a case", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleGenerationLimitExceeded } application =>
                 (StatusCodes.Status400BadRequest, "Schedule generation limits exceeded", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleRequestDuplicateId } application =>
+                (StatusCodes.Status400BadRequest, "Schedule request repeats an id", application.Code),
             ApplicationFailureException { Code: { } code } application when IsNotFoundCode(code) =>
                 (StatusCodes.Status404NotFound, "Not found", application.Code),
             ApplicationFailureException application =>

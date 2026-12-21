@@ -174,6 +174,12 @@ public static class ApplicationErrorCodes
     public const string ScheduleGenerationLimitExceeded = "Application.ScheduleGenerationLimitExceeded";
 
     /// <summary>
+    /// Gets the code when a GenerateSchedule request repeats an id in <c>targetMatchIds</c> or <c>resourceIds</c>.
+    /// Rejected before any Stage or Match load and before the generation limits. Mapped to HTTP 400.
+    /// </summary>
+    public const string ScheduleRequestDuplicateId = "Application.ScheduleRequestDuplicateId";
+
+    /// <summary>
     /// Gets the code when ApplySchedule cannot run because the result is not Success
     /// (NoSolution, InvalidRequest, or SearchLimitReached). Distinct from Domain placement invariants.
     /// </summary>

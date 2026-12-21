@@ -76,14 +76,13 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Invalid_generator_request_returns_validation_errorsAsync()
+    public async Task Duplicate_resource_ids_return_400_before_generationAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
         var resourceId = Guid.CreateVersion7();
 
-        // Passes Application checks, but the generator rejects duplicate resource contexts.
         using var response = await client.PostAsJsonAsync(
             $"/stages/{stageId}/schedule/generate",
             new GenerateScheduleRequest(
@@ -94,18 +93,63 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 ResourceIds: [resourceId, resourceId],
                 MatchDurationMinutes: 90));
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var proposal = await ReadScheduleProposalAsync(
-            response,
-            "\"errors\":[{\"code\":\"Scheduling.DuplicateResourceContext\",\"message\":");
-        proposal.Outcome.Should().Be(SchedulingOutcome.InvalidRequest);
-        proposal.IsInvalidRequest.Should().BeTrue();
-        proposal.Assignments.Should().BeEmpty();
-        proposal.Errors.Should().NotBeEmpty();
-        var duplicate = proposal.Errors.Should().ContainSingle(error => error.Code == SchedulingErrorCodes.DuplicateResourceContext).Subject;
-        duplicate.Message.Should().NotBeNullOrWhiteSpace();
-        duplicate.Subjects.Should().Equal(resourceId.ToString());
-        proposal.Errors.Should().NotContain(error => error.Code == SchedulingErrorCodes.InvalidRequest);
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetProblemCode(problem).Should().Be(ApplicationErrorCodes.ScheduleRequestDuplicateId);
+        GetProblemReasons(problem).Should().ContainSingle()
+            .Which.Should().Contain(resourceId.ToString());
+    }
+
+    [IntegrationFact]
+    public async Task Duplicate_target_match_ids_return_400_before_generationAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+        var matchId = Guid.CreateVersion7();
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [Guid.CreateVersion7()],
+                MatchDurationMinutes: 90,
+                TargetMatchIds: [matchId, matchId]));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetProblemCode(problem).Should().Be(ApplicationErrorCodes.ScheduleRequestDuplicateId);
+        GetProblemReasons(problem).Should().ContainSingle()
+            .Which.Should().Contain(matchId.ToString());
+    }
+
+    [IntegrationFact]
+    public async Task Duplicates_win_over_limits_and_unknown_stage_returns_400Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var resourceId = Guid.CreateVersion7();
+
+        // Above limits (400 days, 1-minute grid) and on an unknown stage: duplicates are reported first.
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{Guid.CreateVersion7()}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(400),
+                GranularityMinutes: 1,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [resourceId, resourceId],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetProblemCode(problem).Should().Be(ApplicationErrorCodes.ScheduleRequestDuplicateId);
     }
 
     [IntegrationFact]

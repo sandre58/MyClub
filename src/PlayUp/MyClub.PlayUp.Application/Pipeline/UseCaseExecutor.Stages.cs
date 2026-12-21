@@ -1070,6 +1070,15 @@ public sealed partial class UseCaseExecutor
                 ApplicationErrorCodes.ScheduleGenerationFailure);
         }
 
+        var duplicateViolations = ScheduleRequestDuplicates.Find(targetMatchIds, resourceIds);
+        if (duplicateViolations.Count > 0)
+        {
+            throw new ApplicationFailureException(
+                "GenerateSchedule request repeats an id.",
+                ApplicationErrorCodes.ScheduleRequestDuplicateId,
+                duplicateViolations);
+        }
+
         var staticLimitViolations = ScheduleGenerationLimits.CheckStaticInputs(
             horizonStart,
             horizonEnd,
