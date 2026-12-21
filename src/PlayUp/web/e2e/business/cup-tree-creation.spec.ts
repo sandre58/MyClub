@@ -8,6 +8,7 @@ import {
   replaceCompetitionRegulation,
 } from './hostSeed';
 import {
+  expectCupMiniSchematicInDialog,
   openAddPhaseDialog,
   selectConfrontationTile,
   selectCustomConfrontations,
@@ -18,7 +19,7 @@ import {
 test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
   test.describe.configure({ mode: 'serial' });
 
-  test('Crée une phase 8 confrontations / 4 tours avec hint de structure', async ({
+  test('Crée une phase 16 équipes / 4 tours avec mini-schéma', async ({
     page,
     request,
   }) => {
@@ -27,9 +28,8 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
 
     await openAddPhaseDialog(page, 'Tableau principal');
     await selectConfrontationTile(page, 8);
-    await expect(
-      page.getByRole('dialog').getByText('4 tours (8 → 4 → 2 → 1)'),
-    ).toBeVisible();
+    await expectCupMiniSchematicInDialog(page);
+    await expect(page.getByRole('dialog').getByText('Finale')).toBeVisible();
     await submitAddPhaseDialog(page);
 
     await expect(page.getByText('Tableau principal').first()).toBeVisible();
@@ -56,9 +56,9 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
 
     await openAddPhaseDialog(page, 'Douze équipes');
     await selectCustomConfrontations(page, 12);
-    await expect(
-      page.getByRole('dialog').getByText('3 tours (12 → 6 → 3)'),
-    ).toBeVisible();
+    await expectCupMiniSchematicInDialog(page);
+    await expect(page.getByRole('dialog').getByText('Tour 1')).toBeVisible();
+    await expect(page.getByRole('dialog').getByText('Tour 3')).toBeVisible();
     await selectRoundCountTile(page, 3);
     const thirdPlace = page
       .getByRole('dialog')
@@ -110,7 +110,7 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
     await openAddPhaseDialog(page, 'Cap');
 
     const tile16 = page.getByRole('dialog').getByRole('radio', {
-      name: /16 · 32 équipes/,
+      name: /32 · 16 confrontations/,
     });
     await expect(tile16).toBeDisabled();
     await expect(page.getByRole('dialog')).toContainText('Max. 16 équipes');
