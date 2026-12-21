@@ -33,9 +33,11 @@ test.describe('Play’Up business (Host + PostgreSQL)', () => {
       name: /Modifier la structure/,
     });
     await expect(editDialog).toBeVisible();
-    await expect(
-      editDialog.getByText('Tailles différentes par groupe'),
-    ).toBeVisible();
+    const customize = editDialog.getByRole('switch', {
+      name: 'Personnaliser la répartition',
+    });
+    await expect(customize).toBeVisible();
+    await expect(customize).toBeChecked();
     await editDialog.getByRole('button', { name: 'Annuler' }).click();
 
     const drawRules = await request.put(
