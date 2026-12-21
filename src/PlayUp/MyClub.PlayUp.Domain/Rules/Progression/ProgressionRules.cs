@@ -76,7 +76,9 @@ public sealed record ProgressionRules
 
     /// <inheritdoc />
     public bool Equals(ProgressionRules? other) =>
-        other is not null && _paths.SequenceEqual(other._paths);
+        other is not null
+        && _intents.SequenceEqual(other._intents)
+        && _paths.SequenceEqual(other._paths);
 
     /// <summary>Returns an independent copy.</summary>
     public ProgressionRules Copy() =>
@@ -88,7 +90,7 @@ public sealed record ProgressionRules
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        _paths.Aggregate(0, HashCode.Combine);
+        _paths.Aggregate(_intents.Aggregate(0, HashCode.Combine), HashCode.Combine);
 
     private static ProgressionPath[] NormalizePaths(IReadOnlyList<ProgressionPath> paths)
     {

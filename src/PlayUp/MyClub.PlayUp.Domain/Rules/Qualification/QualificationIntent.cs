@@ -182,6 +182,49 @@ public sealed record QualificationIntent
     /// <summary>Gets a value indicating whether this intent targets Groups pools.</summary>
     public bool TargetsGroup => DestinationGroupIds.Count > 0;
 
+    /// <inheritdoc />
+    public bool Equals(QualificationIntent? other) =>
+        other is not null
+        && Id == other.Id
+        && Order == other.Order
+        && SourceKind == other.SourceKind
+        && PositionFrom == other.PositionFrom
+        && PositionTo == other.PositionTo
+        && DestinationStageId == other.DestinationStageId
+        && GroupId == other.GroupId
+        && AcrossGroupsPosition == other.AcrossGroupsPosition
+        && Condition == other.Condition
+        && DestinationSlotKeys.SequenceEqual(other.DestinationSlotKeys, StringComparer.Ordinal)
+        && DestinationGroupIds.SequenceEqual(other.DestinationGroupIds)
+        && DestinationForm == other.DestinationForm;
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        var hash = default(HashCode);
+        hash.Add(Id);
+        hash.Add(Order);
+        hash.Add(SourceKind);
+        hash.Add(PositionFrom);
+        hash.Add(PositionTo);
+        hash.Add(DestinationStageId);
+        hash.Add(GroupId);
+        hash.Add(AcrossGroupsPosition);
+        hash.Add(Condition);
+        foreach (var slotKey in DestinationSlotKeys)
+        {
+            hash.Add(slotKey, StringComparer.Ordinal);
+        }
+
+        foreach (var groupId in DestinationGroupIds)
+        {
+            hash.Add(groupId);
+        }
+
+        hash.Add(DestinationForm);
+        return hash.ToHashCode();
+    }
+
     /// <summary>Returns a deep copy.</summary>
     public QualificationIntent Copy() =>
         new(
