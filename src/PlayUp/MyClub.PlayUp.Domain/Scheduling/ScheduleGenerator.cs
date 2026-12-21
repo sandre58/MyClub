@@ -12,12 +12,15 @@ namespace MyClub.PlayUp.Domain.Scheduling;
 /// Pure Domain service: exhaustive deterministic scheduling under Required constraints.
 /// Does not mutate Existing; no IClock, RNG, Stage, Match aggregate, Draw, Qualification, Progression, or Standing.
 /// </summary>
-public static class ScheduleGenerator
+public static partial class ScheduleGenerator
 {
     /// <summary>
-    /// Generates a complete schedule for the targets, or NoSolution / InvalidRequest.
+    /// Generates a complete schedule for the targets, or NoSolution / InvalidRequest / SearchLimitReached.
     /// </summary>
-    public static SchedulingResult Generate(SchedulingRequest request)
+    /// <param name="request">Self-contained scheduling request.</param>
+    /// <param name="cancellationToken">Stops the search with <see cref="OperationCanceledException"/>.</param>
+    /// <returns>The scheduling result.</returns>
+    public static SchedulingResult Generate(SchedulingRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -78,141 +81,18 @@ public static class ScheduleGenerator
             return SchedulingResult.InvalidRequest(errors);
         }
 
-        var domains = new Dictionary<MatchId, List<Candidate>>();
-        foreach (var targetId in targets)
-        {
-            domains[targetId] = BuildDomain(request, matchById[targetId], resourceById);
-        }
-
-        var state = SearchState.Create(fixedAssignments, matchById, componentBound, sameStartParent);
-        return Search(0, targets, domains, matchById, gap, precedences, separations, state)
-            ? SchedulingResult.Success(state.ToSchedule())
-            : SchedulingResult.NoSolution();
-    }
-
-    private static bool Search(
-        int index,
-        MatchId[] targets,
-        Dictionary<MatchId, List<Candidate>> domains,
-        Dictionary<MatchId, MatchSchedulingContext> matchById,
-        MinimumGapBetweenMatches? gap,
-        IReadOnlyList<Precedence> precedences,
-        IReadOnlyList<MinimumSeparation> separations,
-        SearchState state)
-    {
-        if (index >= targets.Length)
-        {
-            return true;
-        }
-
-        var matchId = targets[index];
-        var context = matchById[matchId];
-        var root = FindRoot(state.SameStartParent, matchId);
-        var bound = state.ComponentBound[root];
-
-        foreach (var candidate in domains[matchId].Where(candidate => (bound is null || candidate.Start == bound.Value) && IsFeasible(matchId, context, candidate, gap, precedences, separations, state)))
-        {
-            state.Apply(matchId, candidate, root, bound is null);
-            if (Search(index + 1, targets, domains, matchById, gap, precedences, separations, state))
-            {
-                return true;
-            }
-
-            state.Undo();
-        }
-
-        return false;
-    }
-
-    private static bool IsFeasible(
-        MatchId matchId,
-        MatchSchedulingContext context,
-        Candidate candidate,
-        MinimumGapBetweenMatches? gap,
-        IReadOnlyList<Precedence> precedences,
-        IReadOnlyList<MinimumSeparation> separations,
-        SearchState state)
-    {
-        var end = candidate.Start + context.Duration.AsTimeSpan();
-
-        if (!RespectsResourceOccupancy(candidate.ResourceId, candidate.Start, end, gap, state))
-        {
-            return false;
-        }
-
-        foreach (var precedence in precedences)
-        {
-            if (precedence.PredecessorMatchId.Equals(matchId))
-            {
-                if (state.TryGetOccupation(precedence.SuccessorMatchId, out var succ)
-                    && candidate.Start + context.Duration.AsTimeSpan() + precedence.MinimumDelay > succ.Start)
-                {
-                    return false;
-                }
-            }
-            else if (precedence.SuccessorMatchId.Equals(matchId)
-                     && state.TryGetOccupation(precedence.PredecessorMatchId, out var pred)
-                     && candidate.Start < pred.End + precedence.MinimumDelay)
-            {
-                return false;
-            }
-        }
-
-        foreach (var separation in separations)
-        {
-            MatchId otherId;
-            if (separation.MatchA.Equals(matchId))
-            {
-                otherId = separation.MatchB;
-            }
-            else if (separation.MatchB.Equals(matchId))
-            {
-                otherId = separation.MatchA;
-            }
-            else
-            {
-                continue;
-            }
-
-            if (!state.TryGetOccupation(otherId, out var other))
-            {
-                continue;
-            }
-
-            if (!RespectsSeparation(candidate.Start, end, other.Start, other.End, separation.AsTimeSpan()))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static bool RespectsResourceOccupancy(
-        ResourceId resourceId,
-        DateTimeOffset start,
-        DateTimeOffset end,
-        MinimumGapBetweenMatches? gap,
-        SearchState state)
-    {
-        var gapSpan = gap?.AsTimeSpan() ?? TimeSpan.Zero;
-        var requireGap = gap is not null;
-
-        foreach (var occupation in state.OccupationsOn(resourceId))
-        {
-            if (Overlaps(start, end, occupation.Start, occupation.End))
-            {
-                return false;
-            }
-
-            if (requireGap
-                && !RespectsSeparation(start, end, occupation.Start, occupation.End, gapSpan))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        var search = new ScheduleSearch(
+            request,
+            targets,
+            fixedAssignments,
+            matchById,
+            resourceById,
+            componentBound,
+            sameStartParent,
+            precedences,
+            separations,
+            cancellationToken);
+        return search.Run();
     }
 
     private static bool RespectsSeparation(
@@ -230,7 +110,7 @@ public static class ScheduleGenerator
         DateTimeOffset bEnd) =>
         aStart < bEnd && bStart < aEnd;
 
-    private static List<Candidate> BuildDomain(
+    private static Candidate[] BuildDomain(
         SchedulingRequest request,
         MatchSchedulingContext match,
         Dictionary<ResourceId, ResourceSchedulingContext> resourceById)
@@ -246,7 +126,7 @@ public static class ScheduleGenerator
             result.AddRange(from start in rawStarts let end = start + duration where FitsAvailability(availability, start, end) select new Candidate(resourceId, start));
         }
 
-        return result;
+        return [.. result];
     }
 
     private static List<DateTimeOffset> BuildRawStarts(
@@ -687,92 +567,4 @@ public static class ScheduleGenerator
     private readonly record struct Candidate(ResourceId ResourceId, DateTimeOffset Start);
 
     private readonly record struct Occupation(ResourceId ResourceId, DateTimeOffset Start, DateTimeOffset End);
-
-    private sealed class SearchState
-    {
-        private readonly Dictionary<MatchId, Occupation> _occupations = [];
-        private readonly List<Effect> _undo = [];
-        private readonly Dictionary<MatchId, MatchSchedulingContext> _matchById;
-
-        private SearchState(
-            Dictionary<MatchId, MatchId> sameStartParent,
-            Dictionary<MatchId, DateTimeOffset?> componentBound,
-            Dictionary<MatchId, MatchSchedulingContext> matchById)
-        {
-            SameStartParent = sameStartParent;
-            ComponentBound = componentBound;
-            _matchById = matchById;
-        }
-
-        public Dictionary<MatchId, MatchId> SameStartParent { get; }
-
-        public Dictionary<MatchId, DateTimeOffset?> ComponentBound { get; }
-
-        public static SearchState Create(
-            IReadOnlyList<ScheduleAssignment> fixedAssignments,
-            Dictionary<MatchId, MatchSchedulingContext> matchById,
-            Dictionary<MatchId, DateTimeOffset?> componentBound,
-            Dictionary<MatchId, MatchId> sameStartParent)
-        {
-            // Copy ctor — collection expression cannot spread IDictionary into Dictionary.
-#pragma warning disable IDE0028
-            var state = new SearchState(sameStartParent, new Dictionary<MatchId, DateTimeOffset?>(componentBound), matchById);
-#pragma warning restore IDE0028
-            foreach (var assignment in fixedAssignments)
-            {
-                var end = assignment.Start + matchById[assignment.MatchId].Duration.AsTimeSpan();
-                state._occupations[assignment.MatchId] = new Occupation(assignment.ResourceId, assignment.Start, end);
-            }
-
-            return state;
-        }
-
-        public IEnumerable<Occupation> OccupationsOn(ResourceId resourceId) =>
-            _occupations.Values.Where(o => o.ResourceId.Equals(resourceId));
-
-        public bool TryGetOccupation(MatchId matchId, out Occupation occupation) =>
-            _occupations.TryGetValue(matchId, out occupation);
-
-        public void Apply(MatchId matchId, Candidate candidate, MatchId root, bool setBound)
-        {
-            var end = candidate.Start + _matchById[matchId].Duration.AsTimeSpan();
-            _occupations[matchId] = new Occupation(candidate.ResourceId, candidate.Start, end);
-            DateTimeOffset? previousBound = null;
-            var boundChanged = false;
-            if (setBound)
-            {
-                previousBound = ComponentBound[root];
-                ComponentBound[root] = candidate.Start;
-                boundChanged = true;
-            }
-
-            _undo.Add(new Effect(matchId, root, boundChanged, previousBound));
-        }
-
-        public void Undo()
-        {
-            var effect = _undo[^1];
-            _undo.RemoveAt(_undo.Count - 1);
-            _occupations.Remove(effect.MatchId);
-            if (effect.BoundChanged)
-            {
-                ComponentBound[effect.Root] = effect.PreviousBound;
-            }
-        }
-
-        public Schedule ToSchedule()
-        {
-            var assignments = _occupations
-                .Select(pair => new ScheduleAssignment(pair.Key, pair.Value.ResourceId, pair.Value.Start))
-                .OrderBy(a => a.MatchId.Value)
-                .ToArray();
-            return new Schedule(assignments);
-        }
-
-        private readonly record struct Effect(
-            MatchId MatchId,
-            MatchId Root,
-            bool BoundChanged,
-            DateTimeOffset? PreviousBound);
-    }
 }

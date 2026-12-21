@@ -27,7 +27,8 @@ public sealed class SchedulingRequest
         MinimumGapBetweenMatches? minimumGapBetweenMatches = null,
         IReadOnlyList<Precedence>? precedences = null,
         IReadOnlyList<SameStart>? sameStarts = null,
-        IReadOnlyList<MinimumSeparation>? minimumSeparations = null)
+        IReadOnlyList<MinimumSeparation>? minimumSeparations = null,
+        SearchBudget? searchBudget = null)
     {
         ArgumentNullException.ThrowIfNull(horizon);
         ArgumentNullException.ThrowIfNull(timeGranularity);
@@ -48,6 +49,7 @@ public sealed class SchedulingRequest
         Precedences = precedences ?? [];
         SameStarts = sameStarts ?? [];
         MinimumSeparations = minimumSeparations ?? [];
+        SearchBudget = searchBudget;
     }
 
     /// <summary>
@@ -104,4 +106,9 @@ public sealed class SchedulingRequest
     /// Gets minimum-separation constraints.
     /// </summary>
     public IReadOnlyList<MinimumSeparation> MinimumSeparations { get; }
+
+    /// <summary>
+    /// Gets the optional search budget; <see langword="null"/> means the search is not bounded.
+    /// </summary>
+    public SearchBudget? SearchBudget { get; }
 }

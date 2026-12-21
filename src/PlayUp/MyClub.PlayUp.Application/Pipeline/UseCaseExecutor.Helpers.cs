@@ -34,7 +34,8 @@ public sealed partial class UseCaseExecutor
             result.IsSuccess,
             result.IsNoSolution,
             result.IsInvalidRequest,
-            result.Schedule?.Assignments.Select(a => new ScheduleAssignmentDto(a.MatchId.Value, a.Start, a.ResourceId.Value)).ToArray() ?? []);
+            result.Schedule?.Assignments.Select(a => new ScheduleAssignmentDto(a.MatchId.Value, a.Start, a.ResourceId.Value)).ToArray() ?? [],
+            result.Outcome);
 
     private static MatchId[] ResolveScheduleTargets(
         Stage stage,

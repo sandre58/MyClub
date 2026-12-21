@@ -168,8 +168,14 @@ public static class ApplicationErrorCodes
     public const string ScheduleGenerationFailure = "Application.ScheduleGenerationFailure";
 
     /// <summary>
+    /// Gets the code when a GenerateSchedule request exceeds <c>ScheduleGenerationLimits</c>
+    /// (granularity, match duration, horizon, or total candidate placements). Mapped to HTTP 400.
+    /// </summary>
+    public const string ScheduleGenerationLimitExceeded = "Application.ScheduleGenerationLimitExceeded";
+
+    /// <summary>
     /// Gets the code when ApplySchedule cannot run because the result is not Success
-    /// (NoSolution or InvalidRequest). Distinct from Domain placement invariants.
+    /// (NoSolution, InvalidRequest, or SearchLimitReached). Distinct from Domain placement invariants.
     /// </summary>
     public const string ScheduleApplyFailure = "Application.ScheduleApplyFailure";
 

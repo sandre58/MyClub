@@ -1086,6 +1086,21 @@ public sealed partial class UseCaseExecutor
         StagePhaseExploitationGuard.EnsureScheduleExploitation(stage);
         var loadedMatches = await matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
         var targets = ResolveScheduleTargets(stage, loadedMatches, targetMatchIds);
+        var limitViolations = ScheduleGenerationLimits.Check(
+            horizonStart,
+            horizonEnd,
+            granularityMinutes,
+            matchDurationMinutes,
+            targets.Length,
+            resourceIds.Count);
+        if (limitViolations.Count > 0)
+        {
+            throw new ApplicationFailureException(
+                "GenerateSchedule request exceeds the generation limits.",
+                ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
+                limitViolations);
+        }
+
         var duration = new SchedulingDuration(matchDurationMinutes);
         var horizon = new Horizon(horizonStart, horizonEnd);
         var window = new TimeWindow(horizonStart, horizonEnd);
@@ -1130,7 +1145,9 @@ public sealed partial class UseCaseExecutor
             new TimeGranularity(granularityMinutes),
             timeZoneId,
             matchContexts,
-            resources);
+            resources,
+            searchBudget: ScheduleGenerationLimits.SearchBudget,
+            cancellationToken: cancellationToken);
 
         return ToScheduleProposal(result);
     }
