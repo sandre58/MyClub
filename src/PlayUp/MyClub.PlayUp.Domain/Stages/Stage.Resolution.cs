@@ -16,11 +16,11 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="slotKey">Business slot key unique within the stage.</param>
     /// <returns>The created slot.</returns>
-    public Slot AddSlot(string slotKey)
+    public Slot AddSlot(SlotKey slotKey)
     {
         EnsureStructureMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         if (_slots.Any(s => string.Equals(s.SlotKey, key, StringComparison.Ordinal)))
         {
             throw new DomainException(
@@ -44,12 +44,12 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="slotKey">The slot key to remove.</param>
     /// <param name="competitionStages">Sibling stages whose outbound progression may reference this slot.</param>
-    public void RemoveSlot(string slotKey, IReadOnlyList<Stage> competitionStages)
+    public void RemoveSlot(SlotKey slotKey, IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureStructureMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
@@ -82,7 +82,7 @@ public sealed partial class Stage
     /// <param name="competitionStages">All competition stages loaded for the rebuild.</param>
     /// <param name="clock">Clock for domain events.</param>
     internal void RemoveSlotForStructureRebuild(
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages,
         IClock clock)
     {
@@ -443,7 +443,7 @@ public sealed partial class Stage
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
     public void AssignEntryToSlot(
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
@@ -451,7 +451,7 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureOperationalExitRulesMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
@@ -519,12 +519,12 @@ public sealed partial class Stage
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
     public void ClearSlotAssignment(
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
         EnsureOperationalExitRulesMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
 
@@ -564,7 +564,7 @@ public sealed partial class Stage
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
     public void ApplyResolvedEntry(
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IClock clock,
         ResolutionProvenance provenance,
@@ -574,7 +574,7 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(provenance);
         EnsureResolutionMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
 
@@ -660,7 +660,7 @@ public sealed partial class Stage
     /// <param name="provenance">Provenance written when the case is not a direct assignment or a draw placement.</param>
     /// <param name="materializedParticipants">Attached matches used to refuse a case that already has a match.</param>
     public void ReplaceSlotOccupantKeepingPosition(
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IClock clock,
         ResolutionProvenance provenance,
@@ -670,7 +670,7 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(provenance);
         EnsureResolutionMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
         if (slot.EntryId is { } current && current.Equals(entryId))
@@ -721,7 +721,7 @@ public sealed partial class Stage
     /// Resolves a slot occupant without provenance (legacy test/helper path — prefer the overload with provenance).
     /// </summary>
     public void ApplyResolvedEntry(
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants) =>
@@ -730,7 +730,7 @@ public sealed partial class Stage
     /// <summary>
     /// Resolves a slot occupant without provenance (legacy test/helper path — prefer the overload with provenance).
     /// </summary>
-    public void ApplyResolvedEntry(string slotKey, EntryId entryId, IClock clock) =>
+    public void ApplyResolvedEntry(SlotKey slotKey, EntryId entryId, IClock clock) =>
         ApplyResolvedEntry(slotKey, entryId, clock, ResolutionProvenance.NonVerifiee());
 
     /// <summary>
@@ -799,10 +799,10 @@ public sealed partial class Stage
     /// <summary>
     /// Writes slot resolution provenance without changing the occupant (historical rattrapage).
     /// </summary>
-    public void WriteSlotResolutionProvenance(string slotKey, ResolutionProvenance provenance)
+    public void WriteSlotResolutionProvenance(SlotKey slotKey, ResolutionProvenance provenance)
     {
         ArgumentNullException.ThrowIfNull(provenance);
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
         if (slot.EntryId is not { } occupant)
@@ -868,14 +868,14 @@ public sealed partial class Stage
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
     public void ClearResolvedEntry(
-        string slotKey,
+        SlotKey slotKey,
         IClock clock,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureResolutionMutable();
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
 
@@ -910,7 +910,7 @@ public sealed partial class Stage
     /// <returns>The slot, or <see langword="null" />.</returns>
     public Slot? FindSlot(string? slotKey)
     {
-        var key = Slot.NormalizeKey(slotKey ?? string.Empty);
+        var key = SlotKey.Create(slotKey ?? string.Empty).Value;
         return _slots.FirstOrDefault(s => string.Equals(s.SlotKey, key, StringComparison.Ordinal));
     }
 }

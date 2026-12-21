@@ -53,7 +53,7 @@ internal static class StructureInboundFeedPathProjection
             matchNumberInContainer);
     }
 
-    private static int? ResolveProgressionMatchNumber(Stage sourceStage, string sourcePairKey)
+    private static int? ResolveProgressionMatchNumber(Stage sourceStage, PairKey sourcePairKey)
     {
         var fixture = sourceStage.FindFixtureByBracketPairKey(sourcePairKey);
         return fixture is not null

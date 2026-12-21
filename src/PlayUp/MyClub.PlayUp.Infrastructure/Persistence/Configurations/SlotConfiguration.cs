@@ -27,7 +27,7 @@ internal sealed class SlotConfiguration : IEntityTypeConfiguration<Slot>
             .HasColumnType("uuid")
             .HasConversion(new GuidTypedIdConverter<StageId>());
 
-        // SlotKey binds to Slot(string slotKey); Id is the same value and is set by that ctor.
+        // SlotKey binds to Slot(SlotKey slotKey); Id is the same value and is set by that ctor.
         builder.Property(slot => slot.SlotKey)
             .HasColumnName("slot_key")
             .HasMaxLength(Slot.SlotKeyMaxLength)

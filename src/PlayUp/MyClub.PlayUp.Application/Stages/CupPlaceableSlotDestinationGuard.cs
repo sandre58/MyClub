@@ -39,6 +39,6 @@ internal static class CupPlaceableSlotDestinationGuard
         }
     }
 
-    public static void EnsureSlotDestination(Stage destination, string slotKey) =>
+    public static void EnsureSlotDestination(Stage destination, SlotKey slotKey) =>
         destination.EnsurePlaceableSlotTarget(slotKey);
 }

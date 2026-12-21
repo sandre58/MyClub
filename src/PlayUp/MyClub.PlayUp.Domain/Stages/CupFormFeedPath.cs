@@ -57,8 +57,8 @@ public static class CupFormFeedPath
             return false;
         }
 
-        var pairKey = BracketPair.NormalizePairKey(segments[2]);
-        var slotKey = Slot.NormalizeKey(segments[4]);
+        var pairKey = PairKey.Create(segments[2]).Value;
+        var slotKey = SlotKey.Create(segments[4]).Value;
         parsed = new CupFormFeedPathDetails(stageId, pairKey, outcome, slotKey);
         return true;
     }

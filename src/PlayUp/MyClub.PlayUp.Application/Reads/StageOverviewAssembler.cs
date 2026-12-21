@@ -252,6 +252,6 @@ public static class StageOverviewAssembler
     private static StageBracketPairSlotFeedDto? MapSlotFeed(BracketPairSlotFeed? feed) =>
         feed is null ? null : new StageBracketPairSlotFeedDto(feed.SourcePairKey, feed.Outcome);
 
-    private static bool? PlaceableWire(Stage stage, string slotKey) =>
+    private static bool? PlaceableWire(Stage stage, SlotKey slotKey) =>
         stage.IsPlaceableSlot(slotKey) ? null : false;
 }

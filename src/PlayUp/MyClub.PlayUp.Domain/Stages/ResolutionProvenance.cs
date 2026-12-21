@@ -81,7 +81,7 @@ public sealed record ResolutionProvenance
     /// <summary>
     /// Creates direct-assignment provenance read from configuration.
     /// </summary>
-    public static ResolutionProvenance Directe(string slotKey, EntryId entryId) =>
+    public static ResolutionProvenance Directe(SlotKey slotKey, EntryId entryId) =>
         new(
             ResolutionProvenanceKind.Directe,
             ResolutionPathIdentifier.ForDirectSlot(slotKey),
@@ -90,7 +90,7 @@ public sealed record ResolutionProvenance
     /// <summary>
     /// Creates draw resolution provenance for a published slot placement.
     /// </summary>
-    public static ResolutionProvenance Tirage(DrawId drawId, string slotKey, EntryId entryId) =>
+    public static ResolutionProvenance Tirage(DrawId drawId, SlotKey slotKey, EntryId entryId) =>
         new(
             ResolutionProvenanceKind.Tirage,
             ResolutionPathIdentifier.ForDrawSlot(drawId, slotKey),

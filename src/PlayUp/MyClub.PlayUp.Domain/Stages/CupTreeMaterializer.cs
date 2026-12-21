@@ -42,7 +42,7 @@ public static class CupTreeMaterializer
                 slotKeys.Add(slotAKey);
                 slotKeys.Add(slotBKey);
                 pairs.Add(new BracketPair(
-                    pairKey,
+                    pairKey.Value,
                     slotAKey,
                     slotBKey,
                     roundNumber,
@@ -81,11 +81,11 @@ public static class CupTreeMaterializer
         return new CupTreeTopology(roundLabels, slotKeys, pairs, shape);
     }
 
-    private static (string PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB)
+    private static (PairKey PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB)
         BuildEntryRoundPair(int confrontationIndex) =>
         ($"P{confrontationIndex}", $"S{(confrontationIndex * 2) - 1}", $"S{confrontationIndex * 2}", null, null);
 
-    private static (string PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB)
+    private static (PairKey PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB)
         BuildLinkedRoundPair(int roundNumber, int confrontationIndex, IReadOnlyList<BracketPair> existingPairs)
     {
         var prefix = $"T{roundNumber}";
@@ -101,7 +101,7 @@ public static class CupTreeMaterializer
             ? $"P{confrontationIndex * 2}"
             : $"T{previousRound}-P{confrontationIndex * 2}";
 
-        return existingPairs.All(p => !string.Equals(p.PairKey, parentAKey, StringComparison.Ordinal)) || existingPairs.All(p => !string.Equals(p.PairKey, parentBKey, StringComparison.Ordinal)) ? throw new DomainException($"Missing parent confrontations for '{pairKey}'.", StageErrorCodes.CupTreeInvalid) : ((string PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB))( pairKey, slotAKey, slotBKey, BracketPairSlotFeed.FromConfrontation(parentAKey, ProgressionOutcome.Winner), BracketPairSlotFeed.FromConfrontation(parentBKey, ProgressionOutcome.Winner));
+        return existingPairs.All(p => !string.Equals(p.PairKey, parentAKey, StringComparison.Ordinal)) || existingPairs.All(p => !string.Equals(p.PairKey, parentBKey, StringComparison.Ordinal)) ? throw new DomainException($"Missing parent confrontations for '{pairKey}'.", StageErrorCodes.CupTreeInvalid) : ((PairKey PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB))(pairKey, slotAKey, slotBKey, BracketPairSlotFeed.FromConfrontation(parentAKey, ProgressionOutcome.Winner), BracketPairSlotFeed.FromConfrontation(parentBKey, ProgressionOutcome.Winner));
     }
 }
 

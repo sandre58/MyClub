@@ -18,14 +18,13 @@ internal static class CupIntraPhaseFormProgression
 {
     internal static IReadOnlyList<ProgressionInstruction> Apply(
         Stage sourceStage,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         FixtureOutcome outcome,
         IReadOnlyList<Match> coherenceMatches,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(sourceStage);
-        ArgumentNullException.ThrowIfNull(sourcePairKey);
         ArgumentNullException.ThrowIfNull(outcome);
         ArgumentNullException.ThrowIfNull(coherenceMatches);
         ArgumentNullException.ThrowIfNull(clock);
@@ -36,7 +35,7 @@ internal static class CupIntraPhaseFormProgression
             return [];
         }
 
-        var normalizedSource = BracketPair.NormalizePairKey(sourcePairKey);
+        var normalizedSource = PairKey.Create(sourcePairKey).Value;
         var pending = CollectFeedTargets(sourceStage, normalizedSource, outcome);
         if (pending.Count == 0)
         {
@@ -80,7 +79,7 @@ internal static class CupIntraPhaseFormProgression
 
     private static List<FeedTarget> CollectFeedTargets(
         Stage sourceStage,
-        string normalizedSourcePairKey,
+        PairKey normalizedSourcePairKey,
         FixtureOutcome outcome)
     {
         var targets = new List<FeedTarget>();
@@ -104,16 +103,16 @@ internal static class CupIntraPhaseFormProgression
     }
 
     private static void TryCollectFeedTarget(
-        string normalizedSourcePairKey,
+        PairKey normalizedSourcePairKey,
         FixtureOutcome outcome,
-        string slotKey,
+        SlotKey slotKey,
         BracketPairSlotFeed? feed,
         List<FeedTarget> targets)
     {
         if (feed is null
             || !string.Equals(
-                BracketPair.NormalizePairKey(feed.SourcePairKey),
-                normalizedSourcePairKey,
+                PairKey.Create(feed.SourcePairKey).Value,
+                normalizedSourcePairKey.Value,
                 StringComparison.Ordinal))
         {
             return;
@@ -122,7 +121,7 @@ internal static class CupIntraPhaseFormProgression
         var entryId = feed.Outcome == ProgressionOutcome.Winner
             ? outcome.WinnerEntryId
             : outcome.LoserEntryId;
-        targets.Add(new FeedTarget(slotKey, feed, entryId));
+        targets.Add(new FeedTarget(slotKey.Value, feed, entryId));
     }
 
     private sealed record FeedTarget(string SlotKey, BracketPairSlotFeed Feed, EntryId EntryId);

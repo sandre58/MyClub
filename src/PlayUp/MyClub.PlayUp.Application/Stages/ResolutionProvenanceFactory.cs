@@ -46,9 +46,9 @@ public static class ResolutionProvenanceFactory
     /// </summary>
     public static ResolutionProvenance ForCupFormApply(
         StageId sourceStageId,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         BracketPairSlotFeed feed,
-        string destinationSlotKey,
+        SlotKey destinationSlotKey,
         FixtureOutcome outcome) =>
         new(
             ResolutionProvenanceKind.Progression,

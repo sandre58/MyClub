@@ -15,14 +15,14 @@ public sealed partial class Stage
     /// Clears progression paths on peer stages that target <paramref name="slotKey" /> on this stage.
     /// </summary>
     internal void ClearInboundProgressionSlotTargets(
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages,
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         foreach (var peer in competitionStages)
         {
             if (peer.Regulation.ProgressionRules is not { } rules)
@@ -54,9 +54,9 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="pairKey">The pair key (e.g. P1).</param>
     /// <returns>The pair when found; otherwise <see langword="null" />.</returns>
-    public BracketPair? FindBracketPair(string pairKey)
+    public BracketPair? FindBracketPair(PairKey pairKey)
     {
-        var key = BracketPair.NormalizePairKey(pairKey);
+        var key = PairKey.Create(pairKey).Value;
         return _bracketPairs.FirstOrDefault(p => string.Equals(p.PairKey, key, StringComparison.Ordinal));
     }
 
@@ -250,16 +250,16 @@ public sealed partial class Stage
         }
     }
 
-    private bool IsSlotReferencedByBracketPair(string slotKey) =>
+    private bool IsSlotReferencedByBracketPair(SlotKey slotKey) =>
         _bracketPairs.Any(p =>
-            string.Equals(p.SlotAKey, slotKey, StringComparison.Ordinal)
-            || string.Equals(p.SlotBKey, slotKey, StringComparison.Ordinal));
+            string.Equals(p.SlotAKey, slotKey.Value, StringComparison.Ordinal)
+            || string.Equals(p.SlotBKey, slotKey.Value, StringComparison.Ordinal));
 
-    private void EnsureBracketPairSlotExists(string slotKey)
+    private void EnsureBracketPairSlotExists(SlotKey slotKey)
     {
-        if (FindSlot(slotKey) is null)
+        if (FindSlot(slotKey.Value) is null)
         {
-            throw StageErrors.SlotNotFound(slotKey);
+            throw StageErrors.SlotNotFound(slotKey.Value);
         }
     }
 
@@ -282,7 +282,7 @@ public sealed partial class Stage
 
         var pair = FindBracketPair(bracketPairKey)
                    ?? throw new DomainException(
-                       $"BracketPair '{BracketPair.NormalizePairKey(bracketPairKey)}' was not found.",
+                       $"BracketPair '{PairKey.Create(bracketPairKey).Value}' was not found.",
                        StageErrorCodes.CupTreeInvalid);
 
         if (!pair.MatchesSlots(slotAKey, slotBKey))

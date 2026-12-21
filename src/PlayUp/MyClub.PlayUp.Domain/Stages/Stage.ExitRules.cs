@@ -165,7 +165,7 @@ public sealed partial class Stage
                         StageErrorCodes.DestinationStageNotFound);
                 }
 
-                var slotKey = Slot.NormalizeKey(destination.SlotKey);
+                var slotKey = SlotKey.Create(destination.SlotKey).Value;
                 if (destinationStage.FindSlot(slotKey) is null)
                 {
                     throw StageErrors.SlotNotFound(slotKey);

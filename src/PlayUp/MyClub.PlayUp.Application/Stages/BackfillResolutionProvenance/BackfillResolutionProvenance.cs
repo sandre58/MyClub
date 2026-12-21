@@ -124,7 +124,7 @@ public static class BackfillResolutionProvenance
     private static ResolutionProvenance ResolveSlotProvenance(
         Competition competition,
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId occupant,
         SlotFeedResolution resolution,
         IReadOnlyList<Stage> competitionStages,
@@ -150,7 +150,7 @@ public static class BackfillResolutionProvenance
     private static ResolutionProvenance ResolveUniqueFeedProvenance(
         Competition competition,
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId occupant,
         UniqueFeedSource source,
         IReadOnlyList<Stage> competitionStages,
@@ -178,7 +178,7 @@ public static class BackfillResolutionProvenance
         };
 
     private static ResolutionProvenance ResolveDirectFeedProvenance(
-        string slotKey,
+        SlotKey slotKey,
         EntryId occupant,
         EntryId configuredEntryId) =>
         occupant.Equals(configuredEntryId)
@@ -187,7 +187,7 @@ public static class BackfillResolutionProvenance
 
     private static ResolutionProvenance ResolveDrawFeedProvenance(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId occupant,
         DrawId drawId)
     {
@@ -201,7 +201,7 @@ public static class BackfillResolutionProvenance
 
         var placement = draw.Resolution.SlotResults
             .FirstOrDefault(candidate =>
-                string.Equals(candidate.SlotKey, slotKey, StringComparison.Ordinal));
+                string.Equals(candidate.SlotKey, slotKey.Value, StringComparison.Ordinal));
         return placement?.EntryId.Equals(occupant) == true
             ? ResolutionProvenance.Tirage(drawId, slotKey, occupant)
             : ResolutionProvenance.NonVerifiee();
@@ -209,7 +209,7 @@ public static class BackfillResolutionProvenance
 
     private static ResolutionProvenance ResolveQualificationSlotProvenance(
         Competition competition,
-        string slotKey,
+        SlotKey slotKey,
         EntryId occupant,
         QualificationFeedRef feed,
         IReadOnlyList<Stage> competitionStages,
@@ -218,12 +218,12 @@ public static class BackfillResolutionProvenance
     {
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindQualificationPath(source, feed.PathOrder);
-        return path is null || !string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal)
+        return path is null || !string.Equals(path.Destination.SlotKey, slotKey.Value, StringComparison.Ordinal)
             ? ResolutionProvenance.NonVerifiee()
             : TryBuildQualificationProvenance(competition, source, path, occupant, matchesByStage, tracker);
     }
 
-    private static ResolutionProvenance ResolveProgressionSlotProvenance(string slotKey,
+    private static ResolutionProvenance ResolveProgressionSlotProvenance(SlotKey slotKey,
         EntryId occupant,
         ProgressionFeedRef feed,
         IReadOnlyList<Stage> competitionStages,
@@ -232,7 +232,7 @@ public static class BackfillResolutionProvenance
     {
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindProgressionPath(source, feed.SourcePairKey, feed.Outcome);
-        return path is null || !string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal)
+        return path is null || !string.Equals(path.Destination.SlotKey, slotKey.Value, StringComparison.Ordinal)
             ? ResolutionProvenance.NonVerifiee()
             : TryBuildProgressionProvenance(source, path, occupant, matchesByStage, tracker);
     }
@@ -587,10 +587,10 @@ public static class BackfillResolutionProvenance
 
     private static ProgressionPath? FindProgressionPath(
         Stage source,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         ProgressionOutcome outcome) =>
         source.Regulation.ProgressionRules?.Paths.FirstOrDefault(path =>
-            string.Equals(path.SourcePairKey, sourcePairKey, StringComparison.Ordinal)
+            string.Equals(path.SourcePairKey, sourcePairKey.Value, StringComparison.Ordinal)
             && path.Outcome == outcome);
 
     private static Stage ResolveCanonicalStage(StageId stageId, IReadOnlyList<Stage> competitionStages) =>
@@ -624,9 +624,9 @@ public static class BackfillResolutionProvenance
 
         public void RecordIndeterminate() => Indeterminate++;
 
-        public void WriteSlot(Stage stage, string slotKey, ResolutionProvenance provenance)
+        public void WriteSlot(Stage stage, SlotKey slotKey, ResolutionProvenance provenance)
         {
-            var slot = stage.FindSlot(slotKey);
+            var slot = stage.FindSlot(slotKey.Value);
             if (slot?.EntryId is null || ShouldSkipExisting(slot.ResolutionProvenanceKind))
             {
                 if (slot?.ResolutionProvenanceKind is not null

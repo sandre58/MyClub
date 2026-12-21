@@ -325,7 +325,7 @@ public static class PrepareStage
         Stage source,
         IReadOnlyList<Stage> competitionStages,
         StageId destinationStageId,
-        string slotKey,
+        SlotKey slotKey,
         string mechanism)
     {
         if (destinationStageId.Equals(source.Id))
@@ -338,7 +338,7 @@ public static class PrepareStage
                               $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
                               ApplicationErrorCodes.StageNotInCompetition);
 
-        if (destination.FindSlot(slotKey) is not null)
+        if (destination.FindSlot(slotKey.Value) is not null)
         {
             return;
         }

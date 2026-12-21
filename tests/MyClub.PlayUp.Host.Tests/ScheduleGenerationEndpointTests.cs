@@ -97,17 +97,15 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var proposal = await ReadScheduleProposalAsync(
             response,
-            "\"errors\":[{\"code\":\"Scheduling.ResourceContextInvalid\",\"message\":");
+            "\"errors\":[{\"code\":\"Scheduling.DuplicateResourceContext\",\"message\":");
         proposal.Outcome.Should().Be(SchedulingOutcome.InvalidRequest);
         proposal.IsInvalidRequest.Should().BeTrue();
         proposal.Assignments.Should().BeEmpty();
         proposal.Errors.Should().NotBeEmpty();
-        proposal.Errors.Should().AllSatisfy(error =>
-        {
-            error.Code.Should().Be(SchedulingErrorCodes.ResourceContextInvalid);
-            error.Message.Should().NotBeNullOrWhiteSpace();
-            error.Subjects.Should().NotBeNull();
-        });
+        var duplicate = proposal.Errors.Should().ContainSingle(error => error.Code == SchedulingErrorCodes.DuplicateResourceContext).Subject;
+        duplicate.Message.Should().NotBeNullOrWhiteSpace();
+        duplicate.Subjects.Should().Equal(resourceId.ToString());
+        proposal.Errors.Should().NotContain(error => error.Code == SchedulingErrorCodes.InvalidRequest);
     }
 
     [IntegrationFact]

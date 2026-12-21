@@ -43,9 +43,9 @@ public sealed record BracketPair
         BracketPairSlotFeed? slotAFeed = null,
         BracketPairSlotFeed? slotBFeed = null)
     {
-        PairKey = NormalizePairKey(pairKey);
-        SlotAKey = Slot.NormalizeKey(slotAKey);
-        SlotBKey = Slot.NormalizeKey(slotBKey);
+        PairKey = global::MyClub.PlayUp.Domain.Stages.PairKey.Create(pairKey).Value;
+        SlotAKey = SlotKey.Create(slotAKey).Value;
+        SlotBKey = SlotKey.Create(slotBKey).Value;
         RoundNumber = roundNumber;
         IsThirdPlace = isThirdPlace;
         SlotAFeed = slotAFeed;
@@ -121,20 +121,6 @@ public sealed record BracketPair
     }
 
     /// <summary>
-    /// Normalizes a pair key.
-    /// </summary>
-    public static string NormalizePairKey(string pairKey)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(pairKey);
-        var key = pairKey.Trim();
-        return key.Length > PairKeyMaxLength
-            ? throw new DomainException(
-                $"BracketPair key exceeds max length {PairKeyMaxLength}.",
-                StageErrorCodes.CupTreeInvalid)
-            : key;
-    }
-
-    /// <summary>
     /// Returns whether the fixture slots match this pair (A/B or B/A).
     /// </summary>
     public bool MatchesSlots(string? slotAKey, string? slotBKey)
@@ -144,8 +130,8 @@ public sealed record BracketPair
             return false;
         }
 
-        var a = Slot.NormalizeKey(slotAKey);
-        var b = Slot.NormalizeKey(slotBKey);
+        var a = SlotKey.Create(slotAKey).Value;
+        var b = SlotKey.Create(slotBKey).Value;
         return (string.Equals(a, SlotAKey, StringComparison.Ordinal)
                 && string.Equals(b, SlotBKey, StringComparison.Ordinal))
                || (string.Equals(a, SlotBKey, StringComparison.Ordinal)

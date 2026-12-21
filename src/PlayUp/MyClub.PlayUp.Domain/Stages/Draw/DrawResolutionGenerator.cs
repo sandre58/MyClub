@@ -527,7 +527,7 @@ public static class DrawResolutionGenerator
             pots,
             request.RandomSource);
 
-        return !TryAssignGroups( remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacities, drawableCapacities, reserved, groupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
+        return !TryAssignGroups(remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacities, drawableCapacities, reserved, groupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
     }
 
     private static bool TryAssignGroups(
@@ -635,7 +635,7 @@ public static class DrawResolutionGenerator
     }
 
     private static List<string> NormalizeTargets(IReadOnlyList<string> targets) =>
-        [.. targets.Select(Slot.NormalizeKey)];
+        [.. targets.Select(k => SlotKey.Create(k).Value)];
 
     private static List<T> Shuffle<T>(List<T> items, IRandomSource random)
     {

@@ -88,10 +88,10 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     /// <summary>
     /// Returns whether <paramref name="slotKey" /> is a canonical entry-round place (S1…SN).
     /// </summary>
-    public static bool IsEntryRoundSlotKey(string slotKey, int entrySlotCount) =>
-        slotKey.StartsWith('S', StringComparison.Ordinal)
-        && !slotKey.Contains('-', StringComparison.Ordinal)
-            && int.TryParse(slotKey.AsSpan(1), out var index)
+    public static bool IsEntryRoundSlotKey(SlotKey slotKey, int entrySlotCount) =>
+        slotKey.Value.StartsWith('S', StringComparison.Ordinal)
+        && !slotKey.Value.Contains('-', StringComparison.Ordinal)
+            && int.TryParse(slotKey.Value.AsSpan(1), out var index)
               && index >= 1
               && index <= entrySlotCount;
 

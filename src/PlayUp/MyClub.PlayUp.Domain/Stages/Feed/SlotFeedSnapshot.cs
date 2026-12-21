@@ -30,7 +30,7 @@ public sealed record SlotFeedSnapshot
         ArgumentNullException.ThrowIfNull(inboundProgression);
         ArgumentNullException.ThrowIfNull(drawTargets);
 
-        var normalizedKeys = slotKeys.Select(Slot.NormalizeKey).ToArray();
+        var normalizedKeys = slotKeys.Select(k => SlotKey.Create(k).Value).ToArray();
         if (normalizedKeys.Distinct(StringComparer.Ordinal).Count() != normalizedKeys.Length)
         {
             throw new DomainException(
