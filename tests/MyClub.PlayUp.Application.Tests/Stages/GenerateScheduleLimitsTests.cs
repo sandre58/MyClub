@@ -86,7 +86,26 @@ public sealed class GenerateScheduleLimitsTests
             searchBudget: new SearchBudget(1));
 
         result.Outcome.Should().Be(SchedulingOutcome.SearchLimitReached);
+        result.IsSearchLimitReached.Should().BeTrue();
+        result.IsSuccess.Should().BeFalse();
+        result.IsNoSolution.Should().BeFalse();
+        result.IsInvalidRequest.Should().BeFalse();
         stage.MatchPlacements.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Horizon_shorter_than_match_duration_skips_candidate_placement_limit()
+    {
+        var reasons = ScheduleGenerationLimits.Check(
+            H0,
+            H0.AddMinutes(30),
+            granularityMinutes: 5,
+            matchDurationMinutes: 90,
+            targetCount: 30,
+            resourceCount: 10);
+
+        reasons.Should().BeEmpty(
+            "candidate placement count is not computed when the horizon cannot host a full match");
     }
 
     [Fact]

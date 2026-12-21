@@ -564,6 +564,30 @@ public static partial class ScheduleGenerator
     private static SchedulingValidationError Err(string message, params string[] subjects) =>
         new(SchedulingErrorCodes.InvalidRequest, message, subjects);
 
+    /// <summary>
+    /// Whether two targets share the same scheduling domain inputs for interchangeability grouping.
+    /// </summary>
+    /// <remarks>
+    /// Participant identity (<see cref="MatchSchedulingContext.Home"/> / <see cref="MatchSchedulingContext.Away"/>)
+    /// is intentionally excluded: no per-team overlap constraint exists on the HTTP path today (#394). When team
+    /// constraints enter the search, extend this comparison to include participants.
+    /// </remarks>
+    internal static bool HaveSameDomainInputs(MatchSchedulingContext a, MatchSchedulingContext b) =>
+        a.Duration.Minutes == b.Duration.Minutes
+        && SameImposedStart(a.ImposedStart, b.ImposedStart)
+        && SameSequence(a.AllowedResourceIds, b.AllowedResourceIds)
+        && SameSequence(a.AllowedStartWindows, b.AllowedStartWindows);
+
+    /// <summary>
+    /// Compares instant and offset: grouped targets share one domain, so a returned start keeps the
+    /// representative's offset.
+    /// </summary>
+    private static bool SameImposedStart(DateTimeOffset? a, DateTimeOffset? b) =>
+        a is { } left ? b is { } right && left.EqualsExact(right) : b is null;
+
+    private static bool SameSequence<T>(IReadOnlyList<T>? a, IReadOnlyList<T>? b) =>
+        a is null ? b is null : b is not null && a.SequenceEqual(b);
+
     private readonly record struct Candidate(ResourceId ResourceId, DateTimeOffset Start);
 
     private readonly record struct Occupation(ResourceId ResourceId, DateTimeOffset Start, DateTimeOffset End);

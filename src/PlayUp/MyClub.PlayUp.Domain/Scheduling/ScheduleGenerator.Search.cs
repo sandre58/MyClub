@@ -217,20 +217,7 @@ public static partial class ScheduleGenerator
         }
 
         private static bool HaveSameDomainInputs(MatchSchedulingContext a, MatchSchedulingContext b) =>
-            a.Duration.Minutes == b.Duration.Minutes
-            && SameImposedStart(a.ImposedStart, b.ImposedStart)
-            && SameSequence(a.AllowedResourceIds, b.AllowedResourceIds)
-            && SameSequence(a.AllowedStartWindows, b.AllowedStartWindows);
-
-        /// <summary>
-        /// Compares instant and offset: grouped targets share one domain, so a returned start keeps the
-        /// representative's offset.
-        /// </summary>
-        private static bool SameImposedStart(DateTimeOffset? a, DateTimeOffset? b) =>
-            a is { } left ? b is { } right && left.EqualsExact(right) : b is null;
-
-        private static bool SameSequence<T>(IReadOnlyList<T>? a, IReadOnlyList<T>? b) =>
-            a is null ? b is null : b is not null && a.SequenceEqual(b);
+            ScheduleGenerator.HaveSameDomainInputs(a, b);
 
         private static Dictionary<DateTimeOffset, List<int>> IndexByStart(Candidate[] domain)
         {

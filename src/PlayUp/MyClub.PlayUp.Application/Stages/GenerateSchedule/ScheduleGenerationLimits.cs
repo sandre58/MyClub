@@ -65,7 +65,26 @@ public static class ScheduleGenerationLimits
         int granularityMinutes,
         int matchDurationMinutes,
         int targetCount,
-        int resourceCount)
+        int resourceCount) =>
+        [
+            .. CheckStaticInputs(horizonStart, horizonEnd, granularityMinutes, matchDurationMinutes),
+            .. CheckCandidatePlacementLimits(
+                horizonStart,
+                horizonEnd,
+                granularityMinutes,
+                matchDurationMinutes,
+                targetCount,
+                resourceCount)
+        ];
+
+    /// <summary>
+    /// Validates horizon, granularity and match duration without needing attached matches or SQL locks.
+    /// </summary>
+    public static IReadOnlyList<string> CheckStaticInputs(
+        DateTimeOffset horizonStart,
+        DateTimeOffset horizonEnd,
+        int granularityMinutes,
+        int matchDurationMinutes)
     {
         var reasons = new List<string>();
         if (granularityMinutes < MinimumGranularityMinutes)
@@ -84,16 +103,36 @@ public static class ScheduleGenerationLimits
             reasons.Add($"Horizon must not exceed {MaximumHorizonDays} days.");
         }
 
-        if (reasons.Count == 0 && horizon >= TimeSpan.FromMinutes(matchDurationMinutes))
+        return reasons;
+    }
+
+    /// <summary>
+    /// Validates candidate placement count once target and resource counts are known.
+    /// </summary>
+    public static IReadOnlyList<string> CheckCandidatePlacementLimits(
+        DateTimeOffset horizonStart,
+        DateTimeOffset horizonEnd,
+        int granularityMinutes,
+        int matchDurationMinutes,
+        int targetCount,
+        int resourceCount)
+    {
+        var horizon = horizonEnd - horizonStart;
+        if (horizon < TimeSpan.FromMinutes(matchDurationMinutes))
         {
-            var startsPerResource = ((long)(horizon - TimeSpan.FromMinutes(matchDurationMinutes)).TotalMinutes / granularityMinutes) + 1;
-            var totalCandidates = (Int128)startsPerResource * resourceCount * targetCount;
-            if (totalCandidates > MaximumTotalCandidates)
-            {
-                reasons.Add($"Targets × resources × start slots must not exceed {MaximumTotalCandidates} (requested {totalCandidates}).");
-            }
+            return [];
         }
 
-        return reasons;
+        var startsPerResource = ((long)(horizon - TimeSpan.FromMinutes(matchDurationMinutes)).TotalMinutes / granularityMinutes) + 1;
+        var totalCandidates = (Int128)startsPerResource * resourceCount * targetCount;
+        if (totalCandidates > MaximumTotalCandidates)
+        {
+            return
+            [
+                $"Targets × resources × start slots must not exceed {MaximumTotalCandidates} (requested {totalCandidates})."
+            ];
+        }
+
+        return [];
     }
 }

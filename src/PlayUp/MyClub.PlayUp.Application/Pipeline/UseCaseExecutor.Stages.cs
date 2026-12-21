@@ -1082,23 +1082,36 @@ public sealed partial class UseCaseExecutor
                 ApplicationErrorCodes.ScheduleGenerationFailure);
         }
 
+        var staticLimitViolations = ScheduleGenerationLimits.CheckStaticInputs(
+            horizonStart,
+            horizonEnd,
+            granularityMinutes,
+            matchDurationMinutes);
+        if (staticLimitViolations.Count > 0)
+        {
+            throw new ApplicationFailureException(
+                "GenerateSchedule request exceeds the generation limits.",
+                ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
+                staticLimitViolations);
+        }
+
         var stage = await RequireStageAsync(stageId, cancellationToken).ConfigureAwait(false);
         StagePhaseExploitationGuard.EnsureScheduleExploitation(stage);
         var loadedMatches = await matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
         var targets = ResolveScheduleTargets(stage, loadedMatches, targetMatchIds);
-        var limitViolations = ScheduleGenerationLimits.Check(
+        var placementLimitViolations = ScheduleGenerationLimits.CheckCandidatePlacementLimits(
             horizonStart,
             horizonEnd,
             granularityMinutes,
             matchDurationMinutes,
             targets.Length,
             resourceIds.Count);
-        if (limitViolations.Count > 0)
+        if (placementLimitViolations.Count > 0)
         {
             throw new ApplicationFailureException(
                 "GenerateSchedule request exceeds the generation limits.",
                 ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
-                limitViolations);
+                placementLimitViolations);
         }
 
         var duration = new SchedulingDuration(matchDurationMinutes);

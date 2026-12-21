@@ -41,7 +41,9 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 MatchDurationMinutes: 60));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var proposal = await response.Content.ReadFromJsonAsync<ScheduleProposalDto>(HostJson.Options);
+        var json = await response.Content.ReadAsStringAsync();
+        json.Should().Contain("\"outcome\":\"NoSolution\"");
+        var proposal = JsonSerializer.Deserialize<ScheduleProposalDto>(json, HostJson.Options);
         proposal!.Outcome.Should().Be(SchedulingOutcome.NoSolution);
         proposal.IsNoSolution.Should().BeTrue();
         proposal.IsSuccess.Should().BeFalse();
@@ -66,7 +68,9 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 MatchDurationMinutes: 90));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var proposal = await response.Content.ReadFromJsonAsync<ScheduleProposalDto>(HostJson.Options);
+        var json = await response.Content.ReadAsStringAsync();
+        json.Should().Contain("\"outcome\":\"Success\"");
+        var proposal = JsonSerializer.Deserialize<ScheduleProposalDto>(json, HostJson.Options);
         proposal!.Outcome.Should().Be(SchedulingOutcome.Success);
         proposal.IsSuccess.Should().BeTrue();
         proposal.Assignments.Should().HaveCount(6);
