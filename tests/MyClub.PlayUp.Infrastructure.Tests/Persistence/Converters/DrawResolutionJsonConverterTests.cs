@@ -44,8 +44,9 @@ public sealed class DrawResolutionJsonConverterTests
     [Fact]
     public void Comparer_is_structural()
     {
-        var left = DrawResolution.ResolvedSlots([new SlotDrawPlacement(EntryId.New(), "A")]);
-        var right = left.Copy();
+        var entry = EntryId.New();
+        var left = DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]);
+        var right = DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]);
         DrawResolutionJsonConverter.Comparer.Equals(left, right).Should().BeTrue();
         DrawResolutionJsonConverter.Comparer.Equals(left, DrawResolution.NoSolution()).Should().BeFalse();
     }

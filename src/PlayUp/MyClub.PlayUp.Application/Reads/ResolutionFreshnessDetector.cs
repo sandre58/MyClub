@@ -683,7 +683,7 @@ public static class ResolutionFreshnessDetector
         occupant.ClearReplay();
     }
 
-    private static bool Targets(QualificationDestination destination, WorkingOccupant occupant) =>
+    private static bool Targets(PathDestination destination, WorkingOccupant occupant) =>
         destination.StageId.Value == occupant.StageId
             && occupant.Target switch
             {

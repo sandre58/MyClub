@@ -435,7 +435,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
                         1,
                         QualificationSource.Overall(),
                         new QualificationSelection(SelectionMode.Position, 1),
-                        QualificationDestination.ForGroup(stage.Id, stage.Groups[0].Id))
+                        PathDestination.ForGroup(stage.Id, stage.Groups[0].Id))
                 ]),
                 _clock);
             competition.AddStage(source.Id, _clock);

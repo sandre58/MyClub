@@ -168,7 +168,7 @@ public sealed class ReplaceQualificationApplyConcurrencyEndpointTests(HostPostgr
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "Champ"))
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
 

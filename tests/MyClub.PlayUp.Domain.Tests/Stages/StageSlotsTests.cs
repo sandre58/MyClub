@@ -130,7 +130,7 @@ public sealed class StageSlotsTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new PathDestination(stage.Id, "SF1-A"))
             ]),
             _clock,
             [stage]);
@@ -154,7 +154,7 @@ public sealed class StageSlotsTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new PathDestination(stage.Id, "SF1-A"))
             ]),
             _clock,
             [stage]);
@@ -179,7 +179,7 @@ public sealed class StageSlotsTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -207,7 +207,7 @@ public sealed class StageSlotsTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, " SF1-A "))
+                    new PathDestination(downstream.Id, " SF1-A "))
             ]),
             _clock,
             [source, downstream]);
@@ -235,7 +235,7 @@ public sealed class StageSlotsTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);

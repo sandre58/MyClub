@@ -34,7 +34,7 @@ public sealed partial class Stage
         EnsureStructureMutable();
         EnsureCanAddRound();
 
-        var round = new Round(RoundId.New(), name, tieFormat?.Copy());
+        var round = new Round(RoundId.New(), name, tieFormat);
         _rounds.Add(round);
 
         // Becoming knockout: standing capacity is removed with the topology change.
@@ -70,7 +70,7 @@ public sealed partial class Stage
             null,
             new Dictionary<RoundId, TieFormat?> { [roundId] = tieFormat });
 
-        round.ReplaceTieFormat(tieFormat?.Copy());
+        round.ReplaceTieFormat(tieFormat);
         Raise(new StageRoundTieFormatReplaced(Id, roundId, clock));
     }
 

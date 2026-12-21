@@ -287,7 +287,7 @@ public sealed class StructureMaterializeAssemblerTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
+                    PathDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
             _clock,
             [source, destination]);
@@ -575,11 +575,11 @@ public sealed class StructureMaterializeAssemblerTests
                 new ProgressionPath(
                     "P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "S1")),
+                    PathDestination.ForSlot(destination.Id, "S1")),
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "S2"))
+                    PathDestination.ForSlot(destination.Id, "S2"))
             ]),
             _clock,
             [source, destination]);
@@ -660,11 +660,11 @@ public sealed class StructureMaterializeAssemblerTests
                 new ProgressionPath(
                     "P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "S1")),
+                    PathDestination.ForSlot(destination.Id, "S1")),
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "S2"))
+                    PathDestination.ForSlot(destination.Id, "S2"))
             ]),
             _clock,
             [source, destination]);

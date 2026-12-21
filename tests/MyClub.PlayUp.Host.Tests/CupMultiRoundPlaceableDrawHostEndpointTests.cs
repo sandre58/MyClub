@@ -354,7 +354,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, slotKey))
+                    PathDestination.ForSlot(cup.Id, slotKey))
             ]),
             _clock);
         var matchday = league.AddMatchday(1, _clock);
@@ -413,7 +413,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
                     new ProgressionPath(
                         addFixture.BracketPairKey ?? "P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForSlot(cup.Id, slotKey))
+                        PathDestination.ForSlot(cup.Id, slotKey))
                 ])),
             _clock);
         var match = Match.Create(source.CompetitionId, source.Id, entries[0], entries[1], _clock);

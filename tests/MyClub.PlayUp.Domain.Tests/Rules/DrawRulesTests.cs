@@ -124,17 +124,6 @@ public sealed class DrawRulesTests
     }
 
     [Fact]
-    public void DrawConstraint_copy_preserves_max_per_group()
-    {
-        var original = DrawConstraint.MaxSameAssociationPerGroup(3);
-        var copy = original.Copy();
-
-        copy.Should().Be(original);
-        ReferenceEquals(copy, original).Should().BeFalse();
-        copy.MaxPerGroup.Should().Be(3);
-    }
-
-    [Fact]
     public void DrawRules_rejects_unknown_mode()
     {
         // Arrange & Act
@@ -142,26 +131,6 @@ public sealed class DrawRulesTests
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.DrawRulesInvalid);
-    }
-
-    [Fact]
-    public void Copy_creates_independent_instances()
-    {
-        // Arrange
-        var original = new DrawRules(
-            DrawMode.Random,
-            new SeedingRules(8),
-            new PotRules(4),
-            [new DrawConstraint(DrawConstraintType.SameGroupAvoidance, ConstraintEnforcement.Required)]);
-
-        // Act
-        var copy = original.Copy();
-
-        // Assert
-        copy.Should().Be(original);
-        ReferenceEquals(copy.SeedingRules, original.SeedingRules).Should().BeFalse();
-        ReferenceEquals(copy.PotRules, original.PotRules).Should().BeFalse();
-        ReferenceEquals(copy.Constraints[0], original.Constraints[0]).Should().BeFalse();
     }
 
     [Fact]
@@ -180,7 +149,6 @@ public sealed class DrawRulesTests
 
         // Assert
         stage.Regulation.DrawRules.Should().Be(drawRules);
-        ReferenceEquals(stage.Regulation.DrawRules, drawRules).Should().BeFalse();
         regulation.DrawRules.Should().Be(drawRules);
     }
 

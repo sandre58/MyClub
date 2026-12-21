@@ -184,7 +184,7 @@ public sealed class SwissRoundOneSlotFeedTests
                 new ProgressionPath(
                     other.BracketPairs.Single().PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(swiss.Id, "S1"))
+                    PathDestination.ForSlot(swiss.Id, "S1"))
             ]),
             _clock,
             [source, swiss, other]);
@@ -376,7 +376,7 @@ public sealed class SwissRoundOneSlotFeedTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForForm(stage.Id))
+                    PathDestination.ForForm(stage.Id))
             ]),
             _clock);
         var stages = new[] { source, stage };
@@ -507,7 +507,7 @@ public sealed class SwissRoundOneSlotFeedTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForForm(stage.Id))
+                    PathDestination.ForForm(stage.Id))
             ]),
             _clock);
 
@@ -530,7 +530,7 @@ public sealed class SwissRoundOneSlotFeedTests
                     position,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, position),
-                    QualificationDestination.ForForm(destination.Id)))
+                    PathDestination.ForForm(destination.Id)))
             ]),
             _clock);
 
@@ -639,12 +639,12 @@ public sealed class SwissRoundOneSlotFeedTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForForm(swiss.Id)),
+                    PathDestination.ForForm(swiss.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 2),
-                    QualificationDestination.ForSlot(swiss.Id, "S2"))
+                    PathDestination.ForSlot(swiss.Id, "S2"))
             ]),
             _clock);
 
@@ -716,12 +716,12 @@ public sealed class SwissRoundOneSlotFeedTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForSlot(slotTarget.Id, "S1")),
+                    PathDestination.ForSlot(slotTarget.Id, "S1")),
                 new QualificationPath(
                     2,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 2),
-                    QualificationDestination.ForSlot(cup.Id, "GONE"))
+                    PathDestination.ForSlot(cup.Id, "GONE"))
             ]),
             _clock);
         cup.ReplaceProgressionRules(
@@ -730,7 +730,7 @@ public sealed class SwissRoundOneSlotFeedTests
                 new ProgressionPath(
                     cup.BracketPairs.Single().PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForForm(slotTarget.Id))
+                    PathDestination.ForForm(slotTarget.Id))
             ]),
             _clock,
             [cup, slotTarget]);
@@ -744,12 +744,12 @@ public sealed class SwissRoundOneSlotFeedTests
                     3,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForPopulation(bare.Id)),
+                    PathDestination.ForPopulation(bare.Id)),
                 new QualificationPath(
                     4,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Top, 3),
-                    QualificationDestination.ForForm(running.Id))
+                    PathDestination.ForForm(running.Id))
             ]),
             _clock);
 
@@ -812,7 +812,7 @@ public sealed class SwissRoundOneSlotFeedTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForForm(swiss.Id))
+                    PathDestination.ForForm(swiss.Id))
             ]),
             _clock);
         ApplyQualification.Execute(league, standing, [league, swiss], _clock);

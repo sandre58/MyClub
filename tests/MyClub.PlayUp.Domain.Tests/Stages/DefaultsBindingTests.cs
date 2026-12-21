@@ -88,7 +88,7 @@ public sealed class DefaultsBindingTests
         finale.DefaultsBinding.IsBound(HeritableRegulationPart.MatchDuration).Should().BeTrue();
         finale.DefaultsBinding.IsBound(HeritableRegulationPart.ExtraTime).Should().BeFalse();
 
-        var bindingBefore = finale.DefaultsBinding.Copy();
+        var bindingBefore = finale.DefaultsBinding;
         var replacement = new Regulation(
             competition.Regulation.EntryRules,
             new MatchRules(
@@ -119,7 +119,7 @@ public sealed class DefaultsBindingTests
             new StageName("Poules"),
             competition.Regulation,
             _clock);
-        var bindingBefore = stage.DefaultsBinding.Copy();
+        var bindingBefore = stage.DefaultsBinding;
 
         competition.ReplaceRegulation(
             new Regulation(

@@ -43,7 +43,7 @@ public sealed class PathOccupantSelectorTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Top, 2),
-            QualificationDestination.ForPopulation(StageId.New()));
+            PathDestination.ForPopulation(StageId.New()));
 
         PathOccupantSelector.SelectQualification(path, standing).Status
             .Should()
@@ -71,7 +71,7 @@ public sealed class PathOccupantSelectorTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(StageId.New()),
+            PathDestination.ForPopulation(StageId.New()),
             QualificationCondition.PointsAtLeast(5));
 
         PathOccupantSelector.SelectQualification(path, standing).Status
@@ -87,7 +87,7 @@ public sealed class PathOccupantSelectorTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(StageId.New()),
+            PathDestination.ForPopulation(StageId.New()),
             QualificationCondition.PointsAtLeast(1));
 
         PathOccupantSelector.SelectQualification(path, standing).Status
@@ -150,7 +150,7 @@ public sealed class PathOccupantSelectorTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Top, 2),
-            QualificationDestination.ForPopulation(StageId.New()));
+            PathDestination.ForPopulation(StageId.New()));
 
         PathOccupantSelector.SelectQualification(path, standing).Status
             .Should()
@@ -162,7 +162,7 @@ public sealed class PathOccupantSelectorTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(mode, value),
-            QualificationDestination.ForPopulation(StageId.New()));
+            PathDestination.ForPopulation(StageId.New()));
 
     private static ProgressionPath ProgressionPath(
         ProgressionOutcome outcome,
@@ -171,7 +171,7 @@ public sealed class PathOccupantSelectorTests
         new(
             pairKey,
             outcome,
-            ProgressionDestination.ForPopulation(destinationStageId));
+            PathDestination.ForPopulation(destinationStageId));
 
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
         new(

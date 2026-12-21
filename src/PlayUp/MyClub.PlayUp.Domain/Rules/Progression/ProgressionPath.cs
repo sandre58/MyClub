@@ -27,7 +27,7 @@ public sealed record ProgressionPath
     public ProgressionPath(
         string sourcePairKey,
         ProgressionOutcome outcome,
-        ProgressionDestination destination)
+        PathDestination destination)
     {
         ArgumentNullException.ThrowIfNull(destination);
 
@@ -56,10 +56,5 @@ public sealed record ProgressionPath
     /// <summary>
     /// Gets the destination.
     /// </summary>
-    public ProgressionDestination Destination { get; }
-
-    /// <summary>
-    /// Returns an independent copy (new nested value-object instances).
-    /// </summary>
-    public ProgressionPath Copy() => new(SourcePairKey, Outcome, Destination.Copy());
+    public PathDestination Destination { get; }
 }

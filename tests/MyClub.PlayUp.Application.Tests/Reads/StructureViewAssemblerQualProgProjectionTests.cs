@@ -76,7 +76,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 2),
-                    QualificationDestination.ForPopulation(ghostStageId))
+                    PathDestination.ForPopulation(ghostStageId))
             ]),
             _clock);
 
@@ -154,11 +154,11 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                 new ProgressionPath(
                     "P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(groups.Id, groupB.Id)),
+                    PathDestination.ForGroup(groups.Id, groupB.Id)),
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(groups.Id, groupA.Id))
+                    PathDestination.ForGroup(groups.Id, groupA.Id))
             ]),
             _clock,
             [source, groups]);
@@ -209,7 +209,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             .Select(i => new ProgressionPath(
                 $"P{i}",
                 ProgressionOutcome.Winner,
-                ProgressionDestination.ForGroup(groups.Id, groupByPairKey[$"P{i}"])))
+                PathDestination.ForGroup(groups.Id, groupByPairKey[$"P{i}"])))
             .Reverse()
             .ToArray();
 
@@ -281,11 +281,11 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
                 new ProgressionPath(
                     "P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(final.Id, "F-B")),
+                    PathDestination.ForSlot(final.Id, "F-B")),
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(final.Id, "F-A"))
+                    PathDestination.ForSlot(final.Id, "F-A"))
             ]),
             _clock,
             [source, final]);

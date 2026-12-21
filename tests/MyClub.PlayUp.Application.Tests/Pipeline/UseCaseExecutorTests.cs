@@ -360,7 +360,7 @@ public sealed class UseCaseExecutorTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(semi.Id))
+                    PathDestination.ForPopulation(semi.Id))
             ]),
             _clock,
             [quarter]);
@@ -1473,7 +1473,7 @@ public sealed class UseCaseExecutorTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);

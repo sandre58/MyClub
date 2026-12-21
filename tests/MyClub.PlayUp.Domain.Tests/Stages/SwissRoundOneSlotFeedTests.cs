@@ -212,7 +212,7 @@ public sealed class SwissRoundOneSlotFeedTests
             1,
             QualificationSource.FromGroup(group.Id),
             new QualificationSelection(SelectionMode.Top, 1),
-            QualificationDestination.ForSlot(destination.Id, slotKey));
+            PathDestination.ForSlot(destination.Id, slotKey));
         source.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         return source;
     }
@@ -235,7 +235,7 @@ public sealed class SwissRoundOneSlotFeedTests
                 new ProgressionPath(
                     pair.PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, slotKey))
+                    PathDestination.ForSlot(destination.Id, slotKey))
             ]),
             _clock,
             [source, destination]);

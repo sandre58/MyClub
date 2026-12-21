@@ -65,22 +65,22 @@ public sealed class QualPopulationVerticalSliceTests
                     1,
                     QualificationSource.FromGroup(groupA.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(phaseB.Id)),
+                    PathDestination.ForPopulation(phaseB.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.FromGroup(groupB.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(phaseB.Id)),
+                    PathDestination.ForPopulation(phaseB.Id)),
                 new QualificationPath(
                     3,
                     QualificationSource.FromGroup(groupA.Id),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForPopulation(phaseB.Id)),
+                    PathDestination.ForPopulation(phaseB.Id)),
                 new QualificationPath(
                     4,
                     QualificationSource.FromGroup(groupB.Id),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForPopulation(phaseB.Id))
+                    PathDestination.ForPopulation(phaseB.Id))
             ]),
             _clock);
 

@@ -42,9 +42,4 @@ public sealed record SeedMap
     /// Gets the seed assignments.
     /// </summary>
     public IReadOnlyDictionary<EntryId, int> Seeds => _seeds;
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    public SeedMap Copy() => new(_seeds);
 }

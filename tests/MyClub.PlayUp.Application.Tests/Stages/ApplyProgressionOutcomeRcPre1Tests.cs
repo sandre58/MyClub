@@ -53,8 +53,8 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             _clock,
             [source, destination]);
 
-        var snapshotPaths = source.Regulation.ProgressionRules!.Paths.Select(p => p.Copy()).ToArray();
-        var snapshotIntents = source.Regulation.ProgressionRules.Intents.Select(i => i.Copy()).ToArray();
+        var snapshotPaths = source.Regulation.ProgressionRules!.Paths.ToArray();
+        var snapshotIntents = source.Regulation.ProgressionRules.Intents.ToArray();
         snapshotPaths.Select(p => p.SourcePairKey).Should().Equal("P1", "P2");
 
         var home = EntryId.New();
@@ -160,7 +160,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);

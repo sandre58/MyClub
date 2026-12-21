@@ -69,7 +69,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var pathBefore = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(sf.Id));
+            PathDestination.ForPopulation(sf.Id));
         source.ReplaceProgressionRules(new ProgressionRules([pathBefore]), _clock, [source, sf]);
 
         var home = EntryId.New();
@@ -81,7 +81,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var pathAfter = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(final.Id));
+            PathDestination.ForPopulation(final.Id));
         var afterRules = new ProgressionRules([pathAfter]);
         var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, afterRules);
 
@@ -109,11 +109,11 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var pathP1 = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         var pathP2 = new ProgressionPath(
             "P2",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var (fixtureP1, matchP1) = AttachFinishedMatch(source, "P1", "P1-A", "P1-B", EntryId.New(), EntryId.New());
@@ -123,7 +123,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         [
             pathP1,
             pathP2,
-            new ProgressionPath("P3", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id))
+            new ProgressionPath("P3", ProgressionOutcome.Winner, PathDestination.ForPopulation(destination.Id))
         ]);
         var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, after);
         diff.Touched.Should().BeEmpty();
@@ -146,7 +146,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         ApplyProgressionOutcome.Execute(source, fixtureId, [match], [source, destination], _clock);
 
         var before = source.Regulation.ProgressionRules!;
-        var after = before.Copy();
+        var after = before;
         var diff = ProgressionRulesPathDiff.Compare(before, after);
         diff.Touched.Should().BeEmpty();
     }
@@ -201,7 +201,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();

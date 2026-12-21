@@ -153,7 +153,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
+                    PathDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
             _clock,
             [source, destination]);

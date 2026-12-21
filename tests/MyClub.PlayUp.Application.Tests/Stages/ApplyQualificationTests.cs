@@ -982,7 +982,7 @@ public sealed class ApplyQualificationTests
                     1,
                     QualificationSource.FromGroup(groupA.Id),
                     new QualificationSelection(SelectionMode.Position, 3),
-                    QualificationDestination.ForPopulation(terminal.Id),
+                    PathDestination.ForPopulation(terminal.Id),
                     QualificationCondition.PointsAtLeast(40))
             ]),
             _clock);
@@ -1016,7 +1016,7 @@ public sealed class ApplyQualificationTests
                     1,
                     QualificationSource.AcrossGroups(3),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(terminal.Id),
+                    PathDestination.ForPopulation(terminal.Id),
                     QualificationCondition.PointsAtLeast(bestThird.Points))
             ]),
             _clock);
@@ -1039,7 +1039,7 @@ public sealed class ApplyQualificationTests
                     1,
                     QualificationSource.AcrossGroups(3),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(terminal.Id),
+                    PathDestination.ForPopulation(terminal.Id),
                     QualificationCondition.PointsAtLeast(bestThird.Points + 1))
             ]),
             _clock);
@@ -1067,7 +1067,7 @@ public sealed class ApplyQualificationTests
                     1,
                     QualificationSource.AcrossGroups(3),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForPopulation(terminal.Id))
+                    PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
 
@@ -1123,7 +1123,7 @@ public sealed class ApplyQualificationTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForPopulation(terminal.Id))
+                    PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
 
@@ -1148,7 +1148,7 @@ public sealed class ApplyQualificationTests
             order,
             QualificationSource.Overall(),
             new QualificationSelection(mode, value),
-            QualificationDestination.ForPopulation(stageId));
+            PathDestination.ForPopulation(stageId));
 
     private static QualificationPath PositionPath(
         int order,
@@ -1165,7 +1165,7 @@ public sealed class ApplyQualificationTests
             order,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForPopulation(stageId),
+            PathDestination.ForPopulation(stageId),
             QualificationCondition.PointsAtLeast(minimumPoints));
 
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
@@ -1193,7 +1193,7 @@ public sealed class ApplyQualificationTests
             order,
             QualificationSource.FromGroup(groupId),
             new QualificationSelection(mode, value),
-            QualificationDestination.ForPopulation(stageId));
+            PathDestination.ForPopulation(stageId));
 
     private static QualificationPath AcrossGroupsPath(
         int order,
@@ -1204,7 +1204,7 @@ public sealed class ApplyQualificationTests
             order,
             QualificationSource.AcrossGroups(acrossGroupsPosition),
             new QualificationSelection(SelectionMode.Position, selectionPosition),
-            QualificationDestination.ForPopulation(stageId));
+            PathDestination.ForPopulation(stageId));
 
     private static QualificationPath[] AcrossGroupsPaths(
         int acrossGroupsPosition,
@@ -1297,7 +1297,7 @@ public sealed class ApplyQualificationTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "Champ"))
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
 

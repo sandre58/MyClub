@@ -281,7 +281,7 @@ public sealed class QualificationApplierTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(mode, 1),
-            QualificationDestination.ForPopulation(_stageId),
+            PathDestination.ForPopulation(_stageId),
             QualificationCondition.PointsAtLeast(40));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
@@ -294,22 +294,10 @@ public sealed class QualificationApplierTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Range, 1, 1),
-            QualificationDestination.ForPopulation(_stageId),
+            PathDestination.ForPopulation(_stageId),
             QualificationCondition.PointsAtLeast(40));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
-    }
-
-    [Fact]
-    public void Path_Copy_preserves_condition()
-    {
-        var original = ConditionalPositionPath(3, 40);
-
-        var copy = original.Copy();
-
-        copy.Should().Be(original);
-        copy.Condition!.MinimumPoints.Should().Be(40);
-        ReferenceEquals(copy.Condition, original.Condition).Should().BeFalse();
     }
 
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
@@ -332,14 +320,14 @@ public sealed class QualificationApplierTests
             1,
             QualificationSource.Overall(),
             selection,
-            QualificationDestination.ForPopulation(_stageId));
+            PathDestination.ForPopulation(_stageId));
 
     private QualificationPath ConditionalPositionPath(int position, int minimumPoints) =>
         new(
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForPopulation(_stageId),
+            PathDestination.ForPopulation(_stageId),
             QualificationCondition.PointsAtLeast(minimumPoints));
 
     private Standing BuildStanding()

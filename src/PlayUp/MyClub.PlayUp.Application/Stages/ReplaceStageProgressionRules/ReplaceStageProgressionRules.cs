@@ -127,7 +127,7 @@ public static class ReplaceStageProgressionRules
         return new ProgressionRules(domainPaths);
     }
 
-    private static ProgressionDestination ResolvePathDestination(
+    private static PathDestination ResolvePathDestination(
         StageId stageId,
         string? slotKey,
         GroupId? destinationGroupId,
@@ -136,7 +136,7 @@ public static class ReplaceStageProgressionRules
         var hasSlot = !string.IsNullOrWhiteSpace(slotKey);
         var hasGroup = destinationGroupId is not null;
         var modes = (destinationForm ? 1 : 0) + (hasSlot ? 1 : 0) + (hasGroup ? 1 : 0);
-        return modes > 1 ? throw new ApplicationFailureException( "Progression path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? ProgressionDestination.ForForm(stageId) : hasGroup ? ProgressionDestination.ForGroup(stageId, destinationGroupId!.Value) : hasSlot ? ProgressionDestination.ForSlot(stageId, slotKey!) : ProgressionDestination.ForPopulation(stageId);
+        return modes > 1 ? throw new ApplicationFailureException( "Progression path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? PathDestination.ForForm(stageId, RuleKind.Progression) : hasGroup ? PathDestination.ForGroup(stageId, destinationGroupId!.Value, RuleKind.Progression) : hasSlot ? PathDestination.ForSlot(stageId, slotKey!, RuleKind.Progression) : PathDestination.ForPopulation(stageId, RuleKind.Progression);
     }
 
     private static ProgressionIntent ToDomainIntent(Stage stage, ProgressionIntentSpec spec)

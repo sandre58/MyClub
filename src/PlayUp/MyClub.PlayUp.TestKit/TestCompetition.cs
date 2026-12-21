@@ -281,16 +281,16 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Replaces qualification paths on <paramref name="stage" /> via Application authoring.
+    /// Replaces qualification intents on <paramref name="stage" /> via Application authoring.
     /// </summary>
     /// <param name="stage">Source stage.</param>
-    /// <param name="paths">Qualification path specs.</param>
+    /// <param name="intents">Qualification intent specs.</param>
     /// <returns>This situation.</returns>
-    public TestCompetition WithQualificationPaths(Stage stage, params QualificationPathSpec[] paths)
+    public TestCompetition WithQualificationIntents(Stage stage, params QualificationIntentSpec[] intents)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(paths);
-        ReplaceStageQualificationRules.Execute(stage, paths, Clock, Stages);
+        ArgumentNullException.ThrowIfNull(intents);
+        ReplaceStageQualificationRules.Execute(stage, intents, Clock, Stages);
         return this;
     }
 

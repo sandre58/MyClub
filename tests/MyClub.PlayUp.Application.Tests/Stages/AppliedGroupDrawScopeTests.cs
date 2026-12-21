@@ -192,7 +192,7 @@ public sealed class AppliedGroupDrawScopeTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(world.Stage.Id, world.Stage.Groups[0].Id))
+                    PathDestination.ForGroup(world.Stage.Id, world.Stage.Groups[0].Id))
             ]));
         rules.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawFeedRulesChangeBlocked);

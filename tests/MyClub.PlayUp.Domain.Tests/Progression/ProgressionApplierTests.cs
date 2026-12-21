@@ -96,7 +96,7 @@ public sealed class ProgressionApplierTests
         var path = new ProgressionPath(
             SourcePairKey,
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(remoteStageId));
+            PathDestination.ForPopulation(remoteStageId));
         var outcome = new FixtureOutcome(_winner, _loser);
 
         var result = ProgressionApplier.Apply(path, SourcePairKey, outcome);
@@ -115,7 +115,7 @@ public sealed class ProgressionApplierTests
         var path = new ProgressionPath(
             SourcePairKey,
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForForm(remoteStageId));
+            PathDestination.ForForm(remoteStageId));
         var outcome = new FixtureOutcome(_winner, _loser);
 
         var result = ProgressionApplier.Apply(path, SourcePairKey, outcome);
@@ -131,5 +131,5 @@ public sealed class ProgressionApplierTests
         new(
             SourcePairKey,
             outcome,
-            new ProgressionDestination(_destinationStageId, slotKey));
+            new PathDestination(_destinationStageId, slotKey));
 }

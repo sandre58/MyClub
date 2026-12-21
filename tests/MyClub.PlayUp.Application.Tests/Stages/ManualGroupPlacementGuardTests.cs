@@ -43,7 +43,7 @@ public sealed class ManualGroupPlacementGuardTests
                     1,
                     QualificationSource.FromGroup(source.Groups[0].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id))
             ]),
             _clock);
 
@@ -83,12 +83,12 @@ public sealed class ManualGroupPlacementGuardTests
                     1,
                     QualificationSource.FromGroup(source.Groups[0].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id)),
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.FromGroup(source.Groups[1].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id))
             ]),
             _clock);
 
@@ -239,12 +239,12 @@ public sealed class ManualGroupPlacementGuardTests
             1,
             QualificationSource.FromGroup(source.Groups[0].Id),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id));
+            PathDestination.ForGroup(destination.Id, destination.Groups[0].Id));
         var secondPath = new QualificationPath(
             2,
             QualificationSource.FromGroup(source.Groups[1].Id),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id));
+            PathDestination.ForGroup(destination.Id, destination.Groups[0].Id));
         source.ReplaceQualificationRules(new QualificationRules([firstPath, secondPath]), _clock);
         var stages = new[] { source, destination };
         var matches = new List<Match>
@@ -294,7 +294,7 @@ public sealed class ManualGroupPlacementGuardTests
             1,
             QualificationSource.FromGroup(source.Groups[0].Id),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id));
+            PathDestination.ForGroup(destination.Id, destination.Groups[0].Id));
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -303,7 +303,7 @@ public sealed class ManualGroupPlacementGuardTests
                     2,
                     QualificationSource.FromGroup(source.Groups[1].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id))
             ]),
             _clock);
         var stages = new[] { source, destination };

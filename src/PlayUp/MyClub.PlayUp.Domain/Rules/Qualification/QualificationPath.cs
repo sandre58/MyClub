@@ -28,7 +28,7 @@ public sealed record QualificationPath
         int order,
         QualificationSource source,
         QualificationSelection selection,
-        QualificationDestination destination,
+        PathDestination destination,
         QualificationCondition? condition = null)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -79,17 +79,5 @@ public sealed record QualificationPath
     /// <summary>
     /// Gets the destination (stage population or Place).
     /// </summary>
-    public QualificationDestination Destination { get; }
-
-    /// <summary>
-    /// Returns an independent copy (new nested value-object instances).
-    /// </summary>
-    /// <returns>A deep copy of this path.</returns>
-    public QualificationPath Copy() =>
-        new(
-            Order,
-            new QualificationSource(Source.Scope, Source.GroupId, Source.AcrossGroupsPosition),
-            new QualificationSelection(Selection.Mode, Selection.Value, Selection.EndValue),
-            Destination.Copy(),
-            Condition is null ? null : QualificationCondition.PointsAtLeast(Condition.MinimumPoints));
+    public PathDestination Destination { get; }
 }

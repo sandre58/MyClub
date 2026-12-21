@@ -56,18 +56,18 @@ public sealed record StageRegulation
     /// <summary>
     /// Gets the match rules.
     /// </summary>
-    public MatchRules MatchRules { get; }
+    public MatchRules MatchRules { get; private init; }
 
     /// <summary>
     /// Gets the standing rules when this stage classifies; otherwise <see langword="null" />.
     /// Canonical runtime signal for standings applicability (do not re-derive “classifying” in reads).
     /// </summary>
-    public StandingRules? StandingRules { get; }
+    public StandingRules? StandingRules { get; private init; }
 
     /// <summary>
     /// Gets the default tie format for rounds when present; otherwise <see langword="null" />.
     /// </summary>
-    public TieFormat? TieFormat { get; }
+    public TieFormat? TieFormat { get; private init; }
 
     /// <summary>
     /// Gets a value indicating whether an explicit default tie format was stored on the regulation (not living
@@ -78,89 +78,61 @@ public sealed record StageRegulation
     /// <summary>
     /// Gets the draw rules when present; otherwise <see langword="null" />.
     /// </summary>
-    public DrawRules? DrawRules { get; }
+    public DrawRules? DrawRules { get; private init; }
 
     /// <summary>
     /// Gets the qualification rules when present; otherwise <see langword="null" />.
     /// </summary>
-    public QualificationRules? QualificationRules { get; }
+    public QualificationRules? QualificationRules { get; private init; }
 
     /// <summary>
     /// Gets the progression rules when present; otherwise <see langword="null" />.
     /// </summary>
-    public ProgressionRules? ProgressionRules { get; }
+    public ProgressionRules? ProgressionRules { get; private init; }
 
     /// <summary>
     /// Gets the placement award rules when present; otherwise <see langword="null" />.
     /// </summary>
-    public PlacementAwardRules? PlacementAwardRules { get; }
+    public PlacementAwardRules? PlacementAwardRules { get; private init; }
 
     /// <summary>
-    /// Materializes an independent stage regulation from a competition regulation.
-    /// Copies match rules; seeds standing from competition defaults only when <paramref name="isClassifyingPhase" /> is
-    /// <see langword="true" />.
+    /// Materializes a stage regulation from a competition regulation.
+    /// Shares the competition's immutable match rules; seeds standing from competition defaults only when
+    /// <paramref name="isClassifyingPhase" /> is <see langword="true" />.
     /// </summary>
     /// <param name="competitionRegulation">The source competition regulation.</param>
     /// <param name="isClassifyingPhase">
     /// When <see langword="true" />, copies competition standing defaults .
     /// When <see langword="false" /> (Cup/KO), standing remains absent.
     /// </param>
-    /// <returns>A new stage regulation with no shared nested references.</returns>
+    /// <returns>A new stage regulation.</returns>
     public static StageRegulation MaterializeFrom(Regulation competitionRegulation, bool isClassifyingPhase = true)
     {
         ArgumentNullException.ThrowIfNull(competitionRegulation);
 
         return new StageRegulation(
-            CloneMatchRules(competitionRegulation.MatchRules),
-            isClassifyingPhase ? CloneStandingRules(competitionRegulation.StandingRules) : null);
+            competitionRegulation.MatchRules,
+            isClassifyingPhase ? competitionRegulation.StandingRules : null);
     }
 
     /// <summary>
-    /// Returns a deep copy of this regulation (new nested value-object instances).
-    /// </summary>
-    /// <returns>An independent copy.</returns>
-    public StageRegulation Copy() =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            TieFormat?.Copy(),
-            DrawRules?.Copy(),
-            QualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
-
-    /// <summary>
-    /// Returns a copy with replaced match rules (new nested instances for match only).
+    /// Returns a copy with replaced match rules.
     /// </summary>
     /// <param name="matchRules">The new match rules.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithMatchRules(MatchRules matchRules)
     {
         ArgumentNullException.ThrowIfNull(matchRules);
-        return new StageRegulation(
-            CloneMatchRules(matchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            TieFormat?.Copy(),
-            DrawRules?.Copy(),
-            QualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
+        return this with { MatchRules = matchRules };
     }
 
     /// <summary>
-    /// Returns a copy with replaced standing rules (new nested instances for standing only).
+    /// Returns a copy with replaced standing rules.
     /// </summary>
     /// <param name="standingRules">The new standing rules, or <see langword="null" /> to clear.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithStandingRules(StandingRules? standingRules) =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(standingRules),
-            TieFormat?.Copy(),
-            DrawRules?.Copy(),
-            QualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
+        this with { StandingRules = standingRules };
 
     /// <summary>
     /// Returns a copy with replaced default tie format.
@@ -168,14 +140,7 @@ public sealed record StageRegulation
     /// <param name="tieFormat">The new default tie format, or <see langword="null" />.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithTieFormat(TieFormat? tieFormat) =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            tieFormat?.Copy(),
-            DrawRules?.Copy(),
-            QualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
+        this with { TieFormat = tieFormat };
 
     /// <summary>
     /// Returns a copy with replaced draw rules.
@@ -183,14 +148,7 @@ public sealed record StageRegulation
     /// <param name="drawRules">The new draw rules, or <see langword="null" />.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithDrawRules(DrawRules? drawRules) =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            TieFormat?.Copy(),
-            drawRules?.Copy(),
-            QualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
+        this with { DrawRules = drawRules };
 
     /// <summary>
     /// Returns a copy with replaced qualification rules.
@@ -198,14 +156,7 @@ public sealed record StageRegulation
     /// <param name="qualificationRules">The new qualification rules, or <see langword="null" />.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithQualificationRules(QualificationRules? qualificationRules) =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            TieFormat?.Copy(),
-            DrawRules?.Copy(),
-            qualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
+        this with { QualificationRules = qualificationRules };
 
     /// <summary>
     /// Returns a copy with replaced progression rules.
@@ -213,14 +164,7 @@ public sealed record StageRegulation
     /// <param name="progressionRules">The new progression rules, or <see langword="null" />.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithProgressionRules(ProgressionRules? progressionRules) =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            TieFormat?.Copy(),
-            DrawRules?.Copy(),
-            QualificationRules?.Copy(),
-            progressionRules?.Copy(),
-            PlacementAwardRules?.Copy());
+        this with { ProgressionRules = progressionRules };
 
     /// <summary>
     /// Returns a copy with replaced placement award rules.
@@ -228,39 +172,5 @@ public sealed record StageRegulation
     /// <param name="placementAwardRules">The new placement award rules, or <see langword="null" />.</param>
     /// <returns>A new stage regulation.</returns>
     public StageRegulation WithPlacementAwardRules(PlacementAwardRules? placementAwardRules) =>
-        new(
-            CloneMatchRules(MatchRules),
-            CloneStandingRulesOrNull(StandingRules),
-            TieFormat?.Copy(),
-            DrawRules?.Copy(),
-            QualificationRules?.Copy(),
-            ProgressionRules?.Copy(),
-            placementAwardRules?.Copy());
-
-    private static MatchRules CloneMatchRules(MatchRules source)
-    {
-        var duration = new MatchDuration(
-            source.Duration.DurationPerPeriod,
-            source.Duration.NumberOfPeriods,
-            source.Duration.HalfTimeDuration);
-        var administrative = new AdministrativeResultPolicy(
-            source.AdministrativeResultPolicy.ForfeitWinnerGoals,
-            source.AdministrativeResultPolicy.ForfeitLoserGoals);
-        var extraTime = source.ExtraTimePolicy is { } et
-            ? new ExtraTimePolicy(et.DurationPerPeriod, et.NumberOfPeriods)
-            : null;
-        var shootout = source.PenaltyShootoutPolicy is { } ps
-            ? new PenaltyShootoutPolicy(ps.InitialKicksPerTeam)
-            : null;
-
-        return new MatchRules(duration, administrative, extraTime, shootout);
-    }
-
-    private static StandingRules? CloneStandingRulesOrNull(StandingRules? source) =>
-        source is null ? null : CloneStandingRules(source);
-
-    private static StandingRules CloneStandingRules(StandingRules source) =>
-        new(
-            new PointsPolicy(source.Points.WinPoints, source.Points.DrawPoints, source.Points.LossPoints),
-            [.. source.RankingCriteria]);
+        this with { PlacementAwardRules = placementAwardRules };
 }

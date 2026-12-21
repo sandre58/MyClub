@@ -413,12 +413,12 @@ public sealed class ManualGroupSeatProjectionTests
                     1,
                     QualificationSource.FromGroup(source.Groups[0].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id)),
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.FromGroup(source.Groups[1].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id))
             ]),
             _clock);
         return (competition, destination, source, entryId);

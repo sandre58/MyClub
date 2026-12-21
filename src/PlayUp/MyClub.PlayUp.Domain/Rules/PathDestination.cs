@@ -1,36 +1,52 @@
 // -----------------------------------------------------------------------
-// <copyright file="ProgressionDestination.cs" company="Stéphane ANDRE">
+// <copyright file="PathDestination.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
-/// Placement / population destination (one-of).
+/// Placement / population destination of a path (one-of), shared by qualification and progression.
 /// Population | Form (Championship/Swiss) | Group (Groups) | Slot (Cup).
 /// </summary>
-public sealed record ProgressionDestination
+public sealed record PathDestination
 {
     /// <summary>
-    /// Maximum allowed length of a slot key after trim (aligned with qualification destinations).
+    /// Maximum allowed length of a slot key after trim (shared by qualification and progression paths).
     /// </summary>
     public const int SlotKeyMaxLength = Slot.SlotKeyMaxLength;
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="ProgressionDestination"/> class.
+    /// Initializes a new instance of the <see cref="PathDestination"/> class.
     /// One-of: population (defaults), form, slot, or group.
     /// </summary>
-    [JsonConstructor]
-    public ProgressionDestination(
+    public PathDestination(
         StageId stageId,
         string? slotKey = null,
         GroupId? groupId = null,
         bool form = false)
+        : this(stageId, slotKey, groupId, form, RuleKind.Qualification)
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PathDestination"/> class for the given rule family.
+    /// </summary>
+    /// <param name="stageId">Destination stage.</param>
+    /// <param name="slotKey">Cup slot key; <see langword="null" /> when not slot-targeting.</param>
+    /// <param name="groupId">Groups poule; <see langword="null" /> when not group-targeting.</param>
+    /// <param name="form">When <see langword="true" />, targets the Form placement.</param>
+    /// <param name="kind">Rule family, selecting the validation error code.</param>
+    public PathDestination(
+        StageId stageId,
+        string? slotKey,
+        GroupId? groupId,
+        bool form,
+        RuleKind kind)
     {
         var hasSlot = slotKey is not null;
         var hasGroup = groupId is not null;
@@ -38,12 +54,12 @@ public sealed record ProgressionDestination
         if (modes > 1)
         {
             throw new DomainException(
-                "Progression destination must be exactly one of: population, form, slot, or group.",
-                RulesErrorCodes.ProgressionRulesInvalid);
+                "Qualification destination must be exactly one of: population, form, slot, or group.",
+                RuleKindInfo.ErrorCode(kind));
         }
 
         StageId = stageId;
-        SlotKey = hasSlot ? NormalizeSlotKey(slotKey!) : null;
+        SlotKey = hasSlot ? NormalizeSlotKey(slotKey!, kind) : null;
         GroupId = groupId;
         Form = form;
     }
@@ -62,7 +78,7 @@ public sealed record ProgressionDestination
     /// </summary>
     public bool Form { get; }
 
-    /// <summary>Gets a value indicating whether this destination is population only.</summary>
+    /// <summary>Gets a value indicating whether this destination is population only (no Placement).</summary>
     public bool TargetsPopulation => !Form && SlotKey is null && GroupId is null;
 
     /// <summary>Gets a value indicating whether this destination is Form Placement.</summary>
@@ -75,32 +91,22 @@ public sealed record ProgressionDestination
     public bool TargetsGroup => GroupId is not null;
 
     /// <summary>Creates a population-only destination (no form feed).</summary>
-    public static ProgressionDestination ForPopulation(StageId stageId) =>
-        new(stageId);
+    public static PathDestination ForPopulation(StageId stageId, RuleKind kind = RuleKind.Qualification) =>
+        new(stageId, null, null, false, kind);
 
-    /// <summary>Creates a form Placement destination (Championship / Swiss).</summary>
-    public static ProgressionDestination ForForm(StageId stageId) =>
-        new(stageId, null, null, true);
+    /// <summary>Creates a form Placement destination (Championship / Swiss — WhoFeeds at Form grain).</summary>
+    public static PathDestination ForForm(StageId stageId, RuleKind kind = RuleKind.Qualification) =>
+        new(stageId, null, null, true, kind);
 
-    /// <summary>Creates a slot Placement destination.</summary>
-    public static ProgressionDestination ForSlot(StageId stageId, string slotKey) =>
-        new(stageId, slotKey);
+    /// <summary>Creates a slot Placement destination (Cup).</summary>
+    public static PathDestination ForSlot(StageId stageId, string slotKey, RuleKind kind = RuleKind.Qualification) =>
+        new(stageId, slotKey, null, false, kind);
 
     /// <summary>Creates a group Placement destination (Groups).</summary>
-    public static ProgressionDestination ForGroup(StageId stageId, GroupId groupId) =>
-        new(stageId, null, groupId);
+    public static PathDestination ForGroup(StageId stageId, GroupId groupId, RuleKind kind = RuleKind.Qualification) =>
+        new(stageId, null, groupId, false, kind);
 
-    /// <summary>Returns a copy of this destination.</summary>
-    public ProgressionDestination Copy() =>
-        TargetsPopulation
-            ? ForPopulation(StageId)
-            : TargetsForm
-                ? ForForm(StageId)
-                : TargetsGroup
-                    ? ForGroup(StageId, GroupId!.Value)
-                    : ForSlot(StageId, SlotKey!);
-
-    private static string NormalizeSlotKey(string slotKey)
+    private static string NormalizeSlotKey(string slotKey, RuleKind kind)
     {
         ArgumentNullException.ThrowIfNull(slotKey);
 
@@ -109,10 +115,10 @@ public sealed record ProgressionDestination
         {
             0 => throw new DomainException(
                 "Slot key cannot be empty.",
-                RulesErrorCodes.ProgressionRulesInvalid),
+                RuleKindInfo.ErrorCode(kind)),
             > SlotKeyMaxLength => throw new DomainException(
                 $"Slot key cannot exceed {SlotKeyMaxLength} characters.",
-                RulesErrorCodes.ProgressionRulesInvalid),
+                RuleKindInfo.ErrorCode(kind)),
             _ => trimmed
         };
     }

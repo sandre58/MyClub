@@ -52,11 +52,11 @@ public sealed class PipelineCompositionTests
                 new ProgressionPath(
                     PathKey(qf, fx1),
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(bridge.Id)),
+                    PathDestination.ForPopulation(bridge.Id)),
                 new ProgressionPath(
                     PathKey(qf, fx2),
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(bridge.Id))
+                    PathDestination.ForPopulation(bridge.Id))
             ]),
             _clock,
             [qf, bridge]);
@@ -118,10 +118,10 @@ public sealed class PipelineCompositionTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(sfStage.Id, "SF1-A")),
+                    new PathDestination(sfStage.Id, "SF1-A")),
                 new ProgressionPath("P1",
                     ProgressionOutcome.Loser,
-                    new ProgressionDestination(sfStage.Id, "Consolante"))
+                    new PathDestination(sfStage.Id, "Consolante"))
             ]),
             _clock,
             [stage, sfStage]);
@@ -171,12 +171,12 @@ public sealed class PipelineCompositionTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(qf.Id)),
+                    PathDestination.ForPopulation(qf.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForPopulation(qf.Id))
+                    PathDestination.ForPopulation(qf.Id))
             ]),
             _clock);
         ApplyQualification.Execute(league, standing, [league, qf], _clock);
@@ -195,7 +195,7 @@ public sealed class PipelineCompositionTests
             [
                 new ProgressionPath(PathKey(qf, fixtureId),
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(sf.Id))
+                    PathDestination.ForPopulation(sf.Id))
             ]),
             _clock,
             [qf, sf]);
@@ -256,7 +256,7 @@ public sealed class PipelineCompositionTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(terminal.Id))
+                    PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
         ApplyQualification.Execute(groups, standing, [groups, terminal], _clock);
@@ -295,8 +295,8 @@ public sealed class PipelineCompositionTests
         qf.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id)),
-                new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id))
+                new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(bridge.Id)),
+                new ProgressionPath("P2", ProgressionOutcome.Winner, PathDestination.ForPopulation(bridge.Id))
             ]),
             _clock,
             [qf, bridge]);

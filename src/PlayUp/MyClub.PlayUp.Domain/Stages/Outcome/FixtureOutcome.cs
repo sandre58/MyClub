@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
@@ -41,4 +42,12 @@ public sealed record FixtureOutcome
     /// Gets the loser entry identity.
     /// </summary>
     public EntryId LoserEntryId { get; }
+
+    /// <summary>
+    /// Returns the entry on the requested side of the confrontation.
+    /// </summary>
+    /// <param name="side">Winner or loser side selected by a progression or placement path.</param>
+    /// <returns>The winner entry for <see cref="ProgressionOutcome.Winner"/>, otherwise the loser entry.</returns>
+    public EntryId EntryFor(ProgressionOutcome side) =>
+        side == ProgressionOutcome.Winner ? WinnerEntryId : LoserEntryId;
 }

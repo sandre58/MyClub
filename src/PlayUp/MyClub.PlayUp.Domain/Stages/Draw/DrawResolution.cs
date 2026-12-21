@@ -85,10 +85,4 @@ public sealed record DrawResolution
         ArgumentNullException.ThrowIfNull(results);
         return results.Count == 0 ? throw new DomainException("Resolved group results cannot be empty.", StageErrorCodes.DrawResolutionInvalid) : results.Select(r => r.EntryId).Distinct().Count() != results.Count ? throw new DomainException("Group resolution results must have unique entries.", StageErrorCodes.DrawResolutionInvalid) : new DrawResolution(DrawResolutionState.Resolved, DrawResolutionKind.Group, null, results);
     }
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    public DrawResolution Copy() =>
-        new(State, ResolvedKind, _slotResults, _groupResults);
 }

@@ -182,7 +182,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source]);
@@ -221,7 +221,7 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source]);

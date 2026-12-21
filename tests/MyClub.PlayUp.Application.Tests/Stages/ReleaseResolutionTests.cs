@@ -203,7 +203,7 @@ public sealed class ReleaseResolutionTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "Champ"))
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
 
@@ -230,7 +230,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         source.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -377,7 +377,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(terminal.Id));
+            PathDestination.ForPopulation(terminal.Id));
         league.ReplaceQualificationRules(new QualificationRules([resolved]), _clock);
         var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!);
         ApplyQualification.Execute(league, standing, stages, _clock);
@@ -534,7 +534,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForGroup(terminal.Id, group.Id));
+            PathDestination.ForGroup(terminal.Id, group.Id));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -624,12 +624,12 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         var groupPath = new QualificationPath(
             2,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 2),
-            QualificationDestination.ForGroup(terminal.Id, group.Id));
+            PathDestination.ForGroup(terminal.Id, group.Id));
         league.ReplaceQualificationRules(new QualificationRules([slotPath, groupPath]), _clock);
         var slotProvenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -643,7 +643,7 @@ public sealed class ReleaseResolutionTests
             3,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(terminal.Id));
+            PathDestination.ForPopulation(terminal.Id));
         terminal.AddResolvedPopulationEntry(entries[0], _clock, slotProvenance);
         terminal.ApplyResolvedEntry("Champ", entries[0], _clock, slotProvenance);
         terminal.ApplyResolvedGroupEntry(group.Id, entries[0], groupProvenance);
@@ -675,12 +675,12 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(mid.Id));
+            PathDestination.ForPopulation(mid.Id));
         var slotPath = new QualificationPath(
             2,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForSlot(mid.Id, "Champ"));
+            PathDestination.ForSlot(mid.Id, "Champ"));
         league.ReplaceQualificationRules(new QualificationRules([populationPath, slotPath]), _clock);
         var stalePopulation = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -703,7 +703,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(downstream.Id, "Suite"));
+            PathDestination.ForSlot(downstream.Id, "Suite"));
         mid.ReplaceQualificationRules(new QualificationRules([onward]), _clock);
         var onwardProvenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -752,7 +752,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForGroup(terminal.Id, group.Id));
+            PathDestination.ForGroup(terminal.Id, group.Id));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -796,7 +796,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForPopulation(lone.Id));
+            PathDestination.ForPopulation(lone.Id));
         league.ReplaceQualificationRules(new QualificationRules([populationPath]), _clock);
         var populationProvenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -861,7 +861,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForGroup(grouped.Id, group.Id));
+            PathDestination.ForGroup(grouped.Id, group.Id));
         league.ReplaceQualificationRules(new QualificationRules([groupPath]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -929,8 +929,8 @@ public sealed class ReleaseResolutionTests
             ? terminal.AddGroup("A", _clock)
             : null;
         var destination = group is null
-            ? QualificationDestination.ForPopulation(terminal.Id)
-            : QualificationDestination.ForGroup(terminal.Id, group.Id);
+            ? PathDestination.ForPopulation(terminal.Id)
+            : PathDestination.ForGroup(terminal.Id, group.Id);
         var path = new QualificationPath(
             1,
             QualificationSource.Overall(),
@@ -1035,7 +1035,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForGroup(terminal.Id, group.Id));
+            PathDestination.ForGroup(terminal.Id, group.Id));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -1125,7 +1125,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForSlot(terminal.Id, slot),
+            PathDestination.ForSlot(terminal.Id, slot),
             minimumPoints is { } points ? QualificationCondition.PointsAtLeast(points) : null);
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
@@ -1146,7 +1146,7 @@ public sealed class ReleaseResolutionTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForPopulation(terminal.Id));
+            PathDestination.ForPopulation(terminal.Id));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         return path;
     }
@@ -1181,7 +1181,7 @@ public sealed class ReleaseResolutionTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(destination.Id, "Jouer"))
+                    new PathDestination(destination.Id, "Jouer"))
             ]),
             _clock,
             [source, destination]);

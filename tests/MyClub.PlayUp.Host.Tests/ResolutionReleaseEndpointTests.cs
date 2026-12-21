@@ -243,7 +243,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         source.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -262,7 +262,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 9),
-            QualificationDestination.ForPopulation(terminal.Id));
+            PathDestination.ForPopulation(terminal.Id));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -296,8 +296,8 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         var (competition, league, terminal, entries, match) = Build(position: null);
         var group = terminal.AddGroup("A", _clock);
         var destination = target == StructureResolutionOccupantTarget.Population
-            ? QualificationDestination.ForPopulation(terminal.Id)
-            : QualificationDestination.ForGroup(terminal.Id, group.Id);
+            ? PathDestination.ForPopulation(terminal.Id)
+            : PathDestination.ForGroup(terminal.Id, group.Id);
         var path = new QualificationPath(
             1,
             QualificationSource.Overall(),
@@ -343,7 +343,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"),
+            PathDestination.ForSlot(terminal.Id, "Champ"),
             QualificationCondition.PointsAtLeast(3));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
@@ -405,7 +405,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, selected),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,

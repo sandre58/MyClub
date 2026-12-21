@@ -133,7 +133,7 @@ public sealed class MaterializeCupB2ProofTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, "S1"))
+                    PathDestination.ForSlot(cup.Id, "S1"))
             ]),
             _clock);
         cup.ApplyResolvedEntry("S1", competition.AddEntry(TeamId.New(), "A", _clock).Id, _clock);
@@ -182,12 +182,12 @@ public sealed class MaterializeCupB2ProofTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, "S1")),
+                    PathDestination.ForSlot(cup.Id, "S1")),
                 new QualificationPath(
                     2,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForSlot(cup.Id, "S2"))
+                    PathDestination.ForSlot(cup.Id, "S2"))
             ]),
             _clock);
         ApplyQualification.Execute(league, standing, [league, cup], _clock);
@@ -247,7 +247,7 @@ public sealed class MaterializeCupB2ProofTests
         qf.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(sf.Id))
+                new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(sf.Id))
             ]),
             _clock,
             [qf]);
@@ -316,11 +316,11 @@ public sealed class MaterializeCupB2ProofTests
                 new ProgressionPath(
                     "P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "S1")),
+                    PathDestination.ForSlot(destination.Id, "S1")),
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "S2"))
+                    PathDestination.ForSlot(destination.Id, "S2"))
             ]),
             _clock,
             [source, destination]);

@@ -340,7 +340,7 @@ public sealed class SetGroupEntriesTests
                 index + 1,
                 QualificationSource.FromGroup(source.Groups[0].Id),
                 new QualificationSelection(SelectionMode.Position, index + 1),
-                QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id)));
+                PathDestination.ForGroup(destination.Id, destination.Groups[0].Id)));
         }
 
         source.ReplaceQualificationRules(new QualificationRules(paths), _clock);

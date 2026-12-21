@@ -32,7 +32,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
             position,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForSlot(destinationId, "Champ"));
+            PathDestination.ForSlot(destinationId, "Champ"));
 
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(
         Stage stage,
@@ -108,12 +108,12 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(terminal.Id)),
+                    PathDestination.ForPopulation(terminal.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForPopulation(terminal.Id))
+                    PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
         ApplyQualification.Execute(league, standing, [league, terminal], _clock);
@@ -126,12 +126,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var act = () => ReplaceStageQualificationRules.Execute(
             league,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    1,
-                    terminal.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, terminal.Id.Value)
             ],
             _clock,
             [league, terminal],
@@ -166,7 +161,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(downstream.Id))
+                    PathDestination.ForPopulation(downstream.Id))
             ]),
             _clock);
         ApplyQualification.Execute(stage, standing, [stage, downstream], _clock);
@@ -191,12 +186,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    2,
-                    downstream.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 2, 2, downstream.Id.Value)
             ],
             _clock,
             [stage, downstream],
@@ -249,13 +239,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         ReplaceStageQualificationRules.Execute(
             league,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    position,
-                    terminal.Id.Value,
-                    RankingScope.Overall,
-                    DestinationSlotKey: "Champ")
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, position, position, terminal.Id.Value, DestinationSlotKeys: ["Champ"])
             ],
             _clock,
             stages,

@@ -140,16 +140,4 @@ public sealed record TieFormat
     /// </remarks>
     public bool CanAlwaysDecideDraw() =>
         PenaltyShootoutRule is not null;
-
-    /// <summary>
-    /// Returns an independent copy (new nested marker instances when present).
-    /// </summary>
-    /// <returns>A deep copy of this tie format.</returns>
-    public TieFormat Copy() =>
-        new(
-            NumberOfLegs,
-            AggregateScoring,
-            AwayGoalsRule is null ? null : new AwayGoalsRule(),
-            ExtraTimeRule is null ? null : new ExtraTimeRule(),
-            PenaltyShootoutRule is null ? null : new PenaltyShootoutRule());
 }

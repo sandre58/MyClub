@@ -68,7 +68,7 @@ public static class QualificationPathExpander
 
             if (intent.TargetsPopulation)
             {
-                var destination = QualificationDestination.ForPopulation(intent.DestinationStageId);
+                var destination = PathDestination.ForPopulation(intent.DestinationStageId);
                 paths.AddRange(occurrences.Select(occurrence => new QualificationPath(
                     pathOrder++,
                     ToSource(occurrence),
@@ -81,7 +81,7 @@ public static class QualificationPathExpander
             if (intent.TargetsForm)
             {
                 // Expand zip: each Path i gets ForForm(DestinationStageId) — Form grain has no sub-id list.
-                var destination = QualificationDestination.ForForm(intent.DestinationStageId);
+                var destination = PathDestination.ForForm(intent.DestinationStageId);
                 paths.AddRange(occurrences.Select(occurrence => new QualificationPath(
                     pathOrder++,
                     ToSource(occurrence),
@@ -103,7 +103,7 @@ public static class QualificationPathExpander
                 for (var i = 0; i < occurrences.Count; i++)
                 {
                     var occurrence = occurrences[i];
-                    var destination = QualificationDestination.ForGroup(
+                    var destination = PathDestination.ForGroup(
                         intent.DestinationStageId,
                         intent.DestinationGroupIds[i]);
                     paths.Add(new QualificationPath(
@@ -127,7 +127,7 @@ public static class QualificationPathExpander
             for (var i = 0; i < occurrences.Count; i++)
             {
                 var occurrence = occurrences[i];
-                var destination = QualificationDestination.ForSlot(
+                var destination = PathDestination.ForSlot(
                     intent.DestinationStageId,
                     intent.DestinationSlotKeys[i]);
                 paths.Add(new QualificationPath(

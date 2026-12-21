@@ -101,21 +101,6 @@ public sealed class TieFormatTests
     }
 
     [Fact]
-    public void Copy_creates_independent_marker_instances()
-    {
-        // Arrange
-        var original = new TieFormat(2, true, new AwayGoalsRule(), new ExtraTimeRule());
-
-        // Act
-        var copy = original.Copy();
-
-        // Assert
-        copy.Should().Be(original);
-        ReferenceEquals(copy.AwayGoalsRule, original.AwayGoalsRule).Should().BeFalse();
-        ReferenceEquals(copy.ExtraTimeRule, original.ExtraTimeRule).Should().BeFalse();
-    }
-
-    [Fact]
     public void OrDefaultOneLeg_returns_default_when_null()
     {
         TieFormat.OrDefaultOneLeg(null).Should().Be(TieFormat.DefaultOneLeg);

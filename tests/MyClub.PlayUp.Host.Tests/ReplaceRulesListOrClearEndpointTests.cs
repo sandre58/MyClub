@@ -342,7 +342,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);
@@ -353,7 +353,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock);
         source.ReplacePlacementAwardRules(

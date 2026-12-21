@@ -140,12 +140,12 @@ public sealed class QualificationIntentReferenceCasesTests
                 1,
                 QualificationSource.FromGroup(groupId),
                 new QualificationSelection(SelectionMode.Position, 1),
-                QualificationDestination.ForPopulation(dest)),
+                PathDestination.ForPopulation(dest)),
             new QualificationPath(
                 2,
                 QualificationSource.FromGroup(groupId),
                 new QualificationSelection(SelectionMode.Position, 2),
-                QualificationDestination.ForPopulation(dest))
+                PathDestination.ForPopulation(dest))
         };
 
         var rules = new QualificationRules(paths);
@@ -169,7 +169,7 @@ public sealed class QualificationIntentReferenceCasesTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Top, 4),
-            QualificationDestination.ForPopulation(dest));
+            PathDestination.ForPopulation(dest));
 
         var rules = new QualificationRules([path]);
 
@@ -205,7 +205,7 @@ public sealed class QualificationIntentReferenceCasesTests
             3,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 5),
-            QualificationDestination.ForPopulation(dest));
+            PathDestination.ForPopulation(dest));
 
         var intent = QualificationPathExpander.ToSingletonIntent(path);
 

@@ -62,7 +62,7 @@ public sealed class MaterializeMatchesRMatM4BTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 4),
-                    QualificationDestination.ForPopulation(ko.Id))
+                    PathDestination.ForPopulation(ko.Id))
             ]),
             _clock);
 

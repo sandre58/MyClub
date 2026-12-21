@@ -514,7 +514,7 @@ public sealed class ResolutionDefinitivenessTests
             1,
             source,
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(destinationId, "Champ"));
+            PathDestination.ForSlot(destinationId, "Champ"));
     }
 
     private static ResolutionOccupantAssessment Occupant(
@@ -560,7 +560,7 @@ public sealed class ResolutionDefinitivenessTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         league.ReplaceQualificationRules(new QualificationRules([path]), Clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -612,7 +612,7 @@ public sealed class ResolutionDefinitivenessTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            new ProgressionDestination(destination.Id, "Jouer"));
+            new PathDestination(destination.Id, "Jouer"));
         source.ReplaceProgressionRules(new ProgressionRules([path]), Clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,

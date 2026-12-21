@@ -34,7 +34,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
 
@@ -65,7 +65,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
 
@@ -89,7 +89,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForPopulation(target.Id))
+                    PathDestination.ForPopulation(target.Id))
             ]),
             _clock);
 
@@ -115,7 +115,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 3),
-                    QualificationDestination.ForPopulation(target.Id),
+                    PathDestination.ForPopulation(target.Id),
                     QualificationCondition.PointsAtLeast(40))
             ]),
             _clock);
@@ -183,7 +183,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(target.Id))
+                    PathDestination.ForPopulation(target.Id))
             ]),
             _clock,
             [source, target]);
@@ -211,7 +211,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new PathDestination(stage.Id, "SF1-A"))
             ]),
             _clock,
             [stage]);
@@ -238,7 +238,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "Missing"))
+                    new PathDestination(downstream.Id, "Missing"))
             ]),
             _clock,
             [source, downstream]);
@@ -264,7 +264,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -278,7 +278,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(source.Id, "SF1-A"))
+                    new PathDestination(source.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);

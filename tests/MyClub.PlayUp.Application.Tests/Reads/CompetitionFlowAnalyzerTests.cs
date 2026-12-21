@@ -47,7 +47,7 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(b.Id))
+                    PathDestination.ForPopulation(b.Id))
             ]),
             _clock);
         b.ReplaceQualificationRules(
@@ -57,7 +57,7 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(a.Id))
+                    PathDestination.ForPopulation(a.Id))
             ]),
             _clock);
 
@@ -129,12 +129,12 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(destA.Id)),
+                    PathDestination.ForPopulation(destA.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(destB.Id))
+                    PathDestination.ForPopulation(destB.Id))
             ]),
             _clock);
 
@@ -201,7 +201,7 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 4),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
 
@@ -237,12 +237,12 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.FromGroup(target.Id),
                     new QualificationSelection(SelectionMode.Top, 2),
-                    QualificationDestination.ForPopulation(dest.Id)),
+                    PathDestination.ForPopulation(dest.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.FromGroup(target.Id),
                     new QualificationSelection(SelectionMode.Bottom, 2),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
 
@@ -279,7 +279,7 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.AcrossGroups(4),
                     new QualificationSelection(SelectionMode.Top, 2),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
         source.SetGroupCapacity(source.Groups[1].Id, 3, 0);
@@ -322,7 +322,7 @@ public sealed class CompetitionFlowAnalyzerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 4),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
 

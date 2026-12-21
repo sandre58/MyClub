@@ -132,11 +132,11 @@ public sealed class StructurePresentedStageDiagnosticsTests
                 new ProgressionPath(
                     semiPairs[0].PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(groups.Id, orderedGroups[0].Id)),
+                    PathDestination.ForGroup(groups.Id, orderedGroups[0].Id)),
                 new ProgressionPath(
                     semiPairs[1].PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(groups.Id, orderedGroups[1].Id))
+                    PathDestination.ForGroup(groups.Id, orderedGroups[1].Id))
             ]),
             _clock,
             [semi]);

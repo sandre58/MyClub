@@ -28,8 +28,8 @@ public sealed class CascadeReplaceTests
     private static QualificationPath OverallPath(int position, StageId destinationId, string? slot)
     {
         var destination = slot is null
-            ? QualificationDestination.ForPopulation(destinationId)
-            : QualificationDestination.ForSlot(destinationId, slot);
+            ? PathDestination.ForPopulation(destinationId)
+            : PathDestination.ForSlot(destinationId, slot);
         return new QualificationPath(
             position,
             QualificationSource.Overall(),
@@ -324,7 +324,7 @@ public sealed class CascadeReplaceTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(middle.Id, middleGroup.Id))
+                    PathDestination.ForGroup(middle.Id, middleGroup.Id))
             ]),
             _clock);
         ApplyQualification.Execute(
@@ -345,7 +345,7 @@ public sealed class CascadeReplaceTests
                     1,
                     QualificationSource.FromGroup(middleGroup.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(final.Id, "Champ"))
+                    PathDestination.ForSlot(final.Id, "Champ"))
             ]),
             _clock);
         ApplyQualification.Execute(
@@ -425,7 +425,7 @@ public sealed class CascadeReplaceTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(middle.Id, middleGroup.Id))
+                    PathDestination.ForGroup(middle.Id, middleGroup.Id))
             ]),
             _clock);
         ApplyQualification.Execute(
@@ -661,7 +661,7 @@ public sealed class CascadeReplaceTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(destination.Id, slot))
+                    new PathDestination(destination.Id, slot))
             ]),
             _clock,
             [source, destination]);

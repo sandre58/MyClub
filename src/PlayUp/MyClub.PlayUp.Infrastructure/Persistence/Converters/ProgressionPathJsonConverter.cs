@@ -6,6 +6,7 @@
 
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
@@ -26,12 +27,28 @@ internal sealed class ProgressionPathJsonConverter : JsonConverter<ProgressionPa
         var outcome = JsonSerializer.Deserialize<ProgressionOutcome>(
             root.GetProperty("Outcome").GetRawText(),
             options);
-        var destination = JsonSerializer.Deserialize<ProgressionDestination>(
-                              root.GetProperty("Destination").GetRawText(),
-                              options)
-                          ?? throw new JsonException("ProgressionPath.Destination is required.");
+        var destination = ReadProgressionDestination(root.GetProperty("Destination"), options);
 
         return !root.TryGetProperty("SourcePairKey", out var pairElement) || pairElement.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(pairElement.GetString()) ? throw new JsonException("ProgressionPath requires SourcePairKey.") : new ProgressionPath(pairElement.GetString()!, outcome, destination);
+    }
+
+    private static PathDestination ReadProgressionDestination(JsonElement element, JsonSerializerOptions options)
+    {
+        if (element.ValueKind == JsonValueKind.Null)
+        {
+            throw new JsonException("ProgressionPath.Destination is required.");
+        }
+
+        var stageId = JsonSerializer.Deserialize<StageId>(element.GetProperty("StageId").GetRawText(), options);
+        var slotKey = element.TryGetProperty("SlotKey", out var slotElement)
+            ? JsonSerializer.Deserialize<string?>(slotElement.GetRawText(), options)
+            : null;
+        var groupId = element.TryGetProperty("GroupId", out var groupElement)
+            ? JsonSerializer.Deserialize<GroupId?>(groupElement.GetRawText(), options)
+            : null;
+        var form = element.TryGetProperty("Form", out var formElement)
+            && JsonSerializer.Deserialize<bool>(formElement.GetRawText(), options);
+        return new PathDestination(stageId, slotKey, groupId, form, RuleKind.Progression);
     }
 
     public override void Write(

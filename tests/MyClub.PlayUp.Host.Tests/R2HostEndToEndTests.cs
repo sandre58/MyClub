@@ -73,7 +73,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
                     new ProgressionPath(
                         "P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForPopulation(seed.SemiStageId))
+                        PathDestination.ForPopulation(seed.SemiStageId))
                 ]),
                 _clock,
                 [quarter, semi!]);

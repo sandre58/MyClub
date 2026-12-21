@@ -90,7 +90,7 @@ public static class ResolutionPathIdentifier
             CultureInfo.InvariantCulture,
             $"C|{sourceStageId.Value:N}|{PairKey.Create(sourcePairKey).Value}|{outcome}|{SlotKey.Create(slotKey).Value}");
 
-    private static void AppendDestination(StringBuilder sb, QualificationDestination destination)
+    private static void AppendDestination(StringBuilder sb, PathDestination destination)
     {
         if (destination.TargetsSlot)
         {
@@ -116,7 +116,7 @@ public static class ResolutionPathIdentifier
         sb.Append("POP");
     }
 
-    private static void AppendProgressionDestination(StringBuilder sb, ProgressionDestination destination)
+    private static void AppendProgressionDestination(StringBuilder sb, PathDestination destination)
     {
         if (destination.TargetsSlot)
         {

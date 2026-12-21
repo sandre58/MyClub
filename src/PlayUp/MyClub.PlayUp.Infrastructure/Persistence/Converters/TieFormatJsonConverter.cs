@@ -26,10 +26,10 @@ public sealed class TieFormatJsonConverter : ValueConverter<TieFormat?, string?>
     }
 
     /// <summary>
-    /// Gets the comparer that uses Domain equality and <see cref="TieFormat.Copy"/> for snapshots.
+    /// Gets the comparer that uses Domain equality; immutable instances serve as their own snapshots.
     /// </summary>
     public static ValueComparer<TieFormat?> Comparer { get; } = new(
         static (left, right) => left == right,
         static tieFormat => tieFormat == null ? 0 : tieFormat.GetHashCode(),
-        static tieFormat => tieFormat == null ? null : tieFormat.Copy());
+        static tieFormat => tieFormat == null ? null : tieFormat);
 }

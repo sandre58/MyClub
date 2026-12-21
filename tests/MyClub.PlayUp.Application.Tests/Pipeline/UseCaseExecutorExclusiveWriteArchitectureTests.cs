@@ -127,7 +127,6 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
         "ReplaceStageSwissSettingsAsync",
         "ReplaceStageProgressionRulesAsync",
         "ReplaceStageProgressionIntentsAsync",
-        "ReplaceStageQualificationRulesAsync",
         "ReplaceStageQualificationIntentsAsync",
         "ReplaceStagePlacementAwardRulesAsync",
         "ReplaceStageStandingRulesAsync",

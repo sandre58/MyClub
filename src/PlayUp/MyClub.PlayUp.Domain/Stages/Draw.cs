@@ -65,7 +65,7 @@ public sealed class Draw : Entity<DrawId>
         ArgumentNullException.ThrowIfNull(inputs);
         EnsureDraftMutable();
         inputs.EnsureCompatibleWith(Kind);
-        Inputs = inputs.Copy();
+        Inputs = inputs;
         InputsIntent = inputsIntent;
 
         // Re-configuring clears a prior attempt so resolution stays consistent with inputs.
@@ -90,7 +90,7 @@ public sealed class Draw : Entity<DrawId>
 
         EnsureResultsWithinPool(resolution);
         EnsureFixedPlacementsRespected(resolution);
-        Resolution = resolution.Copy();
+        Resolution = resolution;
     }
 
     /// <summary>
