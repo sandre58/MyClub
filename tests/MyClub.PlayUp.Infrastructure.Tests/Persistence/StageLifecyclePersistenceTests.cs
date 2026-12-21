@@ -131,7 +131,7 @@ public sealed class StageLifecyclePersistenceTests(PostgresFixture fixture)
                         1,
                         QualificationSource.FromGroup(groupId),
                         new QualificationSelection(SelectionMode.Position, 1),
-                        QualificationDestination.ForPopulation(destinationStageId),
+                        PathDestination.ForPopulation(destinationStageId),
                         QualificationCondition.PointsAtLeast(4))
                 ]))
             .WithProgressionRules(
@@ -139,7 +139,7 @@ public sealed class StageLifecyclePersistenceTests(PostgresFixture fixture)
                 [
                     new ProgressionPath("P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForPopulation(progressionStageId))
+                        PathDestination.ForPopulation(progressionStageId))
                 ]));
 
         using (var scope = fixture.CreateScope())

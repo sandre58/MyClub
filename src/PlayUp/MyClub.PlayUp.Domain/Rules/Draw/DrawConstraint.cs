@@ -104,13 +104,4 @@ public sealed record DrawConstraint
         int maxPerGroup,
         ConstraintEnforcement enforcement = ConstraintEnforcement.Required) =>
         new(maxPerGroup, enforcement);
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    /// <returns>A copy of this constraint.</returns>
-    public DrawConstraint Copy() =>
-        ConstraintType == DrawConstraintType.MaxSameAssociationPerGroup
-            ? MaxSameAssociationPerGroup(MaxPerGroup!.Value, Enforcement)
-            : new DrawConstraint(ConstraintType, Enforcement);
 }

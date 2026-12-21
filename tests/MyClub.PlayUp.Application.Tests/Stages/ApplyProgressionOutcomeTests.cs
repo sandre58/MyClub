@@ -52,7 +52,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "SF1-A"))
+                    PathDestination.ForSlot(destination.Id, "SF1-A"))
             ]),
             _clock,
             [source, destination]);
@@ -85,7 +85,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);
@@ -133,7 +133,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -174,7 +174,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -209,7 +209,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -299,7 +299,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -354,7 +354,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);
@@ -386,7 +386,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);
@@ -424,7 +424,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -449,7 +449,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(missingDestinationId, "SF1-A"))
+                    new PathDestination(missingDestinationId, "SF1-A"))
             ]),
             _clock,
             [source]);
@@ -472,7 +472,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(destination.Id, "SF1-A"))
+                    new PathDestination(destination.Id, "SF1-A"))
             ]),
             _clock,
             [source, destination]);
@@ -499,7 +499,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -528,7 +528,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -557,7 +557,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);
@@ -584,10 +584,10 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id)),
+                    PathDestination.ForPopulation(destination.Id)),
                 new ProgressionPath("P1",
                     ProgressionOutcome.Loser,
-                    ProgressionDestination.ForPopulation(missingLoserDestinationId))
+                    PathDestination.ForPopulation(missingLoserDestinationId))
             ]),
             _clock,
             [source, destination]);
@@ -694,7 +694,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -731,7 +731,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Loser,
-                    ProgressionDestination.ForSlot(downstream.Id, "SF1-A"))
+                    PathDestination.ForSlot(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -754,7 +754,7 @@ public sealed class ApplyProgressionOutcomeTests
             [
                 new ProgressionPath(PathKey(fixture),
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(stage.Id, "SF1-A"))
+                    new PathDestination(stage.Id, "SF1-A"))
             ]),
             _clock,
             [stage]);
@@ -814,14 +814,14 @@ public sealed class ApplyProgressionOutcomeTests
 
         var paths = new List<ProgressionPath>
         {
-            new("P1", ProgressionOutcome.Winner, new ProgressionDestination(downstream.Id, "SF1-A"))
+            new("P1", ProgressionOutcome.Winner, new PathDestination(downstream.Id, "SF1-A"))
         };
         if (withLoserPath)
         {
             paths.Add(
                 new ProgressionPath("P1",
                     ProgressionOutcome.Loser,
-                    new ProgressionDestination(downstream.Id, "Consolante-1")));
+                    new PathDestination(downstream.Id, "Consolante-1")));
         }
 
         source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, downstream]);

@@ -26,10 +26,10 @@ public sealed class RegulationJsonConverter : ValueConverter<Regulation, string>
     }
 
     /// <summary>
-    /// Gets the comparer that uses Domain equality and <see cref="Regulation.Copy"/> for snapshots.
+    /// Gets the comparer that uses Domain equality; immutable instances serve as their own snapshots.
     /// </summary>
     public static ValueComparer<Regulation> Comparer { get; } = new(
         static (left, right) => left == right,
         static regulation => regulation.GetHashCode(),
-        static regulation => regulation.Copy());
+        static regulation => regulation);
 }

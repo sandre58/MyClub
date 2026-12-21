@@ -24,15 +24,24 @@ public static class PathOccupantSelector
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(standing);
 
-        IReadOnlyList<EntryId> selected;
-        try
-        {
-            selected = QualificationApplier.SelectEntries(standing, path.Selection);
-        }
-        catch (DomainException)
-        {
-            return PathOccupantSelectionResult.Indeterminate();
-        }
+        return SelectQualification(path, standing, QualificationApplier.SelectEntries(standing, path.Selection));
+    }
+
+    /// <summary>
+    /// Selects the occupant for a qualification path from entries already selected by its selection rule.
+    /// </summary>
+    /// <param name="path">The qualification path.</param>
+    /// <param name="standing">The standing the selection was computed from.</param>
+    /// <param name="selected">Entries returned by <see cref="QualificationApplier.SelectEntries"/> for this path.</param>
+    /// <returns>The occupant resolution.</returns>
+    internal static PathOccupantSelectionResult SelectQualification(
+        QualificationPath path,
+        Standing standing,
+        IReadOnlyList<EntryId> selected)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        ArgumentNullException.ThrowIfNull(standing);
+        ArgumentNullException.ThrowIfNull(selected);
 
         return selected.Count switch
         {
@@ -50,10 +59,7 @@ public static class PathOccupantSelector
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(outcome);
 
-        var entryId = path.Outcome == ProgressionOutcome.Winner
-            ? outcome.WinnerEntryId
-            : outcome.LoserEntryId;
-        return PathOccupantSelectionResult.Resolved(entryId);
+        return PathOccupantSelectionResult.Resolved(outcome.EntryFor(path.Outcome));
     }
 
     private static PathOccupantSelectionResult ResolveQualificationCondition(

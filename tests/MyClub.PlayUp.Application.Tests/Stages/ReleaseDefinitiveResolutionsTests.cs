@@ -89,8 +89,8 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var (competition, league, terminal, entries, match) = League();
         terminal.AddSlot("Lien");
         var group = terminal.AddGroup("A", _clock);
-        var slot = Path(1, QualificationDestination.ForSlot(terminal.Id, "Lien"));
-        var grouped = Path(2, QualificationDestination.ForGroup(terminal.Id, group.Id));
+        var slot = Path(1, PathDestination.ForSlot(terminal.Id, "Lien"));
+        var grouped = Path(2, PathDestination.ForGroup(terminal.Id, group.Id));
         league.ReplaceQualificationRules(new QualificationRules([slot, grouped]), _clock);
         var slotProvenance = Provenance(league, slot);
         var groupProvenance = Provenance(league, grouped);
@@ -246,9 +246,9 @@ public sealed class ReleaseDefinitiveResolutionsTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(terminal.Id, "Egal"),
+            PathDestination.ForSlot(terminal.Id, "Egal"),
             QualificationCondition.PointsAtLeast(100));
-        var empty = Path(2, QualificationDestination.ForSlot(terminal.Id, "Vide"));
+        var empty = Path(2, PathDestination.ForSlot(terminal.Id, "Vide"));
         league.ReplaceQualificationRules(new QualificationRules([blocked, empty]), _clock);
         terminal.AddResolvedPopulationEntry(entries[0], _clock, Provenance(league, blocked));
         terminal.ApplyResolvedEntry("Egal", entries[0], _clock, Provenance(league, blocked));
@@ -339,7 +339,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         Complete(league);
 
         var act = () => league.ReplaceQualificationRules(
-            new QualificationRules([Path(2, QualificationDestination.ForSlot(terminal.Id, "Champ"))]),
+            new QualificationRules([Path(2, PathDestination.ForSlot(terminal.Id, "Champ"))]),
             _clock);
 
         // A rule change cannot reach the grouped confirmation: the source is frozen once completed.
@@ -433,7 +433,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         {
             var key = $"S{index:00}";
             terminal.AddSlot(key);
-            paths[index] = Path(index + 1, QualificationDestination.ForSlot(terminal.Id, key));
+            paths[index] = Path(index + 1, PathDestination.ForSlot(terminal.Id, key));
         }
 
         league.ReplaceQualificationRules(new QualificationRules(paths), _clock);
@@ -516,7 +516,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
 
     private static QualificationPath Path(
         int order,
-        QualificationDestination destination,
+        PathDestination destination,
         SelectionMode mode = SelectionMode.Position,
         int value = 99) =>
         new(order, QualificationSource.Overall(), new QualificationSelection(mode, value), destination);
@@ -569,7 +569,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
     private (DefinitiveResolutionReleaseResult Plan, Stage Terminal) ReferencedWorld()
     {
         var (competition, league, terminal, entries, match) = League();
-        var path = Path(1, QualificationDestination.ForPopulation(terminal.Id));
+        var path = Path(1, PathDestination.ForPopulation(terminal.Id));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = Provenance(league, path);
         terminal.AddSlot("Fixe");
@@ -616,7 +616,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var paths = seats.Select((seat, index) =>
         {
             seat.Terminal.AddSlot(seat.Slot);
-            return Path(index + 1, QualificationDestination.ForSlot(seat.Terminal.Id, seat.Slot));
+            return Path(index + 1, PathDestination.ForSlot(seat.Terminal.Id, seat.Slot));
         }).ToArray();
         league.ReplaceQualificationRules(new QualificationRules(paths), _clock);
         for (var index = 0; index < seats.Length; index++)

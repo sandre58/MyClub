@@ -155,7 +155,7 @@ public sealed class BackfillConfirmResolutionReleaseConcurrencyEndpointTests(Hos
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, selected),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,

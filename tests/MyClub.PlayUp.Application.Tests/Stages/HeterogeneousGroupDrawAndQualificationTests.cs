@@ -224,7 +224,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                     1,
                     QualificationSource.FromGroup(source.Groups[0].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[2].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[2].Id))
             ]),
             _clock);
 
@@ -334,17 +334,17 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                     1,
                     QualificationSource.AcrossGroups(3),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(dest.Id)),
+                    PathDestination.ForPopulation(dest.Id)),
                 new QualificationPath(
                     2,
                     QualificationSource.AcrossGroups(3),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForPopulation(dest.Id)),
+                    PathDestination.ForPopulation(dest.Id)),
                 new QualificationPath(
                     3,
                     QualificationSource.AcrossGroups(3),
                     new QualificationSelection(SelectionMode.Position, 3),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
 
@@ -389,7 +389,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                     1,
                     QualificationSource.AcrossGroups(4),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
 

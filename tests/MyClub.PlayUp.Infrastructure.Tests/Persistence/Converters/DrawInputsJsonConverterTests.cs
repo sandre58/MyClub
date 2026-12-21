@@ -61,7 +61,8 @@ public sealed class DrawInputsJsonConverterTests
         var right = DrawInputs.ForSlot([entry], fixedPlacements: [new SlotDrawPlacement(entry, "A")]);
 
         DrawInputsJsonConverter.Comparer.Equals(left, right).Should().BeFalse();
-        DrawInputsJsonConverter.Comparer.Equals(left, left.Copy()).Should().BeTrue();
+        var same = DrawInputs.ForSlot([entry]);
+        DrawInputsJsonConverter.Comparer.Equals(left, same).Should().BeTrue();
     }
 
     private static void Structural(DrawInputs actual, DrawInputs expected)

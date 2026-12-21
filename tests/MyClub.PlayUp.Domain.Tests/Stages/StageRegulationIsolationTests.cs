@@ -39,8 +39,6 @@ public sealed class StageRegulationIsolationTests
         stage.Regulation.Should().NotBeNull();
         stage.Regulation.MatchRules.Should().Be(competition.Regulation.MatchRules);
         stage.Regulation.StandingRules.Should().Be(competition.Regulation.StandingRules);
-        ReferenceEquals(stage.Regulation.MatchRules, competition.Regulation.MatchRules).Should().BeFalse();
-        ReferenceEquals(stage.Regulation.StandingRules, competition.Regulation.StandingRules).Should().BeFalse();
     }
 
     [Fact]

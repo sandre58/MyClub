@@ -233,7 +233,7 @@ public sealed class PartialSlotDrawTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, cup.Slots[0].SlotKey))
+                    PathDestination.ForSlot(cup.Id, cup.Slots[0].SlotKey))
             ]),
             _clock);
         competition.AddStage(league.Id, _clock);

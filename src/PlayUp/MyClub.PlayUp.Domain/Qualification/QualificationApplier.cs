@@ -65,7 +65,7 @@ public static class QualificationApplier
             ? throw new DomainException(
                 "Qualification path must resolve to exactly one entry.",
                 QualificationErrorCodes.PathMultiEntry)
-            : PathOccupantSelector.SelectQualification(path, standing) switch
+            : PathOccupantSelector.SelectQualification(path, standing, selected) switch
             {
                 { Status: PathOccupantSelectionStatus.Skipped } => null,
                 { Status: PathOccupantSelectionStatus.Indeterminate } => throw new DomainException(

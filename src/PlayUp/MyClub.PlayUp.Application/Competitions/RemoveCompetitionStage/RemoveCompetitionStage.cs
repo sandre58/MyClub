@@ -102,7 +102,6 @@ public static class RemoveCompetitionStage
 
         var kept = rules.Paths
             .Where(path => !path.Destination.StageId.Equals(removedId))
-            .Select(path => path.Copy())
             .ToArray();
         var removed = rules.Paths.Count - kept.Length;
         if (removed == 0)
@@ -129,7 +128,6 @@ public static class RemoveCompetitionStage
 
         var kept = rules.Paths
             .Where(path => !path.Destination.StageId.Equals(removedId))
-            .Select(path => path.Copy())
             .ToArray();
         var removed = rules.Paths.Count - kept.Length;
         if (removed == 0)

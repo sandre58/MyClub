@@ -148,7 +148,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 99),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,

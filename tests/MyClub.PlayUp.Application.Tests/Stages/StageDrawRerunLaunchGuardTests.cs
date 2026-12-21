@@ -70,7 +70,7 @@ public sealed class StageDrawRerunLaunchGuardTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
 

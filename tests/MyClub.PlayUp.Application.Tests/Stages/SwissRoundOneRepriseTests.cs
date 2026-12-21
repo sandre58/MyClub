@@ -353,7 +353,7 @@ public sealed class SwissRoundOneRepriseTests
                     1,
                     new QualificationSource(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(built.Stage.Id))
+                    PathDestination.ForPopulation(built.Stage.Id))
             ])),
             _clock);
         return built with { Stages = [source, built.Stage] };
@@ -371,7 +371,7 @@ public sealed class SwissRoundOneRepriseTests
                     1,
                     new QualificationSource(),
                     new QualificationSelection(SelectionMode.Range, 1, 4),
-                    QualificationDestination.ForPopulation(built.Stage.Id))
+                    PathDestination.ForPopulation(built.Stage.Id))
             ])),
             _clock);
         return built with { Stages = [source, built.Stage] };

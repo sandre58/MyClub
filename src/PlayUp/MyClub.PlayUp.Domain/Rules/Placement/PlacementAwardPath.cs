@@ -60,10 +60,4 @@ public sealed record PlacementAwardPath
     /// Gets the 1-based final competition rank awarded.
     /// </summary>
     public int Rank { get; }
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    /// <returns>A copy of this path.</returns>
-    public PlacementAwardPath Copy() => new(SourcePairKey, Outcome, Rank);
 }

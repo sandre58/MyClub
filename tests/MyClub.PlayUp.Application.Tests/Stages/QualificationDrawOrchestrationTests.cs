@@ -104,7 +104,7 @@ public sealed class QualificationDrawOrchestrationTests
             order,
             QualificationSource.Overall(),
             new QualificationSelection(mode, value),
-            QualificationDestination.ForPopulation(stageId));
+            PathDestination.ForPopulation(stageId));
 
     private static EntryId[] CreateEntries(int count) =>
         [.. Enumerable.Range(0, count).Select(_ => EntryId.New())];

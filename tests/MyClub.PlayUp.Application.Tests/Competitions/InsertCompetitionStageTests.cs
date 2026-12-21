@@ -193,12 +193,7 @@ public sealed class InsertCompetitionStageTests
         ReplaceStageQualificationRules.Execute(
             source,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Position,
-                    1,
-                    destination.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, destination.Id.Value)
             ],
             _clock,
             [source]);

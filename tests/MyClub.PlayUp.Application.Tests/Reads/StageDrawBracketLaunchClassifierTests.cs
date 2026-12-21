@@ -48,7 +48,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
 
@@ -103,7 +103,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
         sourceB.ReplaceQualificationRules(
@@ -113,7 +113,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
 

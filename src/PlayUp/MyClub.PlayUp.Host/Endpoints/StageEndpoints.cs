@@ -456,7 +456,7 @@ internal static class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageQualificationRulesAsync(new StageId(stageId), null, cancellationToken)
+                    .ReplaceStageQualificationIntentsAsync(new StageId(stageId), null, cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });

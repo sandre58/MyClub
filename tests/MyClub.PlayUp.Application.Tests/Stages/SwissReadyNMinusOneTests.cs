@@ -73,7 +73,7 @@ public sealed class SwissReadyNMinusOneTests
                 position,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Position, position),
-                QualificationDestination.ForPopulation(swiss.Id)))
+                PathDestination.ForPopulation(swiss.Id)))
             .ToArray();
         league.ReplaceQualificationRules(new QualificationRules(paths), _clock);
 

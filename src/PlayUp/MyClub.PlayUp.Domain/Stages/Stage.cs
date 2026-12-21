@@ -275,7 +275,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Creates a new stage in Draft status with an independent copy of the given stage regulation.
+    /// Creates a new stage in Draft status with the given stage regulation (immutable, shared by reference).
     /// Binding defaults to all-bound for classifying capacity when standing is present.
     /// </summary>
     public static Stage Create(
@@ -303,8 +303,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         Create(competitionId, name, regulation, defaultsBinding, StageId.New(), clock);
 
     /// <summary>
-    /// Creates a new stage in Draft status with an explicit identity and an independent copy of the given stage
-    /// regulation.
+    /// Creates a new stage in Draft status with an explicit identity and the given stage regulation.
     /// </summary>
     public static Stage Create(
         CompetitionId competitionId,
@@ -336,7 +335,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         ArgumentNullException.ThrowIfNull(defaultsBinding);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var stage = new Stage(id, competitionId, name, regulation.Copy(), defaultsBinding.Copy());
+        var stage = new Stage(id, competitionId, name, regulation, defaultsBinding);
         stage.Raise(new StageCreated(stage.Id, competitionId, name.Value, clock));
         return stage;
     }
@@ -400,7 +399,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         UnbindChangedMatchParts(Regulation.MatchRules, regulation.MatchRules);
         UnbindChangedStandingParts(Regulation.StandingRules, regulation.StandingRules);
 
-        Regulation = regulation.Copy();
+        Regulation = regulation;
         EnsureStandingRulesInvariant();
         Raise(new StageRegulationReplaced(Id, clock));
     }

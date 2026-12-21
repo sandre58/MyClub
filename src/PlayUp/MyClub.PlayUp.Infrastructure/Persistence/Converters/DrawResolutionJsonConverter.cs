@@ -31,7 +31,7 @@ public sealed class DrawResolutionJsonConverter : ValueConverter<DrawResolution,
     public static ValueComparer<DrawResolution> Comparer { get; } = new(
         static (left, right) => StructuralEquals(left, right),
         static resolution => StructuralHash(resolution),
-        static resolution => resolution.Copy());
+        static resolution => resolution);
 
     private static bool StructuralEquals(DrawResolution? left, DrawResolution? right) =>
         ReferenceEquals(left, right)

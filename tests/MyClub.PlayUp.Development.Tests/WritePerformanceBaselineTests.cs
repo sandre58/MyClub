@@ -128,7 +128,7 @@ public sealed class WritePerformanceBaselineTests(
         ApplicationFailureException? failure = null;
         try
         {
-            await executor.ReplaceStageQualificationRulesAsync(stageId, null);
+            await executor.ReplaceStageQualificationIntentsAsync(stageId, null);
         }
         catch (ApplicationFailureException ex)
         {

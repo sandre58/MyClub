@@ -35,7 +35,6 @@ public sealed partial class Stage
                     !(path.Destination.StageId.Equals(Id)
                       && path.Destination.SlotKey is not null
                       && string.Equals(path.Destination.SlotKey, key, StringComparison.Ordinal)))
-                .Select(static path => path.Copy())
                 .ToArray();
             if (kept.Length == rules.Paths.Count)
             {

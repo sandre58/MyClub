@@ -194,7 +194,7 @@ internal static class SwissSlotDestinationAuthoring
         && left.Outcome == right.Outcome
         && left.Destination.StageId.Equals(right.Destination.StageId);
 
-    private static bool SameQualificationDestination(QualificationDestination left, QualificationDestination right) =>
+    private static bool SameQualificationDestination(PathDestination left, PathDestination right) =>
         left.TargetsForm == right.TargetsForm
         && left.TargetsPopulation == right.TargetsPopulation
         && left.TargetsSlot == right.TargetsSlot
@@ -202,7 +202,7 @@ internal static class SwissSlotDestinationAuthoring
         && string.Equals(left.SlotKey, right.SlotKey, StringComparison.Ordinal)
         && Nullable.Equals(left.GroupId, right.GroupId);
 
-    private static bool SameProgressionDestination(ProgressionDestination left, ProgressionDestination right) =>
+    private static bool SameProgressionDestination(PathDestination left, PathDestination right) =>
         left.TargetsForm == right.TargetsForm
         && left.TargetsPopulation == right.TargetsPopulation
         && left.TargetsSlot == right.TargetsSlot

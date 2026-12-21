@@ -51,9 +51,6 @@ public static class RulesErrorCodes
     /// </summary>
     public const string DrawRulesInvalid = "Rules.DrawRulesInvalid";
 
-    /// <summary>
-    /// Gets the code when qualification rules are invalid.
-    /// </summary>
     /// <summary>A qualification destination targets the source stage.</summary>
     public const string QualificationSameStageDestination = "Rules.QualificationSameStageDestination";
 

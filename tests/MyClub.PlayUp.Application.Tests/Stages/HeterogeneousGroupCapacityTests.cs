@@ -188,7 +188,7 @@ public sealed class HeterogeneousGroupCapacityTests
                     1,
                     QualificationSource.FromGroup(small.Id),
                     new QualificationSelection(SelectionMode.Top, 4),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationGroupCapacityInvalid);
@@ -220,7 +220,7 @@ public sealed class HeterogeneousGroupCapacityTests
                     1,
                     QualificationSource.FromGroup(shrinking.Id),
                     new QualificationSelection(SelectionMode.Top, 4),
-                    QualificationDestination.ForPopulation(dest.Id))
+                    PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
         source.SetGroupCapacity(shrinking.Id, 3, 0);
@@ -329,7 +329,7 @@ public sealed class HeterogeneousGroupCapacityTests
                     1,
                     QualificationSource.FromGroup(source.Groups[0].Id),
                     new QualificationSelection(SelectionMode.Top, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id))
             ]),
             _clock);
 

@@ -494,7 +494,7 @@ public sealed class GroupReplaceBatchTests
                     1,
                     QualificationSource.FromGroup(source.Groups[0].Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForGroup(destination.Id, destination.Groups[0].Id))
+                    PathDestination.ForGroup(destination.Id, destination.Groups[0].Id))
             ]),
             _clock);
         return (competition, destination, source, ids);

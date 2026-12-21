@@ -30,7 +30,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -53,7 +53,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -78,7 +78,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(missing, "SF1-A"))
+                    new PathDestination(missing, "SF1-A"))
             ]),
             _clock,
             [source]);
@@ -99,7 +99,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -124,7 +124,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -149,7 +149,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -171,7 +171,7 @@ public sealed class StageCrossPhaseGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);

@@ -84,7 +84,7 @@ public sealed class BackfillResolutionProvenanceTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "SF1-A"))
+                    PathDestination.ForSlot(terminal.Id, "SF1-A"))
             ]),
             _clock);
         source.ReplaceProgressionRules(
@@ -93,7 +93,7 @@ public sealed class BackfillResolutionProvenanceTests
                 new ProgressionPath(
                     pairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(terminal.Id, "SF1-A"))
+                    PathDestination.ForSlot(terminal.Id, "SF1-A"))
             ]),
             _clock,
             [source, terminal]);
@@ -209,7 +209,7 @@ public sealed class BackfillResolutionProvenanceTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "Champ"))
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
 

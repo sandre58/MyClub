@@ -45,11 +45,11 @@ public sealed class B1M2VerticalSliceTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(phaseB.Id)),
+                    PathDestination.ForPopulation(phaseB.Id)),
                 new ProgressionPath(
                     "P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(phaseB.Id))
+                    PathDestination.ForPopulation(phaseB.Id))
             ]),
             _clock,
             [phaseA]);

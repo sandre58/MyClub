@@ -55,13 +55,13 @@ public sealed class DefaultsBinding : IEquatable<DefaultsBinding>
     public bool IsBound(HeritableRegulationPart part) => _bound.Contains(part);
 
     /// <summary>
-    /// Returns a copy with the part unbound (idempotent).
+    /// Returns a binding with the part unbound (idempotent).
     /// </summary>
     public DefaultsBinding Unbind(HeritableRegulationPart part)
     {
         if (!_bound.Contains(part))
         {
-            return Copy();
+            return this;
         }
 
         var next = new HashSet<HeritableRegulationPart>(_bound);
@@ -70,23 +70,18 @@ public sealed class DefaultsBinding : IEquatable<DefaultsBinding>
     }
 
     /// <summary>
-    /// Returns a copy with the part bound (idempotent).
+    /// Returns a binding with the part bound (idempotent).
     /// </summary>
     public DefaultsBinding Bind(HeritableRegulationPart part)
     {
         if (_bound.Contains(part))
         {
-            return Copy();
+            return this;
         }
 
         var next = new HashSet<HeritableRegulationPart>(_bound) { part };
         return new DefaultsBinding(next);
     }
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    public DefaultsBinding Copy() => new(_bound);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is DefaultsBinding other && Equals(other);

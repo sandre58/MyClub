@@ -421,7 +421,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
                 1,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Position, 1),
-                QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                PathDestination.ForSlot(target.Id, "SF1-A"))
         };
         if (reserveBothSlots)
         {
@@ -429,7 +429,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
                 2,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Position, 2),
-                QualificationDestination.ForSlot(target.Id, "SF1-B")));
+                PathDestination.ForSlot(target.Id, "SF1-B")));
         }
 
         source.ReplaceQualificationRules(new QualificationRules(paths), _clock);

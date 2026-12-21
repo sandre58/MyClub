@@ -356,7 +356,7 @@ public sealed class OverviewAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(StageId.New()))
+                    PathDestination.ForPopulation(StageId.New()))
             ]),
             _clock);
 
@@ -2252,7 +2252,7 @@ public sealed class OverviewAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);

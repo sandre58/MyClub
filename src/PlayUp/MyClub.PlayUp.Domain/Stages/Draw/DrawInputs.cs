@@ -45,8 +45,8 @@ public sealed record DrawInputs
         }
 
         _entries = [.. entries];
-        SeedMap = seedMap?.Copy();
-        PotMembership = potMembership?.Copy();
+        SeedMap = seedMap;
+        PotMembership = potMembership;
         _fixedSlots = fixedSlots is null ? [] : [.. fixedSlots];
         _fixedGroups = fixedGroups is null ? [] : [.. fixedGroups];
 
@@ -118,12 +118,6 @@ public sealed record DrawInputs
                 StageErrorCodes.DrawInputsInvalid);
         }
     }
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    public DrawInputs Copy() =>
-        new(_entries, SeedMap, PotMembership, _fixedSlots, _fixedGroups);
 
     private void ValidateMapsAgainstEntries()
     {

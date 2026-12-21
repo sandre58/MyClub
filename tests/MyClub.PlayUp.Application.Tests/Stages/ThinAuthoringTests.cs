@@ -83,7 +83,7 @@ public sealed class ThinAuthoringTests
     }
 
     [Fact]
-    public void ReplaceStageQualificationRules_authors_path_and_clears()
+    public void ReplaceStageQualificationIntents_authors_positions_and_clears()
     {
         var competition = CreateCompetition.Execute("Cup-Qualif", _clock);
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2, "Groups"), _clock);
@@ -93,23 +93,18 @@ public sealed class ThinAuthoringTests
         ReplaceStageQualificationRules.Execute(
             groups,
             [
-                new QualificationPathSpec(
-                    1,
-                    SelectionMode.Top,
-                    2,
-                    ko.Id.Value,
-                    RankingScope.Overall)
+                new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 2, ko.Id.Value)
             ],
             _clock,
             [groups, ko]);
 
         groups.Regulation.QualificationRules.Should().NotBeNull();
-        groups.Regulation.QualificationRules.Paths.Should().ContainSingle();
-        groups.Regulation.QualificationRules.Paths[0].Destination.StageId.Should().Be(ko.Id);
+        groups.Regulation.QualificationRules.Paths.Should().HaveCount(2);
+        groups.Regulation.QualificationRules.Paths.Should().OnlyContain(p => p.Destination.StageId.Equals(ko.Id));
 
         ReplaceStageQualificationRules.Execute(
             groups,
-            (IReadOnlyList<QualificationPathSpec>?)null,
+            (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             [groups, ko]);
         groups.Regulation.QualificationRules.Should().BeNull();

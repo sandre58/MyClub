@@ -34,7 +34,7 @@ public sealed class DrawInputsJsonConverter : ValueConverter<DrawInputs?, string
         static inputs => StructuralHash(inputs),
         static inputs => Snapshot(inputs));
 
-    private static DrawInputs? Snapshot(DrawInputs? inputs) => inputs?.Copy();
+    private static DrawInputs? Snapshot(DrawInputs? inputs) => inputs;
 
     private static bool StructuralEquals(DrawInputs? left, DrawInputs? right) =>
         ReferenceEquals(left, right) || (left is not null && right is not null &&

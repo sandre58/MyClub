@@ -138,7 +138,7 @@ public sealed class ResolutionFreshnessStructureEndpointTests(HostPostgresFixtur
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "Champ"))
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
         ApplyQualification.Execute(league, standing, [league, terminal], _clock);

@@ -57,7 +57,7 @@ public sealed class StageRegulationJsonConverterTests
                         order: 1,
                         QualificationSource.FromGroup(groupId),
                         new QualificationSelection(SelectionMode.Position, 1),
-                        QualificationDestination.ForPopulation(destinationStageId),
+                        PathDestination.ForPopulation(destinationStageId),
                         QualificationCondition.PointsAtLeast(6))
                 ]))
             .WithProgressionRules(
@@ -66,11 +66,11 @@ public sealed class StageRegulationJsonConverterTests
                     new ProgressionPath(
                         "P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForPopulation(progressionStageId)),
+                        PathDestination.ForPopulation(progressionStageId)),
                     new ProgressionPath(
                         "P1",
                         ProgressionOutcome.Loser,
-                        ProgressionDestination.ForPopulation(progressionStageId))
+                        PathDestination.ForPopulation(progressionStageId))
                 ]))
             .WithPlacementAwardRules(
                 new PlacementAwardRules(
@@ -129,7 +129,7 @@ public sealed class StageRegulationJsonConverterTests
                     new ProgressionPath(
                         "P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForPopulation(destinationStageId))
+                        PathDestination.ForPopulation(destinationStageId))
                 ]));
         var json = _converter.ConvertToProvider(seed).Should().BeOfType<string>().Subject
             .Replace("\"SourcePairKey\":\"P1\"", $"\"SourceFixtureId\":\"{fixtureId.Value}\"", StringComparison.Ordinal);

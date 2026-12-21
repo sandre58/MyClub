@@ -143,7 +143,7 @@ public sealed class DraftUnderRunningAuthoringTests
 
         ReplaceStageQualificationRules.Execute(
             finale,
-            (IReadOnlyList<QualificationPathSpec>?)null,
+            (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             [finale]);
         finale.Status.Should().Be(StageStatus.Draft);

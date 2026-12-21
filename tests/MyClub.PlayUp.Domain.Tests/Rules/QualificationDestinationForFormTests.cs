@@ -18,7 +18,7 @@ public sealed class QualificationDestinationForFormTests
     {
         var stageId = StageId.New();
 
-        var dest = QualificationDestination.ForForm(stageId);
+        var dest = PathDestination.ForForm(stageId);
 
         dest.TargetsForm.Should().BeTrue();
         dest.TargetsPopulation.Should().BeFalse();
@@ -33,7 +33,7 @@ public sealed class QualificationDestinationForFormTests
     [Fact]
     public void ForPopulation_is_not_form()
     {
-        var dest = QualificationDestination.ForPopulation(StageId.New());
+        var dest = PathDestination.ForPopulation(StageId.New());
 
         dest.TargetsPopulation.Should().BeTrue();
         dest.TargetsForm.Should().BeFalse();
@@ -43,7 +43,7 @@ public sealed class QualificationDestinationForFormTests
     [Fact]
     public void Constructor_rejects_form_with_slot()
     {
-        var act = () => new QualificationDestination(StageId.New(), "SF1-A", null, true);
+        var act = () => new PathDestination(StageId.New(), "SF1-A", null, true);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationDestinationInvalid);
     }
@@ -51,7 +51,7 @@ public sealed class QualificationDestinationForFormTests
     [Fact]
     public void Constructor_rejects_form_with_group()
     {
-        var act = () => new QualificationDestination(StageId.New(), null, GroupId.New(), true);
+        var act = () => new PathDestination(StageId.New(), null, GroupId.New(), true);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationDestinationInvalid);
     }
@@ -105,7 +105,7 @@ public sealed class QualificationDestinationForFormTests
         var paths = QualificationPathExpander.Materialize([intent], sourceGroupOrder);
 
         paths.Should().HaveCount(2);
-        paths.Should().OnlyContain(p => p.Destination.Equals(QualificationDestination.ForForm(destStage)));
+        paths.Should().OnlyContain(p => p.Destination.Equals(PathDestination.ForForm(destStage)));
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public sealed class QualificationDestinationForFormTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForForm(StageId.New()));
+            PathDestination.ForForm(StageId.New()));
 
         var intent = QualificationPathExpander.ToSingletonIntent(path);
 

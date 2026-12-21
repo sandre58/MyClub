@@ -174,8 +174,8 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         stage.Should().NotBeNull();
         return new TieFormatSnapshot(
             stage.Status,
-            stage.Regulation.TieFormat?.Copy(),
-            [.. stage.Rounds.Select(round => round.TieFormat?.Copy())]);
+            stage.Regulation.TieFormat,
+            [.. stage.Rounds.Select(round => round.TieFormat)]);
     }
 
     private static void AssertTieFormatSnapshotUnchanged(

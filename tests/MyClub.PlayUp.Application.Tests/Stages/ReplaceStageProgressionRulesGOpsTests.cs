@@ -178,8 +178,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         quarter.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id)),
-                new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id))
+                new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(final.Id)),
+                new ProgressionPath("P2", ProgressionOutcome.Winner, PathDestination.ForPopulation(final.Id))
             ]),
             _clock,
             [quarter]);

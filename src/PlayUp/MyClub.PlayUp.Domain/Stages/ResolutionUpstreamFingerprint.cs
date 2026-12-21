@@ -47,9 +47,7 @@ public static class ResolutionUpstreamFingerprint
     public static string ForProgressionOutcome(FixtureOutcome outcome, ProgressionOutcome pathOutcome)
     {
         ArgumentNullException.ThrowIfNull(outcome);
-        var selected = pathOutcome == ProgressionOutcome.Winner
-            ? outcome.WinnerEntryId
-            : outcome.LoserEntryId;
+        var selected = outcome.EntryFor(pathOutcome);
         return string.Create(
             CultureInfo.InvariantCulture,
             $"fx|{selected.Value:N}|W{outcome.WinnerEntryId.Value:N}|L{outcome.LoserEntryId.Value:N}");

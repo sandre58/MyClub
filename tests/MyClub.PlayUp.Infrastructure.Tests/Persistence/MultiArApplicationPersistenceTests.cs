@@ -123,12 +123,12 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
                         1,
                         QualificationSource.Overall(),
                         new QualificationSelection(SelectionMode.Position, 1),
-                        QualificationDestination.ForPopulation(terminal.Id)),
+                        PathDestination.ForPopulation(terminal.Id)),
                     new QualificationPath(
                         2,
                         QualificationSource.Overall(),
                         new QualificationSelection(SelectionMode.Position, 2),
-                        QualificationDestination.ForPopulation(terminal.Id))
+                        PathDestination.ForPopulation(terminal.Id))
                 ]),
                 _clock);
 
@@ -213,7 +213,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
                 [
                     new ProgressionPath("P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForPopulation(destination.Id))
+                        PathDestination.ForPopulation(destination.Id))
                 ]),
                 _clock,
                 [source]);

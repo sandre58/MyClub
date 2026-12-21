@@ -127,7 +127,7 @@ public sealed class PrepareStageTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -172,7 +172,7 @@ public sealed class PrepareStageTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -278,7 +278,7 @@ public sealed class PrepareStageTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -328,14 +328,14 @@ public sealed class PrepareStageTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(semi.Id, "SF1-B"))
+                    new PathDestination(semi.Id, "SF1-B"))
             ]),
             _clock,
             [source, semi]);
 
         act.Should().NotThrow();
         source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
-            .Which.Destination.Should().Be(new ProgressionDestination(semi.Id, "SF1-B"));
+            .Which.Destination.Should().Be(new PathDestination(semi.Id, "SF1-B"));
     }
 
     [Fact]
@@ -354,7 +354,7 @@ public sealed class PrepareStageTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(stage.Id))
+                    PathDestination.ForPopulation(stage.Id))
             ]),
             _clock,
             [stage]);
@@ -380,7 +380,7 @@ public sealed class PrepareStageTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(stage.Id, GroupId.New()))
+                    PathDestination.ForGroup(stage.Id, GroupId.New()))
             ]),
             _clock,
             [stage]);
@@ -405,7 +405,7 @@ public sealed class PrepareStageTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(groups.Id))
+                    PathDestination.ForPopulation(groups.Id))
             ]),
             _clock);
 
@@ -439,7 +439,7 @@ public sealed class PrepareStageTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(superFinalId))
+                    PathDestination.ForPopulation(superFinalId))
             ]),
             _clock,
             [final]);
@@ -469,7 +469,7 @@ public sealed class PrepareStageTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(ghostId))
+                    PathDestination.ForPopulation(ghostId))
             ]),
             _clock);
 
@@ -509,7 +509,7 @@ public sealed class PrepareStageTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(semi.Id))
+                    PathDestination.ForPopulation(semi.Id))
             ]),
             _clock,
             [source, semi]);
@@ -537,7 +537,7 @@ public sealed class PrepareStageTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(semi.Id))
+                    PathDestination.ForPopulation(semi.Id))
             ]),
             _clock);
 
@@ -564,7 +564,7 @@ public sealed class PrepareStageTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [source, downstream]);
@@ -593,7 +593,7 @@ public sealed class PrepareStageTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(downstream.Id, ghostGroup))
+                    PathDestination.ForGroup(downstream.Id, ghostGroup))
             ]),
             _clock,
             [source, downstream]);

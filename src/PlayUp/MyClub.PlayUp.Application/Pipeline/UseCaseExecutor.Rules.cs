@@ -126,28 +126,6 @@ public sealed partial class UseCaseExecutor
             cancellationToken).ConfigureAwait(false);
 
     /// <summary>
-    /// Replaces qualification rules on a stage from legacy path specs (null/empty clears).
-    /// A <see cref="StageStatus.Running"/> stage with no qualification Apply on its own graph
-    /// issues <see cref="ICompetitionRepository.CountStagesReadOnlyAsync"/> before the refusal.
-    /// That query belongs to this write path, not to Structure reads.
-    /// </summary>
-    public async Task ReplaceStageQualificationRulesAsync(
-        StageId stageId,
-        IReadOnlyList<QualificationPathSpec>? paths,
-        CancellationToken cancellationToken = default) =>
-        await ExecuteOnStageCompetitionAsync(
-            stageId,
-            async innerToken =>
-            {
-                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
-                var (competitionStages, stageMatches) =
-                    await LoadQualificationReplaceScopeAsync(stage, innerToken).ConfigureAwait(false);
-                ReplaceStageQualificationRules.Execute(stage, paths, clock, competitionStages, stageMatches);
-                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-            },
-            cancellationToken).ConfigureAwait(false);
-
-    /// <summary>
     /// Replaces qualification rules from authoring intents (null/empty clears).
     /// A <see cref="StageStatus.Running"/> stage with no qualification Apply on its own graph
     /// issues <see cref="ICompetitionRepository.CountStagesReadOnlyAsync"/> before the refusal.

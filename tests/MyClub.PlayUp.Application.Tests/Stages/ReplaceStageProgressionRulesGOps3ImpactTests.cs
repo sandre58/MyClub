@@ -301,8 +301,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         quarter.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id)),
-                new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(final.Id))
+                new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(final.Id)),
+                new ProgressionPath("P2", ProgressionOutcome.Winner, PathDestination.ForPopulation(final.Id))
             ]),
             _clock,
             [quarter]);
@@ -343,7 +343,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -381,7 +381,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);
@@ -433,7 +433,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
+                    PathDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
             _clock,
             [source, destination]);
@@ -464,7 +464,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "SF1-A"))
+                    PathDestination.ForSlot(destination.Id, "SF1-A"))
             ]),
             _clock,
             [source, destination]);

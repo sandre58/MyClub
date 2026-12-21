@@ -42,9 +42,4 @@ public sealed record PotMembership
     /// Gets the pot memberships.
     /// </summary>
     public IReadOnlyDictionary<EntryId, int> Pots => _pots;
-
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    public PotMembership Copy() => new(_pots);
 }

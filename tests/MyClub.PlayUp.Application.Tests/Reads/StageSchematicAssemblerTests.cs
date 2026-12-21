@@ -343,10 +343,10 @@ public sealed class StageSchematicAssemblerTests
             [
                 new ProgressionPath("P2",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(target.Id)),
+                    PathDestination.ForPopulation(target.Id)),
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(target.Id))
+                    PathDestination.ForPopulation(target.Id))
             ]),
             _clock,
             [source, target]);
@@ -487,7 +487,7 @@ public sealed class StageSchematicAssemblerTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(target.Id))
+                    PathDestination.ForPopulation(target.Id))
             ]),
             _clock);
 
@@ -623,7 +623,7 @@ public sealed class StageSchematicAssemblerTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(target.Id))
+                    PathDestination.ForPopulation(target.Id))
             ]),
             _clock,
             [source, target]);
@@ -668,7 +668,7 @@ public sealed class StageSchematicAssemblerTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "SF1-B"))
+                    PathDestination.ForSlot(destination.Id, "SF1-B"))
             ]),
             _clock,
             [source, destination]);
