@@ -189,18 +189,23 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Clears persisted cup shape metadata (structure rebuild).
+    /// Clears persisted cup shape metadata (structure rebuild). Draft only.
     /// </summary>
-    public void ClearCupShape() => CupShape = null;
+    public void ClearCupShape()
+    {
+        EnsureStructureMutable();
+        CupShape = null;
+    }
 
     /// <summary>
-    /// Appends canonical bracket pairs without structure mutability (Ready-safe add-only repair).
+    /// Appends canonical bracket pairs. Draft or Ready (operational authoring).
     /// Caller must supply pairs validated by <see cref="CupCanonicalBracketPairEnsurer"/>.
     /// </summary>
     /// <param name="pairs">Pairs to append; each key must be absent and slots must not already belong to a pair.</param>
     public void AppendCanonicalBracketPairs(IReadOnlyList<BracketPair> pairs)
     {
         ArgumentNullException.ThrowIfNull(pairs);
+        EnsureOperationalExitRulesMutable();
         if (pairs.Count == 0)
         {
             return;

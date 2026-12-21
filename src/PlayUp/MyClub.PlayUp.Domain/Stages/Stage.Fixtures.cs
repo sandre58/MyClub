@@ -241,35 +241,15 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Detaches a match identity from a fixture.
+    /// Detaches a match identity from a fixture. Draft only.
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
     /// <param name="matchId">The match identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void DetachMatch(FixtureId fixtureId, MatchId matchId, IClock clock) =>
-        DetachMatchInternal(fixtureId, matchId, clock, false);
-
-    /// <summary>
-    /// Detaches a match while adjusting materialization (Ready or Draft).
-    /// </summary>
-    public void DetachMatchForMatchProduction(FixtureId fixtureId, MatchId matchId, IClock clock) =>
-        DetachMatchInternal(fixtureId, matchId, clock, true);
-
-    private void DetachMatchInternal(
-        FixtureId fixtureId,
-        MatchId matchId,
-        IClock clock,
-        bool forMatchProduction)
+    public void DetachMatch(FixtureId fixtureId, MatchId matchId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (forMatchProduction)
-        {
-            EnsureMatchProductionRemoveAllowed();
-        }
-        else
-        {
-            EnsureStructureMutable();
-        }
+        EnsureStructureMutable();
 
         var fixture = GetFixture(fixtureId);
         if (!fixture.Contains(matchId))

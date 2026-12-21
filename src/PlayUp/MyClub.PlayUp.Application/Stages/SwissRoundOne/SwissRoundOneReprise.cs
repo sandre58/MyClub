@@ -392,7 +392,7 @@ public static class SwissRoundOneReprise
             return false;
         }
 
-        stage.InstallSwissEntryRound(teamCount, occupants, fixtureLinks);
+        stage.InstallSwissEntryRoundForExistingPhase(teamCount, occupants, fixtureLinks);
         return true;
     }
 

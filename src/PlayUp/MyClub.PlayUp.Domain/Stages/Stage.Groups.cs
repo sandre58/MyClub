@@ -157,7 +157,7 @@ public sealed partial class Stage
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null,
         bool appliedDrawExists = false)
     {
-        if (Status is not (StageStatus.Draft or StageStatus.Ready))
+        if (!Capabilities.CanEditOperationalAuthoring)
         {
             throw new DomainException(
                 $"Group capacity cannot be modified when status is '{Status}'.",
@@ -476,9 +476,9 @@ public sealed partial class Stage
             return StageErrorCodes.GroupAssignLockedByGroupMatches;
         }
 
-        if (FindOperationalExitRulesRefusal() is { } lifecycle)
+        if (!Capabilities.CanEditOperationalAuthoring)
         {
-            return lifecycle;
+            return StageErrorCodes.StructureLocked;
         }
 
         if (HasQualificationOrProgressionGroupPlacement(entryId))
@@ -501,10 +501,11 @@ public sealed partial class Stage
 
     /// <summary>
     /// Gets the lifecycle refusal for manual group placement, or <see langword="null" /> in Draft and Ready.
-    /// Does not mutate. This is the same check as operational exit-rules mutability.
+    /// Does not mutate. Same check as <see cref="StageCapabilities.CanEditOperationalAuthoring"/>.
     /// </summary>
     /// <returns><see cref="StageErrorCodes.StructureLocked"/>, or <see langword="null" />.</returns>
-    public string? FindManualPlacementLifecycleRefusal() => FindOperationalExitRulesRefusal();
+    public string? FindManualPlacementLifecycleRefusal() =>
+        Capabilities.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked;
 
     /// <summary>
     /// Gets the refusal of an empty seat when the entry that would be placed is not known.
@@ -525,9 +526,9 @@ public sealed partial class Stage
             return StageErrorCodes.GroupAssignLockedByGroupMatches;
         }
 
-        if (FindOperationalExitRulesRefusal() is { } lifecycle)
+        if (!Capabilities.CanEditOperationalAuthoring)
         {
-            return lifecycle;
+            return StageErrorCodes.StructureLocked;
         }
 
         var group = FindGroup(groupId);
@@ -564,9 +565,9 @@ public sealed partial class Stage
     /// <returns>The domain refusal code, or <see langword="null" />.</returns>
     public string? FindManualClearRefusal(GroupId groupId, EntryId entryId)
     {
-        if (FindOperationalExitRulesRefusal() is { } lifecycle)
+        if (!Capabilities.CanEditOperationalAuthoring)
         {
-            return lifecycle;
+            return StageErrorCodes.StructureLocked;
         }
 
         var group = FindGroup(groupId);
