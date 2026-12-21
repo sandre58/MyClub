@@ -313,4 +313,96 @@ public sealed class ProgressionRulesTests
         stage.ReplaceAffectationAuthoring(existing, _clock);
         return entryId;
     }
+
+    [Fact]
+    public void Equality_differs_when_only_intent_identity_changes()
+    {
+        // Arrange
+        var stage = CreateCupWithTwoPairs();
+        var destinationStageId = StageId.New();
+        var original = ProgressionRules.FromIntents(
+            [new ProgressionIntent(IntentId.New(), 1, stage.Rounds[0].Id, ProgressionOutcome.Winner, destinationStageId)],
+            stage.Rounds,
+            stage.BracketPairs);
+
+        // Act
+        var renamed = ProgressionRules.FromIntents(
+            [new ProgressionIntent(IntentId.New(), 1, stage.Rounds[0].Id, ProgressionOutcome.Winner, destinationStageId)],
+            stage.Rounds,
+            stage.BracketPairs);
+
+        // Assert
+        renamed.Paths.Should().Equal(original.Paths);
+        renamed.Should().NotBe(original);
+    }
+
+    [Fact]
+    public void Copy_equals_original_when_intents_carry_destination_lists()
+    {
+        // Arrange
+        var stage = CreateCupWithTwoPairs();
+        var rules = ProgressionRules.FromIntents(
+            [
+                new ProgressionIntent(
+                    IntentId.New(),
+                    1,
+                    stage.Rounds[0].Id,
+                    ProgressionOutcome.Winner,
+                    StageId.New(),
+                    destinationSlotKeys: ["SF1-A", "SF1-B"]),
+                new ProgressionIntent(
+                    IntentId.New(),
+                    2,
+                    stage.Rounds[0].Id,
+                    ProgressionOutcome.Loser,
+                    StageId.New(),
+                    destinationGroupIds: [GroupId.New(), GroupId.New()])
+            ],
+            stage.Rounds,
+            stage.BracketPairs);
+
+        // Act
+        var copy = rules.Copy();
+
+        // Assert
+        copy.Should().Be(rules);
+        copy.GetHashCode().Should().Be(rules.GetHashCode());
+        ReferenceEquals(copy.Intents[0].DestinationSlotKeys, rules.Intents[0].DestinationSlotKeys).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Intent_equality_compares_destination_lists_by_content()
+    {
+        // Arrange
+        var id = IntentId.New();
+        var roundId = RoundId.New();
+        var destinationStageId = StageId.New();
+        var groupA = GroupId.New();
+        var groupB = GroupId.New();
+
+        // Act
+        var left = new ProgressionIntent(
+            id, 1, roundId, ProgressionOutcome.Winner, destinationStageId, destinationGroupIds: [groupA, groupB]);
+        var same = new ProgressionIntent(
+            id, 1, roundId, ProgressionOutcome.Winner, destinationStageId, destinationGroupIds: [groupA, groupB]);
+        var swapped = new ProgressionIntent(
+            id, 1, roundId, ProgressionOutcome.Winner, destinationStageId, destinationGroupIds: [groupB, groupA]);
+
+        // Assert
+        left.Should().Be(same);
+        left.GetHashCode().Should().Be(same.GetHashCode());
+        left.Should().NotBe(swapped);
+    }
+
+    private Stage CreateCupWithTwoPairs()
+    {
+        var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        stage.AddRound("QF", _clock);
+        stage.AddSlot("KO-A");
+        stage.AddSlot("KO-B");
+        stage.AddSlot("KO-C");
+        stage.AddSlot("KO-D");
+        stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B"), new BracketPair("P2", "KO-C", "KO-D")]);
+        return stage;
+    }
 }
