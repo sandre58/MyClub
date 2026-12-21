@@ -113,6 +113,7 @@
     "RulesReplaceRequiresListOrClear": "Incomplete rules request: send the rules to save, or explicitly request clearing them.",
     "ScheduleApplyFailure": "Unable to apply the schedule.",
     "ScheduleGenerationFailure": "Unable to generate the schedule.",
+    "ScheduleGenerationLimitExceeded": "The schedule request exceeds the allowed limits (time step, duration, period or number of slots).",
     "SlotAssignmentStale": "The place has changed in the meantime. Reload, then try again.",
     "SlotEntryUniqueConflict": "This team already occupies another place in the phase. Refresh and try again.",
     "SlotFeedsInvalid": "Slot feeds are invalid.",
@@ -234,6 +235,7 @@
     "InvalidRequest": "The scheduling request is invalid.",
     "MatchContextInvalid": "The match context for scheduling is invalid.",
     "ResourceContextInvalid": "The venue or resource context is invalid.",
+    "SearchBudgetInvalid": "The schedule search budget is invalid.",
     "TimeWindowInvalid": "The time window is invalid."
   },
   "Stage": {
