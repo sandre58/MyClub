@@ -107,92 +107,9 @@ public sealed partial class Stage
                 StageErrorCodes.StructureLocked);
         }
 
-        EnsureSwissEntryRoundAccepts(teamCount);
-        var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToArray();
-        var pairedSlotKeys = slotKeys.Take(SwissEntryRound.PairCount(teamCount) * 2).ToArray();
-        var pairs = pairedSlotKeys.Length == 0
-            ? []
-            : BracketPair.CreateEntryRoundPairs(pairedSlotKeys);
-
-        if (occupants is not null)
-        {
-            var seen = new HashSet<EntryId>();
-            foreach (var (slotKey, entryId) in occupants)
-            {
-                if (!slotKeys.Contains(slotKey, StringComparer.Ordinal))
-                {
-                    throw StageErrors.SlotNotFound(slotKey);
-                }
-
-                if (!seen.Add(entryId))
-                {
-                    throw new DomainException(
-                        "An entry cannot occupy two Swiss cases.",
-                        StageErrorCodes.DuplicateEntry);
-                }
-            }
-        }
-
-        if (settings.TeamCount is null)
-        {
-            SwissSettings = new SwissSettings(settings.RoundCount, teamCount);
-        }
-
-        foreach (var slotKey in slotKeys)
-        {
-            var slot = FindSlot(slotKey);
-            if (slot is null)
-            {
-                slot = new Slot(slotKey);
-                _slots.Add(slot);
-                InvalidateLookupCaches();
-            }
-
-            if (occupants is null || !occupants.TryGetValue(slotKey, out var entryId))
-            {
-                continue;
-            }
-
-            if (slot.EntryId is null)
-            {
-                slot.SetEntry(entryId);
-                InvalidateLookupCaches();
-            }
-            else if (!slot.EntryId.Value.Equals(entryId))
-            {
-                throw new DomainException(
-                    "Swiss team count can only change by rebuilding the structure.",
-                    StageErrorCodes.StructureLocked);
-            }
-        }
-
-        if (_bracketPairs.Count == 0)
-        {
-            _bracketPairs.AddRange(pairs);
-        }
-
-        if (fixtureLinks is null)
-        {
-            return;
-        }
-
-        foreach (var link in fixtureLinks)
-        {
-            var fixture = GetFixture(link.FixtureId);
-            var pairKey = PairKey.Create(link.PairKey).Value;
-            if (fixture.BracketPairKey is null)
-            {
-                fixture.BindBracketPair(pairKey);
-            }
-            else if (!string.Equals(fixture.BracketPairKey, pairKey, StringComparison.Ordinal))
-            {
-                throw new DomainException(
-                    $"Fixture '{link.FixtureId}' is already bound to pair '{fixture.BracketPairKey}'.",
-                    StageErrorCodes.SwissSettingsInvalid);
-            }
-        }
-
-        InvalidateLookupCaches();
+        var plan = SwissEntryRoundMaterializer.Plan(teamCount);
+        EnsureSwissEntryRoundInstallAllowed(plan, occupants, fixtureLinks);
+        ApplySwissEntryRoundInstall(plan, settings, teamCount, occupants, fixtureLinks);
     }
 
     /// <summary>
@@ -409,17 +326,144 @@ public sealed partial class Stage
         }
     }
 
+    private void EnsureSwissEntryRoundInstallAllowed(
+        SwissEntryRoundTopology plan,
+        IReadOnlyDictionary<string, EntryId>? occupants,
+        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
+    {
+        EnsureSwissEntryRoundAccepts(plan.SlotKeys, plan.BracketPairs);
+
+        if (occupants is not null)
+        {
+            var seen = new HashSet<EntryId>();
+            foreach (var (slotKey, entryId) in occupants)
+            {
+                if (!plan.SlotKeys.Contains(slotKey, StringComparer.Ordinal))
+                {
+                    throw StageErrors.SlotNotFound(slotKey);
+                }
+
+                if (!seen.Add(entryId))
+                {
+                    throw new DomainException(
+                        "An entry cannot occupy two Swiss cases.",
+                        StageErrorCodes.DuplicateEntry);
+                }
+
+                if (FindSlot(slotKey)?.EntryId is { } existing && !existing.Equals(entryId))
+                {
+                    throw new DomainException(
+                        $"Slot '{slotKey}' is occupied by '{existing}' and cannot receive '{entryId}'.",
+                        StageErrorCodes.SlotFeedConflict);
+                }
+            }
+        }
+
+        if (fixtureLinks is null)
+        {
+            return;
+        }
+
+        foreach (var link in fixtureLinks)
+        {
+            var fixture = GetFixture(link.FixtureId);
+            var pairKey = PairKey.Create(link.PairKey).Value;
+            if (fixture.BracketPairKey is not null
+                && !string.Equals(fixture.BracketPairKey, pairKey, StringComparison.Ordinal))
+            {
+                throw new DomainException(
+                    $"Fixture '{link.FixtureId}' is already bound to pair '{fixture.BracketPairKey}'.",
+                    StageErrorCodes.SwissSettingsInvalid);
+            }
+        }
+    }
+
+    private void ApplySwissEntryRoundInstall(
+        SwissEntryRoundTopology plan,
+        SwissSettings settings,
+        int teamCount,
+        IReadOnlyDictionary<string, EntryId>? occupants,
+        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
+    {
+        if (settings.TeamCount is null)
+        {
+            SwissSettings = new SwissSettings(settings.RoundCount, teamCount);
+        }
+
+        var structureMutated = false;
+        foreach (var slotKey in plan.SlotKeys)
+        {
+            var slot = FindSlot(slotKey);
+            if (slot is null)
+            {
+                slot = new Slot(slotKey);
+                _slots.Add(slot);
+                structureMutated = true;
+            }
+
+            if (occupants is null || !occupants.TryGetValue(slotKey, out var entryId))
+            {
+                continue;
+            }
+
+            if (slot.EntryId is null || !slot.EntryId.Value.Equals(entryId))
+            {
+                slot.SetEntry(entryId);
+                structureMutated = true;
+            }
+        }
+
+        if (_bracketPairs.Count == 0)
+        {
+            _bracketPairs.AddRange(plan.BracketPairs);
+            structureMutated = true;
+        }
+
+        if (fixtureLinks is not null)
+        {
+            foreach (var link in fixtureLinks)
+            {
+                var fixture = GetFixture(link.FixtureId);
+                var pairKey = PairKey.Create(link.PairKey).Value;
+                if (fixture.BracketPairKey is null)
+                {
+                    fixture.BindBracketPair(pairKey);
+                    structureMutated = true;
+                }
+            }
+        }
+
+        if (structureMutated)
+        {
+            InvalidateLookupCaches();
+        }
+    }
+
     private void EnsureSwissEntryRoundAccepts(int teamCount)
     {
-        var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToHashSet(StringComparer.Ordinal);
-        if (_slots.Any(slot => !slotKeys.Contains(slot.SlotKey)))
+        var slotKeys = Enumerable.Range(1, teamCount).Select(SwissEntryRound.SlotKey).ToArray();
+        var expectedPairs = _bracketPairs.Count == 0
+            ? BracketPair.CreateEntryRoundPairs(
+                Enumerable.Range(1, SwissEntryRound.PairCount(teamCount) * 2)
+                    .Select(SwissEntryRound.SlotKey)
+                    .ToArray())
+            : _bracketPairs;
+        EnsureSwissEntryRoundAccepts(slotKeys, expectedPairs);
+    }
+
+    private void EnsureSwissEntryRoundAccepts(
+        IReadOnlyList<string> slotKeys,
+        IReadOnlyList<BracketPair> expectedWhenEmpty)
+    {
+        var slotKeySet = slotKeys.ToHashSet(StringComparer.Ordinal);
+        if (_slots.Any(slot => !slotKeySet.Contains(slot.SlotKey)))
         {
             throw new DomainException(
                 "Swiss entry-round cases cannot be built while other slots exist.",
                 StageErrorCodes.InvalidComposition);
         }
 
-        var pairCount = SwissEntryRound.PairCount(teamCount);
+        var pairCount = slotKeys.Count / 2;
         if (_bracketPairs.Count == 0)
         {
             return;
@@ -432,12 +476,10 @@ public sealed partial class Stage
                 StageErrorCodes.InvalidComposition);
         }
 
-        var paired = Enumerable.Range(1, pairCount * 2).Select(SwissEntryRound.SlotKey).ToArray();
-        var expected = BracketPair.CreateEntryRoundPairs(paired);
-        for (var index = 0; index < expected.Count; index++)
+        for (var index = 0; index < expectedWhenEmpty.Count; index++)
         {
             var actual = _bracketPairs[index];
-            var pair = expected[index];
+            var pair = expectedWhenEmpty[index];
             if (!string.Equals(actual.PairKey, pair.PairKey, StringComparison.Ordinal)
                 || !string.Equals(actual.SlotAKey, pair.SlotAKey, StringComparison.Ordinal)
                 || !string.Equals(actual.SlotBKey, pair.SlotBKey, StringComparison.Ordinal))

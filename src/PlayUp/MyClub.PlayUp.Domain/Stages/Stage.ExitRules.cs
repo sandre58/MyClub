@@ -121,66 +121,66 @@ public sealed partial class Stage
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
-
-        if (progressionRules is not null)
-        {
-            foreach (var path in progressionRules.Paths)
-            {
-                EnsureStructuralConfrontationSource(path.SourcePairKey);
-                EnsureProgressionThirdPlaceExitForbidden(path.SourcePairKey);
-                EnsureWinnerPathOnChampionshipTerminal(path);
-
-                if (path.Destination.StageId.Equals(Id))
-                {
-                    throw new DomainException(
-                        "Progression destination cannot target the source stage.",
-                        RulesErrorCodes.ProgressionSameStageDestination);
-                }
-            }
-
-            validateCrossStageSlotDestinations(progressionRules, competitionStages);
-        }
-
+        EnsureProgressionRulesReplacementAllowed(progressionRules, competitionStages);
         SyncCrossPhaseProgressionRegistrations(progressionRules, competitionStages);
 
         Regulation = Regulation.WithProgressionRules(progressionRules);
         Raise(new StageRegulationReplaced(Id, clock));
-        return;
+    }
 
-        void validateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage> stages)
+    internal void EnsureProgressionRulesReplacementAllowed(
+        ProgressionRules? progressionRules,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
+        if (progressionRules is null)
         {
-            foreach (var path in rules.Paths)
+            return;
+        }
+
+        foreach (var path in progressionRules.Paths)
+        {
+            EnsureStructuralConfrontationSource(path.SourcePairKey);
+            EnsureProgressionThirdPlaceExitForbidden(path.SourcePairKey);
+            EnsureWinnerPathOnChampionshipTerminal(path);
+
+            if (path.Destination.StageId.Equals(Id))
             {
-                var destination = path.Destination;
-                if (destination.SlotKey is null)
-                {
-                    continue;
-                }
-
-                var destinationStage = stages.FirstOrDefault(s => s.Id.Equals(destination.StageId));
-                if (destinationStage is null)
-                {
-                    throw new DomainException(
-                        $"Stage '{destination.StageId}' was not found in the competition context.",
-                        StageErrorCodes.DestinationStageNotFound);
-                }
-
-                var slotKey = SlotKey.Create(destination.SlotKey).Value;
-                if (destinationStage.FindSlot(slotKey) is null)
-                {
-                    throw StageErrors.SlotNotFound(slotKey);
-                }
-
-                if (destinationStage.DirectAssignments.Any(a =>
-                        string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
-                {
-                    throw new DomainException(
-                        $"Slot '{slotKey}' already has a direct assignment.",
-                        StageErrorCodes.SlotFeedConflict);
-                }
-
-                destinationStage.EnsurePlaceableSlotTarget(slotKey);
+                throw new DomainException(
+                    "Progression destination cannot target the source stage.",
+                    RulesErrorCodes.ProgressionSameStageDestination);
             }
+        }
+
+        foreach (var path in progressionRules.Paths)
+        {
+            var destination = path.Destination;
+            if (destination.SlotKey is null)
+            {
+                continue;
+            }
+
+            var destinationStage = competitionStages.FirstOrDefault(s => s.Id.Equals(destination.StageId))
+                                   ?? throw new DomainException(
+                                       $"Stage '{destination.StageId}' was not found in the competition context.",
+                                       StageErrorCodes.DestinationStageNotFound);
+
+            var slotKey = SlotKey.Create(destination.SlotKey).Value;
+            if (destinationStage.FindSlot(slotKey) is null)
+            {
+                throw StageErrors.SlotNotFound(slotKey);
+            }
+
+            if (destinationStage.DirectAssignments.Any(a =>
+                    string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
+            {
+                throw new DomainException(
+                    $"Slot '{slotKey}' already has a direct assignment.",
+                    StageErrorCodes.SlotFeedConflict);
+            }
+
+            destinationStage.EnsurePlaceableSlotTarget(slotKey);
         }
     }
 
