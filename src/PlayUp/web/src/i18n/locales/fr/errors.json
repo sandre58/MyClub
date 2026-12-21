@@ -114,6 +114,7 @@
     "ScheduleApplyFailure": "Impossible d’appliquer le calendrier.",
     "ScheduleGenerationFailure": "Impossible de générer le calendrier.",
     "ScheduleGenerationLimitExceeded": "La demande de calendrier dépasse les limites autorisées (pas de temps, durée, période ou volume de créneaux).",
+    "ScheduleRequestDuplicateId": "La demande de calendrier répète un identifiant de rencontre ou de ressource.",
     "SlotAssignmentStale": "La place a changé entre-temps. Rechargez puis réessayez.",
     "SlotEntryUniqueConflict": "Cette équipe occupe déjà une autre place de la phase. Actualisez et réessayez.",
     "SlotFeedsInvalid": "Les alimentations d’emplacements sont invalides.",

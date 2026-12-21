@@ -1278,6 +1278,10 @@ Proposes placements without saving them. **Clients should treat `outcome` as the
   - `subjects` — GUID strings of the match or resource ids the error refers to, in the order given in the table. Empty when the error is about the whole request. The table states which kind of id each subject is.
   - An invalid horizon (start after end) is rejected when the horizon is built, as `Scheduling.HorizonInvalid`, and never reaches this response.
 
+Repeated ids are rejected before any load as **400** `Application.ScheduleRequestDuplicateId` (a `ProblemDetails` error, not a 200 `InvalidRequest`). This covers a repeated id in `resourceIds`, and a repeated id in a non-empty `targetMatchIds`. `extensions.reasons` lists one entry per repeated id. The check runs before the stage lookup, so a request with duplicates and an unknown stage returns **400**, not **404**.
+
+The `Scheduling.DuplicateTargetMatch` and `Scheduling.DuplicateResourceContext` codes below are no longer produced by this endpoint for those inputs. They remain as domain codes for callers of the domain generator.
+
 | Code | Meaning | Subjects |
 | :--- | :--- | :--- |
 | `Scheduling.DuplicateMatchContext` | Match contexts share a match id. | duplicated match ids |
