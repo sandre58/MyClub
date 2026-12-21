@@ -195,6 +195,78 @@ public sealed class MatchDeclaredParticipationsTests
         match.DeclaredParticipations.Should().OnlyContain(p => p.JerseyNumber == null);
     }
 
+    [Fact]
+    public void Changing_starter_to_bench_is_refused_when_recorded_substitution_needs_them_on_field()
+    {
+        var match = CreateFinishedWithoutLive();
+        var starterA = MemberId.New();
+        var benchB = MemberId.New();
+        match.AddDeclaredParticipation(starterA, Side.Home, CompositionStatus.Starter, _clock);
+        match.AddDeclaredParticipation(benchB, Side.Home, CompositionStatus.Bench, _clock);
+        match.RecordSubstitution(starterA, benchB, Side.Home, _clock);
+        match.ClearDomainEvents();
+
+        var act = () => match.ChangeDeclaredParticipationCompositionStatus(starterA, CompositionStatus.Bench, _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.SubstitutionPresenceInvalid);
+        match.DeclaredParticipations.Single(p => p.Id.Equals(starterA)).CompositionStatus.Should().Be(CompositionStatus.Starter);
+        match.DomainEvents.OfType<MatchDeclaredParticipationCompositionStatusChanged>().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Changing_bench_to_starter_is_refused_when_recorded_substitution_brings_them_in()
+    {
+        var match = CreateFinishedWithoutLive();
+        var starterA = MemberId.New();
+        var benchB = MemberId.New();
+        match.AddDeclaredParticipation(starterA, Side.Home, CompositionStatus.Starter, _clock);
+        match.AddDeclaredParticipation(benchB, Side.Home, CompositionStatus.Bench, _clock);
+        match.RecordSubstitution(starterA, benchB, Side.Home, _clock);
+        match.ClearDomainEvents();
+
+        var act = () => match.ChangeDeclaredParticipationCompositionStatus(benchB, CompositionStatus.Starter, _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.SubstitutionPresenceInvalid);
+        match.DeclaredParticipations.Single(p => p.Id.Equals(benchB)).CompositionStatus.Should().Be(CompositionStatus.Bench);
+        match.DomainEvents.OfType<MatchDeclaredParticipationCompositionStatusChanged>().Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Changing_to_the_same_composition_status_is_a_no_op_without_event()
+    {
+        var match = CreateMatch();
+        var memberId = MemberId.New();
+        match.AddDeclaredParticipation(memberId, Side.Home, CompositionStatus.Starter, _clock);
+        match.ClearDomainEvents();
+
+        match.ChangeDeclaredParticipationCompositionStatus(memberId, CompositionStatus.Starter, _clock);
+
+        match.DeclaredParticipations.Single().CompositionStatus.Should().Be(CompositionStatus.Starter);
+        match.DomainEvents.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Rejects_negative_jersey_number_on_add_and_on_set()
+    {
+        var match = CreateMatch();
+        var memberId = MemberId.New();
+
+        var add = () => match.AddDeclaredParticipation(memberId, Side.Home, CompositionStatus.Starter, _clock, -1);
+        add.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.InvalidJerseyNumber);
+
+        match.AddDeclaredParticipation(memberId, Side.Home, CompositionStatus.Starter, _clock, 8);
+        var set = () => match.SetDeclaredParticipationJerseyNumber(memberId, -5, _clock);
+        set.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.InvalidJerseyNumber);
+        match.DeclaredParticipations.Single().JerseyNumber.Should().Be(8);
+    }
+
     private Match CreateMatch() =>
         Match.Create(_competitionId, _stageId, _home, _away, _clock);
+
+    private Match CreateFinishedWithoutLive()
+    {
+        var match = CreateMatch();
+        match.Finish(new MatchResult(ResultType.Played, new Score(0, 0)), _clock);
+        return match;
+    }
 }
