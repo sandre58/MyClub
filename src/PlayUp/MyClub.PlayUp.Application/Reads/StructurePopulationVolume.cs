@@ -87,7 +87,7 @@ public static class StructurePopulationVolume
 
         return stage.Slots.Count > 0
             ? stage.PlaceableSlotCount
-            : stage.Groups.Count > 0 && stage.PlacesPerGroup is { } placesPerGroup ? stage.Groups.Count * placesPerGroup : null;
+            : stage.Groups.Count > 0 ? stage.TotalGroupCapacity : null;
     }
 
     /// <summary>
@@ -181,8 +181,13 @@ public static class StructurePopulationVolume
         }
 
         if (kind != StructureFormatKind.Groups && hub.GroupCount <= 0) return null;
+        if (hub.GroupCapacities is { Count: > 0 })
+        {
+            return hub.GroupCapacities.Sum();
+        }
+
         var groups = hub.GroupCount;
-        var perGroup = hub.PlacesPerGroup ?? hub.NumberOfPots;
+        var perGroup = hub.NumberOfPots;
         return groups > 0 && perGroup is >= 2 ? groups * perGroup.Value : null;
     }
 

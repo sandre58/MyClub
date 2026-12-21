@@ -17,6 +17,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="Position">Before | After (case-insensitive).</param>
 /// <param name="GroupCount">Groups format group count (≥ 2).</param>
 /// <param name="ParticipantsPerGroup">Groups places per group (≥ 2) — capacity, not population.</param>
+/// <param name="GroupCapacities">Per-group capacities (≥ 2 each). When set, length is the group count.</param>
 /// <param name="BracketSize">Cup bracket size (power of two, 2–64).</param>
 /// <param name="FirstRoundConfrontations">Cup tree first-round confrontations (1–128).</param>
 /// <param name="RoundCount">Cup tree competitive round count.</param>
@@ -31,6 +32,7 @@ public sealed record InsertCompetitionStageRequest(
     string Position,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
+    int[]? GroupCapacities = null,
     int? BracketSize = null,
     int? FirstRoundConfrontations = null,
     int? RoundCount = null,

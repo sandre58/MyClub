@@ -16,13 +16,13 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261215083852_AddSwissTeamCount";
+    public override string LastMigrationId => "20261219164951_MoveGroupCapacityToGroups";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -212,6 +212,10 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uuid")
                     .HasColumnName("id");
 
+                b.Property<int>("Capacity")
+                    .HasColumnType("integer")
+                    .HasColumnName("capacity");
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -230,7 +234,10 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("stage_id");
 
-                b.ToTable("groups");
+                b.ToTable("groups", t =>
+                    {
+                        t.HasCheckConstraint("CK_groups_capacity", "capacity >= 2");
+                    });
             });
 
         modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.Matchday", b =>
@@ -393,10 +400,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)")
                     .HasColumnName("name");
-
-                b.Property<int?>("PlacesPerGroup")
-                    .HasColumnType("integer")
-                    .HasColumnName("places_per_group");
 
                 b.Property<string>("Regulation")
                     .IsRequired()

@@ -163,19 +163,28 @@ internal static class StructureMaterializeAssembler
 
     private static int CountGroupsProspectiveConfrontations(Stage stage)
     {
-        if (stage.Groups.Count == 0 || stage.PlacesPerGroup is not { } placesPerGroup || placesPerGroup < 2)
+        if (stage.Groups.Count == 0)
         {
             return 0;
         }
 
-        List<EntryId> placeholder =
-        [
-            .. Enumerable.Range(0, placesPerGroup).Select(_ => EntryId.New())
-        ];
-        var pairsPerGroup = MaterializeMatches.BuildRoundRobinRounds(placeholder, stage.MatchGenerationFormat)
-            .Sum(round => round.Count)
-;
-        return pairsPerGroup * stage.Groups.Count;
+        var total = 0;
+        foreach (var group in stage.Groups)
+        {
+            if (group.Capacity < 2)
+            {
+                return 0;
+            }
+
+            List<EntryId> placeholder =
+            [
+                .. Enumerable.Range(0, group.Capacity).Select(_ => EntryId.New())
+            ];
+            total += MaterializeMatches.BuildRoundRobinRounds(placeholder, stage.MatchGenerationFormat)
+                .Sum(round => round.Count);
+        }
+
+        return total;
     }
 
     private static StructureMaterializeDto AssembleCup(

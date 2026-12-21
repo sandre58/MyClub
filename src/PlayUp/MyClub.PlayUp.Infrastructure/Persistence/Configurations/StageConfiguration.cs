@@ -77,10 +77,8 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .IsRequired(false)
             .UsePropertyAccessMode(PropertyAccessMode.Property);
 
-        builder.Property(stage => stage.PlacesPerGroup)
-            .HasColumnName("places_per_group")
-            .IsRequired(false)
-            .UsePropertyAccessMode(PropertyAccessMode.Property);
+        builder.Ignore(stage => stage.UniformGroupCapacity);
+        builder.Ignore(stage => stage.TotalGroupCapacity);
 
         builder.Property(stage => stage.Regulation)
             .HasColumnName("stage_regulation")

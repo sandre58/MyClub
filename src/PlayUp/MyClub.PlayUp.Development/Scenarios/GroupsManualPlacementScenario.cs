@@ -23,7 +23,7 @@ public sealed class GroupsManualPlacementScenario : IScenario
 
     /// <inheritdoc />
     public string Description =>
-        "Two pools of four: empty manual grid, pot rules with an empty grid, and a Ready pool that already has a match.";
+        "Empty manual grid, pot rules with an empty grid, and a Ready heterogeneous pool (3 and 4) that already has a match.";
 
     /// <inheritdoc />
     public ScenarioCategory Category => ScenarioCategory.Construction;

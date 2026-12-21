@@ -223,7 +223,7 @@ public sealed class ManualGroupSeatProjectionTests
             StructureIntent.Groups(2, 4),
             _clock,
             []).Stage;
-        stage.SetPlacesPerGroup(null);
+        stage.SetPlacesPerGroup(5);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         foreach (var id in ids)
         {
@@ -241,7 +241,7 @@ public sealed class ManualGroupSeatProjectionTests
         ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, ids[4]);
         stage.Groups[0].EntryIds.Should().NotContain(ids[4]);
 
-        stage.SetPlacesPerGroup(null);
+        stage.SetPlacesPerGroup(5);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[4]);
         stage.SetPlacesPerGroup(4);
         var match = Attach(competition, stage, ids[0], ids[1]);

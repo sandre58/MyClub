@@ -68,6 +68,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
             var migrator = context.Database.GetService<IMigrator>()!;
             await migrator.MigrateAsync(TargetMigration).ConfigureAwait(false);
+            await context.Database.MigrateAsync().ConfigureAwait(false);
 
             var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
@@ -114,6 +115,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
             var migrator = context.Database.GetService<IMigrator>()!;
             await migrator.MigrateAsync(TargetMigration).ConfigureAwait(false);
+            await context.Database.MigrateAsync().ConfigureAwait(false);
 
             (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE kind = 2")).Should().Be(0);
             (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE kind = 0")).Should().Be(1);

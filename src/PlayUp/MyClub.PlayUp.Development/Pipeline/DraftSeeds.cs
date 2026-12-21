@@ -40,6 +40,22 @@ internal static class DraftSeeds
         await seed.UseRandomDrawRulesAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Groups 3×[6,4,3] (13 teams): full composition, empty groups, six degressive pots.
+    /// Association labels in entry names hint shared pools for manual QA.
+    /// </summary>
+    public static async Task BuildGroupsHeterogeneousDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
+    {
+        var seed = await CompetitionSeed.CreateAsync(context, "Groupes hétérogènes — pré-tirage", cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AddNamedTeamsAsync(HeterogeneousDraftTeamNames(), cancellationToken).ConfigureAwait(false);
+        await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups([6, 4, 3], "Phase de groupes"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
+        await seed.UsePotDrawRulesAsync(6, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>Groups 4×4: full composition, empty groups, draw rules with 4 pots.</summary>
     public static async Task BuildGroupsDrawPendingAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
@@ -56,8 +72,8 @@ internal static class DraftSeeds
 
     /// <summary>
     /// Three group competitions for the manual placement screen: empty groups, pot rules with empty
-    /// groups, and a Ready stage with matches: three teams in group A (one empty seat), four in group B.
-    /// The product materializes groups only when each has at least two teams.
+    /// groups, and a Ready stage with matches on a full heterogeneous grid (3 and 4).
+    /// Materialize requires every group to hold exactly its declared capacity.
     /// </summary>
     public static async Task BuildGroupsManualPlacementAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
@@ -68,7 +84,13 @@ internal static class DraftSeeds
         await draw.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await draw.UsePotDrawRulesAsync(4, cancellationToken).ConfigureAwait(false);
 
-        var match = await GroupsTwoByFourAsync(context, "Placement groupes — match", cancellationToken).ConfigureAwait(false);
+        var match = await DraftAsync(
+                context,
+                "Placement groupes — match",
+                8,
+                StructureIntent.Groups([3, 4], "Phase de groupes"),
+                cancellationToken)
+            .ConfigureAwait(false);
         await match.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await match.PlaceInGroupAsync(0, ..3, cancellationToken).ConfigureAwait(false);
         await match.PlaceInGroupAsync(1, 3..7, cancellationToken).ConfigureAwait(false);
@@ -177,6 +199,23 @@ internal static class DraftSeeds
 
     private static Task<CompetitionSeed> GroupsTwoByFourAsync(ScenarioContext context, string name, CancellationToken cancellationToken) =>
         DraftAsync(context, name, 8, StructureIntent.Groups(2, 4, "Phase de groupes"), cancellationToken);
+
+    private static string[] HeterogeneousDraftTeamNames() =>
+    [
+        "Asso Est — Nord 1",
+        "Asso Est — Nord 2",
+        "Asso Est — Nord 3",
+        "Asso Ouest — Mer 1",
+        "Asso Ouest — Mer 2",
+        "Asso Ouest — Mer 3",
+        "Asso Sud — Plaine 1",
+        "Asso Sud — Plaine 2",
+        "Asso Sud — Plaine 3",
+        "Asso Centre — Haut 1",
+        "Asso Centre — Haut 2",
+        "Asso Libre — A",
+        "Asso Libre — B"
+    ];
 
     /// <summary>Create → teams → rosters → configure the primary stage. Nothing assigned.</summary>
     private static async Task<CompetitionSeed> DraftAsync(

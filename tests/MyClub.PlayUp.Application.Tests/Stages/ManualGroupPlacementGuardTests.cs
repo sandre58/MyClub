@@ -201,7 +201,9 @@ public sealed class ManualGroupPlacementGuardTests
     [Fact]
     public void After_apply_an_undrawn_entry_can_be_placed_and_cleared_in_a_group_that_is_not_full()
     {
-        var (competition, stage) = DrawnGroups(places: 4, drawnEntries: 4);
+        var (competition, stage) = DrawnGroups(places: 4, drawnEntries: 8, pinFirstEntry: true);
+        var pinned = stage.Draws.Single(draw => draw.Status == DrawStatus.Published).Inputs!.FixedGroups[0];
+        ClearEntryFromGroup.Execute(stage, competition, pinned.GroupId, pinned.EntryId);
         var extra = AddEntry.Execute(competition, "Extra", _clock).Id;
         stage.ReplaceAffectationAuthoring(
             [.. stage.CompositionEntries.Select(entry => entry.EntryId), extra],
@@ -210,12 +212,12 @@ public sealed class ManualGroupPlacementGuardTests
         AssignEntryToGroup.Execute(
             stage,
             competition,
-            stage.Groups[0].Id,
+            pinned.GroupId,
             extra,
             [stage]);
-        stage.Groups[0].EntryIds.Should().Contain(extra);
-        ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, extra);
-        stage.Groups[0].EntryIds.Should().NotContain(extra);
+        stage.GetGroup(pinned.GroupId).EntryIds.Should().Contain(extra);
+        ClearEntryFromGroup.Execute(stage, competition, pinned.GroupId, extra);
+        stage.GetGroup(pinned.GroupId).EntryIds.Should().NotContain(extra);
     }
 
     [Fact]
@@ -356,7 +358,10 @@ public sealed class ManualGroupPlacementGuardTests
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
     }
 
-    private (Competition Competition, Stage Stage) DrawnGroups(int places, int drawnEntries)
+    private (Competition Competition, Stage Stage) DrawnGroups(
+        int places,
+        int drawnEntries,
+        bool pinFirstEntry = false)
     {
         var competition = CreateCompetition.Execute($"Drawn-{places}", _clock);
         var ids = Enumerable.Range(0, drawnEntries)
@@ -370,9 +375,14 @@ public sealed class ManualGroupPlacementGuardTests
             []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
-            new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
+            new DrawRules(DrawMode.Random, potRules: new PotRules(places)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
+        if (pinFirstEntry)
+        {
+            stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
+        }
+
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,

@@ -97,6 +97,7 @@ let swissFiveTeamFixtureCompetitionId: string | null = null;
 type StructureWire = {
   format: { primaryStageId?: string | null };
   participants: { entries: { entryId: string }[] };
+  stages?: { stageId: string; name?: string }[];
 };
 
 async function findCompetitionByName(
@@ -2100,4 +2101,156 @@ export async function playSourceAndApplyQualification(
     awayGoals: winnerAtHome ? 0 : 2,
   });
   await sendOk(request, 'POST', `/stages/${sourceId}/qualification/apply`);
+}
+
+const HETEROGENEOUS_GROUPS_E2E_NAME =
+  'E2E — Groups heterogeneous [3, 5] (Host API)';
+
+async function resetHeterogeneousGroupEntries(
+  request: APIRequestContext,
+  stageId: string,
+): Promise<void> {
+  const overview = await request.get(`${playUpApiBase()}/stages/${stageId}`);
+  if (!overview.ok()) {
+    throw new Error(`GET stage failed (${overview.status()})`);
+  }
+  const body = (await overview.json()) as {
+    groups?: { id: string; entryIds: string[] }[];
+    draws?: { id: string; status: string }[];
+  };
+  for (const draw of body.draws ?? []) {
+    if (draw.status !== 'Cancelled') {
+      await request.post(
+        `${playUpApiBase()}/stages/${stageId}/draws/${draw.id}/cancel`,
+      );
+    }
+  }
+  for (const group of body.groups ?? []) {
+    if (group.entryIds.length === 0) {
+      continue;
+    }
+    await sendOk(
+      request,
+      'PUT',
+      `/stages/${stageId}/groups/${group.id}/membership`,
+      { entryIds: [], expectedEntryIds: group.entryIds },
+    );
+  }
+}
+
+/** Draft Groups [3, 5] with 8 teams, affectation filled, and a Championship destination. */
+export async function ensureHeterogeneousGroupsHostFixture(
+  request: APIRequestContext,
+): Promise<{
+  competitionId: string;
+  stageId: string;
+  destinationStageId: string;
+}> {
+  const create = await request.post(`${playUpApiBase()}/competitions`, {
+    data: {
+      name: `${HETEROGENEOUS_GROUPS_E2E_NAME} ${Date.now()}`,
+    },
+  });
+  if (!create.ok()) {
+    throw new Error(
+      `POST /competitions failed (${create.status()}): ${await create.text()}`,
+    );
+  }
+  const competition = (await create.json()) as CompetitionListItem;
+
+  const competitionId = competition.id;
+  let structure = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  if (!structure.ok()) {
+    throw new Error(`GET structure failed (${structure.status()})`);
+  }
+  let view = (await structure.json()) as StructureWire;
+  const teamTarget = 8;
+  while ((view.participants?.entries?.length ?? 0) < teamTarget) {
+    const index = (view.participants?.entries?.length ?? 0) + 1;
+    const add = await request.post(
+      `${playUpApiBase()}/competitions/${competitionId}/entries`,
+      { data: { displayName: `Het team ${index}` } },
+    );
+    if (!add.ok()) {
+      throw new Error(
+        `POST entry failed (${add.status()}): ${await add.text()}`,
+      );
+    }
+    view = (await add.json()) as StructureWire;
+  }
+
+  if (view.format.primaryStageId == null || view.format.primaryStageId === '') {
+    const configure = await request.post(
+      `${playUpApiBase()}/competitions/${competitionId}/structure`,
+      {
+        data: {
+          format: 'Groups',
+          groupCapacities: [3, 5],
+        },
+      },
+    );
+    if (!configure.ok()) {
+      throw new Error(
+        `POST structure failed (${configure.status()}): ${await configure.text()}`,
+      );
+    }
+    const configured = (await configure.json()) as {
+      structure?: StructureWire;
+    };
+    view = configured.structure ?? (configured as unknown as StructureWire);
+  }
+
+  const stageId = view.format.primaryStageId;
+  if (stageId == null || stageId.length === 0) {
+    throw new Error('Heterogeneous groups fixture missing primaryStageId');
+  }
+
+  const entryIds = view.participants.entries.map((row) => row.entryId);
+  await sendOk(request, 'PUT', `/stages/${stageId}/affectation`, { entryIds });
+
+  structure = await request.get(
+    `${playUpApiBase()}/competitions/${competitionId}/structure`,
+  );
+  view = (await structure.json()) as StructureWire;
+  let destination = view.stages.find(
+    (stage) => stage.stageId !== stageId && stage.name === 'Phase suivante',
+  );
+  if (destination == null) {
+    const added = await request.post(
+      `${playUpApiBase()}/competitions/${competitionId}/stages`,
+      {
+        data: {
+          format: 'Championship',
+          name: 'Phase suivante',
+        },
+      },
+    );
+    if (!added.ok()) {
+      throw new Error(
+        `POST stage failed (${added.status()}): ${await added.text()}`,
+      );
+    }
+    const body = (await added.json()) as {
+      stageId?: string;
+      structure?: StructureWire;
+    };
+    destination = {
+      stageId: body.stageId ?? '',
+      name: 'Phase suivante',
+    };
+  }
+
+  if (!destination.stageId) {
+    throw new Error('Heterogeneous groups fixture missing destination stage');
+  }
+
+  await resetHeterogeneousGroupEntries(request, stageId);
+
+  return {
+    competitionId,
+    stageId,
+    destinationStageId: destination.stageId,
+  };
 }

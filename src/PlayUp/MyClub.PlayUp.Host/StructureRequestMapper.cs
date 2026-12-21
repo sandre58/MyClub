@@ -32,6 +32,7 @@ public static class StructureRequestMapper
             request.StageName,
             request.GroupCount,
             request.ParticipantsPerGroup,
+            request.GroupCapacities,
             request.BracketSize,
             request.FirstRoundConfrontations,
             request.RoundCount,
@@ -57,6 +58,7 @@ public static class StructureRequestMapper
             request.Name,
             request.GroupCount,
             request.ParticipantsPerGroup,
+            request.GroupCapacities,
             request.BracketSize,
             request.FirstRoundConfrontations,
             request.RoundCount,
@@ -82,6 +84,7 @@ public static class StructureRequestMapper
             request.Name,
             request.GroupCount,
             request.ParticipantsPerGroup,
+            request.GroupCapacities,
             request.BracketSize,
             request.FirstRoundConfrontations,
             request.RoundCount,
@@ -154,6 +157,7 @@ public static class StructureRequestMapper
             string.IsNullOrWhiteSpace(request.StageName) ? currentStageName : request.StageName,
             request.GroupCount,
             request.ParticipantsPerGroup,
+            request.GroupCapacities,
             request.BracketSize,
             request.FirstRoundConfrontations,
             request.RoundCount,
@@ -169,6 +173,7 @@ public static class StructureRequestMapper
         string? stageName,
         int? groupCount,
         int? participantsPerGroup,
+        int[]? groupCapacities,
         int? bracketSize,
         int? firstRoundConfrontations,
         int? roundCount,
@@ -190,9 +195,21 @@ public static class StructureRequestMapper
         if (format.Equals("Groups", StringComparison.OrdinalIgnoreCase)
             || format.Equals("Groupes", StringComparison.OrdinalIgnoreCase))
         {
+            if (groupCapacities is { Length: > 0 })
+            {
+                if (groupCount is { } declaredCount && declaredCount != groupCapacities.Length)
+                {
+                    throw new ApplicationFailureException(
+                        "Groups format GroupCount must match GroupCapacities length.",
+                        ApplicationErrorCodes.InvalidStructureIntent);
+                }
+
+                return StructureIntent.Groups(groupCapacities, stageName, matchGenerationFormat);
+            }
+
             return groupCount is null || participantsPerGroup is null
                 ? throw new ApplicationFailureException(
-                    "Groups format requires GroupCount and ParticipantsPerGroup.",
+                    "Groups format requires GroupCount and ParticipantsPerGroup, or GroupCapacities.",
                     ApplicationErrorCodes.InvalidStructureIntent)
                 : StructureIntent.Groups(
                     groupCount.Value,

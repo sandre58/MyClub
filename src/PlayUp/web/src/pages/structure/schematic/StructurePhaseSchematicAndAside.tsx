@@ -50,7 +50,6 @@ export function StructurePhaseSchematicAndAside({
   onManualPlaceActivate,
   onGroupPlaceActivate,
   groupActions,
-  placesPerGroup,
   schematicIssuesBanner,
   showAsideMatchsSection,
   structureHubBackgroundRefresh,
@@ -92,7 +91,6 @@ export function StructurePhaseSchematicAndAside({
   onManualPlaceActivate: (place: SchematicCase) => void;
   onGroupPlaceActivate?: (place: SchematicCase) => void;
   groupActions?: readonly string[];
-  placesPerGroup?: number | null;
   schematicIssuesBanner: ReactNode;
   showAsideMatchsSection: boolean;
   structureHubBackgroundRefresh: boolean;
@@ -228,7 +226,6 @@ export function StructurePhaseSchematicAndAside({
                 }
                 onGroupPlaceActivate={onGroupPlaceActivate}
                 groupActions={groupActions}
-                placesPerGroup={placesPerGroup}
                 swissCurrentRoundPairs={swissCurrentRoundPairsProjection}
               />
             )}

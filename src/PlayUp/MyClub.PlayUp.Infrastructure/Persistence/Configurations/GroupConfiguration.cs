@@ -20,7 +20,9 @@ internal sealed class GroupConfiguration : IEntityTypeConfiguration<Group>
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<Group> builder)
     {
-        builder.ToTable("groups");
+        builder.ToTable(
+            "groups",
+            table => table.HasCheckConstraint("CK_groups_capacity", "capacity >= 2"));
         builder.HasKey(group => group.Id);
 
         builder.Property(group => group.Id)
@@ -31,6 +33,11 @@ internal sealed class GroupConfiguration : IEntityTypeConfiguration<Group>
         builder.Property(group => group.Name)
             .HasColumnName("name")
             .HasMaxLength(Group.NameMaxLength)
+            .IsRequired()
+            .UsePropertyAccessMode(PropertyAccessMode.Property);
+
+        builder.Property(group => group.Capacity)
+            .HasColumnName("capacity")
             .IsRequired()
             .UsePropertyAccessMode(PropertyAccessMode.Property);
 

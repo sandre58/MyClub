@@ -209,7 +209,7 @@ public static class CompetitionFlowAnalyzer
                 continue;
             }
 
-            if (capacity is { } sourcePlaces && outbound > sourcePlaces)
+            if (HasPerGroupOverExtraction(stage) || (capacity is { } sourcePlaces && outbound > sourcePlaces))
             {
                 diagnostics.Add(new CompetitionFlowDiagnostic(OverExtraction, stage.Id.Value));
             }
@@ -235,6 +235,63 @@ public static class CompetitionFlowAnalyzer
 
         AppendSameGroupPairWarnings(stages, diagnostics);
         return diagnostics;
+    }
+
+    /// <summary>
+    /// True when a qualification path extracts a rank that a targeted group cannot hold.
+    /// </summary>
+    private static bool HasPerGroupOverExtraction(Stage stage)
+    {
+        if (stage.Groups.Count == 0 || stage.Regulation.QualificationRules is not { } qualification)
+        {
+            return false;
+        }
+
+        var extractedVolumeByGroup = new Dictionary<GroupId, int>();
+        foreach (var path in qualification.Paths)
+        {
+            if (path.Source.GroupId is { } groupId)
+            {
+                var group = stage.FindGroup(groupId);
+                if (group is null)
+                {
+                    continue;
+                }
+
+                var highestRank = QualificationGroupCapacityGuard.HighestSelectedRank(path.Selection);
+                if (highestRank > group.Capacity)
+                {
+                    return true;
+                }
+
+                extractedVolumeByGroup[groupId] =
+                    extractedVolumeByGroup.GetValueOrDefault(groupId)
+                    + StructurePopulationVolume.QualificationPathVolume(path);
+                continue;
+            }
+
+            if (path.Source.Scope == RankingScope.AcrossGroups
+                && path.Source.AcrossGroupsPosition is { } position)
+            {
+                var maxCapacity = stage.Groups.Max(group => group.Capacity);
+                var requiredCount = QualificationGroupCapacityGuard.HighestSelectedRank(path.Selection);
+                var eligibleGroups = stage.Groups.Count(group => group.Capacity >= position);
+                if (position > maxCapacity || eligibleGroups < requiredCount)
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (var group in stage.Groups)
+        {
+            if (extractedVolumeByGroup.GetValueOrDefault(group.Id) > group.Capacity)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

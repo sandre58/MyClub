@@ -187,7 +187,7 @@ public sealed class StructureUseCaseTests
 
         stage.Groups.Should().HaveCount(4);
         stage.Matchdays.Should().HaveCount(1);
-        stage.PlacesPerGroup.Should().Be(4);
+        stage.UniformGroupCapacity.Should().Be(4);
         stage.Regulation.DrawRules.Should().BeNull();
     }
 
@@ -446,13 +446,13 @@ public sealed class StructureUseCaseTests
             StructureIntent.Groups(2, 4),
             _clock,
             []);
-        groups.Stage.PlacesPerGroup.Should().Be(4);
+        groups.Stage.UniformGroupCapacity.Should().Be(4);
         var groupsHub = StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage]).Stages.Single();
         groupsHub.CompositionCapacity.Should().Be(8);
-        groupsHub.PlacesPerGroup.Should().Be(4);
+        groupsHub.GroupCapacities.Should().Equal(4, 4);
 
         groups.Stage.ReplaceDrawRules(null, _clock);
-        groups.Stage.PlacesPerGroup.Should().Be(4);
+        groups.Stage.UniformGroupCapacity.Should().Be(4);
         StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage])
             .Stages.Single()
             .CompositionCapacity.Should()
@@ -480,7 +480,7 @@ public sealed class StructureUseCaseTests
 
         var hub = StructureViewAssembler.Assemble(competition, [groups.Stage]).Stages.Single();
 
-        hub.PlacesPerGroup.Should().Be(4);
+        hub.GroupCapacities.Should().Equal(4, 4);
         hub.NumberOfPots.Should().Be(2);
         hub.CompositionCapacity.Should().Be(8);
     }

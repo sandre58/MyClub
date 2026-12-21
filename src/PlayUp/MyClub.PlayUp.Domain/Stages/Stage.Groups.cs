@@ -14,6 +14,42 @@ namespace MyClub.PlayUp.Domain.Stages;
 public sealed partial class Stage
 {
     /// <summary>
+    /// Counts every stored member, including one that is no longer in the composition.
+    /// Policy-4 withdrawal removes that membership; a leftover member still occupies a place.
+    /// Readiness counts only members that are still in the composition.
+    /// </summary>
+    private static void EnsureGroupHasCapacityForNewMember(Group group, EntryId entryId)
+    {
+        var capacity = group.Capacity;
+        var current = group.EntryIds.Count;
+        if (group.Contains(entryId))
+        {
+            return;
+        }
+
+        if (current >= capacity)
+        {
+            throw new DomainException(
+                $"Group '{group.Id}' already has {capacity} entries.",
+                StageErrorCodes.GroupFull);
+        }
+    }
+
+    private static string? FindGroupCapacityRefusal(
+        Group group,
+        EntryId? entryId,
+        int? projectedMemberCount = null)
+    {
+        if (entryId is { } known && group.Contains(known))
+        {
+            return null;
+        }
+
+        var count = projectedMemberCount ?? group.EntryIds.Count;
+        return count >= group.Capacity ? StageErrorCodes.GroupFull : null;
+    }
+
+    /// <summary>
     /// Gets a group by identity.
     /// </summary>
     /// <param name="groupId">The group identity.</param>
@@ -38,56 +74,145 @@ public sealed partial class Stage
     public bool HasGroup(GroupId groupId) => FindGroup(groupId) is not null;
 
     /// <summary>
-    /// Sets or clears structural places-per-group (Groups form capacity). Draft/Ready only.
-    /// Independent of <see cref="ReplaceDrawRules"/> — clearing Draw does not clear this value.
+    /// Sets every group's capacity to the same value. Draft only.
+    /// Independent of <see cref="ReplaceDrawRules"/> — clearing Draw does not change group capacity.
     /// </summary>
-    /// <remarks>
-    /// Non-null requires at least one Group. Clearing (<see langword="null"/>) is always allowed
-    /// so Structure Clear can reset capacity after groups are removed.
-    /// </remarks>
-    /// <param name="placesPerGroup">Places per group (≥ 2), or <see langword="null"/> to clear.</param>
-    public void SetPlacesPerGroup(int? placesPerGroup)
+    /// <param name="placesPerGroup">Uniform capacity (≥ 2).</param>
+    public void SetPlacesPerGroup(int placesPerGroup)
     {
         EnsureStructureMutable();
 
-        switch (placesPerGroup)
+        if (placesPerGroup < Group.MinimumCapacity)
         {
-            case null:
-                PlacesPerGroup = null;
-                return;
-            case < 2:
-                throw new DomainException(
-                    "Places per group must be at least 2.",
-                    StageErrorCodes.InvalidConfiguration);
-            default:
-                if (_groups.Count == 0)
-                {
-                    throw new DomainException(
-                        "Places per group requires at least one group.",
-                        StageErrorCodes.PlacesPerGroupNotApplicable);
-                }
+            throw new DomainException(
+                "Places per group must be at least 2.",
+                StageErrorCodes.InvalidConfiguration);
+        }
 
-                PlacesPerGroup = placesPerGroup;
-                break;
+        if (_groups.Count == 0)
+        {
+            throw new DomainException(
+                "Places per group requires at least one group.",
+                StageErrorCodes.PlacesPerGroupNotApplicable);
+        }
+
+        foreach (var group in _groups)
+        {
+            group.SetCapacity(placesPerGroup);
         }
     }
 
     /// <summary>
-    /// Adds a group to the stage.
+    /// Adds a group to the stage with an explicit capacity.
     /// </summary>
     /// <param name="name">The group name.</param>
+    /// <param name="capacity">Declared seat capacity (≥ 2).</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <returns>The created group.</returns>
-    public Group AddGroup(string name, IClock clock)
+    public Group AddGroup(string name, int capacity, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureStructureMutable();
         EnsureCanAddGroup();
 
-        var group = new Group(GroupId.New(), name);
+        var group = new Group(GroupId.New(), name, capacity);
         _groups.Add(group);
         Raise(new StageGroupAdded(Id, group.Id, clock));
         return group;
+    }
+
+    /// <summary>
+    /// Adds a group using the shared capacity of existing groups.
+    /// </summary>
+    /// <param name="name">The group name.</param>
+    /// <param name="clock">The clock used for domain events.</param>
+    /// <returns>The created group.</returns>
+    /// <remarks>
+    /// When the stage has no groups yet, or capacities already differ, callers must pass an explicit capacity.
+    /// </remarks>
+    public Group AddGroup(string name, IClock clock)
+    {
+        if (_groups.Count == 0)
+        {
+            return AddGroup(name, DefaultUniformGroupCapacity, clock);
+        }
+
+        if (UniformGroupCapacity is not { } capacity)
+        {
+            throw new DomainException(
+                "Adding a group requires an explicit capacity when group capacities already differ.",
+                StageErrorCodes.GroupCapacityRequired);
+        }
+
+        return AddGroup(name, capacity, clock);
+    }
+
+    /// <summary>
+    /// Default capacity used when a caller adds the first group without an explicit capacity.
+    /// </summary>
+    public const int DefaultUniformGroupCapacity = 4;
+
+    /// <summary>
+    /// Changes one group's declared capacity. Allowed in Draft and Ready before matches exist in the group.
+    /// </summary>
+    /// <param name="groupId">The group identity.</param>
+    /// <param name="capacity">The new capacity (≥ 2).</param>
+    /// <param name="pendingInboundFeeds">Unresolved qualification/progression feeds reserved on this group.</param>
+    /// <param name="materializedParticipants">Match snapshots used to detect matches attached to the group.</param>
+    /// <param name="appliedDrawExists">Whether an applied draw currently occupies the stage.</param>
+    public void SetGroupCapacity(
+        GroupId groupId,
+        int capacity,
+        int pendingInboundFeeds,
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null,
+        bool appliedDrawExists = false)
+    {
+        if (Status is not (StageStatus.Draft or StageStatus.Ready))
+        {
+            throw new DomainException(
+                $"Group capacity cannot be modified when status is '{Status}'.",
+                StageErrorCodes.StructureLocked);
+        }
+
+        if (capacity < Group.MinimumCapacity)
+        {
+            throw new DomainException(
+                "Group capacity must be at least 2.",
+                StageErrorCodes.InvalidConfiguration);
+        }
+
+        if (appliedDrawExists)
+        {
+            throw new DomainException(
+                "Group capacity cannot be modified after a draw has been applied.",
+                StageErrorCodes.GroupCapacityLockedByAppliedDraw);
+        }
+
+        var group = GetGroup(groupId);
+        if (TargetGroupHasAttachedMatch(groupId, materializedParticipants ?? []))
+        {
+            throw new DomainException(
+                $"Cannot change capacity of group '{groupId}': that group already has an attached match.",
+                StageErrorCodes.GroupCapacityLockedByGroupMatches);
+        }
+
+        var occupied = group.EntryIds.Count;
+        if (capacity < occupied)
+        {
+            throw new DomainException(
+                $"Group '{groupId}' already has {occupied} assigned entries.",
+                StageErrorCodes.GroupCapacityBelowAssignedEntries);
+        }
+
+        var reserved = occupied + Math.Max(0, pendingInboundFeeds);
+        if (capacity < reserved)
+        {
+            throw new DomainException(
+                $"Group '{groupId}' already has {occupied} assigned entries and {pendingInboundFeeds} reserved inbound feeds.",
+                StageErrorCodes.GroupCapacityBelowReservedSeats);
+        }
+
+        group.SetCapacity(capacity);
     }
 
     /// <summary>
@@ -249,17 +374,17 @@ public sealed partial class Stage
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
         ArgumentNullException.ThrowIfNull(entryIds);
-        if (PlacesPerGroup is not { } capacity || capacity < 1)
-        {
-            throw new DomainException(
-                "A group lot requires PlacesPerGroup of at least 1.",
-                StageErrorCodes.InvalidConfiguration);
-        }
-
         var group = FindGroup(groupId)
                     ?? throw new DomainException(
                         $"Group '{groupId}' was not found.",
                         StageErrorCodes.GroupNotFound);
+        if (group.Capacity < Group.MinimumCapacity)
+        {
+            throw new DomainException(
+                "A group lot requires a group capacity of at least 2.",
+                StageErrorCodes.InvalidConfiguration);
+        }
+
         var simulated = group.EntryIds.Count;
         var accepted = new List<EntryId>();
         foreach (var entryId in entryIds)
@@ -557,32 +682,6 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Counts every stored member, including one that is no longer in the composition.
-    /// Policy-4 withdrawal removes that membership; a leftover member still occupies a place.
-    /// Readiness counts only members that are still in the composition.
-    /// </summary>
-    private void EnsureGroupHasCapacityForNewMember(Group group, EntryId entryId)
-    {
-        if (PlacesPerGroup is not { } capacity || capacity < 1)
-        {
-            return;
-        }
-
-        var current = group.EntryIds.Count;
-        if (group.Contains(entryId))
-        {
-            return;
-        }
-
-        if (current >= capacity)
-        {
-            throw new DomainException(
-                $"Group '{group.Id}' already has {capacity} entries (PlacesPerGroup).",
-                StageErrorCodes.GroupFull);
-        }
-    }
-
-    /// <summary>
     /// A match belongs to a group when both participants are current members of that group.
     /// Group fixtures do not store a group identity.
     /// </summary>
@@ -649,7 +748,7 @@ public sealed partial class Stage
                 $"Entry '{entryId}' is already assigned to another group.",
             StageErrorCodes.GroupNotFound => $"Group '{groupId}' was not found.",
             StageErrorCodes.GroupFull =>
-                $"Group '{groupId}' already has its PlacesPerGroup entries.",
+                $"Group '{groupId}' already has its declared capacity of entries.",
             _ => $"Manual assignment to group '{groupId}' was refused."
         };
 
@@ -667,25 +766,6 @@ public sealed partial class Stage
                 $"Cannot remove an entry from a group: stage '{Id}' already has an attached match.",
             _ => $"Manual removal from group '{groupId}' was refused."
         };
-
-    private string? FindGroupCapacityRefusal(
-        Group group,
-        EntryId? entryId,
-        int? projectedMemberCount = null)
-    {
-        if (PlacesPerGroup is not { } capacity || capacity < 1)
-        {
-            return null;
-        }
-
-        if (entryId is { } known && group.Contains(known))
-        {
-            return null;
-        }
-
-        var count = projectedMemberCount ?? group.EntryIds.Count;
-        return count >= capacity ? StageErrorCodes.GroupFull : null;
-    }
 
     private void EnsureCanAddGroup()
     {

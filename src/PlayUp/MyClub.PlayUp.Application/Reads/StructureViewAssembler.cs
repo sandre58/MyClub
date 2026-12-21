@@ -610,7 +610,8 @@ public static class StructureViewAssembler
             AffectationPreviewNames: affectation.PreviewNames,
             AffectationIneligibleCount: affectation.IneligibleCount,
             IsRootComposition: isRootComposition,
-            PlacesPerGroup: stage.PlacesPerGroup,
+            GroupCapacities: stage.Groups.Count == 0 ? null : [.. stage.Groups.Select(group => group.Capacity)],
+            HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null,
             DefaultTieFormat: MapDefaultTieFormat(regulation.TieFormat),
             DrawExecutionBadge: drawExecutionBadge,
             Materialize: materialize,
@@ -716,7 +717,7 @@ public static class StructureViewAssembler
     }
 
     /// <summary>
-    /// Every group holds exactly <see cref="Stage.PlacesPerGroup"/> members that are still in the composition.
+    /// Every group holds exactly <see cref="Group.Capacity"/> members that are still in the composition.
     /// </summary>
     private static bool GroupsGridIsComplete(Stage stage)
     {
@@ -725,7 +726,7 @@ public static class StructureViewAssembler
             return false;
         }
 
-        if (stage.Groups.Count == 0 || stage.PlacesPerGroup is not > 0)
+        if (stage.Groups.Count == 0)
         {
             return false;
         }
@@ -825,7 +826,7 @@ public static class StructureViewAssembler
     private static int? ResolveCupEntryPlaces(Stage stage) => CupEntryPlaces.Resolve(stage);
 
     /// <summary>
-    /// Groups Places N = groupCount × <see cref="Stage.PlacesPerGroup"/> (form fact).
+    /// Groups Places N = sum of each group's <see cref="Group.Capacity"/> (form fact).
     /// Draw <c>NumberOfPots</c> is never used here — pots are draw-only.
     /// </summary>
     private static int? ResolveGroupsPlaces(Stage stage)
@@ -835,8 +836,7 @@ public static class StructureViewAssembler
             return null;
         }
 
-        var perGroup = stage.PlacesPerGroup;
-        return perGroup is null or < 1 ? null : stage.Groups.Count * perGroup.Value;
+        return stage.TotalGroupCapacity;
     }
 
     private static List<string> BuildStageActions(

@@ -232,12 +232,12 @@ public static class StageErrorCodes
     public const string DrawGenerationInvalid = "Stage.DrawGenerationInvalid";
 
     /// <summary>
-    /// Gets the code when Group generation is refused because NumberOfPots is not the group capacity.
+    /// Gets the code when Group generation is refused because NumberOfPots is not the largest group capacity.
     /// </summary>
     public const string DrawPotCountNotEqualCapacity = "Stage.DrawPotCountNotEqualCapacity";
 
     /// <summary>
-    /// Gets the code when a pot does not contain one entry per group target.
+    /// Gets the code when a pot does not contain one entry per eligible group.
     /// </summary>
     public const string DrawPotSizeMismatch = "Stage.DrawPotSizeMismatch";
 
@@ -279,14 +279,39 @@ public static class StageErrorCodes
     public const string MatchGenerationFormatNotApplicable = "Stage.MatchGenerationFormatNotApplicable";
 
     /// <summary>
-    /// Gets the code when PlacesPerGroup cannot be set because the stage has no Groups.
+    /// Gets the code when a group capacity cannot be set because the stage has no Groups.
     /// </summary>
     public const string PlacesPerGroupNotApplicable = "Stage.PlacesPerGroupNotApplicable";
 
     /// <summary>
-    /// Gets the code when a group already holds <see cref="Stage.PlacesPerGroup"/> entries.
+    /// Gets the code when a group already holds <see cref="Group.Capacity"/> entries.
     /// </summary>
     public const string GroupFull = "Stage.GroupFull";
+
+    /// <summary>
+    /// Gets the code when a group capacity change is below the occupied seats.
+    /// </summary>
+    public const string GroupCapacityBelowAssignedEntries = "Stage.GroupCapacityBelowAssignedEntries";
+
+    /// <summary>
+    /// Gets the code when a group capacity change is below occupied seats plus reserved inbound feeds.
+    /// </summary>
+    public const string GroupCapacityBelowReservedSeats = "Stage.GroupCapacityBelowReservedSeats";
+
+    /// <summary>
+    /// Gets the code when a group capacity change is refused because the group already has attached matches.
+    /// </summary>
+    public const string GroupCapacityLockedByGroupMatches = "Stage.GroupCapacityLockedByGroupMatches";
+
+    /// <summary>
+    /// Gets the code when a group capacity change is refused because an applied draw exists on the stage.
+    /// </summary>
+    public const string GroupCapacityLockedByAppliedDraw = "Stage.GroupCapacityLockedByAppliedDraw";
+
+    /// <summary>
+    /// Gets the code when adding a group requires an explicit capacity.
+    /// </summary>
+    public const string GroupCapacityRequired = "Stage.GroupCapacityRequired";
 
     /// <summary>
     /// Gets the code when a manual group assignment targets a group that already has an attached match.

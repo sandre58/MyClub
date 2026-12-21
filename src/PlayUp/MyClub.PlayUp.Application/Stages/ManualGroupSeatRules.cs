@@ -195,7 +195,7 @@ internal static class ManualGroupSeatRules
         int unresolvedPendingFeeds)
     {
         ArgumentNullException.ThrowIfNull(composition);
-        var excess = stage.PlacesPerGroup is { } capacity && index > capacity;
+        var excess = index > group.Capacity;
         var outsideComposition = occupant is { } placed && !composition.Contains(placed);
         var refusal = occupant is { } entryId
             ? EvaluateClear(stage, group.Id, entryId)
@@ -270,13 +270,13 @@ internal static class ManualGroupSeatRules
 
     private static bool IsReserved(Stage stage, Group group, int pending, int? projectedMemberCount = null)
     {
-        if (stage.PlacesPerGroup is not { } capacity || capacity < 1 || pending <= 0)
+        if (group.Capacity < 1 || pending <= 0)
         {
             return false;
         }
 
         var count = projectedMemberCount ?? group.EntryIds.Count;
-        var free = capacity - count;
+        var free = group.Capacity - count;
         return free > 0 && free <= pending;
     }
 

@@ -81,7 +81,7 @@ describe('resolveDestinationMeterCapacity (2c)', () => {
         stage({
           formatKind: 'Groups',
           groupCount: 2,
-          placesPerGroup: 4,
+          groupCapacities: [4, 4],
           compositionCapacity: 8,
           isRootComposition: false,
         }),
@@ -126,18 +126,28 @@ describe('resolvePlacesN', () => {
     ).toBe(8);
   });
 
-  it('Groups prefers placesPerGroup over numberOfPots', () => {
+  it('Groups sums per-group capacities', () => {
     expect(
       resolvePlacesN(
         stage({
           formatKind: 'Groups',
-          groupCount: 4,
-          placesPerGroup: 4,
+          groupCount: 2,
+          groupCapacities: [3, 5],
           numberOfPots: null,
           teamCount: 0,
         }),
       ),
-    ).toBe(16);
+    ).toBe(8);
+    expect(
+      resolvePlacesN(
+        stage({
+          formatKind: 'Groups',
+          groupCount: 3,
+          groupCapacities: [4, 4, 3],
+          teamCount: 0,
+        }),
+      ),
+    ).toBe(11);
   });
 
   it('Groups derives from groupCount × numberOfPots when capacity missing', () => {
@@ -155,18 +165,32 @@ describe('resolvePlacesN', () => {
 });
 
 describe('resolvePlacesPerGroup', () => {
-  it('uses placesPerGroup when groups are empty (not Math.max 1)', () => {
+  it('uses the shared group capacity when groups are empty (not Math.max 1)', () => {
     expect(
       resolvePlacesPerGroup(
         stage({
           formatKind: 'Groups',
           groupCount: 4,
-          placesPerGroup: 4,
+          groupCapacities: [4, 4, 4, 4],
           numberOfPots: null,
           teamCount: 0,
         }),
       ),
     ).toBe(4);
+  });
+
+  it('returns null for heterogeneous capacities — never invents a uniform size', () => {
+    expect(
+      resolvePlacesPerGroup(
+        stage({
+          formatKind: 'Groups',
+          groupCount: 2,
+          groupCapacities: [3, 5],
+          hasHeterogeneousGroupCapacities: true,
+          teamCount: 0,
+        }),
+      ),
+    ).toBeNull();
   });
 
   it('returns null when capacity unknown — never invents 1', () => {
@@ -177,7 +201,6 @@ describe('resolvePlacesPerGroup', () => {
           groupCount: 4,
           teamCount: 0,
           numberOfPots: null,
-          placesPerGroup: null,
         }),
       ),
     ).toBeNull();

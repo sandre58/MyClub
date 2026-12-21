@@ -35,6 +35,7 @@ import { EmptyState, MutationError, PendingLabel } from '../../../ui';
 import { formatStructureMutationMessage } from '../problems/formatStructureMutationMessage';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { StructureManualPlacementSectionHead } from './StructureManualPlacementSectionHead';
+import { groupDeclaredCapacity } from '../composition/groupCapacities';
 import {
   buildSetGroupEntriesPayload,
   canReplaceInGroup,
@@ -126,10 +127,7 @@ export function StructureGroupPlacementDialog({
   const batchErrorId = useId();
   const actions = useMemo(() => stage.actions ?? [], [stage.actions]);
   const mode = resolveDialogMode(placeProp);
-  const membershipBatchAllowed = canSetGroupMembership(
-    actions,
-    stage.placesPerGroup,
-  );
+  const membershipBatchAllowed = canSetGroupMembership(actions);
   const replaceAllowed = canReplaceInGroup(actions);
 
   const labelForGroup = useMemo(
@@ -138,9 +136,8 @@ export function StructureGroupPlacementDialog({
   );
 
   const groupSelectTargets = useMemo(
-    () =>
-      listGroupSelectTargets(cases, stage.placesPerGroup ?? 0, labelForGroup),
-    [cases, stage.placesPerGroup, labelForGroup],
+    () => listGroupSelectTargets(cases, labelForGroup),
+    [cases, labelForGroup],
   );
 
   const [groupId, setGroupId] = useState<string | null>(null);
@@ -199,7 +196,7 @@ export function StructureGroupPlacementDialog({
 
   const additionsOnly =
     effectiveBatch && groupId
-      ? groupDialogAdditionsOnly(cases, groupId, stage.placesPerGroup ?? 0)
+      ? groupDialogAdditionsOnly(cases, groupId)
       : false;
   const memberEntries = useMemo(() => {
     if (!effectiveBatch || !groupId) return [];
@@ -584,7 +581,7 @@ export function StructureGroupPlacementDialog({
   const selectionOverCapacity =
     effectiveBatch &&
     batchSelectionExceedsCapacity(
-      stage.placesPerGroup ?? 0,
+      groupId ? groupDeclaredCapacity(cases, groupId) : 0,
       expectedEntryIds,
       selectedIds,
     );
@@ -781,10 +778,11 @@ export function StructureGroupPlacementDialog({
     groupId != null &&
     (placeProp != null || groupSelectTargets.length > 0 || placementBlocked);
 
-  const placesPerGroup = stage.placesPerGroup ?? 0;
+  const groupCapacity =
+    groupId != null ? groupDeclaredCapacity(cases, groupId) : 0;
   const checkedTeamCount = effectiveBatch ? selectedIds.length : 0;
   const batchStatsTone =
-    checkedTeamCount >= placesPerGroup && placesPerGroup > 0
+    checkedTeamCount >= groupCapacity && groupCapacity > 0
       ? 'success'
       : 'attention';
 
@@ -898,10 +896,10 @@ export function StructureGroupPlacementDialog({
                   data-fact="places"
                 >
                   <span className="structure-qualification__fact-value">
-                    {placesPerGroup}
+                    {groupCapacity}
                   </span>
                   <span className="structure-qualification__fact-label">
-                    {t('groupPlacement.factPlaces', { count: placesPerGroup })}
+                    {t('groupPlacement.factPlaces', { count: groupCapacity })}
                   </span>
                 </span>
                 <span

@@ -12,7 +12,8 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="Format">Championship | Groups | Cup | Swiss (case-insensitive).</param>
 /// <param name="StageName">Optional primary stage name.</param>
 /// <param name="GroupCount">Groups format group count.</param>
-/// <param name="ParticipantsPerGroup">Groups format capacity / pot count.</param>
+/// <param name="ParticipantsPerGroup">Uniform Groups capacity. Ignored when <paramref name="GroupCapacities"/> is set.</param>
+/// <param name="GroupCapacities">Per-group capacities (≥ 2 each). When set, length is the group count.</param>
 /// <param name="BracketSize">Cup bracket size (power of two, 2–64) for mono-round cups.</param>
 /// <param name="FirstRoundConfrontations">Cup tree: confrontations at tour 1 (1–128).</param>
 /// <param name="RoundCount">Cup tree: competitive round count (defaults to maximum halving prefix).</param>
@@ -25,6 +26,7 @@ public sealed record ConfigureStructureRequest(
     string? StageName = null,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
+    int[]? GroupCapacities = null,
     int? BracketSize = null,
     int? FirstRoundConfrontations = null,
     int? RoundCount = null,

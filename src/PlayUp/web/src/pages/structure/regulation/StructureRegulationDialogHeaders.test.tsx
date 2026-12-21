@@ -51,7 +51,7 @@ const stage = {
   progressionPathCount: 0,
   hasTieFormat: false,
   formatKind: 'Groups',
-  placesPerGroup: 4,
+  groupCapacities: [4, 4],
 } as StructureStageHubSummary;
 
 const data = {
@@ -418,3 +418,37 @@ describe.each(['fr', 'en'] as const)(
     });
   },
 );
+
+describe('DrawRulesDialog heterogeneous pots', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('fr');
+    vi.mocked(fetchStageOverview).mockResolvedValue(overview());
+  });
+
+  it('initializes the pot count from the largest group capacity', async () => {
+    const user = userEvent.setup();
+    const heterogeneous = {
+      ...stage,
+      groupCount: 2,
+      groupCapacities: [3, 5],
+      hasHeterogeneousGroupCapacities: true,
+    } as StructureStageHubSummary;
+
+    renderDialog(
+      <DrawRulesDialog
+        competitionId={competitionId}
+        stage={heterogeneous}
+        structureStages={[heterogeneous]}
+        intent="activate"
+        open
+        onClose={vi.fn()}
+      />,
+    );
+
+    const pots = screen.getByRole('switch', { name: 'Utiliser des pots' });
+    if (pots.getAttribute('aria-checked') !== 'true') {
+      await user.click(pots);
+    }
+    expect(screen.getByDisplayValue('5')).toBeInTheDocument();
+  });
+});

@@ -212,6 +212,85 @@ public sealed class CompetitionFlowAnalyzerTests
     }
 
     [Fact]
+    public void AnalyzeCapacity_detects_per_group_over_extraction_when_paths_cumulate_on_one_group()
+    {
+        var competition = CreateCompetition.Execute("CumulativeGroupExtract", _clock);
+        var source = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            _clock);
+        var dest = Stage.Create(
+            competition.Id,
+            new StageName("KO"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            _clock);
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(dest.Id, _clock);
+        var target = source.AddGroup("B", 3, _clock);
+        source.AddGroup("A", 4, _clock);
+        source.AddMatchday(1, _clock);
+        source.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.FromGroup(target.Id),
+                    new QualificationSelection(SelectionMode.Top, 2),
+                    QualificationDestination.ForPopulation(dest.Id)),
+                new QualificationPath(
+                    2,
+                    QualificationSource.FromGroup(target.Id),
+                    new QualificationSelection(SelectionMode.Bottom, 2),
+                    QualificationDestination.ForPopulation(dest.Id))
+            ]),
+            _clock);
+
+        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest]);
+
+        capacity.Should().Contain(d =>
+            d.Code == CompetitionFlowAnalyzer.OverExtraction && d.StageId == source.Id.Value);
+    }
+
+    [Fact]
+    public void AnalyzeCapacity_detects_across_groups_over_extraction_when_too_few_groups_hold_position()
+    {
+        var competition = CreateCompetition.Execute("AcrossHet", _clock);
+        var source = Stage.Create(
+            competition.Id,
+            new StageName("Poules"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            _clock);
+        var dest = Stage.Create(
+            competition.Id,
+            new StageName("KO"),
+            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            _clock);
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(dest.Id, _clock);
+        source.AddGroup("A", 5, _clock);
+        source.AddGroup("B", 4, _clock);
+        source.AddGroup("C", 3, _clock);
+        source.AddMatchday(1, _clock);
+        source.ReplaceQualificationRules(
+            new QualificationRules(
+            [
+                new QualificationPath(
+                    1,
+                    QualificationSource.AcrossGroups(position: 4),
+                    new QualificationSelection(SelectionMode.Top, 2),
+                    QualificationDestination.ForPopulation(dest.Id))
+            ]),
+            _clock);
+        source.SetGroupCapacity(source.Groups[1].Id, 3, pendingInboundFeeds: 0);
+
+        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest]);
+
+        capacity.Should().Contain(d =>
+            d.Code == CompetitionFlowAnalyzer.OverExtraction && d.StageId == source.Id.Value);
+    }
+
+    [Fact]
     public void AnalyzeCapacity_emits_SourcePopulationShortfall_when_outbound_exceeds_available_not_places()
     {
         var competition = CreateCompetition.Execute("SourceShortfall", _clock);

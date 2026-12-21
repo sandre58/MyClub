@@ -48,6 +48,10 @@ import type {
   StructureView,
 } from '../../../types';
 import {
+  groupDeclaredCapacity,
+  type QualificationGroupCapacity,
+} from '../composition/groupCapacities';
+import {
   EmptyState,
   LoadingState,
   MutationError,
@@ -99,10 +103,9 @@ type StructureQualificationDialogProps = {
   openedFromDestinationStageId?: string | null;
 };
 
-function listGroupsFromSchematic(cases: SchematicCase[]): {
-  id: string;
-  name: string;
-}[] {
+function listGroupsFromSchematic(
+  cases: SchematicCase[],
+): QualificationGroupCapacity[] {
   const map = new Map<string, string>();
   const order: string[] = [];
   for (const item of cases) {
@@ -114,7 +117,11 @@ function listGroupsFromSchematic(cases: SchematicCase[]): {
       order.push(id);
     }
   }
-  return order.map((id) => ({ id, name: map.get(id)! }));
+  return order.map((id) => ({
+    id,
+    name: map.get(id)!,
+    capacity: groupDeclaredCapacity(cases, id),
+  }));
 }
 
 function scopeKindIcon(

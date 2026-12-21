@@ -86,7 +86,7 @@ public sealed record SchematicGroupFeedDto(
 /// Null for Cup and roster places.
 /// </param>
 /// <param name="CanClear">Whether a manual clear of this Groups seat would succeed. Null outside Groups.</param>
-/// <param name="Excess">Whether this Groups member sits past <c>PlacesPerGroup</c>. Null outside Groups.</param>
+/// <param name="Excess">Whether this Groups member sits past the group's declared capacity. Null outside Groups.</param>
 /// <param name="OutsideComposition">Whether this Groups member is absent from the phase composition. Null outside Groups.</param>
 /// <param name="Placeable">False when the cup slot is outside the entry round on a multi-round tree; omitted when placeable or not a cup slot.</param>
 public sealed record SchematicCaseDto(
@@ -113,6 +113,7 @@ public sealed record SchematicCaseDto(
 /// <param name="RoundOrder">0-based Cup round order when the unit belongs to a fixture in that round.</param>
 /// <param name="RoundName">Domain round display name (organizer-authored; not localized by Host).</param>
 /// <param name="PairOrdinal">1-based pair ordinal within the round when the round has multiple fixtures; null for a single-pair round (e.g. Finale).</param>
+/// <param name="Capacity">Declared group capacity when Kind is GroupPlace.</param>
 public sealed record SchematicFormPositionDto(
     string Kind,
     string? SlotKey = null,
@@ -123,7 +124,8 @@ public sealed record SchematicFormPositionDto(
     string? Side = null,
     int? RoundOrder = null,
     string? RoundName = null,
-    int? PairOrdinal = null);
+    int? PairOrdinal = null,
+    int? Capacity = null);
 
 /// <summary>
 /// Structured feed origin (no pre-baked display label).

@@ -96,10 +96,27 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public bool HasCupShape => CupShape is not null;
 
     /// <summary>
-    /// Gets structural places per group for Groups form capacity (Places N = groupCount × this).
-    /// Independent of DrawRules — Clear Draw must not clear this.
+    /// Gets the shared group capacity when every group has the same <see cref="Group.Capacity"/>;
+    /// otherwise <see langword="null"/> (no groups, or heterogeneous capacities).
     /// </summary>
-    public int? PlacesPerGroup { get; private set; }
+    public int? UniformGroupCapacity
+    {
+        get
+        {
+            if (_groups.Count == 0)
+            {
+                return null;
+            }
+
+            var first = _groups[0].Capacity;
+            return _groups.TrueForAll(group => group.Capacity == first) ? first : null;
+        }
+    }
+
+    /// <summary>
+    /// Gets Places N for a Groups stage: the sum of each group's <see cref="Group.Capacity"/>.
+    /// </summary>
+    public int TotalGroupCapacity => _groups.Sum(group => group.Capacity);
 
     /// <summary>
     /// Gets a value indicating whether this stage is configured as Swiss Kind.

@@ -320,7 +320,7 @@ public sealed class ManualGroupPlacementTests
             StructureIntent.Groups(counts.Length, 4),
             _clock,
             []).Stage;
-        stage.SetPlacesPerGroup(null);
+        stage.SetPlacesPerGroup(Math.Max(4, counts.Max()));
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var cursor = 0;
         for (var groupIndex = 0; groupIndex < counts.Length; groupIndex++)

@@ -15,35 +15,48 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class GroupDrawPots
 {
     /// <summary>
-    /// Sequential pots for an ordered entry list. Pot capacity is <c>entries / numberOfPots</c>;
-    /// each pot receives that many consecutive entries. Pot numbers start at 1.
+    /// Sequential degressive pots for an ordered entry list.
+    /// Pot count is <c>max(groupCapacities)</c>; pot <c>p</c> receives one entry per group whose capacity is at least <c>p</c>.
+    /// Pot numbers start at 1.
     /// </summary>
     /// <param name="entries">Composition order. The same order <see cref="DrawInputsFactory"/> passes for a Group draw.</param>
-    /// <param name="numberOfPots">Regulation pot count.</param>
+    /// <param name="groupCapacities">Declared capacity of each group, in group order.</param>
     /// <returns>Entry to pot number.</returns>
     /// <exception cref="ApplicationFailureException">
-    /// The entry count is not divisible by <paramref name="numberOfPots"/>
+    /// The entry count does not equal the sum of the degressive pot sizes
     /// (<see cref="ApplicationErrorCodes.DrawGenerationFailure"/>).
     /// </exception>
     public static IReadOnlyDictionary<EntryId, int> Compute(
         IReadOnlyList<EntryId> entries,
-        int numberOfPots)
+        IReadOnlyList<int> groupCapacities)
     {
         ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(groupCapacities);
 
-        if (entries.Count % numberOfPots != 0)
+        if (groupCapacities.Count == 0)
         {
             throw new ApplicationFailureException(
-                $"Entry pool count ({entries.Count}) must be divisible by NumberOfPots ({numberOfPots}).",
+                "Group draw pots require at least one group capacity.",
                 ApplicationErrorCodes.DrawGenerationFailure);
         }
 
-        // Sequential fill: pot capacity = entries / pots; each pot gets that many consecutive entries.
-        var capacity = entries.Count / numberOfPots;
-        var map = new Dictionary<EntryId, int>(entries.Count);
-        for (var index = 0; index < entries.Count; index++)
+        var potSizes = PotSizes(groupCapacities);
+        var expected = potSizes.Sum();
+        if (entries.Count != expected)
         {
-            map[entries[index]] = (index / capacity) + 1;
+            throw new ApplicationFailureException(
+                $"Entry pool count ({entries.Count}) must equal the degressive pot total ({expected}).",
+                ApplicationErrorCodes.DrawGenerationFailure);
+        }
+
+        var map = new Dictionary<EntryId, int>(entries.Count);
+        var index = 0;
+        for (var pot = 1; pot <= potSizes.Length; pot++)
+        {
+            for (var slot = 0; slot < potSizes[pot - 1]; slot++)
+            {
+                map[entries[index++]] = pot;
+            }
         }
 
         return map;
@@ -51,28 +64,65 @@ public static class GroupDrawPots
 
     /// <summary>
     /// Pots of the current composition. Returns null when draw pot rules are absent, the composition
-    /// is empty, or the entry count is not divisible by the pot count. Never throws.
+    /// is empty, the stage has no groups, <c>NumberOfPots</c> is not <c>max(Capacity)</c>,
+    /// or the composition count does not match the degressive pot total. Never throws.
     /// The result is the current composition, not a pot recorded on a past draw.
     /// </summary>
-    /// <param name="stage">Phase whose composition and draw rules are read.</param>
+    /// <param name="stage">Phase whose composition, groups, and draw rules are read.</param>
     /// <returns>Entry to pot number, or null when pots cannot be computed.</returns>
     public static IReadOnlyDictionary<EntryId, int>? TryRead(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
         var numberOfPots = stage.Regulation.DrawRules?.PotRules?.NumberOfPots;
-        if (numberOfPots is null || stage.CompositionEntries.Count == 0)
+        if (numberOfPots is null || stage.CompositionEntries.Count == 0 || stage.Groups.Count == 0)
         {
             return null;
         }
 
-        if (stage.CompositionEntries.Count % numberOfPots.Value != 0)
+        var capacities = CapacitiesOf(stage);
+        if (numberOfPots.Value != capacities.Max()
+            || stage.CompositionEntries.Count != capacities.Sum())
         {
             return null;
         }
 
         return Compute(
             [.. stage.CompositionEntries.Select(entry => entry.EntryId)],
-            numberOfPots.Value);
+            capacities);
+    }
+
+    /// <summary>
+    /// Expected size of each pot for the given group capacities. Index 0 is pot 1.
+    /// </summary>
+    /// <param name="groupCapacities">Declared capacity of each group.</param>
+    /// <returns>Pot sizes in pot order.</returns>
+    public static int[] PotSizes(IReadOnlyList<int> groupCapacities)
+    {
+        ArgumentNullException.ThrowIfNull(groupCapacities);
+        if (groupCapacities.Count == 0)
+        {
+            return [];
+        }
+
+        var numberOfPots = groupCapacities.Max();
+        var sizes = new int[numberOfPots];
+        for (var pot = 1; pot <= numberOfPots; pot++)
+        {
+            sizes[pot - 1] = groupCapacities.Count(capacity => capacity >= pot);
+        }
+
+        return sizes;
+    }
+
+    /// <summary>
+    /// Declared capacities of the stage groups, in group order.
+    /// </summary>
+    /// <param name="stage">Phase whose groups are read.</param>
+    /// <returns>Per-group capacities.</returns>
+    public static int[] CapacitiesOf(Stage stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return [.. stage.Groups.Select(group => group.Capacity)];
     }
 }

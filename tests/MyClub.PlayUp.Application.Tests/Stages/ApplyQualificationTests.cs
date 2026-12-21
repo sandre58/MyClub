@@ -353,7 +353,7 @@ public sealed class ApplyQualificationTests
         var groups = CreateLeagueStage(competitionId, "Groups");
         var terminal = CreateSlotStage(competitionId, "KO", ["X", "Y", "Z"]);
         var entries = CreateEntries(6);
-        var groupA = groups.AddGroup("A", _clock);
+        var groupA = groups.AddGroup("A", 6, _clock);
         foreach (var entry in entries)
         {
             groups.AssignEntryToGroup(groupA.Id, entry);

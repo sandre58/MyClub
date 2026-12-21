@@ -115,6 +115,16 @@ function groupCase(
   };
 }
 
+function groupSeats(
+  groupId: string,
+  name: string,
+  size: number,
+): SchematicCase[] {
+  return Array.from({ length: size }, (_, index) =>
+    groupCase(groupId, name, index + 1),
+  );
+}
+
 function groupsSchematic(cases: SchematicCase[]): StageSchematic {
   return {
     stageId: sourceId,
@@ -133,7 +143,7 @@ function overExtractionSource(): StructureStageHubSummary {
     name: 'Poules',
     formatKind: 'Groups',
     groupCount: 2,
-    placesPerGroup: 2,
+    groupCapacities: [2, 2],
     compositionCapacity: 4,
     hasQualificationRules: true,
     qualificationPathCount: 1,
@@ -499,5 +509,191 @@ describe('StructureQualificationDialog hydrate / groups (2b)', () => {
     expect(
       screen.getByText(/même sélection/i).closest('.ds-alert'),
     ).toHaveAttribute('role', 'status');
+  });
+
+  it('warns when AcrossGroups is configured on heterogeneous group capacities', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStageSchematic).mockImplementation(async (id: string) => {
+      if (id === sourceId) {
+        return groupsSchematic([
+          groupCase('g1', 'A', 1),
+          groupCase('g1', 'A', 2),
+          groupCase('g1', 'A', 3),
+          groupCase('g2', 'B', 1),
+          groupCase('g2', 'B', 2),
+          groupCase('g2', 'B', 3),
+          groupCase('g2', 'B', 4),
+          groupCase('g2', 'B', 5),
+        ]);
+      }
+      return {
+        stageId: destId,
+        competitionId,
+        name: 'Phase suivante',
+        status: 'Draft',
+        formatKind: 'Championship',
+        cases: [],
+        connections: [],
+      };
+    });
+
+    renderDialog(
+      hubStage({
+        stageId: sourceId,
+        name: 'Poules',
+        formatKind: 'Groups',
+        groupCount: 2,
+        groupCapacities: [3, 5],
+        hasHeterogeneousGroupCapacities: true,
+        compositionCapacity: 8,
+        hasQualificationRules: true,
+        qualificationPathCount: 1,
+        qualificationIntents: [
+          {
+            intentId: 'qual-across',
+            order: 1,
+            sourceKind: 'AcrossGroups',
+            acrossGroupsPosition: 1,
+            positionFrom: 1,
+            positionTo: 1,
+            destinationStageId: destId,
+            destinationCount: 1,
+          },
+        ],
+      }),
+    );
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: /Meilleur 1er des groupes/i,
+      }),
+    );
+    expect(
+      await screen.findByText(
+        /Les groupes n’ont pas tous la même taille, donc ils ne jouent pas le même nombre de matchs/i,
+      ),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('StructureQualificationDialog rank clamping', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(replaceStageQualificationRules).mockResolvedValue(undefined);
+  });
+
+  it('clamps SingleGroup positions when switching to a smaller group', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStageSchematic).mockImplementation(async (id: string) => {
+      if (id === sourceId) {
+        return groupsSchematic([
+          ...groupSeats('g6', 'F', 6),
+          ...groupSeats('g4', 'D', 4),
+        ]);
+      }
+      return {
+        stageId: destId,
+        competitionId,
+        name: 'Phase suivante',
+        status: 'Draft',
+        formatKind: 'Championship',
+        cases: [],
+        connections: [],
+      };
+    });
+
+    renderDialog(
+      hubStage({
+        stageId: sourceId,
+        name: 'Poules',
+        formatKind: 'Groups',
+        groupCount: 2,
+        groupCapacities: [6, 4],
+        compositionCapacity: 10,
+        hasQualificationRules: true,
+        qualificationPathCount: 1,
+        qualificationIntents: [
+          {
+            intentId: 'qual-single',
+            order: 1,
+            sourceKind: 'SingleGroup',
+            groupId: 'g6',
+            positionFrom: 2,
+            positionTo: 6,
+            destinationStageId: destId,
+            destinationCount: 5,
+          },
+        ],
+      }),
+    );
+
+    await user.click(
+      await screen.findByRole('button', { name: /2e à 6e du groupe/i }),
+    );
+
+    const editor = document.querySelector(
+      '.structure-qualification__editor',
+    ) as HTMLElement;
+    const groupCombobox = within(editor)
+      .getAllByRole('combobox')
+      .find((node) => node.textContent?.includes('F'));
+    expect(groupCombobox).toBeDefined();
+    await user.click(groupCombobox!);
+    await user.click(screen.getByRole('option', { name: 'D' }));
+    const positionInputs = within(editor).getAllByRole('textbox');
+    expect(
+      positionInputs.map((node) => (node as HTMLInputElement).value),
+    ).toEqual(['2', '4']);
+  });
+
+  it('disables add-range when position from equals group capacity', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchStageSchematic).mockImplementation(async (id: string) => {
+      if (id === sourceId) {
+        return groupsSchematic([...groupSeats('g4', 'D', 4)]);
+      }
+      return {
+        stageId: destId,
+        competitionId,
+        name: 'Phase suivante',
+        status: 'Draft',
+        formatKind: 'Championship',
+        cases: [],
+        connections: [],
+      };
+    });
+
+    renderDialog(
+      hubStage({
+        stageId: sourceId,
+        name: 'Poules',
+        formatKind: 'Groups',
+        groupCount: 1,
+        groupCapacities: [4],
+        compositionCapacity: 4,
+        hasQualificationRules: true,
+        qualificationPathCount: 1,
+        qualificationIntents: [
+          {
+            intentId: 'qual-max',
+            order: 1,
+            sourceKind: 'SingleGroup',
+            groupId: 'g4',
+            positionFrom: 4,
+            positionTo: 4,
+            destinationStageId: destId,
+            destinationCount: 1,
+          },
+        ],
+      }),
+    );
+
+    await user.click(
+      await screen.findByRole('button', { name: /4e du groupe/i }),
+    );
+
+    expect(
+      screen.getByRole('button', { name: /Ajouter une plage/i }),
+    ).toBeDisabled();
   });
 });

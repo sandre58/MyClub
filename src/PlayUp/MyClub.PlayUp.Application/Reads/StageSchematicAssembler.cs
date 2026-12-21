@@ -532,8 +532,7 @@ public static class StageSchematicAssembler
         IReadOnlyList<MatchSummaryRow> matchRows,
         bool includeGroupSeatModes)
     {
-        var perGroup = stage.PlacesPerGroup;
-        if (stage.Groups.Count == 0 || perGroup is null or < 1)
+        if (stage.Groups.Count == 0)
         {
             return Empty(stage, StructureFormatKind.Groups);
         }
@@ -546,7 +545,7 @@ public static class StageSchematicAssembler
         {
             var pending = pendingByGroup.GetValueOrDefault(group.Id.Value) ?? [];
             var pendingIndex = 0;
-            var seatCount = Math.Max(perGroup.Value, group.EntryIds.Count);
+            var seatCount = Math.Max(group.Capacity, group.EntryIds.Count);
             for (var index = 1; index <= seatCount; index++)
             {
                 EntryId? placed = index <= group.EntryIds.Count
@@ -588,7 +587,8 @@ public static class StageSchematicAssembler
                             FormKindGroupPlace,
                             GroupId: group.Id.Value,
                             GroupName: group.Name,
-                            Index: index),
+                            Index: index,
+                            Capacity: group.Capacity),
                         FeedOrigin: feedOrigin,
                         MapEntry(placed, entries),
                         MapAssignment(placed, entries),
@@ -1060,8 +1060,7 @@ public static class StageSchematicAssembler
             return null;
         }
 
-        var perGroup = stage.PlacesPerGroup;
-        return perGroup is null or < 1 ? null : stage.Groups.Count * perGroup.Value;
+        return stage.Groups.Count == 0 ? null : stage.TotalGroupCapacity;
     }
 
     private static bool? CupPlaceableWire(Stage stage, string slotKey) =>

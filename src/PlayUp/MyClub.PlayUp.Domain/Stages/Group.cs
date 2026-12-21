@@ -20,11 +20,19 @@ public sealed class Group : Entity<GroupId>
     /// </summary>
     public const int NameMaxLength = 100;
 
+    /// <summary>
+    /// Minimum declared capacity of a group.
+    /// </summary>
+    public const int MinimumCapacity = 2;
+
     private readonly List<EntryId> _entryIds = [];
 
-    internal Group(GroupId id, string name)
-        : base(id) =>
+    internal Group(GroupId id, string name, int capacity)
+        : base(id)
+    {
         Name = NormalizeName(name);
+        Capacity = NormalizeCapacity(capacity);
+    }
 
     /// <summary>
     /// Gets the group display name.
@@ -32,9 +40,16 @@ public sealed class Group : Entity<GroupId>
     public string Name { get; private set; }
 
     /// <summary>
+    /// Gets the declared seat capacity of this group (≥ <see cref="MinimumCapacity"/>).
+    /// </summary>
+    public int Capacity { get; private set; }
+
+    /// <summary>
     /// Gets the ordered entry identities assigned to this group.
     /// </summary>
     public IReadOnlyList<EntryId> EntryIds => _entryIds.AsReadOnly();
+
+    internal void SetCapacity(int capacity) => Capacity = NormalizeCapacity(capacity);
 
     internal void Rename(string name)
     {
@@ -112,4 +127,11 @@ public sealed class Group : Entity<GroupId>
             _ => trimmed
         };
     }
+
+    private static int NormalizeCapacity(int capacity) =>
+        capacity < MinimumCapacity
+            ? throw new DomainException(
+                $"Group capacity must be at least {MinimumCapacity}.",
+                StageErrorCodes.InvalidConfiguration)
+            : capacity;
 }

@@ -66,12 +66,14 @@ public static class GenerateDrawResolution
         EnsureGroupTargetsExistOnStage(stage, draw.Kind, groupTargets);
 
         var request = BuildRequest(
+            stage,
             draw,
             stage.Regulation.DrawRules,
             slotTargets,
             groupTargets,
             constraintContext ?? DrawConstraintContext.Empty,
-            ResolveRandomSource(seed, randomSource));
+            ResolveRandomSource(seed, randomSource),
+            competitionStages);
 
         var result = DrawResolutionGenerator.Generate(request);
         if (result.IsResolved
@@ -178,12 +180,14 @@ public static class GenerateDrawResolution
     }
 
     private static DrawGenerationRequest BuildRequest(
+        Stage stage,
         Draw draw,
         DrawRules? drawRules,
         IReadOnlyList<string>? slotTargets,
         IReadOnlyList<GroupId>? groupTargets,
         DrawConstraintContext constraintContext,
-        IRandomSource randomSource)
+        IRandomSource randomSource,
+        IReadOnlyList<Stage> competitionStages)
     {
         var inputs = draw.Inputs!;
         var constraints = drawRules?.Constraints
@@ -191,7 +195,40 @@ public static class GenerateDrawResolution
             .ToArray()
             ?? [];
 
-        return draw.Kind == DrawResolutionKind.Group && drawRules?.PotRules is null ? throw new ApplicationFailureException($"Draw '{draw.Id}' requires PotRules on Stage regulation for Group generation.", ApplicationErrorCodes.DrawGenerationFailure) : new DrawGenerationRequest(draw.Kind, inputs.Entries, constraints, constraintContext, randomSource, slotTargets, inputs.FixedSlots, groupTargets, drawRules?.PotRules?.NumberOfPots, inputs.PotMembership, inputs.FixedGroups);
+        if (draw.Kind == DrawResolutionKind.Group && drawRules?.PotRules is null)
+        {
+            throw new ApplicationFailureException(
+                $"Draw '{draw.Id}' requires PotRules on Stage regulation for Group generation.",
+                ApplicationErrorCodes.DrawGenerationFailure);
+        }
+
+        IReadOnlyList<int>? groupCapacities = null;
+        IReadOnlyDictionary<GroupId, int>? reservedGroupSeats = null;
+        if (draw.Kind == DrawResolutionKind.Group && groupTargets is { Count: > 0 })
+        {
+            groupCapacities =
+            [
+                .. groupTargets.Select(groupId => stage.GetGroup(groupId).Capacity)
+            ];
+            reservedGroupSeats = groupTargets.ToDictionary(
+                groupId => groupId,
+                groupId => GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId));
+        }
+
+        return new DrawGenerationRequest(
+            draw.Kind,
+            inputs.Entries,
+            constraints,
+            constraintContext,
+            randomSource,
+            slotTargets,
+            inputs.FixedSlots,
+            groupTargets,
+            drawRules?.PotRules?.NumberOfPots,
+            inputs.PotMembership,
+            inputs.FixedGroups,
+            groupCapacities,
+            reservedGroupSeats);
     }
 
     /// <summary>

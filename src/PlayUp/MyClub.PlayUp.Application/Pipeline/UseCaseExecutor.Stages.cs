@@ -780,6 +780,7 @@ public sealed partial class UseCaseExecutor
     public async Task<Group> AddStageGroupAsync(
         StageId stageId,
         string? name,
+        int? capacity = null,
         CancellationToken cancellationToken = default)
     {
         Group? group = null;
@@ -790,12 +791,46 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                group = AddStageGroup.Execute(stage, competition, name, clock);
+                group = AddStageGroup.Execute(stage, competition, name, clock, capacity);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
         return group!;
     }
+
+    /// <summary>
+    /// Changes one group's declared capacity.
+    /// </summary>
+    public async Task SetGroupCapacityAsync(
+        StageId stageId,
+        GroupId groupId,
+        int capacity,
+        CancellationToken cancellationToken = default) =>
+        await ExecuteOnStageCompetitionAsync(
+            stageId,
+            async innerToken =>
+            {
+                var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
+                var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
+                    .ConfigureAwait(false);
+                EnsureCompetitionAllowsLifecycleMutation(competition);
+                var competitionStages = await LoadSiblingStagesForManualAssignAsync(
+                        competition,
+                        stage,
+                        innerToken)
+                    .ConfigureAwait(false);
+                var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
+                    .ConfigureAwait(false);
+                SetGroupCapacity.Execute(
+                    stage,
+                    competition,
+                    groupId,
+                    capacity,
+                    competitionStages,
+                    stageMatches);
+                await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
+            },
+            cancellationToken).ConfigureAwait(false);
 
     /// <summary>
     /// Replaces Affectation authoring on a stage (syncs runtime CompositionEntries by diff).

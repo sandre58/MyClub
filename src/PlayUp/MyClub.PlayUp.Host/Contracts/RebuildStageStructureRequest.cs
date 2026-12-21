@@ -15,6 +15,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="StageName">Optional rename; null keeps current name via mapper fallback.</param>
 /// <param name="GroupCount">Groups group count.</param>
 /// <param name="ParticipantsPerGroup">Groups places per group.</param>
+/// <param name="GroupCapacities">Per-group capacities (≥ 2 each). When set, length is the group count.</param>
 /// <param name="BracketSize">Cup mono-round bracket size.</param>
 /// <param name="FirstRoundConfrontations">Cup tree first-round confrontations (1–128).</param>
 /// <param name="RoundCount">Cup tree competitive rounds.</param>
@@ -27,6 +28,7 @@ public sealed record RebuildStageStructureRequest(
     string? StageName = null,
     int? GroupCount = null,
     int? ParticipantsPerGroup = null,
+    int[]? GroupCapacities = null,
     int? BracketSize = null,
     int? FirstRoundConfrontations = null,
     int? RoundCount = null,

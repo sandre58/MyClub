@@ -207,7 +207,7 @@ public sealed class SetGroupEntriesTests
     {
         var (competition, destination, source, ids) = ReservedGroup(places: 3, entryCount: 6);
         var group = destination.Groups[0];
-        destination.SetPlacesPerGroup(null);
+        destination.SetPlacesPerGroup(4);
         foreach (var entryId in ids.Take(4))
         {
             destination.AssignEntryToGroup(group.Id, entryId);
@@ -277,7 +277,7 @@ public sealed class SetGroupEntriesTests
     {
         var (competition, destination, source, ids) = ReservedGroup(places: 2, entryCount: 8, feeds: 3);
         var group = destination.Groups[0];
-        destination.SetPlacesPerGroup(null);
+        destination.SetPlacesPerGroup(4);
         foreach (var entryId in ids.Take(4))
         {
             destination.AssignEntryToGroup(group.Id, entryId);
@@ -304,7 +304,7 @@ public sealed class SetGroupEntriesTests
     {
         var (competition, stage, ids) = Groups(places, entryCount);
         var group = stage.Groups[0];
-        stage.SetPlacesPerGroup(null);
+        stage.SetPlacesPerGroup(Math.Max(places, memberCount));
         foreach (var entryId in ids.Take(memberCount))
         {
             stage.AssignEntryToGroup(group.Id, entryId);
@@ -330,7 +330,7 @@ public sealed class SetGroupEntriesTests
     {
         var competition = CreateCompetition.Execute($"Set-res-{places}-{feeds}", _clock);
         var ids = Entries(competition, entryCount);
-        var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
+        var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 3), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, places), _clock);
         destination.ReplaceAffectationAuthoring(ids, _clock);
         var paths = new List<QualificationPath>();

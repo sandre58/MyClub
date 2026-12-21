@@ -167,6 +167,7 @@ public sealed class SwissRoundOneSlotFeedTests
         multiple.Should().Throw<ApplicationFailureException>().Which.Code.Should().Be(ApplicationErrorCodes.SlotFeedsInvalid);
 
         var wide = GroupsIntoSwiss(4);
+        wide.Source.SetGroupCapacity(wide.Group.Id, 5, pendingInboundFeeds: 0);
         ReplaceStageQualificationRules.Execute(
             wide.Source,
             [new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.SingleGroup, 1, 5, wide.Swiss.Id.Value, wide.Group.Id.Value)],

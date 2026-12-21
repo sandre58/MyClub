@@ -71,10 +71,10 @@ public static class SetGroupEntries
                 ApplicationErrorCodes.GroupMembershipStale);
         }
 
-        if (stage.PlacesPerGroup is not { } capacity || capacity < 1)
+        if (group.Capacity < 2)
         {
             throw new ApplicationFailureException(
-                "Setting group membership requires PlacesPerGroup of at least 1.",
+                "Setting group membership requires a group capacity of at least 2.",
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 
@@ -173,7 +173,8 @@ public static class SetGroupEntries
     {
         code = null;
         entryId = null;
-        if (stage.PlacesPerGroup is not { } capacity || capacity < 1)
+        var capacity = group.Capacity;
+        if (capacity < 1)
         {
             return;
         }
