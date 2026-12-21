@@ -11,7 +11,7 @@ export function GroupMiniSchematicCard({ name, capacity }: Props) {
   const { visibleSlots, overflow } = groupMiniSchematicSlotCount(capacity);
 
   return (
-    <article className="structure-group-mini-card">
+    <article className="structure-group-mini-card structure-mini-schematic__tile">
       <header className="structure-group-mini-card__header">
         <span className="structure-group-mini-card__name">
           {t('structure.groupMiniCardName', { name })}

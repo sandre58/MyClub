@@ -56,7 +56,7 @@ export function CupMiniSchematicPreview({
           return (
             <article
               key={roundNumber}
-              className="structure-cup-mini-column"
+              className="structure-cup-mini-column structure-mini-schematic__tile"
               data-round={roundNumber}
             >
               <header className="structure-cup-mini-column__header">
