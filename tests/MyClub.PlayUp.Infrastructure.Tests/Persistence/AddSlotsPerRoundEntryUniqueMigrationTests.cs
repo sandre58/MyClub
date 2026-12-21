@@ -282,6 +282,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
     [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "Query projection.")]
     [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Local", Justification = "Query projection.")]
     [SuppressMessage("ReSharper", "UnusedMember.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "AutoPropertyCanBeMadeGetOnly.Local", Justification = "Query projection.")]
     private sealed class ConstraintRow
     {
         public string Name { get; init; } = string.Empty;
@@ -290,7 +291,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 
         public bool Deferred { get; init; }
 
-        public string Columns { get; } = string.Empty;
+        public string Columns { get; init; } = string.Empty;
     }
 
     [SuppressMessage("Performance", "CA1812", Justification = "Query projecton")]
@@ -304,11 +305,12 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
     [SuppressMessage("Performance", "CA1812", Justification = "Query projection")]
     [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "Query projection.")]
     [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "AutoPropertyCanBeMadeGetOnly.Local", Justification = "Query projection.")]
     private sealed class SlotGroupRow
     {
-        public string StageName { get; } = string.Empty;
+        public string StageName { get; init; } = string.Empty;
 
-        public string SlotKey { get; } = string.Empty;
+        public string SlotKey { get; init; } = string.Empty;
 
         public int EntryUniquenessGroup { get; init; }
     }
