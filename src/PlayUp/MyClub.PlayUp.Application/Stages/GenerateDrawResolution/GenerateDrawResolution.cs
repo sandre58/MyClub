@@ -191,9 +191,9 @@ public static class GenerateDrawResolution
     {
         var inputs = draw.Inputs!;
         var constraints = drawRules?.Constraints
-            .Where(c => IsConstraintApplicable(draw.Kind, c))
-            .ToArray()
-            ?? [];
+                              .Where(c => IsConstraintApplicable(draw.Kind, c))
+                              .ToArray()
+                          ?? [];
 
         if (draw.Kind == DrawResolutionKind.Group && drawRules?.PotRules is null)
         {
@@ -204,16 +204,31 @@ public static class GenerateDrawResolution
 
         IReadOnlyList<int>? groupCapacities = null;
         IReadOnlyDictionary<GroupId, int>? reservedGroupSeats = null;
-        if (draw.Kind == DrawResolutionKind.Group && groupTargets is { Count: > 0 })
+        if (draw.Kind != DrawResolutionKind.Group || groupTargets is not { Count: > 0 })
         {
-            groupCapacities =
-            [
-                .. groupTargets.Select(groupId => stage.GetGroup(groupId).Capacity)
-            ];
-            reservedGroupSeats = groupTargets.ToDictionary(
-                groupId => groupId,
-                groupId => GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId));
+            return new DrawGenerationRequest(
+                draw.Kind,
+                inputs.Entries,
+                constraints,
+                constraintContext,
+                randomSource,
+                slotTargets,
+                inputs.FixedSlots,
+                groupTargets,
+                drawRules?.PotRules?.NumberOfPots,
+                inputs.PotMembership,
+                inputs.FixedGroups,
+                groupCapacities,
+                reservedGroupSeats);
         }
+
+        groupCapacities =
+        [
+            .. groupTargets.Select(groupId => stage.GetGroup(groupId).Capacity)
+        ];
+        reservedGroupSeats = groupTargets.ToDictionary(
+            groupId => groupId,
+            groupId => GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId));
 
         return new DrawGenerationRequest(
             draw.Kind,

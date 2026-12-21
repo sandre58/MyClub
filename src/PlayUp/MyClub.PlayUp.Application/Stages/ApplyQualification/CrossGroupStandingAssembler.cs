@@ -29,7 +29,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class CrossGroupStandingAssembler
 {
     /// <summary>
-    /// Extracts position <paramref name="position"/> from each group standing and ranks those candidates.
+    /// Extracts position <paramref name="position" /> from each group standing and ranks those candidates.
     /// </summary>
     /// <param name="groups">Source stage groups (iteration order is stable; ranking does not depend on it).</param>
     /// <param name="groupStandings">Per-group standings keyed by <see cref="GroupId"/>.</param>
@@ -69,7 +69,7 @@ public static class CrossGroupStandingAssembler
     }
 
     /// <summary>
-    /// Extracts position <paramref name="position"/> using attention match slices.
+    /// Extracts position <paramref name="position" /> using attention match slices.
     /// </summary>
     public static Standing BuildFromAttentionSlices(
         IReadOnlyList<Group> groups,
@@ -100,7 +100,7 @@ public static class CrossGroupStandingAssembler
     }
 
     /// <summary>
-    /// Extracts position <paramref name="position"/> using match summary rows already loaded for a read.
+    /// Extracts position <paramref name="position" /> using match summary rows already loaded for a read.
     /// </summary>
     public static Standing BuildFromSummaryRows(
         IReadOnlyList<Group> groups,

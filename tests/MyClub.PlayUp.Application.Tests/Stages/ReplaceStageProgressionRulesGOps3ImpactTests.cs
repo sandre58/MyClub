@@ -151,7 +151,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var act = () => ReplaceStageProgressionRules.Execute(
             source,
             [
-                new ProgressionPathSpec("P1", ProgressionOutcome.Winner, destination.Id, DestinationSlotKey: "SF1-B"),
+                new ProgressionPathSpec("P1", ProgressionOutcome.Winner, destination.Id, "SF1-B"),
                 new ProgressionPathSpec("P2", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
@@ -231,7 +231,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var competition = CreateCompetition.Execute("R-Prog-D2", _clock);
         var quarter = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        var round = quarter.AddRound("QF", tieFormat: null, _clock);
+        var round = quarter.AddRound("QF", null, _clock);
         quarter.AddFixture(round.Id, _clock);
         quarter.AddSlot("KO-A");
         quarter.AddSlot("KO-B");
@@ -313,7 +313,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var competition = CreateCompetition.Execute("R-Prog-OPS3", _clock);
         var quarter = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        var round = quarter.AddRound("QF", tieFormat: null, _clock);
+        var round = quarter.AddRound("QF", null, _clock);
         quarter.AddSlot("KO-A");
         quarter.AddSlot("KO-B");
         quarter.AddSlot("KO-C");
@@ -335,7 +335,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var competition = CreateCompetition.Execute("R-Prog-B2", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("QF-A");
         source.AddSlot("QF-B");
         source.ReplaceBracketPairs([new BracketPair("P1", "QF-A", "QF-B")]);
@@ -349,7 +349,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         ApplyProgressionOutcome.Execute(source, fixture.Id, [match], [source, destination], _clock);
@@ -366,12 +366,12 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var competition = CreateCompetition.Execute("R-Prog-2c", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("QF-A");
         source.AddSlot("QF-B");
         source.ReplaceBracketPairs([new BracketPair("P1", "QF-A", "QF-B")]);
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("SF-A");
         destination.AddSlot("SF-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF-A", "SF-B")]);
@@ -389,23 +389,24 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var away = EntryId.New();
         var upstreamFixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var upstreamMatch = Match.Create(competition.Id, source.Id, home, away, _clock);
-        source.AttachMatch(upstreamFixture.Id, upstreamMatch.Id, legIndex: 1, _clock);
+        source.AttachMatch(upstreamFixture.Id, upstreamMatch.Id, 1, _clock);
         upstreamMatch.Start(_clock);
         upstreamMatch.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
         var other = EntryId.New();
         var downstreamMatch = Match.Create(competition.Id, destination.Id, home, other, _clock);
         var downstreamFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF-A", "SF-B", "P1");
-        destination.AttachMatch(downstreamFixture.Id, downstreamMatch.Id, legIndex: 1, _clock);
+        destination.AttachMatch(downstreamFixture.Id, downstreamMatch.Id, 1, _clock);
 
         return (source, destination, [source, destination], upstreamMatch, downstreamMatch);
     }
 
-    private (Stage Source, Stage Destination, Stage Final, List<Stage> Stages) CreateCupWithDirectSlotOccupantAndProgressionToOtherSlot()
+    private (Stage Source, Stage Destination, Stage Final, List<Stage> Stages)
+        CreateCupWithDirectSlotOccupantAndProgressionToOtherSlot()
     {
         var competition = CreateCompetition.Execute("R-Prog-B1neg", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        var round = source.AddRound("QF", tieFormat: null, _clock);
+        var round = source.AddRound("QF", null, _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
         source.AddSlot("KO-C");
@@ -448,12 +449,12 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var competition = CreateCompetition.Execute("R-Prog-B1", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("QF-A");
         source.AddSlot("QF-B");
         source.ReplaceBracketPairs([new BracketPair("P1", "QF-A", "QF-B")]);
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
@@ -471,7 +472,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         ApplyProgressionOutcome.Execute(source, fixture.Id, [match], [source, destination], _clock);

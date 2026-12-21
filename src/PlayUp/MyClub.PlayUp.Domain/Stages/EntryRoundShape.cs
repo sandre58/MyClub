@@ -33,7 +33,7 @@ public sealed record EntryRoundShape(IReadOnlyList<BracketPair> Pairs, string? O
         var expected = CupBracketTopologyClassifier.ExpectedCanonicalPairs(stage);
         var pairs = expected.Count > 0
             ? expected
-            : stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1).ToArray();
+            : [.. stage.BracketPairs.Where(pair => pair is { IsThirdPlace: false, RoundNumber: 1 })];
         var orphan = teamCount.Value % 2 == 1 ? SwissEntryRound.SlotKey(teamCount.Value) : null;
         return new EntryRoundShape(pairs, orphan);
     }

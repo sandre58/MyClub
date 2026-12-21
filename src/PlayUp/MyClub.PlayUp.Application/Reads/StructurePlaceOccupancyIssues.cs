@@ -110,12 +110,7 @@ internal static class StructurePlaceOccupancyIssues
         var cupCases = cases
             .Where(c => c.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot)
             .ToList();
-        if (cupCases.Count == 0)
-        {
-            return 0;
-        }
-
-        return cupCases.Count(c => c.Placeable != false && CasePlaceIsOccupied(c));
+        return cupCases.Count == 0 ? 0 : cupCases.Count(c => c.Placeable != false && CasePlaceIsOccupied(c));
     }
 
     internal static bool IsSchematicCaseOccupied(SchematicCaseDto place) =>

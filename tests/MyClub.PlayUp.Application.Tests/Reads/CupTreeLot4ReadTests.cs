@@ -5,17 +5,14 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Application.Tests.Stages;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -63,7 +60,7 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Schematic_8_4_2_1_third_place_pairs_use_form_round_order_and_feed_wires()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, thirdPlace: true);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
         schematic.CupShape.Should().NotBeNull();
@@ -83,24 +80,24 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Schematic_12_6_3_projects_all_round_numbers()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, false);
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
         var roundOrders = schematic.Cases
             .Where(c => c.FormPosition.RoundOrder is not null)
             .Select(c => c.FormPosition.RoundOrder!.Value)
             .Distinct()
-            .OrderBy(value => value)
+            .Order()
             .ToArray();
 
-        roundOrders.Should().Equal([0, 1, 2]);
+        roundOrders.Should().Equal(0, 1, 2);
     }
 
     [Fact]
     public void Structure_progression_intent_round_from_bracket_pair_on_12_6_3_draft()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, thirdPlace: false);
-        var peer = CupTreeLot3TestScaffold.CreatePeer(competition, _clock, slotCount: 3);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, false);
+        var peer = CupTreeLot3TestScaffold.CreatePeer(competition, _clock);
         CupTreeLot3TestScaffold.WireTerminalSortiesToPeer(competition, stage, peer, _clock);
 
         var terminalRound = stage.Rounds.Single(r => r.CupTreeRoundNumber == 3);
@@ -114,7 +111,7 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Attention_and_overview_expose_apply_progression_after_finished_round_one_confrontation()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         PrepareStage.Execute(stage, [stage], _clock);
 
@@ -123,7 +120,7 @@ public sealed class CupTreeLot4ReadTests
             matches,
             MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]));
 
-        var fixture = stage.FindFixtureByBracketPairKey("P1")!;
+        _ = stage.FindFixtureByBracketPairKey("P1")!;
         var match = matches.Single();
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
@@ -144,8 +141,8 @@ public sealed class CupTreeLot4ReadTests
             _clock,
             matches,
             [stage],
-            homeGoals: 2,
-            awayGoals: 0);
+            2,
+            0);
 
         var after = NeedsAttentionAssembler.Assemble(
             competition,
@@ -159,7 +156,7 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Structure_materialize_rows_flag_round2_ineligible_until_round1_materialized()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         PrepareStage.Execute(stage, [stage], _clock);
 
@@ -176,14 +173,21 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Overview_natural_progression_prefers_apply_progression_over_materialize_on_4_by_3_tree()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, thirdPlace: true);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, true);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var matches = new List<Match>();
         CupTreeLot3TestScaffold.Track(
             matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true));
+            MaterializeCupFromOccupiedSlots.Execute(
+                competition,
+                stage,
+                null,
+                [],
+                _clock,
+                [stage],
+                planEntireRound: true));
 
         var fixture = stage.FindFixtureByBracketPairKey("P1")!;
         var match = matches.Single(m => fixture.MatchIds.Contains(m.Id));
@@ -202,7 +206,7 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Structure_materialize_third_place_ineligible_until_both_semis_materialized()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, thirdPlace: true);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, true);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         PrepareStage.Execute(stage, [stage], _clock);
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true);
@@ -214,7 +218,7 @@ public sealed class CupTreeLot4ReadTests
     [Fact]
     public void Confrontation_segments_follow_form_round_order_not_final_first_list()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, thirdPlace: true);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.ConfrontationSegments.Should().NotBeNull();
 

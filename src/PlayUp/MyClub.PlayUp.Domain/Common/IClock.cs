@@ -7,7 +7,8 @@
 namespace MyClub.PlayUp.Domain.Common;
 
 /// <summary>
-/// Abstraction of the current time for the domain. Do not call <see cref="DateTime.UtcNow"/> from domain or application code.
+/// Abstraction of the current time for the domain. Do not call <see cref="DateTime.UtcNow"/> from domain or
+/// application code.
 /// </summary>
 public interface IClock
 {

@@ -98,11 +98,12 @@ public sealed class GroupDrawLaunchRulesTests
         decision.Reasons.Should().ContainSingle()
             .Which.Should().Be($"group:{stage.Groups[0].Id.Value:D}:reserved:1");
 
-        var hub = StructureViewAssembler.Assemble(competition, stages).Stages.Single(item => item.StageId == stage.Id.Value);
+        var hub = StructureViewAssembler.Assemble(competition, stages).Stages
+            .Single(item => item.StageId == stage.Id.Value);
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed);
         hub.DrawCreateLaunch.BlockDetail.Should().Equal(decision.Reasons);
 
-        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, competitionStages: stages);
+        var act = () => CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, stages);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed);
         stage.Draws.Should().BeEmpty();
@@ -220,8 +221,7 @@ public sealed class GroupDrawLaunchRulesTests
             stage,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
-            [stage],
-            DrawInputsIntent.Default);
+            [stage]);
 
         stage.GetDraw(draw.Id).Inputs!.FixedGroups.Should().ContainSingle()
             .Which.EntryId.Should().Be(ids[0]);

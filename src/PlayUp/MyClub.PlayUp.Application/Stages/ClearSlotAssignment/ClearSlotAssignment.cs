@@ -16,13 +16,13 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ClearSlotAssignment
 {
     /// <summary>
-    /// Removes the direct assignment on <paramref name="slotKey"/> when the resolved occupant
-    /// is still <paramref name="expectedEntryId"/>. Returns <see langword="false"/> when the slot
+    /// Removes the direct assignment on <paramref name="slotKey" /> when the resolved occupant
+    /// is still <paramref name="expectedEntryId" />. Returns <see langword="false" /> when the slot
     /// is already free, or when no direct assignment changes the occupant.
     /// </summary>
     /// <remarks>
     /// A stale expectation is refused before placement guards, including an Applied draw gate.
-    /// <paramref name="expectedEntryId"/> <see langword="null"/> means a free slot was expected.
+    /// <paramref name="expectedEntryId" /> <see langword="null" /> means a free slot was expected.
     /// </remarks>
     public static bool Execute(
         Stage stage,

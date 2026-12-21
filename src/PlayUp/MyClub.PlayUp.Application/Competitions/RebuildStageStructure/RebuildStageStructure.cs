@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class RebuildStageStructure
 {
     /// <summary>
-    /// Clears and rematerializes the stage form from <paramref name="intent"/>.
+    /// Clears and rematerializes the stage form from <paramref name="intent" />.
     /// </summary>
     /// <param name="competition">Owning competition.</param>
     /// <param name="stage">Target stage (must belong to the competition).</param>

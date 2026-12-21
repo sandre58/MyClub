@@ -40,7 +40,7 @@ public static class StructurePresentedAttentionCollector
             }
 
             foreach (var code in stage.PresentedIssueCodes
-                         ?? StructurePresentedStageDiagnostics.CollectPresentedIssueCodes(structureView, stage))
+                                 ?? StructurePresentedStageDiagnostics.CollectPresentedIssueCodes(structureView, stage))
             {
                 if (IsExcludedSource(code) || !ShouldEmitAttention(code, stage, structureView))
                 {
@@ -57,18 +57,13 @@ public static class StructurePresentedAttentionCollector
     }
 
     private static HashSet<string> BuildCoalescedSlotKeys(
-        IReadOnlyList<NeedsAttentionItemDto>? coalescedQualificationSlots)
-    {
-        if (coalescedQualificationSlots is null || coalescedQualificationSlots.Count == 0)
-        {
-            return new HashSet<string>(StringComparer.Ordinal);
-        }
-
-        return coalescedQualificationSlots
-            .Where(item => item is { TargetType: "Slot", TargetId: not null })
-            .Select(item => item.TargetId!)
-            .ToHashSet(StringComparer.Ordinal);
-    }
+        IReadOnlyList<NeedsAttentionItemDto>? coalescedQualificationSlots) =>
+        coalescedQualificationSlots is null || coalescedQualificationSlots.Count == 0
+            ? new HashSet<string>(StringComparer.Ordinal)
+            : coalescedQualificationSlots
+                .Where(item => item is { TargetType: "Slot", TargetId: not null })
+                .Select(item => item.TargetId!)
+                .ToHashSet(StringComparer.Ordinal);
 
     private static void AppendCoalesced(
         IList<NeedsAttentionItemDto> items,
@@ -159,15 +154,15 @@ public static class StructurePresentedAttentionCollector
             stage.StageId.ToString(),
             new Dictionary<string, string>
             {
-                ["stageId"] = stage.StageId.ToString(),
-                ["count"] = count.ToString(CultureInfo.InvariantCulture)
+                ["stageId"] = stage.StageId.ToString(), ["count"] = count.ToString(CultureInfo.InvariantCulture)
             });
 
     private static bool ShouldEmitAttention(
         string code,
         StructureStageHubSummaryDto stage,
         StructureViewDto view) =>
-        code != StructurePresentedStageDiagnostics.PresentedAwaitingInboundQualification && StructureDiagnosticPresentation.ResolveSeverity(code, stage, view)
+        code != StructurePresentedStageDiagnostics.PresentedAwaitingInboundQualification &&
+        StructureDiagnosticPresentation.ResolveSeverity(code, stage, view)
         != StructureDiagnosticPresentation.PresentationSeverity.Hidden;
 
     private static bool IsExcludedSource(string code) =>
@@ -212,21 +207,18 @@ public static class StructurePresentedAttentionCollector
         string? severityOverride = null)
     {
         var severity = severityOverride
-            ?? StructureDiagnosticPresentation.MapSeverityToAttention(
-                StructureDiagnosticPresentation.ResolveSeverity(source, stage, view));
+                       ?? StructureDiagnosticPresentation.MapSeverityToAttention(
+                           StructureDiagnosticPresentation.ResolveSeverity(source, stage, view));
 
         var problem = OrganizerProblemSemanticsResolver.TryFromStructureIssue(source)
-            ?? OrganizerProblemSemanticsResolver.TryFromStartTransitionBlocker(source);
+                      ?? OrganizerProblemSemanticsResolver.TryFromStartTransitionBlocker(source);
 
         return new NeedsAttentionItemDto(
             source,
             severity,
             "Stage",
             stage.StageId.ToString(),
-            new Dictionary<string, string>
-            {
-                ["stageId"] = stage.StageId.ToString()
-            },
-            Problem: problem);
+            new Dictionary<string, string> { ["stageId"] = stage.StageId.ToString() },
+            problem);
     }
 }

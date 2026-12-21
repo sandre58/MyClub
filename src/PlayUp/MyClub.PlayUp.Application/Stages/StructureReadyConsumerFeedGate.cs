@@ -214,8 +214,9 @@ internal static class StructureReadyConsumerFeedGate
 
     private static int InboundQualificationVolume(StageId destinationStageId, QualificationRules? rules) =>
         rules?.Paths
-                .Where(path => path.Destination.StageId.Equals(destinationStageId))
-                .Sum(StructurePopulationVolume.QualificationPathVolume) ?? 0;
+            .Where(path => path.Destination.StageId.Equals(destinationStageId))
+            .Sum(StructurePopulationVolume.QualificationPathVolume) ?? 0;
 
-    private static int InboundProgressionVolume(StageId destinationStageId, ProgressionRules? rules) => rules?.Paths.Count(path => path.Destination.StageId.Equals(destinationStageId)) ?? 0;
+    private static int InboundProgressionVolume(StageId destinationStageId, ProgressionRules? rules) =>
+        rules?.Paths.Count(path => path.Destination.StageId.Equals(destinationStageId)) ?? 0;
 }

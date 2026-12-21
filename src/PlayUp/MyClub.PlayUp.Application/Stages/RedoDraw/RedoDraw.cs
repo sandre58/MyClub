@@ -31,7 +31,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class RedoDraw
 {
     /// <summary>
-    /// Redoes <paramref name="drawId"/> on <paramref name="stage"/>.
+    /// Redoes <paramref name="drawId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
     /// <param name="drawId">Applied draw to redo.</param>
@@ -117,7 +117,7 @@ public static class RedoDraw
             stageMatches,
             rerunVacantSlotKeys);
 
-        IReadOnlyList<string>? slotTargets = kind == DrawResolutionKind.Slot
+        var slotTargets = kind == DrawResolutionKind.Slot
             ? stage.PlaceableSlotKeys
             : null;
         IReadOnlyList<GroupId>? groupTargets = kind == DrawResolutionKind.Group

@@ -128,7 +128,7 @@ public sealed class WritePerformanceBaselineTests(
         ApplicationFailureException? failure = null;
         try
         {
-            await executor.ReplaceStageQualificationRulesAsync(stageId, paths: null);
+            await executor.ReplaceStageQualificationRulesAsync(stageId, null);
         }
         catch (ApplicationFailureException ex)
         {
@@ -171,7 +171,8 @@ public sealed class WritePerformanceBaselineTests(
         output.WriteLine("Measured durations (ms, high resolution):");
         for (var i = 0; i < measuredDurations.Count; i++)
         {
-            output.WriteLine($"  #{i + 1,2}: {measuredDurations[i].TotalMilliseconds,10:F4} ms  SQL={measuredSqlCounts[i]}");
+            output.WriteLine(
+                $"  #{i + 1,2}: {measuredDurations[i].TotalMilliseconds,10:F4} ms  SQL={measuredSqlCounts[i]}");
         }
 
         output.WriteLine(string.Empty);

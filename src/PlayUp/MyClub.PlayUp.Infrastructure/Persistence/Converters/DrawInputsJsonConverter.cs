@@ -17,14 +17,6 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 public sealed class DrawInputsJsonConverter : ValueConverter<DrawInputs?, string?>
 {
     /// <summary>
-    /// Gets a structural comparer (Domain record equality is reference-based for array backings).
-    /// </summary>
-    public static ValueComparer<DrawInputs?> Comparer { get; } = new(
-        static (left, right) => StructuralEquals(left, right),
-        static inputs => StructuralHash(inputs),
-        static inputs => Snapshot(inputs));
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="DrawInputsJsonConverter"/> class.
     /// </summary>
     public DrawInputsJsonConverter()
@@ -34,14 +26,23 @@ public sealed class DrawInputsJsonConverter : ValueConverter<DrawInputs?, string
     {
     }
 
+    /// <summary>
+    /// Gets a structural comparer (Domain record equality is reference-based for array backings).
+    /// </summary>
+    public static ValueComparer<DrawInputs?> Comparer { get; } = new(
+        static (left, right) => StructuralEquals(left, right),
+        static inputs => StructuralHash(inputs),
+        static inputs => Snapshot(inputs));
+
     private static DrawInputs? Snapshot(DrawInputs? inputs) => inputs?.Copy();
 
     private static bool StructuralEquals(DrawInputs? left, DrawInputs? right) =>
-        ReferenceEquals(left, right) || (left is not null && right is not null && left.Entries.SequenceEqual(right.Entries)
-            && MapEquals(left.SeedMap?.Seeds, right.SeedMap?.Seeds)
-            && MapEquals(left.PotMembership?.Pots, right.PotMembership?.Pots)
-            && left.FixedSlots.SequenceEqual(right.FixedSlots)
-            && left.FixedGroups.SequenceEqual(right.FixedGroups));
+        ReferenceEquals(left, right) || (left is not null && right is not null &&
+                                         left.Entries.SequenceEqual(right.Entries)
+                                         && MapEquals(left.SeedMap?.Seeds, right.SeedMap?.Seeds)
+                                         && MapEquals(left.PotMembership?.Pots, right.PotMembership?.Pots)
+                                         && left.FixedSlots.SequenceEqual(right.FixedSlots)
+                                         && left.FixedGroups.SequenceEqual(right.FixedGroups));
 
     private static int StructuralHash(DrawInputs? inputs)
     {

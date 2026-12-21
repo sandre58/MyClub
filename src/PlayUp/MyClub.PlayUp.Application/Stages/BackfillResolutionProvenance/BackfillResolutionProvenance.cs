@@ -218,19 +218,9 @@ public static class BackfillResolutionProvenance
     {
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindQualificationPath(source, feed.PathOrder);
-        if (path is null
-            || !string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal))
-        {
-            return ResolutionProvenance.NonVerifiee();
-        }
-
-        return TryBuildQualificationProvenance(
-            competition,
-            source,
-            path,
-            occupant,
-            matchesByStage,
-            tracker);
+        return path is null || !string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal)
+            ? ResolutionProvenance.NonVerifiee()
+            : TryBuildQualificationProvenance(competition, source, path, occupant, matchesByStage, tracker);
     }
 
     private static ResolutionProvenance ResolveProgressionSlotProvenance(string slotKey,
@@ -242,13 +232,9 @@ public static class BackfillResolutionProvenance
     {
         var source = ResolveCanonicalStage(feed.SourceStageId, competitionStages);
         var path = FindProgressionPath(source, feed.SourcePairKey, feed.Outcome);
-        if (path is null
-            || !string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal))
-        {
-            return ResolutionProvenance.NonVerifiee();
-        }
-
-        return TryBuildProgressionProvenance(source, path, occupant, matchesByStage, tracker);
+        return path is null || !string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal)
+            ? ResolutionProvenance.NonVerifiee()
+            : TryBuildProgressionProvenance(source, path, occupant, matchesByStage, tracker);
     }
 
     private static void BackfillCompositionEntries(
@@ -477,23 +463,13 @@ public static class BackfillResolutionProvenance
         }
 
         var selection = PathOccupantSelector.SelectQualification(path, standing);
-        if (selection.Status == PathOccupantSelectionStatus.Indeterminate)
+        if (selection.Status != PathOccupantSelectionStatus.Indeterminate)
         {
-            tracker.RecordIndeterminate();
-            return ResolutionProvenance.NonVerifiee();
+            return selection.Status != PathOccupantSelectionStatus.Resolved || selection.EntryId?.Equals(expectedOccupant) != true ? ResolutionProvenance.NonVerifiee() : ResolutionProvenanceFactory.ForQualificationApply(source.Id, path, standing, selection.EntryId.Value);
         }
 
-        if (selection.Status != PathOccupantSelectionStatus.Resolved
-            || selection.EntryId?.Equals(expectedOccupant) != true)
-        {
-            return ResolutionProvenance.NonVerifiee();
-        }
-
-        return ResolutionProvenanceFactory.ForQualificationApply(
-            source.Id,
-            path,
-            standing,
-            selection.EntryId.Value);
+        tracker.RecordIndeterminate();
+        return ResolutionProvenance.NonVerifiee();
     }
 
     private static ResolutionProvenance TryBuildProgressionProvenance(
@@ -627,13 +603,13 @@ public static class BackfillResolutionProvenance
     {
         private int _directe;
 
-        private int _qualification;
+        private int _nonVerifieeCategory;
 
         private int _progression;
 
-        private int _tirage;
+        private int _qualification;
 
-        private int _nonVerifieeCategory;
+        private int _tirage;
 
         public int BackfilledExact { get; private set; }
 

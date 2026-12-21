@@ -9,8 +9,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -26,7 +24,7 @@ public sealed class StageMaterializeGuardTests
     {
         var situation = TestCompetition.Create("CupTree", _clock)
             .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
-            .WithStructure(StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
+            .WithStructure(StructureIntent.CupTree(4, 2, false));
         var stage = situation.RequirePrimaryStage();
         var competition = situation.Competition;
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
@@ -61,7 +59,7 @@ public sealed class StageMaterializeGuardTests
             new StageName("SF"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("SF", tieFormat: null, _clock);
+        stage.AddRound("SF", null, _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.SeedEntryRoundBracketPairs();

@@ -336,7 +336,8 @@ public static class StageErrorCodes
     /// <summary>
     /// Gets the code when withdrawing a composition entry cannot clear group membership (matches or placements).
     /// </summary>
-    public const string CompositionWithdrawalGroupMembershipBlocked = "Stage.CompositionWithdrawalGroupMembershipBlocked";
+    public const string CompositionWithdrawalGroupMembershipBlocked =
+        "Stage.CompositionWithdrawalGroupMembershipBlocked";
 
     /// <summary>
     /// Gets the code when Swiss settings are invalid or incompatible with stage composition.

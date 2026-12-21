@@ -118,7 +118,7 @@ public sealed class MatchProductionPresentationFrontendFixturesTests
             .BuildRoundRobinRounds([.. stage.Groups[0].EntryIds], stage.MatchGenerationFormat)[0][0];
         var fixture = stage.AddFixture(stage.Matchdays[0].Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 

@@ -11,18 +11,12 @@ namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 
 public sealed class IntegrationFactAttribute : FactAttribute
 {
-    public IntegrationFactAttribute()
-    {
-        Skip = IntegrationTestGate.SkipReason();
-    }
+    public IntegrationFactAttribute() => Skip = IntegrationTestGate.SkipReason();
 }
 
 public sealed class IntegrationTheoryAttribute : TheoryAttribute
 {
-    public IntegrationTheoryAttribute()
-    {
-        Skip = IntegrationTestGate.SkipReason();
-    }
+    public IntegrationTheoryAttribute() => Skip = IntegrationTestGate.SkipReason();
 }
 
 /// <summary>
@@ -31,15 +25,7 @@ public sealed class IntegrationTheoryAttribute : TheoryAttribute
 /// </summary>
 internal static class IntegrationTestGate
 {
-    internal static string? SkipReason()
-    {
-        if (IsContinuousIntegration() || IsDockerAvailable())
-        {
-            return null;
-        }
-
-        return "Docker is required for PostgreSQL integration tests.";
-    }
+    internal static string? SkipReason() => IsContinuousIntegration() || IsDockerAvailable() ? null : "Docker is required for PostgreSQL integration tests.";
 
     private static bool IsContinuousIntegration() =>
         string.Equals(Environment.GetEnvironmentVariable("CI"), "true", StringComparison.OrdinalIgnoreCase);
@@ -49,7 +35,8 @@ internal static class IntegrationTestGate
         if (!OperatingSystem.IsWindows()) return File.Exists("/var/run/docker.sock");
         try
         {
-            using var client = new NamedPipeClientStream(".", "docker_engine", PipeDirection.InOut, PipeOptions.Asynchronous);
+            using var client =
+                new NamedPipeClientStream(".", "docker_engine", PipeDirection.InOut, PipeOptions.Asynchronous);
             client.Connect(200);
             return client.IsConnected;
         }

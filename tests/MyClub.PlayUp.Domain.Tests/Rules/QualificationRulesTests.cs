@@ -22,7 +22,7 @@ public sealed class QualificationRulesTests
         var groupId = GroupId.New();
         var destinationStageId = StageId.New();
         var path = new QualificationPath(
-            order: 1,
+            1,
             QualificationSource.FromGroup(groupId),
             new QualificationSelection(SelectionMode.Top, 2),
             QualificationDestination.ForPopulation(destinationStageId));
@@ -163,8 +163,16 @@ public sealed class QualificationRulesTests
         var stageId = StageId.New();
         var paths = new[]
         {
-            new QualificationPath(1, QualificationSource.Overall(), new QualificationSelection(SelectionMode.Top, 1), QualificationDestination.ForPopulation(stageId)),
-            new QualificationPath(1, QualificationSource.Overall(), new QualificationSelection(SelectionMode.Top, 2), QualificationDestination.ForPopulation(stageId))
+            new QualificationPath(
+                1,
+                QualificationSource.Overall(),
+                new QualificationSelection(SelectionMode.Top, 1),
+                QualificationDestination.ForPopulation(stageId)),
+            new QualificationPath(
+                1,
+                QualificationSource.Overall(),
+                new QualificationSelection(SelectionMode.Top, 2),
+                QualificationDestination.ForPopulation(stageId))
         };
 
         // Act

@@ -112,6 +112,29 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
+    private static StructureStageHubSummaryDto AssembleHub(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyList<Match> matches)
+    {
+        var stage = stages[0];
+        var rows = matches
+            .Select(match => new MatchSummaryRow(
+                match.Id,
+                match.StageId,
+                match.Status,
+                match.HomeEntryId,
+                match.AwayEntryId,
+                match.Result,
+                match.HasObservedLive))
+            .ToArray();
+        var view = StructureViewAssembler.Assemble(
+            competition,
+            stages,
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
+        return view.Stages.Single(s => s.StageId == stage.Id.Value);
+    }
+
     private void EnsureRecetteCupReady(Competition competition, Stage stage)
     {
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
@@ -156,6 +179,12 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         public IServiceProvider ServiceProvider { get; } = scope.ServiceProvider;
         public IMatchRepository MatchRepository => matchRepository;
 
+        public ValueTask DisposeAsync()
+        {
+            scope.Dispose();
+            return ValueTask.CompletedTask;
+        }
+
         public void Deconstruct(
             out Competition competition,
             out Stage stage,
@@ -170,34 +199,5 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
 
         public async Task<IReadOnlyList<Match>> ReloadMatchesAsync() =>
             await matchRepository.ListByStageForUpdateAsync(_stageId);
-
-        public ValueTask DisposeAsync()
-        {
-            scope.Dispose();
-            return ValueTask.CompletedTask;
-        }
-    }
-
-    private static StructureStageHubSummaryDto AssembleHub(
-        Competition competition,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyList<Match> matches)
-    {
-        var stage = stages[0];
-        var rows = matches
-            .Select(match => new MatchSummaryRow(
-                match.Id,
-                match.StageId,
-                match.Status,
-                match.HomeEntryId,
-                match.AwayEntryId,
-                match.Result,
-                match.HasObservedLive))
-            .ToArray();
-        var view = StructureViewAssembler.Assemble(
-            competition,
-            stages,
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
-        return view.Stages.Single(s => s.StageId == stage.Id.Value);
     }
 }

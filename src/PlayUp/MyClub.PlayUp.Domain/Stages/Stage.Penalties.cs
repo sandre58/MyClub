@@ -4,9 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -52,7 +50,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Finds a penalty by identity, or <see langword="null"/> when absent.
+    /// Finds a penalty by identity, or <see langword="null" /> when absent.
     /// </summary>
     public Penalty? FindPenalty(PenaltyId penaltyId) =>
         _penalties.FirstOrDefault(p => p.Id.Equals(penaltyId));

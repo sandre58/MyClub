@@ -404,7 +404,7 @@ public sealed class StageDrawTests
         var a = EntryId.New();
         var b = EntryId.New();
         var seeds = new SeedMap(new Dictionary<EntryId, int> { [a] = 1, [b] = 2 });
-        var inputs = DrawInputs.ForSlot([a, b], seedMap: seeds);
+        var inputs = DrawInputs.ForSlot([a, b], seeds);
 
         inputs.SeedMap.Should().NotBeNull();
         inputs.PotMembership.Should().BeNull();

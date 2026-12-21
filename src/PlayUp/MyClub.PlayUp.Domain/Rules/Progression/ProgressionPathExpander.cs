@@ -45,13 +45,13 @@ public static class ProgressionPathExpander
         IntentId? id = null) =>
         new(
             id ?? IntentId.New(),
-            order: 1,
+            1,
             roundId,
             path.Outcome,
             path.Destination.StageId,
             path.Destination.TargetsSlot ? [path.Destination.SlotKey!] : null,
             path.Destination.TargetsGroup ? [path.Destination.GroupId!.Value] : null,
-            destinationForm: path.Destination.TargetsForm);
+            path.Destination.TargetsForm);
 
     private static List<ProgressionPath> MaterializeFromPairs(
         IReadOnlyList<ProgressionIntent> intents,
@@ -110,20 +110,19 @@ public static class ProgressionPathExpander
             return [.. orderedPairs.Select(p => p.PairKey)];
         }
 
-        return
-        [
-            .. orderedPairs
-                .Where(p =>
-                {
-                    var owning = CupBracketRoundMapping.ResolveRoundOwningPair(
-                        rounds,
-                        cupShape,
-                        bracketPairs,
-                        p);
-                    return owning?.Id.Equals(intent.RoundId) == true;
-                })
-                .Select(p => p.PairKey)
-        ];
+        var pairKeys = orderedPairs
+            .Where(p =>
+            {
+                var owning = CupBracketRoundMapping.ResolveRoundOwningPair(
+                    rounds,
+                    cupShape,
+                    bracketPairs,
+                    p);
+                return owning?.Id.Equals(intent.RoundId) == true;
+            })
+            .Select(p => p.PairKey)
+            .ToArray();
+        return pairKeys;
     }
 
     private static IEnumerable<ProgressionPath> ExpandZip(

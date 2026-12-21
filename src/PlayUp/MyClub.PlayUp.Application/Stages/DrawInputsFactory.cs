@@ -99,23 +99,20 @@ public static class DrawInputsFactory
 
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
         var entries = appliedDraw.Inputs.Entries.Where(composition.Contains).ToList();
-        if (entries.Count == 0)
-        {
-            throw new ApplicationFailureException(
+        return entries.Count == 0
+            ? throw new ApplicationFailureException(
                 "Rerun requires at least one entry from the applied draw still in the phase population.",
-                ApplicationErrorCodes.DrawGenerationFailure);
-        }
-
-        return appliedDraw.Kind switch
-        {
-            DrawResolutionKind.Slot => DrawInputs.ForSlot(entries),
-            DrawResolutionKind.Group => throw new ApplicationFailureException(
-                $"Unsupported draw kind '{appliedDraw.Kind}'.",
-                ApplicationErrorCodes.DrawKindNotSupported),
-            _ => throw new ApplicationFailureException(
-                $"Unsupported draw kind '{appliedDraw.Kind}'.",
-                ApplicationErrorCodes.DrawKindNotSupported)
-        };
+                ApplicationErrorCodes.DrawGenerationFailure)
+            : appliedDraw.Kind switch
+            {
+                DrawResolutionKind.Slot => DrawInputs.ForSlot(entries),
+                DrawResolutionKind.Group => throw new ApplicationFailureException(
+                    $"Unsupported draw kind '{appliedDraw.Kind}'.",
+                    ApplicationErrorCodes.DrawKindNotSupported),
+                _ => throw new ApplicationFailureException(
+                    $"Unsupported draw kind '{appliedDraw.Kind}'.",
+                    ApplicationErrorCodes.DrawKindNotSupported)
+            };
     }
 
     private static List<EntryId> ResolveComposition(Stage stage) =>
@@ -133,7 +130,9 @@ public static class DrawInputsFactory
         var fixedPlacements = new List<GroupDrawPlacement>();
         foreach (var group in stage.Groups)
         {
-            fixedPlacements.AddRange(from entryId in @group.EntryIds where pool.Contains(entryId) select new GroupDrawPlacement(entryId, @group.Id));
+            fixedPlacements.AddRange(from entryId in @group.EntryIds
+                where pool.Contains(entryId)
+                select new GroupDrawPlacement(entryId, @group.Id));
         }
 
         return fixedPlacements;
@@ -157,15 +156,10 @@ public static class DrawInputsFactory
         return fixedPlacements;
     }
 
-    private static PotMembership BuildSequentialPots(List<EntryId> entries, Stage stage)
-    {
-        if (stage.Regulation.DrawRules?.PotRules?.NumberOfPots is null)
-        {
-            throw new ApplicationFailureException(
+    private static PotMembership BuildSequentialPots(List<EntryId> entries, Stage stage) =>
+        stage.Regulation.DrawRules?.PotRules?.NumberOfPots is null
+            ? throw new ApplicationFailureException(
                 "Group draw requires PotRules on the stage regulation.",
-                ApplicationErrorCodes.DrawGenerationFailure);
-        }
-
-        return new PotMembership(GroupDrawPots.Compute(entries, GroupDrawPots.CapacitiesOf(stage)));
-    }
+                ApplicationErrorCodes.DrawGenerationFailure)
+            : new PotMembership(GroupDrawPots.Compute(entries, GroupDrawPots.CapacitiesOf(stage)));
 }

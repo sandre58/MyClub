@@ -27,12 +27,7 @@ public sealed class NearestRankPercentilesTests
     [Fact]
     public void FractionOverThreshold_counts_strictly_greater()
     {
-        var samples = new[]
-        {
-            TimeSpan.FromSeconds(2),
-            TimeSpan.FromSeconds(3),
-            TimeSpan.FromSeconds(4)
-        };
+        var samples = new[] { TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(4) };
 
         NearestRankPercentiles.FractionOverThreshold(samples, TimeSpan.FromSeconds(3))
             .Should()

@@ -25,12 +25,12 @@ namespace MyClub.PlayUp.Domain.Rules;
 public static class ProgressionChampionshipPath
 {
     /// <summary>
-    /// Returns the championship-path terminal round, or <see langword="null"/>
+    /// Returns the championship-path terminal round, or <see langword="null" />
     /// when the form cannot resolve a terminal.
     /// </summary>
     /// <param name="rounds">Stage rounds in Structure / storage order.</param>
     /// <param name="cupShape">Optional persisted cup tree; competitive terminal is round <see cref="CupShape.RoundCount"/>.</param>
-    /// <param name="bracketPairs">Required when <paramref name="cupShape"/> is set — structural cup identity.</param>
+    /// <param name="bracketPairs">Required when <paramref name="cupShape" /> is set — structural cup identity.</param>
     public static Round? TerminalRound(
         IReadOnlyList<Round> rounds,
         CupShape? cupShape = null,
@@ -52,9 +52,6 @@ public static class ProgressionChampionshipPath
             // Structural mono-round — no fixtures required.
             case 1:
                 return rounds[0];
-
-            default:
-                break;
         }
 
         // Multi-round: no structural terminal without fixtures.
@@ -65,9 +62,6 @@ public static class ProgressionChampionshipPath
                 return null;
             case 1:
                 return withFixtures[0];
-
-            default:
-                break;
         }
 
         var prefix = new List<Round> { withFixtures[0] };
@@ -88,7 +82,7 @@ public static class ProgressionChampionshipPath
     }
 
     /// <summary>
-    /// Returns whether <paramref name="roundId"/> is the championship-path terminal.
+    /// Returns whether <paramref name="roundId" /> is the championship-path terminal.
     /// </summary>
     public static bool IsChampionshipTerminal(
         IReadOnlyList<Round> rounds,

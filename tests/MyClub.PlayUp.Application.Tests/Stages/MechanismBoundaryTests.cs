@@ -172,7 +172,7 @@ public sealed class MechanismBoundaryTests
     private Stage CreateKnockout(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = CreateSlots(competitionId, name, slotKeys);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         if (slotKeys.Length >= 2 && slotKeys.Length % 2 == 0)
         {
             stage.SeedEntryRoundBracketPairs();
@@ -214,7 +214,7 @@ public sealed class MechanismBoundaryTests
                    ?? throw new InvalidOperationException("No free BracketPair for fixture.");
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(homeGoals, awayGoals)), _clock);
         return (fixture.Id, match);

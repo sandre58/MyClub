@@ -47,7 +47,7 @@ public static class DematerializeSwissLastRound
         var scope = SwissLastRoundMaterializationScope.TryCollectLastRound(stage, stageMatches);
         if (scope is null)
         {
-            return new DematerializeSwissLastRoundResult(RemovedMatchCount: 0, RemovedRoundNumber: null);
+            return new DematerializeSwissLastRoundResult(0, null);
         }
 
         DematerializationScopeGuard.EnsureAllAttachedMatchesLoaded(

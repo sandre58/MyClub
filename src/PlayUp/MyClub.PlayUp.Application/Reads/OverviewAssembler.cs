@@ -11,7 +11,6 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -212,6 +211,51 @@ public static class OverviewAssembler
     /// <summary>Resume competition (Suspended → Running). Does not resume stages.</summary>
     public const string ActionResumeCompetition = "ResumeCompetition";
 
+    /// <summary>Blocker: Cup stage lacks enough uncovered occupied slots for from-slots materialization.</summary>
+    /// <remarks>Retained for clients/tests; no longer attached as a standing regulation gap when absent.</remarks>
+    public const string BlockerInsufficientOccupiedSlots = "InsufficientOccupiedSlots";
+
+    /// <summary>Sport unit kind: championship / groups / Swiss matchday.</summary>
+    public const string UnitKindMatchday = "Matchday";
+
+    /// <summary>Sport unit kind: cup elimination round.</summary>
+    public const string UnitKindRound = "Round";
+
+    /// <summary>
+    /// Preparation structural tip priority — first matching projected action wins.
+    /// PrepareCompetition / StartCompetition / SuspendCompetition / ResumeCompetition stay in
+    /// availableActions only — never naturalProgression.
+    /// AddEntry is never a tip (Teams / Needs attention).
+    /// </summary>
+    internal static readonly string[] ConstructionStructuralProgressionPriority =
+    [
+        ActionApplyProgression,
+        ActionMaterializeFromOccupiedSlots,
+        ActionGenerateNextRound,
+        ActionPrepareStage,
+        ActionStartStage,
+        ActionMaterializeMatches,
+        ActionPublishAndApplyDraw,
+        ActionApplyDraw
+    ];
+
+    /// <summary>
+    /// In-progress structural tip priority — first matching <see cref="OverviewActionDto.Code"/> wins.
+    /// Semantic order (not incidental list order). No consultation / match-hub fallback tip.
+    /// </summary>
+    internal static readonly string[] InProgressStructuralProgressionPriority =
+    [
+        ActionApplyProgression,
+        ActionMaterializeFromOccupiedSlots,
+        ActionGenerateNextRound,
+        ActionPublishAndApplyDraw,
+        ActionApplyDraw,
+        ActionApplyQualification,
+        ActionPrepareStage,
+        ActionStartStage,
+        ActionCompleteCompetition
+    ];
+
     /// <summary>
     /// Builds the Overview view.
     /// </summary>
@@ -287,7 +331,14 @@ public static class OverviewAssembler
             matchesByStage,
             structureView.Format.Kind);
         var dimensions = BuildDimensions(competition, structureView, stages, matchCounts, matchesByStage);
-        var actions = BuildActions(competition, stages, matchesByStage, structureView, attention, completion, fixtureToMatch);
+        var actions = BuildActions(
+            competition,
+            stages,
+            matchesByStage,
+            structureView,
+            attention,
+            completion,
+            fixtureToMatch);
         var progression = ResolveNaturalProgression(competition, actions);
         var closure = new OverviewClosureHintDto(
             completion?.CanCompleteNormally ?? false,
@@ -323,7 +374,10 @@ public static class OverviewAssembler
         CompetitionStatus status,
         StructureFormatKind? formatKind,
         int matchTotal) =>
-        cycleReadingCode == CycleConstruction && status == CompetitionStatus.Ready && formatKind == StructureFormatKind.Championship && matchTotal > 0 ? PreparationFocusGeneratedCalendar : PreparationFocusSetup;
+        cycleReadingCode == CycleConstruction && status == CompetitionStatus.Ready &&
+        formatKind == StructureFormatKind.Championship && matchTotal > 0
+            ? PreparationFocusGeneratedCalendar
+            : PreparationFocusSetup;
 
     /// <summary>
     /// Calendar overview synthesis for GeneratedCalendar — primary Championship stage (may still be Draft/Ready).
@@ -460,7 +514,12 @@ public static class OverviewAssembler
         var running = competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended;
         var hasStructureBlockers = structureView.Readiness.Blockers.Count > 0;
 
-        var teamsProminence = inConstruction ? hasStructureBlockers && structureView.Readiness.Blockers.Contains(StructureViewAssembler.BlockerInsufficientParticipants) ? ProminenceDominant : ProminencePresent : ProminenceCondensed;
+        var teamsProminence = inConstruction
+            ? hasStructureBlockers &&
+              structureView.Readiness.Blockers.Contains(StructureViewAssembler.BlockerInsufficientParticipants)
+                ? ProminenceDominant
+                : ProminencePresent
+            : ProminenceCondensed;
 
         var structureProminence = inConstruction ? structureView.Readiness.Blockers.Any(blocker => blocker is StructureViewAssembler.BlockerMissingStage or StructureViewAssembler.BlockerMissingStructure or StructureViewAssembler.BlockerMissingPotRules or StructureViewAssembler.BlockerCupBracketInvalid) ? ProminenceDominant : ProminencePresent : ProminenceCondensed;
 
@@ -607,13 +666,13 @@ public static class OverviewAssembler
         return new OverviewStageRegulationSummaryDto(
             stage.Id.Value,
             stage.Name.Value,
-            HasDrawRules: regulation.DrawRules is not null,
-            NumberOfPots: regulation.DrawRules?.PotRules?.NumberOfPots,
-            HasQualificationRules: regulation.QualificationRules is not null,
-            QualificationPathCount: qualificationPaths,
-            HasProgressionRules: regulation.ProgressionRules is not null,
-            ProgressionPathCount: progressionPaths,
-            HasTieFormat: regulation.HasExplicitTieFormatDefault);
+            regulation.DrawRules is not null,
+            regulation.DrawRules?.PotRules?.NumberOfPots,
+            regulation.QualificationRules is not null,
+            qualificationPaths,
+            regulation.ProgressionRules is not null,
+            progressionPaths,
+            regulation.HasExplicitTieFormatDefault);
     }
 
     private static List<OverviewTransitionReadinessDto> BuildRegulationTransitionReadiness(
@@ -658,14 +717,13 @@ public static class OverviewAssembler
             return;
         }
 
-        var swissStages = stages.Where(stage => stage.IsSwiss && stage.SwissSettings is not null).ToArray();
+        var swissStages = stages.Where(stage => stage is { IsSwiss: true, SwissSettings: not null }).ToArray();
         if (swissStages.Length == 0)
         {
             return;
         }
 
-        if (structureView.Format.Kind is StructureFormatKind.Swiss
-            && structureView.Format.PrimaryStageId is { } primaryId)
+        if (structureView.Format is { Kind: StructureFormatKind.Swiss, PrimaryStageId: { } primaryId })
         {
             var primary = swissStages.FirstOrDefault(stage => stage.Id.Value == primaryId);
             if (primary is not null)
@@ -737,19 +795,9 @@ public static class OverviewAssembler
         readiness.Add(
             new OverviewTransitionReadinessDto(
                 TransitionMaterializeFromOccupiedSlots,
-                Ready: true,
+                true,
                 []));
     }
-
-    /// <summary>Blocker: Cup stage lacks enough uncovered occupied slots for from-slots materialization.</summary>
-    /// <remarks>Retained for clients/tests; no longer attached as a standing regulation gap when absent.</remarks>
-    public const string BlockerInsufficientOccupiedSlots = "InsufficientOccupiedSlots";
-
-    /// <summary>Sport unit kind: championship / groups / Swiss matchday.</summary>
-    public const string UnitKindMatchday = "Matchday";
-
-    /// <summary>Sport unit kind: cup elimination round.</summary>
-    public const string UnitKindRound = "Round";
 
     private static OverviewOperationalFocusDto BuildOperationalFocus(
         Competition competition,
@@ -843,14 +891,14 @@ public static class OverviewAssembler
             standing.LossPoints,
             match.Duration.NumberOfPeriods,
             match.Duration.DurationPerPeriod,
-            HasExtraTime: match.ExtraTimePolicy is not null,
-            HasPenaltyShootout: match.PenaltyShootoutPolicy is not null,
-            NumberOfLegs: tie.NumberOfLegs,
-            AggregateScoring: tie.AggregateScoring,
-            HasTieExtraTime: tie.ExtraTimeRule is not null,
-            HasTiePenaltyShootout: tie.PenaltyShootoutRule is not null,
-            SwissPlannedRounds: reference.SwissSettings?.RoundCount,
-            VariesByRound: variesByRound);
+            match.ExtraTimePolicy is not null,
+            match.PenaltyShootoutPolicy is not null,
+            tie.NumberOfLegs,
+            tie.AggregateScoring,
+            tie.ExtraTimeRule is not null,
+            tie.PenaltyShootoutRule is not null,
+            reference.SwissSettings?.RoundCount,
+            variesByRound);
     }
 
     private static StructureFormatKind ResolveGameRulesFormatKind(
@@ -922,7 +970,7 @@ public static class OverviewAssembler
                         UnitKindMatchday,
                         matchday.Number.ToString(CultureInfo.InvariantCulture),
                         matchday.Number,
-                        RoundName: null,
+                        null,
                         CollectUnitMatches(matchday.Fixtures, matchesById)))
             ];
         }
@@ -932,7 +980,13 @@ public static class OverviewAssembler
         List<SportUnitSlice> slices =
         [
             with(stage.Rounds.Count),
-            .. stage.Rounds.Select((round, index) => new SportUnitSlice(index + 1, UnitKindRound, round.Id.Value.ToString(), MatchdayNumber: null, round.Name, CollectUnitMatches(round.Fixtures, matchesById)))
+            .. stage.Rounds.Select((round, index) => new SportUnitSlice(
+                index + 1,
+                UnitKindRound,
+                round.Id.Value.ToString(),
+                null,
+                round.Name,
+                CollectUnitMatches(round.Fixtures, matchesById)))
         ];
         return slices;
     }
@@ -1003,14 +1057,6 @@ public static class OverviewAssembler
             lines);
     }
 
-    private sealed record SportUnitSlice(
-        int Order,
-        string UnitKind,
-        string UnitKey,
-        int? MatchdayNumber,
-        string? RoundName,
-        List<MatchSummaryRow> Matches);
-
     /// <summary>
     /// Projects CompetitionOutcome for the Completed Result surface.
     /// Includes Host <see cref="CompetitionOutcomeDto.Presentation"/> (Winner | Podium).
@@ -1040,13 +1086,13 @@ public static class OverviewAssembler
         var awardPlaces = ProjectPlacementAwardPlaces(stages, matchesByStage, names);
         if (awardPlaces.Count > 0)
         {
-            return TryCreateOutcome(awardPlaces, fromStanding: false);
+            return TryCreateOutcome(awardPlaces, false);
         }
 
         // Championship RR (and Swiss Overall): final Standing is the competition result → Podium.
         if (formatKind is not (StructureFormatKind.Championship or StructureFormatKind.Swiss)) return null;
         var standing = ProjectStandingOutcomePlaces(competition, stages, matchesByStage);
-        return standing is null ? null : TryCreateOutcome(standing, fromStanding: true);
+        return standing is null ? null : TryCreateOutcome(standing, true);
 
         // Groups-only / Cup without PlacementAwardRules → no inventable competition outcome.
     }
@@ -1099,7 +1145,8 @@ public static class OverviewAssembler
         [
             .. instructions.Select(instruction =>
             {
-                var displayName = EntryDisplayNames.Resolve(names, instruction.EntryId) ?? instruction.EntryId.Value.ToString();
+                var displayName = EntryDisplayNames.Resolve(names, instruction.EntryId) ??
+                                  instruction.EntryId.Value.ToString();
                 return new FinalPlacementDto(instruction.Rank, instruction.EntryId.Value, displayName);
             })
         ];
@@ -1125,7 +1172,9 @@ public static class OverviewAssembler
 
         var overall = section.Tables.FirstOrDefault(table =>
             string.Equals(table.Scope, ConsultationAssembler.ScopeOverall, StringComparison.Ordinal));
-        return overall is null || overall.Rows.Count == 0 ? null : [.. overall.Rows.Select(row => new FinalPlacementDto(row.Position, row.EntryId, row.DisplayName))];
+        return overall is null || overall.Rows.Count == 0
+            ? null
+            : [.. overall.Rows.Select(row => new FinalPlacementDto(row.Position, row.EntryId, row.DisplayName))];
     }
 
     private static OverviewStandingCompactDto? BuildStandingCompact(
@@ -1327,7 +1376,7 @@ public static class OverviewAssembler
             targetType,
             targetId,
             matchId,
-            Actionable: actionCode is not null,
+            actionCode is not null,
             actionCode,
             impactCode,
             parameters);
@@ -1440,15 +1489,15 @@ public static class OverviewAssembler
         var actions = structureView.Actions
             .Select(code => new OverviewActionDto(
                 code,
-                Guaranteed: false,
-                StageId: structureView.Format.PrimaryStageId))
+                false,
+                structureView.Format.PrimaryStageId))
             .ToList();
 
         if (!competitionOpen)
         {
             if (competition.Status == CompetitionStatus.Completed)
             {
-                actions.Add(new OverviewActionDto(ActionArchiveCompetition, Guaranteed: false));
+                actions.Add(new OverviewActionDto(ActionArchiveCompetition, false));
             }
 
             return DeduplicateActions(actions);
@@ -1457,19 +1506,19 @@ public static class OverviewAssembler
         if (competition is { Status: CompetitionStatus.Draft, StageIds.Count: > 0 }
             && competition.Entries.Any(entry => entry.Status == EntryStatus.Active))
         {
-            actions.Add(new OverviewActionDto(ActionPrepareCompetition, Guaranteed: false));
+            actions.Add(new OverviewActionDto(ActionPrepareCompetition, false));
         }
 
         switch (competition.Status)
         {
             case CompetitionStatus.Ready:
-                actions.Add(new OverviewActionDto(ActionStartCompetition, Guaranteed: false));
+                actions.Add(new OverviewActionDto(ActionStartCompetition, false));
                 break;
             case CompetitionStatus.Running:
-                actions.Add(new OverviewActionDto(ActionSuspendCompetition, Guaranteed: false));
+                actions.Add(new OverviewActionDto(ActionSuspendCompetition, false));
                 break;
             case CompetitionStatus.Suspended:
-                actions.Add(new OverviewActionDto(ActionResumeCompetition, Guaranteed: false));
+                actions.Add(new OverviewActionDto(ActionResumeCompetition, false));
                 break;
         }
 
@@ -1481,14 +1530,14 @@ public static class OverviewAssembler
                 case StageStatus.Draft:
                     actions.Add(new OverviewActionDto(
                         ActionPrepareStage,
-                        Guaranteed: false,
+                        false,
                         stage.Id.Value,
                         Params: stageParams));
                     break;
                 case StageStatus.Ready:
                     actions.Add(new OverviewActionDto(
                         ActionStartStage,
-                        Guaranteed: false,
+                        false,
                         stage.Id.Value,
                         Params: stageParams));
                     break;
@@ -1515,7 +1564,7 @@ public static class OverviewAssembler
                 {
                     actions.Add(new OverviewActionDto(
                         ActionPublishAndApplyDraw,
-                        Guaranteed: false,
+                        false,
                         stage.Id.Value,
                         draw.Id.Value));
                 }
@@ -1524,7 +1573,7 @@ public static class OverviewAssembler
                 {
                     actions.Add(new OverviewActionDto(
                         ActionApplyDraw,
-                        Guaranteed: false,
+                        false,
                         stage.Id.Value,
                         draw.Id.Value));
                 }
@@ -1543,13 +1592,13 @@ public static class OverviewAssembler
             {
                 actions.Add(new OverviewActionDto(
                     ActionMaterializeMatches,
-                    Guaranteed: false,
+                    false,
                     materializeStageId,
-                    Params: MaterializeCommandParams(primary, extra: null)));
+                    Params: MaterializeCommandParams(primary, null)));
             }
         }
 
-        foreach (var stage in stages.Where(candidate => candidate.IsSwiss && candidate.SwissSettings is not null))
+        foreach (var stage in stages.Where(candidate => candidate is { IsSwiss: true, SwissSettings: not null }))
         {
             var loaded = matchesByStage.TryGetValue(stage.Id, out var matches)
                 ? matches
@@ -1573,7 +1622,7 @@ public static class OverviewAssembler
 
             actions.Add(new OverviewActionDto(
                 ActionGenerateNextRound,
-                Guaranteed: false,
+                false,
                 stage.Id.Value,
                 Params: generateParams));
         }
@@ -1596,11 +1645,11 @@ public static class OverviewAssembler
 
                     actions.Add(new OverviewActionDto(
                         ActionMaterializeFromOccupiedSlots,
-                        Guaranteed: false,
+                        false,
                         stage.Id.Value,
                         Params: MaterializeCommandParams(
                             stage,
-                            extra: new Dictionary<string, string>
+                            new Dictionary<string, string>
                             {
                                 ["cupTreeRoundNumber"] = roundKey,
                                 ["eligiblePairCount"] = eligibleCount.ToString(CultureInfo.InvariantCulture)
@@ -1617,11 +1666,11 @@ public static class OverviewAssembler
 
             actions.Add(new OverviewActionDto(
                 ActionMaterializeFromOccupiedSlots,
-                Guaranteed: false,
+                false,
                 stage.Id.Value,
                 Params: MaterializeCommandParams(
                     stage,
-                    extra: new Dictionary<string, string>
+                    new Dictionary<string, string>
                     {
                         ["occupiedSlotCount"] = occupiedSlotCount.ToString(CultureInfo.InvariantCulture)
                     })));
@@ -1632,11 +1681,11 @@ public static class OverviewAssembler
         {
             actions.Add(new OverviewActionDto(
                 ActionGenerateSchedule,
-                Guaranteed: false,
+                false,
                 scheduleStageId));
             actions.Add(new OverviewActionDto(
                 ActionApplySchedule,
-                Guaranteed: false,
+                false,
                 scheduleStageId));
         }
 
@@ -1649,7 +1698,7 @@ public static class OverviewAssembler
         {
             actions.Add(new OverviewActionDto(
                 ActionFinishMatch,
-                Guaranteed: false,
+                false,
                 stageId,
                 MatchId: match.Id.Value));
         }
@@ -1663,7 +1712,7 @@ public static class OverviewAssembler
         {
             actions.Add(new OverviewActionDto(
                 ActionStartMatch,
-                Guaranteed: false,
+                false,
                 stageId,
                 MatchId: match.Id.Value));
         }
@@ -1676,13 +1725,16 @@ public static class OverviewAssembler
                     or NeedsAttentionAssembler.SourceProgressionConflict:
                     {
                         var fixtureId = ResolveMaterializedFixtureIdForAttentionItem(item, stages);
-                        Guid? matchId = fixtureId is not null && fixtureToMatch.TryGetValue(fixtureId.Value, out var mid) ? mid : null;
+                        Guid? matchId =
+                            fixtureId is not null && fixtureToMatch.TryGetValue(fixtureId.Value, out var mid)
+                                ? mid
+                                : null;
                         var stageId = fixtureId is not null
                             ? FindStageIdForFixture(stages, fixtureId.Value)
                             : ResolveStageIdFromAttention(item, stages);
                         actions.Add(new OverviewActionDto(
                             ActionApplyProgression,
-                            Guaranteed: false,
+                            false,
                             stageId,
                             MatchId: matchId,
                             FixtureId: fixtureId));
@@ -1695,19 +1747,16 @@ public static class OverviewAssembler
                         var stageId = ResolveStageIdFromAttention(item, stages);
                         actions.Add(new OverviewActionDto(
                             ActionApplyQualification,
-                            Guaranteed: false,
+                            false,
                             stageId));
                         break;
                     }
-
-                default:
-                    break;
             }
         }
 
         if (completion?.CanCompleteNormally == true)
         {
-            actions.Add(new OverviewActionDto(ActionCompleteCompetition, Guaranteed: false));
+            actions.Add(new OverviewActionDto(ActionCompleteCompetition, false));
         }
 
         return DeduplicateActions(actions);
@@ -1759,9 +1808,6 @@ public static class OverviewAssembler
 
                     break;
                 }
-
-            default:
-                break;
         }
 
         return stages.Count > 0 ? stages[0].Id.Value : null;
@@ -1777,41 +1823,6 @@ public static class OverviewAssembler
                 action.MatchId,
                 action.FixtureId))
             .Select(group => group.First())
-    ];
-
-    /// <summary>
-    /// Preparation structural tip priority — first matching projected action wins.
-    /// PrepareCompetition / StartCompetition / SuspendCompetition / ResumeCompetition stay in
-    /// availableActions only — never naturalProgression.
-    /// AddEntry is never a tip (Teams / Needs attention).
-    /// </summary>
-    internal static readonly string[] ConstructionStructuralProgressionPriority =
-    [
-        ActionApplyProgression,
-        ActionMaterializeFromOccupiedSlots,
-        ActionGenerateNextRound,
-        ActionPrepareStage,
-        ActionStartStage,
-        ActionMaterializeMatches,
-        ActionPublishAndApplyDraw,
-        ActionApplyDraw
-    ];
-
-    /// <summary>
-    /// In-progress structural tip priority — first matching <see cref="OverviewActionDto.Code"/> wins.
-    /// Semantic order (not incidental list order). No consultation / match-hub fallback tip.
-    /// </summary>
-    internal static readonly string[] InProgressStructuralProgressionPriority =
-    [
-        ActionApplyProgression,
-        ActionMaterializeFromOccupiedSlots,
-        ActionGenerateNextRound,
-        ActionPublishAndApplyDraw,
-        ActionApplyDraw,
-        ActionApplyQualification,
-        ActionPrepareStage,
-        ActionStartStage,
-        ActionCompleteCompetition
     ];
 
     /// <summary>
@@ -1841,8 +1852,8 @@ public static class OverviewAssembler
     internal static OverviewNaturalProgressionDto? ResolveConstructionStructuralProgression(
         IReadOnlyList<OverviewActionDto> actions) =>
         (from code in ConstructionStructuralProgressionPriority
-         where actions.Any(action => action.Code == code)
-         select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
+            where actions.Any(action => action.Code == code)
+            select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
 
     /// <summary>
     /// Picks the highest-priority structural transition among projected actions.
@@ -1851,8 +1862,8 @@ public static class OverviewAssembler
     internal static OverviewNaturalProgressionDto? ResolveInProgressStructuralProgression(
         IReadOnlyList<OverviewActionDto> actions) =>
         (from code in InProgressStructuralProgressionPriority
-         where actions.Any(action => action.Code == code)
-         select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
+            where actions.Any(action => action.Code == code)
+            select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
 
     private static bool TryDescribeCupTreeFromSlotsOpportunity(
         Competition competition,
@@ -1896,7 +1907,7 @@ public static class OverviewAssembler
             return false;
         }
 
-        if (!IsCupStage(stage) && !(stage.IsSwiss && stage.SwissSettings?.TeamCount is not null))
+        if (!IsCupStage(stage) && stage is not { IsSwiss: true, SwissSettings.TeamCount: not null })
         {
             return false;
         }
@@ -1938,7 +1949,13 @@ public static class OverviewAssembler
         [
             new("Competition", competition.Id.Value.ToString(), null, null, competition.Id.Value),
             new("Structure", competition.Id.Value.ToString(), null, null, competition.Id.Value),
-            .. stages.Select(stage => new OverviewNavigationHintDto("Stage", stage.Id.Value.ToString(), null, stage.Id.Value, competition.Id.Value))
+            .. stages.Select(stage =>
+                new OverviewNavigationHintDto(
+                    "Stage",
+                    stage.Id.Value.ToString(),
+                    null,
+                    stage.Id.Value,
+                    competition.Id.Value))
         ];
 
         foreach (var situation in situations)
@@ -1967,8 +1984,6 @@ public static class OverviewAssembler
                     break;
                 case "Fixture" when Guid.TryParse(situation.TargetId, out var fixtureId):
                     stageId = FindStageIdForFixture(stages, fixtureId);
-                    break;
-                default:
                     break;
             }
 
@@ -2095,4 +2110,12 @@ public static class OverviewAssembler
 
         return map;
     }
+
+    private sealed record SportUnitSlice(
+        int Order,
+        string UnitKind,
+        string UnitKey,
+        int? MatchdayNumber,
+        string? RoundName,
+        List<MatchSummaryRow> Matches);
 }

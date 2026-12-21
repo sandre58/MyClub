@@ -10,20 +10,27 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.Media.Infrastructure.DependencyInjection;
 using MyClub.Media.Infrastructure.Persistence;
 using MyClub.PlayUp.Application.Abstractions;
+using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Development.Tests.Support;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;
 
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "xUnit injects the collection fixture through a public test constructor.")]
+[SuppressMessage(
+    "Design",
+    "CA1515:Consider making public types internal",
+    Justification = "xUnit injects the collection fixture through a public test constructor.")]
 public sealed class DevelopmentPostgresFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
+
     private readonly string _mediaStorageRoot = Path.Combine(
         Path.GetTempPath(),
         "playup-development-tests-media",
@@ -38,40 +45,23 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
     private SeedSnapshotCache Seeds =>
         _seeds ?? throw new InvalidOperationException("PostgreSQL fixture is not initialized.");
 
-    /// <summary>
-    /// Resets the workspace to the given scenarios, from a snapshot after the first run (<see cref="SeedSnapshotCache"/>).
-    /// </summary>
-    /// <param name="specs">Scenario seed specs.</param>
-    /// <returns>A task that completes when the workspace holds the seed.</returns>
-    public Task ResetAndRunAsync(IEnumerable<SeedSpec> specs) => Seeds.ResetAndRunAsync(specs);
-
-    /// <summary>
-    /// Resets the workspace to the given templates, from a snapshot after the first run (<see cref="SeedSnapshotCache"/>).
-    /// </summary>
-    /// <param name="specs">Template seed specs.</param>
-    /// <returns>A task that completes when the workspace holds the seed.</returns>
-    public Task ResetAndRunTemplatesAsync(IEnumerable<SeedSpec> specs) => Seeds.ResetAndRunTemplatesAsync(specs);
-
     public async Task InitializeAsync()
     {
         await _container.StartAsync().ConfigureAwait(false);
 
-        var adminBuilder = new Npgsql.NpgsqlConnectionStringBuilder(_container.GetConnectionString())
-        {
-            Pooling = false
-        };
+        var adminBuilder = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Pooling = false };
         const string databaseName = "playup_development_tests";
-        await using (var admin = new Npgsql.NpgsqlConnection(adminBuilder.ConnectionString))
+        await using (var admin = new NpgsqlConnection(adminBuilder.ConnectionString))
         {
             await admin.OpenAsync().ConfigureAwait(false);
-            await using var create = new Npgsql.NpgsqlCommand(
+            await using var create = new NpgsqlCommand(
                 $"CREATE DATABASE \"{databaseName}\";",
                 admin);
             try
             {
                 await create.ExecuteNonQueryAsync().ConfigureAwait(false);
             }
-            catch (Npgsql.PostgresException ex) when (ex.SqlState == "42P04")
+            catch (PostgresException ex) when (ex.SqlState == "42P04")
             {
                 // database already exists
             }
@@ -102,10 +92,10 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
             sp.GetRequiredService<IServiceScopeFactory>(),
             _mediaStorageRoot));
         services.AddPlayUpDevelopmentWorkspace(new DevelopmentWorkspaceOptions { Seed = 42 });
-        services.AddScoped<Application.Pipeline.UseCaseExecutor>();
-        services.AddSingleton<Domain.Common.IClock>(_ =>
+        services.AddScoped<UseCaseExecutor>();
+        services.AddSingleton<IClock>(_ =>
             new FakeClock(new DateTimeOffset(2026, 8, 1, 12, 0, 0, TimeSpan.Zero)));
-        _provider = services.BuildServiceProvider(validateScopes: true);
+        _provider = services.BuildServiceProvider(true);
         _seeds = new SeedSnapshotCache(() => Services, adminConnectionString, databaseName, _mediaStorageRoot);
 
         using var scope = _provider.CreateScope();
@@ -126,11 +116,27 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
 
         if (Directory.Exists(_mediaStorageRoot))
         {
-            Directory.Delete(_mediaStorageRoot, recursive: true);
+            Directory.Delete(_mediaStorageRoot, true);
         }
 
         _seeds?.DeleteSnapshotMedia();
     }
+
+    /// <summary>
+    /// Resets the workspace to the given scenarios, from a snapshot after the first run (<see cref="SeedSnapshotCache"/>
+    /// ).
+    /// </summary>
+    /// <param name="specs">Scenario seed specs.</param>
+    /// <returns>A task that completes when the workspace holds the seed.</returns>
+    public Task ResetAndRunAsync(IEnumerable<SeedSpec> specs) => Seeds.ResetAndRunAsync(specs);
+
+    /// <summary>
+    /// Resets the workspace to the given templates, from a snapshot after the first run (<see cref="SeedSnapshotCache"/>
+    /// ).
+    /// </summary>
+    /// <param name="specs">Template seed specs.</param>
+    /// <returns>A task that completes when the workspace holds the seed.</returns>
+    public Task ResetAndRunTemplatesAsync(IEnumerable<SeedSpec> specs) => Seeds.ResetAndRunTemplatesAsync(specs);
 
     private sealed class AlwaysExistingMediaReferences : IMediaReferenceChecker
     {
@@ -149,18 +155,18 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
             {
                 var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
                 var connectionString = context.Database.GetConnectionString()
-                    ?? throw new InvalidOperationException("Missing connection string.");
-                var builder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString);
+                                       ?? throw new InvalidOperationException("Missing connection string.");
+                var builder = new NpgsqlConnectionStringBuilder(connectionString);
                 var databaseName = builder.Database
-                    ?? throw new InvalidOperationException("Missing database name.");
+                                   ?? throw new InvalidOperationException("Missing database name.");
                 builder.Database = "postgres";
 
-                Npgsql.NpgsqlConnection.ClearAllPools();
-                await using (var connection = new Npgsql.NpgsqlConnection(builder.ConnectionString))
+                NpgsqlConnection.ClearAllPools();
+                await using (var connection = new NpgsqlConnection(builder.ConnectionString))
                 {
                     await connection.OpenAsync(cancellationToken).ConfigureAwait(false);
 #pragma warning disable CA2100
-                    await using var command = new Npgsql.NpgsqlCommand(
+                    await using var command = new NpgsqlCommand(
                         $"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE); CREATE DATABASE \"{databaseName}\";",
                         connection);
 #pragma warning restore CA2100
@@ -178,7 +184,7 @@ public sealed class DevelopmentPostgresFixture : IAsyncLifetime
                 {
                     if (Directory.Exists(entry))
                     {
-                        Directory.Delete(entry, recursive: true);
+                        Directory.Delete(entry, true);
                     }
                     else
                     {

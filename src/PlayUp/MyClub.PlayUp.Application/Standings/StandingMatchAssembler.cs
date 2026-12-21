@@ -28,7 +28,13 @@ public static class StandingMatchAssembler
         var result = new List<StandingMatch>();
         foreach (var match in matches)
         {
-            if (!TryFinishedParticipants(match.Status, match.Result, match.HomeEntryId, match.AwayEntryId, out var home, out var away))
+            if (!TryFinishedParticipants(
+                    match.Status,
+                    match.Result,
+                    match.HomeEntryId,
+                    match.AwayEntryId,
+                    out var home,
+                    out var away))
             {
                 continue;
             }
@@ -54,7 +60,13 @@ public static class StandingMatchAssembler
         var result = new List<StandingMatch>();
         foreach (var match in matches)
         {
-            if (!TryFinishedParticipants(match.Status, match.Result, match.HomeEntryId, match.AwayEntryId, out var home, out var away))
+            if (!TryFinishedParticipants(
+                    match.Status,
+                    match.Result,
+                    match.HomeEntryId,
+                    match.AwayEntryId,
+                    out var home,
+                    out var away))
             {
                 continue;
             }
@@ -80,7 +92,13 @@ public static class StandingMatchAssembler
         var result = new List<StandingMatch>();
         foreach (var match in matches)
         {
-            if (!TryFinishedParticipants(match.Status, match.Result, match.HomeEntryId, match.AwayEntryId, out var home, out var away))
+            if (!TryFinishedParticipants(
+                    match.Status,
+                    match.Result,
+                    match.HomeEntryId,
+                    match.AwayEntryId,
+                    out var home,
+                    out var away))
             {
                 continue;
             }
@@ -108,7 +126,8 @@ public static class StandingMatchAssembler
     {
         home = default;
         away = default;
-        if (status != MatchStatus.Finished || result is null || homeEntryId is not { } knownHome || awayEntryId is not { } knownAway)
+        if (status != MatchStatus.Finished || result is null || homeEntryId is not { } knownHome ||
+            awayEntryId is not { } knownAway)
         {
             return false;
         }

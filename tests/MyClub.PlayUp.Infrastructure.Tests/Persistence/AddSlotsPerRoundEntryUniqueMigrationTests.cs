@@ -13,7 +13,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Infrastructure.DependencyInjection;
@@ -143,11 +142,16 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
             .ConfigureAwait(false);
 
         groups.Should().Contain(row => row.StageName == "Tree" && row.SlotKey == "S1" && row.EntryUniquenessGroup == 1);
-        groups.Should().Contain(row => row.StageName == "Tree" && row.SlotKey == "T2-S1" && row.EntryUniquenessGroup == 2);
-        groups.Should().Contain(row => row.StageName == "Tree" && row.SlotKey == "T3-S1" && row.EntryUniquenessGroup == 3);
-        groups.Should().Contain(row => row.StageName == "Tree3P" && row.SlotKey == "PF-S1" && row.EntryUniquenessGroup == 0);
-        groups.Should().Contain(row => row.StageName == "Mono" && row.SlotKey == "MONO-A" && row.EntryUniquenessGroup == -1);
-        groups.Should().Contain(row => row.StageName == "Mono" && row.SlotKey == "MONO-B" && row.EntryUniquenessGroup == -1);
+        groups.Should().Contain(row =>
+            row.StageName == "Tree" && row.SlotKey == "T2-S1" && row.EntryUniquenessGroup == 2);
+        groups.Should().Contain(row =>
+            row.StageName == "Tree" && row.SlotKey == "T3-S1" && row.EntryUniquenessGroup == 3);
+        groups.Should().Contain(row =>
+            row.StageName == "Tree3P" && row.SlotKey == "PF-S1" && row.EntryUniquenessGroup == 0);
+        groups.Should().Contain(row =>
+            row.StageName == "Mono" && row.SlotKey == "MONO-A" && row.EntryUniquenessGroup == -1);
+        groups.Should().Contain(row =>
+            row.StageName == "Mono" && row.SlotKey == "MONO-B" && row.EntryUniquenessGroup == -1);
     }
 
     [IntegrationFact]
@@ -222,8 +226,8 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
         var regulationJson = RegulationJson.Serialize(SampleRegulations.Standard());
         var stageRegulationJson = StageRegulationJson.Serialize(
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: false));
-        var defaultsJson = DefaultsBindingJson.Serialize(DefaultsBinding.AllBound(isClassifyingPhase: false));
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), false));
+        var defaultsJson = DefaultsBindingJson.Serialize(DefaultsBinding.AllBound(false));
         await context.Database.ExecuteSqlRawAsync(
             """
             INSERT INTO competitions (id, name, regulation, status)
@@ -271,10 +275,14 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
     {
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(_container.GetConnectionString());
-        return services.BuildServiceProvider(validateScopes: true).CreateScope();
+        return services.BuildServiceProvider(true).CreateScope();
     }
 
     [SuppressMessage("Performance", "CA1812", Justification = "Query projection")]
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "UnusedMember.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "AutoPropertyCanBeMadeGetOnly.Local", Justification = "Query projection.")]
     private sealed class ConstraintRow
     {
         public string Name { get; init; } = string.Empty;
@@ -286,13 +294,18 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         public string Columns { get; init; } = string.Empty;
     }
 
-    [SuppressMessage("Performance", "CA1812", Justification = "Query projection")]
+    [SuppressMessage("Performance", "CA1812", Justification = "Query projecton")]
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Local", Justification = "Query projection.")]
     private sealed class ConstraintCountRow
     {
         public int Count { get; init; }
     }
 
     [SuppressMessage("Performance", "CA1812", Justification = "Query projection")]
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "UnusedAutoPropertyAccessor.Local", Justification = "Query projection.")]
+    [SuppressMessage("ReSharper", "AutoPropertyCanBeMadeGetOnly.Local", Justification = "Query projection.")]
     private sealed class SlotGroupRow
     {
         public string StageName { get; init; } = string.Empty;
@@ -302,6 +315,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
         public int EntryUniquenessGroup { get; init; }
     }
 
+    [SuppressMessage("ReSharper", "NotAccessedPositionalProperty.Local", Justification = "Migration seed shape.")]
     private readonly record struct LegacyStageSeed(
         StageId TreeStageId,
         StageId TreeWithThirdStageId,

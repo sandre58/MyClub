@@ -46,8 +46,8 @@ public sealed class MatchResultTests
     [Fact]
     public void Equality_is_structural()
     {
-        var left = new MatchResult(ResultType.Played, new Score(2, 1), extraTimePlayed: true);
-        var right = new MatchResult(ResultType.Played, new Score(2, 1), extraTimePlayed: true);
+        var left = new MatchResult(ResultType.Played, new Score(2, 1), true);
+        var right = new MatchResult(ResultType.Played, new Score(2, 1), true);
         var different = new MatchResult(ResultType.Forfeit, new Score(3, 0));
 
         left.Should().Be(right);
@@ -60,7 +60,7 @@ public sealed class MatchResultTests
         var result = new MatchResult(
             ResultType.Played,
             new Score(2, 1),
-            extraTimePlayed: true);
+            true);
 
         result.ExtraTimePlayed.Should().BeTrue();
         result.PenaltyShootoutScore.Should().BeNull();
@@ -72,7 +72,7 @@ public sealed class MatchResultTests
         var result = new MatchResult(
             ResultType.Played,
             new Score(0, 0),
-            extraTimePlayed: false,
+            false,
             new PenaltyShootoutScore(5, 4));
 
         result.ExtraTimePlayed.Should().BeFalse();
@@ -85,7 +85,7 @@ public sealed class MatchResultTests
         var result = new MatchResult(
             ResultType.Played,
             new Score(2, 2),
-            extraTimePlayed: true,
+            true,
             new PenaltyShootoutScore(4, 3));
 
         result.ExtraTimePlayed.Should().BeTrue();

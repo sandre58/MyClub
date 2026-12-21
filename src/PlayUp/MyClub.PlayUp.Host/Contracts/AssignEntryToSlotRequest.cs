@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="EntryId">Competition entry to pin on the slot.</param>
 /// <param name="ExpectedEntryId">
 /// Resolved occupant the caller observed. Required in the JSON body.
-/// <see langword="null"/> means the slot was free. A missing property is not that value.
+/// <see langword="null" /> means the slot was free. A missing property is not that value.
 /// </param>
 public sealed record AssignEntryToSlotRequest(
     Guid EntryId,

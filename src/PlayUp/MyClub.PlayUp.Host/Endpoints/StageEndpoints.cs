@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Text.Json;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.Extensions.Options;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Pipeline;
@@ -14,7 +15,6 @@ using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 
 namespace MyClub.PlayUp.Host.Endpoints;
@@ -316,9 +316,11 @@ internal static class StageEndpoints
                     || entryIds.Count > SetGroupEntries.MaxBatchSize
                     || entryIds.Any(id => id == Guid.Empty)
                     || entryIds.Distinct().Count() != entryIds.Count || (request.ExpectedEntryIds is { } expected
-                    && (expected.Count > SetGroupEntries.MaxBatchSize
-                        || expected.Any(id => id == Guid.Empty)
-                        || expected.Distinct().Count() != expected.Count)))
+                                                                         && (expected.Count >
+                                                                             SetGroupEntries.MaxBatchSize
+                                                                             || expected.Any(id => id == Guid.Empty)
+                                                                             || expected.Distinct().Count() !=
+                                                                             expected.Count)))
                 {
                     return Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
                 }
@@ -346,7 +348,7 @@ internal static class StageEndpoints
                 CancellationToken cancellationToken) =>
             {
                 ArgumentNullException.ThrowIfNull(request);
-                if (!Enum.TryParse<MatchGenerationFormat>(request.Format, ignoreCase: true, out var format)
+                if (!Enum.TryParse<MatchGenerationFormat>(request.Format, true, out var format)
                     || !Enum.IsDefined(format))
                 {
                     return Results.BadRequest(new { code = ApplicationErrorCodes.InvalidStructureIntent });
@@ -391,15 +393,21 @@ internal static class StageEndpoints
                 {
                     IReadOnlyList<ProgressionIntentSpec> intents =
                     [
-                        .. request.Intents.Select(intent => new ProgressionIntentSpec(
-                            intent.IntentId,
-                            intent.Order,
-                            new RoundId(intent.RoundId),
-                            intent.Outcome,
-                            new StageId(intent.DestinationStageId),
-                            DestinationSlotKeys: intent.DestinationSlotKeys is { Count: > 0 } ? intent.DestinationSlotKeys : null,
-                            DestinationGroupIds: intent.DestinationGroupIds is { Count: > 0 } ? intent.DestinationGroupIds.Select(id => new GroupId(id)).ToArray() : null,
-                            DestinationForm: intent.DestinationForm))
+                        .. request.Intents.Select(intent =>
+                        {
+                            var destinationGroupIds = intent.DestinationGroupIds is { Count: > 0 }
+                                ? intent.DestinationGroupIds.Select(id => new GroupId(id)).ToArray()
+                                : null;
+                            return new ProgressionIntentSpec(
+                                intent.IntentId,
+                                intent.Order,
+                                new RoundId(intent.RoundId),
+                                intent.Outcome,
+                                new StageId(intent.DestinationStageId),
+                                intent.DestinationSlotKeys is { Count: > 0 } ? intent.DestinationSlotKeys : null,
+                                DestinationGroupIds: destinationGroupIds,
+                                DestinationForm: intent.DestinationForm);
+                        })
                     ];
                     await executor
                         .ReplaceStageProgressionIntentsAsync(new StageId(stageId), intents, cancellationToken)
@@ -408,7 +416,7 @@ internal static class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageProgressionRulesAsync(new StageId(stageId), paths: null, cancellationToken)
+                    .ReplaceStageProgressionRulesAsync(new StageId(stageId), null, cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });
@@ -448,7 +456,7 @@ internal static class StageEndpoints
                 }
 
                 await executor
-                    .ReplaceStageQualificationRulesAsync(new StageId(stageId), paths: null, cancellationToken)
+                    .ReplaceStageQualificationRulesAsync(new StageId(stageId), null, cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });
@@ -668,23 +676,16 @@ internal static class StageEndpoints
                     if (request.Default is not { } defaultRequest)
                     {
                         return Results.Problem(
-                            title: "Bad Request",
                             detail: "replaceDefault requires a default payload or explicit clear.",
                             statusCode: StatusCodes.Status400BadRequest,
+                            title: "Bad Request",
                             extensions: new Dictionary<string, object?>
                             {
-                                ["code"] = ApplicationErrorCodes.TieFormatRequired,
+                                ["code"] = ApplicationErrorCodes.TieFormatRequired
                             });
                     }
 
-                    if (defaultRequest.Clear)
-                    {
-                        defaultTieFormat = null;
-                    }
-                    else
-                    {
-                        defaultTieFormat = MapTieFormatRequest(defaultRequest);
-                    }
+                    defaultTieFormat = defaultRequest.Clear ? null : MapTieFormatRequest(defaultRequest);
                 }
 
                 var roundEdits = (request.RoundEdits ?? [])
@@ -1066,7 +1067,11 @@ internal static class StageEndpoints
 
         app.MapPost(
             "/stages/{stageId:guid}/draws",
-            async (Guid stageId, CreateDrawRequest request, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            async (
+                Guid stageId,
+                CreateDrawRequest request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
             {
                 var kind = EndpointHttpHelpers.ParseDrawKind(request.Kind);
                 var intent = EndpointHttpHelpers.ParseDrawInputsIntent(request.Intent);
@@ -1381,7 +1386,7 @@ internal static class StageEndpoints
         CancellationToken cancellationToken)
     {
         var options = httpRequest.HttpContext.RequestServices
-            .GetRequiredService<IOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>>()
+            .GetRequiredService<IOptions<JsonOptions>>()
             .Value
             .SerializerOptions;
         try

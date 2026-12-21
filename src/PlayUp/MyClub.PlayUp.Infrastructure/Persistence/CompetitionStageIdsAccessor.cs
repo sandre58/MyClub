@@ -19,11 +19,14 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 internal static class CompetitionStageIdsAccessor
 {
     private static readonly FieldInfo StageIdsField = typeof(Competition).GetField(
-        "_stageIds",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("Competition._stageIds backing field was not found.");
+                                                          "_stageIds",
+                                                          BindingFlags.Instance | BindingFlags.NonPublic)
+                                                      ?? throw new InvalidOperationException(
+                                                          "Competition._stageIds backing field was not found.");
 
     private static readonly ConditionalWeakTable<Competition, object> Hydrated = [];
+
+    private static readonly object Sentinel = new();
 
     internal static List<StageId> GetList(Competition competition)
     {
@@ -53,6 +56,4 @@ internal static class CompetitionStageIdsAccessor
         ArgumentNullException.ThrowIfNull(competition);
         return Hydrated.TryGetValue(competition, out _);
     }
-
-    private static readonly object Sentinel = new();
 }

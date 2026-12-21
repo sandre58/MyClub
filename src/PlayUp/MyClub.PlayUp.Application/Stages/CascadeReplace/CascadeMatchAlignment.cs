@@ -123,5 +123,7 @@ internal static class CascadeMatchAlignment
     private static Side SideFor(int legIndex, bool slotA) =>
         legIndex == 2
             ? slotA ? Side.Away : Side.Home
-            : slotA ? Side.Home : Side.Away;
+            : slotA
+                ? Side.Home
+                : Side.Away;
 }

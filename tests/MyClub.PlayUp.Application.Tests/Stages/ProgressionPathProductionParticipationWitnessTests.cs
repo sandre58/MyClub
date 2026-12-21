@@ -47,7 +47,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var other = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, home, other, _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF-A", "SF-B", "P1");
-        destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(sfFixture.Id, downstream.Id, 1, _clock);
         downstream.Start(_clock);
 
         var verdict = ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
@@ -69,7 +69,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var alienB = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, alienA, alienB, _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF-A", "SF-B", "P1");
-        destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(sfFixture.Id, downstream.Id, 1, _clock);
 
         var verdict = ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
             path,
@@ -90,7 +90,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var alienB = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, alienA, alienB, _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF-A", "SF-B", "P1");
-        destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(sfFixture.Id, downstream.Id, 1, _clock);
 
         var verdict = ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
             path,
@@ -112,7 +112,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var other = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, home, other, _clock);
         var finalFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "F-A", "F-B", "P1");
-        destination.AttachMatch(finalFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(finalFixture.Id, downstream.Id, 1, _clock);
 
         ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
                 path,
@@ -149,7 +149,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var alienB = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, alienA, alienB, _clock);
         var finalFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "F-A", "F-B", "P1");
-        destination.AttachMatch(finalFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(finalFixture.Id, downstream.Id, 1, _clock);
 
         ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
                 path,
@@ -168,7 +168,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var (source, destination, path, _, _, _, _, summaries) = CreateFormScenario();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, EntryId.New(), EntryId.New(), _clock);
         var finalFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "F-A", "F-B", "P1");
-        destination.AttachMatch(finalFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(finalFixture.Id, downstream.Id, 1, _clock);
 
         ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
                 path,
@@ -190,7 +190,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var other = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, home, other, _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
-        destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(sfFixture.Id, downstream.Id, 1, _clock);
 
         ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
                 path,
@@ -213,7 +213,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var alienB = EntryId.New();
         var downstream = Match.Create(destination.CompetitionId, destination.Id, alienA, alienB, _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
-        destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(sfFixture.Id, downstream.Id, 1, _clock);
 
         ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
                 path,
@@ -242,7 +242,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
 
         var downstream = Match.Create(destination.CompetitionId, destination.Id, drawEntry, EntryId.New(), _clock);
         var sfFixture = destination.AddFixture(destination.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
-        destination.AttachMatch(sfFixture.Id, downstream.Id, legIndex: 1, _clock);
+        destination.AttachMatch(sfFixture.Id, downstream.Id, 1, _clock);
 
         ProgressionPathProductionParticipationWitness.EvaluateTouchedPath(
                 path,
@@ -266,11 +266,20 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             new BracketPair("P2", "P2-A", "P2-B")
         ]);
         var destination = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        var pathP1 = new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
-        var pathP2 = new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
+        var pathP1 = new ProgressionPath(
+            "P1",
+            ProgressionOutcome.Winner,
+            ProgressionDestination.ForPopulation(destination.Id));
+        var pathP2 = new ProgressionPath(
+            "P2",
+            ProgressionOutcome.Winner,
+            ProgressionDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
-        var after = new ProgressionRules([pathP1, pathP2, new ProgressionPath("P3", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id))]);
+        var after = new ProgressionRules([
+            pathP1, pathP2,
+            new ProgressionPath("P3", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id))
+        ]);
         var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, after);
 
         diff.Touched.Should().BeEmpty();
@@ -317,7 +326,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var match = Match.Create(source.CompetitionId, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         var summaries = BuildSummaries(source, match);
@@ -349,7 +358,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var match = Match.Create(source.CompetitionId, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         var summaries = BuildSummaries(source, match);
@@ -381,7 +390,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var match = Match.Create(source.CompetitionId, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
@@ -403,7 +412,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
     private Stage CreateKnockoutStage(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         foreach (var key in slotKeys)
         {
             stage.AddSlot(key);

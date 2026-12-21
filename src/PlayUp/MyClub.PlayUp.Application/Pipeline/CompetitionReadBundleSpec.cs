@@ -21,9 +21,9 @@ public sealed record CompetitionReadBundleSpec(
     public static CompetitionReadBundleSpec Attention { get; } = new(
         new StageReadCapabilities(
             StageLoadProfile.Structure,
-            IncludeDraws: true,
-            IncludeSlots: true,
-            IncludePenalties: true),
+            true,
+            true,
+            true),
         MatchLoadProfile.AttentionSlice);
 
     /// <summary>Gets overview — full stage graph, projected match rows.</summary>
@@ -43,7 +43,7 @@ public sealed record CompetitionReadBundleSpec(
     public static CompetitionReadBundleSpec Structure { get; } = new(
         new StageReadCapabilities(
             StageLoadProfile.Structure,
-            IncludeDraws: true,
-            IncludeSlots: true),
+            true,
+            true),
         MatchLoadProfile.None);
 }

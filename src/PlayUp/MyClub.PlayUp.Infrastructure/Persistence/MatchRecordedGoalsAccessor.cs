@@ -15,9 +15,10 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 internal static class MatchRecordedGoalsAccessor
 {
     private static readonly FieldInfo RecordedGoalsField = typeof(Match).GetField(
-        "_recordedGoals",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("Match._recordedGoals backing field was not found.");
+                                                               "_recordedGoals",
+                                                               BindingFlags.Instance | BindingFlags.NonPublic)
+                                                           ?? throw new InvalidOperationException(
+                                                               "Match._recordedGoals backing field was not found.");
 
     internal static List<RecordedGoal> GetList(Match match)
     {

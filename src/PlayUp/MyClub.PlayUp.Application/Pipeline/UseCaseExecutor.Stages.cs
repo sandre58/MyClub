@@ -8,13 +8,9 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
-using MyClub.PlayUp.Application.Stages.CascadeReplace;
-using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Scheduling;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -441,8 +437,7 @@ public sealed partial class UseCaseExecutor
         StageId stageId,
         int roundCount,
         bool thirdPlaceEnabled,
-        CancellationToken cancellationToken = default)
-    {
+        CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
             stageId,
             async innerToken =>
@@ -456,7 +451,6 @@ public sealed partial class UseCaseExecutor
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
-    }
 
     /// <summary>
     /// Adds a positional slot to a stage.
@@ -483,7 +477,7 @@ public sealed partial class UseCaseExecutor
 
     /// <summary>
     /// Assigns an entry to a Cup slot via DirectAssignment (manual placement).
-    /// Skips <c>SaveChanges</c> when the occupant is already <paramref name="entryId"/>.
+    /// Skips <c>SaveChanges</c> when the occupant is already <paramref name="entryId" />.
     /// </summary>
     /// <param name="stageId">Stage that owns the slot.</param>
     /// <param name="slotKey">Target slot key.</param>
@@ -506,7 +500,6 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
-                        stage,
                         innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -578,7 +571,6 @@ public sealed partial class UseCaseExecutor
                 // Siblings are loaded only when the competition has another phase.
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
-                        stage,
                         innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -669,7 +661,6 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
-                        stage,
                         innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -707,7 +698,6 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
-                        stage,
                         innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -730,7 +720,6 @@ public sealed partial class UseCaseExecutor
 
     private Task<List<Stage>> LoadSiblingStagesForManualAssignAsync(
         Competition competition,
-        Stage stage,
         CancellationToken cancellationToken) =>
         LoadCompetitionStagesForUpdateAsync(competition, cancellationToken);
 
@@ -816,7 +805,6 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadSiblingStagesForManualAssignAsync(
                         competition,
-                        stage,
                         innerToken)
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
@@ -971,19 +959,19 @@ public sealed partial class UseCaseExecutor
                     StructureFormatKind.Championship or StructureFormatKind.Groups => new DematerializePhaseResult(
                         DematerializeChampionshipOrGroups.Execute(competition, stage, existing, matches, clock)
                             .RemovedMatchCount,
-                        RemovedRoundNumber: null),
+                        null),
                     StructureFormatKind.Cup => new DematerializePhaseResult(
                         DematerializeCup.Execute(competition, stage, existing, matches, clock).RemovedMatchCount,
-                        RemovedRoundNumber: null),
+                        null),
                     StructureFormatKind.Swiss => DematerializeSwissLastRound.Execute(
-                        competition,
-                        stage,
-                        existing,
-                        matches,
-                        clock) switch
-                    {
-                        var swiss => new DematerializePhaseResult(swiss.RemovedMatchCount, swiss.RemovedRoundNumber)
-                    },
+                            competition,
+                            stage,
+                            existing,
+                            matches,
+                            clock) switch
+                        {
+                            var swiss => new DematerializePhaseResult(swiss.RemovedMatchCount, swiss.RemovedRoundNumber)
+                        },
                     _ => throw new ApplicationFailureException(
                         $"Dematerialization is not supported for format '{format}'.",
                         ApplicationErrorCodes.DematerializationFailure)
@@ -1094,21 +1082,21 @@ public sealed partial class UseCaseExecutor
             .Select(match => new MatchSchedulingContext(
                 match.Id,
                 duration,
-                allowedStartWindows: null,
-                allowedResourceIds: null,
-                imposedStart: null,
-                home: ToSchedulingParticipant(match.HomeEntryId),
-                away: ToSchedulingParticipant(match.AwayEntryId)))
+                null,
+                null,
+                null,
+                ToSchedulingParticipant(match.HomeEntryId),
+                ToSchedulingParticipant(match.AwayEntryId)))
             .ToArray();
 
         // Ensure every target has a context.
         var contextIds = matchContexts.Select(context => context.MatchId).ToHashSet();
         matchContexts =
             (from target in targets
-             where !contextIds.Contains(target)
-             select loadedMatches.FirstOrDefault(candidate => candidate.Id.Equals(target)) ??
-                    throw new ApplicationFailureException($"Match '{target}' was not found for scheduling.",
-                        ApplicationErrorCodes.MatchNotFound)).Aggregate(matchContexts,
+                where !contextIds.Contains(target)
+                select loadedMatches.FirstOrDefault(candidate => candidate.Id.Equals(target)) ??
+                       throw new ApplicationFailureException($"Match '{target}' was not found for scheduling.",
+                           ApplicationErrorCodes.MatchNotFound)).Aggregate(matchContexts,
                 (current, match) =>
                 [
                     .. current,

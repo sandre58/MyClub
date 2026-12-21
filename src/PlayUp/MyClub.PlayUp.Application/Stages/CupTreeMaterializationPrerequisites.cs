@@ -20,17 +20,10 @@ internal static class CupTreeMaterializationPrerequisites
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(pair);
-        if (stage.CupShape is null)
-        {
-            return true;
-        }
-
-        if (pair.IsThirdPlace)
-        {
-            return AllowsMaterializingCupRound(stage, CupShape.ThirdPlaceRoundNumber, context);
-        }
-
-        return AllowsMaterializingCupRound(stage, pair.RoundNumber, context);
+        return stage.CupShape is null
+            || (pair.IsThirdPlace
+                ? AllowsMaterializingCupRound(stage, CupShape.ThirdPlaceRoundNumber, context)
+                : AllowsMaterializingCupRound(stage, pair.RoundNumber, context));
     }
 
     /// <summary>
@@ -47,21 +40,24 @@ internal static class CupTreeMaterializationPrerequisites
             return cupTreeRoundNumber <= 1;
         }
 
-        if (cupTreeRoundNumber == 1)
+        switch (cupTreeRoundNumber)
         {
-            return true;
-        }
+            case 1:
+                return true;
+            case CupShape.ThirdPlaceRoundNumber:
+                {
+                    var semiRound = stage.CupShape.RoundCount - 1;
+                    return PairsInCompetitiveRound(stage, semiRound)
+                        .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
+                }
 
-        if (cupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber)
-        {
-            var semiRound = stage.CupShape.RoundCount - 1;
-            return PairsInCompetitiveRound(stage, semiRound)
-                .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
+            default:
+                {
+                    var previousRound = cupTreeRoundNumber - 1;
+                    return PairsInCompetitiveRound(stage, previousRound)
+                        .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
+                }
         }
-
-        var previousRound = cupTreeRoundNumber - 1;
-        return PairsInCompetitiveRound(stage, previousRound)
-            .All(p => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, p, context));
     }
 
     private static IReadOnlyList<BracketPair> PairsInCompetitiveRound(Stage stage, int roundNumber) =>

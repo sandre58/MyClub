@@ -14,10 +14,7 @@ namespace MyClub.PlayUp.Development.Datasets;
 /// </summary>
 public sealed class DatasetCatalog
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private readonly Dictionary<string, DatasetDocument> _byKey;
 
@@ -46,11 +43,11 @@ public sealed class DatasetCatalog
             }
 
             using var stream = assembly.GetManifestResourceStream(resourceName)
-                ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
+                               ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
             using var reader = new StreamReader(stream);
             var json = reader.ReadToEnd();
             var document = JsonSerializer.Deserialize<DatasetDocument>(json, JsonOptions)
-                ?? throw new InvalidOperationException($"Invalid dataset JSON '{resourceName}'.");
+                           ?? throw new InvalidOperationException($"Invalid dataset JSON '{resourceName}'.");
             if (string.IsNullOrWhiteSpace(document.Key))
             {
                 throw new InvalidOperationException($"Dataset '{resourceName}' has no key.");
@@ -67,7 +64,9 @@ public sealed class DatasetCatalog
             }
         }
 
-        return byKey.Count == 0 ? throw new InvalidOperationException("No Development datasets were embedded.") : new DatasetCatalog(byKey);
+        return byKey.Count == 0
+            ? throw new InvalidOperationException("No Development datasets were embedded.")
+            : new DatasetCatalog(byKey);
     }
 
     /// <summary>

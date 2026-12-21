@@ -30,7 +30,7 @@ internal static class SwissFormPathReapply
         }
 
         var witness = destination.FormPathResolutions.FirstOrDefault(row => row.PathFingerprint == fingerprint);
-        if (witness is null || witness.EntryId.Equals(next))
+        if (witness?.EntryId.Equals(next) != false)
         {
             return;
         }
@@ -58,7 +58,7 @@ internal static class SwissFormPathReapply
         }
 
         var witness = destination.FormPathResolutions.FirstOrDefault(row => row.PathFingerprint == fingerprint);
-        if (witness is null || witness.EntryId.Equals(next))
+        if (witness?.EntryId.Equals(next) != false)
         {
             return null;
         }

@@ -68,7 +68,12 @@ public sealed class MaterializeMatchesTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin), _clock, []);
+        var configured = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
+            _clock,
+            []);
 
         configured.Stage.MatchGenerationFormat.Should().Be(MatchGenerationFormat.DoubleRoundRobin);
 
@@ -114,7 +119,12 @@ public sealed class MaterializeMatchesTests
         var competition = CreateCompetition.Execute("Partial", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin), _clock, []);
+        var configured = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.Championship(matchGenerationFormat: MatchGenerationFormat.DoubleRoundRobin),
+            _clock,
+            []);
 
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
@@ -137,7 +147,7 @@ public sealed class MaterializeMatchesTests
         partial.AlreadyComplete.Should().BeFalse();
 
         var all = new[] { keep }.Concat(partial.CreatedMatches).ToList();
-        AssertPairMirrorInvariants(all, teamCount: 2);
+        AssertPairMirrorInvariants(all, 2);
     }
 
     [Fact]

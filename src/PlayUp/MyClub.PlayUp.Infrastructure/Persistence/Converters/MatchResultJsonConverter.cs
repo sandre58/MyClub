@@ -6,7 +6,6 @@
 
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
@@ -17,14 +16,6 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 internal sealed class MatchResultJsonConverter : ValueConverter<MatchResult?, string?>
 {
     /// <summary>
-    /// Gets the comparer that uses Domain record equality and reconstructs snapshots via the public constructor.
-    /// </summary>
-    public static ValueComparer<MatchResult?> Comparer { get; } = new(
-        static (left, right) => left == right,
-        static result => result == null ? 0 : result.GetHashCode(),
-        static result => Snapshot(result));
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="MatchResultJsonConverter"/> class.
     /// </summary>
     public MatchResultJsonConverter()
@@ -34,18 +25,21 @@ internal sealed class MatchResultJsonConverter : ValueConverter<MatchResult?, st
     {
     }
 
-    private static MatchResult? Snapshot(MatchResult? result)
-    {
-        if (result is null)
-        {
-            return null;
-        }
+    /// <summary>
+    /// Gets the comparer that uses Domain record equality and reconstructs snapshots via the public constructor.
+    /// </summary>
+    public static ValueComparer<MatchResult?> Comparer { get; } = new(
+        static (left, right) => left == right,
+        static result => result == null ? 0 : result.GetHashCode(),
+        static result => Snapshot(result));
 
-        return MatchResult.Rehydrate(
-            result.Type,
-            result.Score,
-            result.ExtraTimePlayed,
-            result.PenaltyShootoutScore,
-            result.ConfrontationTiePenaltyShootout);
-    }
+    private static MatchResult? Snapshot(MatchResult? result) =>
+        result is null
+            ? null
+            : MatchResult.Rehydrate(
+                result.Type,
+                result.Score,
+                result.ExtraTimePlayed,
+                result.PenaltyShootoutScore,
+                result.ConfrontationTiePenaltyShootout);
 }

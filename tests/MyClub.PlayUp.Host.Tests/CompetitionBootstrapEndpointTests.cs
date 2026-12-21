@@ -45,7 +45,8 @@ public sealed class CompetitionBootstrapEndpointTests(HostPostgresFixture fixtur
         listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var list = await listResponse.Content.ReadFromJsonAsync<List<CompetitionListItemDto>>(HostJson.Options);
         list.Should().NotBeNull();
-        list.Should().Contain(item => item.Id == created.Id && item.Name == name && item.Status == CompetitionStatus.Draft);
+        list.Should().Contain(item =>
+            item.Id == created.Id && item.Name == name && item.Status == CompetitionStatus.Draft);
 
         using var workspaceResponse = await client.GetAsync($"/competitions/{created.Id}/workspace");
         workspaceResponse.StatusCode.Should().Be(HttpStatusCode.OK);

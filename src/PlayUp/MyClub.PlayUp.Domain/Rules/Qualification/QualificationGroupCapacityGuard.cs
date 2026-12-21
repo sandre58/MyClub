@@ -106,8 +106,7 @@ public static class QualificationGroupCapacityGuard
             return;
         }
 
-        if (path.Source.Scope == RankingScope.AcrossGroups
-            && path.Source.AcrossGroupsPosition is { } position)
+        if (path.Source is { Scope: RankingScope.AcrossGroups, AcrossGroupsPosition: { } position })
         {
             EnsureAcrossGroups(groups, position, highest);
         }

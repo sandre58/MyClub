@@ -5,12 +5,10 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -47,7 +45,7 @@ public sealed class SwissEntryRoundServicesTests
 
         var pair = stage.BracketPairs[0];
         var evaluation = CupPairEvaluation.Evaluate(
-            new CupPairEvaluationInput(competition, stage, pair, stages, null, PhaseMutable: true));
+            new CupPairEvaluationInput(competition, stage, pair, stages, null, true));
         evaluation.MaterializeBlockReasons.Should().NotBeNull();
 
         var scope = SlotPartialDrawPlanner.Compose(stage, stages);

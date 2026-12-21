@@ -57,7 +57,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var competition = CreateCompetition.Execute("Cup-C2-2L", _clock);
         var stage = CreateSemiStage(
             competition.Id,
-            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true));
+            new TieFormat(TieFormat.TwoLegs, true));
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ApplyResolvedEntry("SF1-A", a, _clock);
@@ -218,7 +218,15 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
 
         EnsureCupMaterializeReady(stage);
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true);
-        var second = MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], planEntireRound: true);
+        var second =
+            MaterializeCupFromOccupiedSlots.Execute(
+                competition,
+                stage,
+                null,
+                [],
+                _clock,
+                [stage],
+                planEntireRound: true);
 
         second.CreatedMatches.Should().BeEmpty();
         second.AlreadyComplete.Should().BeTrue();
@@ -253,14 +261,14 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var competition = CreateCompetition.Execute("Cup-C2-Partial", _clock);
         var stage = CreateSemiStage(
             competition.Id,
-            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true));
+            new TieFormat(TieFormat.TwoLegs, true));
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ApplyResolvedEntry("SF1-A", a, _clock);
         stage.ApplyResolvedEntry("SF1-B", b, _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
         var leg1 = Match.Create(competition.Id, stage.Id, a, b, _clock);
-        stage.AttachMatch(fixture.Id, leg1.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, leg1.Id, 1, _clock);
 
         EnsureCupMaterializeReady(stage);
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -417,7 +425,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var sf = CreateSemiStage(competition.Id);
         var home = EntryId.New();
         var away = EntryId.New();
-        var qfRound = qf.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var qfRound = qf.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         qf.AddSlot("QF1-A");
         qf.AddSlot("QF1-B");
         qf.ReplaceBracketPairs([new BracketPair("P1", "QF1-A", "QF1-B")]);
@@ -425,7 +433,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         qf.ApplyResolvedEntry("QF1-B", away, _clock);
         var qfFixture = qf.AddFixture(qfRound.Id, _clock, "QF1-A", "QF1-B", "P1");
         var qfMatch = Match.Create(competition.Id, qf.Id, home, away, _clock);
-        qf.AttachMatch(qfFixture.Id, qfMatch.Id, legIndex: 1, _clock);
+        qf.AttachMatch(qfFixture.Id, qfMatch.Id, 1, _clock);
         qfMatch.Start(_clock);
         qfMatch.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         qf.ReplaceProgressionRules(

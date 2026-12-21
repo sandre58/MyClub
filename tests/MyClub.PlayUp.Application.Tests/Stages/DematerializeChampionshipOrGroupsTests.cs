@@ -200,19 +200,11 @@ public sealed class DematerializeChampionshipOrGroupsTests
 
         public List<Match> Removed { get; } = [];
 
-        public void Track(Match match)
-        {
-            ArgumentNullException.ThrowIfNull(match);
-            if (_tracked.All(candidate => !candidate.Id.Equals(match.Id)))
-            {
-                _tracked.Add(match);
-            }
-        }
-
         public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
+        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
@@ -243,14 +235,16 @@ public sealed class DematerializeChampionshipOrGroupsTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>> ListSummaryRowsByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>>
+            ListSummaryRowsByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>> ListAttentionSlicesByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>>
+            ListAttentionSlicesByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<MatchSheetMemberRef>> ListSheetMemberRefsByCompetitionReadOnlyAsync(
@@ -264,6 +258,15 @@ public sealed class DematerializeChampionshipOrGroupsTests
         {
             Removed.Add(match);
             _tracked.RemoveAll(candidate => candidate.Id.Equals(match.Id));
+        }
+
+        public void Track(Match match)
+        {
+            ArgumentNullException.ThrowIfNull(match);
+            if (_tracked.All(candidate => !candidate.Id.Equals(match.Id)))
+            {
+                _tracked.Add(match);
+            }
         }
     }
 }

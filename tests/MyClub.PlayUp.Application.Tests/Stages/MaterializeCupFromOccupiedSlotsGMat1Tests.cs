@@ -35,7 +35,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var downstream = Stage.Create(competition.Id, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
         downstream.AddRound("SF", _clock);
         downstream.AddSlot("SF1-A");
-        var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
+        var round = stage.AddRound("QuarterFinal", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -83,7 +83,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
+        var round = stage.AddRound("QuarterFinal", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -115,7 +115,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)
+                new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
@@ -156,7 +156,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         downstream.AddSlot("SF1-A");
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("QuarterFinal", tie, _clock);
         stage.AddFixture(round.Id, _clock);
@@ -195,7 +195,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
     private Stage CreateSemiStage(CompetitionId competitionId)
     {
         var stage = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("Semi-Finals", tieFormat: null, _clock);
+        stage.AddRound("Semi-Finals", null, _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.AddSlot("SF2-A");

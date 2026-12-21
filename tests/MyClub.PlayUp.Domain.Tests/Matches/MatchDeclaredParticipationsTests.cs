@@ -15,11 +15,11 @@ namespace MyClub.PlayUp.Domain.Tests.Matches;
 
 public sealed class MatchDeclaredParticipationsTests
 {
+    private readonly EntryId _away = EntryId.New();
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 29, 22, 0, 0, TimeSpan.Zero));
     private readonly CompetitionId _competitionId = CompetitionId.New();
-    private readonly StageId _stageId = StageId.New();
     private readonly EntryId _home = EntryId.New();
-    private readonly EntryId _away = EntryId.New();
+    private readonly StageId _stageId = StageId.New();
 
     [Fact]
     public void Case1_add_declared_participation_on_scheduled_match()
@@ -28,7 +28,7 @@ public sealed class MatchDeclaredParticipationsTests
         var memberId = MemberId.New();
 
         var participation = match.AddDeclaredParticipation(
-            memberId, Side.Home, CompositionStatus.Starter, _clock, jerseyNumber: 10);
+            memberId, Side.Home, CompositionStatus.Starter, _clock, 10);
 
         participation.Id.Should().Be(memberId);
         participation.Side.Should().Be(Side.Home);

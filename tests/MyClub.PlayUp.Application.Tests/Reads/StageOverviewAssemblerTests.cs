@@ -28,7 +28,7 @@ public sealed class StageOverviewAssemblerTests
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         stage.AddSlot("QF1-A");
         stage.AddSlot("QF1-B");
@@ -60,7 +60,7 @@ public sealed class StageOverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("Finale"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("F", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("F", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("F-A");
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
@@ -77,7 +77,7 @@ public sealed class StageOverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("P2-A");
         stage.AddSlot("P2-B");
         stage.AddSlot("P10-A");
@@ -85,7 +85,7 @@ public sealed class StageOverviewAssemblerTests
         stage.ReplaceBracketPairs(
         [
             new BracketPair("P10", "P10-A", "P10-B"),
-            new BracketPair("P2", "P2-A", "P2-B"),
+            new BracketPair("P2", "P2-A", "P2-B")
         ]);
 
         var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
@@ -173,7 +173,7 @@ public sealed class StageOverviewAssemblerTests
         var c = competition.AddEntry(TeamId.New(), "Gamma", _clock);
         var d = competition.AddEntry(TeamId.New(), "Delta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.AddSlot("SF2-A");

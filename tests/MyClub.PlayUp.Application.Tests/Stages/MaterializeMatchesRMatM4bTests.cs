@@ -27,7 +27,8 @@ public sealed class MaterializeMatchesRMatM4BTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 15, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void Execute_materializes_championship_S_when_foreign_groups_T_emits_SourcePopulationShortfall_without_batch_dependency()
+    public void
+        Execute_materializes_championship_S_when_foreign_groups_T_emits_SourcePopulationShortfall_without_batch_dependency()
     {
         var competition = CreateCompetition.Execute("R-Mat-M4b", _clock);
         var e1 = competition.AddEntry(TeamId.New(), "E1", _clock).Id;
@@ -38,12 +39,12 @@ public sealed class MaterializeMatchesRMatM4BTests
         var t = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var ko = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(t.Id, _clock);
         competition.AddStage(ko.Id, _clock);
@@ -75,7 +76,7 @@ public sealed class MaterializeMatchesRMatM4BTests
         s.ReplaceAffectationAuthoring([e1, e2, e3, e4], _clock);
 
         var stages = new[] { t, ko, s };
-        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity(stages, activeEntryCount: 4);
+        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity(stages, 4);
         capacity.Should().ContainSingle(d =>
             d.Code == CompetitionFlowAnalyzer.SourcePopulationShortfall && d.StageId == t.Id.Value);
 
@@ -99,7 +100,7 @@ public sealed class MaterializeMatchesRMatM4BTests
         var t = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(t.Id, _clock);
         t.AddGroup("A", _clock);

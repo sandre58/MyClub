@@ -241,7 +241,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
     {
         var competition = CreateCompetition.Execute("QualBounds", _clock);
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups([5, 3]), _clock);
-        var dest = AddCompetitionStage.Execute(competition, StructureIntent.Championship(stageName: "KO"), _clock);
+        var dest = AddCompetitionStage.Execute(competition, StructureIntent.Championship("KO"), _clock);
         var large = source.Groups[0];
         var small = source.Groups[1];
 
@@ -259,7 +259,8 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             [Intent(1, QualificationIntentSourceKind.SingleGroup, 1, 4, dest.Id, small.Id)],
             _clock,
             [source, dest]);
-        singleTooHigh.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        singleTooHigh.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(RulesErrorCodes.QualificationRulesInvalid);
 
         var eachTooHigh = () => ReplaceStageQualificationRules.Execute(
             source,
@@ -276,7 +277,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         var across = CreateCompetition.Execute("QualAcross", _clock);
         var acrossSource = AddCompetitionStage.Execute(across, StructureIntent.Groups([5, 4, 3]), _clock);
-        var acrossDest = AddCompetitionStage.Execute(across, StructureIntent.Championship(stageName: "KO"), _clock);
+        var acrossDest = AddCompetitionStage.Execute(across, StructureIntent.Championship("KO"), _clock);
 
         ReplaceStageQualificationRules.Execute(
             acrossSource,
@@ -289,14 +290,16 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             [AcrossIntent(1, 4, 1, 3, acrossDest.Id)],
             _clock,
             [acrossSource, acrossDest]);
-        acrossTooFew.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        acrossTooFew.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(RulesErrorCodes.QualificationRulesInvalid);
 
         var acrossTooHigh = () => ReplaceStageQualificationRules.Execute(
             acrossSource,
             [AcrossIntent(1, 6, 1, 1, acrossDest.Id)],
             _clock,
             [acrossSource, acrossDest]);
-        acrossTooHigh.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        acrossTooHigh.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(RulesErrorCodes.QualificationRulesInvalid);
 
         var expanderPaths = QualificationPathExpander.Materialize(
             [
@@ -355,7 +358,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         var applied = ApplyQualification.Execute(
             scenario.Stage,
-            overallStanding: null,
+            null,
             scenario.Standings,
             scenario.Matches,
             [scenario.Stage, dest],
@@ -401,7 +404,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         var applied = ApplyQualification.Execute(
             scenario.Stage,
-            overallStanding: null,
+            null,
             scenario.Standings,
             scenario.Matches,
             [scenario.Stage, dest],
@@ -479,7 +482,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(stage.Id, _clock);
         var matches = new List<Match>();
@@ -495,7 +498,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                 stage.AssignEntryToGroup(group.Id, entry);
             }
 
-            matches.AddRange(BuildRoundRobin(stage, entries, goalOffset: index));
+            matches.AddRange(BuildRoundRobin(stage, entries, index));
             standings[group.Id] = CalculateStanding.Execute(
                 entries,
                 matches,

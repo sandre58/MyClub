@@ -32,7 +32,7 @@ public sealed class DeterministicEntropy
     }
 
     /// <summary>
-    /// Returns a non-negative random integer strictly less than <paramref name="maxExclusive"/>.
+    /// Returns a non-negative random integer strictly less than <paramref name="maxExclusive" />.
     /// </summary>
     /// <param name="maxExclusive">Exclusive upper bound.</param>
     /// <returns>Random integer.</returns>
@@ -40,7 +40,7 @@ public sealed class DeterministicEntropy
     public int Next(int maxExclusive) => _random.Next(maxExclusive);
 
     /// <summary>
-    /// Returns a random integer in <paramref name="minInclusive"/>..<paramref name="maxInclusive"/>.
+    /// Returns a random integer in <paramref name="minInclusive" />..<paramref name="maxInclusive" />.
     /// </summary>
     /// <param name="minInclusive">Inclusive lower bound.</param>
     /// <param name="maxInclusive">Inclusive upper bound.</param>
@@ -49,14 +49,14 @@ public sealed class DeterministicEntropy
         _random.Next(minInclusive, maxInclusive + 1);
 
     /// <summary>
-    /// Returns whether a percentile roll succeeds (0–99 &lt; <paramref name="percent"/>).
+    /// Returns whether a percentile roll succeeds (0–99 &lt; <paramref name="percent" />).
     /// </summary>
     /// <param name="percent">Success percentage (0–100).</param>
-    /// <returns><see langword="true"/> when the roll is below <paramref name="percent"/>.</returns>
+    /// <returns><see langword="true" /> when the roll is below <paramref name="percent" />.</returns>
     public bool Chance(int percent) => _random.Next(100) < percent;
 
     /// <summary>
-    /// Fisher–Yates shuffle of <paramref name="items"/> (in place).
+    /// Fisher–Yates shuffle of <paramref name="items" /> (in place).
     /// </summary>
     /// <typeparam name="T">Element type.</typeparam>
     /// <param name="items">List to shuffle.</param>

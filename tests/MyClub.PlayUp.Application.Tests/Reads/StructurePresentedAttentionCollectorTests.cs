@@ -32,7 +32,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var poules = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(poules.Id, _clock);
         poules.AddGroup("A", _clock);
@@ -84,7 +84,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Groupes"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         groups.AddGroup("A", _clock);
@@ -116,7 +116,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -125,7 +125,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var target = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -149,7 +149,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -158,7 +158,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var target = Stage.Create(
             competition.Id,
             new StageName("Quarts"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -195,7 +195,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Groupes"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         groups.AddGroup("A", _clock);
@@ -222,12 +222,12 @@ public sealed class StructurePresentedAttentionCollectorTests
         var root = Stage.Create(
             competition.Id,
             new StageName("Root"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var leaf = Stage.Create(
             competition.Id,
             new StageName("Leaf"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(root.Id, _clock);
         competition.AddStage(leaf.Id, _clock);
@@ -255,7 +255,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -264,7 +264,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var target = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -292,7 +292,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -301,7 +301,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         var target = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -435,10 +435,7 @@ public sealed class StructurePresentedAttentionCollectorTests
             [stage],
             _clock);
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
-        var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>
-        {
-            [stage.Id] = materialized.CreatedMatches
-        };
+        var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = materialized.CreatedMatches };
 
         var attention = NeedsAttentionAssembler.Assemble(
             situation.Competition,

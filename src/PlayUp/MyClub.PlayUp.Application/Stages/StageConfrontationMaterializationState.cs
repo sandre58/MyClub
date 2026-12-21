@@ -38,9 +38,10 @@ internal static class StageConfrontationMaterializationState
         return format switch
         {
             StructureFormatKind.Championship when ChampionshipSwissPhasePlaces.IsRosterComplete(
-                competition,
-                stage,
-                competitionStages) => CountChampionshipDeterminedConfrontations(competition, stage, competitionStages) == 0,
+                    competition,
+                    stage,
+                    competitionStages) =>
+                CountChampionshipDeterminedConfrontations(competition, stage, competitionStages) == 0,
             StructureFormatKind.Groups when AreGroupsReady(stage) =>
                 CountGroupsDeterminedConfrontations(stage) == 0,
             _ => false
@@ -69,7 +70,11 @@ internal static class StageConfrontationMaterializationState
         var format = StructureSkeleton.InferFormat(stage);
         return format switch
         {
-            StructureFormatKind.Championship => CountChampionshipEligible(competition, stage, competitionStages, matchSummaries),
+            StructureFormatKind.Championship => CountChampionshipEligible(
+                competition,
+                stage,
+                competitionStages,
+                matchSummaries),
             StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
             StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries),
             StructureFormatKind.Swiss => CountSwissEligible(stage),
@@ -156,7 +161,9 @@ internal static class StageConfrontationMaterializationState
     private static (EntryId Home, EntryId Away)[] ChampionshipDeterminedPairs(
         IReadOnlyList<EntryId> entries,
         MatchGenerationFormat format) =>
-        entries.Count < 2 ? [] : [.. MaterializeMatches.BuildRoundRobinRounds(entries, format).SelectMany(round => round)];
+        entries.Count < 2
+            ? []
+            : [.. MaterializeMatches.BuildRoundRobinRounds(entries, format).SelectMany(round => round)];
 
     private static int CountGroupsEligible(
         Competition competition,
@@ -178,11 +185,11 @@ internal static class StageConfrontationMaterializationState
         return determined == 0
             ? 0
             : (from @group in stage.Groups
-               where @group.EntryIds.Count >= 2
-               select MaterializeMatches.BuildRoundRobinRounds([.. @group.EntryIds], stage.MatchGenerationFormat)
+                where @group.EntryIds.Count >= 2
+                select MaterializeMatches.BuildRoundRobinRounds([.. @group.EntryIds], stage.MatchGenerationFormat)
                     .SelectMany(round => round)
-               into pairs
-               select pairs.Count(pair => !covered.Contains(pair))).Sum();
+                into pairs
+                select pairs.Count(pair => !covered.Contains(pair))).Sum();
     }
 
     private static int CountGroupsDeterminedConfrontations(Stage stage) =>

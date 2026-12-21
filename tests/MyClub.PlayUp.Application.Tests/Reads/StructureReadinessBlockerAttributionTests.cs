@@ -110,10 +110,8 @@ public sealed class StructureReadinessBlockerAttributionTests
     {
         var details = new[]
         {
-            new StructureReadinessBlockerDto("A", Guid.NewGuid()),
-            new StructureReadinessBlockerDto("B", null),
-            new StructureReadinessBlockerDto("A", Guid.NewGuid()),
-            new StructureReadinessBlockerDto("C", null)
+            new StructureReadinessBlockerDto("A", Guid.NewGuid()), new StructureReadinessBlockerDto("B", null),
+            new StructureReadinessBlockerDto("A", Guid.NewGuid()), new StructureReadinessBlockerDto("C", null)
         };
 
         StructureViewAssembler.DeriveLegacyBlockerCodes(details).Should().Equal("A", "B", "C");

@@ -27,7 +27,7 @@ internal static class DrawResolutionJson
     internal static DrawResolution Deserialize(string json)
     {
         var document = JsonSerializer.Deserialize<DrawResolutionDocument>(json, Options)
-            ?? throw new InvalidOperationException("DrawResolution JSON is empty.");
+                       ?? throw new InvalidOperationException("DrawResolution JSON is empty.");
         return document.ToDomain();
     }
 
@@ -46,9 +46,7 @@ internal static class DrawResolutionJson
             SlotPlacementDocument[]? slotResults = resolution.SlotResults.Count == 0
                 ? null
                 : [.. resolution.SlotResults.Select(p => new SlotPlacementDocument(p.EntryId.Value, p.SlotKey))];
-            GroupPlacementDocument[]? groupResults = resolution.GroupResults.Count == 0
-                ? null
-                : [.. resolution.GroupResults.Select(p => new GroupPlacementDocument(p.EntryId.Value, p.GroupId.Value))];
+            GroupPlacementDocument[]? groupResults = resolution.GroupResults.Count == 0 ? null : [.. resolution.GroupResults.Select(p => new GroupPlacementDocument(p.EntryId.Value, p.GroupId.Value))];
             return new DrawResolutionDocument(resolution.State, resolution.ResolvedKind, slotResults, groupResults);
         }
 

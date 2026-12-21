@@ -11,7 +11,8 @@ using MyClub.PlayUp.Development.Runtime;
 namespace MyClub.PlayUp.Development.Scenarios;
 
 /// <summary>
-/// One competition for the freshness corrective actions: upstream link, each indeterminate motif, and the attention drawer.
+/// One competition for the freshness corrective actions: upstream link, each indeterminate motif, and the attention
+/// drawer.
 /// </summary>
 public sealed class FreshnessActionsRecetteScenario : IScenario
 {

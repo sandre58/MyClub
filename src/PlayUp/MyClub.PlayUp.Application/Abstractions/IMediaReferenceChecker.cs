@@ -16,6 +16,6 @@ public interface IMediaReferenceChecker
     /// </summary>
     /// <param name="mediaId">Media Guid.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns><see langword="true"/> when the media exists.</returns>
+    /// <returns><see langword="true" /> when the media exists.</returns>
     Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default);
 }

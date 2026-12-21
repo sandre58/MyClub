@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
@@ -174,9 +173,9 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
         var stage = await stages.GetByIdForUpdateAsync(stageId);
         stage.Should().NotBeNull();
         return new TieFormatSnapshot(
-            stage!.Status,
+            stage.Status,
             stage.Regulation.TieFormat?.Copy(),
-            stage.Rounds.Select(round => round.TieFormat?.Copy()).ToArray());
+            [.. stage.Rounds.Select(round => round.TieFormat?.Copy())]);
     }
 
     private static void AssertTieFormatSnapshotUnchanged(

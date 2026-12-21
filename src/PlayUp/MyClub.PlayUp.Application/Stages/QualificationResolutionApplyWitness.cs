@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class QualificationResolutionApplyWitness
 {
     /// <summary>
-    /// Returns true when a destination occupant stores qualification provenance sourced from <paramref name="source"/>.
+    /// Returns true when a destination occupant stores qualification provenance sourced from <paramref name="source" />.
     /// </summary>
     internal static bool Exists(Stage source, IReadOnlyList<Stage>? competitionStages)
     {
@@ -49,5 +49,6 @@ internal static class QualificationResolutionApplyWitness
     }
 
     private static bool IsQualificationFromSource(ResolutionProvenance? provenance, string prefix) =>
-        provenance is { Kind: ResolutionProvenanceKind.Qualification } && provenance.SourcePathId.StartsWith(prefix, StringComparison.Ordinal);
+        provenance is { Kind: ResolutionProvenanceKind.Qualification } &&
+        provenance.SourcePathId.StartsWith(prefix, StringComparison.Ordinal);
 }

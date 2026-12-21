@@ -23,7 +23,10 @@ public sealed partial class UseCaseExecutor
     /// <param name="matchId">Match identity.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the match is started and persisted.</returns>
-    /// <exception cref="ApplicationFailureException">Thrown when the match does not exist, the competition is closed, or sportive exploitation is not open.</exception>
+    /// <exception cref="ApplicationFailureException">
+    /// Thrown when the match does not exist, the competition is closed, or
+    /// sportive exploitation is not open.
+    /// </exception>
     public async Task StartMatchAsync(MatchId matchId, CancellationToken cancellationToken = default)
     {
         var competitionId = Guid.Empty;
@@ -47,7 +50,10 @@ public sealed partial class UseCaseExecutor
     /// <param name="result">Domain match result.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the match is finished and persisted.</returns>
-    /// <exception cref="ApplicationFailureException">Thrown when the match does not exist, the competition is closed, or sportive exploitation is not open.</exception>
+    /// <exception cref="ApplicationFailureException">
+    /// Thrown when the match does not exist, the competition is closed, or
+    /// sportive exploitation is not open.
+    /// </exception>
     public Task FinishMatchAsync(
         MatchId matchId,
         MatchResult result,
@@ -98,7 +104,8 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var (match, stage) = await RequireMatchAndStageForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var (match, stage) =
+                    await RequireMatchAndStageForOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 var result = await buildResult(match, stage, innerToken).ConfigureAwait(false);
                 NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, match.Id, result);
                 FinishMatch.Execute(match, result, clock);
@@ -126,7 +133,8 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Corrects a finished match from HTTP entry, resolving confrontation tie shootout eligibility before building the result.
+    /// Corrects a finished match from HTTP entry, resolving confrontation tie shootout eligibility before building the
+    /// result.
     /// </summary>
     public Task CorrectMatchResultFromEntryAsync(
         MatchId matchId,
@@ -160,7 +168,8 @@ public sealed partial class UseCaseExecutor
             matchId,
             async innerToken =>
             {
-                var (match, stage) = await RequireMatchAndStageForOperationAsync(matchId, innerToken).ConfigureAwait(false);
+                var (match, stage) =
+                    await RequireMatchAndStageForOperationAsync(matchId, innerToken).ConfigureAwait(false);
                 var result = await buildResult(match, stage, innerToken).ConfigureAwait(false);
                 NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, match.Id, result);
                 CorrectMatchResult.Execute(match, result, clock);
@@ -184,7 +193,14 @@ public sealed partial class UseCaseExecutor
             {
                 var (match, competition) = await RequireMatchWithCompetitionForOperationAsync(matchId, innerToken)
                     .ConfigureAwait(false);
-                AddDeclaredParticipation.Execute(match, competition, memberId, side, compositionStatus, clock, jerseyNumber);
+                AddDeclaredParticipation.Execute(
+                    match,
+                    competition,
+                    memberId,
+                    side,
+                    compositionStatus,
+                    clock,
+                    jerseyNumber);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken);
@@ -406,7 +422,13 @@ public sealed partial class UseCaseExecutor
             {
                 var (match, competition) = await RequireMatchWithCompetitionForOperationAsync(matchId, innerToken)
                     .ConfigureAwait(false);
-                CorrectRecordedDisciplinaryEvent.Execute(match, competition, disciplinaryEventId, memberId, type, clock);
+                CorrectRecordedDisciplinaryEvent.Execute(
+                    match,
+                    competition,
+                    disciplinaryEventId,
+                    memberId,
+                    type,
+                    clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken);

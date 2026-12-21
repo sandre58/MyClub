@@ -59,7 +59,7 @@ public static class ApplyQualification
             sourceStage,
             overallStanding,
             groupStandings,
-            matches: null,
+            null,
             competitionStages,
             clock);
 
@@ -98,7 +98,8 @@ public static class ApplyQualification
         }
 
         var derivedCache = new Dictionary<int, Standing>();
-        var outcomes = new (QualificationPath Path, Standing Standing, QualificationInstruction? Instruction)[paths.Length];
+        var outcomes =
+            new (QualificationPath Path, Standing Standing, QualificationInstruction? Instruction)[paths.Length];
         for (var i = 0; i < paths.Length; i++)
         {
             var path = paths[i];
@@ -263,9 +264,9 @@ public static class ApplyQualification
             if (derivedCache.TryGetValue(position, out var derived)) return derived;
 
             var standingRules = sourceStage.Regulation.StandingRules
-                ?? throw new ApplicationFailureException(
-                    "Standing rules are required for across-groups qualification.",
-                    StandingErrorCodes.RulesRequired);
+                                ?? throw new ApplicationFailureException(
+                                    "Standing rules are required for across-groups qualification.",
+                                    StandingErrorCodes.RulesRequired);
             derived = CrossGroupStandingAssembler.Build(
                 sourceStage.Groups,
                 groupStandings,
@@ -308,9 +309,9 @@ public static class ApplyQualification
     {
         var stage = competitionStages.FirstOrDefault(s => s.Id.Equals(stageId));
         return stage
-            ?? throw new ApplicationFailureException(
-                $"Stage '{stageId}' is not part of the competition stages list.",
-                ApplicationErrorCodes.StageNotInCompetition);
+               ?? throw new ApplicationFailureException(
+                   $"Stage '{stageId}' is not part of the competition stages list.",
+                   ApplicationErrorCodes.StageNotInCompetition);
     }
 
     private static bool IsGroupScoped(QualificationPath path) =>

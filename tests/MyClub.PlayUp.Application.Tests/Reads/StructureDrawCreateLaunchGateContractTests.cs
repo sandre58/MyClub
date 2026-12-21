@@ -35,7 +35,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
 
-        var badge = StructureViewAssembler.GetDrawExecutionBadge(stage, hasDrawRules: true);
+        var badge = StructureViewAssembler.GetDrawExecutionBadge(stage, true);
 
         badge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
     }
@@ -49,7 +49,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        var badge = StructureViewAssembler.GetDrawExecutionBadge(stage, hasDrawRules: true);
+        var badge = StructureViewAssembler.GetDrawExecutionBadge(stage, true);
 
         badge.Should().Be(StructureDrawExecutionBadge.InProgress);
 
@@ -75,7 +75,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
 
         facts.BlockingPlaceCount.Should().BeGreaterThan(0);
         facts.VacantForDrawLaunchCount.Should().Be(1);
-        StructureViewAssembler.GetDrawExecutionBadge(stage, hasDrawRules: true)
+        StructureViewAssembler.GetDrawExecutionBadge(stage, true)
             .Should().Be(StructureDrawExecutionBadge.ToLaunch);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
@@ -225,14 +225,14 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             stages,
             hub,
             badge,
-            matchSummaries: null).BlockReasonCode;
+            null).BlockReasonCode;
         gateCode.Should().NotBeNull();
 
         var serverCode = refusalCode(() => CreateDraw.Execute(
             stage,
             DrawResolutionKind.Group,
             _clock,
-            competitionStages: stages,
+            stages,
             intent: intent));
 
         serverCode.Should().Be(gateCode switch
@@ -332,7 +332,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     {
         var situation = TestCompetition.Create("Champ no draw", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"));
+            .WithStructure(StructureIntent.Championship("League"));
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
         hub.HasDrawRules.Should().BeFalse();
@@ -389,7 +389,11 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         {
             case "inbound":
                 stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
-                var source = Stage.Create(competition.Id, new StageName("Source"), SampleRegulations.Standard(), _clock);
+                var source = Stage.Create(
+                    competition.Id,
+                    new StageName("Source"),
+                    SampleRegulations.Standard(),
+                    _clock);
                 source.ReplaceQualificationRules(
                     new QualificationRules(
                     [

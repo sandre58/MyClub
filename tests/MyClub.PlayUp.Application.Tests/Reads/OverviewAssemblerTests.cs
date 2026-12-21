@@ -88,11 +88,11 @@ public sealed class OverviewAssemblerTests
 
         var early = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         var late = Match.Create(competition.Id, stage.Id, away.Id, home.Id, _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var fixtureEarly = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var fixtureLate = stage.AddFixture(stage.Rounds[0].Id, _clock);
-        stage.AttachMatch(fixtureEarly.Id, early.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixtureLate.Id, late.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixtureEarly.Id, early.Id, 1, _clock);
+        stage.AttachMatch(fixtureLate.Id, late.Id, 1, _clock);
 
         var start = new DateTimeOffset(2026, 3, 1, 15, 0, 0, TimeSpan.Zero);
         var end = new DateTimeOffset(2026, 6, 15, 18, 0, 0, TimeSpan.Zero);
@@ -235,7 +235,8 @@ public sealed class OverviewAssemblerTests
             new Dictionary<StageId, IReadOnlyList<Match>>());
         archived.AvailableActions.Should()
             .NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
-        archived.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionStartCompetition);
+        archived.AvailableActions.Should()
+            .NotContain(action => action.Code == OverviewAssembler.ActionStartCompetition);
         archived.NaturalProgression.Should().BeNull();
         archived.CycleReading.Code.Should().Be(OverviewAssembler.CycleArchived);
     }
@@ -793,12 +794,12 @@ public sealed class OverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Mut reg"), SampleRegulations.Standard(), _clock);
         var replaced = new Regulation(
-            new EntryRules(minimumTeams: 4, maximumTeams: 16),
+            new EntryRules(4, 16),
             new MatchRules(
-                new MatchDuration(durationPerPeriod: 40, numberOfPeriods: 2, halfTimeDuration: 10),
-                new AdministrativeResultPolicy(forfeitWinnerGoals: 3, forfeitLoserGoals: 0)),
+                new MatchDuration(40, 2, 10),
+                new AdministrativeResultPolicy(3, 0)),
             new StandingRules(
-                new PointsPolicy(winPoints: 2, drawPoints: 1, lossPoints: 0),
+                new PointsPolicy(2, 1, 0),
                 [
                     RankingCriterion.Points,
                     RankingCriterion.GoalDifference,
@@ -825,7 +826,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         var qf = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var sf = Stage.Create(competition.Id, new StageName("Semi-Finals"), SampleRegulations.Standard(), _clock);
-        sf.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        sf.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
@@ -867,8 +868,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
-        var stage = configured.Stage;
+        var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
@@ -889,7 +889,7 @@ public sealed class OverviewAssemblerTests
 
         var view = OverviewAssembler.Assemble(
             competition,
-            [configured.Stage],
+            [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>());
 
         view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
@@ -933,11 +933,11 @@ public sealed class OverviewAssemblerTests
         var configured = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(8, 4, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(8, 4, false),
             _clock,
             []);
         var stage = configured.Stage;
-        var entryCount = 16;
+        const int entryCount = 16;
         var entries = new List<EntryId>(entryCount);
         for (var i = 0; i < entryCount; i++)
         {
@@ -1170,8 +1170,8 @@ public sealed class OverviewAssemblerTests
         var stageId = Guid.NewGuid();
         var actions = new[]
         {
-            new OverviewActionDto(higherOrEqualSecond, Guaranteed: false, stageId),
-            new OverviewActionDto(lowerListedFirst, Guaranteed: false, stageId)
+            new OverviewActionDto(higherOrEqualSecond, false, stageId),
+            new OverviewActionDto(lowerListedFirst, false, stageId)
         };
 
         OverviewAssembler.ResolveConstructionStructuralProgression(actions)!
@@ -1217,8 +1217,8 @@ public sealed class OverviewAssemblerTests
         var stageId = Guid.NewGuid();
         var actions = new[]
         {
-            new OverviewActionDto(higherOrEqualSecond, Guaranteed: false, stageId),
-            new OverviewActionDto(lowerListedFirst, Guaranteed: false, stageId)
+            new OverviewActionDto(higherOrEqualSecond, false, stageId),
+            new OverviewActionDto(lowerListedFirst, false, stageId)
         };
 
         var tip = OverviewAssembler.ResolveInProgressStructuralProgression(actions);
@@ -1254,7 +1254,7 @@ public sealed class OverviewAssemblerTests
                 var match = Match.Create(competition.Id, stage.Id, entries[i], entries[j], _clock);
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-                stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
                 matches.Add(match);
             }
         }
@@ -1312,7 +1312,7 @@ public sealed class OverviewAssemblerTests
                 var match = Match.Create(competition.Id, stage.Id, entries[i], entries[j], _clock);
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-                stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
                 matches.Add(match);
             }
         }
@@ -1361,7 +1361,7 @@ public sealed class OverviewAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, alpha.Id, bravo.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
@@ -1420,7 +1420,7 @@ public sealed class OverviewAssemblerTests
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
         finalMatch.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        stage.AttachMatch(final.Id, finalMatch.Id, legIndex: 1, _clock);
+        stage.AttachMatch(final.Id, finalMatch.Id, 1, _clock);
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
@@ -1480,12 +1480,12 @@ public sealed class OverviewAssemblerTests
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
         finalMatch.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        stage.AttachMatch(final.Id, finalMatch.Id, legIndex: 1, _clock);
+        stage.AttachMatch(final.Id, finalMatch.Id, 1, _clock);
 
         var bronzeMatch = Match.Create(competition.Id, stage.Id, c.Id, d.Id, _clock);
         bronzeMatch.Start(_clock);
         bronzeMatch.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        stage.AttachMatch(bronze.Id, bronzeMatch.Id, legIndex: 1, _clock);
+        stage.AttachMatch(bronze.Id, bronzeMatch.Id, 1, _clock);
 
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
@@ -1554,7 +1554,7 @@ public sealed class OverviewAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -1585,7 +1585,7 @@ public sealed class OverviewAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, e1.Id, e2.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -1618,7 +1618,7 @@ public sealed class OverviewAssemblerTests
         var m1 = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         m1.Start(_clock);
         m1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        stage.AttachMatch(f1.Id, m1.Id, legIndex: 1, _clock);
+        stage.AttachMatch(f1.Id, m1.Id, 1, _clock);
 
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -1658,7 +1658,7 @@ public sealed class OverviewAssemblerTests
         var m1 = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         m1.Start(_clock);
         m1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        stage.AttachMatch(f1.Id, m1.Id, legIndex: 1, _clock);
+        stage.AttachMatch(f1.Id, m1.Id, 1, _clock);
 
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -1791,8 +1791,8 @@ public sealed class OverviewAssemblerTests
         _ = competition.AddEntry(TeamId.New(), "A", _clock);
         var regulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
-            standingRules: null,
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false));
+            null,
+            new TieFormat(TieFormat.SingleLeg, false));
         var stage = Stage.Create(competition.Id, new StageName("Knockout"), regulation, _clock);
         competition.AddStage(stage.Id, _clock);
 
@@ -1800,7 +1800,7 @@ public sealed class OverviewAssemblerTests
         _ = stage.AddRound("SF", _clock);
         stage.ReplaceRoundTieFormat(
             qf.Id,
-            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true),
+            new TieFormat(TieFormat.TwoLegs, true),
             _clock);
 
         competition.Prepare(_clock);
@@ -1815,7 +1815,7 @@ public sealed class OverviewAssemblerTests
 
         var rules = view.OperationalFocus.ReferenceStageGameRules;
         rules.Should().NotBeNull();
-        rules!.NumberOfLegs.Should().Be(TieFormat.TwoLegs);
+        rules.NumberOfLegs.Should().Be(TieFormat.TwoLegs);
         rules.VariesByRound.Should().BeTrue();
     }
 
@@ -1847,15 +1847,15 @@ public sealed class OverviewAssemblerTests
 
         var live = Match.Create(competition.Id, stage.Id, b.Id, d.Id, _clock);
         live.Start(_clock);
-        stage.AttachMatch(stage.AddFixture(md5.Id, _clock).Id, live.Id, legIndex: 1, _clock);
+        stage.AttachMatch(stage.AddFixture(md5.Id, _clock).Id, live.Id, 1, _clock);
         matches.Add(live);
         var scheduledJ5 = Match.Create(competition.Id, stage.Id, a.Id, d.Id, _clock);
-        stage.AttachMatch(stage.AddFixture(md5.Id, _clock).Id, scheduledJ5.Id, legIndex: 1, _clock);
+        stage.AttachMatch(stage.AddFixture(md5.Id, _clock).Id, scheduledJ5.Id, 1, _clock);
         matches.Add(scheduledJ5);
 
         // J6 — all scheduled
         var scheduledJ6 = Match.Create(competition.Id, stage.Id, b.Id, c.Id, _clock);
-        stage.AttachMatch(stage.AddFixture(md6.Id, _clock).Id, scheduledJ6.Id, legIndex: 1, _clock);
+        stage.AttachMatch(stage.AddFixture(md6.Id, _clock).Id, scheduledJ6.Id, 1, _clock);
         matches.Add(scheduledJ6);
 
         stage.Prepare(_clock);
@@ -1892,7 +1892,7 @@ public sealed class OverviewAssemblerTests
         competition.Start(_clock);
 
         var scheduled = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
-        stage.AttachMatch(stage.AddFixture(md1.Id, _clock).Id, scheduled.Id, legIndex: 1, _clock);
+        stage.AttachMatch(stage.AddFixture(md1.Id, _clock).Id, scheduled.Id, 1, _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
@@ -2002,10 +2002,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>
-            {
-                [configured.Stage.Id] = materialize.CreatedMatches
-            });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [configured.Stage.Id] = materialize.CreatedMatches });
 
         view.CycleReading.Code.Should().Be(OverviewAssembler.CycleConstruction);
         view.Status.Should().Be(CompetitionStatus.Ready);
@@ -2081,10 +2078,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>
-            {
-                [stage.Id] = first.CreatedMatches
-            });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = first.CreatedMatches });
 
         first.CreatedMatches.Should().NotBeEmpty();
         view.AvailableActions.Should().NotContain(item =>
@@ -2112,10 +2106,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>
-            {
-                [configured.Stage.Id] = materialize.CreatedMatches
-            });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [configured.Stage.Id] = materialize.CreatedMatches });
 
         view.Status.Should().Be(CompetitionStatus.Draft);
         view.PreparationFocus.Should().Be(OverviewAssembler.PreparationFocusSetup);
@@ -2173,28 +2164,28 @@ public sealed class OverviewAssemblerTests
                 OverviewAssembler.CycleConstruction,
                 CompetitionStatus.Ready,
                 StructureFormatKind.Championship,
-                matchTotal: 1)
+                1)
             .Should().Be(OverviewAssembler.PreparationFocusGeneratedCalendar);
 
         OverviewAssembler.ResolvePreparationFocus(
                 OverviewAssembler.CycleConstruction,
                 CompetitionStatus.Draft,
                 StructureFormatKind.Championship,
-                matchTotal: 1)
+                1)
             .Should().Be(OverviewAssembler.PreparationFocusSetup);
 
         OverviewAssembler.ResolvePreparationFocus(
                 OverviewAssembler.CycleInProgress,
                 CompetitionStatus.Running,
                 StructureFormatKind.Championship,
-                matchTotal: 1)
+                1)
             .Should().Be(OverviewAssembler.PreparationFocusSetup);
 
         OverviewAssembler.ResolvePreparationFocus(
                 OverviewAssembler.CycleConstruction,
                 CompetitionStatus.Ready,
                 StructureFormatKind.Swiss,
-                matchTotal: 1)
+                1)
             .Should().Be(OverviewAssembler.PreparationFocusSetup);
     }
 
@@ -2211,26 +2202,29 @@ public sealed class OverviewAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(homeGoals, awayGoals)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         return match;
     }
 
     private void StartCupStage(Stage stage, params Match[] matches) =>
         stage.Start(
             _clock,
-            matches.Select(match => new MatchParticipantSnapshot(
-                match.Id,
-                match.HomeEntryId,
-                match.AwayEntryId)).ToArray());
+            [
+                .. matches.Select(match => new MatchParticipantSnapshot(
+                    match.Id,
+                    match.HomeEntryId,
+                    match.AwayEntryId))
+            ]);
 
-    private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgression()
+    private (Competition Competition, Stage Stage, Stage Downstream, Match Match)
+        CreateFinishedKnockoutWithProgression()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         downstream.AddRound("SF", _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -2245,7 +2239,7 @@ public sealed class OverviewAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [

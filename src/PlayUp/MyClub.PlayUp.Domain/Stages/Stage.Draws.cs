@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
@@ -19,7 +18,7 @@ public sealed partial class Stage
     /// Replace (non-null) is refused once a non-cancelled Draw has left NotResolved
     /// (Generate consumed the rules for that execution).
     /// </summary>
-    /// <param name="drawRules">The new draw rules, or <see langword="null"/>.</param>
+    /// <param name="drawRules">The new draw rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplaceDrawRules(DrawRules? drawRules, IClock clock)
     {
@@ -108,8 +107,7 @@ public sealed partial class Stage
         EnsureOperationalExitRulesMutable();
         var draw = GetDraw(drawId);
         if (draw.Kind == DrawResolutionKind.Slot
-            && resolution.State == DrawResolutionState.Resolved
-            && resolution.ResolvedKind == DrawResolutionKind.Slot)
+            && resolution is { State: DrawResolutionState.Resolved, ResolvedKind: DrawResolutionKind.Slot })
         {
             foreach (var placement in resolution.SlotResults)
             {

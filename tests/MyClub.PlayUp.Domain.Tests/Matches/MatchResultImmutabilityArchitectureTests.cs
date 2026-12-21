@@ -19,7 +19,7 @@ public sealed class MatchResultImmutabilityArchitectureTests
         nameof(MatchResult.Score),
         nameof(MatchResult.ExtraTimePlayed),
         nameof(MatchResult.PenaltyShootoutScore),
-        nameof(MatchResult.ConfrontationTiePenaltyShootout),
+        nameof(MatchResult.ConfrontationTiePenaltyShootout)
     ];
 
     [Fact]
@@ -30,7 +30,7 @@ public sealed class MatchResultImmutabilityArchitectureTests
         {
             var property = type.GetProperty(propertyName, BindingFlags.Public | BindingFlags.Instance);
             property.Should().NotBeNull(propertyName);
-            property!.SetMethod.Should().BeNull($"{propertyName} must not be publicly settable");
+            property.SetMethod.Should().BeNull($"{propertyName} must not be publicly settable");
         }
     }
 }

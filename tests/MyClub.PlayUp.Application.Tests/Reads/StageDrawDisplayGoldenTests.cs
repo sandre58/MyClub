@@ -31,12 +31,11 @@ public sealed class StageDrawDisplayGoldenTests
 
     private static readonly JsonSerializerOptions JsonOptions = CreateJsonOptions();
 
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero));
+
     private static JsonSerializerOptions CreateJsonOptions()
     {
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web)
-        {
-            WriteIndented = true
-        };
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web) { WriteIndented = true };
         options.Converters.Add(new JsonStringEnumConverter());
         return options;
     }
@@ -58,8 +57,6 @@ public sealed class StageDrawDisplayGoldenTests
             "draw",
             "fixtures",
             FixtureFileName));
-
-    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 30, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
     public void Partial_cup_matches_the_web_parity_golden()
@@ -93,19 +90,11 @@ public sealed class StageDrawDisplayGoldenTests
         {
             active.InputsIntent,
             active.DisplayMetrics,
-            SlotDisplayCells = active.SlotDisplayCells!.Select(cell => new
-            {
-                cell.SlotKey,
-                cell.CellState,
-                cell.DisplayName,
-                cell.Origin
-            }).ToArray(),
-            BracketPairs = overview.BracketPairs.Select(pair => new
-            {
-                pair.PairKey,
-                pair.SlotAKey,
-                pair.SlotBKey
-            }).ToArray()
+            SlotDisplayCells =
+                active.SlotDisplayCells!
+                    .Select(cell => new { cell.SlotKey, cell.CellState, cell.DisplayName, cell.Origin }).ToArray(),
+            BracketPairs = overview.BracketPairs.Select(pair => new { pair.PairKey, pair.SlotAKey, pair.SlotBKey })
+                .ToArray()
         };
     }
 

@@ -24,8 +24,8 @@ public sealed class TwoLegAggregatePlayTotalsParityTests
     private static TieFormat TwoLeg(bool awayGoals = false) =>
         new(
             TieFormat.TwoLegs,
-            aggregateScoring: true,
-            awayGoalsRule: awayGoals ? new AwayGoalsRule() : null);
+            true,
+            awayGoals ? new AwayGoalsRule() : null);
 
     [Fact]
     public void Compute_matches_still_level_aggregate_and_away_goals_when_all_legs_finished()
@@ -35,15 +35,15 @@ public sealed class TwoLegAggregatePlayTotalsParityTests
             Leg(2, _entryB, _entryA, new Score(2, 1)));
 
         var totals = TwoLegAggregatePlayTotals.Compute(_entryA, _entryB, legs);
-        var expectedAwayA = 1;
-        var expectedAwayB = 0;
+        const int expectedAwayA = 1;
+        const int expectedAwayB = 0;
         totals.TotalA.Should().Be(2);
         totals.TotalB.Should().Be(2);
         totals.AwayA.Should().Be(expectedAwayA);
         totals.AwayB.Should().Be(expectedAwayB);
         totals.FinishedLegsCounted.Should().Be(2);
 
-        TwoLegAggregateStillLevel.Evaluate(TwoLeg(awayGoals: true), _entryA, _entryB, legs)
+        TwoLegAggregateStillLevel.Evaluate(TwoLeg(true), _entryA, _entryB, legs)
             .Should().Be(TwoLegAggregatePlayDecision.EntryAWins);
         totals.AwayA.Should().BeGreaterThan(totals.AwayB);
     }
@@ -82,7 +82,7 @@ public sealed class TwoLegAggregatePlayTotalsParityTests
         EntryId away,
         Score score,
         MatchStatus status = MatchStatus.Finished) =>
-        new(index, MatchId.New(), home, away, status, score, extraTimePlayed: false);
+        new(index, MatchId.New(), home, away, status, score, false);
 
     private static FixtureLegSnapshot[] Legs(params FixtureLegSnapshot[] legs) => legs;
 }

@@ -6,7 +6,6 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Tests.Common;
 using Xunit;
@@ -72,8 +71,8 @@ public sealed class CupEntryRoundStartRulesTests
     private Stage CreateExplicitTwoRoundKnockout()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("KO"), SampleRegulations.Standard(), _clock);
-        var quarter = stage.AddRound("QF", tieFormat: null, _clock);
-        var semi = stage.AddRound("SF", tieFormat: null, _clock);
+        var quarter = stage.AddRound("QF", null, _clock);
+        var semi = stage.AddRound("SF", null, _clock);
         stage.AddSlot("QF-A");
         stage.AddSlot("QF-B");
         stage.AddSlot("QF-C");
@@ -82,9 +81,9 @@ public sealed class CupEntryRoundStartRulesTests
         stage.AddSlot("SF-B");
         stage.ReplaceBracketPairs(
         [
-            new BracketPair("Q1", "QF-A", "QF-B", roundNumber: 1),
-            new BracketPair("Q2", "QF-C", "QF-D", roundNumber: 1),
-            new BracketPair("S1", "SF-A", "SF-B", roundNumber: 2)
+            new BracketPair("Q1", "QF-A", "QF-B"),
+            new BracketPair("Q2", "QF-C", "QF-D"),
+            new BracketPair("S1", "SF-A", "SF-B", 2)
         ]);
         stage.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
         stage.AddFixture(quarter.Id, _clock, "QF-C", "QF-D", "Q2");
@@ -95,10 +94,10 @@ public sealed class CupEntryRoundStartRulesTests
     private Stage CreateBracketOnlyRoundTwoTopology()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("SF", tieFormat: null, _clock);
+        stage.AddRound("SF", null, _clock);
         stage.AddSlot("SF-A");
         stage.AddSlot("SF-B");
-        stage.ReplaceBracketPairs([new BracketPair("S1", "SF-A", "SF-B", roundNumber: 2)]);
+        stage.ReplaceBracketPairs([new BracketPair("S1", "SF-A", "SF-B", 2)]);
         return stage;
     }
 }

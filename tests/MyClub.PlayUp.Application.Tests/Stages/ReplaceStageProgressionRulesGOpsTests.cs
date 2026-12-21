@@ -32,7 +32,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             new StageName("Quarts"),
             SampleRegulations.Standard(),
             _clock);
-        var round = quarter.AddRound("QF", tieFormat: null, _clock);
+        var round = quarter.AddRound("QF", null, _clock);
         quarter.AddFixture(round.Id, _clock);
         quarter.AddSlot("KO-A");
         quarter.AddSlot("KO-B");
@@ -147,7 +147,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             new StageName("Quarts"),
             SampleRegulations.Standard(),
             _clock);
-        var round = quarter.AddRound("QF", tieFormat: null, _clock);
+        var round = quarter.AddRound("QF", null, _clock);
         quarter.AddSlot("KO-A");
         quarter.AddSlot("KO-B");
         quarter.AddSlot("KO-C");

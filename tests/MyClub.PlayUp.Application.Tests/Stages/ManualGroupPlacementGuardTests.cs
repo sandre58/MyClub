@@ -48,7 +48,7 @@ public sealed class ManualGroupPlacementGuardTests
             _clock);
 
         var stages = new[] { source, destination };
-        var seat = Project(destination, competition, stages, destination.Groups[0].Id, index: 1);
+        var seat = Project(destination, competition, stages, destination.Groups[0].Id, 1);
         seat.SeatMode.Should().Be(StageSchematicAssembler.GroupSeatEditable);
         seat.FeedOrigin.Should().NotBeNull();
 
@@ -57,7 +57,7 @@ public sealed class ManualGroupPlacementGuardTests
             competition,
             destination.Groups[0].Id,
             entryId,
-            competitionStages: stages);
+            stages);
         destination.Groups[0].EntryIds.Should().Contain(entryId);
     }
 
@@ -98,7 +98,7 @@ public sealed class ManualGroupPlacementGuardTests
             competition,
             destination.Groups[0].Id,
             manualId,
-            competitionStages: stages);
+            stages);
         reserved.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
 
@@ -119,7 +119,7 @@ public sealed class ManualGroupPlacementGuardTests
                 source.Regulation.StandingRules.OrThrow())
         };
 
-        ApplyQualification.Execute(source, overallStanding: null, standings, stages, _clock);
+        ApplyQualification.Execute(source, null, standings, stages, _clock);
 
         destination.Groups[0].EntryIds.Should().Contain(sourceIds[0]);
         destination.Groups[0].EntryIds.Should().Contain(sourceIds[2]);
@@ -201,7 +201,7 @@ public sealed class ManualGroupPlacementGuardTests
     [Fact]
     public void After_apply_an_undrawn_entry_can_be_placed_and_cleared_in_a_group_that_is_not_full()
     {
-        var (competition, stage) = DrawnGroups(places: 4, drawnEntries: 8, pinFirstEntry: true);
+        var (competition, stage) = DrawnGroups(4, 8, true);
         var pinned = stage.Draws.Single(draw => draw.Status == DrawStatus.Published).Inputs!.FixedGroups[0];
         ClearEntryFromGroup.Execute(stage, competition, pinned.GroupId, pinned.EntryId);
         var extra = AddEntry.Execute(competition, "Extra", _clock).Id;
@@ -264,9 +264,9 @@ public sealed class ManualGroupPlacementGuardTests
                 source.Regulation.StandingRules.OrThrow())
         };
 
-        ApplyQualification.Execute(source, overallStanding: null, standings, stages, _clock);
+        ApplyQualification.Execute(source, null, standings, stages, _clock);
 
-        var seat = Project(destination, competition, stages, destination.Groups[0].Id, index: 3);
+        var seat = Project(destination, competition, stages, destination.Groups[0].Id, 3);
         seat.Entry.Should().BeNull();
         seat.SeatMode.Should().Be(GroupSeatModes.Editable);
         AssignEntryToGroup.Execute(
@@ -274,7 +274,7 @@ public sealed class ManualGroupPlacementGuardTests
             competition,
             destination.Groups[0].Id,
             manualId,
-            competitionStages: stages);
+            stages);
         destination.Groups[0].EntryIds.Should().Contain(manualId);
     }
 
@@ -307,14 +307,14 @@ public sealed class ManualGroupPlacementGuardTests
             ]),
             _clock);
         var stages = new[] { source, destination };
-        var before = Project(destination, competition, stages, destination.Groups[0].Id, index: 3);
+        var before = Project(destination, competition, stages, destination.Groups[0].Id, 3);
         before.SeatMode.Should().Be(GroupSeatModes.Reserved);
         var blocked = () => AssignEntryToGroup.Execute(
             destination,
             competition,
             destination.Groups[0].Id,
             ids[2],
-            competitionStages: stages);
+            stages);
         blocked.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.GroupSeatReservedByInboundFeed);
 
@@ -326,21 +326,21 @@ public sealed class ManualGroupPlacementGuardTests
                 ResolutionPathIdentifier.ForQualification(source.Id, firstPath),
                 "fp"));
 
-        var after = Project(destination, competition, stages, destination.Groups[0].Id, index: 3);
+        var after = Project(destination, competition, stages, destination.Groups[0].Id, 3);
         after.SeatMode.Should().Be(GroupSeatModes.Editable);
         AssignEntryToGroup.Execute(
             destination,
             competition,
             destination.Groups[0].Id,
             ids[2],
-            competitionStages: stages);
+            stages);
         destination.Groups[0].EntryIds.Should().Contain(ids[2]);
     }
 
     [Fact]
     public void A_published_draw_that_no_longer_matches_the_groups_still_blocks_manual_placement()
     {
-        var (competition, stage) = DrawnGroups(places: 2, drawnEntries: 4);
+        var (competition, stage) = DrawnGroups(2, 4);
         var pinned = stage.Groups[0].EntryIds[0];
         var remaining = stage.CompositionEntries
             .Select(entry => entry.EntryId)
@@ -348,10 +348,11 @@ public sealed class ManualGroupPlacementGuardTests
             .ToArray();
         stage.ReplaceAffectationAuthoring(remaining, _clock);
 
-        var seat = Project(stage, competition, [stage], stage.Groups[0].Id, index: 1);
+        var seat = Project(stage, competition, [stage], stage.Groups[0].Id, 1);
         seat.SeatMode.Should().Be(GroupSeatModes.DrawPending);
         var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, remaining[0], [stage]);
-        var clear = () => ClearEntryFromGroup.Execute(stage, competition, stage.Groups[1].Id, stage.Groups[1].EntryIds[0]);
+        var clear = () =>
+            ClearEntryFromGroup.Execute(stage, competition, stage.Groups[1].Id, stage.Groups[1].EntryIds[0]);
         assign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         clear.Should().Throw<ApplicationFailureException>()

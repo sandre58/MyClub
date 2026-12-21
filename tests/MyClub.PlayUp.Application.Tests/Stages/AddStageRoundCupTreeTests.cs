@@ -5,11 +5,9 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -24,8 +22,8 @@ public sealed class AddStageRoundCupTreeTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var stage = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(4, 2, false),
             _clock,
             []).Stage;
 
@@ -39,7 +37,7 @@ public sealed class AddStageRoundCupTreeTests
     public void AddStageRound_unchanged_on_mono_round_cup_without_shape()
     {
         var competition = CreateCompetition.Execute("Mono", _clock);
-        var stage = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
 
         var round = AddStageRound.Execute(stage, competition, "Tour 2", null, _clock);
 

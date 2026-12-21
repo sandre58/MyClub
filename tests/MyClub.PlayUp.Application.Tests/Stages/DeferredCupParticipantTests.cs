@@ -38,7 +38,7 @@ public sealed class DeferredCupParticipantTests
         played.Start(_clock);
         played.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
-        cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         cup.AddSlot("SF-A");
         cup.AddSlot("SF-B");
         cup.SeedEntryRoundBracketPairs();
@@ -62,10 +62,10 @@ public sealed class DeferredCupParticipantTests
             league,
             standing,
             new Dictionary<GroupId, Standing>(),
-            matches: null,
+            null,
             stages,
             _clock,
-            destinationMatches: [match]);
+            [match]);
         first.Should().NotThrow();
         match.HomeEntryId.Should().Be(home);
         match.AwayEntryId.Should().BeNull();
@@ -83,10 +83,10 @@ public sealed class DeferredCupParticipantTests
             league,
             standing,
             new Dictionary<GroupId, Standing>(),
-            matches: null,
+            null,
             stages,
             _clock,
-            destinationMatches: [match]);
+            [match]);
         second.Should().NotThrow();
         match.HomeEntryId.Should().Be(home);
         match.AwayEntryId.Should().Be(away);

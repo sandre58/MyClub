@@ -43,14 +43,17 @@ public sealed class LocalFileMediaStorageTests
         {
             if (Directory.Exists(root))
             {
-                Directory.Delete(root, recursive: true);
+                Directory.Delete(root, true);
             }
         }
     }
 
     [Fact]
     [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Test")]
-    [SuppressMessage("Reliability", "CA2025:Do not pass 'IDisposable' instances into unawaited tasks", Justification = "Test")]
+    [SuppressMessage(
+        "Reliability",
+        "CA2025:Do not pass 'IDisposable' instances into unawaited tasks",
+        Justification = "Test")]
     public async Task Save_RejectsPathTraversalKeyAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "myclub-media-tests", Guid.NewGuid().ToString("N"));
@@ -67,7 +70,7 @@ public sealed class LocalFileMediaStorageTests
         {
             if (Directory.Exists(root))
             {
-                Directory.Delete(root, recursive: true);
+                Directory.Delete(root, true);
             }
         }
     }

@@ -20,14 +20,14 @@ namespace MyClub.PlayUp.Domain.Tests.Matches;
 /// </summary>
 public sealed class MatchRecordedDisciplinaryEventsTests
 {
+    private readonly EntryId _away = EntryId.New();
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 30, 20, 0, 0, TimeSpan.Zero));
     private readonly CompetitionId _competitionId = CompetitionId.New();
-    private readonly StageId _stageId = StageId.New();
-    private readonly EntryId _home = EntryId.New();
-    private readonly EntryId _away = EntryId.New();
     private readonly MemberId _dupont = MemberId.New();
+    private readonly EntryId _home = EntryId.New();
     private readonly MemberId _martin = MemberId.New();
     private readonly MemberId _rossi = MemberId.New();
+    private readonly StageId _stageId = StageId.New();
 
     [Fact]
     public void Case1_yellow_live_has_no_collateral_effects()
@@ -133,8 +133,10 @@ public sealed class MatchRecordedDisciplinaryEventsTests
         var create = () => match.RecordDisciplinaryEvent(_martin, DisciplinaryType.Yellow, _clock);
         var remove = () => match.RemoveRecordedDisciplinaryEvent(evt.Id, _clock);
 
-        create.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.DisciplinaryEventMutationNotAllowed);
-        remove.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.DisciplinaryEventMutationNotAllowed);
+        create.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(MatchErrorCodes.DisciplinaryEventMutationNotAllowed);
+        remove.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(MatchErrorCodes.DisciplinaryEventMutationNotAllowed);
     }
 
     [Fact]
@@ -212,7 +214,8 @@ public sealed class MatchRecordedDisciplinaryEventsTests
     }
 
     [Fact]
-    public void Regulation_defaults_to_no_disciplinary_types() => SampleRegulations.Standard().DisciplinaryRules.Should().Be(DisciplinaryRules.None);
+    public void Regulation_defaults_to_no_disciplinary_types() =>
+        SampleRegulations.Standard().DisciplinaryRules.Should().Be(DisciplinaryRules.None);
 
     private Match CreateMatchWithSheet()
     {

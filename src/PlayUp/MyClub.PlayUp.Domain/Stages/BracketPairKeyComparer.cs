@@ -89,12 +89,7 @@ public static class BracketPairKeyComparer
         }
 
         var numericCompare = trimmedLeft.CompareTo(trimmedRight, StringComparison.Ordinal);
-        if (numericCompare != 0)
-        {
-            return numericCompare;
-        }
-
-        return left.CompareTo(right, StringComparison.Ordinal);
+        return numericCompare != 0 ? numericCompare : left.CompareTo(right, StringComparison.Ordinal);
     }
 
     private static bool IsAsciiDigit(char value) => value is >= '0' and <= '9';
@@ -112,6 +107,6 @@ public static class BracketPairKeyComparer
 
     private sealed class OrdinalComparer : IComparer<string>
     {
-        public int Compare(string? x, string? y) => BracketPairKeyComparer.Compare(x, y);
+        int IComparer<string>.Compare(string? x, string? y) => BracketPairKeyComparer.Compare(x, y);
     }
 }

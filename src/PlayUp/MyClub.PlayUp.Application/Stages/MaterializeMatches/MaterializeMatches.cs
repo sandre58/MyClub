@@ -64,7 +64,12 @@ public static class MaterializeMatches
 
         return format switch
         {
-            StructureFormatKind.Championship => MaterializeChampionship(competition, stage, competitionStages, existingMatches, clock),
+            StructureFormatKind.Championship => MaterializeChampionship(
+                competition,
+                stage,
+                competitionStages,
+                existingMatches,
+                clock),
             StructureFormatKind.Groups => MaterializeGroups(competition, stage, existingMatches, clock),
             StructureFormatKind.Cup => throw new ApplicationFailureException(
                 "Cup stages use MaterializeCupFromOccupiedSlots (BracketPair → Fixture) — MaterializeMatches is not applicable.",
@@ -81,7 +86,7 @@ public static class MaterializeMatches
     }
 
     /// <summary>
-    /// Count of determined Home/Away pairs not yet attached on <paramref name="stage"/>.
+    /// Count of determined Home/Away pairs not yet attached on <paramref name="stage" />.
     /// Zero when Championship/Groups cannot run <see cref="Execute"/> yet (or Cup/Swiss).
     /// </summary>
     public static int CountUncoveredDeterminedPairs(
@@ -122,7 +127,11 @@ public static class MaterializeMatches
         var existingByPair = IndexExistingDirectedPairKeys(stage, existingMatches);
         return format switch
         {
-            StructureFormatKind.Championship => CountUncoveredChampionship(competition, stage, competitionStages, existingByPair),
+            StructureFormatKind.Championship => CountUncoveredChampionship(
+                competition,
+                stage,
+                competitionStages,
+                existingByPair),
             StructureFormatKind.Groups => CountUncoveredGroups(stage, existingByPair),
             StructureFormatKind.Cup or StructureFormatKind.Swiss or null => 0,
             _ => 0
@@ -151,7 +160,9 @@ public static class MaterializeMatches
         HashSet<(EntryId Home, EntryId Away)> existingByPair) =>
         stage.Groups.Count == 0 || stage.Groups.Any(group => group.EntryIds.Count < 2)
             ? 0
-            : stage.Groups.Sum(group => CountMissingPairs(BuildRoundRobinRounds([.. group.EntryIds], stage.MatchGenerationFormat), existingByPair));
+            : stage.Groups.Sum(group =>
+                CountMissingPairs(BuildRoundRobinRounds([.. group.EntryIds], stage.MatchGenerationFormat),
+                    existingByPair));
 
     private static int CountMissingPairs(
         IReadOnlyList<IReadOnlyList<(EntryId Home, EntryId Away)>> rounds,
@@ -255,7 +266,7 @@ public static class MaterializeMatches
             return new MaterializeMatchesResult(
                 [],
                 [.. existingMatches.Select(match => match.Id)],
-                AlreadyComplete: true);
+                true);
         }
 
         EnsureMatchdays(stage, maxRounds, clock);
@@ -277,7 +288,7 @@ public static class MaterializeMatches
 
                     var fixture = stage.AddFixtureForMatchProduction(matchday.Id, clock);
                     var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-                    stage.AttachMatchForMatchProduction(fixture.Id, match.Id, legIndex: 1, clock);
+                    stage.AttachMatchForMatchProduction(fixture.Id, match.Id, 1, clock);
                     created.Add(match);
                     existingByPair[key] = match;
                 }
@@ -287,7 +298,7 @@ public static class MaterializeMatches
         return new MaterializeMatchesResult(
             created,
             [.. existingByPair.Values.Select(match => match.Id)],
-            AlreadyComplete: false);
+            false);
     }
 
     private static MaterializeMatchesResult MaterializeRoundsOnMatchdays(
@@ -309,7 +320,7 @@ public static class MaterializeMatches
             return new MaterializeMatchesResult(
                 [],
                 [.. existingMatches.Select(match => match.Id)],
-                AlreadyComplete: true);
+                true);
         }
 
         EnsureMatchdays(stage, rounds.Count, clock);
@@ -329,14 +340,14 @@ public static class MaterializeMatches
 
                 var fixture = stage.AddFixtureForMatchProduction(matchday.Id, clock);
                 var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-                stage.AttachMatchForMatchProduction(fixture.Id, match.Id, legIndex: 1, clock);
+                stage.AttachMatchForMatchProduction(fixture.Id, match.Id, 1, clock);
                 created.Add(match);
                 existingByPair[key] = match;
             }
         }
 
         var attached = existingByPair.Values.Select(match => match.Id).ToArray();
-        return new MaterializeMatchesResult(created, attached, AlreadyComplete: false);
+        return new MaterializeMatchesResult(created, attached, false);
     }
 
     /// <summary>
@@ -359,7 +370,7 @@ public static class MaterializeMatches
     }
 
     /// <summary>
-    /// Builds packed matchday rounds for Championship / Groups according to <paramref name="format"/>.
+    /// Builds packed matchday rounds for Championship / Groups according to <paramref name="format" />.
     /// </summary>
     /// <remarks>
     /// DoubleRoundRobin = first-leg circle packing + PairMirror (swap Home/Away), without H/A streak optimization.

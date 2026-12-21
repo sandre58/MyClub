@@ -26,23 +26,23 @@ public sealed class ApplyStageTieFormatEditsTests
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stageRegulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
-            standingRules: null,
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false));
+            null,
+            new TieFormat(TieFormat.SingleLeg, false));
         var stage = Stage.Create(competition.Id, new StageName("Cup"), stageRegulation, _clock);
         competition.AddStage(stage.Id, _clock);
         var round = stage.AddRound("QF", _clock);
         stage.Prepare(_clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
-        var sameDefault = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false);
+        var sameDefault = new TieFormat(TieFormat.SingleLeg, false);
 
         ApplyStageTieFormatEdits.Execute(
             stage,
             competition,
             sameDefault,
-            replaceDefault: true,
+            true,
             [],
-            stageMatches: [],
+            [],
             _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
@@ -63,13 +63,13 @@ public sealed class ApplyStageTieFormatEditsTests
         var act = () => ApplyStageTieFormatEdits.Execute(
             stage,
             competition,
-            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true),
-            replaceDefault: true,
+            new TieFormat(TieFormat.TwoLegs, true),
+            true,
             [
-                new StageTieFormatRoundEdit(round.Id, new TieFormat(TieFormat.SingleLeg, aggregateScoring: false)),
-                new StageTieFormatRoundEdit(RoundId.New(), new TieFormat(TieFormat.SingleLeg, aggregateScoring: false)),
+                new StageTieFormatRoundEdit(round.Id, new TieFormat(TieFormat.SingleLeg, false)),
+                new StageTieFormatRoundEdit(RoundId.New(), new TieFormat(TieFormat.SingleLeg, false))
             ],
-            stageMatches: [],
+            [],
             _clock);
 
         act.Should().Throw<DomainException>();

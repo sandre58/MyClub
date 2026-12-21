@@ -8,6 +8,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -36,7 +37,7 @@ public sealed class DrawInputsFactoryTests
     public void CreateDefault_group_encoding_F_includes_composition_and_fixed_group_placements()
     {
         var competition = CreateCompetition.Execute("EncF", _clock);
-        var ids = new List<Domain.Common.EntryId>();
+        var ids = new List<EntryId>();
         for (var i = 0; i < 4; i++)
         {
             ids.Add(AddEntry.Execute(competition, $"T{i}", _clock).Id);
@@ -68,7 +69,7 @@ public sealed class DrawInputsFactoryTests
     public void CreateDefault_group_rerun_ignores_occupancy_fixed_groups()
     {
         var competition = CreateCompetition.Execute("Rerun", _clock);
-        var ids = new List<Domain.Common.EntryId>();
+        var ids = new List<EntryId>();
         for (var i = 0; i < 4; i++)
         {
             ids.Add(AddEntry.Execute(competition, $"T{i}", _clock).Id);

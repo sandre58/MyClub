@@ -42,6 +42,8 @@ public sealed class DraftUnderRunningAuthoringTests
         StructureViewAssembler.ActionReplaceSwissSettings
     ];
 
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 27, 12, 0, 0, TimeSpan.Zero));
+
     private static void FillCupEntryRound(Stage stage, EntryId[] entries, IClock clock)
     {
         var index = 0;
@@ -50,8 +52,6 @@ public sealed class DraftUnderRunningAuthoringTests
             stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock);
         }
     }
-
-    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 27, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
     public void Cup_qf_sf_aval_Draft_keeps_ready_operational_actions_while_competition_Running()
@@ -62,7 +62,7 @@ public sealed class DraftUnderRunningAuthoringTests
             .ToArray();
         var quarter = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Quart de finale"), _clock);
         var semi = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Demi-finale"), _clock);
-        FillCupEntryRound(quarter, [..entries], _clock);
+        FillCupEntryRound(quarter, [.. entries], _clock);
         quarter.Prepare(_clock);
         quarter.Start(_clock, []);
         competition.Prepare(_clock);
@@ -78,7 +78,13 @@ public sealed class DraftUnderRunningAuthoringTests
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
         hub.Lifecycle.Transition.DisabledReasonCode.Should()
             .NotBe(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
-        hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage, StructureViewAssembler.ActionReplaceProgressionRules, StructureViewAssembler.ActionReplacePlacementAwardRules, StructureViewAssembler.ActionReplaceAffectationAuthoring, StructureViewAssembler.ActionAssignEntryToSlot, StructureViewAssembler.ActionClearSlotAssignment);
+        hub.Actions.Should().BeEquivalentTo(
+            StructureViewAssembler.ActionRenameStage,
+            StructureViewAssembler.ActionReplaceProgressionRules,
+            StructureViewAssembler.ActionReplacePlacementAwardRules,
+            StructureViewAssembler.ActionReplaceAffectationAuthoring,
+            StructureViewAssembler.ActionAssignEntryToSlot,
+            StructureViewAssembler.ActionClearSlotAssignment);
 
         var addRound = () => AddStageRound.Execute(semi, competition, "Extra", null, _clock);
         addRound.Should().Throw<ApplicationFailureException>()
@@ -122,14 +128,16 @@ public sealed class DraftUnderRunningAuthoringTests
         var hub = StructureViewAssembler.Assemble(competition, [groups, finale]).Stages
             .Single(stage => stage.StageId == finale.Id.Value);
 
-        hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage, StructureViewAssembler.ActionReplaceQualificationRules, StructureViewAssembler.ActionReplaceAffectationAuthoring);
+        hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage,
+            StructureViewAssembler.ActionReplaceQualificationRules,
+            StructureViewAssembler.ActionReplaceAffectationAuthoring);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionAddMatchday);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionRebuildStructure);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceStandingRules);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceMatchRules);
 
-        var addMatchday = () => AddStageMatchday.Execute(finale, competition, number: null, _clock);
+        var addMatchday = () => AddStageMatchday.Execute(finale, competition, null, _clock);
         addMatchday.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
@@ -158,7 +166,7 @@ public sealed class DraftUnderRunningAuthoringTests
         hub.Lifecycle.Transition.DisabledReasonCode.Should()
             .Be(StructureStageLifecycleAssembler.DisabledConstructionFrozen);
 
-        var addMatchday = () => AddStageMatchday.Execute(stage, competition, number: 2, _clock);
+        var addMatchday = () => AddStageMatchday.Execute(stage, competition, 2, _clock);
         addMatchday.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
@@ -194,7 +202,7 @@ public sealed class DraftUnderRunningAuthoringTests
             .ToArray();
         var quarter = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Quart de finale"), _clock);
         var semi = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "Demi-finale"), _clock);
-        FillCupEntryRound(quarter, [..entries], _clock);
+        FillCupEntryRound(quarter, [.. entries], _clock);
         quarter.Prepare(_clock);
         quarter.Start(_clock, []);
         GoLive(competition, liveStatus);
@@ -204,7 +212,13 @@ public sealed class DraftUnderRunningAuthoringTests
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
         hub.Actions.Should().NotIntersectWith(DraftExtrasOutsideReadyOps);
-        hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage, StructureViewAssembler.ActionReplaceProgressionRules, StructureViewAssembler.ActionReplacePlacementAwardRules, StructureViewAssembler.ActionReplaceAffectationAuthoring, StructureViewAssembler.ActionAssignEntryToSlot, StructureViewAssembler.ActionClearSlotAssignment);
+        hub.Actions.Should().BeEquivalentTo(
+            StructureViewAssembler.ActionRenameStage,
+            StructureViewAssembler.ActionReplaceProgressionRules,
+            StructureViewAssembler.ActionReplacePlacementAwardRules,
+            StructureViewAssembler.ActionReplaceAffectationAuthoring,
+            StructureViewAssembler.ActionAssignEntryToSlot,
+            StructureViewAssembler.ActionClearSlotAssignment);
 
         AssertDraftExtrasDenied(competition, semi, [quarter, semi]);
         semi.Status.Should().Be(StageStatus.Draft);
@@ -230,7 +244,9 @@ public sealed class DraftUnderRunningAuthoringTests
 
         view.Actions.Should().NotContain(StructureViewAssembler.ActionConfigureStructure);
         hub.Actions.Should().NotIntersectWith(DraftExtrasOutsideReadyOps);
-        hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage, StructureViewAssembler.ActionReplaceQualificationRules, StructureViewAssembler.ActionReplaceAffectationAuthoring);
+        hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage,
+            StructureViewAssembler.ActionReplaceQualificationRules,
+            StructureViewAssembler.ActionReplaceAffectationAuthoring);
 
         AssertDraftExtrasDenied(competition, finale, [groups, finale]);
         finale.Status.Should().Be(StageStatus.Draft);
@@ -302,7 +318,7 @@ public sealed class DraftUnderRunningAuthoringTests
         IReadOnlyList<Stage> peers)
     {
         var roundId = draft.Rounds.Count > 0 ? draft.Rounds[0].Id : RoundId.New();
-        var tie = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false);
+        var tie = new TieFormat(TieFormat.SingleLeg, false);
         var standing = new StandingRules(
             new PointsPolicy(3, 1, 0),
             [RankingCriterion.Points]);
@@ -313,8 +329,13 @@ public sealed class DraftUnderRunningAuthoringTests
             () => AddStageSlot.Execute(draft, competition, "EXTRA"),
             () => AddStageRound.Execute(draft, competition, "Extra", null, _clock),
             () => AddStageGroup.Execute(draft, competition, "C", _clock),
-            () => AddStageMatchday.Execute(draft, competition, number: null, _clock),
-            () => RebuildStageStructure.Execute(competition, draft, StructureIntent.Championship("Rebuild"), _clock, [draft]),
+            () => AddStageMatchday.Execute(draft, competition, null, _clock),
+            () => RebuildStageStructure.Execute(
+                competition,
+                draft,
+                StructureIntent.Championship("Rebuild"),
+                _clock,
+                [draft]),
             () => RemoveCompetitionStage.Execute(competition, draft, peers, _clock),
             () => ReplaceStageMatchRules.Execute(draft, competition, draft.Regulation.MatchRules, _clock),
             () => BindStageRegulation.Execute(draft, competition, BindStageRegulation.ScopeMatch, _clock),
@@ -326,7 +347,12 @@ public sealed class DraftUnderRunningAuthoringTests
                 competition,
                 MatchGenerationFormat.DoubleRoundRobin),
             () => ReplaceStageSwissSettings.Execute(draft, competition, 3),
-            () => ConfigureStructure.Execute(competition, draft, StructureIntent.Championship("Configure"), _clock, [draft])
+            () => ConfigureStructure.Execute(
+                competition,
+                draft,
+                StructureIntent.Championship("Configure"),
+                _clock,
+                [draft])
         ];
 
         foreach (var act in denied)

@@ -24,6 +24,9 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     /// <summary>Gets the maximum confrontations at tour 1.</summary>
     public const int MaxFirstRoundConfrontations = 128;
 
+    /// <summary>Gets entry-round slot count (two places per first-round confrontation).</summary>
+    public int EntrySlotCount => FirstRoundConfrontations * 2;
+
     /// <summary>
     /// Builds a validated cup shape.
     /// </summary>
@@ -37,25 +40,19 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
         }
 
         var maxRounds = ComputeMaxCompetitiveRoundCount(firstRoundConfrontations);
-        if (roundCount < 1 || roundCount > maxRounds)
-        {
-            throw new DomainException(
+        return roundCount < 1 || roundCount > maxRounds
+            ? throw new DomainException(
                 $"Cup round count must be between 1 and {maxRounds} for {firstRoundConfrontations} first-round confrontations.",
-                StageErrorCodes.InvalidConfiguration);
-        }
-
-        if (thirdPlaceEnabled && !ThirdPlaceIsAvailable(firstRoundConfrontations, roundCount))
-        {
-            throw new DomainException(
-                "Third-place match requires a final round with one confrontation fed by two semi-finals.",
-                StageErrorCodes.InvalidConfiguration);
-        }
-
-        return new CupShape(firstRoundConfrontations, roundCount, thirdPlaceEnabled);
+                StageErrorCodes.InvalidConfiguration)
+            : thirdPlaceEnabled && !ThirdPlaceIsAvailable(firstRoundConfrontations, roundCount)
+                ? throw new DomainException(
+                    "Third-place match requires a final round with one confrontation fed by two semi-finals.",
+                    StageErrorCodes.InvalidConfiguration)
+                : new CupShape(firstRoundConfrontations, roundCount, thirdPlaceEnabled);
     }
 
     /// <summary>
-    /// Returns the maximum competitive round count starting from <paramref name="firstRoundConfrontations"/>.
+    /// Returns the maximum competitive round count starting from <paramref name="firstRoundConfrontations" />.
     /// </summary>
     public static int ComputeMaxCompetitiveRoundCount(int firstRoundConfrontations)
     {
@@ -83,19 +80,23 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
     /// <summary>
     /// Returns whether the petite finale option is structurally allowed for this shape.
     /// </summary>
-    public static bool ThirdPlaceIsAvailable(int firstRoundConfrontations, int roundCount)
-    {
-        if (roundCount < 2)
-        {
-            return false;
-        }
-
-        return ConfrontationsAtCompetitiveRoundStatic(firstRoundConfrontations, roundCount) == 1
-               && ConfrontationsAtCompetitiveRoundStatic(firstRoundConfrontations, roundCount - 1) == 2;
-    }
+    public static bool ThirdPlaceIsAvailable(int firstRoundConfrontations, int roundCount) =>
+        roundCount >= 2
+            && ConfrontationsAtCompetitiveRoundStatic(firstRoundConfrontations, roundCount) == 1
+              && ConfrontationsAtCompetitiveRoundStatic(firstRoundConfrontations, roundCount - 1) == 2;
 
     /// <summary>
-    /// Returns confrontations count at competitive round <paramref name="roundNumber"/> (1-based).
+    /// Returns whether <paramref name="slotKey" /> is a canonical entry-round place (S1…SN).
+    /// </summary>
+    public static bool IsEntryRoundSlotKey(string slotKey, int entrySlotCount) =>
+        slotKey.StartsWith('S', StringComparison.Ordinal)
+        && !slotKey.Contains('-', StringComparison.Ordinal)
+            && int.TryParse(slotKey.AsSpan(1), out var index)
+              && index >= 1
+              && index <= entrySlotCount;
+
+    /// <summary>
+    /// Returns confrontations count at competitive round <paramref name="roundNumber" /> (1-based).
     /// </summary>
     public int ConfrontationsAtCompetitiveRound(int roundNumber)
     {
@@ -113,25 +114,6 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
         }
 
         return confrontations;
-    }
-
-    /// <summary>Gets entry-round slot count (two places per first-round confrontation).</summary>
-    public int EntrySlotCount => FirstRoundConfrontations * 2;
-
-    /// <summary>
-    /// Returns whether <paramref name="slotKey"/> is a canonical entry-round place (S1…SN).
-    /// </summary>
-    public static bool IsEntryRoundSlotKey(string slotKey, int entrySlotCount)
-    {
-        if (!slotKey.StartsWith('S', StringComparison.Ordinal)
-            || slotKey.Contains('-', StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        return int.TryParse(slotKey.AsSpan(1), out var index)
-               && index >= 1
-               && index <= entrySlotCount;
     }
 
     private static int ConfrontationsAtCompetitiveRoundStatic(int firstRoundConfrontations, int roundNumber)

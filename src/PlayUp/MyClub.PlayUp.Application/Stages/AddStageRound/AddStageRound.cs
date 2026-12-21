@@ -22,7 +22,10 @@ public static class AddStageRound
     /// <param name="stage">Target stage.</param>
     /// <param name="competition">Owning competition.</param>
     /// <param name="name">Round display name.</param>
-    /// <param name="tieFormat">Optional explicit override; <see langword="null"/> stores no override and live inheritance from the stage default applies (not a copy at add time).</param>
+    /// <param name="tieFormat">
+    /// Optional explicit override; <see langword="null" /> stores no override and live inheritance
+    /// from the stage default applies (not a copy at add time).
+    /// </param>
     /// <param name="clock">Clock for domain events.</param>
     /// <returns>The created round.</returns>
     public static Round Execute(
@@ -37,16 +40,13 @@ public static class AddStageRound
         ArgumentNullException.ThrowIfNull(clock);
 
         EnsureStageMutable(stage, competition);
-        if (stage.HasCupShape)
-        {
-            throw new ApplicationFailureException(
+        return stage.HasCupShape
+            ? throw new ApplicationFailureException(
                 "Manual round addition is not allowed on a multi-round cup tree.",
-                ApplicationErrorCodes.CupTreeManualRoundForbidden);
-        }
-
-        return tieFormat is null
-            ? stage.AddRound(name, clock)
-            : stage.AddRound(name, tieFormat, clock);
+                ApplicationErrorCodes.CupTreeManualRoundForbidden)
+            : tieFormat is null
+                ? stage.AddRound(name, clock)
+                : stage.AddRound(name, tieFormat, clock);
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ public static class AddStageRound
         }
 
         var aggregate = aggregateScoring
-                        ?? (legs == TieFormat.TwoLegs);
+                        ?? legs == TieFormat.TwoLegs;
         if (legs == TieFormat.SingleLeg)
         {
             aggregate = false;

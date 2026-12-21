@@ -22,7 +22,7 @@ internal static class StructureMaterializeAssembler
     public const string LabelVariantIdle = "idle";
 
     /// <summary>
-    /// Builds the workspace capability, or <see langword="null"/> when the format has no Materialize command.
+    /// Builds the workspace capability, or <see langword="null" /> when the format has no Materialize command.
     /// </summary>
     public static StructureMaterializeDto? Assemble(
         Competition competition,
@@ -95,7 +95,7 @@ internal static class StructureMaterializeAssembler
             determined,
             eligible,
             materialized,
-            commandEnabled: eligible > 0,
+            eligible > 0,
             phaseRosterComplete: rosterReady);
     }
 
@@ -131,10 +131,10 @@ internal static class StructureMaterializeAssembler
                         $"{home.Value:N}|{away.Value:N}",
                         EntryDisplayNames.Resolve(names, home) ?? home.Value.ToString(),
                         EntryDisplayNames.Resolve(names, away) ?? away.Value.ToString(),
-                        Determined: true,
+                        true,
                         materialized,
                         eligible,
-                        Selectable: false,
+                        false,
                         group.Name));
             }
         }
@@ -153,7 +153,7 @@ internal static class StructureMaterializeAssembler
             determined,
             eligibleCount,
             materializedCount,
-            commandEnabled: eligibleCount > 0 && !blocksProduction,
+            eligibleCount > 0 && !blocksProduction,
             rows,
             inboundComposition,
             groupsPlacementFilledCount: groupsPlacementFilled,
@@ -202,7 +202,7 @@ internal static class StructureMaterializeAssembler
         var rows = new List<StructureMaterializeConfrontationDto>(stage.BracketPairs.Count);
         foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer))
         {
-            var evaluation = CupPairEvaluation.Evaluate(
+            var (determined, _, materialized, eligibleForMaterialize, _, _, _, _) = CupPairEvaluation.Evaluate(
                 new CupPairEvaluationInput(
                     competition,
                     stage,
@@ -210,13 +210,11 @@ internal static class StructureMaterializeAssembler
                     competitionStages,
                     matchSummariesByStage,
                     mutable));
-            var determined = evaluation.DeterminedForDisplay;
-            var materialized = evaluation.Materialized;
-            var eligible = evaluation.EligibleForMaterialize
-                             && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(
-                                 stage,
-                                 pair,
-                                 pairContext);
+            var eligible = eligibleForMaterialize
+                           && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(
+                               stage,
+                               pair,
+                               pairContext);
             int? cupTreeRoundNumber = stage.CupShape is null
                 ? null
                 : pair.IsThirdPlace
@@ -230,7 +228,7 @@ internal static class StructureMaterializeAssembler
                     determined,
                     materialized,
                     eligible,
-                    Selectable: eligible,
+                    eligible,
                     CupTreeRoundNumber: cupTreeRoundNumber));
         }
 
@@ -261,7 +259,7 @@ internal static class StructureMaterializeAssembler
             determinedCount,
             eligibleCount,
             materializedCount,
-            commandEnabled: eligibleCount > 0,
+            eligibleCount > 0,
             rows,
             inboundComposition,
             canonicalEntryPairCount: canonicalCount,
@@ -283,10 +281,10 @@ internal static class StructureMaterializeAssembler
                 stage,
                 StructureFormatKind.Swiss,
                 OverviewAssembler.ActionMaterializeFromOccupiedSlots,
-                determined: 0,
-                eligible: 0,
-                materialized: 0,
-                commandEnabled: false);
+                0,
+                0,
+                0,
+                false);
         }
 
         var mutable = stage.Status == StageStatus.Ready
@@ -297,30 +295,22 @@ internal static class StructureMaterializeAssembler
             competitionStages,
             matchSummariesByStage);
         var names = EntryDisplayNames.ToMap(competition);
-        var rows = new List<StructureMaterializeConfrontationDto>(stage.BracketPairs.Count);
-        foreach (var pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer))
-        {
-            var evaluation = CupPairEvaluation.Evaluate(
-                new CupPairEvaluationInput(
-                    competition,
-                    stage,
-                    pair,
-                    competitionStages,
-                    matchSummariesByStage,
-                    mutable));
-            var complete = SwissRoundOneMaterialization.IsCompletePair(stage, pair);
-            var eligible = mutable
-                           && SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext);
-            rows.Add(
-                new StructureMaterializeConfrontationDto(
-                    pair.PairKey,
-                    SideLabel(names, pair.SlotAKey, stage, pairContext),
-                    SideLabel(names, pair.SlotBKey, stage, pairContext),
-                    complete,
-                    evaluation.Materialized,
-                    eligible,
-                    Selectable: eligible));
-        }
+        List<StructureMaterializeConfrontationDto> rows =
+        [
+            with(stage.BracketPairs.Count),
+            .. from pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer)
+            let evaluation =
+                CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable))
+            let complete = SwissRoundOneMaterialization.IsCompletePair(stage, pair)
+            let eligible = mutable && SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext)
+            select new StructureMaterializeConfrontationDto(pair.PairKey,
+                SideLabel(names, pair.SlotAKey, stage, pairContext),
+                SideLabel(names, pair.SlotBKey, stage, pairContext),
+                complete,
+                evaluation.Materialized,
+                eligible,
+                eligible)
+        ];
 
         return Pack(
             competition,
@@ -330,7 +320,7 @@ internal static class StructureMaterializeAssembler
             rows.Count(row => row.Determined),
             rows.Count(row => row.Eligible),
             rows.Count(row => row.Materialized),
-            commandEnabled: rows.Any(row => row.Eligible),
+            rows.Any(row => row.Eligible),
             rows);
     }
 
@@ -417,7 +407,9 @@ internal static class StructureMaterializeAssembler
 
         if (determined > 0 && materialized >= determined)
         {
-            return totalConfrontationCount > materialized ? StructureMaterializeDisabledReasons.NoEligibleConfrontations : null;
+            return totalConfrontationCount > materialized
+                ? StructureMaterializeDisabledReasons.NoEligibleConfrontations
+                : null;
         }
 
         if (MatchProductionInboundFeedDeferral.IsAwaitingResolution(inboundComposition, determined))
@@ -432,9 +424,9 @@ internal static class StructureMaterializeAssembler
                 competition,
                 stage),
             StructureFormatKind.Swiss => stage.Status == StageStatus.Ready
-                && competition.Status is not (CompetitionStatus.Suspended
-                    or CompetitionStatus.Completed
-                    or CompetitionStatus.Archived),
+                                         && competition.Status is not (CompetitionStatus.Suspended
+                                             or CompetitionStatus.Completed
+                                             or CompetitionStatus.Archived),
             _ => false
         };
 
@@ -495,9 +487,9 @@ internal static class StructureMaterializeAssembler
     internal static bool IsEntryRoundSlotMaterializeCommandEnabled(Competition competition, Stage stage) =>
         stage.IsSwiss
             ? competition.Status is not (
-                CompetitionStatus.Suspended
-                or CompetitionStatus.Completed
-                or CompetitionStatus.Archived)
+                  CompetitionStatus.Suspended
+                  or CompetitionStatus.Completed
+                  or CompetitionStatus.Archived)
               && stage.Status == StageStatus.Ready
             : IsCupMaterializeCommandEnabled(competition, stage);
 }

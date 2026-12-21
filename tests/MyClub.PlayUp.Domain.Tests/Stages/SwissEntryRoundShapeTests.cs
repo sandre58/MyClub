@@ -19,7 +19,10 @@ public sealed class SwissEntryRoundShapeTests
     [Theory]
     [InlineData(5, 2, "S5")]
     [InlineData(7, 3, "S7")]
-    public void Odd_team_count_is_canonical_and_leaves_the_last_case_unpaired(int teamCount, int pairCount, string orphan)
+    public void Odd_team_count_is_canonical_and_leaves_the_last_case_unpaired(
+        int teamCount,
+        int pairCount,
+        string orphan)
     {
         var stage = Create(teamCount);
 

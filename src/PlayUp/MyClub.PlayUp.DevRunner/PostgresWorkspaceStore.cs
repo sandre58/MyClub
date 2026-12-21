@@ -50,7 +50,7 @@ internal sealed class PostgresWorkspaceStore(IServiceScopeFactory scopeFactory, 
         {
             if (Directory.Exists(entry))
             {
-                Directory.Delete(entry, recursive: true);
+                Directory.Delete(entry, true);
             }
             else
             {

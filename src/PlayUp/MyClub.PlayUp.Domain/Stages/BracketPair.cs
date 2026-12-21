@@ -27,7 +27,10 @@ public sealed record BracketPair
     /// <param name="pairKey">Persistent pair identity (e.g. P1).</param>
     /// <param name="slotAKey">First place key.</param>
     /// <param name="slotBKey">Second place key.</param>
-    /// <param name="roundNumber">Competitive round number (1-based); <see cref="CupShape.ThirdPlaceRoundNumber"/> for petite finale.</param>
+    /// <param name="roundNumber">
+    /// Competitive round number (1-based); <see cref="CupShape.ThirdPlaceRoundNumber"/> for petite
+    /// finale.
+    /// </param>
     /// <param name="isThirdPlace">Whether this confrontation is the optional third-place match.</param>
     /// <param name="slotAFeed">Optional intra-tree feed into place A.</param>
     /// <param name="slotBFeed">Optional intra-tree feed into place B.</param>
@@ -55,18 +58,16 @@ public sealed record BracketPair
                 StageErrorCodes.InvalidConfiguration);
         }
 
-        if (isThirdPlace && roundNumber != CupShape.ThirdPlaceRoundNumber)
+        switch (isThirdPlace)
         {
-            throw new DomainException(
-                "Third-place confrontations must use the third-place round number.",
-                StageErrorCodes.InvalidConfiguration);
-        }
-
-        if (!isThirdPlace && roundNumber == CupShape.ThirdPlaceRoundNumber)
-        {
-            throw new DomainException(
-                "Only third-place confrontations may use the third-place round number.",
-                StageErrorCodes.InvalidConfiguration);
+            case true when roundNumber != CupShape.ThirdPlaceRoundNumber:
+                throw new DomainException(
+                    "Third-place confrontations must use the third-place round number.",
+                    StageErrorCodes.InvalidConfiguration);
+            case false when roundNumber == CupShape.ThirdPlaceRoundNumber:
+                throw new DomainException(
+                    "Only third-place confrontations may use the third-place round number.",
+                    StageErrorCodes.InvalidConfiguration);
         }
     }
 
@@ -80,7 +81,8 @@ public sealed record BracketPair
     public string SlotBKey { get; }
 
     /// <summary>
-    /// Gets the round number for this confrontation (competitive 1-based, or <see cref="CupShape.ThirdPlaceRoundNumber"/>).
+    /// Gets the round number for this confrontation (competitive 1-based, or <see cref="CupShape.ThirdPlaceRoundNumber"/>
+    /// ).
     /// </summary>
     public int RoundNumber { get; }
 

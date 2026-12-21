@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -108,5 +109,6 @@ public sealed class AddCupTreeRoundNumberMigrationTests : IAsyncLifetime
         }
     }
 
+    [SuppressMessage("ReSharper", "ClassNeverInstantiated.Local", Justification = "SQL registration")]
     private sealed record CupTreeRoundRow(Guid RoundId, int? CupTreeRoundNumber);
 }

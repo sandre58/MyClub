@@ -51,7 +51,7 @@ public sealed class UseCaseExecutorPrepareStartCompetitionTests
     public async Task PrepareCompetitionAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork) = CreateExecutor(competition: null, missingId);
+        var (executor, unitOfWork) = CreateExecutor(null, missingId);
 
         var act = () => executor.PrepareCompetitionAsync(missingId);
 
@@ -108,7 +108,7 @@ public sealed class UseCaseExecutorPrepareStartCompetitionTests
     public async Task StartCompetitionAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork) = CreateExecutor(competition: null, missingId);
+        var (executor, unitOfWork) = CreateExecutor(null, missingId);
 
         var act = () => executor.StartCompetitionAsync(missingId);
 
@@ -167,7 +167,16 @@ public sealed class UseCaseExecutorPrepareStartCompetitionTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
         return (executor, unitOfWork);
     }
 

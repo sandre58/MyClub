@@ -52,10 +52,8 @@ public sealed class BracketPairKeyComparerTests
     }
 
     [Fact]
-    public void Compare_uses_ordinal_tiebreak_inside_non_digit_segments()
-    {
+    public void Compare_uses_ordinal_tiebreak_inside_non_digit_segments() =>
         BracketPairKeyComparer.Compare("P-A", "P-B").Should().BeNegative();
-    }
 
     [Fact]
     public void Compare_distinguishes_equal_numeric_runs_with_different_leading_zeros()
@@ -80,10 +78,8 @@ public sealed class BracketPairKeyComparerTests
     }
 
     [Fact]
-    public void Compare_is_case_sensitive_for_letter_segments()
-    {
+    public void Compare_is_case_sensitive_for_letter_segments() =>
         BracketPairKeyComparer.Compare("p1", "P1").Should().NotBe(0);
-    }
 
     [Fact]
     public void Compare_treats_only_ascii_digits_as_numeric_runs()

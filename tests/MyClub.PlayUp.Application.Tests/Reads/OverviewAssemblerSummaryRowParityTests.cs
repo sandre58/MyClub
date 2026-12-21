@@ -23,6 +23,8 @@ namespace MyClub.PlayUp.Application.Tests.Reads;
 /// </summary>
 public sealed class OverviewAssemblerSummaryRowParityTests
 {
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 9, 12, 18, 0, 0, TimeSpan.Zero));
+
     private static void AssertParity(Competition competition, Stage stage, IReadOnlyList<Match> matches)
     {
         var byMatch = new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches };
@@ -46,8 +48,6 @@ public sealed class OverviewAssemblerSummaryRowParityTests
             action.Code == code
             && action.StageId == stage.Id.Value
             && action.DrawId == draw.Id.Value);
-
-    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 9, 12, 18, 0, 0, TimeSpan.Zero));
 
     [Fact]
     public void Assemble_summary_rows_matches_match_adapter_on_championship_with_match_sheets()
@@ -109,7 +109,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
                 match.AddDeclaredParticipation(MemberId.New(), Side.Away, CompositionStatus.Starter, _clock, 10);
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-                stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
                 matches.Add(match);
             }
         }
@@ -128,7 +128,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
             "Final",
             new TieFormat(
                 TieFormat.SingleLeg,
-                aggregateScoring: false,
+                false,
                 extraTimeRule: new ExtraTimeRule(),
                 penaltyShootoutRule: new PenaltyShootoutRule()),
             _clock);
@@ -149,7 +149,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
             _clock);
 
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -162,14 +162,15 @@ public sealed class OverviewAssemblerSummaryRowParityTests
             new MatchResult(
                 ResultType.Played,
                 new Score(0, 0),
-                extraTimePlayed: true,
-                penaltyShootoutScore: new PenaltyShootoutScore(5, 4)),
+                true,
+                new PenaltyShootoutScore(5, 4)),
             _clock);
 
         return (competition, stage, [match]);
     }
 
-    private (Competition Competition, Stage Stage, Draw Draw, IReadOnlyList<Match> Matches) CreateDraftGroupWithAttachedMatchAndDraw()
+    private (Competition Competition, Stage Stage, Draw Draw, IReadOnlyList<Match> Matches)
+        CreateDraftGroupWithAttachedMatchAndDraw()
     {
         var competition = Competition.Create(new CompetitionName("Groups"), SampleRegulations.Standard(), _clock);
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock).Id;
@@ -184,7 +185,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
 
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, alpha, beta, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForGroup([alpha]));

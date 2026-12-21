@@ -35,7 +35,11 @@ internal static class MatchEndpoints
 
         app.MapPost(
             "/matches/{matchId:guid}/finish",
-            async (Guid matchId, FinishMatchRequest request, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            async (
+                Guid matchId,
+                FinishMatchRequest request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
             {
                 await executor
                     .FinishMatchFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken)
@@ -45,7 +49,11 @@ internal static class MatchEndpoints
 
         app.MapPut(
             "/matches/{matchId:guid}/result",
-            async (Guid matchId, FinishMatchRequest request, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            async (
+                Guid matchId,
+                FinishMatchRequest request,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
             {
                 await executor
                     .CorrectMatchResultFromEntryAsync(new MatchId(matchId), ToEntry(request), cancellationToken)
@@ -282,7 +290,11 @@ internal static class MatchEndpoints
 
         app.MapDelete(
             "/matches/{matchId:guid}/recorded-disciplinary-events/{disciplinaryEventId:guid}",
-            async (Guid matchId, Guid disciplinaryEventId, UseCaseExecutor executor, CancellationToken cancellationToken) =>
+            async (
+                Guid matchId,
+                Guid disciplinaryEventId,
+                UseCaseExecutor executor,
+                CancellationToken cancellationToken) =>
             {
                 await executor
                     .RemoveRecordedDisciplinaryEventAsync(

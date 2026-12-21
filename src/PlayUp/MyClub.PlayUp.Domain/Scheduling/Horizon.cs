@@ -23,8 +23,11 @@ public sealed record Horizon
     /// Initializes a new instance of the <see cref="Horizon"/> class.
     /// </summary>
     /// <param name="start">Inclusive horizon start.</param>
-    /// <param name="end">Exclusive horizon end (must be greater than or equal to <paramref name="start"/>).</param>
-    /// <exception cref="DomainException">Thrown when <paramref name="start"/> is greater than <paramref name="end"/> (A17; outside <see cref="SchedulingResult"/> trichotomy).</exception>
+    /// <param name="end">Exclusive horizon end (must be greater than or equal to <paramref name="start" />).</param>
+    /// <exception cref="DomainException">
+    /// Thrown when <paramref name="start" /> is greater than <paramref name="end" /> (A17;
+    /// outside <see cref="SchedulingResult"/> trichotomy).
+    /// </exception>
     public Horizon(DateTimeOffset start, DateTimeOffset end)
     {
         if (start > end)

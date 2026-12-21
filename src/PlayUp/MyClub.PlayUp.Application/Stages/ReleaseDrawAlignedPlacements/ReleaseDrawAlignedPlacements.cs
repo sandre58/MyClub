@@ -30,7 +30,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ReleaseDrawAlignedPlacements
 {
     /// <summary>
-    /// Releases aligned occupants for <paramref name="drawId"/> on <paramref name="stage"/>.
+    /// Releases aligned occupants for <paramref name="drawId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
     /// <param name="drawId">Draw whose resolution defines target pairs.</param>

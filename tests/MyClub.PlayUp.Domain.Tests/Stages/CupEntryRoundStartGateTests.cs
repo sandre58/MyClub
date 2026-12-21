@@ -7,7 +7,6 @@
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Tests.Common;
 using Xunit;
@@ -84,7 +83,8 @@ public sealed class CupEntryRoundStartGateTests
         index.Should().Be(stage.Slots.Count);
     }
 
-    private (Stage Stage, Match Match, IReadOnlyList<MatchParticipantSnapshot> Snapshots) CreateMonoRoundWithPartialMatch()
+    private (Stage Stage, Match Match, IReadOnlyList<MatchParticipantSnapshot> Snapshots)
+        CreateMonoRoundWithPartialMatch()
     {
         var competitionId = CompetitionId.New();
         var stage = CreateMonoRoundCup(4);
@@ -93,7 +93,7 @@ public sealed class CupEntryRoundStartGateTests
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var away = stage.FindSlot(pair.SlotBKey)!.EntryId!.Value;
         var match = Match.Create(competitionId, stage.Id, null, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, null, away) };
         return (stage, match, snapshots);
     }

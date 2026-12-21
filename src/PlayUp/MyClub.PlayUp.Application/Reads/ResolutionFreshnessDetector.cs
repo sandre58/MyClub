@@ -27,11 +27,13 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <see cref="StructureResolutionStalenessCause.RegleQualification"/>.
 /// A progression <c>SourcePathId</c> that matches no current path is
 /// <see cref="StructureResolutionFreshness.Indetermine"/> with
-/// <see cref="StructureResolutionIndeterminacyCause.SourceAbsente"/>: a missing progression path is not a rule change.
+/// <see cref="StructureResolutionIndeterminacyCause.SourceAbsente"/>: a missing progression path is not a rule
+/// change.
 /// An unfinished progression match is <see cref="StructureResolutionIndeterminacyCause.MatchNonJoue"/>.
 /// A level score is <see cref="StructureResolutionIndeterminacyCause.Egalite"/>.
 /// A tied standing is <see cref="StructureResolutionIndeterminacyCause.EgaliteClassement"/>.
-/// A qualification condition that no longer holds is <see cref="StructureResolutionIndeterminacyCause.ConditionNonRemplie"/>.
+/// A qualification condition that no longer holds is
+/// <see cref="StructureResolutionIndeterminacyCause.ConditionNonRemplie"/>.
 /// A configuration exception swallowed while reading a standing or assembling a fixture is
 /// <see cref="StructureResolutionIndeterminacyCause.ConfigurationInvalide"/>.
 /// <see cref="StructureResolutionIndeterminacyCause.SourceAbsente"/> records
@@ -41,9 +43,9 @@ namespace MyClub.PlayUp.Application.Reads;
 public static class ResolutionFreshnessDetector
 {
     /// <summary>
-    /// Evaluates every provenance occupant on <paramref name="stages"/>.
+    /// Evaluates every provenance occupant on <paramref name="stages" />.
     /// Stages with no provenance are omitted.
-    /// Recomputed on every call from <paramref name="matchSummariesByStage"/>.
+    /// Recomputed on every call from <paramref name="matchSummariesByStage" />.
     /// No result is retained for a later read, and no query is added.
     /// </summary>
     /// <param name="competition">Owning competition (active entries for overall standings).</param>
@@ -132,7 +134,7 @@ public static class ResolutionFreshnessDetector
                     entryId.Value,
                     provenance,
                     slot.SlotKey,
-                    groupId: null));
+                    null));
             }
 
             foreach (var entry in stage.CompositionEntries)
@@ -147,11 +149,17 @@ public static class ResolutionFreshnessDetector
                     StructureResolutionOccupantTarget.Population,
                     entry.EntryId.Value,
                     provenance,
-                    slotKey: null,
-                    groupId: null));
+                    null,
+                    null));
             }
 
-            occupants.AddRange(stage.GroupResolutionProvenances.Select(row => WorkingOccupant.Create(stage.Id.Value, StructureResolutionOccupantTarget.Group, row.EntryId.Value, row.Provenance, slotKey: null, row.GroupId.Value)));
+            occupants.AddRange(stage.GroupResolutionProvenances.Select(row => WorkingOccupant.Create(
+                stage.Id.Value,
+                StructureResolutionOccupantTarget.Group,
+                row.EntryId.Value,
+                row.Provenance,
+                null,
+                row.GroupId.Value)));
         }
 
         return occupants;
@@ -350,7 +358,8 @@ public static class ResolutionFreshnessDetector
         }
 
         var selection = PathOccupantSelector.SelectProgression(path, outcome);
-        if (selection.Status == PathOccupantSelectionStatus.Resolved && selection.EntryId == new EntryId(occupant.EntryId))
+        if (selection.Status == PathOccupantSelectionStatus.Resolved &&
+            selection.EntryId == new EntryId(occupant.EntryId))
         {
             occupant.RememberReplay(occupant.EntryId, progressionFingerprint);
             MarkCurrent(occupant);
@@ -674,47 +683,43 @@ public static class ResolutionFreshnessDetector
         occupant.ClearReplay();
     }
 
-    private static bool Targets(QualificationDestination destination, WorkingOccupant occupant)
-    {
-        if (destination.StageId.Value != occupant.StageId)
-        {
-            return false;
-        }
-
-        return occupant.Target switch
-        {
-            StructureResolutionOccupantTarget.Slot =>
-                destination.TargetsSlot
-                && string.Equals(destination.SlotKey, occupant.SlotKey, StringComparison.Ordinal),
-            StructureResolutionOccupantTarget.Group =>
-                destination.TargetsGroup && destination.GroupId?.Value == occupant.GroupId,
-            StructureResolutionOccupantTarget.Population => destination.TargetsPopulation,
-            _ => false
-        };
-    }
+    private static bool Targets(QualificationDestination destination, WorkingOccupant occupant) =>
+        destination.StageId.Value == occupant.StageId
+            && occupant.Target switch
+            {
+                StructureResolutionOccupantTarget.Slot =>
+                    destination.TargetsSlot
+                    && string.Equals(destination.SlotKey, occupant.SlotKey, StringComparison.Ordinal),
+                StructureResolutionOccupantTarget.Group =>
+                    destination.TargetsGroup && destination.GroupId?.Value == occupant.GroupId,
+                StructureResolutionOccupantTarget.Population => destination.TargetsPopulation,
+                _ => false
+            };
 
     private static QualificationPath? FindQualificationPath(Stage source, string sourcePathId)
     {
         var paths = source.Regulation.QualificationRules?.Paths;
-        return paths?.FirstOrDefault(path => string.Equals(ResolutionPathIdentifier.ForQualification(source.Id, path), sourcePathId, StringComparison.Ordinal));
+        return paths?.FirstOrDefault(path => string.Equals(
+            ResolutionPathIdentifier.ForQualification(source.Id, path),
+            sourcePathId,
+            StringComparison.Ordinal));
     }
 
     private static ProgressionPath? FindProgressionPath(Stage source, string sourcePathId)
     {
         var paths = source.Regulation.ProgressionRules?.Paths;
-        return paths?.FirstOrDefault(path => string.Equals(ResolutionPathIdentifier.ForProgression(source.Id, path), sourcePathId, StringComparison.Ordinal));
+        return paths?.FirstOrDefault(path => string.Equals(
+            ResolutionPathIdentifier.ForProgression(source.Id, path),
+            sourcePathId,
+            StringComparison.Ordinal));
     }
 
     private static bool DrawPopulationChanged(Stage stage, Draw draw)
     {
         var pool = draw.Inputs!.Entries.ToHashSet();
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
-        if (!pool.IsSubsetOf(composition))
-        {
-            return true;
-        }
-
-        return (from extra in composition
+        return !pool.IsSubsetOf(composition)
+            || (from extra in composition
                 where !pool.Contains(extra)
                 select draw.Kind == DrawResolutionKind.Group
                     ? stage.Groups.Any(@group => @group.EntryIds.Contains(extra))
@@ -736,18 +741,13 @@ public static class ResolutionFreshnessDetector
         }
     }
 
-    private static Stage? SourceStage(WorkingOccupant occupant, Dictionary<Guid, Stage> stagesById)
-    {
-        if (occupant.ParsedSourceStageId is { } parsed
-            && stagesById.TryGetValue(parsed, out var parsedStage))
-        {
-            return parsedStage;
-        }
-
-        return occupant.DependsOnStageId is { } depends && stagesById.TryGetValue(depends, out var depended)
-            ? depended
-            : null;
-    }
+    private static Stage? SourceStage(WorkingOccupant occupant, Dictionary<Guid, Stage> stagesById) =>
+        occupant.ParsedSourceStageId is { } parsed
+        && stagesById.TryGetValue(parsed, out var parsedStage)
+            ? parsedStage
+            : occupant.DependsOnStageId is { } depends && stagesById.TryGetValue(depends, out var depended)
+                ? depended
+                : null;
 
     private static QualificationPath? QualificationPathOf(Stage? source, WorkingOccupant occupant) =>
         source is null || occupant.Kind != ResolutionProvenanceKind.Qualification
@@ -780,29 +780,32 @@ public static class ResolutionFreshnessDetector
     }
 
     private static StructureResolutionIndeterminacyCause ClassifyQualification(
-        PathOccupantSelectionResult selection)
-    {
-        if (selection.Status == PathOccupantSelectionStatus.Skipped)
-        {
-            return StructureResolutionIndeterminacyCause.ConditionNonRemplie;
-        }
-
-        return selection switch
-        {
-            { Status: PathOccupantSelectionStatus.Indeterminate, Indeterminacy: PathOccupantIndeterminacyReason.Empty }
-                => StructureResolutionIndeterminacyCause.SelectionVide,
+        PathOccupantSelectionResult selection) =>
+        selection.Status == PathOccupantSelectionStatus.Skipped
+            ? StructureResolutionIndeterminacyCause.ConditionNonRemplie
+            : selection switch
             {
-                Status: PathOccupantSelectionStatus.Indeterminate,
-                Indeterminacy: PathOccupantIndeterminacyReason.Ambiguous
-            }
-                => StructureResolutionIndeterminacyCause.EgaliteClassement,
-            _ => StructureResolutionIndeterminacyCause.Autre
-        };
-    }
+                {
+                        Status: PathOccupantSelectionStatus.Indeterminate,
+                        Indeterminacy: PathOccupantIndeterminacyReason.Empty
+                    }
+                    => StructureResolutionIndeterminacyCause.SelectionVide,
+                {
+                        Status: PathOccupantSelectionStatus.Indeterminate,
+                        Indeterminacy: PathOccupantIndeterminacyReason.Ambiguous
+                    }
+                    => StructureResolutionIndeterminacyCause.EgaliteClassement,
+                _ => StructureResolutionIndeterminacyCause.Autre
+            };
 
     private static Round? ResolveCupOutcomeRound(Stage source, BracketPair? pair, Fixture fixture)
     {
-        if (pair is not null)
+        if (pair is null)
+        {
+            return source.Rounds.FirstOrDefault(candidate =>
+                candidate.Fixtures.Any(item => item.Id.Equals(fixture.Id)));
+        }
+
         {
             var byTreeRound = source.Rounds.FirstOrDefault(candidate =>
                 candidate.CupTreeRoundNumber == pair.RoundNumber);
@@ -953,11 +956,12 @@ public static class ResolutionFreshnessDetector
         public StructureResolutionOccupantDto ToDto(bool releasable, bool definitive, Stage? stage)
         {
             var cascadeReplaceable = State == StructureResolutionFreshness.Perime
-                && Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression
-                && Cause != StructureResolutionStalenessCause.AmontPerime
-                && ReplayEntryId is not null
-                && ReplayFingerprint is not null
-                && !BlocksCascadeReplace(stage);
+                                     && Kind is ResolutionProvenanceKind.Qualification
+                                         or ResolutionProvenanceKind.Progression
+                                     && Cause != StructureResolutionStalenessCause.AmontPerime
+                                     && ReplayEntryId is not null
+                                     && ReplayFingerprint is not null
+                                     && !BlocksCascadeReplace(stage);
             return new StructureResolutionOccupantDto(
                 Target,
                 EntryId,
@@ -980,18 +984,12 @@ public static class ResolutionFreshnessDetector
         /// True when the clicked slot carries a direct assignment (same rule as cascade origin guard).
         /// Does not walk downstream closure members; preview may still refuse and the client shows a toast.
         /// </summary>
-        private bool BlocksCascadeReplace(Stage? stage)
-        {
-            if (stage is null
-                || Target != StructureResolutionOccupantTarget.Slot
-                || SlotKey is null)
-            {
-                return false;
-            }
-
-            return stage.DirectAssignments.Any(assignment =>
-                string.Equals(assignment.SlotKey, SlotKey, StringComparison.Ordinal));
-        }
+        private bool BlocksCascadeReplace(Stage? stage) =>
+            stage is not null
+            && Target == StructureResolutionOccupantTarget.Slot
+            && SlotKey is not null
+                && stage.DirectAssignments.Any(assignment =>
+                    string.Equals(assignment.SlotKey, SlotKey, StringComparison.Ordinal));
 
         public ResolutionOccupantAssessment ToAssessment() =>
             new(
@@ -1034,8 +1032,10 @@ public static class ResolutionFreshnessDetector
         Competition competition,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> summaries)
     {
-        private readonly Dictionary<Guid, (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups)?> _built = [];
         private readonly Dictionary<(Guid StageId, int Position), Standing?> _across = [];
+
+        private readonly Dictionary<Guid, (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups)?> _built =
+            [];
 
         public StandingRead Resolve(Stage source, QualificationPath path)
         {
@@ -1122,15 +1122,11 @@ public static class ResolutionFreshnessDetector
                           ?? throw new ApplicationFailureException(
                               "Group-scoped qualification path is missing a group identity.",
                               ApplicationErrorCodes.QualificationGroupNotFound);
-            if (source.FindGroup(groupId) is null
-                || !built.Groups.TryGetValue(groupId, out var groupStanding))
-            {
-                throw new ApplicationFailureException(
+            return source.FindGroup(groupId) is null || !built.Groups.TryGetValue(groupId, out var groupStanding)
+                ? throw new ApplicationFailureException(
                     $"No standing was provided for qualification group '{groupId}'.",
-                    ApplicationErrorCodes.QualificationStandingMissing);
-            }
-
-            return groupStanding;
+                    ApplicationErrorCodes.QualificationStandingMissing)
+                : groupStanding;
         }
     }
 
@@ -1152,12 +1148,9 @@ public static class ResolutionFreshnessDetector
             }
 
             var legs = snapshot.Legs.OrderBy(leg => leg.LegIndex).ToArray();
-            if (exception.Code == StageErrorCodes.FixtureOutcomeNotFinished)
-            {
-                return legs.FirstOrDefault(leg => leg.Status != MatchStatus.Finished) ?? legs[0];
-            }
-
-            return legs[^1];
+            return exception.Code == StageErrorCodes.FixtureOutcomeNotFinished
+                ? legs.FirstOrDefault(leg => leg.Status != MatchStatus.Finished) ?? legs[0]
+                : legs[^1];
         }
 
         public OutcomeRead Resolve(Stage source, ProgressionPath path) =>
@@ -1228,21 +1221,13 @@ public static class ResolutionFreshnessDetector
             }
         }
 
-        private string? MatchLabel(FixtureLegSnapshot? leg)
-        {
-            if (leg?.HomeEntryId is not { } home || leg.AwayEntryId is not { } away)
-            {
-                return null;
-            }
-
-            if (!entryNames.TryGetValue(home.Value, out var homeName)
-                || !entryNames.TryGetValue(away.Value, out var awayName))
-            {
-                return null;
-            }
-
-            return $"{homeName} – {awayName}";
-        }
+        private string? MatchLabel(FixtureLegSnapshot? leg) =>
+            leg?.HomeEntryId is not { } home || leg.AwayEntryId is not { } away
+                ? null
+                : !entryNames.TryGetValue(home.Value, out var homeName)
+                  || !entryNames.TryGetValue(away.Value, out var awayName)
+                    ? null
+                    : $"{homeName} – {awayName}";
     }
 
     private readonly record struct OutcomeRead(

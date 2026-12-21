@@ -14,12 +14,12 @@ using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using Npgsql;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -27,7 +27,8 @@ namespace MyClub.PlayUp.Development.Tests;
 
 /// <summary>
 /// A10-R7 lot 1 — measure competition advisory lock wait and retention (p50/p95/max) on exclusive writes.
-/// Uses dedicated <see cref="LockMeasurePostgresFixture"/> (interceptors isolated from <see cref="DevelopmentPostgresFixture"/>).
+/// Uses dedicated <see cref="LockMeasurePostgresFixture"/> (interceptors isolated from
+/// <see cref="DevelopmentPostgresFixture"/>).
 /// </summary>
 [Collection("LockMeasurePostgres")]
 [Trait("Category", "Integration")]
@@ -86,7 +87,8 @@ public sealed class CompetitionLockRetentionMeasureTests(
         WriteMeasurementTables(rows);
         WriteSkippedOperations(skipped);
         WriteConcurrentBlock(concurrent);
-        output.WriteLine($"RecordGoal SQL baseline (lot 1 hors verrou) : {CompetitionLockRetentionMeasureSupport.RecordGoalSqlBaselineWithoutLock}");
+        output.WriteLine(
+            $"RecordGoal SQL baseline (lot 1 hors verrou) : {CompetitionLockRetentionMeasureSupport.RecordGoalSqlBaselineWithoutLock}");
         output.WriteLine($"RecordGoal SQL mesuré (verrou réel) : {recordGoalSqlBaseline} commandes EF");
 
         recordGoalSqlBaseline.Should().BeLessThanOrEqualTo(
@@ -100,7 +102,10 @@ public sealed class CompetitionLockRetentionMeasureTests(
         concurrent.LockWaits.Count.Should().Be(concurrent.Attempts);
     }
 
-    [SuppressMessage("Security", "CA2100:Review SQL queries for security vulnerabilities", Justification = "Test-only session lock; key from CompetitionAdvisoryLock.Key.")]
+    [SuppressMessage(
+        "Security",
+        "CA2100:Review SQL queries for security vulnerabilities",
+        Justification = "Test-only session lock; key from CompetitionAdvisoryLock.Key.")]
     private async Task Assert_contended_wait_is_positive_when_lock_heldAsync()
     {
         await ReloadSeedAsync("cup-sf-running").ConfigureAwait(false);
@@ -117,14 +122,14 @@ public sealed class CompetitionLockRetentionMeasureTests(
 
         var holdTask = Task.Run(async () =>
         {
-            await using var connection = new Npgsql.NpgsqlConnection(fixture.PlayUpConnectionString);
+            await using var connection = new NpgsqlConnection(fixture.PlayUpConnectionString);
             await connection.OpenAsync().ConfigureAwait(false);
-            await using var hold = new Npgsql.NpgsqlCommand("SELECT pg_advisory_lock(@key)", connection);
+            await using var hold = new NpgsqlCommand("SELECT pg_advisory_lock(@key)", connection);
             hold.Parameters.AddWithValue("key", key);
             await hold.ExecuteNonQueryAsync().ConfigureAwait(false);
             holdReady.SetResult();
             await Task.Delay(holdDuration, CancellationToken.None).ConfigureAwait(false);
-            await using var release = new Npgsql.NpgsqlCommand("SELECT pg_advisory_unlock(@key)", connection);
+            await using var release = new NpgsqlCommand("SELECT pg_advisory_unlock(@key)", connection);
             release.Parameters.AddWithValue("key", key);
             await release.ExecuteNonQueryAsync().ConfigureAwait(false);
         });
@@ -573,10 +578,10 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var stage = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
         stage.Should().NotBeNull();
-        if (stage!.Matchdays.Count == 0)
+        if (stage.Matchdays.Count == 0)
         {
             await executor
-                .MaterializeCupFromOccupiedSlotsAsync(stageId, pairKeys: null, planEntireRound: true)
+                .MaterializeCupFromOccupiedSlotsAsync(stageId, null, true)
                 .ConfigureAwait(false);
             return;
         }
@@ -653,7 +658,8 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var executor = scope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
         var competitionId = (await competitions.ListAsync().ConfigureAwait(false)).Single().Id;
         var allMatches = new List<Match>();
-        foreach (var stageId in (await competitions.GetByIdReadOnlyAsync(competitionId).ConfigureAwait(false))!.StageIds)
+        foreach (var stageId in (await competitions.GetByIdReadOnlyAsync(competitionId).ConfigureAwait(false))!
+                 .StageIds)
         {
             allMatches.AddRange(await matches.ListByStageForUpdateAsync(stageId).ConfigureAwait(false));
         }
@@ -661,12 +667,11 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var target = allMatches.FirstOrDefault(match => match.Status == MatchStatus.Live)
                      ?? allMatches.First(match => match.Status == MatchStatus.Scheduled);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, target.Id).ConfigureAwait(false);
-        if (target.Status == MatchStatus.Scheduled)
-        {
-            await executor.StartMatchAsync(target.Id).ConfigureAwait(false);
-            unitOfWork.ClearTrackedChanges();
-        }
+        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, target.Id)
+            .ConfigureAwait(false);
+        if (target.Status != MatchStatus.Scheduled) return new LiveMatchForRecordGoal(competitionId, target.Id, scorer);
+        await executor.StartMatchAsync(target.Id).ConfigureAwait(false);
+        unitOfWork.ClearTrackedChanges();
 
         return new LiveMatchForRecordGoal(competitionId, target.Id, scorer);
     }
@@ -691,7 +696,8 @@ public sealed class CompetitionLockRetentionMeasureTests(
         var semiMatches = await matches.ListByStageForUpdateAsync(semiId).ConfigureAwait(false);
         var scheduled = semiMatches.First(match => match.Status == MatchStatus.Scheduled);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, scheduled.Id).ConfigureAwait(false);
+        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, scheduled.Id)
+            .ConfigureAwait(false);
         await executor.StartMatchAsync(scheduled.Id).ConfigureAwait(false);
         unitOfWork.ClearTrackedChanges();
 

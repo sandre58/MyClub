@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -60,8 +59,26 @@ public static class TwoLegAggregateStillLevel
         foreach (var leg in legs)
         {
             var score = leg.Score!.Value;
-            AddGoals(leg.HomeEntryId!.Value, score.HomeGoals, isAway: false, entryA, entryB, ref totalA, ref totalB, ref awayA, ref awayB);
-            AddGoals(leg.AwayEntryId!.Value, score.AwayGoals, isAway: true, entryA, entryB, ref totalA, ref totalB, ref awayA, ref awayB);
+            AddGoals(
+                leg.HomeEntryId!.Value,
+                score.HomeGoals,
+                false,
+                entryA,
+                entryB,
+                ref totalA,
+                ref totalB,
+                ref awayA,
+                ref awayB);
+            AddGoals(
+                leg.AwayEntryId!.Value,
+                score.AwayGoals,
+                true,
+                entryA,
+                entryB,
+                ref totalA,
+                ref totalB,
+                ref awayA,
+                ref awayB);
         }
 
         if (totalA > totalB)
@@ -69,19 +86,13 @@ public static class TwoLegAggregateStillLevel
             return TwoLegAggregatePlayDecision.EntryAWins;
         }
 
-        if (totalB > totalA)
-        {
-            return TwoLegAggregatePlayDecision.EntryBWins;
-        }
-
-        if (tieFormat.AwayGoalsRule is not null && awayA != awayB)
-        {
-            return awayA > awayB
-                ? TwoLegAggregatePlayDecision.EntryAWins
-                : TwoLegAggregatePlayDecision.EntryBWins;
-        }
-
-        return TwoLegAggregatePlayDecision.StillLevel;
+        return totalB > totalA
+            ? TwoLegAggregatePlayDecision.EntryBWins
+            : tieFormat.AwayGoalsRule is not null && awayA != awayB
+                ? awayA > awayB
+                    ? TwoLegAggregatePlayDecision.EntryAWins
+                    : TwoLegAggregatePlayDecision.EntryBWins
+                : TwoLegAggregatePlayDecision.StillLevel;
     }
 
     private static void AddGoals(

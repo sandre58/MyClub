@@ -24,9 +24,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference, RankingCriterion.GoalsFor);
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 2, 0),
-            new StandingMatch(_a, _c, 1, 0),
-            new StandingMatch(_b, _c, 3, 1)
+            new StandingMatch(_a, _b, 2, 0), new StandingMatch(_a, _c, 1, 0), new StandingMatch(_b, _c, 3, 1)
         };
 
         var standing = StandingCalculator.Calculate([_a, _b, _c], matches, rules);
@@ -44,9 +42,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead);
         var matches = new[]
         {
-            new StandingMatch(_a, _c, 1, 5),
-            new StandingMatch(_b, _c, 3, 0),
-            new StandingMatch(_a, _b, 1, 0),
+            new StandingMatch(_a, _c, 1, 5), new StandingMatch(_b, _c, 3, 0), new StandingMatch(_a, _b, 1, 0),
             new StandingMatch(_b, _a, 0, 0)
         };
 
@@ -62,11 +58,7 @@ public sealed class StandingCalculatorTests
     public void Calculate_all_filter_counts_both_sides_of_each_match()
     {
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
-        var matches = new[]
-        {
-            new StandingMatch(_a, _b, 2, 1),
-            new StandingMatch(_b, _a, 0, 0)
-        };
+        var matches = new[] { new StandingMatch(_a, _b, 2, 1), new StandingMatch(_b, _a, 0, 0) };
 
         var standing = StandingCalculator.Calculate([_a, _b], matches, rules);
 
@@ -85,11 +77,7 @@ public sealed class StandingCalculatorTests
     public void Calculate_home_filter_only_counts_home_matches()
     {
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
-        var matches = new[]
-        {
-            new StandingMatch(_a, _b, 2, 0),
-            new StandingMatch(_b, _a, 3, 0)
-        };
+        var matches = new[] { new StandingMatch(_a, _b, 2, 0), new StandingMatch(_b, _a, 3, 0) };
 
         var standing = StandingCalculator.Calculate([_a, _b], matches, rules, MatchFilter.Home);
 
@@ -105,11 +93,7 @@ public sealed class StandingCalculatorTests
     public void Calculate_away_filter_only_counts_away_matches()
     {
         var rules = Rules(RankingCriterion.Points);
-        var matches = new[]
-        {
-            new StandingMatch(_a, _b, 2, 1),
-            new StandingMatch(_b, _a, 0, 0)
-        };
+        var matches = new[] { new StandingMatch(_a, _b, 2, 1), new StandingMatch(_b, _a, 0, 0) };
 
         var standing = StandingCalculator.Calculate([_a, _b], matches, rules, MatchFilter.Away);
 
@@ -128,9 +112,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead);
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 3, 1),
-            new StandingMatch(_b, _a, 1, 0),
-            new StandingMatch(_a, _c, 0, 0),
+            new StandingMatch(_a, _b, 3, 1), new StandingMatch(_b, _a, 1, 0), new StandingMatch(_a, _c, 0, 0),
             new StandingMatch(_b, _c, 0, 0)
         };
 
@@ -149,9 +131,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead);
         var matches = new[]
         {
-            new StandingMatch(_b, _a, 1, 3),
-            new StandingMatch(_a, _b, 0, 1),
-            new StandingMatch(_c, _a, 0, 0),
+            new StandingMatch(_b, _a, 1, 3), new StandingMatch(_a, _b, 0, 1), new StandingMatch(_c, _a, 0, 0),
             new StandingMatch(_c, _b, 0, 0)
         };
 
@@ -181,9 +161,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference, RankingCriterion.GoalsFor);
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 2, 0),
-            new StandingMatch(_a, _c, 1, 0),
-            new StandingMatch(_b, _c, 1, 0)
+            new StandingMatch(_a, _b, 2, 0), new StandingMatch(_a, _c, 1, 0), new StandingMatch(_b, _c, 1, 0)
         };
 
         var standing = StandingCalculator.Calculate(
@@ -205,9 +183,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points);
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 1, 0),
-            new StandingMatch(_a, _c, 2, 0),
-            new StandingMatch(_a, _b, 1, 1)
+            new StandingMatch(_a, _b, 1, 0), new StandingMatch(_a, _c, 2, 0), new StandingMatch(_a, _b, 1, 1)
         };
 
         var standing = StandingCalculator.Calculate(
@@ -245,9 +221,7 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.HeadToHead);
         var matches = new[]
         {
-            new StandingMatch(_a, _c, 1, 5),
-            new StandingMatch(_b, _c, 3, 0),
-            new StandingMatch(_a, _b, 1, 0),
+            new StandingMatch(_a, _c, 1, 5), new StandingMatch(_b, _c, 3, 0), new StandingMatch(_a, _b, 1, 0),
             new StandingMatch(_b, _a, 0, 0)
         };
 
@@ -273,11 +247,7 @@ public sealed class StandingCalculatorTests
     {
         // Case 5: home-only points for A = 3; global penalty −3 → 0.
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
-        var matches = new[]
-        {
-            new StandingMatch(_a, _b, 2, 0),
-            new StandingMatch(_b, _a, 3, 0)
-        };
+        var matches = new[] { new StandingMatch(_a, _b, 2, 0), new StandingMatch(_b, _a, 3, 0) };
 
         var standing = StandingCalculator.Calculate(
             [_a, _b],
@@ -297,17 +267,17 @@ public sealed class StandingCalculatorTests
         var rules = Rules(RankingCriterion.Points, RankingCriterion.GoalDifference);
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 2, 0),
-            new StandingMatch(_a, _c, 1, 0),
-            new StandingMatch(_b, _c, 3, 1)
+            new StandingMatch(_a, _b, 2, 0), new StandingMatch(_a, _c, 1, 0), new StandingMatch(_b, _c, 3, 1)
         };
 
         var baseline = StandingCalculator.Calculate([_a, _b, _c], matches, rules);
         var withNull = StandingCalculator.Calculate([_a, _b, _c], matches, rules, penalties: null);
         var withEmpty = StandingCalculator.Calculate([_a, _b, _c], matches, rules, penalties: []);
 
-        withNull.Rows.Select(r => (r.EntryId, r.Points)).Should().Equal(baseline.Rows.Select(r => (r.EntryId, r.Points)));
-        withEmpty.Rows.Select(r => (r.EntryId, r.Points)).Should().Equal(baseline.Rows.Select(r => (r.EntryId, r.Points)));
+        withNull.Rows.Select(r => (r.EntryId, r.Points)).Should()
+            .Equal(baseline.Rows.Select(r => (r.EntryId, r.Points)));
+        withEmpty.Rows.Select(r => (r.EntryId, r.Points)).Should()
+            .Equal(baseline.Rows.Select(r => (r.EntryId, r.Points)));
     }
 
     [Fact]
@@ -315,9 +285,7 @@ public sealed class StandingCalculatorTests
     {
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 1, 1),
-            new StandingMatch(_a, _c, 3, 0),
-            new StandingMatch(_b, _c, 2, 0)
+            new StandingMatch(_a, _b, 1, 1), new StandingMatch(_a, _c, 3, 0), new StandingMatch(_b, _c, 2, 0)
         };
 
         Standing? firstWithGoalDifference = null;

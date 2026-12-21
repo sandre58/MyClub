@@ -26,18 +26,19 @@ public static class DrawAppliedState
     /// </summary>
     /// <param name="draw">Draw entity.</param>
     /// <param name="stage">Owning stage.</param>
-    /// <returns><see langword="true"/> when the draw is Published and placements match.</returns>
+    /// <returns><see langword="true" /> when the draw is Published and placements match.</returns>
     public static bool IsApplied(Draw draw, Stage stage)
     {
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(stage);
 
-        return draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved } && draw.Kind switch
-        {
-            DrawResolutionKind.Slot => IsSlotApplied(draw, stage),
-            DrawResolutionKind.Group => IsGroupApplied(draw, stage),
-            _ => false
-        };
+        return draw is { Status: DrawStatus.Published, Resolution.State: DrawResolutionState.Resolved } &&
+               draw.Kind switch
+               {
+                   DrawResolutionKind.Slot => IsSlotApplied(draw, stage),
+                   DrawResolutionKind.Group => IsGroupApplied(draw, stage),
+                   _ => false
+               };
     }
 
     private static bool IsGroupApplied(Draw draw, Stage stage)

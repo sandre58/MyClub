@@ -15,7 +15,8 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// Split across partials: Competitions, Structure, Stages, Matches, Reads, Helpers, Logging.
 /// </summary>
 /// <remarks>
-/// Command methods load aggregates via ports, run the static use case, then commit once via <see cref="IUnitOfWork"/>.
+/// Command methods load aggregates via ports, run the static use case, then commit once via <see cref="IUnitOfWork"/>
+/// .
 /// Read methods load aggregates, assemble product DTOs, and never call SaveChanges.
 /// PrepareStage and ApplyProgressionOutcome load all competition stages (cross-stage destinations / feeds).
 /// Does not know HTTP, EF Core, or Domain Event dispatch. Not a CQRS mediator — named methods only;

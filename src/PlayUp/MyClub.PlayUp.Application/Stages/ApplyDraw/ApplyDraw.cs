@@ -23,7 +23,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// A team already in another group is obsolete for consumption and is not moved.
 /// Same-group is idempotent; entries outside the resolution are left untouched.
 /// Host supplies Draw entry pools (typically ⊆ qualified/progressed Entries).
-/// Cup match materialization runs via <see cref="MaterializeCupFromOccupiedSlots"/> after Slot apply (fixtures, not BracketPairs).
+/// Cup match materialization runs via <see cref="MaterializeCupFromOccupiedSlots"/> after Slot apply (fixtures, not
+/// BracketPairs).
 /// </remarks>
 public static class ApplyDraw
 {
@@ -126,9 +127,9 @@ public static class ApplyDraw
             }
 
             var slot = stage.FindSlot(instruction.SlotKey)
-                ?? throw new ApplicationFailureException(
-                    $"Draw slot '{instruction.SlotKey}' was not found on stage '{stage.Id}'.",
-                    ApplicationErrorCodes.DrawApplyFailure);
+                       ?? throw new ApplicationFailureException(
+                           $"Draw slot '{instruction.SlotKey}' was not found on stage '{stage.Id}'.",
+                           ApplicationErrorCodes.DrawApplyFailure);
 
             if (!pool.Contains(instruction.EntryId))
             {

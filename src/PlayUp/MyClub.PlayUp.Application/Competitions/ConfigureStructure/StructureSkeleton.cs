@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -29,7 +28,8 @@ internal static class StructureSkeleton
     /// </summary>
     internal static int ResolveConfiguredMatchdayCount(Stage stage, StructureFormatKind? format)
     {
-        if (format is not (StructureFormatKind.Championship or StructureFormatKind.Groups) || stage.Matchdays.Count != 1)
+        if (format is not (StructureFormatKind.Championship or StructureFormatKind.Groups) ||
+            stage.Matchdays.Count != 1)
         {
             return stage.Matchdays.Count;
         }
@@ -54,14 +54,14 @@ internal static class StructureSkeleton
     public static StructureRebuildImpact Clear(Stage stage, IClock clock, IReadOnlyList<Stage> competitionStages)
     {
         var impact = new StructureRebuildImpact(
-            ClearedMatchdays: stage.Matchdays.Count,
-            ClearedGroups: stage.Groups.Count,
-            ClearedRounds: stage.Rounds.Count,
-            ClearedSlots: stage.Slots.Count,
-            ClearedDirectAssignments: stage.DirectAssignments.Count,
-            ClearedCompositionEntries: stage.CompositionEntries.Count,
-            ClearedDrawRules: stage.Regulation.DrawRules is not null,
-            ClearedSwissSettings: stage.SwissSettings is not null);
+            stage.Matchdays.Count,
+            stage.Groups.Count,
+            stage.Rounds.Count,
+            stage.Slots.Count,
+            stage.DirectAssignments.Count,
+            stage.CompositionEntries.Count,
+            stage.Regulation.DrawRules is not null,
+            stage.SwissSettings is not null);
 
         stage.ClearSwissConfiguration();
 
@@ -101,7 +101,7 @@ internal static class StructureSkeleton
     }
 
     /// <summary>
-    /// Materializes form from <paramref name="intent"/> without seeding DrawRules or relations.
+    /// Materializes form from <paramref name="intent" /> without seeding DrawRules or relations.
     /// </summary>
     public static void Apply(
         Stage stage,
@@ -201,7 +201,7 @@ internal static class StructureSkeleton
                 return;
             }
 
-            if (intent.BracketSize is int bracketSize)
+            if (intent.BracketSize is var bracketSize)
             {
                 entryRules.EnsureCupBracketSizeFits(bracketSize);
             }
@@ -222,7 +222,7 @@ internal static class StructureSkeleton
         var max = 0;
         foreach (var stage in stages)
         {
-            if (stage.CupShape is CupShape shape)
+            if (stage.CupShape is { } shape)
             {
                 max = Math.Max(max, shape.EntrySlotCount);
                 continue;

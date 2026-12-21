@@ -15,11 +15,11 @@ namespace MyClub.PlayUp.Domain.Tests.Matches;
 
 public sealed class MatchRunningScoreTests
 {
+    private readonly EntryId _away = EntryId.New();
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 30, 11, 0, 0, TimeSpan.Zero));
     private readonly CompetitionId _competitionId = CompetitionId.New();
-    private readonly StageId _stageId = StageId.New();
     private readonly EntryId _home = EntryId.New();
-    private readonly EntryId _away = EntryId.New();
+    private readonly StageId _stageId = StageId.New();
 
     [Fact]
     public void Case1_start_then_set_running_score()

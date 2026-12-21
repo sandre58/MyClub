@@ -26,7 +26,7 @@ public static class ApplySchedule
     /// <param name="stage">Stage that owns match attachments and placements.</param>
     /// <param name="result">Generation outcome; must be Success.</param>
     /// <param name="targets">Match identities authorized for write/replace.</param>
-    /// <exception cref="ApplicationFailureException">Thrown when <paramref name="result"/> is not Success.</exception>
+    /// <exception cref="ApplicationFailureException">Thrown when <paramref name="result" /> is not Success.</exception>
     public static void Execute(
         Stage stage,
         SchedulingResult result,

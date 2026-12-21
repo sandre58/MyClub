@@ -25,7 +25,10 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="Groups">Group membership snapshot (empty for non-Groups formats).</param>
 /// <param name="DrawBracketLaunchFacts">Bracket occupancy for Tirage launch; null when draw mechanism not applicable.</param>
 /// <param name="ReleaseCandidateDrawId">Most recent Cancelled draw with at least one aligned placement.</param>
-/// <param name="SlotDrawDisplayMetrics">Current cup partial-draw counts. Null when the stage has no slots. Not a historical snapshot.</param>
+/// <param name="SlotDrawDisplayMetrics">
+/// Current cup partial-draw counts. Null when the stage has no slots. Not a
+/// historical snapshot.
+/// </param>
 public sealed record StageOverviewDto(
     Guid Id,
     Guid CompetitionId,
@@ -114,14 +117,21 @@ public sealed record StageFixtureAttachmentDto(Guid MatchId, int LegIndex);
 /// <param name="SlotKey">Business slot key.</param>
 /// <param name="EntryId">Resolved occupant when set.</param>
 /// <param name="DisplayName">Occupant display name when known.</param>
-/// <param name="CoveredByCompleteFixture">True when a complete SlotA/B Fixture already covers this key (from-slots pairing excludes it).</param>
-/// <param name="Placeable">False when the cup slot is outside the entry round on a multi-round tree; omitted when placeable or not applicable.</param>
+/// <param name="CoveredByCompleteFixture">
+/// True when a complete SlotA/B Fixture already covers this key (from-slots pairing
+/// excludes it).
+/// </param>
+/// <param name="Placeable">
+/// False when the cup slot is outside the entry round on a multi-round tree; omitted when
+/// placeable or not applicable.
+/// </param>
 public sealed record StageSlotDto(
     string SlotKey,
     Guid? EntryId,
     string? DisplayName,
     bool CoveredByCompleteFixture,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Placeable = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? Placeable = null);
 
 /// <summary>
 /// Draw summary for stage overview (no rules, inputs, or soft violations).
@@ -134,10 +144,19 @@ public sealed record StageSlotDto(
 /// <param name="GroupPlacements">Group placements when resolved as Group; otherwise empty.</param>
 /// <param name="IsApplied">Derived occupancy (Publish ≠ Apply) via <c>DrawAppliedState</c>.</param>
 /// <param name="IsObsoleteForConsumption">Draw resolution obsolete for Apply/Materialize consumption.</param>
-/// <param name="Actions">Server projection of cancel, release, apply, publish-and-apply, and redo. Available is not a success guarantee.</param>
+/// <param name="Actions">
+/// Server projection of cancel, release, apply, publish-and-apply, and redo. Available is not a
+/// success guarantee.
+/// </param>
 /// <param name="InputsIntent">Intent recorded on the draw. Derived display only; not a stored provenance of each team.</param>
-/// <param name="DisplayMetrics">Draft slot metrics (vacant, unplaced, already placed). Null for group draws and for Published or Cancelled draws.</param>
-/// <param name="SlotDisplayCells">Cup grid. Draft classifies the current phase. Published and Cancelled list only that draw's resolution, plus outside-draw for the other structural slots.</param>
+/// <param name="DisplayMetrics">
+/// Draft slot metrics (vacant, unplaced, already placed). Null for group draws and for
+/// Published or Cancelled draws.
+/// </param>
+/// <param name="SlotDisplayCells">
+/// Cup grid. Draft classifies the current phase. Published and Cancelled list only that
+/// draw's resolution, plus outside-draw for the other structural slots.
+/// </param>
 public sealed record StageDrawDto(
     Guid Id,
     DrawResolutionKind Kind,
@@ -161,7 +180,10 @@ public sealed record StageDrawDto(
 /// <param name="ShortName">Short name when known.</param>
 /// <param name="LogoMediaId">Optional Media Guid for the logo.</param>
 /// <param name="PrimaryColor">Optional primary kit color (#RRGGBB).</param>
-/// <param name="Origin">Display origin of this resolution line for the draw being read. Resolution lines are <see cref="DrawPlacementOrigin.Draw"/>.</param>
+/// <param name="Origin">
+/// Display origin of this resolution line for the draw being read. Resolution lines are
+/// <see cref="DrawPlacementOrigin.Draw"/>.
+/// </param>
 public sealed record StageDrawSlotPlacementDto(
     string SlotKey,
     Guid EntryId,
@@ -182,7 +204,10 @@ public enum DrawPlacementOrigin
     /// <summary>The slot has a filled structural feed (qualification, progression, draw target, or a non-unique feed).</summary>
     Feed = 1,
 
-    /// <summary>Manual placement, resolved occupant, or an occupant left by a previous draw. A unique direct assignment is manual.</summary>
+    /// <summary>
+    /// Manual placement, resolved occupant, or an occupant left by a previous draw. A unique direct assignment is
+    /// manual.
+    /// </summary>
     Manual = 2
 }
 
@@ -221,7 +246,10 @@ public enum SlotDrawCellState
 /// <param name="ShortName">Short name when known.</param>
 /// <param name="LogoMediaId">Optional Media Guid for the logo.</param>
 /// <param name="PrimaryColor">Optional primary kit color (#RRGGBB).</param>
-/// <param name="Origin">Display origin when the cell is a placement or a preserved occupant. Null for a free or outside-draw cell.</param>
+/// <param name="Origin">
+/// Display origin when the cell is a placement or a preserved occupant. Null for a free or
+/// outside-draw cell.
+/// </param>
 public sealed record StageDrawSlotDisplayCellDto(
     string SlotKey,
     SlotDrawCellState CellState,
@@ -289,7 +317,7 @@ public enum StageDrawActionState
 /// One projected draw action.
 /// </summary>
 /// <param name="State">Hidden, Available, or Blocked.</param>
-/// <param name="BlockCode">Existing error code when <paramref name="State"/> is Blocked.</param>
+/// <param name="BlockCode">Existing error code when <paramref name="State" /> is Blocked.</param>
 /// <param name="BlockDetail">Group redo fragments. Omitted on the wire when null.</param>
 public sealed record StageDrawActionDto(
     StageDrawActionState State,
@@ -298,12 +326,15 @@ public sealed record StageDrawActionDto(
     IReadOnlyList<string>? BlockDetail = null);
 
 /// <summary>
-/// Projected Libérer action. <paramref name="ReleasableCount"/> excludes direct assignments.
+/// Projected Libérer action. <paramref name="ReleasableCount" /> excludes direct assignments.
 /// </summary>
 /// <param name="State">Hidden when the count is zero and nothing else blocks the command.</param>
-/// <param name="BlockCode">Existing error code when <paramref name="State"/> is Blocked.</param>
+/// <param name="BlockCode">Existing error code when <paramref name="State" /> is Blocked.</param>
 /// <param name="ReleasableCount">Aligned placements the command would release.</param>
-/// <param name="DrawnTargetCount">Drawn targets in this execution (slot results minus fixed slots, or drawn group entries).</param>
+/// <param name="DrawnTargetCount">
+/// Drawn targets in this execution (slot results minus fixed slots, or drawn group
+/// entries).
+/// </param>
 public sealed record StageDrawReleaseActionDto(
     StageDrawActionState State,
     string? BlockCode,

@@ -21,12 +21,7 @@ public static class CupEntryPlaces
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        if (stage.CupShape is { } shape)
-        {
-            return shape.EntrySlotCount;
-        }
-
-        return ResolveLegacyHeuristic(stage);
+        return stage.CupShape is { } shape ? shape.EntrySlotCount : ResolveLegacyHeuristic(stage);
     }
 
     private static int? ResolveLegacyHeuristic(Stage stage)

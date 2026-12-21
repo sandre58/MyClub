@@ -112,7 +112,11 @@ public sealed class CompetitionPresentationTests
     public void UpdateEntryPresentation_replaces_fields()
     {
         var competition = CreateDraft();
-        var entry = competition.AddEntry(TeamId.New(), "Alpha", _clock, new EntryPresentation(ShortName.CreateRequired("ALP")));
+        var entry = competition.AddEntry(
+            TeamId.New(),
+            "Alpha",
+            _clock,
+            new EntryPresentation(ShortName.CreateRequired("ALP")));
         var logoId = new LogoMediaId(Guid.CreateVersion7());
 
         competition.UpdateEntryPresentation(

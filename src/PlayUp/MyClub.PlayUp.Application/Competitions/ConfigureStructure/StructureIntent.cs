@@ -109,15 +109,15 @@ public sealed class StructureIntent
             : new StructureIntent(
                 StructureFormatKind.Championship,
                 NormalizeStageName(stageName, "Championnat"),
-                groupCount: 0,
-                participantsPerGroup: 0,
-                groupCapacities: [],
-                bracketSize: 0,
+                0,
+                0,
+                [],
+                0,
                 matchGenerationFormat,
-                swissRoundCount: 0,
-                firstRoundConfrontations: null,
-                cupRoundCount: null,
-                thirdPlaceEnabled: false);
+                0,
+                null,
+                null,
+                false);
 
     /// <summary>
     /// Builds a groups intent (empty groups + technical initial matchday + per-group capacity).
@@ -134,27 +134,19 @@ public sealed class StructureIntent
         int groupCount,
         int participantsPerGroup,
         string? stageName = null,
-        MatchGenerationFormat matchGenerationFormat = MatchGenerationFormat.SingleRoundRobin)
-    {
-        if (groupCount < 2)
-        {
-            throw new ApplicationFailureException(
+        MatchGenerationFormat matchGenerationFormat = MatchGenerationFormat.SingleRoundRobin) =>
+        groupCount < 2
+            ? throw new ApplicationFailureException(
                 "Groups format requires at least two groups.",
-                ApplicationErrorCodes.InvalidStructureIntent);
-        }
-
-        if (participantsPerGroup < 2)
-        {
-            throw new ApplicationFailureException(
-                "Groups format requires at least two places per group.",
-                ApplicationErrorCodes.InvalidStructureIntent);
-        }
-
-        return Groups(
-            [.. Enumerable.Repeat(participantsPerGroup, groupCount)],
-            stageName,
-            matchGenerationFormat);
-    }
+                ApplicationErrorCodes.InvalidStructureIntent)
+            : participantsPerGroup < 2
+                ? throw new ApplicationFailureException(
+                    "Groups format requires at least two places per group.",
+                    ApplicationErrorCodes.InvalidStructureIntent)
+                : Groups(
+                    [.. Enumerable.Repeat(participantsPerGroup, groupCount)],
+                    stageName,
+                    matchGenerationFormat);
 
     /// <summary>
     /// Builds a groups intent with an explicit capacity per group.
@@ -199,12 +191,12 @@ public sealed class StructureIntent
             groupCapacities.Count,
             uniform,
             [.. groupCapacities],
-            bracketSize: 0,
+            0,
             matchGenerationFormat,
-            swissRoundCount: 0,
-            firstRoundConfrontations: null,
-            cupRoundCount: null,
-            thirdPlaceEnabled: false);
+            0,
+            null,
+            null,
+            false);
     }
 
     /// <summary>
@@ -226,30 +218,43 @@ public sealed class StructureIntent
                 ApplicationErrorCodes.CupBracketNotPowerOfTwo);
         }
 
-        if (competitionMaximumTeams is int maxTeams)
+        if (competitionMaximumTeams is not { } maxTeams)
         {
-            try
-            {
-                new EntryRules(1, maxTeams).EnsureCupBracketSizeFits(bracketSize);
-            }
-            catch (DomainException ex)
-            {
-                throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
-            }
+            return new StructureIntent(
+                StructureFormatKind.Cup,
+                NormalizeStageName(stageName, "Coupe"),
+                0,
+                0,
+                [],
+                bracketSize,
+                MatchGenerationFormat.SingleRoundRobin,
+                0,
+                null,
+                null,
+                false);
+        }
+
+        try
+        {
+            new EntryRules(1, maxTeams).EnsureCupBracketSizeFits(bracketSize);
+        }
+        catch (DomainException ex)
+        {
+            throw new ApplicationFailureException(ex.Message, RulesErrorCodes.EntryRulesInvalid);
         }
 
         return new StructureIntent(
             StructureFormatKind.Cup,
             NormalizeStageName(stageName, "Coupe"),
-            groupCount: 0,
-            participantsPerGroup: 0,
-            groupCapacities: [],
+            0,
+            0,
+            [],
             bracketSize,
             MatchGenerationFormat.SingleRoundRobin,
-            swissRoundCount: 0,
-            firstRoundConfrontations: null,
-            cupRoundCount: null,
-            thirdPlaceEnabled: false);
+            0,
+            null,
+            null,
+            false);
     }
 
     /// <summary>
@@ -276,7 +281,22 @@ public sealed class StructureIntent
             throw new ApplicationFailureException(ex.Message, ApplicationErrorCodes.InvalidStructureIntent);
         }
 
-        if (competitionMaximumTeams is int maxTeams)
+        if (competitionMaximumTeams is not { } maxTeams)
+        {
+            return new StructureIntent(
+                StructureFormatKind.Cup,
+                NormalizeStageName(stageName, "Coupe"),
+                0,
+                0,
+                [],
+                firstRoundConfrontations * 2,
+                MatchGenerationFormat.SingleRoundRobin,
+                0,
+                firstRoundConfrontations,
+                roundCount,
+                thirdPlaceEnabled);
+        }
+
         {
             try
             {
@@ -291,14 +311,14 @@ public sealed class StructureIntent
         return new StructureIntent(
             StructureFormatKind.Cup,
             NormalizeStageName(stageName, "Coupe"),
-            groupCount: 0,
-            participantsPerGroup: 0,
-            groupCapacities: [],
-            bracketSize: firstRoundConfrontations * 2,
+            0,
+            0,
+            [],
+            firstRoundConfrontations * 2,
             MatchGenerationFormat.SingleRoundRobin,
-            swissRoundCount: 0,
+            0,
             firstRoundConfrontations,
-            cupRoundCount: roundCount,
+            roundCount,
             thirdPlaceEnabled);
     }
 
@@ -314,45 +334,35 @@ public sealed class StructureIntent
         int roundCount,
         int teamCount,
         string? stageName = null,
-        int? competitionMaximumTeams = null)
-    {
-        if (roundCount < 1)
-        {
-            throw new ApplicationFailureException(
+        int? competitionMaximumTeams = null) =>
+        roundCount < 1
+            ? throw new ApplicationFailureException(
                 "Swiss format requires at least one round (SwissSettings.RoundCount).",
-                ApplicationErrorCodes.InvalidStructureIntent);
-        }
+                ApplicationErrorCodes.InvalidStructureIntent)
+            : teamCount is < SwissEntryRound.MinimumTeamCount or > EntryRules.MaxMaximumTeams
+                ? throw new ApplicationFailureException(
+                    $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
+                    RulesErrorCodes.EntryRulesInvalid)
+                : competitionMaximumTeams is { } maximum && teamCount > maximum
+                    ? throw new ApplicationFailureException(
+                        $"Swiss team count {teamCount} exceeds competition maximum teams {maximum}.",
+                        RulesErrorCodes.EntryRulesInvalid)
+                    : new StructureIntent(
+                        StructureFormatKind.Swiss,
+                        NormalizeStageName(stageName, "Swiss"),
+                        0,
+                        0,
+                        [],
+                        0,
+                        MatchGenerationFormat.SingleRoundRobin,
+                        roundCount,
+                        null,
+                        null,
+                        false,
+                        teamCount);
 
-        if (teamCount < SwissEntryRound.MinimumTeamCount || teamCount > EntryRules.MaxMaximumTeams)
-        {
-            throw new ApplicationFailureException(
-                $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",
-                RulesErrorCodes.EntryRulesInvalid);
-        }
-
-        if (competitionMaximumTeams is { } maximum && teamCount > maximum)
-        {
-            throw new ApplicationFailureException(
-                $"Swiss team count {teamCount} exceeds competition maximum teams {maximum}.",
-                RulesErrorCodes.EntryRulesInvalid);
-        }
-
-        return new StructureIntent(
-            StructureFormatKind.Swiss,
-            NormalizeStageName(stageName, "Swiss"),
-            groupCount: 0,
-            participantsPerGroup: 0,
-            groupCapacities: [],
-            bracketSize: 0,
-            MatchGenerationFormat.SingleRoundRobin,
-            roundCount,
-            firstRoundConfrontations: null,
-            cupRoundCount: null,
-            thirdPlaceEnabled: false,
-            swissTeamCount: teamCount);
-    }
-
-    private static string NormalizeStageName(string? stageName, string fallback) => string.IsNullOrWhiteSpace(stageName) ? fallback : stageName.Trim();
+    private static string NormalizeStageName(string? stageName, string fallback) =>
+        string.IsNullOrWhiteSpace(stageName) ? fallback : stageName.Trim();
 
     private static bool IsPowerOfTwo(int value) => value > 0 && (value & (value - 1)) == 0;
 }

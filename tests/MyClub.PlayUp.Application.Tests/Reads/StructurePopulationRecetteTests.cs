@@ -45,7 +45,7 @@ public sealed class StructurePopulationRecetteTests
             view,
             hub,
             situation,
-            expectPopulationShortfall: false);
+            false);
 
         AssertCommittedFixture(
             "running-root-u1-satisfied.json",
@@ -53,8 +53,8 @@ public sealed class StructurePopulationRecetteTests
                 view,
                 hub,
                 u1,
-                inboundConfiguredVolume: 0,
-                isRosterComplete: ChampionshipSwissPhasePlaces.IsRosterComplete(
+                0,
+                ChampionshipSwissPhasePlaces.IsRosterComplete(
                     situation.Competition,
                     situation.RequirePrimaryStage(),
                     situation.Stages)));
@@ -111,8 +111,8 @@ public sealed class StructurePopulationRecetteTests
                 view,
                 hub,
                 u1,
-                inboundConfiguredVolume: 0,
-                isRosterComplete: false));
+                0,
+                false));
     }
 
     [Fact]
@@ -149,8 +149,8 @@ public sealed class StructurePopulationRecetteTests
                 view,
                 hub,
                 u1,
-                inboundConfiguredVolume: 0,
-                isRosterComplete: ChampionshipSwissPhasePlaces.IsRosterComplete(
+                0,
+                ChampionshipSwissPhasePlaces.IsRosterComplete(
                     situation.Competition,
                     situation.RequirePrimaryStage(),
                     situation.Stages)));

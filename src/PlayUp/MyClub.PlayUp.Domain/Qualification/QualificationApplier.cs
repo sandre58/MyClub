@@ -50,7 +50,7 @@ public static class QualificationApplier
     /// <param name="path">Declarative qualification path.</param>
     /// <param name="standing">Calculated standing view.</param>
     /// <returns>
-    /// A population instruction when resolved; <see langword="null"/> when a condition gate skips.
+    /// A population instruction when resolved; <see langword="null" /> when a condition gate skips.
     /// </returns>
     /// <exception cref="DomainException">
     /// Selection is unsupported, unresolved (0 entries), or yields more than one entry.
@@ -61,24 +61,21 @@ public static class QualificationApplier
         ArgumentNullException.ThrowIfNull(standing);
 
         var selected = SelectEntries(standing, path.Selection);
-        if (selected.Count > 1)
-        {
-            throw new DomainException(
+        return selected.Count > 1
+            ? throw new DomainException(
                 "Qualification path must resolve to exactly one entry.",
-                QualificationErrorCodes.PathMultiEntry);
-        }
-
-        return PathOccupantSelector.SelectQualification(path, standing) switch
-        {
-            { Status: PathOccupantSelectionStatus.Skipped } => null,
-            { Status: PathOccupantSelectionStatus.Indeterminate } => throw new DomainException(
-                "Qualification selection did not resolve an entry from the standing.",
-                QualificationErrorCodes.SelectionUnresolved),
-            { Status: PathOccupantSelectionStatus.Resolved, EntryId: { } entryId } => new QualificationInstruction(
-                path.Destination.StageId,
-                entryId),
-            _ => throw new InvalidOperationException("Unexpected qualification selection outcome.")
-        };
+                QualificationErrorCodes.PathMultiEntry)
+            : PathOccupantSelector.SelectQualification(path, standing) switch
+            {
+                { Status: PathOccupantSelectionStatus.Skipped } => null,
+                { Status: PathOccupantSelectionStatus.Indeterminate } => throw new DomainException(
+                    "Qualification selection did not resolve an entry from the standing.",
+                    QualificationErrorCodes.SelectionUnresolved),
+                { Status: PathOccupantSelectionStatus.Resolved, EntryId: { } entryId } => new QualificationInstruction(
+                    path.Destination.StageId,
+                    entryId),
+                _ => throw new InvalidOperationException("Unexpected qualification selection outcome.")
+            };
     }
 
     private static IReadOnlyList<EntryId> SelectPosition(IReadOnlyList<StandingRow> rows, int position)
@@ -97,9 +94,9 @@ public static class QualificationApplier
         IReadOnlyList<StandingRow> rows,
         int from,
         int to) =>
-        [
-            .. rows.Where(r => r.Position >= from && r.Position <= to)
-                .OrderBy(r => r.Position)
-                .Select(r => r.EntryId)
-        ];
+    [
+        .. rows.Where(r => r.Position >= from && r.Position <= to)
+            .OrderBy(r => r.Position)
+            .Select(r => r.EntryId)
+    ];
 }

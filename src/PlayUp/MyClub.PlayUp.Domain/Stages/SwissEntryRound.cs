@@ -19,32 +19,22 @@ public static class SwissEntryRound
     /// <summary>Slot key for a 1-based case number.</summary>
     /// <param name="number">Case number from 1 to N.</param>
     /// <returns>The slot key.</returns>
-    public static string SlotKey(int number)
-    {
-        if (number < 1)
-        {
-            throw new DomainException(
+    public static string SlotKey(int number) =>
+        number < 1
+            ? throw new DomainException(
                 "Swiss case numbers start at 1.",
-                StageErrorCodes.SlotKeyInvalid);
-        }
-
-        return $"S{number}";
-    }
+                StageErrorCodes.SlotKeyInvalid)
+            : $"S{number}";
 
     /// <summary>Pair key for a 1-based confrontation number.</summary>
     /// <param name="number">Confrontation number from 1 to floor(N / 2).</param>
     /// <returns>The pair key.</returns>
-    public static string PairKey(int number)
-    {
-        if (number < 1)
-        {
-            throw new DomainException(
+    public static string PairKey(int number) =>
+        number < 1
+            ? throw new DomainException(
                 "Swiss pair numbers start at 1.",
-                StageErrorCodes.InvalidConfiguration);
-        }
-
-        return $"P{number}";
-    }
+                StageErrorCodes.InvalidConfiguration)
+            : $"P{number}";
 
     /// <summary>Number of confrontations for a team count (floor division).</summary>
     /// <param name="teamCount">Team count N.</param>

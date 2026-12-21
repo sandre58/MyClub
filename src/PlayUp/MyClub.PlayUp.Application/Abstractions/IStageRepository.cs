@@ -19,7 +19,7 @@ public interface IStageRepository
     /// </summary>
     /// <param name="id">The stage identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The tracked stage, or <see langword="null"/>.</returns>
+    /// <returns>The tracked stage, or <see langword="null" />.</returns>
     Task<Stage?> GetByIdForUpdateAsync(StageId id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -27,7 +27,7 @@ public interface IStageRepository
     /// </summary>
     /// <param name="ids">Stage identities in competition order.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Stages found, in the same order as <paramref name="ids"/> (missing ids omitted).</returns>
+    /// <returns>Stages found, in the same order as <paramref name="ids" /> (missing ids omitted).</returns>
     Task<IReadOnlyList<Stage>> GetByIdsForUpdateAsync(
         IReadOnlyList<StageId> ids,
         CancellationToken cancellationToken = default);
@@ -38,7 +38,7 @@ public interface IStageRepository
     /// <param name="id">The stage identity.</param>
     /// <param name="profile">Graph depth to include.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The stage snapshot, or <see langword="null"/>.</returns>
+    /// <returns>The stage snapshot, or <see langword="null" />.</returns>
     Task<Stage?> GetByIdReadOnlyAsync(
         StageId id,
         StageLoadProfile profile,
@@ -49,7 +49,7 @@ public interface IStageRepository
     /// </summary>
     /// <param name="id">The stage identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The competition id, or <see langword="null"/> when the stage does not exist.</returns>
+    /// <returns>The competition id, or <see langword="null" /> when the stage does not exist.</returns>
     Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(StageId id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -58,7 +58,7 @@ public interface IStageRepository
     /// <param name="ids">Stage identities in competition order.</param>
     /// <param name="profile">Graph depth to include.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Stages in the same order as <paramref name="ids"/>.</returns>
+    /// <returns>Stages in the same order as <paramref name="ids" />.</returns>
     Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
         IReadOnlyList<StageId> ids,
         StageLoadProfile profile,
@@ -70,7 +70,7 @@ public interface IStageRepository
     /// <param name="ids">Stage identities in competition order.</param>
     /// <param name="capabilities">Base profile plus optional collections.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Stages in the same order as <paramref name="ids"/>.</returns>
+    /// <returns>Stages in the same order as <paramref name="ids" />.</returns>
     Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
         IReadOnlyList<StageId> ids,
         StageReadCapabilities capabilities,
@@ -81,7 +81,7 @@ public interface IStageRepository
     /// </summary>
     /// <param name="ids">Stage identities in competition order.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Summaries in the same order as <paramref name="ids"/>.</returns>
+    /// <returns>Summaries in the same order as <paramref name="ids" />.</returns>
     Task<IReadOnlyList<StageSummaryRow>> ListSummariesReadOnlyAsync(
         IReadOnlyList<StageId> ids,
         CancellationToken cancellationToken = default);

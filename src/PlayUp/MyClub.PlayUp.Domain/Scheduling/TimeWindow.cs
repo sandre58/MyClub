@@ -17,7 +17,7 @@ public sealed record TimeWindow
     /// Initializes a new instance of the <see cref="TimeWindow"/> class.
     /// </summary>
     /// <param name="start">Inclusive start instant.</param>
-    /// <param name="end">Exclusive end instant (must be greater than <paramref name="start"/>).</param>
+    /// <param name="end">Exclusive end instant (must be greater than <paramref name="start" />).</param>
     public TimeWindow(DateTimeOffset start, DateTimeOffset end)
     {
         if (start >= end)
@@ -42,7 +42,8 @@ public sealed record TimeWindow
     public DateTimeOffset End { get; }
 
     /// <summary>
-    /// Returns whether <paramref name="occupationStart"/>..<paramref name="occupationEnd"/> is fully contained in this window.
+    /// Returns whether <paramref name="occupationStart" />..<paramref name="occupationEnd" /> is fully contained in this
+    /// window.
     /// </summary>
     public bool ContainsOccupation(DateTimeOffset occupationStart, DateTimeOffset occupationEnd) =>
         occupationStart >= Start && occupationEnd <= End;

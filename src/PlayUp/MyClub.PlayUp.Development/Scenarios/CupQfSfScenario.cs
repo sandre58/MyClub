@@ -62,7 +62,8 @@ public sealed class CupQfSfScenario : IScenario
         await seed.ConfigureAsync(StructureIntent.Cup(8, "Quart de finale"), cancellationToken).ConfigureAwait(false);
         await seed.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var semi = await seed.AddStageAsync(StructureIntent.Cup(4, "Demi-finale"), cancellationToken).ConfigureAwait(false);
+        var semi = await seed.AddStageAsync(StructureIntent.Cup(4, "Demi-finale"), cancellationToken)
+            .ConfigureAwait(false);
         await seed.SendWinnersToAsync(semi, cancellationToken).ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);

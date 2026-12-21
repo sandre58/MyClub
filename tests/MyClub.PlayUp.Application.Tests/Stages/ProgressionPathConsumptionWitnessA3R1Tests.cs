@@ -102,10 +102,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
     {
         var (source, destination, path, home, _, fixtureId, match) = CreatePopulationProgressionScenario();
         _ = (fixtureId, match);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [source.Id] = []
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [source.Id] = [] };
 
         InboundFeedSeatResolver.ResolveProgressionEntry(
                 path,
@@ -152,7 +149,8 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
             .Be(DestinationSatisfaction.Kind.Satisfied);
     }
 
-    private (Stage Source, Stage Destination, ProgressionPath Path, EntryId Home, EntryId Away, FixtureId FixtureId, Match Match)
+    private (Stage Source, Stage Destination, ProgressionPath Path, EntryId Home, EntryId Away, FixtureId FixtureId,
+        Match Match)
         CreatePopulationProgressionScenario()
     {
         var competitionId = CompetitionId.New();
@@ -182,7 +180,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
         var awayId = away ?? EntryId.New();
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, slotA, slotB, pairKey);
         var match = Match.Create(stage.CompetitionId, stage.Id, homeId, awayId, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         return (fixture.Id, match, homeId);
@@ -191,7 +189,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
     private Stage CreateKnockoutStage(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         foreach (var key in slotKeys)
         {
             stage.AddSlot(key);

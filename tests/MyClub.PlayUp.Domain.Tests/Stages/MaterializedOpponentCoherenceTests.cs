@@ -20,7 +20,7 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Cup_slot_mutation_before_materialize_is_allowed()
     {
-        var (stage, entryA, entryB, _) = CreateMaterializedCupPair(attachMatches: false);
+        var (stage, entryA, entryB, _) = CreateMaterializedCupPair(false);
 
         stage.ApplyResolvedEntry("S1", entryA, _clock);
         stage.ApplyResolvedEntry("S2", entryB, _clock);
@@ -32,7 +32,7 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Cup_slot_change_after_materialize_is_refused()
     {
-        var (stage, entryA, entryB, snapshots) = CreateMaterializedCupPair(attachMatches: true);
+        var (stage, entryA, entryB, snapshots) = CreateMaterializedCupPair(true);
         var other = EntryId.New();
 
         var act = () => stage.ApplyResolvedEntry("S1", other, _clock, snapshots);
@@ -46,7 +46,7 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Cup_move_from_materialized_pair_is_refused_on_final_pair_state()
     {
-        var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(attachMatches: true);
+        var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(true);
         stage.AddSlot("S3");
         stage.AddSlot("S4");
 
@@ -61,7 +61,7 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Cup_same_occupant_after_materialize_is_noop()
     {
-        var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(attachMatches: true);
+        var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(true);
 
         stage.ApplyResolvedEntry("S1", entryA, _clock, snapshots);
 
@@ -71,7 +71,7 @@ public sealed class MaterializedOpponentCoherenceTests
     [Fact]
     public void Cup_clear_after_materialize_is_refused()
     {
-        var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(attachMatches: true);
+        var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(true);
 
         var act = () => stage.ClearResolvedEntry("S1", _clock, snapshots);
 
@@ -165,12 +165,13 @@ public sealed class MaterializedOpponentCoherenceTests
 
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competitionId, stage.Id, entryA, entryB, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, entryA, entryB) };
         return (stage, entryA, entryB, snapshots);
     }
 
-    private (Stage Stage, EntryId EntryA, EntryId EntryB, GroupId GroupId, IReadOnlyList<MatchParticipantSnapshot> Snapshots)
+    private (Stage Stage, EntryId EntryA, EntryId EntryB, GroupId GroupId, IReadOnlyList<MatchParticipantSnapshot>
+        Snapshots)
         CreateMaterializedGroupsPair()
     {
         var competitionId = CompetitionId.New();
@@ -188,7 +189,7 @@ public sealed class MaterializedOpponentCoherenceTests
 
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(competitionId, stage.Id, entryA, entryB, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, entryA, entryB) };
         return (stage, entryA, entryB, group.Id, snapshots);
     }

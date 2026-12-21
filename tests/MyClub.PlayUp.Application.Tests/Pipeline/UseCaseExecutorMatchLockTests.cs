@@ -50,6 +50,8 @@ public sealed class UseCaseExecutorMatchLockTests
         RemoveRecordedDisciplinaryEvent
     }
 
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 23, 12, 0, 0, TimeSpan.Zero));
+
     public static TheoryData<MatchWriteOp> AllMatchWriteOps() => new([.. Enum.GetValues<MatchWriteOp>()]);
 
     private static UseCaseExecutor CreateExecutor(
@@ -67,8 +69,6 @@ public sealed class UseCaseExecutorMatchLockTests
             VersionSevenIdentityGenerator.Instance,
             new SystemRandomSource(),
             NullLogger<UseCaseExecutor>.Instance);
-
-    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 23, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
     public async Task Match_write_when_missing_does_not_acquire_exclusive_lockAsync()
@@ -118,15 +118,15 @@ public sealed class UseCaseExecutorMatchLockTests
 
     private sealed class Harness
     {
-        private readonly bool[] _inside = [false];
-        private readonly MatchWriteOp _writeOp;
-        private readonly MemberId _dupont;
-        private readonly MemberId _martin;
-        private readonly MemberId _bernard;
         private readonly MemberId _awayPlayer;
+        private readonly MemberId _bernard;
+        private readonly MemberId _dupont;
+        private readonly bool[] _inside = [false];
+        private readonly MemberId _martin;
+        private readonly MatchWriteOp _writeOp;
+        private DisciplinaryEventId? _disciplinaryEventId;
         private GoalId? _goalId;
         private SubstitutionId? _substitutionId;
-        private DisciplinaryEventId? _disciplinaryEventId;
 
         public Harness(FakeClock clock, MatchWriteOp writeOp)
         {

@@ -271,7 +271,7 @@ public sealed class AppliedGroupDrawScopeTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: [.. stage.Slots.Select(slot => slot.SlotKey)]).IsResolved.Should().BeTrue();
+            [.. stage.Slots.Select(slot => slot.SlotKey)]).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
 
@@ -307,7 +307,8 @@ public sealed class AppliedGroupDrawScopeTests
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
-        var byPot = pots.GroupBy(row => row.Value).ToDictionary(group => group.Key, group => group.Select(row => row.Key).ToArray());
+        var byPot = pots.GroupBy(row => row.Value)
+            .ToDictionary(group => group.Key, group => group.Select(row => row.Key).ToArray());
         AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, byPot[1][0], [stage]);
         AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, byPot[2][0], [stage]);
         AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, byPot[1][1], [stage]);
@@ -368,13 +369,17 @@ public sealed class AppliedGroupDrawScopeTests
     private Draw PublishAndApplySlot(Stage stage)
     {
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
+        ConfigureDrawInputs.Execute(
+            stage,
+            draw.Id,
+            DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
+            [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,
             _clock,
             [stage],
-            slotTargets: [.. stage.Slots.Select(slot => slot.SlotKey)]).IsResolved.Should().BeTrue();
+            [.. stage.Slots.Select(slot => slot.SlotKey)]).IsResolved.Should().BeTrue();
         PublishDraw.Execute(stage, draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         return stage.GetDraw(draw.Id);

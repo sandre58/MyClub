@@ -5,9 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Infrastructure.Persistence;
 using Npgsql;
@@ -121,22 +119,6 @@ internal static class CompetitionOrderedWriterConcurrencySupport
         }
 
         return (primaryResponse, secondaryResponse);
-    }
-
-    public static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
     }
 
     private static async Task WaitUntilAsync(Func<Task<bool>> predicate, string because, int attempts = 200)

@@ -10,7 +10,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
@@ -86,7 +85,8 @@ public sealed class ReadPerformanceBaselineTests(
         detailSql.Should().BeLessThan(10, "GetCompetitionDetail should use projection, not full stage graphs");
         matchHubSql.Should().BeLessThan(matchHubFanOutTotalSql, "unified Match Hub should beat 1+N fan-out");
         attentionSql.Should().BeLessThanOrEqualTo(overviewSql, "attention bundle must not exceed overview load");
-        attentionSql.Should().BeLessThanOrEqualTo(21, "D2-B lot 2 multi-stage hydration batch (+1 group provenance include)");
+        attentionSql.Should()
+            .BeLessThanOrEqualTo(21, "D2-B lot 2 multi-stage hydration batch (+1 group provenance include)");
         overviewSql.Should().BeLessThanOrEqualTo(
             21,
             "cup-qf-sf warm overview (+1 group provenance include)");
@@ -168,10 +168,7 @@ public sealed class ReadPerformanceBaselineTests(
             Scenario: championship:running (8 clubs, partial results, a declared lineup on a finished match)
             Overview bundle: SummaryRow match projection (F3.1)
             """,
-            new Dictionary<string, int>
-            {
-                ["GET /overview (GetOverviewViewAsync)"] = overviewSql
-            },
+            new Dictionary<string, int> { ["GET /overview (GetOverviewViewAsync)"] = overviewSql },
             $"Warm elapsed (informational, not asserted): {elapsedMs} ms");
 
         overviewSql.Should().BeGreaterThan(3, "overview still loads competition, stages, and match rows");
@@ -197,7 +194,7 @@ public sealed class ReadPerformanceBaselineTests(
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var competition = await competitions.GetByIdReadOnlyAsync(competitionId);
         competition.Should().NotBeNull();
-        var stageId = competition!.StageIds.Should().ContainSingle().Subject;
+        var stageId = competition.StageIds.Should().ContainSingle().Subject;
         var finished = (await matches.ListByStageForUpdateAsync(stageId))
             .First(match => match.Status == MatchStatus.Finished);
         await LiveMatchScorer.EnsureAsync(
@@ -226,11 +223,7 @@ public sealed class ReadPerformanceBaselineTests(
             Scenario: champions-league:running (1 stage, 32 teams, finished matches with sheet facts)
             Competition shape: 1 stage, 32 entries, many matches with goals/cards
             """,
-            new Dictionary<string, int>
-            {
-                ["GET /overview"] = overviewSql,
-                ["GET /stages/{id}/matches"] = matchesSql
-            });
+            new Dictionary<string, int> { ["GET /overview"] = overviewSql, ["GET /stages/{id}/matches"] = matchesSql });
 
         matchesSql.Should().BeGreaterThan(10, "heavy match list should issue many SQL commands today");
         matchesSql.Should().BeLessThanOrEqualTo(19, "D2-B batch attachment hydration (+1 group provenance include)");
@@ -266,8 +259,9 @@ public sealed class ReadPerformanceBaselineTests(
         return counter.CommandCount;
     }
 
-    private async Task<(int SqlCount, long ElapsedMs, IReadOnlyList<string> SqlTexts)> MeasureOverviewWithDiagnosticsAsync(
-        CompetitionId competitionId)
+    private async Task<(int SqlCount, long ElapsedMs, IReadOnlyList<string> SqlTexts)>
+        MeasureOverviewWithDiagnosticsAsync(
+            CompetitionId competitionId)
     {
         using var scope = fixture.Services.CreateScope();
         var counter = scope.ServiceProvider.GetRequiredService<SqlCommandCounterInterceptor>();

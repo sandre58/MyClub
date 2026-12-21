@@ -22,7 +22,7 @@ public sealed class StageClassificationTests
     {
         var competitionRegulation = SampleRegulations.Standard();
 
-        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, isClassifyingPhase: true);
+        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation);
 
         stageRegulation.StandingRules.Should().Be(competitionRegulation.StandingRules);
         ReferenceEquals(stageRegulation.StandingRules, competitionRegulation.StandingRules).Should().BeFalse();
@@ -33,7 +33,7 @@ public sealed class StageClassificationTests
     {
         var competitionRegulation = SampleRegulations.Standard();
 
-        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, isClassifyingPhase: false);
+        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, false);
 
         stageRegulation.StandingRules.Should().BeNull();
         stageRegulation.MatchRules.Should().Be(competitionRegulation.MatchRules);
@@ -45,7 +45,7 @@ public sealed class StageClassificationTests
         var stage = Stage.Create(
             CompetitionId.New(),
             new StageName("Coupe"),
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), false),
             _clock);
         stage.AddRound("1/8", _clock);
 
@@ -53,7 +53,7 @@ public sealed class StageClassificationTests
         StageClassification.IsClassifyingPhase(stage).Should().BeFalse();
         stage.Regulation.StandingRules.Should().BeNull();
 
-        var withStanding = StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: true);
+        var withStanding = StageRegulation.MaterializeFrom(SampleRegulations.Standard());
         var act = () => stage.ReplaceRegulation(withStanding, _clock);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StandingRulesInvariant);
     }
@@ -65,7 +65,7 @@ public sealed class StageClassificationTests
         var stage = Stage.Create(
             CompetitionId.New(),
             new StageName("Championnat"),
-            StageRegulation.MaterializeFrom(defaults, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(defaults, false),
             _clock);
 
         stage.Regulation.StandingRules.Should().BeNull();
@@ -82,7 +82,7 @@ public sealed class StageClassificationTests
         var stage = Stage.Create(
             CompetitionId.New(),
             new StageName("Coupe"),
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), false),
             _clock);
         stage.AddRound("Finale", _clock);
 
@@ -97,7 +97,7 @@ public sealed class StageClassificationTests
         var stage = Stage.Create(
             CompetitionId.New(),
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard()),
             _clock);
         stage.AddGroup("A", _clock);
         stage.AddMatchday(1, _clock);

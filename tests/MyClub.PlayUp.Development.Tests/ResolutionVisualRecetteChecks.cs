@@ -5,11 +5,9 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -33,7 +31,7 @@ internal static class ResolutionVisualRecetteChecks
         ResolutionVisualRecetteNames.IndeterminateQual,
         ResolutionVisualRecetteNames.QualRulePopulation,
         ResolutionVisualRecetteNames.QualRuleGroup,
-        ResolutionVisualRecetteNames.WithdrawnOccupant,
+        ResolutionVisualRecetteNames.WithdrawnOccupant
     ];
 
     /// <summary>Runs the check that matches the competition's name.</summary>
@@ -75,10 +73,16 @@ internal static class ResolutionVisualRecetteChecks
                 break;
             case ResolutionVisualRecetteNames.QualRulePopulation:
                 CupHasPlaces(competition, stages, summaries, "Knockout", "S1", "S2");
-                AllStale(view, "Knockout", occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Qualification);
+                AllStale(
+                    view,
+                    "Knockout",
+                    occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Qualification);
                 break;
             case ResolutionVisualRecetteNames.QualRuleGroup:
-                AllStale(view, "Poules destination", occupant => occupant.Target == StructureResolutionOccupantTarget.Group);
+                AllStale(
+                    view,
+                    "Poules destination",
+                    occupant => occupant.Target == StructureResolutionOccupantTarget.Group);
                 break;
             case ResolutionVisualRecetteNames.WithdrawnOccupant:
                 competition.Entries.Should().ContainSingle(entry => entry.Status == EntryStatus.Withdrawn);
@@ -99,7 +103,10 @@ internal static class ResolutionVisualRecetteChecks
         occupant.StalenessCause.Should().Be(cause);
     }
 
-    private static void AllStale(StructureViewDto view, string stageName, Func<StructureResolutionOccupantDto, bool> filter)
+    private static void AllStale(
+        StructureViewDto view,
+        string stageName,
+        Func<StructureResolutionOccupantDto, bool> filter)
     {
         var occupants = (view.Stages.Single(stage => stage.Name == stageName).ResolutionOccupants ?? [])
             .Where(filter)

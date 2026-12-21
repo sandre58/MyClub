@@ -18,12 +18,9 @@ public sealed class MatchResultFromEntryTests
     public void ValidateShape_rejects_unknown_result_type_before_match_load()
     {
         var entry = new MatchResultEntry(
-            Type: (ResultType)99,
-            HomeGoals: 1,
-            AwayGoals: 0,
-            ExtraTimePlayed: false,
-            PenaltyShootoutHomeGoals: null,
-            PenaltyShootoutAwayGoals: null);
+            (ResultType)99,
+            1,
+            0);
 
         var act = () => MatchResultFromEntry.ValidateShape(entry);
 

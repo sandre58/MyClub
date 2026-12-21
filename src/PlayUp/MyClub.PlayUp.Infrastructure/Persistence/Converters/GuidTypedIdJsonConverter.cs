@@ -21,7 +21,8 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 /// </remarks>
 /// <param name="create">Domain constructor / factory from Guid.</param>
 /// <param name="readValue">Reads <c>Value</c> from the typed id.</param>
-internal sealed class GuidTypedIdJsonConverter<TId>(Func<Guid, TId> create, Func<TId, Guid> readValue) : JsonConverter<TId>
+internal sealed class GuidTypedIdJsonConverter<TId>(Func<Guid, TId> create, Func<TId, Guid> readValue)
+    : JsonConverter<TId>
     where TId : struct
 {
     private const string ValueProperty = "Value";
@@ -36,7 +37,8 @@ internal sealed class GuidTypedIdJsonConverter<TId>(Func<Guid, TId> create, Func
 
         if (reader.TokenType != JsonTokenType.StartObject)
         {
-            throw new JsonException($"{typeof(TId).Name} JSON must be a Guid string or an object with '{ValueProperty}'.");
+            throw new JsonException(
+                $"{typeof(TId).Name} JSON must be a Guid string or an object with '{ValueProperty}'.");
         }
 
         Guid? value = null;

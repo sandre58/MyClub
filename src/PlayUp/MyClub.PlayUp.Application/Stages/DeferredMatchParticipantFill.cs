@@ -121,7 +121,7 @@ internal static class DeferredMatchParticipantFill
         }
     }
 
-    private readonly record struct SlotLeg(Fixture Fixture, MatchAttachment Attachment, Match Match, bool SlotA);
+    private readonly record struct SlotLeg(MatchAttachment Attachment, Match Match, bool SlotA);
 
     private static List<SlotLeg> CollectSlotLegs(
         Stage stage,
@@ -148,7 +148,7 @@ internal static class DeferredMatchParticipantFill
                 {
                     if (byId.TryGetValue(attachment.MatchId, out var match))
                     {
-                        legs.Add(new SlotLeg(fixture, attachment, match, onA));
+                        legs.Add(new SlotLeg(attachment, match, onA));
                     }
                 }
             }

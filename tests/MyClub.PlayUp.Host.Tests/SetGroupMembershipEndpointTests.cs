@@ -7,7 +7,6 @@
 using System.Net;
 using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
@@ -49,7 +48,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             new SetGroupEntriesRequest([seed.Entries[1].Value], current));
 
         stale.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(stale)).Should().Be(ApplicationErrorCodes.GroupMembershipStale);
+        (await HostProblemDetails.ReadCodeAsync(stale)).Should().Be(ApplicationErrorCodes.GroupMembershipStale);
         var reloaded = await ReloadAsync(factory, seed.StageId);
         reloaded.GetGroup(seed.GroupId).EntryIds.Should().Equal(seed.Entries[2]);
     }
@@ -120,7 +119,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             new SetGroupEntriesRequest(member, member));
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(response)).Should().Be(StageErrorCodes.StructureLocked);
+        (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(StageErrorCodes.StructureLocked);
     }
 
     [IntegrationFact]
@@ -166,7 +165,7 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
             new SetGroupEntriesRequest(next, current));
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.AppliedDrawGroupPlacementProtected);
+        (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.AppliedDrawGroupPlacementProtected);
         var reloaded = await ReloadAsync(factory, seed.StageId);
         reloaded.GetGroup(seed.GroupId).EntryIds.Should().HaveCount(2);
     }
@@ -304,22 +303,6 @@ public sealed class SetGroupMembershipEndpointTests(HostPostgresFixture fixture)
 
     private static Uri MembershipUri(Seed seed) =>
         new($"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership", UriKind.Relative);
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
-    }
 
     private static async Task<Stage> ReloadAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {

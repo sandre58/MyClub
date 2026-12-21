@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
@@ -24,12 +23,12 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
     [Fact]
     public void Intra_phase_feed_is_current_right_after_progression()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         var matches = new List<Match>();
         PrepareStage.Execute(stage, [stage], _clock);
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P1", _clock, matches, [stage], homeGoals: 1, awayGoals: 0);
+            competition, stage, "P1", _clock, matches, [stage], 1, 0);
 
         var slot = ResolutionFreshnessDetector
             .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches))
@@ -43,12 +42,12 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
     [Fact]
     public void Source_correction_marks_C_form_slot_stale_with_replay()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         var matches = new List<Match>();
         PrepareStage.Execute(stage, [stage], _clock);
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-            competition, stage, "P1", _clock, matches, [stage], homeGoals: 2, awayGoals: 0);
+            competition, stage, "P1", _clock, matches, [stage], 2, 0);
 
         var fixture = stage.FindFixtureByBracketPairKey("P1")!;
         var match = CupTreeLot3TestScaffold.MatchForFixture(stage, matches, fixture);
@@ -66,7 +65,7 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
     [Fact]
     public void Unplayed_feed_source_is_indeterminate_match_non_joue()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         var matches = new List<Match>();
         PrepareStage.Execute(stage, [stage], _clock);
@@ -74,7 +73,7 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
         foreach (var pairKey in new[] { "P1", "P2" })
         {
             CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
-                competition, stage, pairKey, _clock, matches, [stage], homeGoals: 1, awayGoals: 0);
+                competition, stage, pairKey, _clock, matches, [stage], 1, 0);
         }
 
         var quarter = CupTreeLot3TestScaffold.MatchForFixture(

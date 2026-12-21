@@ -27,7 +27,7 @@ internal static class DrawInputsJson
     internal static DrawInputs Deserialize(string json)
     {
         var document = JsonSerializer.Deserialize<DrawInputsDocument>(json, Options)
-            ?? throw new InvalidOperationException("DrawInputs JSON is empty.");
+                       ?? throw new InvalidOperationException("DrawInputs JSON is empty.");
         return document.ToDomain();
     }
 

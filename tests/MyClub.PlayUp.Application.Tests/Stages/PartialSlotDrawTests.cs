@@ -25,7 +25,7 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(4);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputs.ForSlot([entries[2], entries[3]]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Default);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
         stage.GetDraw(draw.Id).InputsIntent.Should().Be(DrawInputsIntent.Default);
 
         var explicitTargets = new[] { stage.Slots[2].SlotKey, stage.Slots[3].SlotKey };
@@ -178,7 +178,7 @@ public sealed class PartialSlotDrawTests
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
         full.Stage.Slots.Should().OnlyContain(slot => slot.EntryId != null);
 
-        var shortPool = Cup(4, teams: 2);
+        var shortPool = Cup(4, 2);
         shortPool.Stage.ApplyResolvedEntry(
             shortPool.Stage.Slots[0].SlotKey,
             shortPool.Entries[0],
@@ -186,7 +186,7 @@ public sealed class PartialSlotDrawTests
         ActPartial(shortPool.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
 
-        var extra = Cup(2, teams: 3);
+        var extra = Cup(2, 3);
         extra.Stage.ApplyResolvedEntry(extra.Stage.Slots[0].SlotKey, extra.Entries[0], _clock);
         ActPartial(extra.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawTooManyTeams);

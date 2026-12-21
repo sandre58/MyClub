@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -23,7 +24,7 @@ public sealed class DrawAppliedStateTests
     public void Group_is_applied_after_publish_and_apply()
     {
         var competition = CreateCompetition.Execute("AppliedG", _clock);
-        var ids = new List<Domain.Common.EntryId>();
+        var ids = new List<EntryId>();
         for (var i = 0; i < 4; i++)
         {
             ids.Add(AddEntry.Execute(competition, $"T{i}", _clock).Id);

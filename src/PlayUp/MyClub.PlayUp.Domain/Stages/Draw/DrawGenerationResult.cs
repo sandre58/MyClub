@@ -35,7 +35,7 @@ public sealed class DrawGenerationResult
     public bool IsResolved => !IsNoSolution;
 
     /// <summary>
-    /// Gets the resolution when <see cref="IsResolved"/>; otherwise <see langword="null"/>.
+    /// Gets the resolution when <see cref="IsResolved"/>; otherwise <see langword="null" />.
     /// </summary>
     public DrawResolution? Resolution { get; }
 

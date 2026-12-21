@@ -125,21 +125,5 @@ internal static class CascadeReplaceTreeDownstream
         }
     }
 
-    internal static string? BracketPairKeyForMatch(Stage stage, Guid matchId)
-    {
-        foreach (var round in stage.Rounds)
-        {
-            foreach (var fixture in round.Fixtures)
-            {
-                if (fixture.Attachments.All(attachment => attachment.MatchId.Value != matchId))
-                {
-                    continue;
-                }
-
-                return fixture.BracketPairKey;
-            }
-        }
-
-        return null;
-    }
+    internal static string? BracketPairKeyForMatch(Stage stage, Guid matchId) => (from round in stage.Rounds from fixture in round.Fixtures where fixture.Attachments.Any(attachment => attachment.MatchId.Value == matchId) select fixture.BracketPairKey).FirstOrDefault();
 }

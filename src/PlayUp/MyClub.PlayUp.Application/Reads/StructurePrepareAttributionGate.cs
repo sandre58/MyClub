@@ -13,7 +13,8 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 /// <remarks>
 /// Policy uses <see cref="CompetitionFlowAnalyzer.AuthoredAwardUnreachable"/> only — not other RESULT codes.
-/// Lifecycle read exposes <see cref="StructureStageLifecycleAssembler.ChecklistAttribution"/>; Analyzer keeps RESULT diagnostics for the fiche.
+/// Lifecycle read exposes <see cref="StructureStageLifecycleAssembler.ChecklistAttribution"/>; Analyzer keeps RESULT
+/// diagnostics for the fiche.
 /// </remarks>
 internal static class StructurePrepareAttributionGate
 {

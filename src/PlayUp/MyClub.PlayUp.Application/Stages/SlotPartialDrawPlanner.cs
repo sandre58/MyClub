@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class SlotPartialDrawPlanner
 {
     /// <summary>
-    /// Composes the partial slot scope for <paramref name="stage"/>.
+    /// Composes the partial slot scope for <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Phase being drawn.</param>
     /// <param name="competitionStages">Competition stages used to resolve inbound feeds.</param>
@@ -30,7 +30,7 @@ public static class SlotPartialDrawPlanner
     }
 
     /// <summary>
-    /// Throws when <paramref name="scope"/> cannot be drawn.
+    /// Throws when <paramref name="scope" /> cannot be drawn.
     /// </summary>
     /// <param name="scope">Composed partial scope.</param>
     public static void EnsureDrawable(SlotPartialDrawScope scope)
@@ -52,7 +52,8 @@ public static class SlotPartialDrawPlanner
             SlotPartialDrawRefusal.TooManyTeams => (
                 ApplicationErrorCodes.DrawTooManyTeams,
                 "Partial draw cannot place more unplaced teams than there are free slots."),
-            SlotPartialDrawRefusal.None => throw new InvalidOperationException($"Unexpected partial draw refusal '{scope.Refusal}'."),
+            SlotPartialDrawRefusal.None => throw new InvalidOperationException(
+                $"Unexpected partial draw refusal '{scope.Refusal}'."),
             _ => throw new InvalidOperationException($"Unexpected partial draw refusal '{scope.Refusal}'.")
         };
 
@@ -60,11 +61,11 @@ public static class SlotPartialDrawPlanner
     }
 
     /// <summary>
-    /// Returns whether <paramref name="entries"/> is the current unplaced pool, ignoring order.
+    /// Returns whether <paramref name="entries" /> is the current unplaced pool, ignoring order.
     /// </summary>
     /// <param name="entries">Draw input pool.</param>
     /// <param name="unplaced">Unplaced composition entries.</param>
-    /// <returns><see langword="true"/> when the two sets are equal.</returns>
+    /// <returns><see langword="true" /> when the two sets are equal.</returns>
     public static bool EntriesMatch(IReadOnlyList<EntryId> entries, IReadOnlyList<EntryId> unplaced)
     {
         ArgumentNullException.ThrowIfNull(entries);
@@ -107,18 +108,15 @@ public static class SlotPartialDrawPlanner
             competitionStages,
             alignedSlotKeys,
             appliedDrawId);
-        if (afterRelease is { AnyLiberatedReservedByFeed: true, Scope.VacantSlotKeys.Count: > 0 })
-        {
-            return ApplicationErrorCodes.DrawLaunchGridNotVacant;
-        }
-
-        return afterRelease.Scope.Refusal switch
-        {
-            SlotPartialDrawRefusal.NoFreeSlot => ApplicationErrorCodes.DrawNoFreeSlot,
-            SlotPartialDrawRefusal.NotEnoughTeams => ApplicationErrorCodes.DrawNotEnoughTeams,
-            SlotPartialDrawRefusal.TooManyTeams => ApplicationErrorCodes.DrawTooManyTeams,
-            SlotPartialDrawRefusal.None => null,
-            _ => null
-        };
+        return afterRelease is { AnyLiberatedReservedByFeed: true, Scope.VacantSlotKeys.Count: > 0 }
+            ? ApplicationErrorCodes.DrawLaunchGridNotVacant
+            : afterRelease.Scope.Refusal switch
+            {
+                SlotPartialDrawRefusal.NoFreeSlot => ApplicationErrorCodes.DrawNoFreeSlot,
+                SlotPartialDrawRefusal.NotEnoughTeams => ApplicationErrorCodes.DrawNotEnoughTeams,
+                SlotPartialDrawRefusal.TooManyTeams => ApplicationErrorCodes.DrawTooManyTeams,
+                SlotPartialDrawRefusal.None => null,
+                _ => null
+            };
     }
 }

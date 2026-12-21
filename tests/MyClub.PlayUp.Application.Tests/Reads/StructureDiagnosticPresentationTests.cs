@@ -85,10 +85,7 @@ public sealed class StructureDiagnosticPresentationTests
     public void Collect_PopulationShortfall_blocking_when_stage_Ready()
     {
         var (view, hub) = GroupsStageWithShortfall();
-        var readyView = view with
-        {
-            Stages = [hub with { Status = StageStatus.Ready }]
-        };
+        var readyView = view with { Stages = [hub with { Status = StageStatus.Ready }] };
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(readyView, items);
 
@@ -106,7 +103,7 @@ public sealed class StructureDiagnosticPresentationTests
         var poules = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(poules.Id, _clock);
         poules.AddGroup("A", _clock);

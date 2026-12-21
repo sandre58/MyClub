@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
@@ -35,7 +34,7 @@ public sealed class StageTieFormatReadyMutabilityTests
             stage,
             competition,
             stage.Regulation.TieFormat,
-            replaceDefault: false,
+            false,
             [new StageTieFormatRoundEdit(round.Id, null)],
             [],
             _clock);
@@ -63,15 +62,15 @@ public sealed class StageTieFormatReadyMutabilityTests
     public void Ready_without_matches_grouped_edit_same_default_stays_Ready()
     {
         var (competition, stage, round) = CreateReadyCup(
-            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true),
-            roundTie: null);
-        var same = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+            new TieFormat(TieFormat.TwoLegs, true),
+            null);
+        var same = new TieFormat(TieFormat.TwoLegs, true);
 
         ApplyStageTieFormatEdits.Execute(
             stage,
             competition,
             same,
-            replaceDefault: true,
+            true,
             [],
             [],
             _clock);
@@ -86,9 +85,9 @@ public sealed class StageTieFormatReadyMutabilityTests
     public void Ready_without_matches_default_route_same_default_stays_Ready()
     {
         var (competition, stage, _) = CreateReadyCup(
-            new TieFormat(TieFormat.TwoLegs, aggregateScoring: true),
-            roundTie: null);
-        var same = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+            new TieFormat(TieFormat.TwoLegs, true),
+            null);
+        var same = new TieFormat(TieFormat.TwoLegs, true);
 
         ReplaceStageDefaultTieFormat.Execute(stage, competition, same, [], _clock);
 
@@ -99,11 +98,11 @@ public sealed class StageTieFormatReadyMutabilityTests
     [Fact]
     public void Ready_without_matches_real_change_blocked_on_grouped_default_and_round_routes()
     {
-        var change = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var change = new TieFormat(TieFormat.TwoLegs, true);
 
         var (competitionA, stageA, _) = CreateReadyCup(
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-            roundTie: null);
+            new TieFormat(TieFormat.SingleLeg, false),
+            null);
         AssertStructureLockedReject(
             stageA,
             stageA.Regulation.TieFormat,
@@ -112,14 +111,14 @@ public sealed class StageTieFormatReadyMutabilityTests
                 stageA,
                 competitionA,
                 change,
-                replaceDefault: true,
+                true,
                 [],
                 [],
                 _clock));
 
         var (competitionB, stageB, roundB) = CreateReadyCup(
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-            roundTie: null);
+            new TieFormat(TieFormat.SingleLeg, false),
+            null);
         AssertStructureLockedReject(
             stageB,
             stageB.Regulation.TieFormat,
@@ -127,8 +126,8 @@ public sealed class StageTieFormatReadyMutabilityTests
             () => ReplaceStageDefaultTieFormat.Execute(stageB, competitionB, change, [], _clock));
 
         var (competitionC, stageC, roundC) = CreateReadyCup(
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-            roundTie: null);
+            new TieFormat(TieFormat.SingleLeg, false),
+            null);
         AssertStructureLockedReject(
             stageC,
             stageC.Regulation.TieFormat,
@@ -146,8 +145,8 @@ public sealed class StageTieFormatReadyMutabilityTests
     public void Ready_with_matches_blocked_on_all_routes_for_no_effect_and_real_edit()
     {
         var (competition, stage, round, stageMatches) = CreateReadyCupWithMatches();
-        var noEffect = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false);
-        var realChange = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var noEffect = new TieFormat(TieFormat.SingleLeg, false);
+        var realChange = new TieFormat(TieFormat.TwoLegs, true);
         var defaultBefore = stage.Regulation.TieFormat?.Copy();
         var roundTieBefore = round.TieFormat;
 
@@ -159,7 +158,7 @@ public sealed class StageTieFormatReadyMutabilityTests
                 stage,
                 competition,
                 noEffect,
-                replaceDefault: true,
+                true,
                 [],
                 stageMatches,
                 _clock));
@@ -203,23 +202,23 @@ public sealed class StageTieFormatReadyMutabilityTests
     public void Draft_clearing_matching_round_override_regression()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
-        var defaultTie = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var defaultTie = new TieFormat(TieFormat.TwoLegs, true);
         var stage = Stage.Create(
             competition.Id,
             new StageName("Cup"),
             new StageRegulation(
                 SampleRegulations.Standard().MatchRules,
-                standingRules: null,
+                null,
                 defaultTie),
             _clock);
         competition.AddStage(stage.Id, _clock);
-        var round = stage.AddRound("QF", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        var round = stage.AddRound("QF", new TieFormat(TieFormat.TwoLegs, true), _clock);
 
         ApplyStageTieFormatEdits.Execute(
             stage,
             competition,
             defaultTie,
-            replaceDefault: false,
+            false,
             [new StageTieFormatRoundEdit(round.Id, null)],
             [],
             _clock);
@@ -269,7 +268,7 @@ public sealed class StageTieFormatReadyMutabilityTests
 
     private (Competition Competition, Stage Stage, Round Round) CreateReadyCupWithOverride()
     {
-        var defaultTie = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var defaultTie = new TieFormat(TieFormat.TwoLegs, true);
         var (competition, stage, round) = CreateReadyCup(defaultTie, defaultTie);
         return (competition, stage, round);
     }
@@ -284,7 +283,7 @@ public sealed class StageTieFormatReadyMutabilityTests
             new StageName("Cup"),
             new StageRegulation(
                 SampleRegulations.Standard().MatchRules,
-                standingRules: null,
+                null,
                 defaultTie),
             _clock);
         competition.AddStage(stage.Id, _clock);

@@ -30,49 +30,16 @@ public sealed record TieFormat
     public const int TwoLegs = 2;
 
     /// <summary>
-    /// Gets the effective format when a Round omits TieFormat: one leg, no aggregate.
-    /// </summary>
-    public static TieFormat DefaultOneLeg { get; } = new(SingleLeg, aggregateScoring: false);
-
-    /// <summary>
-    /// Returns <paramref name="tieFormat"/> when set; otherwise <see cref="DefaultOneLeg"/>.
-    /// </summary>
-    /// <param name="tieFormat">Stored format only; not for living inheritance from a stage default.</param>
-    /// <returns>The effective tie format for leg count and outcome resolution.</returns>
-    public static TieFormat OrDefaultOneLeg(TieFormat? tieFormat) =>
-        tieFormat ?? DefaultOneLeg;
-
-    /// <summary>
-    /// Resolves the effective TieFormat for a round using living inheritance
-    /// (round stored value, else stage default, else <see cref="DefaultOneLeg"/>).
-    /// </summary>
-    /// <param name="roundTieFormat">Stored round TieFormat, or <see langword="null"/> when inheriting.</param>
-    /// <param name="stageDefaultTieFormat">Stage regulation default, or <see langword="null"/> when unset.</param>
-    /// <returns>The effective tie format for materialize, prepare, progression, and gauges.</returns>
-    public static TieFormat ResolveEffective(
-        TieFormat? roundTieFormat,
-        TieFormat? stageDefaultTieFormat) =>
-        OrDefaultOneLeg(roundTieFormat ?? stageDefaultTieFormat);
-
-    /// <summary>
-    /// Returns whether a level score can always be decided to Winner/Loser under this format.
-    /// </summary>
-    /// <remarks>
-    /// Extra time alone is not decisive (a draw can remain after ET). A configured
-    /// <see cref="PenaltyShootoutRule"/> is the always-decisive draw resolution.
-    /// Aligns with <c>FixtureOutcomeResolver</c> after ExtraTimeRule is honored.
-    /// </remarks>
-    public bool CanAlwaysDecideDraw() =>
-        PenaltyShootoutRule is not null;
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="TieFormat"/> class.
     /// </summary>
     /// <param name="numberOfLegs">Number of legs (1 or 2).</param>
     /// <param name="aggregateScoring">Whether leg scores are aggregated.</param>
-    /// <param name="awayGoalsRule">Away-goals rule when enabled; <see langword="null"/> when disabled.</param>
-    /// <param name="extraTimeRule">Extra time to resolve the tie when enabled; <see langword="null"/> when disabled.</param>
-    /// <param name="penaltyShootoutRule">Penalty shootout to resolve the tie when enabled; <see langword="null"/> when disabled.</param>
+    /// <param name="awayGoalsRule">Away-goals rule when enabled; <see langword="null" /> when disabled.</param>
+    /// <param name="extraTimeRule">Extra time to resolve the tie when enabled; <see langword="null" /> when disabled.</param>
+    /// <param name="penaltyShootoutRule">
+    /// Penalty shootout to resolve the tie when enabled; <see langword="null" /> when
+    /// disabled.
+    /// </param>
     public TieFormat(
         int numberOfLegs,
         bool aggregateScoring,
@@ -97,8 +64,6 @@ public sealed record TieFormat
                 throw new DomainException(
                     "Two-legged ties require aggregate scoring in V1.",
                     RulesErrorCodes.TieFormatInvalid);
-            default:
-                break;
         }
 
         if (awayGoalsRule is not null && (numberOfLegs != TwoLegs || !aggregateScoring))
@@ -116,6 +81,11 @@ public sealed record TieFormat
     }
 
     /// <summary>
+    /// Gets the effective format when a Round omits TieFormat: one leg, no aggregate.
+    /// </summary>
+    public static TieFormat DefaultOneLeg { get; } = new(SingleLeg, false);
+
+    /// <summary>
     /// Gets the number of legs (1 or 2).
     /// </summary>
     public int NumberOfLegs { get; }
@@ -126,19 +96,50 @@ public sealed record TieFormat
     public bool AggregateScoring { get; }
 
     /// <summary>
-    /// Gets the away-goals rule when enabled; otherwise <see langword="null"/>.
+    /// Gets the away-goals rule when enabled; otherwise <see langword="null" />.
     /// </summary>
     public AwayGoalsRule? AwayGoalsRule { get; }
 
     /// <summary>
-    /// Gets the extra-time rule for resolving the tie when enabled; otherwise <see langword="null"/>.
+    /// Gets the extra-time rule for resolving the tie when enabled; otherwise <see langword="null" />.
     /// </summary>
     public ExtraTimeRule? ExtraTimeRule { get; }
 
     /// <summary>
-    /// Gets the penalty shootout rule for resolving the tie when enabled; otherwise <see langword="null"/>.
+    /// Gets the penalty shootout rule for resolving the tie when enabled; otherwise <see langword="null" />.
     /// </summary>
     public PenaltyShootoutRule? PenaltyShootoutRule { get; }
+
+    /// <summary>
+    /// Returns <paramref name="tieFormat" /> when set; otherwise <see cref="DefaultOneLeg"/>.
+    /// </summary>
+    /// <param name="tieFormat">Stored format only; not for living inheritance from a stage default.</param>
+    /// <returns>The effective tie format for leg count and outcome resolution.</returns>
+    public static TieFormat OrDefaultOneLeg(TieFormat? tieFormat) =>
+        tieFormat ?? DefaultOneLeg;
+
+    /// <summary>
+    /// Resolves the effective TieFormat for a round using living inheritance
+    /// (round stored value, else stage default, else <see cref="DefaultOneLeg"/>).
+    /// </summary>
+    /// <param name="roundTieFormat">Stored round TieFormat, or <see langword="null" /> when inheriting.</param>
+    /// <param name="stageDefaultTieFormat">Stage regulation default, or <see langword="null" /> when unset.</param>
+    /// <returns>The effective tie format for materialize, prepare, progression, and gauges.</returns>
+    public static TieFormat ResolveEffective(
+        TieFormat? roundTieFormat,
+        TieFormat? stageDefaultTieFormat) =>
+        OrDefaultOneLeg(roundTieFormat ?? stageDefaultTieFormat);
+
+    /// <summary>
+    /// Returns whether a level score can always be decided to Winner/Loser under this format.
+    /// </summary>
+    /// <remarks>
+    /// Extra time alone is not decisive (a draw can remain after ET). A configured
+    /// <see cref="PenaltyShootoutRule"/> is the always-decisive draw resolution.
+    /// Aligns with <c>FixtureOutcomeResolver</c> after ExtraTimeRule is honored.
+    /// </remarks>
+    public bool CanAlwaysDecideDraw() =>
+        PenaltyShootoutRule is not null;
 
     /// <summary>
     /// Returns an independent copy (new nested marker instances when present).

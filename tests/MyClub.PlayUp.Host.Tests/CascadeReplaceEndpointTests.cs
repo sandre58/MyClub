@@ -294,14 +294,14 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         if (downstream != DownstreamMatch.None)
         {
             var gamma = competition.AddEntry(TeamId.New(), "Gamma", _clock);
-            var round = terminal.AddRound("Final", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+            var round = terminal.AddRound("Final", new TieFormat(TieFormat.SingleLeg, false), _clock);
             terminal.AddSlot("Finalist");
             terminal.ReplaceBracketPairs([new BracketPair("P1", "Champ", "Finalist")]);
             var addFixture = terminal.AddFixture(round.Id, _clock, "Champ", "Finalist", "P1");
             terminal.AddResolvedPopulationEntry(gamma.Id, _clock);
             terminal.AssignEntryToSlot("Finalist", gamma.Id, [terminal]);
             final = Match.Create(competition.Id, terminal.Id, home.Id, gamma.Id, _clock);
-            terminal.AttachMatch(addFixture.Id, final.Id, legIndex: 1, _clock);
+            terminal.AttachMatch(addFixture.Id, final.Id, 1, _clock);
             if (downstream == DownstreamMatch.Live)
             {
                 final.Start(_clock);
@@ -310,7 +310,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             {
                 final.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
                 var scorer = MemberId.New();
-                final.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock, jerseyNumber: 9);
+                final.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock, 9);
                 final.RecordGoal(scorer, Side.Home, _clock);
             }
         }

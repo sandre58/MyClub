@@ -15,14 +15,8 @@ public static class CupBracketPairSelection
     public static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.CupShape is null)
-        {
-            return [];
-        }
-
-        return
-        [
-            .. stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == 1)
-        ];
+        return stage.CupShape is null
+            ? []
+            : [.. stage.BracketPairs.Where(pair => pair is { IsThirdPlace: false, RoundNumber: 1 })];
     }
 }

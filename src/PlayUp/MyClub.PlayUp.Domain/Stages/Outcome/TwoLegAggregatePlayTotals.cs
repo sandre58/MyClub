@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Matches;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
@@ -42,8 +41,8 @@ public static class TwoLegAggregatePlayTotals
                 continue;
             }
 
-            AddGoals(home, score.HomeGoals, isAway: false, entryA, entryB, ref totalA, ref totalB, ref awayA, ref awayB);
-            AddGoals(away, score.AwayGoals, isAway: true, entryA, entryB, ref totalA, ref totalB, ref awayA, ref awayB);
+            AddGoals(home, score.HomeGoals, false, entryA, entryB, ref totalA, ref totalB, ref awayA, ref awayB);
+            AddGoals(away, score.AwayGoals, true, entryA, entryB, ref totalA, ref totalB, ref awayA, ref awayB);
             countedLegs++;
         }
 

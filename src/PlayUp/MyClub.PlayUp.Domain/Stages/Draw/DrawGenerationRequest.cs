@@ -11,7 +11,8 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Flat input contract for <see cref="DrawResolutionGenerator"/> (never the Draw aggregate).
-/// Slot: Required = feasibility. Group: pots + per-group capacities + FixedGroups; Required feasibility only (no soft).
+/// Slot: Required = feasibility. Group: pots + per-group capacities + FixedGroups; Required feasibility only (no
+/// soft).
 /// Incomplete maps / structural incoherence → Invalid regardless of enforcement.
 /// </summary>
 public sealed class DrawGenerationRequest

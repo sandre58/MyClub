@@ -27,12 +27,12 @@ public sealed class CompetitionFlowAnalyzerTests
         var a = Stage.Create(
             competition.Id,
             new StageName("A"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var b = Stage.Create(
             competition.Id,
             new StageName("B"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(a.Id, _clock);
         competition.AddStage(b.Id, _clock);
@@ -76,12 +76,12 @@ public sealed class CompetitionFlowAnalyzerTests
         var root = Stage.Create(
             competition.Id,
             new StageName("Root"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var leaf = Stage.Create(
             competition.Id,
             new StageName("Leaf"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(root.Id, _clock);
         competition.AddStage(leaf.Id, _clock);
@@ -104,17 +104,17 @@ public sealed class CompetitionFlowAnalyzerTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Groups"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var destA = Stage.Create(
             competition.Id,
             new StageName("DestA"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         var destB = Stage.Create(
             competition.Id,
             new StageName("DestB"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(destA.Id, _clock);
@@ -153,7 +153,7 @@ public sealed class CompetitionFlowAnalyzerTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         stage.AddRound("QF", _clock);
@@ -182,12 +182,12 @@ public sealed class CompetitionFlowAnalyzerTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Groups"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var dest = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(dest.Id, _clock);
@@ -218,12 +218,12 @@ public sealed class CompetitionFlowAnalyzerTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var dest = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(dest.Id, _clock);
@@ -259,12 +259,12 @@ public sealed class CompetitionFlowAnalyzerTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var dest = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(dest.Id, _clock);
@@ -277,12 +277,12 @@ public sealed class CompetitionFlowAnalyzerTests
             [
                 new QualificationPath(
                     1,
-                    QualificationSource.AcrossGroups(position: 4),
+                    QualificationSource.AcrossGroups(4),
                     new QualificationSelection(SelectionMode.Top, 2),
                     QualificationDestination.ForPopulation(dest.Id))
             ]),
             _clock);
-        source.SetGroupCapacity(source.Groups[1].Id, 3, pendingInboundFeeds: 0);
+        source.SetGroupCapacity(source.Groups[1].Id, 3, 0);
 
         var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest]);
 
@@ -297,12 +297,12 @@ public sealed class CompetitionFlowAnalyzerTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var dest = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(dest.Id, _clock);
@@ -326,13 +326,14 @@ public sealed class CompetitionFlowAnalyzerTests
             ]),
             _clock);
 
-        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest], activeEntryCount: 2);
+        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest], 2);
 
         capacity.Should().Contain(d =>
             d.Code == CompetitionFlowAnalyzer.SourcePopulationShortfall && d.StageId == source.Id.Value);
         capacity.Should().NotContain(d =>
             d.Code == CompetitionFlowAnalyzer.OverExtraction && d.StageId == source.Id.Value);
-        CompetitionFlowAnalyzer.IsPrepareGateIssue(CompetitionFlowAnalyzer.SourcePopulationShortfall).Should().BeFalse();
+        CompetitionFlowAnalyzer.IsPrepareGateIssue(CompetitionFlowAnalyzer.SourcePopulationShortfall).Should()
+            .BeFalse();
     }
 
     [Fact]
@@ -342,7 +343,7 @@ public sealed class CompetitionFlowAnalyzerTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Final"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         stage.AddRound("F", _clock);
@@ -352,7 +353,7 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1)
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
 
@@ -377,7 +378,7 @@ public sealed class CompetitionFlowAnalyzerTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Petite finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         stage.AddRound("B", _clock);
@@ -387,8 +388,8 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Winner, rank: 3),
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Loser, rank: 4)
+                new PlacementAwardPath("BRONZE", ProgressionOutcome.Winner, 3),
+                new PlacementAwardPath("BRONZE", ProgressionOutcome.Loser, 4)
             ]),
             _clock);
 
@@ -404,7 +405,7 @@ public sealed class CompetitionFlowAnalyzerTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         stage.AddRound("F", _clock);
@@ -414,8 +415,8 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, rank: 2)
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
             ]),
             _clock);
 
@@ -433,7 +434,7 @@ public sealed class CompetitionFlowAnalyzerTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         stage.AddRound("QF", _clock);

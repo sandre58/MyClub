@@ -17,9 +17,9 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class AssignEntryToGroup
 {
     /// <summary>
-    /// Places <paramref name="entryId"/> in <paramref name="groupId"/> when allowed by population and draw seals.
-    /// <paramref name="competitionStages"/> supplies the qualification and progression paths that reserve group places.
-    /// When omitted, only <paramref name="stage"/> is considered.
+    /// Places <paramref name="entryId" /> in <paramref name="groupId" /> when allowed by population and draw seals.
+    /// <paramref name="competitionStages" /> supplies the qualification and progression paths that reserve group places.
+    /// When omitted, only <paramref name="stage" /> is considered.
     /// </summary>
     public static void Execute(
         Stage stage,

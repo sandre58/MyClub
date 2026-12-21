@@ -82,7 +82,7 @@ public sealed class ProgressionRulesPathDiffTests
     {
         var before = CreateRules(("P1", ProgressionOutcome.Winner, StageId.New()));
 
-        var diff = ProgressionRulesPathDiff.Compare(before, afterRules: null);
+        var diff = ProgressionRulesPathDiff.Compare(before, null);
 
         diff.Touched.Should().HaveCount(1);
         diff.Removed.Should().HaveCount(1);

@@ -340,7 +340,7 @@ public sealed class StageDrawDisplayTests
     {
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Default);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
         GenerateDrawResolution.Execute(
             stage,
             draw.Id,

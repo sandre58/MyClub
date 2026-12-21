@@ -49,7 +49,7 @@ internal static partial class HostListenExposureGuard
         IConfiguration configuration,
         IEnumerable<string> listenUrls) =>
         listenUrls.Any(IsNonLoopbackListenUrl)
-        && !configuration.GetValue(AllowNonLoopbackBindConfigKey, defaultValue: false);
+        && !configuration.GetValue(AllowNonLoopbackBindConfigKey, false);
 
     internal static void LogNonLoopbackListenUrls(ILogger logger, IEnumerable<string> listenUrls)
     {
@@ -89,16 +89,17 @@ internal static partial class HostListenExposureGuard
         EventId = 1,
         Level = LogLevel.Warning,
         Message = "Play'Up Host is listening on a non-loopback address ({ListenUrl}). "
-            + "Clients on other network interfaces may reach the anonymous Play'Up and Media APIs. "
-            + "This warning does not prove WAN reachability (firewall, NAT, and port forwarding are operator concerns). "
-            + "Review bind settings: dotnet run --urls, ASPNETCORE_URLS, or Properties/launchSettings.json applicationUrl. "
-            + "See docs/guides/host-exposure.md. ")]
+                  + "Clients on other network interfaces may reach the anonymous Play'Up and Media APIs. "
+                  + "This warning does not prove WAN reachability (firewall, NAT, and port forwarding are operator concerns). "
+                  + "Review bind settings: dotnet run --urls, ASPNETCORE_URLS, or Properties/launchSettings.json applicationUrl. "
+                  + "See docs/guides/host-exposure.md. ")]
     private static partial void LogDevelopmentNonLoopbackListenUrl(ILogger logger, string listenUrl);
 
     [LoggerMessage(
         EventId = 2,
         Level = LogLevel.Critical,
-        Message = "Play'Up Host refused to run in a non-Development environment with non-loopback listen URL ({ListenUrl}). "
+        Message =
+            "Play'Up Host refused to run in a non-Development environment with non-loopback listen URL ({ListenUrl}). "
             + "Trajectoire C requires loopback bind until authentication and TLS exist for remote access. "
             + "Use loopback URLs, or set PlayUp:Host:AllowNonLoopbackBind=true only with explicit operator acceptance of risk. "
             + "See docs/guides/host-exposure.md. ")]

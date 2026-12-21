@@ -17,7 +17,7 @@ public sealed class DefaultsBinding : IEquatable<DefaultsBinding>
     private DefaultsBinding(IEnumerable<HeritableRegulationPart> bound) => _bound = [.. bound];
 
     /// <summary>
-    /// All Match parts bound; Standing parts bound only when <paramref name="isClassifyingPhase"/> is true.
+    /// All Match parts bound; Standing parts bound only when <paramref name="isClassifyingPhase" /> is true.
     /// </summary>
     public static DefaultsBinding AllBound(bool isClassifyingPhase)
     {
@@ -29,13 +29,25 @@ public sealed class DefaultsBinding : IEquatable<DefaultsBinding>
             HeritableRegulationPart.AdministrativeResult
         ];
 
-        return !isClassifyingPhase ? new DefaultsBinding(match) : new DefaultsBinding([.. match, HeritableRegulationPart.Points, HeritableRegulationPart.RankingCriteria]);
+        return !isClassifyingPhase
+            ? new DefaultsBinding(match)
+            : new DefaultsBinding([.. match, HeritableRegulationPart.Points, HeritableRegulationPart.RankingCriteria]);
     }
 
     /// <summary>
     /// No parts follow Competition (migration backfill / fully specialized stage).
     /// </summary>
     public static DefaultsBinding AllUnbound() => new([]);
+
+    /// <summary>
+    /// Gets the bound parts (deterministic order for serialization).
+    /// </summary>
+    public IReadOnlyList<HeritableRegulationPart> BoundParts =>
+        [.. _bound.OrderBy(static p => (int)p)];
+
+    /// <inheritdoc />
+    public bool Equals(DefaultsBinding? other) =>
+        other is not null && _bound.SetEquals(other._bound);
 
     /// <summary>
     /// Gets whether the part still follows Competition defaults.
@@ -75,16 +87,6 @@ public sealed class DefaultsBinding : IEquatable<DefaultsBinding>
     /// Returns an independent copy.
     /// </summary>
     public DefaultsBinding Copy() => new(_bound);
-
-    /// <summary>
-    /// Gets the bound parts (deterministic order for serialization).
-    /// </summary>
-    public IReadOnlyList<HeritableRegulationPart> BoundParts =>
-        [.. _bound.OrderBy(static p => (int)p)];
-
-    /// <inheritdoc />
-    public bool Equals(DefaultsBinding? other) =>
-        other is not null && _bound.SetEquals(other._bound);
 
     /// <inheritdoc />
     public override bool Equals(object? obj) => obj is DefaultsBinding other && Equals(other);

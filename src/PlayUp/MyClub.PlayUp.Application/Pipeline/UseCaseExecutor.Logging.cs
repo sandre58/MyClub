@@ -33,7 +33,8 @@ public sealed partial class UseCaseExecutor
         EventId = 1004,
         Level = LogLevel.Information,
         Message = "Competition completed {CompetitionId} {CompletionMode}")]
-    private static partial void LogCompetitionCompleted(ILogger logger, Guid competitionId, CompletionMode completionMode);
+    private static partial void LogCompetitionCompleted(ILogger logger, Guid competitionId,
+        CompletionMode completionMode);
 
     [LoggerMessage(EventId = 1005, Level = LogLevel.Information, Message = "Competition archived {CompetitionId}")]
     private static partial void LogCompetitionArchived(ILogger logger, Guid competitionId);

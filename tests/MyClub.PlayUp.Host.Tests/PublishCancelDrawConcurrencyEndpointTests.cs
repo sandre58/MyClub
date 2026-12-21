@@ -50,7 +50,7 @@ public sealed class PublishCancelDrawConcurrencyEndpointTests(HostPostgresFixtur
 
                 cancelResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
                 publishResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
-                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(publishResponse))
+                (await HostProblemDetails.ReadCodeAsync(publishResponse))
                     .Should()
                     .Be(StageErrorCodes.DrawInvalidTransition);
 

@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ClearEntryFromGroup
 {
     /// <summary>
-    /// Clears <paramref name="entryId"/> from <paramref name="groupId"/> when allowed.
+    /// Clears <paramref name="entryId" /> from <paramref name="groupId" /> when allowed.
     /// </summary>
     public static void Execute(
         Stage stage,

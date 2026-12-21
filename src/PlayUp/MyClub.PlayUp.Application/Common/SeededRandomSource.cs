@@ -17,7 +17,10 @@ namespace MyClub.PlayUp.Application;
 /// Initializes a new instance of the <see cref="SeededRandomSource"/> class.
 /// </remarks>
 /// <param name="seed">Seed for reproducible sequences.</param>
-[SuppressMessage("Security", "CA5394:Do not use insecure randomness", Justification = "Non-cryptographic draw reproducibility.")]
+[SuppressMessage(
+    "Security",
+    "CA5394:Do not use insecure randomness",
+    Justification = "Non-cryptographic draw reproducibility.")]
 public sealed class SeededRandomSource(int seed) : IRandomSource
 {
     private readonly Random _random = new(seed);

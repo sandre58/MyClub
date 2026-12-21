@@ -60,7 +60,10 @@ public sealed class DeclaredMemberUseCaseTests
         var added = AddDeclaredMembers.Execute(
             competition,
             entry.Id,
-            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player), new DeclaredMemberSpec("Coach", DeclaredMemberRole.Staff)],
+            [
+                new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player),
+                new DeclaredMemberSpec("Coach", DeclaredMemberRole.Staff)
+            ],
             ids.Dequeue,
             _clock);
 
@@ -90,7 +93,10 @@ public sealed class DeclaredMemberUseCaseTests
         var act = () => AddDeclaredMembers.Execute(
             competition,
             entry.Id,
-            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player), new DeclaredMemberSpec("X", (DeclaredMemberRole)99)],
+            [
+                new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player),
+                new DeclaredMemberSpec("X", (DeclaredMemberRole)99)
+            ],
             MemberId.New,
             _clock);
 

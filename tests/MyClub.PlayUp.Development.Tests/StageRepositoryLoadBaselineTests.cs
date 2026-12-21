@@ -41,8 +41,8 @@ public sealed class StageRepositoryLoadBaselineTests(
                 [stageId],
                 new StageReadCapabilities(
                     StageLoadProfile.Structure,
-                    IncludeDraws: true,
-                    IncludeSlots: true)));
+                    true,
+                    true)));
         var fullReadSql = await MeasureAsync(stages =>
             stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full));
         var fullUpdateSql = await MeasureAsync(stages =>
@@ -78,17 +78,16 @@ public sealed class StageRepositoryLoadBaselineTests(
         var competitionId = await SeedCompetitionAsync("cup-qf-sf");
         var stageIds = await LoadStageIdsAsync(competitionId);
 
-        var multiSql = await MeasureAsync(async stages => _ = await stages.GetByIdsReadOnlyAsync(stageIds, StageLoadProfile.Full));
+        var multiSql = await MeasureAsync(async stages =>
+            _ = await stages.GetByIdsReadOnlyAsync(stageIds, StageLoadProfile.Full));
 
         WriteBlock(
             "cup-qf-sf — GetByIdsReadOnly(Full) for all competition stages",
-            new Dictionary<string, int>
-            {
-                ["GetByIdsReadOnly(Full), N=2"] = multiSql
-            });
+            new Dictionary<string, int> { ["GetByIdsReadOnly(Full), N=2"] = multiSql });
 
         multiSql.Should().BeGreaterThan(5);
-        multiSql.Should().BeLessThanOrEqualTo(18, "D2-B lot 2 batches hydration across stages (+1 group provenance include)");
+        multiSql.Should()
+            .BeLessThanOrEqualTo(18, "D2-B lot 2 batches hydration across stages (+1 group provenance include)");
     }
 
     [Fact]
@@ -101,10 +100,7 @@ public sealed class StageRepositoryLoadBaselineTests(
 
         WriteBlock(
             "cup-qf-sf — GetByIdsReadOnly(Attention StageCapabilities)",
-            new Dictionary<string, int>
-            {
-                ["Structure + Draws + Slots + Penalties"] = sql
-            });
+            new Dictionary<string, int> { ["Structure + Draws + Slots + Penalties"] = sql });
 
         sql.Should().BeGreaterThan(3);
     }

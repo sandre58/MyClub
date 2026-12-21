@@ -131,7 +131,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         var competitionId = CompetitionId.New();
         var source = Stage.Create(competitionId, new StageName("QF"), SampleRegulations.Standard(), _clock);
         var target = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("S1");
         source.AddSlot("S2");
         source.AddSlot("S3");
@@ -146,12 +146,12 @@ public sealed class SlotFeedSnapshotAssemblerTests
             source,
             [
                 new ProgressionIntentSpec(
-                    IntentId: null,
-                    Order: 1,
-                    RoundId: source.Rounds[0].Id,
-                    Outcome: ProgressionOutcome.Winner,
-                    DestinationStageId: target.Id,
-                    DestinationSlotKeys: ["SF1-A", "SF1-B"])
+                    null,
+                    1,
+                    source.Rounds[0].Id,
+                    ProgressionOutcome.Winner,
+                    target.Id,
+                    ["SF1-A", "SF1-B"])
             ],
             _clock,
             [source, target]);

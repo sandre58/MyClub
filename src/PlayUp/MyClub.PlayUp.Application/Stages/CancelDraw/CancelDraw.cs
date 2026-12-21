@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class CancelDraw
 {
     /// <summary>
-    /// Cancels the draw identified by <paramref name="drawId"/> on <paramref name="stage"/>.
+    /// Cancels the draw identified by <paramref name="drawId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
     /// <param name="drawId">Draw identity.</param>

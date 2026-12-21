@@ -22,7 +22,10 @@ internal sealed class QualificationConditionJsonConverter : JsonConverter<Qualif
     private const string MinimumPointsProperty = nameof(QualificationCondition.MinimumPoints);
 
     /// <inheritdoc />
-    public override QualificationCondition Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override QualificationCondition Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.StartObject)
         {

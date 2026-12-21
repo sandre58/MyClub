@@ -28,7 +28,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
     {
         BracketSize,
         TreeSingleRound,
-        TreeMultiRoundEntry,
+        TreeMultiRoundEntry
     }
 
     private static string[] DeferredPairSlotsForMatch(Stage stage, Match match) =>
@@ -145,8 +145,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         AssertLegOneSides(
             seed.DeferredMatch,
             fixture,
-            seed.Stage.FindSlot(fixture.SlotAKey!)!.EntryId,
-            seed.Stage.FindSlot(fixture.SlotBKey!)!.EntryId,
+            seed.Stage.FindSlot(fixture.SlotAKey)!.EntryId,
+            seed.Stage.FindSlot(fixture.SlotBKey)!.EntryId,
             seed.DeferredPairSlotKeys[0],
             seed.DeferredPairSlotKeys[1]);
         seed.DeferredMatch.ParticipantsResolved.Should().BeFalse();
@@ -156,22 +156,21 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
     [Fact]
     public void Clear_between_preview_and_confirm_invalidates_cascade_version_token()
     {
-        var seed = SeedPartiallyMaterializedEntryRound(CupShapeKind.BracketSize);
-        var matches = seed.AllMatches;
-        var vacant = seed.DeferredPairSlotKeys[0];
-        var entry = seed.DeferredPairEntries[0];
-        AssignEntryToSlot.Execute(seed.Stage, vacant, entry, null, [seed.Stage], _clock, matches);
+        var (stage, _, allMatches, deferredPairSlotKeys, iReadOnlyList) = SeedPartiallyMaterializedEntryRound(CupShapeKind.BracketSize);
+        var vacant = deferredPairSlotKeys[0];
+        var entry = iReadOnlyList[0];
+        AssignEntryToSlot.Execute(stage, vacant, entry, null, [stage], _clock, allMatches);
 
-        var token = CascadeReplaceVersion.Compute([seed.Stage], matches);
-        ClearSlotAssignment.Execute(seed.Stage, vacant, entry, _clock, matches).Should().BeTrue();
+        var token = CascadeReplaceVersion.Compute([stage], allMatches);
+        ClearSlotAssignment.Execute(stage, vacant, entry, _clock, allMatches).Should().BeTrue();
 
-        CascadeReplaceVersion.Compute([seed.Stage], matches).Should().NotBe(token);
+        CascadeReplaceVersion.Compute([stage], allMatches).Should().NotBe(token);
     }
 
     [Fact]
     public void Clear_refuses_when_match_is_live()
     {
-        var (stage, entryA, _, match) = SeedMaterializedCupPairWithDirectAssignment();
+        var (stage, entryA, match) = SeedMaterializedCupPairWithDirectAssignment();
         match.Start(_clock);
 
         var act = () => ClearSlotAssignment.Execute(stage, "S1", entryA, _clock, [match]);
@@ -184,7 +183,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
     [Fact]
     public void Clear_refuses_when_match_is_cancelled()
     {
-        var (stage, entryA, _, match) = SeedMaterializedCupPairWithDirectAssignment();
+        var (stage, entryA, match) = SeedMaterializedCupPairWithDirectAssignment();
         match.Cancel(_clock);
 
         var act = () => ClearSlotAssignment.Execute(stage, "S1", entryA, _clock, [match]);
@@ -283,26 +282,25 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
     [InlineData(CupShapeKind.TreeMultiRoundEntry)]
     public void Assign_refuses_when_deferred_match_is_cancelled(CupShapeKind shape)
     {
-        var seed = SeedPartiallyMaterializedEntryRound(shape);
-        var matches = seed.AllMatches;
-        seed.DeferredMatch.Cancel(_clock);
+        var (stage, deferredMatch, allMatches, deferredPairSlotKeys, iReadOnlyList) = SeedPartiallyMaterializedEntryRound(shape);
+        deferredMatch.Cancel(_clock);
 
-        var slot = seed.DeferredPairSlotKeys[0];
-        var entry = seed.DeferredPairEntries[0];
+        var slot = deferredPairSlotKeys[0];
+        var entry = iReadOnlyList[0];
         var act = () => AssignEntryToSlot.Execute(
-            seed.Stage,
+            stage,
             slot,
             entry,
             null,
-            [seed.Stage],
+            [stage],
             _clock,
-            matches);
+            allMatches);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
-        seed.Stage.FindSlot(slot)!.EntryId.Should().BeNull();
-        seed.DeferredMatch.HomeEntryId.Should().BeNull();
-        seed.DeferredMatch.AwayEntryId.Should().BeNull();
+        stage.FindSlot(slot)!.EntryId.Should().BeNull();
+        deferredMatch.HomeEntryId.Should().BeNull();
+        deferredMatch.AwayEntryId.Should().BeNull();
     }
 
     [Theory]
@@ -412,7 +410,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var placements = new[]
         {
             new SlotDrawPlacement(draw.EntryA, draw.SlotA),
-            new SlotDrawPlacement(draw.EntryB, draw.SlotB),
+            new SlotDrawPlacement(draw.EntryB, draw.SlotB)
         };
         draw.Stage.RecordDrawResolution(drawEntity.Id, DrawResolution.ResolvedSlots(placements), _clock);
         PublishDraw.Execute(draw.Stage, drawEntity.Id, _clock);
@@ -484,16 +482,14 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         IReadOnlyList<string> DeferredPairSlotKeys,
         IReadOnlyList<EntryId> DeferredPairEntries);
 
-    private PartialMaterializeSeed SeedPartiallyMaterializedEntryRound(CupShapeKind shape)
-    {
-        return shape switch
+    private PartialMaterializeSeed SeedPartiallyMaterializedEntryRound(CupShapeKind shape) =>
+        shape switch
         {
             CupShapeKind.BracketSize => SeedBracketSizeDeferred(),
             CupShapeKind.TreeSingleRound => SeedTreeDeferred(roundCount: 1),
             CupShapeKind.TreeMultiRoundEntry => SeedTreeDeferred(roundCount: 2),
-            _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
+            _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, null)
         };
-    }
 
     private PartialMaterializeSeed SeedBracketSizeDeferred()
     {
@@ -580,7 +576,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         }
     }
 
-    private (Stage Stage, EntryId EntryA, EntryId EntryB, Match Match) SeedMaterializedCupPairWithDirectAssignment()
+    private (Stage Stage, EntryId EntryA, Match Match) SeedMaterializedCupPairWithDirectAssignment()
     {
         var competition = CreateCompetition.Execute("Cup-sync-live", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Cup(4, "KO"), _clock);
@@ -606,7 +602,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             entryA.Id,
             [stage],
             MaterializedParticipantSnapshots.FromMatches([match]));
-        return (stage, entryA.Id, entryB.Id, match);
+        return (stage, entryA.Id, match);
     }
 
     private sealed record DeferredSemiSeed(

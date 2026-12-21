@@ -14,17 +14,15 @@ using Xunit;
 
 namespace MyClub.Media.Infrastructure.Tests;
 
-[SuppressMessage("Design", "CA1515:Consider making public types internal", Justification = "xUnit injects the collection fixture through a public test constructor.")]
+[SuppressMessage(
+    "Design",
+    "CA1515:Consider making public types internal",
+    Justification = "xUnit injects the collection fixture through a public test constructor.")]
 public sealed class MediaPostgresFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
-    private string? _storageRoot;
     private ServiceProvider? _provider;
-
-    public IServiceScope CreateScope() =>
-        _provider is null
-            ? throw new InvalidOperationException("Media PostgreSQL fixture is not initialized.")
-            : _provider.CreateScope();
+    private string? _storageRoot;
 
     public string StorageRoot =>
         _storageRoot ?? throw new InvalidOperationException("Media PostgreSQL fixture is not initialized.");
@@ -38,7 +36,7 @@ public sealed class MediaPostgresFixture : IAsyncLifetime
 
         var services = new ServiceCollection();
         services.AddMediaInfrastructure(_container.GetConnectionString(), _storageRoot);
-        _provider = services.BuildServiceProvider(validateScopes: true);
+        _provider = services.BuildServiceProvider(true);
 
         using var scope = _provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<MediaDbContext>();
@@ -56,7 +54,12 @@ public sealed class MediaPostgresFixture : IAsyncLifetime
 
         if (_storageRoot is not null && Directory.Exists(_storageRoot))
         {
-            Directory.Delete(_storageRoot, recursive: true);
+            Directory.Delete(_storageRoot, true);
         }
     }
+
+    public IServiceScope CreateScope() =>
+        _provider is null
+            ? throw new InvalidOperationException("Media PostgreSQL fixture is not initialized.")
+            : _provider.CreateScope();
 }

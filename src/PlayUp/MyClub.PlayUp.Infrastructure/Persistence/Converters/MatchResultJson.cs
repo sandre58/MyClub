@@ -21,7 +21,12 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 /// <c>SELECT id FROM matches WHERE result -&gt;&gt; 'ConfrontationTiePenaltyShootout' = 'true'</c>
 /// and correct or clear those results.
 /// To list flagged results that are ill-formed for rehydration (Played = 0):
-/// <c>SELECT id FROM matches WHERE result -&gt;&gt; 'ConfrontationTiePenaltyShootout' = 'true' AND (result -&gt;&gt; 'Type' IS DISTINCT FROM '0' OR result -&gt;&gt; 'PenaltyHomeGoals' IS NULL OR result -&gt;&gt; 'PenaltyAwayGoals' IS NULL OR (result -&gt;&gt; 'HomeGoals') = (result -&gt;&gt; 'AwayGoals'))</c>.
+/// <code>
+/// SELECT id FROM matches WHERE result -&gt;&gt; 'ConfrontationTiePenaltyShootout' = 'true' AND (result -&gt;&gt;
+/// 'Type' IS DISTINCT FROM '0' OR result -&gt;&gt; 'PenaltyHomeGoals' IS NULL OR result -&gt;&gt;
+/// 'PenaltyAwayGoals' IS NULL OR (result -&gt;&gt; 'HomeGoals') = (result -&gt;&gt; 'AwayGoals'))
+/// </code>
+/// .
 /// </remarks>
 internal static class MatchResultJson
 {
@@ -36,7 +41,7 @@ internal static class MatchResultJson
     internal static MatchResult Deserialize(string json)
     {
         var document = JsonSerializer.Deserialize<MatchResultDocument>(json, Options)
-            ?? throw new InvalidOperationException("MatchResult JSON is empty.");
+                       ?? throw new InvalidOperationException("MatchResult JSON is empty.");
         return document.ToDomain();
     }
 
