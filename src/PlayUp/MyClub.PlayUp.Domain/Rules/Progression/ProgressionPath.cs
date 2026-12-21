@@ -57,9 +57,4 @@ public sealed record ProgressionPath
     /// Gets the destination.
     /// </summary>
     public ProgressionDestination Destination { get; }
-
-    /// <summary>
-    /// Returns an independent copy (new nested value-object instances).
-    /// </summary>
-    public ProgressionPath Copy() => new(SourcePairKey, Outcome, Destination.Copy());
 }

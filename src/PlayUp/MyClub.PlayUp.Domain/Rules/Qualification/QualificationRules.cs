@@ -110,16 +110,6 @@ public sealed record QualificationRules
         && _intents.SequenceEqual(other._intents)
         && _paths.SequenceEqual(other._paths);
 
-    /// <summary>
-    /// Returns an independent copy.
-    /// </summary>
-    public QualificationRules Copy() =>
-        _intents.Length > 0
-            ? new QualificationRules(
-                [.. _intents.Select(i => i.Copy())],
-                [.. _paths.Select(p => p.Copy())])
-            : new QualificationRules([.. _paths.Select(p => p.Copy())]);
-
     /// <inheritdoc />
     public override int GetHashCode() =>
         _paths.Aggregate(_intents.Aggregate(0, HashCode.Combine), HashCode.Combine);

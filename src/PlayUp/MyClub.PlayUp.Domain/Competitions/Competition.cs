@@ -102,7 +102,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         ArgumentNullException.ThrowIfNull(regulation);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var competition = new Competition(id, name, regulation.Copy());
+        var competition = new Competition(id, name, regulation);
         competition.Raise(new CompetitionCreated(competition.Id, name.Value, clock));
         return competition;
     }
@@ -130,7 +130,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
 
         DemoteToDraftIfReady();
 
-        Regulation = regulation.Copy();
+        Regulation = regulation;
         Raise(new CompetitionRegulationReplaced(Id, clock));
     }
 

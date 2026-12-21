@@ -149,18 +149,6 @@ public sealed record ProgressionIntent
         return hash.ToHashCode();
     }
 
-    /// <summary>Returns a deep copy.</summary>
-    public ProgressionIntent Copy() =>
-        new(
-            Id,
-            Order,
-            RoundId,
-            Outcome,
-            DestinationStageId,
-            DestinationSlotKeys.Count == 0 ? null : DestinationSlotKeys,
-            DestinationGroupIds.Count == 0 ? null : DestinationGroupIds,
-            DestinationForm);
-
     private static string[] NormalizeDestinationSlotKeys(
         StageId destinationStageId,
         IReadOnlyList<string>? destinationSlotKeys)

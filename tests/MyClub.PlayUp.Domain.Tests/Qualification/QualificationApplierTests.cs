@@ -300,18 +300,6 @@ public sealed class QualificationApplierTests
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }
 
-    [Fact]
-    public void Path_Copy_preserves_condition()
-    {
-        var original = ConditionalPositionPath(3, 40);
-
-        var copy = original.Copy();
-
-        copy.Should().Be(original);
-        copy.Condition!.MinimumPoints.Should().Be(40);
-        ReferenceEquals(copy.Condition, original.Condition).Should().BeFalse();
-    }
-
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
         new(
         [

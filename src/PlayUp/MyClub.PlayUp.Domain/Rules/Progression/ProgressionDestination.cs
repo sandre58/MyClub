@@ -90,16 +90,6 @@ public sealed record ProgressionDestination
     public static ProgressionDestination ForGroup(StageId stageId, GroupId groupId) =>
         new(stageId, null, groupId);
 
-    /// <summary>Returns a copy of this destination.</summary>
-    public ProgressionDestination Copy() =>
-        TargetsPopulation
-            ? ForPopulation(StageId)
-            : TargetsForm
-                ? ForForm(StageId)
-                : TargetsGroup
-                    ? ForGroup(StageId, GroupId!.Value)
-                    : ForSlot(StageId, SlotKey!);
-
     private static string NormalizeSlotKey(string slotKey)
     {
         ArgumentNullException.ThrowIfNull(slotKey);

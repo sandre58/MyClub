@@ -20,7 +20,7 @@ public sealed class ProgressionRulesPathDiffTests
             ("P1", ProgressionOutcome.Winner, StageId.New()),
             ("P2", ProgressionOutcome.Winner, StageId.New()));
 
-        var diff = ProgressionRulesPathDiff.Compare(rules, rules.Copy());
+        var diff = ProgressionRulesPathDiff.Compare(rules, rules);
 
         diff.Touched.Should().BeEmpty();
         diff.Added.Should().BeEmpty();

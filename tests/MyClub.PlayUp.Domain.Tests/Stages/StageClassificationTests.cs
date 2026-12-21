@@ -25,7 +25,6 @@ public sealed class StageClassificationTests
         var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation);
 
         stageRegulation.StandingRules.Should().Be(competitionRegulation.StandingRules);
-        ReferenceEquals(stageRegulation.StandingRules, competitionRegulation.StandingRules).Should().BeFalse();
     }
 
     [Fact]

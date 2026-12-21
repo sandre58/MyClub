@@ -72,17 +72,6 @@ public sealed record DrawRules
         && Equals(PotRules, other.PotRules)
         && _constraints.SequenceEqual(other._constraints);
 
-    /// <summary>
-    /// Returns an independent copy (new nested value-object instances).
-    /// </summary>
-    /// <returns>A deep copy of these draw rules.</returns>
-    public DrawRules Copy() =>
-        new(
-            Mode,
-            SeedingRules is null ? null : new SeedingRules(SeedingRules.NumberOfSeeds),
-            PotRules is null ? null : new PotRules(PotRules.NumberOfPots),
-            [.. _constraints.Select(c => c.Copy())]);
-
     /// <inheritdoc />
     public override int GetHashCode()
     {

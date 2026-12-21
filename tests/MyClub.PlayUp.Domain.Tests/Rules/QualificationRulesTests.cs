@@ -118,22 +118,6 @@ public sealed class QualificationRulesTests
     }
 
     [Fact]
-    public void Path_Copy_preserves_across_groups_position()
-    {
-        var original = new QualificationPath(
-            1,
-            QualificationSource.AcrossGroups(3),
-            new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(StageId.New()));
-
-        var copy = original.Copy();
-
-        copy.Should().Be(original);
-        copy.Source.AcrossGroupsPosition.Should().Be(3);
-        ReferenceEquals(copy.Source, original.Source).Should().BeFalse();
-    }
-
-    [Fact]
     public void Equality_is_structural()
     {
         // Arrange
@@ -143,7 +127,7 @@ public sealed class QualificationRulesTests
         // Act
         var left = new QualificationRules([createPath()]);
         var right = QualificationRules.FromPersisted(
-            [.. left.Intents.Select(intent => intent.Copy())],
+            [.. left.Intents],
             [createPath()]);
 
         // Assert
@@ -265,29 +249,6 @@ public sealed class QualificationRulesTests
 
         // Assert
         stage.Regulation.QualificationRules.Should().Be(qualification);
-        ReferenceEquals(stage.Regulation.QualificationRules, qualification).Should().BeFalse();
-    }
-
-    [Fact]
-    public void Copy_creates_independent_path_instances()
-    {
-        // Arrange
-        var original = new QualificationRules(
-        [
-            new QualificationPath(
-                1,
-                QualificationSource.Overall(),
-                new QualificationSelection(SelectionMode.Bottom, 4),
-                QualificationDestination.ForPopulation(StageId.New()))
-        ]);
-
-        // Act
-        var copy = original.Copy();
-
-        // Assert
-        copy.Should().Be(original);
-        ReferenceEquals(copy.Paths[0], original.Paths[0]).Should().BeFalse();
-        ReferenceEquals(copy.Paths[0].Destination, original.Paths[0].Destination).Should().BeFalse();
     }
 
     [Fact]
@@ -380,42 +341,6 @@ public sealed class QualificationRulesTests
         // Assert
         renamed.Paths.Should().Equal(original.Paths);
         renamed.Should().NotBe(original);
-    }
-
-    [Fact]
-    public void Copy_equals_original_when_intents_carry_destination_lists()
-    {
-        // Arrange
-        var destinationStageId = StageId.New();
-        var groupStageId = StageId.New();
-        var rules = QualificationRules.FromIntents(
-            [
-                new QualificationIntent(
-                    IntentId.New(),
-                    1,
-                    QualificationIntentSourceKind.Overall,
-                    1,
-                    2,
-                    destinationStageId,
-                    destinationSlotKeys: ["SF1-A", "SF2-A"]),
-                new QualificationIntent(
-                    IntentId.New(),
-                    2,
-                    QualificationIntentSourceKind.Overall,
-                    3,
-                    4,
-                    groupStageId,
-                    destinationGroupIds: [GroupId.New(), GroupId.New()])
-            ],
-            []);
-
-        // Act
-        var copy = rules.Copy();
-
-        // Assert
-        copy.Should().Be(rules);
-        copy.GetHashCode().Should().Be(rules.GetHashCode());
-        ReferenceEquals(copy.Intents[0].DestinationSlotKeys, rules.Intents[0].DestinationSlotKeys).Should().BeFalse();
     }
 
     [Fact]

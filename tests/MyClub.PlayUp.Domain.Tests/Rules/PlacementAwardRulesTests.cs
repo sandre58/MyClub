@@ -83,20 +83,6 @@ public sealed class PlacementAwardRulesTests
     }
 
     [Fact]
-    public void Copy_is_independent()
-    {
-        var rules = new PlacementAwardRules(
-        [
-            new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
-        ]);
-
-        var copy = rules.Copy();
-
-        copy.Should().Be(rules);
-        ReferenceEquals(copy.Paths[0], rules.Paths[0]).Should().BeFalse();
-    }
-
-    [Fact]
     public void StageRegulation_can_carry_optional_placement_award_rules()
     {
         var awards = new PlacementAwardRules(
@@ -109,7 +95,6 @@ public sealed class PlacementAwardRulesTests
         var withAwards = baseReg.WithPlacementAwardRules(awards);
 
         withAwards.PlacementAwardRules.Should().Be(awards);
-        ReferenceEquals(withAwards.PlacementAwardRules, awards).Should().BeFalse();
         baseReg.PlacementAwardRules.Should().BeNull();
         withAwards.ProgressionRules.Should().BeNull();
     }

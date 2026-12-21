@@ -61,12 +61,6 @@ public sealed record PlacementAwardRules
     public bool Equals(PlacementAwardRules? other) =>
         other is not null && _paths.SequenceEqual(other._paths);
 
-    /// <summary>
-    /// Returns a deep copy.
-    /// </summary>
-    public PlacementAwardRules Copy() =>
-        new([.. _paths.Select(p => p.Copy())]);
-
     /// <inheritdoc />
     public override int GetHashCode()
     {

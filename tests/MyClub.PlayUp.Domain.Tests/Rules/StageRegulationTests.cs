@@ -28,22 +28,6 @@ public sealed class StageRegulationTests
     }
 
     [Fact]
-    public void MaterializeFrom_uses_independent_nested_instances()
-    {
-        // Arrange
-        var competitionRegulation = SampleRegulations.Standard();
-
-        // Act
-        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation);
-
-        // Assert
-        ReferenceEquals(stageRegulation.MatchRules, competitionRegulation.MatchRules).Should().BeFalse();
-        ReferenceEquals(stageRegulation.StandingRules, competitionRegulation.StandingRules).Should().BeFalse();
-        ReferenceEquals(stageRegulation.MatchRules.Duration, competitionRegulation.MatchRules.Duration)
-            .Should().BeFalse();
-    }
-
-    [Fact]
     public void MaterializeFrom_non_classifying_omits_standing()
     {
         var competitionRegulation = SampleRegulations.Standard();

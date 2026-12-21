@@ -133,7 +133,7 @@ public static class ProgressionPathExpander
         {
             var destination = ProgressionDestination.ForPopulation(intent.DestinationStageId);
             return sourceKeys.Select(key =>
-                new ProgressionPath(key, intent.Outcome, destination.Copy()));
+                new ProgressionPath(key, intent.Outcome, destination));
         }
 
         if (!intent.TargetsForm)
@@ -162,7 +162,7 @@ public static class ProgressionPathExpander
         {
             var destination = ProgressionDestination.ForForm(intent.DestinationStageId);
             return sourceKeys.Select(key =>
-                new ProgressionPath(key, intent.Outcome, destination.Copy()));
+                new ProgressionPath(key, intent.Outcome, destination));
         }
     }
 }

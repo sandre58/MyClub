@@ -225,22 +225,6 @@ public sealed record QualificationIntent
         return hash.ToHashCode();
     }
 
-    /// <summary>Returns a deep copy.</summary>
-    public QualificationIntent Copy() =>
-        new(
-            Id,
-            Order,
-            SourceKind,
-            PositionFrom,
-            PositionTo,
-            DestinationStageId,
-            GroupId,
-            AcrossGroupsPosition,
-            Condition is null ? null : QualificationCondition.PointsAtLeast(Condition.MinimumPoints),
-            DestinationSlotKeys.Count == 0 ? null : DestinationSlotKeys,
-            DestinationGroupIds.Count == 0 ? null : DestinationGroupIds,
-            DestinationForm);
-
     private static string[] NormalizeDestinationSlotKeys(
         StageId destinationStageId,
         IReadOnlyList<string>? destinationSlotKeys)

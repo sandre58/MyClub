@@ -147,7 +147,7 @@ public sealed class StageTieFormatReadyMutabilityTests
         var (competition, stage, round, stageMatches) = CreateReadyCupWithMatches();
         var noEffect = new TieFormat(TieFormat.SingleLeg, false);
         var realChange = new TieFormat(TieFormat.TwoLegs, true);
-        var defaultBefore = stage.Regulation.TieFormat?.Copy();
+        var defaultBefore = stage.Regulation.TieFormat;
         var roundTieBefore = round.TieFormat;
 
         AssertFrozen(

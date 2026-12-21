@@ -26,10 +26,10 @@ public sealed class DefaultsBindingJsonConverter : ValueConverter<DefaultsBindin
     }
 
     /// <summary>
-    /// Gets the comparer using Domain equality and <see cref="DefaultsBinding.Copy"/>.
+    /// Gets the comparer using Domain equality; immutable instances serve as their own snapshots.
     /// </summary>
     public static ValueComparer<DefaultsBinding> Comparer { get; } = new(
         static (left, right) => left == null ? right == null : left.Equals(right),
         static binding => binding.GetHashCode(),
-        static binding => binding.Copy());
+        static binding => binding);
 }

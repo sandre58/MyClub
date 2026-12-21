@@ -19,7 +19,7 @@ public sealed class RegulationIntegrationTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 7, 10, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void Competition_create_and_replace_preserves_independent_regulation()
+    public void Competition_create_and_replace_applies_regulation()
     {
         // Arrange
         var regulation = SampleRegulations.Standard();
@@ -27,7 +27,6 @@ public sealed class RegulationIntegrationTests
 
         // Assert create
         competition.Regulation.Should().Be(regulation);
-        ReferenceEquals(competition.Regulation, regulation).Should().BeFalse();
         competition.Regulation.EntryRules.Should().NotBeNull();
         competition.Regulation.MatchRules.Should().NotBeNull();
         competition.Regulation.StandingRules.Should().NotBeNull();
@@ -41,7 +40,6 @@ public sealed class RegulationIntegrationTests
 
         // Assert
         competition.Regulation.EntryRules.MinimumTeams.Should().Be(4);
-        ReferenceEquals(competition.Regulation, replacement).Should().BeFalse();
     }
 
     [Fact]
@@ -66,7 +64,6 @@ public sealed class RegulationIntegrationTests
         stage.Regulation.DrawRules.Should().BeNull();
         stage.Regulation.QualificationRules.Should().BeNull();
         stage.Regulation.TieFormat.Should().BeNull();
-        ReferenceEquals(stage.Regulation.MatchRules, competition.Regulation.MatchRules).Should().BeFalse();
     }
 
     [Fact]

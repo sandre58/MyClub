@@ -180,26 +180,6 @@ public sealed class ProgressionRulesTests
     public void Path_has_no_order_property() => typeof(ProgressionPath).GetProperty("Order").Should().BeNull();
 
     [Fact]
-    public void Copy_is_independent()
-    {
-        // Arrange
-        var rules = new ProgressionRules(
-        [
-            new ProgressionPath("P1",
-                ProgressionOutcome.Winner,
-                new ProgressionDestination(StageId.New(), "Final-A"))
-        ]);
-
-        // Act
-        var copy = rules.Copy();
-
-        // Assert
-        copy.Should().Be(rules);
-        ReferenceEquals(copy.Paths[0], rules.Paths[0]).Should().BeFalse();
-        ReferenceEquals(copy.Paths[0].Destination, rules.Paths[0].Destination).Should().BeFalse();
-    }
-
-    [Fact]
     public void StageRegulation_can_carry_optional_progression_rules()
     {
         // Arrange
@@ -216,7 +196,6 @@ public sealed class ProgressionRulesTests
 
         // Assert
         withProgression.ProgressionRules.Should().Be(progression);
-        ReferenceEquals(withProgression.ProgressionRules, progression).Should().BeFalse();
         baseReg.ProgressionRules.Should().BeNull();
     }
 
@@ -334,40 +313,6 @@ public sealed class ProgressionRulesTests
         // Assert
         renamed.Paths.Should().Equal(original.Paths);
         renamed.Should().NotBe(original);
-    }
-
-    [Fact]
-    public void Copy_equals_original_when_intents_carry_destination_lists()
-    {
-        // Arrange
-        var stage = CreateCupWithTwoPairs();
-        var rules = ProgressionRules.FromIntents(
-            [
-                new ProgressionIntent(
-                    IntentId.New(),
-                    1,
-                    stage.Rounds[0].Id,
-                    ProgressionOutcome.Winner,
-                    StageId.New(),
-                    destinationSlotKeys: ["SF1-A", "SF1-B"]),
-                new ProgressionIntent(
-                    IntentId.New(),
-                    2,
-                    stage.Rounds[0].Id,
-                    ProgressionOutcome.Loser,
-                    StageId.New(),
-                    destinationGroupIds: [GroupId.New(), GroupId.New()])
-            ],
-            stage.Rounds,
-            stage.BracketPairs);
-
-        // Act
-        var copy = rules.Copy();
-
-        // Assert
-        copy.Should().Be(rules);
-        copy.GetHashCode().Should().Be(rules.GetHashCode());
-        ReferenceEquals(copy.Intents[0].DestinationSlotKeys, rules.Intents[0].DestinationSlotKeys).Should().BeFalse();
     }
 
     [Fact]
