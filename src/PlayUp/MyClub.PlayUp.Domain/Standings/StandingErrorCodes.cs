@@ -28,10 +28,6 @@ public static class StandingErrorCodes
     public const string MatchFilterInvalid = "Standing.MatchFilterInvalid";
 
     /// <summary>
-    /// Gets the code when standing rules are missing.
-    /// </summary>
-
-    /// <summary>
     /// Gets the code when a standing penalty snapshot is invalid.
     /// </summary>
     public const string PenaltyInvalid = "Standing.PenaltyInvalid";

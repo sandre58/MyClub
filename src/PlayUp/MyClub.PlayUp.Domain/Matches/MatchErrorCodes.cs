@@ -52,10 +52,6 @@ public static class MatchErrorCodes
     public const string InvalidResult = "Match.InvalidResult";
 
     /// <summary>
-    /// Gets the code when extra time or a penalty shootout is entered on a non-final confrontation leg.
-    /// </summary>
-
-    /// <summary>
     /// Gets the code when a result is already recorded (Finished).
     /// </summary>
     public const string ResultAlreadyRecorded = "Match.ResultAlreadyRecorded";
