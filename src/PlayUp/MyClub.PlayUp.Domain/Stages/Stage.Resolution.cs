@@ -61,7 +61,7 @@ public sealed partial class Stage
                 StageErrorCodes.SlotReferenced);
         }
 
-        if (IsSlotReferencedByLocalProgression(key)
+        if (IsSlotFedByLocalProgression(key)
             || IsSlotReferencedByFixture(key)
             || IsSlotReferencedByBracketPair(key)
             || IsSlotReferencedByInboundProgression(key, competitionStages))
@@ -464,7 +464,7 @@ public sealed partial class Stage
                 StageErrorCodes.EntryNotInPopulation);
         }
 
-        if (IsSlotFedByLocalProgression(key) || IsSlotFedByInboundProgression(key, competitionStages))
+        if (IsSlotFedByLocalProgression(key) || IsSlotReferencedByInboundProgression(key, competitionStages))
         {
             throw new DomainException(
                 $"Slot '{key}' already has a declarative progression feed.",
