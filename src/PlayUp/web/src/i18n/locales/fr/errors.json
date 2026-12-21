@@ -146,6 +146,8 @@
     "DuplicateMember": "Ce joueur figure déjà dans l’effectif.",
     "DuplicateStage": "Cette phase est déjà rattachée.",
     "DuplicateTeam": "Cette équipe est déjà inscrite.",
+    "EntryCapacityExceeded": "Capacité d’inscriptions dépassée.",
+    "EntryMaxBelowOccupying": "Impossible d’abaisser le maximum sous le nombre d’équipes inscrites.",
     "EntryMinimumNotReached": "La compétition doit compter davantage d’équipes actives avant d’être préparée.",
     "EntryNotFound": "Participant introuvable.",
     "InvalidDisplayName": "Le nom affiché est invalide.",

@@ -49,6 +49,23 @@ public sealed class CompetitionTeamLimitsTests
     }
 
     [Fact]
+    public void AddEntry_when_Running_and_at_capacity_refuses_with_InvalidTransition()
+    {
+        var competition = CreateCompetition(maximumTeams: 2);
+        competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "B", _clock);
+        competition.AddStage(StageId.New(), _clock);
+        competition.Prepare(_clock);
+        competition.Start(_clock);
+
+        var act = () => competition.AddEntry(TeamId.New(), "C", _clock);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(CompetitionErrorCodes.InvalidTransition);
+        competition.Entries.Should().HaveCount(2);
+    }
+
+    [Fact]
     public void AddEntry_refuses_entry_beyond_maximum_teams_with_explicit_entry_id()
     {
         var competition = CreateCompetition(maximumTeams: 1);

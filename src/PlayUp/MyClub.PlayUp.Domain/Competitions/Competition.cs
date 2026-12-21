@@ -118,6 +118,8 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         ArgumentNullException.ThrowIfNull(regulation);
         ArgumentNullException.ThrowIfNull(clock);
 
+        EnsureDraftOrReady();
+
         var occupying = _entries.Count;
         if (regulation.EntryRules.MaximumTeams < occupying)
         {
@@ -126,7 +128,6 @@ public sealed class Competition : AggregateRoot<CompetitionId>
                 CompetitionErrorCodes.EntryMaxBelowOccupying);
         }
 
-        EnsureDraftOrReady();
         DemoteToDraftIfReady();
 
         Regulation = regulation.Copy();
@@ -253,6 +254,9 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     {
         ArgumentNullException.ThrowIfNull(clock);
 
+        EnsureDraftOrReady();
+        DemoteToDraftIfReady();
+
         var maximumTeams = Regulation.EntryRules.MaximumTeams;
         if (_entries.Count >= maximumTeams)
         {
@@ -260,9 +264,6 @@ public sealed class Competition : AggregateRoot<CompetitionId>
                 $"Competition already has the maximum of {maximumTeams} occupying entries.",
                 CompetitionErrorCodes.EntryCapacityExceeded);
         }
-
-        EnsureDraftOrReady();
-        DemoteToDraftIfReady();
 
         if (ContainsTeam(teamId))
         {
