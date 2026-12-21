@@ -6,7 +6,7 @@
 .ds-alert,
 .ds-notice {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-12);
   margin: 0;
   padding: var(--space-12) var(--space-16);
@@ -22,7 +22,7 @@
 .ds-notice__icon {
   display: inline-flex;
   flex: none;
-  margin-top: 0.1em;
+  align-self: center;
   color: var(--ds-alert-tone, var(--color-text-secondary));
 }
 

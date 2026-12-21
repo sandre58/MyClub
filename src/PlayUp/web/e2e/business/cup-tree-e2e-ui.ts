@@ -158,18 +158,21 @@ export async function openAddPhaseDialog(
   return;
 }
 
+/** Picks a quick tile by first-round confrontation count (wire field); UI shows team count. */
 export async function selectConfrontationTile(
   page: Page,
   confrontations: number,
 ): Promise<void> {
+  const teams = confrontations * 2;
   const dialog = page.getByRole('dialog');
   await dialog
     .getByRole('radio', {
-      name: new RegExp(`${confrontations} · ${confrontations * 2} équipes`),
+      name: new RegExp(`${teams} · ${confrontations} confrontations`),
     })
     .click();
 }
 
+/** Custom first round; `confrontations` is the API value (teams = 2×). */
 export async function selectCustomConfrontations(
   page: Page,
   confrontations: number,
@@ -177,8 +180,17 @@ export async function selectCustomConfrontations(
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('radio', { name: 'Personnalisé' }).click();
   const input = dialog.locator('.structure-cup-shape__custom-option input');
-  await input.fill(String(confrontations));
+  await input.fill(String(confrontations * 2));
   await input.blur();
+}
+
+export async function expectCupMiniSchematicInDialog(
+  page: Page,
+): Promise<void> {
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog.getByRole('img', { name: 'Aperçu du tableau par tours' }),
+  ).toBeVisible();
 }
 
 export async function selectRoundCountTile(
