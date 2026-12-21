@@ -42,11 +42,16 @@ public sealed class GenerateScheduleLimitsTests
         reasons.Should().BeEmpty();
     }
 
+    public static TheoryData<int, int, int> OutOfRangeScheduleLimitInputs => new()
+    {
+        { 4, 90, 7 },
+        { 5, 0, 7 },
+        { 5, 1441, 7 },
+        { 60, 90, 367 },
+    };
+
     [Theory]
-    [InlineData(4, 90, 7)]
-    [InlineData(5, 0, 7)]
-    [InlineData(5, 1441, 7)]
-    [InlineData(60, 90, 367)]
+    [MemberData(nameof(OutOfRangeScheduleLimitInputs))]
     public void Out_of_range_inputs_are_rejected(int granularityMinutes, int matchDurationMinutes, int horizonDays)
     {
         var reasons = ScheduleGenerationLimits.Check(

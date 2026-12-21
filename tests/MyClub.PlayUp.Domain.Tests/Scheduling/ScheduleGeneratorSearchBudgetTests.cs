@@ -144,9 +144,10 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         result.IsInvalidRequest.Should().BeTrue();
     }
 
+    public static TheoryData<long> NonPositiveSearchBudgetSteps => new() { 0L, -1L };
+
     [Theory]
-    [InlineData(0)]
-    [InlineData(-1)]
+    [MemberData(nameof(NonPositiveSearchBudgetSteps))]
     public void Search_budget_rejects_non_positive_steps(long maxSteps)
     {
         var act = () => new SearchBudget(maxSteps);

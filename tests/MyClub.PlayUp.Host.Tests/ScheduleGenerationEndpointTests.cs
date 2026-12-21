@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
+using System.Text;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
@@ -41,10 +42,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 MatchDurationMinutes: 60));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var json = await response.Content.ReadAsStringAsync();
-        json.Should().Contain("\"outcome\":\"NoSolution\"");
-        var proposal = JsonSerializer.Deserialize<ScheduleProposalDto>(json, HostJson.Options);
-        proposal!.Outcome.Should().Be(SchedulingOutcome.NoSolution);
+        var proposal = await ReadScheduleProposalAsync(response, "\"outcome\":\"NoSolution\"");
+        proposal.Outcome.Should().Be(SchedulingOutcome.NoSolution);
         proposal.IsNoSolution.Should().BeTrue();
         proposal.IsSuccess.Should().BeFalse();
         proposal.Assignments.Should().BeEmpty();
@@ -68,10 +67,8 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
                 MatchDurationMinutes: 90));
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
-        var json = await response.Content.ReadAsStringAsync();
-        json.Should().Contain("\"outcome\":\"Success\"");
-        var proposal = JsonSerializer.Deserialize<ScheduleProposalDto>(json, HostJson.Options);
-        proposal!.Outcome.Should().Be(SchedulingOutcome.Success);
+        var proposal = await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
+        proposal.Outcome.Should().Be(SchedulingOutcome.Success);
         proposal.IsSuccess.Should().BeTrue();
         proposal.Assignments.Should().HaveCount(6);
     }
@@ -105,7 +102,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         using var createResponse = await client.PostAsJsonAsync(
             "/competitions",
             new CreateCompetitionRequest($"Schedule {Guid.CreateVersion7():N}"));
-        createResponse.EnsureSuccessStatusCode();
+        createResponse.IsSuccessStatusCode.Should().BeTrue();
         var competitionId = (await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
 
         for (var i = 0; i < 4; i++)
@@ -113,13 +110,13 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
             using var entryResponse = await client.PostAsJsonAsync(
                 $"/competitions/{competitionId}/entries",
                 new AddEntryRequest($"Team {i}"));
-            entryResponse.EnsureSuccessStatusCode();
+            entryResponse.IsSuccessStatusCode.Should().BeTrue();
         }
 
         using var structureResponse = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest("Championship"));
-        structureResponse.EnsureSuccessStatusCode();
+        structureResponse.IsSuccessStatusCode.Should().BeTrue();
         var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
             .Structure.Format.PrimaryStageId!.Value;
 
@@ -133,6 +130,16 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         using var materializeResponse = await client.PostAsync($"/stages/{stageId}/matches/materialize", null);
         materializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         return stageId;
+    }
+
+    private static async Task<ScheduleProposalDto> ReadScheduleProposalAsync(
+        HttpResponseMessage response,
+        string expectedOutcomeJsonFragment)
+    {
+        var json = await response.Content.ReadAsStringAsync();
+        json.Should().Contain(expectedOutcomeJsonFragment);
+        await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        return (await JsonSerializer.DeserializeAsync<ScheduleProposalDto>(stream, HostJson.Options))!;
     }
 
     private static string? GetProblemCode(ProblemDetails problem) =>
