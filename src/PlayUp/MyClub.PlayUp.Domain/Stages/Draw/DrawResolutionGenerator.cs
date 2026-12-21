@@ -21,6 +21,11 @@ namespace MyClub.PlayUp.Domain.Stages;
 public static class DrawResolutionGenerator
 {
     /// <summary>
+    /// Gets or sets the optional group-assignment search node budget override used by domain tests.
+    /// </summary>
+    internal static long? GroupSearchNodeBudgetOverride { get; set; }
+
+    /// <summary>
     /// Generates a resolution from a flat request (never a Draw aggregate).
     /// </summary>
     /// <param name="request">Generation request assembled by Application.</param>
@@ -128,6 +133,26 @@ public static class DrawResolutionGenerator
 
     private static void ValidateGroupShape(DrawGenerationRequest request)
     {
+        ValidateGroupShapeRejectsSlotInputs(request);
+        var groupTargets = ValidateGroupTargets(request);
+        var capacities = ResolveGroupCapacities(request);
+        var reserved = ResolveReservedSeats(request);
+        ValidateGroupDrawablePool(request, groupTargets, capacities, reserved);
+        var numberOfPots = ValidateGroupPotRules(request, capacities);
+        var pots = ValidatePotMembershipForPool(request, numberOfPots);
+        var drawableCapacities = DrawableCapacities(capacities, reserved, groupTargets);
+        ValidatePotSizesAgainstDrawableGroups(pots, numberOfPots, drawableCapacities);
+        ValidateFixedGroupPlacements(
+            request,
+            pots,
+            groupTargets,
+            reserved,
+            CapacityByGroup(groupTargets, capacities),
+            CapacityByGroup(groupTargets, drawableCapacities));
+    }
+
+    private static void ValidateGroupShapeRejectsSlotInputs(DrawGenerationRequest request)
+    {
         if (request.Targets is { Count: > 0 })
         {
             throw Invalid("Group generation does not accept slot targets.");
@@ -137,7 +162,10 @@ public static class DrawResolutionGenerator
         {
             throw Invalid("Group generation cannot include fixed slot placements.");
         }
+    }
 
+    private static IReadOnlyList<GroupId> ValidateGroupTargets(DrawGenerationRequest request)
+    {
         if (request.GroupTargets is null || request.GroupTargets.Count == 0)
         {
             throw Invalid("Group generation requires target group identities.");
@@ -148,12 +176,19 @@ public static class DrawResolutionGenerator
             throw Invalid("Group targets must be unique.");
         }
 
-        var capacities = ResolveGroupCapacities(request);
-        var reserved = ResolveReservedSeats(request);
+        return request.GroupTargets;
+    }
+
+    private static void ValidateGroupDrawablePool(
+        DrawGenerationRequest request,
+        IReadOnlyList<GroupId> groupTargets,
+        int[] capacities,
+        Dictionary<GroupId, int> reserved)
+    {
         var drawableTotal = 0;
-        for (var index = 0; index < request.GroupTargets.Count; index++)
+        for (var index = 0; index < groupTargets.Count; index++)
         {
-            var groupId = request.GroupTargets[index];
+            var groupId = groupTargets[index];
             var reservedSeats = reserved[groupId];
             if (reservedSeats < 0 || reservedSeats > capacities[index])
             {
@@ -167,7 +202,10 @@ public static class DrawResolutionGenerator
         {
             throw Invalid("Group capacity requires the entry pool to fill every drawable seat.");
         }
+    }
 
+    private static int ValidateGroupPotRules(DrawGenerationRequest request, int[] capacities)
+    {
         if (request.NumberOfPots is null or < 2)
         {
             throw Invalid("Group generation requires PotRules.NumberOfPots (≥ 2).");
@@ -182,6 +220,13 @@ public static class DrawResolutionGenerator
                 StageErrorCodes.DrawPotCountNotEqualCapacity);
         }
 
+        return numberOfPots;
+    }
+
+    private static IReadOnlyDictionary<EntryId, int> ValidatePotMembershipForPool(
+        DrawGenerationRequest request,
+        int numberOfPots)
+    {
         if (request.PotMembership is null)
         {
             throw Invalid("Group generation requires PotMembership.");
@@ -206,9 +251,14 @@ public static class DrawResolutionGenerator
             throw Invalid("PotMembership contains an entry outside the pool.");
         }
 
-        var drawableCapacities = DrawableCapacities(capacities, reserved, request.GroupTargets!);
-        var capacityByGroup = CapacityByGroup(request.GroupTargets!, capacities);
-        var drawableByGroup = CapacityByGroup(request.GroupTargets!, drawableCapacities);
+        return pots;
+    }
+
+    private static void ValidatePotSizesAgainstDrawableGroups(
+        IReadOnlyDictionary<EntryId, int> pots,
+        int numberOfPots,
+        int[] drawableCapacities)
+    {
         for (var pot = 1; pot <= numberOfPots; pot++)
         {
             var potSize = pots.Count(pair => pair.Value == pot);
@@ -220,14 +270,23 @@ public static class DrawResolutionGenerator
                     StageErrorCodes.DrawPotSizeMismatch);
             }
         }
+    }
 
+    private static void ValidateFixedGroupPlacements(
+        DrawGenerationRequest request,
+        IReadOnlyDictionary<EntryId, int> pots,
+        IReadOnlyList<GroupId> groupTargets,
+        Dictionary<GroupId, int> reserved,
+        Dictionary<GroupId, int> capacityByGroup,
+        Dictionary<GroupId, int> drawableByGroup)
+    {
         if (request.FixedGroups.Select(f => f.EntryId).Distinct().Count() != request.FixedGroups.Count)
         {
             throw Invalid("Fixed group placements must have unique entries.");
         }
 
-        var occupiedPotsByGroup = request.GroupTargets.ToDictionary(g => g, _ => new HashSet<int>());
-        var countByGroup = request.GroupTargets.ToDictionary(g => g, _ => 0);
+        var occupiedPotsByGroup = groupTargets.ToDictionary(g => g, _ => new HashSet<int>());
+        var countByGroup = groupTargets.ToDictionary(g => g, _ => 0);
 
         foreach (var fixedPlacement in request.FixedGroups)
         {
@@ -446,41 +505,21 @@ public static class DrawResolutionGenerator
             assignment[fixedPlacement.SlotKey] = fixedPlacement.EntryId;
         }
 
-        if (!TryAssignSlots(freeTargets, freeEntries, 0, assignment, request.RandomSource))
-        {
-            return DrawGenerationResult.NoSolution();
-        }
+        AssignShuffledSlots(freeTargets, freeEntries, assignment);
 
         var results = targets.ConvertAll(key => new SlotDrawPlacement(assignment[key], key));
         return DrawGenerationResult.Resolved(DrawResolution.ResolvedSlots(results));
     }
 
-    private static bool TryAssignSlots(
-        IReadOnlyList<string> freeTargets,
-        IReadOnlyList<EntryId> freeEntries,
-        int index,
-        Dictionary<string, EntryId> assignment,
-        IRandomSource random)
+    private static void AssignShuffledSlots(
+        List<string> freeTargets,
+        List<EntryId> freeEntries,
+        Dictionary<string, EntryId> assignment)
     {
-        if (index >= freeTargets.Count)
+        for (var index = 0; index < freeTargets.Count; index++)
         {
-            return true;
+            assignment[freeTargets[index]] = freeEntries[index];
         }
-
-        var target = freeTargets[index];
-        var candidates = Shuffle([.. freeEntries.Where(e => !assignment.ContainsValue(e))], random);
-        foreach (var entry in candidates)
-        {
-            assignment[target] = entry;
-            if (TryAssignSlots(freeTargets, freeEntries, index + 1, assignment, random))
-            {
-                return true;
-            }
-
-            assignment.Remove(target);
-        }
-
-        return false;
     }
 
     private static DrawGenerationResult GenerateGroup(DrawGenerationRequest request)
@@ -527,83 +566,136 @@ public static class DrawResolutionGenerator
             pots,
             request.RandomSource);
 
-        return !TryAssignGroups(remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacities, drawableCapacities, reserved, groupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
+        var search = new GroupDrawState(
+            remaining,
+            placements,
+            occupiedPots,
+            counts,
+            associationCounts,
+            pots,
+            associationMap,
+            maxSameAssociation,
+            capacities,
+            drawableCapacities,
+            reserved,
+            groupTargets,
+            request.RandomSource,
+            GroupSearchNodeBudgetOverride ?? ComputeGroupSearchNodeBudget(remaining.Count, groupTargets.Count));
+
+        return !search.TryAssignAll() ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
     }
 
-    private static bool TryAssignGroups(
-        List<EntryId> remaining,
-        List<GroupDrawPlacement> placements,
-        Dictionary<GroupId, HashSet<int>> occupiedPots,
-        Dictionary<GroupId, int> counts,
-        Dictionary<GroupId, Dictionary<AssociationId, int>> associationCounts,
-        IReadOnlyDictionary<EntryId, int> pots,
-        IReadOnlyDictionary<EntryId, AssociationId>? associationMap,
-        int? maxSameAssociation,
-        IReadOnlyDictionary<GroupId, int> capacities,
-        IReadOnlyDictionary<GroupId, int> drawableCapacities,
-        IReadOnlyDictionary<GroupId, int> reserved,
-        IReadOnlyList<GroupId> groupTargets,
-        IRandomSource random)
+    private static long ComputeGroupSearchNodeBudget(int drawableEntryCount, int groupCount) =>
+        Math.Max(1, (long)drawableEntryCount * drawableEntryCount * groupCount * groupCount * 128);
+
+    private sealed class GroupDrawState
     {
-        if (remaining.Count == 0)
+        private readonly List<EntryId> _remaining;
+        private readonly List<GroupDrawPlacement> _placements;
+        private readonly Dictionary<GroupId, HashSet<int>> _occupiedPots;
+        private readonly Dictionary<GroupId, int> _counts;
+        private readonly Dictionary<GroupId, Dictionary<AssociationId, int>> _associationCounts;
+        private readonly IReadOnlyDictionary<EntryId, int> _pots;
+        private readonly IReadOnlyDictionary<EntryId, AssociationId>? _associationMap;
+        private readonly int? _maxSameAssociation;
+        private readonly IReadOnlyDictionary<GroupId, int> _capacities;
+        private readonly IReadOnlyDictionary<GroupId, int> _drawableCapacities;
+        private readonly IReadOnlyDictionary<GroupId, int> _reserved;
+        private readonly IReadOnlyList<GroupId> _groupTargets;
+        private readonly IRandomSource _random;
+
+        private int _remainingIndex;
+        private long _nodesRemaining;
+
+        public GroupDrawState(
+            List<EntryId> remaining,
+            List<GroupDrawPlacement> placements,
+            Dictionary<GroupId, HashSet<int>> occupiedPots,
+            Dictionary<GroupId, int> counts,
+            Dictionary<GroupId, Dictionary<AssociationId, int>> associationCounts,
+            IReadOnlyDictionary<EntryId, int> pots,
+            IReadOnlyDictionary<EntryId, AssociationId>? associationMap,
+            int? maxSameAssociation,
+            IReadOnlyDictionary<GroupId, int> capacities,
+            IReadOnlyDictionary<GroupId, int> drawableCapacities,
+            IReadOnlyDictionary<GroupId, int> reserved,
+            IReadOnlyList<GroupId> groupTargets,
+            IRandomSource random,
+            long nodeBudget)
         {
-            return true;
+            _remaining = remaining;
+            _placements = placements;
+            _occupiedPots = occupiedPots;
+            _counts = counts;
+            _associationCounts = associationCounts;
+            _pots = pots;
+            _associationMap = associationMap;
+            _maxSameAssociation = maxSameAssociation;
+            _capacities = capacities;
+            _drawableCapacities = drawableCapacities;
+            _reserved = reserved;
+            _groupTargets = groupTargets;
+            _random = random;
+            _nodesRemaining = nodeBudget;
         }
 
-        var entry = remaining[0];
-        var pot = pots[entry];
-        var associationId = associationMap?[entry];
-        var candidates = Shuffle(
-            [
-                .. groupTargets
-                    .Where(g =>
-                        drawableCapacities[g] >= pot
-                        && counts[g] + reserved[g] < capacities[g]
-                        && !occupiedPots[g].Contains(pot)
-                        && IsAssociationAllowed(associationCounts[g], associationId, maxSameAssociation))
-            ],
-            random);
+        public bool TryAssignAll() => TryAssignFromIndex();
 
-        foreach (var groupId in candidates)
+        private bool TryAssignFromIndex()
         {
-            placements.Add(new GroupDrawPlacement(entry, groupId));
-            occupiedPots[groupId].Add(pot);
-            counts[groupId]++;
-            if (associationId is { } assoc)
+            if (_nodesRemaining-- <= 0)
             {
-                IncrementAssociation(associationCounts[groupId], assoc);
+                return false;
             }
 
-            var next = remaining.Skip(1).ToList();
-            if (TryAssignGroups(
-                    next,
-                    placements,
-                    occupiedPots,
-                    counts,
-                    associationCounts,
-                    pots,
-                    associationMap,
-                    maxSameAssociation,
-                    capacities,
-                    drawableCapacities,
-                    reserved,
-                    groupTargets,
-                    random))
+            if (_remainingIndex >= _remaining.Count)
             {
                 return true;
             }
 
-            counts[groupId]--;
-            occupiedPots[groupId].Remove(pot);
-            if (associationId is { } assocToRemove)
+            var entry = _remaining[_remainingIndex];
+            var pot = _pots[entry];
+            var associationId = _associationMap?[entry];
+            var candidates = Shuffle(
+                [
+                    .. _groupTargets
+                        .Where(g =>
+                            _drawableCapacities[g] >= pot
+                            && _counts[g] + _reserved[g] < _capacities[g]
+                            && !_occupiedPots[g].Contains(pot)
+                            && IsAssociationAllowed(_associationCounts[g], associationId, _maxSameAssociation))
+                ],
+                _random);
+
+            foreach (var groupId in candidates)
             {
-                DecrementAssociation(associationCounts[groupId], assocToRemove);
+                _placements.Add(new GroupDrawPlacement(entry, groupId));
+                _occupiedPots[groupId].Add(pot);
+                _counts[groupId]++;
+                if (associationId is { } assoc)
+                {
+                    IncrementAssociation(_associationCounts[groupId], assoc);
+                }
+
+                _remainingIndex++;
+                if (TryAssignFromIndex())
+                {
+                    return true;
+                }
+
+                _remainingIndex--;
+                _counts[groupId]--;
+                _occupiedPots[groupId].Remove(pot);
+                if (associationId is { } assocToRemove)
+                {
+                    DecrementAssociation(_associationCounts[groupId], assocToRemove);
+                }
+
+                _placements.RemoveAt(_placements.Count - 1);
             }
 
-            placements.RemoveAt(placements.Count - 1);
+            return false;
         }
-
-        return false;
     }
 
     private static bool IsAssociationAllowed(

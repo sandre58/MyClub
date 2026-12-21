@@ -64,14 +64,9 @@ internal static class StructureQualProgHubIntentsMapper
         Stage stage,
         QualificationPath path)
     {
-        if (path.Selection.Mode == SelectionMode.Position)
-        {
-            var intent = QualificationPathExpander.ToSingletonIntent(path, IntentId.New());
-            return MapQualificationIntent(stage, intent);
-        }
-
         var (from, to) = path.Selection.Mode switch
         {
+            SelectionMode.Position => (path.Selection.Value, path.Selection.Value),
             SelectionMode.Range => (path.Selection.Value, path.Selection.EndValue ?? path.Selection.Value),
             _ => (1, Math.Max(1, path.Selection.Value))
         };
