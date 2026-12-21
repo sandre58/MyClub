@@ -25,13 +25,7 @@ public static class MaterializedOpponentCoherence
     public static Dictionary<string, EntryId?> CopySlotOccupants(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        var map = new Dictionary<string, EntryId?>(stage.Slots.Count, StringComparer.Ordinal);
-        foreach (var slot in stage.Slots)
-        {
-            map[slot.SlotKey] = slot.EntryId;
-        }
-
-        return map;
+        return new Dictionary<string, EntryId?>(stage.SlotOccupantsSnapshot, StringComparer.Ordinal);
     }
 
     /// <summary>
@@ -48,7 +42,7 @@ public static class MaterializedOpponentCoherence
         ArgumentNullException.ThrowIfNull(materializedParticipants);
 
         var pairs = stage.IsSwiss
-            ? EntryRoundShape.For(stage).Pairs
+            ? stage.GetEntryRoundShape().Pairs
             : stage.BracketPairs;
         if (pairs.Count == 0)
         {
@@ -56,7 +50,7 @@ public static class MaterializedOpponentCoherence
         }
 
         var byMatchId = IndexSnapshots(materializedParticipants);
-        var current = CopySlotOccupants(stage);
+        var current = new Dictionary<string, EntryId?>(stage.SlotOccupantsSnapshot, StringComparer.Ordinal);
 
         foreach (var pair in pairs)
         {
@@ -118,7 +112,7 @@ public static class MaterializedOpponentCoherence
             return;
         }
 
-        var orphan = EntryRoundShape.For(stage).OrphanSlotKey;
+        var orphan = stage.GetEntryRoundShape().OrphanSlotKey;
         if (orphan is null)
         {
             return;

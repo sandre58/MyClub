@@ -709,10 +709,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public Fixture? FindFixtureByBracketPairKey(PairKey pairKey)
     {
         var key = PairKey.Create(pairKey).Value;
-        return EnumerateFixtures()
-            .FirstOrDefault(fixture =>
-                fixture.BracketPairKey is not null
-                && string.Equals(fixture.BracketPairKey, key, StringComparison.Ordinal));
+        return FixtureByBracketPairKey.TryGetValue(key, out var fixture) ? fixture : null;
     }
 
     /// <summary>
@@ -745,9 +742,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     /// <param name="matchId">The match identity.</param>
     /// <returns><see langword="true" /> if attached; otherwise, <see langword="false" />.</returns>
-    public bool HasMatch(MatchId matchId) =>
-        _rounds.SelectMany(r => r.Fixtures).Any(f => f.Contains(matchId))
-        || _matchdays.SelectMany(m => m.Fixtures).Any(f => f.Contains(matchId));
+    public bool HasMatch(MatchId matchId) => AttachedMatchIds.Contains(matchId);
 
     /// <summary>
     /// Whether the display name may be renamed (not when the phase is completed).
@@ -1625,6 +1620,11 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey)
     {
+        if (FindSlot(targetSlotKey.Value) is not { } target)
+        {
+            return false;
+        }
+
         foreach (var slotKey in PlaceableSlotKeys)
         {
             if (string.Equals(slotKey, targetSlotKey.Value, StringComparison.Ordinal))
@@ -1632,22 +1632,17 @@ public sealed partial class Stage : AggregateRoot<StageId>
                 continue;
             }
 
-            if (FindSlot(slotKey) is not { EntryId: { } occupant })
+            if (FindSlot(slotKey) is not { EntryId: { } occupant } other)
             {
                 continue;
             }
 
-            if (!occupant.Equals(entryId))
+            if (!occupant.Equals(entryId) || other.EntryUniquenessGroup != target.EntryUniquenessGroup)
             {
                 continue;
             }
 
-            if (FindSlot(targetSlotKey.Value) is { } target
-                && FindSlot(slotKey) is { } other
-                && other.EntryUniquenessGroup == target.EntryUniquenessGroup)
-            {
-                return true;
-            }
+            return true;
         }
 
         return false;
