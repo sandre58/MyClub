@@ -2,13 +2,75 @@
 // Max confrontations: MyClub.PlayUp.Domain/Stages/CupShape.MaxFirstRoundConfrontations.
 
 export const MIN_FIRST_ROUND_CONFRONTATIONS = 1;
-/** Wire + domain cap (CupShape.Create); quick preset tiles stop at 32 but Custom is not capped lower than this. */
+/** Wire + domain cap (CupShape.Create); quick preset tiles stop at 64 teams but Custom is not capped lower than this. */
 export const MAX_FIRST_ROUND_CONFRONTATIONS = 128;
 
-export const CUP_FIRST_ROUND_QUICK_TILES = [2, 4, 8, 16, 32] as const;
+export const MIN_FIRST_ROUND_TEAM_COUNT = MIN_FIRST_ROUND_CONFRONTATIONS * 2;
+export const MAX_FIRST_ROUND_TEAM_COUNT = MAX_FIRST_ROUND_CONFRONTATIONS * 2;
 
-export function isQuickFirstRoundConfrontations(value: number): boolean {
-  return (CUP_FIRST_ROUND_QUICK_TILES as readonly number[]).includes(value);
+export const CUP_FIRST_ROUND_QUICK_TEAM_TILES = [4, 8, 16, 32, 64] as const;
+
+export function firstRoundTeamCount(firstRoundConfrontations: number): number {
+  return firstRoundConfrontations * 2;
+}
+
+export function teamCountToFirstRoundConfrontations(teamCount: number): number {
+  return teamCount / 2;
+}
+
+export function isQuickFirstRoundTeamCount(teamCount: number): boolean {
+  return (CUP_FIRST_ROUND_QUICK_TEAM_TILES as readonly number[]).includes(
+    teamCount,
+  );
+}
+
+export function isQuickFirstRoundConfrontations(
+  firstRoundConfrontations: number,
+): boolean {
+  return isQuickFirstRoundTeamCount(
+    firstRoundTeamCount(firstRoundConfrontations),
+  );
+}
+
+export function maxFirstRoundTeamCount(
+  competitionMaximumTeams?: number | null,
+): number {
+  return competitionMaximumTeams != null
+    ? Math.min(MAX_FIRST_ROUND_TEAM_COUNT, competitionMaximumTeams)
+    : MAX_FIRST_ROUND_TEAM_COUNT;
+}
+
+export function isValidFirstRoundTeamCount(
+  teamCount: number,
+  competitionMaximumTeams?: number | null,
+): boolean {
+  if (!Number.isFinite(teamCount) || teamCount < MIN_FIRST_ROUND_TEAM_COUNT) {
+    return false;
+  }
+  if (teamCount % 2 !== 0) {
+    return false;
+  }
+  if (teamCount > maxFirstRoundTeamCount(competitionMaximumTeams)) {
+    return false;
+  }
+  const confrontations = teamCountToFirstRoundConfrontations(teamCount);
+  return (
+    confrontations >= MIN_FIRST_ROUND_CONFRONTATIONS &&
+    confrontations <= MAX_FIRST_ROUND_CONFRONTATIONS
+  );
+}
+
+/** Named knockout labels (Finale, 1/2, …) when the configured rounds end in a one-match final. */
+export function cupMiniSchematicUsesNamedRoundLabels(
+  firstRoundConfrontations: number,
+  roundCount: number,
+): boolean {
+  if (roundCount < 2) {
+    return false;
+  }
+  return (
+    confrontationsAtCompetitiveRound(firstRoundConfrontations, roundCount) === 1
+  );
 }
 export const THIRD_PLACE_ROUND_NUMBER = 0;
 
@@ -30,7 +92,7 @@ export function computeMaxCompetitiveRoundCount(
   return count;
 }
 
-function confrontationsAtCompetitiveRound(
+export function confrontationsAtCompetitiveRound(
   firstRoundConfrontations: number,
   roundNumber: number,
 ): number {

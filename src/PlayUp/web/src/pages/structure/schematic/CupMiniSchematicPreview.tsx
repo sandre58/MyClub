@@ -1,0 +1,101 @@
+import { useTranslation } from 'react-i18next';
+import { displayCupRoundLabel } from './cupRoundDisplayLabel';
+import {
+  cupMiniSchematicBrickCount,
+  cupMiniSchematicRoundColumns,
+} from './cupMiniSchematicDisplay';
+import {
+  cupMiniSchematicUsesNamedRoundLabels,
+  thirdPlaceIsAvailable,
+} from './cupTreeShapeHelpers';
+
+type Props = {
+  firstRoundConfrontations: number;
+  roundCount: number;
+  thirdPlace: boolean;
+};
+
+export function CupMiniSchematicPreview({
+  firstRoundConfrontations,
+  roundCount,
+  thirdPlace,
+}: Props) {
+  const { t } = useTranslation('structure');
+  const columns = cupMiniSchematicRoundColumns(
+    firstRoundConfrontations,
+    roundCount,
+  );
+  const namedLabels = cupMiniSchematicUsesNamedRoundLabels(
+    firstRoundConfrontations,
+    roundCount,
+  );
+  const thirdPlaceVisible =
+    thirdPlace && thirdPlaceIsAvailable(firstRoundConfrontations, roundCount);
+  const finaleRoundNumber = namedLabels ? roundCount : null;
+
+  return (
+    <div
+      className="structure-cup-mini-preview"
+      role="img"
+      aria-label={t('cupShape.miniSchematicAria')}
+    >
+      <div className="structure-cup-mini-preview__row">
+        {columns.map(({ roundNumber, confrontations }) => {
+          const { visibleBricks, overflow } =
+            cupMiniSchematicBrickCount(confrontations);
+          const roundLabel = namedLabels
+            ? displayCupRoundLabel(
+                {
+                  competitiveRoundCount: roundCount,
+                  cupTreeRoundNumber: roundNumber,
+                },
+                t,
+              )
+            : t('cupRound.numbered', { number: roundNumber });
+
+          return (
+            <article
+              key={roundNumber}
+              className="structure-cup-mini-column"
+              data-round={roundNumber}
+            >
+              <header className="structure-cup-mini-column__header">
+                <span className="structure-cup-mini-column__name">
+                  {roundLabel}
+                </span>
+                <span className="structure-cup-mini-column__count ds-num">
+                  {confrontations}
+                </span>
+              </header>
+              <div className="structure-cup-mini-column__body">
+                <div
+                  className="structure-cup-mini-column__bricks"
+                  aria-hidden={confrontations <= 0 ? true : undefined}
+                >
+                  {Array.from({ length: visibleBricks }, (_, index) => (
+                    <span
+                      key={index}
+                      className="structure-cup-mini-column__brick"
+                    />
+                  ))}
+                  {overflow > 0 ? (
+                    <span className="structure-cup-mini-column__overflow ds-num">
+                      {t('structure.groupMiniSchematicOverflow', {
+                        count: overflow,
+                      })}
+                    </span>
+                  ) : null}
+                </div>
+                {thirdPlaceVisible && finaleRoundNumber === roundNumber ? (
+                  <span className="structure-cup-mini-column__third-place ds-num">
+                    {t('cupShape.thirdPlaceMini')}
+                  </span>
+                ) : null}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

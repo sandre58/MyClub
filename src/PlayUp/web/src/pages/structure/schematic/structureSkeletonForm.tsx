@@ -31,6 +31,8 @@ export type SkeletonFormState = {
   firstRoundConfrontations: number;
   cupRoundCount: number;
   thirdPlace: boolean;
+  /** UI-only: blocks submit while custom first-round team count is odd or out of range. */
+  cupFirstRoundTeamInputInvalid: boolean;
 };
 
 function groupsFromStage(stage: StructureStageHubSummary): {
@@ -144,6 +146,7 @@ export function defaultSkeletonForm(
     firstRoundConfrontations,
     cupRoundCount: defaultCupRoundCount(firstRoundConfrontations),
     thirdPlace: false,
+    cupFirstRoundTeamInputInvalid: false,
   };
 }
 
@@ -225,6 +228,9 @@ export function skeletonStepValid(state: SkeletonFormState): boolean {
       );
     }
     case 'Cup':
+      if (state.cupFirstRoundTeamInputInvalid) {
+        return false;
+      }
       return isValidCupTreeShape(
         state.firstRoundConfrontations,
         state.cupRoundCount,

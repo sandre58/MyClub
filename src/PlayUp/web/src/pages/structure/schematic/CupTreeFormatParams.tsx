@@ -4,21 +4,25 @@ import { ChoiceTile } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
 import { SwitchPanel } from '@myclub/design-system';
+import { CupMiniSchematicPreview } from './CupMiniSchematicPreview';
 import type { SkeletonFormState } from './structureSkeletonForm';
 import {
-  CUP_FIRST_ROUND_QUICK_TILES,
+  CUP_FIRST_ROUND_QUICK_TEAM_TILES,
   cupRoundCountOptions,
-  cupRoundPreviewChain,
-  isQuickFirstRoundConfrontations,
+  firstRoundTeamCount,
+  isQuickFirstRoundTeamCount,
+  isValidFirstRoundTeamCount,
   MAX_FIRST_ROUND_CONFRONTATIONS,
-  MIN_FIRST_ROUND_CONFRONTATIONS,
+  maxFirstRoundTeamCount,
+  MIN_FIRST_ROUND_TEAM_COUNT,
+  teamCountToFirstRoundConfrontations,
   thirdPlaceIsAvailable,
 } from './cupTreeShapeHelpers';
 
 type Props = {
   state: SkeletonFormState;
   onChange: (next: SkeletonFormState) => void;
-  /** First-round confrontations are fixed (cup-shape edit). */
+  /** First-round team count is fixed (cup-shape edit). */
   lockFirstRound?: boolean;
   /** Competition entry rules cap (teams); null when unknown. */
   competitionMaximumTeams?: number | null;
@@ -38,11 +42,12 @@ function syncRoundCount(
   return { cupRoundCount: nextRound, thirdPlace };
 }
 
-function clampConfrontations(value: number): number {
-  return Math.min(
-    MAX_FIRST_ROUND_CONFRONTATIONS,
-    Math.max(MIN_FIRST_ROUND_CONFRONTATIONS, value),
-  );
+function clampTeamCount(
+  teamCount: number,
+  competitionMaximumTeams?: number | null,
+): number {
+  const max = maxFirstRoundTeamCount(competitionMaximumTeams);
+  return Math.min(max, Math.max(MIN_FIRST_ROUND_TEAM_COUNT, teamCount));
 }
 
 export function CupTreeFormatParams({
@@ -54,24 +59,26 @@ export function CupTreeFormatParams({
   const { t } = useTranslation('structure');
   const customInputId = useId();
   const customRadioId = useId();
+  const teamCount = firstRoundTeamCount(state.firstRoundConfrontations);
   const [customActive, setCustomActive] = useState(
-    () => !isQuickFirstRoundConfrontations(state.firstRoundConfrontations),
+    () => !isQuickFirstRoundTeamCount(teamCount),
   );
+  const [customTeamDraft, setCustomTeamDraft] = useState<number | null>(null);
+  const displayTeamCount = customTeamDraft ?? teamCount;
 
-  const preview = cupRoundPreviewChain(
-    state.firstRoundConfrontations,
-    state.cupRoundCount,
-  );
   const thirdPlaceAvailable = thirdPlaceIsAvailable(
     state.firstRoundConfrontations,
     state.cupRoundCount,
   );
   const roundTileValues = cupRoundCountOptions(state.firstRoundConfrontations);
+  const maxTeams = maxFirstRoundTeamCount(competitionMaximumTeams);
 
-  const structureHint = t('cupShape.structureHint', {
-    roundCount: state.cupRoundCount,
-    chain: preview.join(' → '),
-  });
+  const customTeamInvalid =
+    customActive && !lockFirstRound && state.cupFirstRoundTeamInputInvalid;
+
+  const customTeamFieldMessage = customTeamInvalid
+    ? t('cupShape.evenTeamCountRequired')
+    : undefined;
 
   const focusCustomInput = useCallback(() => {
     const input = document
@@ -81,83 +88,98 @@ export function CupTreeFormatParams({
     (input as HTMLInputElement | undefined)?.focus({ preventScroll: true });
   }, [customInputId]);
 
-  const maxConfrontationsFromEntryRules =
-    competitionMaximumTeams != null
-      ? Math.min(
-          MAX_FIRST_ROUND_CONFRONTATIONS,
-          Math.floor(competitionMaximumTeams / 2),
-        )
-      : MAX_FIRST_ROUND_CONFRONTATIONS;
-
-  const pickConfrontations = (
-    confrontations: number,
+  const pickTeamCount = (
+    nextTeamCount: number,
     preserveRound: boolean,
     focusCustom = false,
   ) => {
-    const clamped = clampConfrontations(
-      Math.min(confrontations, maxConfrontationsFromEntryRules),
-    );
+    if (nextTeamCount % 2 !== 0) {
+      setCustomTeamDraft(nextTeamCount);
+      onChange({
+        ...state,
+        cupFirstRoundTeamInputInvalid: true,
+      });
+      return;
+    }
+
+    const clamped = clampTeamCount(nextTeamCount, competitionMaximumTeams);
+    if (!isValidFirstRoundTeamCount(clamped, competitionMaximumTeams)) {
+      setCustomTeamDraft(clamped);
+      onChange({
+        ...state,
+        cupFirstRoundTeamInputInvalid: true,
+      });
+      return;
+    }
+
+    setCustomTeamDraft(null);
+    const confrontations = teamCountToFirstRoundConfrontations(clamped);
     onChange({
       ...state,
-      firstRoundConfrontations: clamped,
-      ...syncRoundCount(state, clamped, preserveRound),
+      firstRoundConfrontations: Math.min(
+        MAX_FIRST_ROUND_CONFRONTATIONS,
+        confrontations,
+      ),
+      cupFirstRoundTeamInputInvalid: false,
+      ...syncRoundCount(state, confrontations, preserveRound),
     });
     if (focusCustom && !lockFirstRound) {
       queueMicrotask(() => focusCustomInput());
     }
   };
 
-  const customSelected =
-    customActive ||
-    !isQuickFirstRoundConfrontations(state.firstRoundConfrontations);
+  const customSelected = customActive || !isQuickFirstRoundTeamCount(teamCount);
 
   return (
     <>
       <Field
-        label={t('cupShape.firstRoundConfrontations')}
+        label={t('cupShape.firstRoundTeamCount')}
         required
         message={
-          lockFirstRound ? t('cupShape.firstRoundLockedHint') : undefined
+          lockFirstRound
+            ? t('cupShape.firstRoundLockedHint')
+            : customTeamFieldMessage
         }
+        messageTone={customTeamInvalid ? 'error' : 'hint'}
       >
         <div
-          className="structure-add-phase__bracket-tiles structure-cup-shape__confrontation-tiles"
+          className="structure-add-phase__bracket-tiles structure-cup-shape__team-tiles"
           role="radiogroup"
-          aria-label={t('cupShape.firstRoundConfrontations')}
+          aria-label={t('cupShape.firstRoundTeamCount')}
         >
-          {CUP_FIRST_ROUND_QUICK_TILES.map((count) => (
-            <ChoiceTile
-              key={count}
-              role="radio"
-              layout="inline"
-              reserveSelectionMark
-              label={String(count)}
-              aria-label={t('cupShape.confrontationsTileWithTeams', {
-                count,
-                teams: count * 2,
-              })}
-              selected={
-                state.firstRoundConfrontations === count && !customActive
-              }
-              disabled={
-                lockFirstRound || count > maxConfrontationsFromEntryRules
-              }
-              description={
-                count > maxConfrontationsFromEntryRules
-                  ? t('cupShape.exceedsEntryCap', {
-                      maxTeams: competitionMaximumTeams,
-                    })
-                  : t('cupShape.teamsFromConfrontations', {
-                      teams: count * 2,
-                    })
-              }
-              onChange={(selected) => {
-                if (!selected || lockFirstRound) return;
-                setCustomActive(false);
-                pickConfrontations(count, true);
-              }}
-            />
-          ))}
+          {CUP_FIRST_ROUND_QUICK_TEAM_TILES.map((teams) => {
+            const confrontations = teams / 2;
+            return (
+              <ChoiceTile
+                key={teams}
+                role="radio"
+                layout="inline"
+                reserveSelectionMark
+                label={String(teams)}
+                aria-label={t('cupShape.teamsTileWithConfrontations', {
+                  teams,
+                  count: confrontations,
+                })}
+                selected={teamCount === teams && !customActive}
+                disabled={lockFirstRound || teams > maxTeams}
+                description={
+                  teams > maxTeams
+                    ? t('cupShape.exceedsEntryCap', {
+                        maxTeams: competitionMaximumTeams,
+                      })
+                    : t('cupShape.confrontationsFromTeamCount', {
+                        count: confrontations,
+                      })
+                }
+                onChange={(selected) => {
+                  if (!selected || lockFirstRound) return;
+                  setCustomActive(false);
+                  setCustomTeamDraft(null);
+                  pickTeamCount(teams, true);
+                }}
+              />
+            );
+          })}
           <div
             className="structure-cup-shape__custom-option"
             data-selected={customSelected ? 'true' : 'false'}
@@ -187,22 +209,22 @@ export function CupTreeFormatParams({
               <div className="structure-cup-shape__custom-input">
                 <InputNumber
                   id={customInputId}
-                  min={MIN_FIRST_ROUND_CONFRONTATIONS}
-                  max={maxConfrontationsFromEntryRules}
-                  value={state.firstRoundConfrontations}
+                  min={MIN_FIRST_ROUND_TEAM_COUNT}
+                  max={maxTeams}
+                  step={2}
+                  value={displayTeamCount}
                   disabled={lockFirstRound}
                   aria-labelledby={customRadioId}
+                  aria-invalid={customTeamInvalid ? true : undefined}
                   controlsLayout="split"
                   onChange={(value) => {
                     if (value == null || lockFirstRound) return;
-                    pickConfrontations(value, true);
+                    pickTeamCount(value, true);
                   }}
                   onBlur={(event) => {
                     const parsed = Number(event.target.value);
-                    pickConfrontations(
-                      Number.isFinite(parsed)
-                        ? parsed
-                        : state.firstRoundConfrontations,
+                    pickTeamCount(
+                      Number.isFinite(parsed) ? parsed : teamCount,
                       true,
                     );
                   }}
@@ -243,9 +265,6 @@ export function CupTreeFormatParams({
             />
           ))}
         </div>
-        <p className="structure-qualification__field-hint" role="status">
-          {structureHint}
-        </p>
       </Field>
 
       <SwitchPanel
@@ -259,6 +278,14 @@ export function CupTreeFormatParams({
         }}
         switchLabel={t('cupShape.thirdPlace')}
       />
+
+      <div className="structure-cup-mini-preview-wrap">
+        <CupMiniSchematicPreview
+          firstRoundConfrontations={state.firstRoundConfrontations}
+          roundCount={state.cupRoundCount}
+          thirdPlace={state.thirdPlace}
+        />
+      </div>
     </>
   );
 }
