@@ -56,6 +56,14 @@ describe('skeletonStepValid cup tree', () => {
   it('accepts default tree shape', () => {
     expect(skeletonStepValid(defaultSkeletonForm('Cup'))).toBe(true);
   });
+
+  it('blocks submit while custom first-round team input is invalid', () => {
+    const state = {
+      ...defaultSkeletonForm('Cup'),
+      cupFirstRoundTeamInputInvalid: true,
+    };
+    expect(skeletonStepValid(state)).toBe(false);
+  });
 });
 
 describe('skeletonFromStage cup without tree', () => {

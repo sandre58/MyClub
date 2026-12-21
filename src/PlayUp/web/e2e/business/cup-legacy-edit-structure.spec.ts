@@ -42,11 +42,11 @@ test.describe('Coupe sans arbre — modifier la structure (Host + PostgreSQL)', 
     });
     await expect(dialog).toBeVisible();
 
-    const confrontationGroup = dialog.getByRole('radiogroup', {
-      name: 'Nombre de confrontations',
+    const teamGroup = dialog.getByRole('radiogroup', {
+      name: "Nombre d'équipes",
     });
     await expect(
-      confrontationGroup.getByRole('radio', { name: /4 · 8 équipes/ }),
+      teamGroup.getByRole('radio', { name: /8 · 4 confrontations/ }),
     ).toBeChecked();
 
     const roundGroup = dialog.getByRole('radiogroup', {
