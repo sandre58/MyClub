@@ -122,6 +122,7 @@ public sealed class InsertCompetitionStageTests
         var competition = CreateCompetition.Execute($"Insert-{status}", _clock);
         var only = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Only"), _clock);
         AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Second", _clock);
         Reach(competition, status);
         var before = competition.StageIds.ToArray();
 
@@ -144,6 +145,7 @@ public sealed class InsertCompetitionStageTests
         var competition = CreateCompetition.Execute("Insert-Ready", _clock);
         var anchor = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Anchor"), _clock);
         AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
 
         var inserted = InsertCompetitionStage.Execute(

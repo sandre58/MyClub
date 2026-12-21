@@ -108,6 +108,7 @@ public sealed class UseCaseExecutorMatchLifecycleLogTests
     {
         var competition = Competition.Create(new CompetitionName("Open"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);

@@ -228,6 +228,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     {
         var competition = Competition.Create(new CompetitionName("REST-6"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);

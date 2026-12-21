@@ -113,6 +113,7 @@ public sealed class CompletionAnalyzerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
@@ -149,6 +150,7 @@ public sealed class CompletionAnalyzerTests
     {
         var competition = Competition.Create(new CompetitionName("Empty"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("S"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);

@@ -148,6 +148,7 @@ public sealed class OverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Ready Cup"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Alpha", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
@@ -171,6 +172,7 @@ public sealed class OverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Running Cup"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Alpha", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
@@ -191,6 +193,7 @@ public sealed class OverviewAssemblerTests
         var competition =
             Competition.Create(new CompetitionName("Suspended Cup"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Alpha", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
@@ -211,6 +214,7 @@ public sealed class OverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Closed Cup"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Alpha", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
         competition.Prepare(_clock);
@@ -380,7 +384,7 @@ public sealed class OverviewAssemblerTests
     [Fact]
     public void Assemble_does_not_project_insufficient_participants_as_situations_when_running()
     {
-        var competition = Competition.Create(new CompetitionName("Running thin"), SampleRegulations.Standard(), _clock);
+        var competition = Competition.Create(new CompetitionName("Running thin"), new Regulation(new EntryRules(1, EntryRules.DefaultMaximumTeams), SampleRegulations.Standard().MatchRules, SampleRegulations.Standard().StandingRules), _clock);
         competition.AddEntry(TeamId.New(), "Only", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
@@ -978,6 +982,7 @@ public sealed class OverviewAssemblerTests
     {
         var competition = CreateCompetition.Execute("Cup-D2-RunStage", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -1013,6 +1018,7 @@ public sealed class OverviewAssemblerTests
     {
         var competition = CreateCompetition.Execute("Cup-D2-Late", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -1789,6 +1795,7 @@ public sealed class OverviewAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         _ = competition.AddEntry(TeamId.New(), "A", _clock);
+        _ = competition.AddEntry(TeamId.New(), "B", _clock);
         var regulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
             null,

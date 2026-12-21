@@ -85,6 +85,7 @@ public sealed class CompetitionStagesTests
         // Arrange
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Team B", _clock);
         var first = StageId.New();
         var second = StageId.New();
         competition.AddStage(first, _clock);
@@ -138,6 +139,7 @@ public sealed class CompetitionStagesTests
         // Arrange
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Team B", _clock);
         var first = StageId.New();
         var second = StageId.New();
         competition.AddStage(first, _clock);
@@ -188,6 +190,7 @@ public sealed class CompetitionStagesTests
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Team B", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         return competition;

@@ -146,7 +146,7 @@ public sealed class NeedsAttentionAssemblerTests
     [Fact]
     public void Assemble_does_not_report_insufficient_participants_after_start()
     {
-        var competition = Competition.Create(new CompetitionName("Running thin"), SampleRegulations.Standard(), _clock);
+        var competition = Competition.Create(new CompetitionName("Running thin"), new Regulation(new EntryRules(1, EntryRules.DefaultMaximumTeams), SampleRegulations.Standard().MatchRules, SampleRegulations.Standard().StandingRules), _clock);
         competition.AddEntry(TeamId.New(), "Only", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);

@@ -38,14 +38,6 @@ public static class ReplaceRegulation
         ArgumentNullException.ThrowIfNull(regulation);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var occupying = competition.Entries.Count;
-        if (regulation.EntryRules.MaximumTeams < occupying)
-        {
-            throw new ApplicationFailureException(
-                $"Cannot lower maximum teams to {regulation.EntryRules.MaximumTeams}: {occupying} entries currently occupy places.",
-                ApplicationErrorCodes.EntryMaxBelowOccupying);
-        }
-
         var cupEntrySlots = StructureSkeleton.MaxCupFirstRoundEntrySlots(stages);
         if (regulation.EntryRules.MaximumTeams < cupEntrySlots)
         {
@@ -54,7 +46,17 @@ public static class ReplaceRegulation
                 RulesErrorCodes.EntryRulesInvalid);
         }
 
-        competition.ReplaceRegulation(regulation, clock);
+        try
+        {
+            competition.ReplaceRegulation(regulation, clock);
+        }
+        catch (DomainException ex) when (ex.Code == CompetitionErrorCodes.EntryMaxBelowOccupying)
+        {
+            throw new ApplicationFailureException(
+                ex.Message,
+                ApplicationErrorCodes.EntryMaxBelowOccupying,
+                ex);
+        }
 
         foreach (var stage in stages)
         {

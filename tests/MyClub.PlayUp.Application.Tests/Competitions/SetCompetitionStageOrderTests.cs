@@ -42,6 +42,7 @@ public sealed class SetCompetitionStageOrderTests
         var first = AddCompetitionStage.Execute(competition, StructureIntent.Championship("First"), _clock);
         var second = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Second"), _clock);
         AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
 
         SetCompetitionStageOrder.Execute(competition, [second.Id, first.Id], _clock);
@@ -72,6 +73,7 @@ public sealed class SetCompetitionStageOrderTests
         var competition = CreateCompetition.Execute("Order-Noop", _clock);
         var only = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Only"), _clock);
         AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
 
         SetCompetitionStageOrder.Execute(competition, [only.Id], _clock);
@@ -107,6 +109,7 @@ public sealed class SetCompetitionStageOrderTests
         var first = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "First"), _clock);
         var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Second"), _clock);
         AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
         switch (status)
