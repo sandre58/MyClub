@@ -20,7 +20,7 @@ public sealed record QualificationRules
 
     /// <summary>
     /// Initializes a new instance of the <see cref="QualificationRules"/> class.
-    /// Path-list constructor: ordered atomic paths (migrates Position paths to singleton intents when possible).
+    /// Path-list constructor: ordered atomic paths (tests and legacy read models; authoring SoT is intents).
     /// </summary>
     /// <param name="paths">Ordered qualification paths (non-empty, unique orders; unique slot destinations).</param>
     public QualificationRules(IReadOnlyList<QualificationPath> paths)
@@ -43,7 +43,7 @@ public sealed record QualificationRules
 
         EnsureUniqueSlotDestinations(paths);
         _paths = [.. paths.OrderBy(p => p.Order)];
-        _intents = TryMigrateSingletons(_paths);
+        _intents = [];
     }
 
     private QualificationRules(
@@ -110,7 +110,7 @@ public sealed record QualificationRules
     }
 
     /// <summary>
-    /// Gets authoring intents (empty for non-Position path sets that cannot migrate).
+    /// Gets authoring intents (empty when rules were built from a path list).
     /// </summary>
     public IReadOnlyList<QualificationIntent> Intents => _intents;
 
@@ -128,11 +128,6 @@ public sealed record QualificationRules
     /// <inheritdoc />
     public override int GetHashCode() =>
         _paths.Aggregate(_intents.Aggregate(0, HashCode.Combine), HashCode.Combine);
-
-    private static QualificationIntent[] TryMigrateSingletons(QualificationPath[] paths) =>
-        paths.Any(p => p.Selection.Mode != SelectionMode.Position)
-            ? []
-            : [.. paths.Select(p => QualificationPathExpander.ToSingletonIntent(p))];
 
     private static void EnsureUniqueSlotDestinations(IReadOnlyList<QualificationPath> paths)
     {
