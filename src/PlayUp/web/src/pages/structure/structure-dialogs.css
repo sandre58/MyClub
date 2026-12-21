@@ -853,7 +853,7 @@
 .structure-mini-schematic__tile {
   border: var(--border-width) dashed var(--color-border);
   border-radius: var(--radius-control);
-  background: var(--color-surface-subtle);
+  background: var(--color-surface-inset);
   box-shadow: none;
   cursor: default;
 }
