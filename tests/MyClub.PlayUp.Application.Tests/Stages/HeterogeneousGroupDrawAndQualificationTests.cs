@@ -260,14 +260,14 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             _clock,
             [source, dest]);
         singleTooHigh.Should().Throw<DomainException>().Which.Code.Should()
-            .Be(RulesErrorCodes.QualificationRulesInvalid);
+            .Be(RulesErrorCodes.QualificationGroupCapacityInvalid);
 
         var eachTooHigh = () => ReplaceStageQualificationRules.Execute(
             source,
             [Intent(1, QualificationIntentSourceKind.EachGroup, 1, 4, dest.Id)],
             _clock,
             [source, dest]);
-        eachTooHigh.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        eachTooHigh.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationGroupCapacityInvalid);
 
         ReplaceStageQualificationRules.Execute(
             source,
@@ -291,7 +291,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             _clock,
             [acrossSource, acrossDest]);
         acrossTooFew.Should().Throw<DomainException>().Which.Code.Should()
-            .Be(RulesErrorCodes.QualificationRulesInvalid);
+            .Be(RulesErrorCodes.QualificationGroupCapacityInvalid);
 
         var acrossTooHigh = () => ReplaceStageQualificationRules.Execute(
             acrossSource,
@@ -299,7 +299,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             _clock,
             [acrossSource, acrossDest]);
         acrossTooHigh.Should().Throw<DomainException>().Which.Code.Should()
-            .Be(RulesErrorCodes.QualificationRulesInvalid);
+            .Be(RulesErrorCodes.QualificationGroupCapacityInvalid);
 
         var expanderPaths = QualificationPathExpander.Materialize(
             [

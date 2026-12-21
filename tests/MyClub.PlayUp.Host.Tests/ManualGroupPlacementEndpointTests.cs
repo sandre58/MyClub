@@ -48,7 +48,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
     }
 
     [IntegrationFact]
-    public async Task Put_unknown_group_returns_409_GroupNotFoundAsync()
+    public async Task Put_unknown_group_returns_404_GroupNotFoundAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedGroupsAsync(factory, applyDraw: false);
@@ -58,7 +58,7 @@ public sealed class ManualGroupPlacementEndpointTests(HostPostgresFixture fixtur
             EntryUri(seed.StageId, GroupId.New(), seed.EntryId),
             null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await ReadCodeAsync(response)).Should().Be(StageErrorCodes.GroupNotFound);
     }
 

@@ -39,29 +39,29 @@ public sealed record QualificationSource
         scope = scope switch
         {
             { } definedScope when !Enum.IsDefined(definedScope) => throw new DomainException(
-                "Ranking scope is unknown.", RulesErrorCodes.QualificationRulesInvalid),
+                "Ranking scope is unknown.", RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.Group when groupId is null => throw new DomainException(
-                "Group ranking scope requires a group identity.", RulesErrorCodes.QualificationRulesInvalid),
+                "Group ranking scope requires a group identity.", RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.Overall when groupId is not null => throw new DomainException(
-                "Overall ranking scope cannot target a specific group.", RulesErrorCodes.QualificationRulesInvalid),
+                "Overall ranking scope cannot target a specific group.", RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.Overall when acrossGroupsPosition is not null => throw new DomainException(
                 "Overall ranking scope cannot carry an across-groups position.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.AcrossGroups when groupId is not null => throw new DomainException(
                 "Across-groups ranking scope cannot target a specific group.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.AcrossGroups when acrossGroupsPosition is null => throw new DomainException(
                 "Across-groups ranking scope requires a position.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.AcrossGroups when acrossGroupsPosition < 1 => throw new DomainException(
                 "Across-groups position must be at least 1.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationSourceInvalid),
             RankingScope.Group when acrossGroupsPosition is not null => throw new DomainException(
                 "Group ranking scope cannot carry an across-groups position.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationSourceInvalid),
             null when acrossGroupsPosition is not null => throw new DomainException(
                 "Across-groups position requires AcrossGroups ranking scope.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationSourceInvalid),
             null when groupId is not null => RankingScope.Group,
             _ => scope
         };

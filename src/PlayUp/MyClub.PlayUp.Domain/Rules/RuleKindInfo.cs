@@ -11,12 +11,18 @@ namespace MyClub.PlayUp.Domain.Rules;
 /// </summary>
 internal static class RuleKindInfo
 {
-    /// <summary>Returns the rules error code reported for invalid values of the given kind.</summary>
-    /// <param name="kind">The rule family.</param>
-    /// <returns>The error code.</returns>
-    internal static string ErrorCode(RuleKind kind) => kind switch
+    /// <summary>Returns the error code for an invalid path destination of the given kind.</summary>
+    internal static string DestinationErrorCode(RuleKind kind) => kind switch
     {
-        RuleKind.Qualification => RulesErrorCodes.QualificationRulesInvalid,
+        RuleKind.Qualification => RulesErrorCodes.QualificationDestinationInvalid,
+        RuleKind.Progression => RulesErrorCodes.ProgressionRulesInvalid,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
+    };
+
+    /// <summary>Returns the error code for an invalid intent destination of the given kind.</summary>
+    internal static string IntentDestinationErrorCode(RuleKind kind) => kind switch
+    {
+        RuleKind.Qualification => RulesErrorCodes.QualificationIntentInvalid,
         RuleKind.Progression => RulesErrorCodes.ProgressionRulesInvalid,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };

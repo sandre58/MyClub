@@ -559,7 +559,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             default:
                 throw new DomainException(
                     $"Unknown heritable regulation part '{part}'.",
-                    StageErrorCodes.InvalidTransition);
+                    StageErrorCodes.RegulationPartInvalid);
         }
 
         DefaultsBinding = DefaultsBinding.Bind(part);
@@ -831,7 +831,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             {
                 throw new DomainException(
                     "Poule stage requires at least one matchday before Prepare.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.MatchdayRequired);
             }
         }
 
@@ -892,7 +892,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         {
             throw new DomainException(
                 $"Stage cannot be completed from '{Status}'.",
-                StageErrorCodes.InvalidTransition);
+                StageErrorCodes.CompletionNotAllowed);
         }
 
         Status = StageStatus.Completed;
@@ -922,7 +922,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         {
             throw new DomainException(
                 $"Stage cannot revert to Ready from '{Status}'.",
-                StageErrorCodes.InvalidTransition);
+                StageErrorCodes.RevertToReadyNotAllowed);
         }
 
         Status = StageStatus.Ready;
@@ -1027,7 +1027,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             case StageStatus.Completed:
                 throw new DomainException(
                     $"Standing rules cannot be modified when status is '{Status}'.",
-                    StageErrorCodes.InvalidTransition);
+                    StageErrorCodes.StandingRulesLocked);
         }
     }
 
@@ -1058,7 +1058,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         {
             throw new DomainException(
                 $"Slot occupant cannot be resolved when status is '{Status}'.",
-                StageErrorCodes.InvalidTransition);
+                StageErrorCodes.ResolutionLocked);
         }
     }
 
@@ -1341,16 +1341,12 @@ public sealed partial class Stage : AggregateRoot<StageId>
     {
         if (slotAKey is not null && FindSlot(slotAKey) is null)
         {
-            throw new DomainException(
-                $"Slot '{SlotKey.Create(slotAKey).Value}' was not found.",
-                StageErrorCodes.SlotNotFound);
+            throw StageErrors.SlotNotFound(SlotKey.Create(slotAKey).Value);
         }
 
         if (slotBKey is not null && FindSlot(slotBKey) is null)
         {
-            throw new DomainException(
-                $"Slot '{SlotKey.Create(slotBKey).Value}' was not found.",
-                StageErrorCodes.SlotNotFound);
+            throw StageErrors.SlotNotFound(SlotKey.Create(slotBKey).Value);
         }
     }
 
@@ -1513,9 +1509,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
                 }
                 else if (FindSlot(path.Destination.SlotKey) is null)
                 {
-                    throw new DomainException(
-                        $"Slot '{path.Destination.SlotKey}' was not found.",
-                        StageErrorCodes.SlotNotFound);
+                    throw StageErrors.SlotNotFound(path.Destination.SlotKey);
                 }
             }
         }
@@ -1526,7 +1520,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             {
                 throw new DomainException(
                     "Qualification destination cannot target the source stage.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSameStageDestination);
             }
         }
 
@@ -1540,31 +1534,26 @@ public sealed partial class Stage : AggregateRoot<StageId>
                      {
                          assignment,
                          slot = FindSlot(assignment.SlotKey) ??
-                                throw new DomainException($"Slot '{assignment.SlotKey}' was not found.",
-                                    StageErrorCodes.SlotNotFound)
+                                throw StageErrors.SlotNotFound(assignment.SlotKey)
                      })
                      .Where(t => t.slot.EntryId?.Equals(t.assignment.EntryId) != true)
                      .Select(t => t.assignment))
         {
             throw new DomainException(
                 $"Direct assignment for slot '{assignment.SlotKey}' is out of sync with slot entry.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.SlotAssignmentOutOfSync);
         }
 
         foreach (var fixture in EnumerateFixtures())
         {
             if (fixture.SlotAKey is not null && FindSlot(fixture.SlotAKey) is null)
             {
-                throw new DomainException(
-                    $"Slot '{fixture.SlotAKey}' was not found.",
-                    StageErrorCodes.SlotNotFound);
+                throw StageErrors.SlotNotFound(fixture.SlotAKey);
             }
 
             if (fixture.SlotBKey is not null && FindSlot(fixture.SlotBKey) is null)
             {
-                throw new DomainException(
-                    $"Slot '{fixture.SlotBKey}' was not found.",
-                    StageErrorCodes.SlotNotFound);
+                throw StageErrors.SlotNotFound(fixture.SlotBKey);
             }
         }
 
@@ -1808,7 +1797,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         {
             throw new DomainException(
                 "Competition stage context is incomplete.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CompetitionContextIncomplete);
         }
     }
 

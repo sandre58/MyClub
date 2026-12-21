@@ -31,7 +31,7 @@ public sealed class BracketPairTests
     {
         var act = () => new BracketPair("P1", "S1", "S1");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class BracketPairTests
             new BracketPair("P2", "S2", "S3")
         ]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class BracketPairTests
 
         var act = () => stage.AddFixture(stage.Rounds[0].Id, _clock, "S1", "S2", "P999");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class BracketPairTests
 
         var act = () => stage.AddFixture(stage.Rounds[0].Id, _clock, "S3", "S4", "P1");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public sealed class BracketPairTests
 
         var act = () => stage.AddFixture(stage.Rounds[0].Id, _clock, "S1", "S2", "P1");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public sealed class BracketPairTests
 
         var act = () => stage.AddFixture(stage.Rounds[0].Id, _clock, "S1", "S2");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class BracketPairTests
 
         var act = stage.ClearBracketPairs;
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
         stage.BracketPairs.Should().HaveCount(2);
     }
 
@@ -158,7 +158,7 @@ public sealed class BracketPairTests
 
         var act = () => stage.ReplaceBracketPairs([new BracketPair("P2", "S3", "S4")]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CupTreeInvalid);
     }
 
     [Fact]

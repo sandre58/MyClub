@@ -121,7 +121,7 @@ public sealed class StageTopologyPropertyGatesTests
         var act = () => stage.SetPlacesPerGroup(1);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+            .Which.Code.Should().Be(StageErrorCodes.GroupConfigurationInvalid);
     }
 
     [Fact]

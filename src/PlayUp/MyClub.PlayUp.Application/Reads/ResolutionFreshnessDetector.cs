@@ -1097,7 +1097,7 @@ public static class ResolutionFreshnessDetector
                 var rules = source.Regulation.StandingRules
                             ?? throw new ApplicationFailureException(
                                 "Standing rules are required for across-groups qualification.",
-                                StandingErrorCodes.RulesRequired);
+                                ApplicationErrorCodes.StandingRulesRequired);
                 var rows = summaries.TryGetValue(source.Id, out var found) ? found : [];
                 var derived = CrossGroupStandingAssembler.BuildFromSummaryRows(
                     source.Groups,

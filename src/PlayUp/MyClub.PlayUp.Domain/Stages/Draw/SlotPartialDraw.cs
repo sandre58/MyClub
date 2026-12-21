@@ -115,7 +115,7 @@ public static class SlotPartialDraw
         foreach (var slotKey in stage.PlaceableSlotKeys)
         {
             var slot = stage.FindSlot(slotKey)
-                       ?? throw new InvalidOperationException($"Placeable slot '{slotKey}' was not found on stage.");
+                       ?? throw new DomainException($"Placeable slot '{slotKey}' was not found on stage.", StageErrorCodes.SlotNotFound);
             var feed = SlotFeedResolver.Resolve(snapshot, slot.SlotKey);
             var releasing = slotKeysToRelease.Contains(slot.SlotKey);
 

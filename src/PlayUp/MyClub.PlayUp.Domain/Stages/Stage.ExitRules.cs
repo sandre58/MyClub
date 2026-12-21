@@ -66,7 +66,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     "Qualification destination cannot target the source stage.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSameStageDestination);
             }
 
             QualificationGroupCapacityGuard.Ensure(
@@ -162,15 +162,13 @@ public sealed partial class Stage
                 {
                     throw new DomainException(
                         $"Stage '{destination.StageId}' was not found in the competition context.",
-                        StageErrorCodes.InvalidConfiguration);
+                        StageErrorCodes.DestinationStageNotFound);
                 }
 
                 var slotKey = SlotKey.Create(destination.SlotKey).Value;
                 if (destinationStage.FindSlot(slotKey) is null)
                 {
-                    throw new DomainException(
-                        $"Slot '{slotKey}' was not found.",
-                        StageErrorCodes.SlotNotFound);
+                    throw StageErrors.SlotNotFound(slotKey);
                 }
 
                 if (destinationStage.DirectAssignments.Any(a =>

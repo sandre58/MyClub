@@ -33,7 +33,7 @@ public static class SwissEntryRound
         number < 1
             ? throw new DomainException(
                 "Swiss pair numbers start at 1.",
-                StageErrorCodes.InvalidConfiguration)
+                StageErrorCodes.SwissSettingsInvalid)
             : $"P{number}";
 
     /// <summary>Number of confrontations for a team count (floor division).</summary>

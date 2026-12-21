@@ -10,6 +10,7 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
+using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
@@ -183,7 +184,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 PenaltyShootoutAwayGoals: 4));
         finishLeg1.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await finishLeg1.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
-            .Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+            .Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
     }
 
     [IntegrationFact]
@@ -460,7 +461,7 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
                 ExtraTimePlayed: true));
         correct.StatusCode.Should().Be(HttpStatusCode.Conflict);
         GetCode(await correct.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
-            .Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+            .Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
     }
 
     [IntegrationFact]

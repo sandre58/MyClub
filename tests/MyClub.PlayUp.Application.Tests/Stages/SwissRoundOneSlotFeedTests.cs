@@ -127,7 +127,7 @@ public sealed class SwissRoundOneSlotFeedTests
             _clock,
             [source, swiss]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SwissResolvedDestinationLocked);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(ApplicationErrorCodes.SwissResolvedDestinationLocked);
     }
 
     [Fact]

@@ -560,7 +560,7 @@ public sealed class ApplyQualificationTests
         var act = () => ApplyQualification.Execute(league, standing, [league, terminal], _clock);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+            .Which.Code.Should().Be(StageErrorCodes.ResolutionLocked);
         terminal.CompositionEntries.Should().BeEmpty();
         terminal.Status.Should().Be(StageStatus.Completed);
     }

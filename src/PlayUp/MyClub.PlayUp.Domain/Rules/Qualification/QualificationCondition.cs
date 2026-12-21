@@ -20,7 +20,7 @@ public sealed record QualificationCondition
         {
             throw new DomainException(
                 "Qualification condition minimum points cannot be negative.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationConditionInvalid);
         }
 
         MinimumPoints = minimumPoints;

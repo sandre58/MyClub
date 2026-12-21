@@ -83,7 +83,7 @@ public sealed class StageCrossPhaseGuardTests
             _clock,
             [source]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DestinationStageNotFound);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class StageCrossPhaseGuardTests
 
         var act = () => downstream.AssignEntryToSlot("SF1-A", entry, [downstream]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class StageCrossPhaseGuardTests
 
         var act = () => downstream.RemoveSlot("SF1-A", [downstream]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class StageCrossPhaseGuardTests
 
         var act = () => downstream.RemoveSlot("SF1-A", [downstream]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
     }
 
     [Fact]

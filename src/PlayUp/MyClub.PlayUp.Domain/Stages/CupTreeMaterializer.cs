@@ -62,7 +62,7 @@ public static class CupTreeMaterializer
         {
             throw new DomainException(
                 "Third-place materialization requires exactly two semi-final confrontations.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         const string slotA = "PF-S1";
@@ -101,7 +101,7 @@ public static class CupTreeMaterializer
             ? $"P{confrontationIndex * 2}"
             : $"T{previousRound}-P{confrontationIndex * 2}";
 
-        return existingPairs.All(p => !string.Equals(p.PairKey, parentAKey, StringComparison.Ordinal)) || existingPairs.All(p => !string.Equals(p.PairKey, parentBKey, StringComparison.Ordinal)) ? throw new DomainException($"Missing parent confrontations for '{pairKey}'.", StageErrorCodes.InvalidConfiguration) : ((PairKey PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB))(pairKey, slotAKey, slotBKey, BracketPairSlotFeed.FromConfrontation(parentAKey, ProgressionOutcome.Winner), BracketPairSlotFeed.FromConfrontation(parentBKey, ProgressionOutcome.Winner));
+        return existingPairs.All(p => !string.Equals(p.PairKey, parentAKey, StringComparison.Ordinal)) || existingPairs.All(p => !string.Equals(p.PairKey, parentBKey, StringComparison.Ordinal)) ? throw new DomainException($"Missing parent confrontations for '{pairKey}'.", StageErrorCodes.CupTreeInvalid) : ((PairKey PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB))(pairKey, slotAKey, slotBKey, BracketPairSlotFeed.FromConfrontation(parentAKey, ProgressionOutcome.Winner), BracketPairSlotFeed.FromConfrontation(parentBKey, ProgressionOutcome.Winner));
     }
 }
 

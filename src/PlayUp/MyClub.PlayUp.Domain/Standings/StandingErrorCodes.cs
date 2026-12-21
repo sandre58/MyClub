@@ -16,15 +16,16 @@ public static class StandingErrorCodes
     /// </summary>
     public const string ParticipantsInvalid = "Standing.ParticipantsInvalid";
 
+    /// <summary>A standing row position is outside the valid range.</summary>
+    public const string PositionInvalid = "Standing.PositionInvalid";
+
+    /// <summary>A standing match goal count is invalid.</summary>
+    public const string GoalsInvalid = "Standing.GoalsInvalid";
+
     /// <summary>
     /// Gets the code when a match filter value is unknown.
     /// </summary>
     public const string MatchFilterInvalid = "Standing.MatchFilterInvalid";
-
-    /// <summary>
-    /// Gets the code when standing rules are missing.
-    /// </summary>
-    public const string RulesRequired = "Standing.RulesRequired";
 
     /// <summary>
     /// Gets the code when a standing penalty snapshot is invalid.

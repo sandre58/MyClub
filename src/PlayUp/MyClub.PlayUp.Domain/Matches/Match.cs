@@ -353,7 +353,7 @@ public sealed class Match : AggregateRoot<MatchId>
         {
             throw new DomainException(
                 $"A finished result can only be invalidated from Finished (current: '{Status}').",
-                MatchErrorCodes.FinishedResultMissing);
+                MatchErrorCodes.InvalidTransition);
         }
 
         Status = MatchStatus.Scheduled;

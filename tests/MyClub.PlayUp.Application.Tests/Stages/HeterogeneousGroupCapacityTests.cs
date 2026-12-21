@@ -191,7 +191,7 @@ public sealed class HeterogeneousGroupCapacityTests
                     PathDestination.ForPopulation(dest.Id))
             ]),
             _clock);
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationGroupCapacityInvalid);
     }
 
     [Fact]

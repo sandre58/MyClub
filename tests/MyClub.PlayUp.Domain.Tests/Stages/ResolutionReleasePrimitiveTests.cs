@@ -41,7 +41,7 @@ public sealed class ResolutionReleasePrimitiveTests
 
         var act = () => stage.RemoveFormPathResolution("Q|path");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.ResolutionLocked);
         stage.FormPathResolutions.Should().ContainSingle();
     }
 

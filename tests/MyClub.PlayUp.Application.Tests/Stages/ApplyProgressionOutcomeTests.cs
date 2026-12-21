@@ -402,7 +402,7 @@ public sealed class ApplyProgressionOutcomeTests
             _clock);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+            .Which.Code.Should().Be(StageErrorCodes.ResolutionLocked);
         destination.CompositionEntries.Should().BeEmpty();
         destination.FindSlot("SF1-A")!.EntryId.Should().BeNull();
         destination.Status.Should().Be(StageStatus.Completed);
@@ -455,7 +455,7 @@ public sealed class ApplyProgressionOutcomeTests
             [source]);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+            .Which.Code.Should().Be(StageErrorCodes.DestinationStageNotFound);
         source.FindSlot("QF1-A")!.EntryId.Should().BeNull();
     }
 

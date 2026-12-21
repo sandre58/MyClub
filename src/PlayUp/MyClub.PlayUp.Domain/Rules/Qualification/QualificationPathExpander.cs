@@ -32,21 +32,21 @@ public static class QualificationPathExpander
         {
             throw new DomainException(
                 "Qualification rules require at least one intent.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         if (intents.Select(i => i.Order).Distinct().Count() != intents.Count)
         {
             throw new DomainException(
                 "Qualification intent orders must be unique.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         if (intents.Select(i => i.Id).Distinct().Count() != intents.Count)
         {
             throw new DomainException(
                 "Qualification intent ids must be unique.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         var paths = new List<QualificationPath>();
@@ -59,7 +59,7 @@ public static class QualificationPathExpander
             {
                 throw new DomainException(
                     "Qualification intent produced no source occurrences.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationPathInvalid);
             }
 
             var condition = intent.Condition is null
@@ -97,7 +97,7 @@ public static class QualificationPathExpander
                 {
                     throw new DomainException(
                         "Qualification place destination group ids count must equal Expand occurrence count.",
-                        RulesErrorCodes.QualificationRulesInvalid);
+                        RulesErrorCodes.QualificationPathInvalid);
                 }
 
                 for (var i = 0; i < occurrences.Count; i++)
@@ -121,7 +121,7 @@ public static class QualificationPathExpander
             {
                 throw new DomainException(
                     "Qualification place destination slot keys count must equal Expand occurrence count.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationPathInvalid);
             }
 
             for (var i = 0; i < occurrences.Count; i++)
@@ -160,7 +160,7 @@ public static class QualificationPathExpander
                 {
                     throw new DomainException(
                         "Each-group intent requires at least one group in GroupOrder.",
-                        RulesErrorCodes.QualificationRulesInvalid);
+                        RulesErrorCodes.QualificationPathInvalid);
                 }
 
                 foreach (var groupId in groupOrder)
@@ -201,7 +201,7 @@ public static class QualificationPathExpander
             default:
                 throw new DomainException(
                     "Qualification intent source kind is unknown.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationPathInvalid);
         }
 
         return list;
@@ -218,7 +218,7 @@ public static class QualificationPathExpander
         {
             throw new DomainException(
                 "Legacy non-Position paths cannot migrate to QualificationIntent without Position selection.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         var k = path.Selection.Value;
@@ -233,7 +233,7 @@ public static class QualificationPathExpander
             across = path.Source.AcrossGroupsPosition
                      ?? throw new DomainException(
                          "Across-groups path requires AcrossGroupsPosition.",
-                         RulesErrorCodes.QualificationRulesInvalid);
+                         RulesErrorCodes.QualificationPathInvalid);
         }
         else if (scope == RankingScope.Group || path.Source.GroupId is not null)
         {
@@ -241,7 +241,7 @@ public static class QualificationPathExpander
             groupId = path.Source.GroupId
                       ?? throw new DomainException(
                           "Group path requires GroupId.",
-                          RulesErrorCodes.QualificationRulesInvalid);
+                          RulesErrorCodes.QualificationPathInvalid);
         }
         else
         {

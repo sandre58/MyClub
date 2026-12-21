@@ -29,14 +29,14 @@ public readonly record struct PairKey
     {
         if (string.IsNullOrWhiteSpace(pairKey))
         {
-            throw new DomainException("BracketPair key cannot be empty.", StageErrorCodes.InvalidConfiguration);
+            throw new DomainException("BracketPair key cannot be empty.", StageErrorCodes.CupTreeInvalid);
         }
 
         var key = pairKey.Trim();
         return key.Length > BracketPair.PairKeyMaxLength
             ? throw new DomainException(
                 $"BracketPair key exceeds max length {BracketPair.PairKeyMaxLength}.",
-                StageErrorCodes.InvalidConfiguration)
+                StageErrorCodes.CupTreeInvalid)
             : new PairKey(key);
     }
 

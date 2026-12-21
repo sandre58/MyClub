@@ -19,8 +19,8 @@ public sealed class QualificationSourceTests
         var actZero = () => QualificationSource.AcrossGroups(0);
         var actNegative = () => QualificationSource.AcrossGroups(-1);
 
-        actZero.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
-        actNegative.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        actZero.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
+        actNegative.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class QualificationSourceTests
             GroupId.New(),
             3);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class QualificationSourceTests
     {
         var act = () => new QualificationSource(RankingScope.AcrossGroups);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class QualificationSourceTests
             GroupId.New(),
             3);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class QualificationSourceTests
             null,
             3);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
     }
 
     [Fact]

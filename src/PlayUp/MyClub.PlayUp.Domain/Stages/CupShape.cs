@@ -36,18 +36,18 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
         {
             throw new DomainException(
                 $"Cup first-round confrontations must be between {MinFirstRoundConfrontations} and {MaxFirstRoundConfrontations}.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         var maxRounds = ComputeMaxCompetitiveRoundCount(firstRoundConfrontations);
         return roundCount < 1 || roundCount > maxRounds
             ? throw new DomainException(
                 $"Cup round count must be between 1 and {maxRounds} for {firstRoundConfrontations} first-round confrontations.",
-                StageErrorCodes.InvalidConfiguration)
+                StageErrorCodes.CupTreeInvalid)
             : thirdPlaceEnabled && !ThirdPlaceIsAvailable(firstRoundConfrontations, roundCount)
                 ? throw new DomainException(
                     "Third-place match requires a final round with one confrontation fed by two semi-finals.",
-                    StageErrorCodes.InvalidConfiguration)
+                    StageErrorCodes.CupTreeInvalid)
                 : new CupShape(firstRoundConfrontations, roundCount, thirdPlaceEnabled);
     }
 
@@ -104,7 +104,7 @@ public sealed record CupShape(int FirstRoundConfrontations, int RoundCount, bool
         {
             throw new DomainException(
                 $"Round number {roundNumber} is outside the cup shape ({RoundCount} competitive rounds).",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         var confrontations = FirstRoundConfrontations;

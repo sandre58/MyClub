@@ -208,7 +208,7 @@ public sealed class QualificationPathExpanderTests
         var act = () => QualificationPathExpander.Materialize([intent], [gA, gB]);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+            .Which.Code.Should().Be(RulesErrorCodes.QualificationPathInvalid);
     }
 
     [Fact]
@@ -225,6 +225,6 @@ public sealed class QualificationPathExpanderTests
             destinationSlotKeys: ["R16-1", "R16-1"]);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+            .Which.Code.Should().Be(RulesErrorCodes.QualificationIntentInvalid);
     }
 }

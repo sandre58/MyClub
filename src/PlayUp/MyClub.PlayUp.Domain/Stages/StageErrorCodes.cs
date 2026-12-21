@@ -21,10 +21,14 @@ public static class StageErrorCodes
     /// </summary>
     public const string NotReady = "Stage.NotReady";
 
-    /// <summary>
-    /// Gets the code when the stage configuration is invalid for Prepare.
-    /// </summary>
-    public const string InvalidConfiguration = "Stage.InvalidConfiguration";
+    /// <summary>A cup tree, bracket or cup shape configuration is invalid.</summary>
+    public const string CupTreeInvalid = "Stage.CupTreeInvalid";
+
+    /// <summary>A group stage configuration is invalid.</summary>
+    public const string GroupConfigurationInvalid = "Stage.GroupConfigurationInvalid";
+
+    /// <summary>A form path resolution is invalid.</summary>
+    public const string FormPathInvalid = "Stage.FormPathInvalid";
 
     /// <summary>
     /// Gets the code when an illegal composition is requested.
@@ -144,7 +148,6 @@ public static class StageErrorCodes
     /// <summary>
     /// Gets the code when a resolved Swiss path would switch between form and a case.
     /// </summary>
-    public const string SwissResolvedDestinationLocked = "Stage.SwissResolvedDestinationLocked";
 
     /// <summary>
     /// Gets the code when a slot has more than one local feed (Direct and/or Progression).
@@ -384,4 +387,43 @@ public static class StageErrorCodes
     /// Gets the code when placement targets a cup slot beyond the entry round.
     /// </summary>
     public const string CupBeyondEntryRoundSlot = "Stage.CupBeyondEntryRoundSlot";
+
+    /// <summary>A matchday number is invalid.</summary>
+    public const string MatchdayInvalid = "Stage.MatchdayInvalid";
+
+    /// <summary>A poule stage needs at least one matchday before preparation.</summary>
+    public const string MatchdayRequired = "Stage.MatchdayRequired";
+
+    /// <summary>A direct slot assignment is out of sync with the slot entry.</summary>
+    public const string SlotAssignmentOutOfSync = "Stage.SlotAssignmentOutOfSync";
+
+    /// <summary>The competition context of a stage is incomplete.</summary>
+    public const string CompetitionContextIncomplete = "Stage.CompetitionContextIncomplete";
+
+    /// <summary>A match attachment leg index is invalid.</summary>
+    public const string MatchAttachmentLegInvalid = "Stage.MatchAttachmentLegInvalid";
+
+    /// <summary>A qualification destination stage is not in the competition context.</summary>
+    public const string DestinationStageNotFound = "Stage.DestinationStageNotFound";
+
+    /// <summary>A heritable regulation part is unknown.</summary>
+    public const string RegulationPartInvalid = "Stage.RegulationPartInvalid";
+
+    /// <summary>The stage cannot be completed from its current status.</summary>
+    public const string CompletionNotAllowed = "Stage.CompletionNotAllowed";
+
+    /// <summary>The stage cannot revert to ready from its current status.</summary>
+    public const string RevertToReadyNotAllowed = "Stage.RevertToReadyNotAllowed";
+
+    /// <summary>A resolution (slot occupant or form path) cannot be changed in the current stage status.</summary>
+    public const string ResolutionLocked = "Stage.ResolutionLocked";
+
+    /// <summary>Penalties cannot be modified in the current stage status.</summary>
+    public const string PenaltiesLocked = "Stage.PenaltiesLocked";
+
+    /// <summary>A Swiss bye cannot be recorded in the current stage status.</summary>
+    public const string SwissByeLocked = "Stage.SwissByeLocked";
+
+    /// <summary>A Swiss round cannot be materialized in the current stage status.</summary>
+    public const string SwissRoundLocked = "Stage.SwissRoundLocked";
 }

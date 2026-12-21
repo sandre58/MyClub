@@ -42,7 +42,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         var act = () => NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, first.Id, result);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+            .Which.Code.Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         var act = () => NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, first.Id, result);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+            .Which.Code.Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
     }
 
     [Fact]

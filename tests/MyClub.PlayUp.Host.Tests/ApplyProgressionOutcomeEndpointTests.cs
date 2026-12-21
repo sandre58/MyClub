@@ -90,7 +90,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
     }
 
     [IntegrationFact]
-    public async Task Apply_progression_when_fixture_missing_returns_409Async()
+    public async Task Apply_progression_when_fixture_missing_returns_404Async()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedR2QuarterToSemiAsync(factory);
@@ -100,7 +100,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
             ApplyUri(seed.SourceStageId, FixtureId.New()),
             null);
 
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
         GetCode(problem).Should().Be(StageErrorCodes.FixtureNotFound);

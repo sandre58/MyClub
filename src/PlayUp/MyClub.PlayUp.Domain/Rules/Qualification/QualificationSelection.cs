@@ -30,14 +30,14 @@ public sealed record QualificationSelection
         {
             throw new DomainException(
                 "Selection mode is unknown.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationSelectionInvalid);
         }
 
         if (value < 1)
         {
             throw new DomainException(
                 "Selection value must be at least 1.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationSelectionInvalid);
         }
 
         if (mode == SelectionMode.Range)
@@ -46,21 +46,21 @@ public sealed record QualificationSelection
             {
                 throw new DomainException(
                     "Range selection requires an end value.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSelectionInvalid);
             }
 
             if (endValue.Value < value)
             {
                 throw new DomainException(
                     "Range end value must be greater than or equal to the start value.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSelectionInvalid);
             }
         }
         else if (endValue is not null)
         {
             throw new DomainException(
                 "End value is only allowed for Range selection.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationSelectionInvalid);
         }
 
         Mode = mode;

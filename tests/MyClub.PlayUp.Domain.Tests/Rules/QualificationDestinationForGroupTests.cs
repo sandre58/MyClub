@@ -33,7 +33,7 @@ public sealed class QualificationDestinationForGroupTests
     {
         var act = () => new PathDestination(StageId.New(), "SF1-A", GroupId.New());
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationDestinationInvalid);
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public sealed class QualificationDestinationForGroupTests
             destinationSlotKeys: ["SF1-A"],
             destinationGroupIds: [GroupId.New()]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationIntentInvalid);
     }
 
     [Fact]

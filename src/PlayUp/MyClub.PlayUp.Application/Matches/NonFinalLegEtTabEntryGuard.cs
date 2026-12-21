@@ -48,7 +48,7 @@ internal static class NonFinalLegEtTabEntryGuard
         {
             throw new DomainException(
                 $"Extra time or penalty shootout is not allowed on non-final leg {legIndex}.",
-                MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+                ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
         }
     }
 }

@@ -203,7 +203,9 @@ public sealed class Draw : Entity<DrawId>
 
                 break;
             default:
-                throw new InvalidOperationException();
+                throw new DomainException(
+                    "Unsupported draw resolution kind.",
+                    StageErrorCodes.DrawResolutionKindMismatch);
         }
     }
 
@@ -237,7 +239,9 @@ public sealed class Draw : Entity<DrawId>
 
                 break;
             default:
-                throw new InvalidOperationException();
+                throw new DomainException(
+                    "Unsupported draw resolution kind.",
+                    StageErrorCodes.DrawResolutionKindMismatch);
         }
     }
 }

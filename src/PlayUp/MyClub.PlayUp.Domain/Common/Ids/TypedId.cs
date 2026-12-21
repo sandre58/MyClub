@@ -20,6 +20,6 @@ internal static class TypedId
     /// <exception cref="DomainException">Thrown when <paramref name="value" /> is empty.</exception>
     public static Guid EnsureNotEmpty(Guid value, string name) =>
         value == Guid.Empty
-            ? throw new DomainException($"{name} cannot be empty.")
+            ? throw new DomainException($"{name} cannot be empty.", CommonErrorCodes.IdEmpty)
             : value;
 }

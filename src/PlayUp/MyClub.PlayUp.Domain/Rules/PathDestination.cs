@@ -54,8 +54,8 @@ public sealed record PathDestination
         if (modes > 1)
         {
             throw new DomainException(
-                "Qualification destination must be exactly one of: population, form, slot, or group.",
-                RuleKindInfo.ErrorCode(kind));
+                $"{RuleKindInfo.Label(kind)} destination must be exactly one of: population, form, slot, or group.",
+                RuleKindInfo.DestinationErrorCode(kind));
         }
 
         StageId = stageId;
@@ -115,10 +115,10 @@ public sealed record PathDestination
         {
             0 => throw new DomainException(
                 "Slot key cannot be empty.",
-                RuleKindInfo.ErrorCode(kind)),
+                RuleKindInfo.DestinationErrorCode(kind)),
             > SlotKeyMaxLength => throw new DomainException(
                 $"Slot key cannot exceed {SlotKeyMaxLength} characters.",
-                RuleKindInfo.ErrorCode(kind)),
+                RuleKindInfo.DestinationErrorCode(kind)),
             _ => trimmed
         };
     }

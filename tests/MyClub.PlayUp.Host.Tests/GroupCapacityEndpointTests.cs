@@ -112,7 +112,7 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
             new SetGroupCapacityRequest(1));
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await refused.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem!).Should().Be(StageErrorCodes.InvalidConfiguration);
+        GetCode(problem!).Should().Be(StageErrorCodes.GroupConfigurationInvalid);
     }
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)

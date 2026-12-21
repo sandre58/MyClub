@@ -36,7 +36,7 @@ public sealed class IntentDestination : IEquatable<IntentDestination>
         {
             throw new DomainException(
                 $"{RuleKindInfo.Label(kind)} intent destination must be exactly one of: population, form, slot keys, or group ids.",
-                RuleKindInfo.ErrorCode(kind));
+                RuleKindInfo.IntentDestinationErrorCode(kind));
         }
 
         StageId = stageId;
@@ -115,7 +115,7 @@ public sealed class IntentDestination : IEquatable<IntentDestination>
             {
                 throw new DomainException(
                     $"{RuleKindInfo.Label(kind)} place destination slot keys cannot be empty.",
-                    RuleKindInfo.ErrorCode(kind));
+                    RuleKindInfo.IntentDestinationErrorCode(kind));
             }
 
             var slotKey = new PathDestination(stageId, key, null, false, kind).SlotKey!;
@@ -123,7 +123,7 @@ public sealed class IntentDestination : IEquatable<IntentDestination>
             {
                 throw new DomainException(
                     $"{RuleKindInfo.Label(kind)} place destination slot keys must be unique within an intent.",
-                    RuleKindInfo.ErrorCode(kind));
+                    RuleKindInfo.IntentDestinationErrorCode(kind));
             }
 
             normalized[i] = slotKey;

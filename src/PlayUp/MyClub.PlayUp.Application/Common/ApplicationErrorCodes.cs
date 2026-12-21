@@ -772,4 +772,19 @@ public static class ApplicationErrorCodes
     /// Mapped to HTTP 409.
     /// </summary>
     public const string ResolutionReleaseBlockedByDraw = "Application.ResolutionReleaseBlockedByDraw";
+
+    /// <summary>
+    /// Gets the code when extra time or a penalty shootout is set on a non-final leg of a two-leg tie.
+    /// </summary>
+    public const string ExtraTimeOrShootoutOnNonFinalLeg = "Match.ExtraTimeOrShootoutOnNonFinalLeg";
+
+    /// <summary>
+    /// Gets the code when a standing is requested without its ranking rules.
+    /// </summary>
+    public const string StandingRulesRequired = "Standing.RulesRequired";
+
+    /// <summary>
+    /// Gets the code when a Swiss slot destination is locked by an already-resolved outcome.
+    /// </summary>
+    public const string SwissResolvedDestinationLocked = "Stage.SwissResolvedDestinationLocked";
 }

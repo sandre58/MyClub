@@ -162,14 +162,14 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await HostProblemDetails.ReadCodeAsync(duplicate)).Should().Be(StageErrorCodes.DuplicateEntry);
 
         using var missing = await AssignAsync(client, seed.StageId, "S99", seed.EntryIds[1], null);
-        missing.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        missing.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(StageErrorCodes.SlotNotFound);
 
         using var deleteStale = await client.DeleteAsync(AssignmentUri(seed.StageId, "S1", Guid.CreateVersion7()));
         deleteStale.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(deleteStale)).Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
         using var deleteUnknown = await client.DeleteAsync(AssignmentUri(seed.StageId, "S99", seed.EntryIds[0]));
-        deleteUnknown.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        deleteUnknown.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await HostProblemDetails.ReadCodeAsync(deleteUnknown)).Should().Be(StageErrorCodes.SlotNotFound);
         using var deleted = await client.DeleteAsync(AssignmentUri(seed.StageId, "S1", seed.EntryIds[0]));
         deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);

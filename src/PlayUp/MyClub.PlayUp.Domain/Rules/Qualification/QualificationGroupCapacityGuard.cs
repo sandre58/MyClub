@@ -148,5 +148,5 @@ public static class QualificationGroupCapacityGuard
     }
 
     private static DomainException Invalid(string message) =>
-        new(message, RulesErrorCodes.QualificationRulesInvalid);
+        new(message, RulesErrorCodes.QualificationGroupCapacityInvalid);
 }

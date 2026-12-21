@@ -28,7 +28,7 @@ public sealed record MatchAttachment
         {
             throw new DomainException(
                 "Fixture match attachment leg index must be at least 1.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.MatchAttachmentLegInvalid);
         }
 
         MatchId = matchId;

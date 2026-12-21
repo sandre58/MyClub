@@ -79,7 +79,7 @@ public sealed class GroupCapacityTests
 
         var act = () => stage.SetGroupCapacity(stage.Groups[0].Id, 1, 0);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupConfigurationInvalid);
     }
 
     [Fact]

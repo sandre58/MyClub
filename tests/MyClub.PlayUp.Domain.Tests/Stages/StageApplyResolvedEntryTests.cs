@@ -213,7 +213,7 @@ public sealed class StageApplyResolvedEntryTests
 
         var act = () => stage.ApplyResolvedEntry("A", EntryId.New(), _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.ResolutionLocked);
         stage.Status.Should().Be(StageStatus.Completed);
         stage.FindSlot("A")!.EntryId.Should().BeNull();
     }

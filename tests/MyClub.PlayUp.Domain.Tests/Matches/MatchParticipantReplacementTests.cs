@@ -123,6 +123,6 @@ public sealed class MatchParticipantReplacementTests
 
         var act = () => match.InvalidateFinishedResult(_clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.FinishedResultMissing);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.InvalidTransition);
     }
 }

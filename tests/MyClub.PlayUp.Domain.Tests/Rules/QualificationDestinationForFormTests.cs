@@ -45,7 +45,7 @@ public sealed class QualificationDestinationForFormTests
     {
         var act = () => new PathDestination(StageId.New(), "SF1-A", null, true);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationDestinationInvalid);
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class QualificationDestinationForFormTests
     {
         var act = () => new PathDestination(StageId.New(), null, GroupId.New(), true);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationDestinationInvalid);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class QualificationDestinationForFormTests
             destinationSlotKeys: ["SF1-A"],
             destinationForm: true);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationIntentInvalid);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class QualificationDestinationForFormTests
             destinationGroupIds: [GroupId.New()],
             destinationForm: true);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationIntentInvalid);
     }
 
     [Fact]

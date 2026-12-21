@@ -1,4 +1,4 @@
-// -----------------------------------------------------------------------
+﻿// -----------------------------------------------------------------------
 // <copyright file="GroupReplaceBatchEndpointTests.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
@@ -100,7 +100,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             ReplaceUri(seed, seed.Entries[0]),
             new { replacementEntryId = seed.Entries[2].Value });
 
-        absent.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        absent.StatusCode.Should().Be(HttpStatusCode.NotFound);
         (await HostProblemDetails.ReadCodeAsync(absent)).Should().Be(StageErrorCodes.EntryNotFound);
         duplicate.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(duplicate)).Should().Be(StageErrorCodes.DuplicateEntry);
@@ -287,7 +287,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
     }
 
     [IntegrationFact]
-    public async Task Batch_unknown_group_returns_409_without_entryIdAsync()
+    public async Task Batch_unknown_group_returns_404_without_entryIdAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var seed = await SeedAsync(factory, places: 2, entryCount: 1, members: []);
@@ -297,7 +297,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             $"/stages/{seed.StageId.Value}/groups/{Guid.NewGuid()}/entries",
             new { entryIds = new[] { seed.Entries[0].Value } });
 
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await ReadProblemAsync(response);
         problem.Code.Should().Be(StageErrorCodes.GroupNotFound);
         problem.EntryId.Should().BeNull();

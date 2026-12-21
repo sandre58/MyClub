@@ -61,7 +61,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
         {
             etLeg1.StatusCode.Should().Be(HttpStatusCode.Conflict);
             var problem = await etLeg1.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-            GetCode(problem).Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+            GetCode(problem).Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
         }
 
         // Aller (manche 1) : A domicile 2-0 B extérieur.

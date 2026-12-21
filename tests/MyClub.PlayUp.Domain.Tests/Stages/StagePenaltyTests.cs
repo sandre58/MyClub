@@ -120,8 +120,8 @@ public sealed class StagePenaltyTests
         var add = () => stage.AddPenalty(EntryId.New(), 1, _clock);
         var remove = () => stage.RemovePenalty(penalty.Id, _clock);
 
-        add.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
-        remove.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        add.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.PenaltiesLocked);
+        remove.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.PenaltiesLocked);
         stage.Penalties.Should().ContainSingle();
     }
 

@@ -51,10 +51,32 @@ public static class RulesErrorCodes
     /// </summary>
     public const string DrawRulesInvalid = "Rules.DrawRulesInvalid";
 
-    /// <summary>
-    /// Gets the code when qualification rules are invalid.
-    /// </summary>
-    public const string QualificationRulesInvalid = "Rules.QualificationRulesInvalid";
+    /// <summary>A qualification destination targets the source stage.</summary>
+    public const string QualificationSameStageDestination = "Rules.QualificationSameStageDestination";
+
+    /// <summary>A qualification condition definition is invalid.</summary>
+    public const string QualificationConditionInvalid = "Rules.QualificationConditionInvalid";
+
+    /// <summary>A qualification destination definition is invalid.</summary>
+    public const string QualificationDestinationInvalid = "Rules.QualificationDestinationInvalid";
+
+    /// <summary>A qualification groupcapacity definition is invalid.</summary>
+    public const string QualificationGroupCapacityInvalid = "Rules.QualificationGroupCapacityInvalid";
+
+    /// <summary>A qualification intent definition is invalid.</summary>
+    public const string QualificationIntentInvalid = "Rules.QualificationIntentInvalid";
+
+    /// <summary>A qualification path definition is invalid.</summary>
+    public const string QualificationPathInvalid = "Rules.QualificationPathInvalid";
+
+    /// <summary>A qualification selection definition is invalid.</summary>
+    public const string QualificationSelectionInvalid = "Rules.QualificationSelectionInvalid";
+
+    /// <summary>A qualification source definition is invalid.</summary>
+    public const string QualificationSourceInvalid = "Rules.QualificationSourceInvalid";
+
+    /// <summary>A qualification sourceoccurrence definition is invalid.</summary>
+    public const string QualificationSourceOccurrenceInvalid = "Rules.QualificationSourceOccurrenceInvalid";
 
     /// <summary>
     /// Gets the code when progression rules are invalid.

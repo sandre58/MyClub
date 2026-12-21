@@ -31,14 +31,14 @@ public sealed record QualificationRules
         {
             throw new DomainException(
                 "Qualification rules require at least one path.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         if (paths.Select(p => p.Order).Distinct().Count() != paths.Count)
         {
             throw new DomainException(
                 "Qualification path orders must be unique.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         EnsureUniqueSlotDestinations(paths);
@@ -74,21 +74,21 @@ public sealed record QualificationRules
         {
             throw new DomainException(
                 "Persisted qualification intents require a path projection.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         if (intents.Select(i => i.Order).Distinct().Count() != intents.Count)
         {
             throw new DomainException(
                 "Qualification intent orders must be unique.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         if (paths.Select(p => p.Order).Distinct().Count() != paths.Count)
         {
             throw new DomainException(
                 "Qualification path orders must be unique.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         return new QualificationRules(intents, paths);
@@ -144,7 +144,7 @@ public sealed record QualificationRules
         {
             throw new DomainException(
                 "Qualification paths must target unique slot destinations.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationDestinationInvalid);
         }
     }
 }

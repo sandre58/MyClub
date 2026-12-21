@@ -137,7 +137,7 @@ internal static class SwissSlotDestinationAuthoring
     private static DomainException Locked(StageId stageId) =>
         new(
             $"A resolved path toward Swiss stage '{stageId}' cannot switch between form and a case.",
-            StageErrorCodes.SwissResolvedDestinationLocked);
+            ApplicationErrorCodes.SwissResolvedDestinationLocked);
 
     private static bool QualificationResolved(Stage source, QualificationPath path, Stage destination)
     {

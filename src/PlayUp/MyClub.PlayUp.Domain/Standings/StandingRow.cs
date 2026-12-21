@@ -31,7 +31,7 @@ public sealed record StandingRow
         {
             throw new DomainException(
                 "Standing position must be at least 1.",
-                StandingErrorCodes.ParticipantsInvalid);
+                StandingErrorCodes.PositionInvalid);
         }
 
         EntryId = entryId;

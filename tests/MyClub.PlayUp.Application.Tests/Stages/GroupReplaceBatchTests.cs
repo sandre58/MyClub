@@ -402,7 +402,7 @@ public sealed class GroupReplaceBatchTests
     {
         var (competition, stage, ids) = Groups(2, 1);
         var setter = () => stage.SetPlacesPerGroup(0);
-        setter.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        setter.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupConfigurationInvalid);
 
         stage.Prepare(_clock);
         stage.Start(_clock, []);

@@ -77,7 +77,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     $"Duplicate BracketPair key '{pair.PairKey}'.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
 
             EnsureBracketPairSlotExists(pair.SlotAKey);
@@ -87,14 +87,14 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     $"Slot '{pair.SlotAKey}' is referenced by more than one BracketPair.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
 
             if (!coveredSlots.Add(pair.SlotBKey))
             {
                 throw new DomainException(
                     $"Slot '{pair.SlotBKey}' is referenced by more than one BracketPair.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
         }
 
@@ -185,7 +185,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 "Cup shape edit requires a persisted cup tree.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         if (CupShape.FirstRoundConfrontations != shape.FirstRoundConfrontations)
@@ -231,7 +231,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     $"BracketPair '{pair.PairKey}' already exists.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
 
             EnsureBracketPairSlotExists(pair.SlotAKey);
@@ -242,7 +242,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     $"Cannot append BracketPair '{pair.PairKey}' because a slot is already paired.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
 
             _bracketPairs.Add(pair);
@@ -258,9 +258,7 @@ public sealed partial class Stage
     {
         if (FindSlot(slotKey.Value) is null)
         {
-            throw new DomainException(
-                $"Slot '{slotKey}' was not found.",
-                StageErrorCodes.SlotNotFound);
+            throw StageErrors.SlotNotFound(slotKey.Value);
         }
     }
 
@@ -275,7 +273,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     "A BracketPair key is required when the stage defines BracketPairs.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
 
             return;
@@ -284,20 +282,20 @@ public sealed partial class Stage
         var pair = FindBracketPair(bracketPairKey)
                    ?? throw new DomainException(
                        $"BracketPair '{PairKey.Create(bracketPairKey).Value}' was not found.",
-                       StageErrorCodes.InvalidConfiguration);
+                       StageErrorCodes.CupTreeInvalid);
 
         if (!pair.MatchesSlots(slotAKey, slotBKey))
         {
             throw new DomainException(
                 $"Fixture slots do not match BracketPair '{pair.PairKey}' ({pair.SlotAKey}/{pair.SlotBKey}).",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         if (FindFixtureByBracketPairKey(pair.PairKey) is not null)
         {
             throw new DomainException(
                 $"BracketPair '{pair.PairKey}' already has a Fixture.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
     }
 
@@ -317,7 +315,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     $"Cannot remove BracketPair '{fixture.BracketPairKey}' while Fixture '{fixture.Id}' references it.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             }
         }
     }

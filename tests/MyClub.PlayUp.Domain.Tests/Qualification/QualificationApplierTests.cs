@@ -169,7 +169,7 @@ public sealed class QualificationApplierTests
     {
         var act = () => new QualificationSelection(SelectionMode.Top, 0);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -177,7 +177,7 @@ public sealed class QualificationApplierTests
     {
         var act = () => new QualificationSelection(SelectionMode.Bottom, -1);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public sealed class QualificationApplierTests
             PathDestination.ForPopulation(_stageId),
             QualificationCondition.PointsAtLeast(40));
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationPathInvalid);
     }
 
     [Fact]
@@ -297,7 +297,7 @@ public sealed class QualificationApplierTests
             PathDestination.ForPopulation(_stageId),
             QualificationCondition.PointsAtLeast(40));
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationPathInvalid);
     }
 
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
