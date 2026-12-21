@@ -151,7 +151,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             competitionStages);

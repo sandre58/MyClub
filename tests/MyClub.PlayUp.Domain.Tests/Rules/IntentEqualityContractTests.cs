@@ -47,6 +47,18 @@ public sealed class IntentEqualityContractTests
 
         yield return
         [
+            nameof(QualificationIntent.Destination),
+            overallPopulation,
+            new QualificationIntent(
+                overallPopulation.Id,
+                overallPopulation.Order,
+                overallPopulation.SourceKind,
+                overallPopulation.PositionFrom,
+                overallPopulation.PositionTo,
+                StageId.New())
+        ];
+        yield return
+        [
             nameof(QualificationIntent.Id),
             overallPopulation,
             new QualificationIntent(
@@ -255,6 +267,17 @@ public sealed class IntentEqualityContractTests
             ProgressionOutcome.Winner,
             destinationStageId);
 
+        yield return
+        [
+            nameof(ProgressionIntent.Destination),
+            population,
+            new ProgressionIntent(
+                population.Id,
+                population.Order,
+                population.RoundId,
+                population.Outcome,
+                StageId.New())
+        ];
         yield return
         [
             nameof(ProgressionIntent.Id),

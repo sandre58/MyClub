@@ -59,11 +59,11 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
         var pathP1 = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         var pathP2 = new ProgressionPath(
             "P2",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var (fixtureP1, matchP1, homeP1) = AttachFinishedMatchForPair(source, "P1", "P1-A", "P1-B");
@@ -131,7 +131,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForForm(champ.Id));
+            PathDestination.ForForm(champ.Id));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, champ]);
 
         var home = EntryId.New();
@@ -162,7 +162,7 @@ public sealed class ProgressionPathConsumptionWitnessA3R1Tests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var (fixtureId, match, _) = AttachFinishedMatchForPair(source, "P1", "QF-A", "QF-B", home, away);
         return (source, destination, path, home, away, fixtureId, match);

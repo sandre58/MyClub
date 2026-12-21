@@ -102,28 +102,20 @@ public sealed record QualificationIntent
                 throw new ArgumentOutOfRangeException(nameof(sourceKind), sourceKind, null);
         }
 
-        var slotKeys = destinationSlotKeys is { Count: > 0 } ? destinationSlotKeys : null;
-        var groupIds = destinationGroupIds is { Count: > 0 } ? destinationGroupIds : null;
-        var modes = (destinationForm ? 1 : 0) + (slotKeys is not null ? 1 : 0) + (groupIds is not null ? 1 : 0);
-        if (modes > 1)
-        {
-            throw new DomainException(
-                "Qualification intent destination must be exactly one of: population, form, slot keys, or group ids.",
-                RulesErrorCodes.QualificationRulesInvalid);
-        }
-
         Id = id;
         Order = order;
         SourceKind = sourceKind;
         PositionFrom = positionFrom;
         PositionTo = positionTo;
-        DestinationStageId = destinationStageId;
         GroupId = groupId;
         AcrossGroupsPosition = acrossGroupsPosition;
         Condition = condition;
-        DestinationSlotKeys = NormalizeDestinationSlotKeys(destinationStageId, slotKeys);
-        DestinationGroupIds = groupIds is null ? [] : [.. groupIds];
-        DestinationForm = destinationForm;
+        Destination = new IntentDestination(
+            RuleKind.Qualification,
+            destinationStageId,
+            destinationSlotKeys,
+            destinationGroupIds,
+            destinationForm);
     }
 
     /// <summary>Gets the stable authoring identity (Guid v7).</summary>
@@ -141,24 +133,27 @@ public sealed record QualificationIntent
     /// <summary>Gets the inclusive upper bound of selection positions.</summary>
     public int PositionTo { get; }
 
+    /// <summary>Gets the destination (stage, slot keys, group ids, form).</summary>
+    public IntentDestination Destination { get; }
+
     /// <summary>Gets the destination stage.</summary>
-    public StageId DestinationStageId { get; }
+    public StageId DestinationStageId => Destination.StageId;
 
     /// <summary>
     /// Gets Cup Place destination slot keys (Expand index ↔ key index). Empty when not slot-targeting.
     /// </summary>
-    public IReadOnlyList<string> DestinationSlotKeys { get; }
+    public IReadOnlyList<string> DestinationSlotKeys => Destination.SlotKeys;
 
     /// <summary>
     /// Gets Groups Place destination group ids (Expand index ↔ group index). Empty when not group-targeting.
     /// Duplicates allowed (several Expand rows may feed the same poule).
     /// </summary>
-    public IReadOnlyList<GroupId> DestinationGroupIds { get; }
+    public IReadOnlyList<GroupId> DestinationGroupIds => Destination.GroupIds;
 
     /// <summary>
     /// Gets a value indicating whether Expand emits <c>ForForm(DestinationStageId)</c> on every Path.
     /// </summary>
-    public bool DestinationForm { get; }
+    public bool DestinationForm => Destination.Form;
 
     /// <summary>Gets the group when <see cref="SourceKind"/> is <see cref="QualificationIntentSourceKind.SingleGroup"/>.</summary>
     public GroupId? GroupId { get; }
@@ -190,13 +185,10 @@ public sealed record QualificationIntent
         && SourceKind == other.SourceKind
         && PositionFrom == other.PositionFrom
         && PositionTo == other.PositionTo
-        && DestinationStageId == other.DestinationStageId
         && GroupId == other.GroupId
         && AcrossGroupsPosition == other.AcrossGroupsPosition
         && Condition == other.Condition
-        && DestinationSlotKeys.SequenceEqual(other.DestinationSlotKeys, StringComparer.Ordinal)
-        && DestinationGroupIds.SequenceEqual(other.DestinationGroupIds)
-        && DestinationForm == other.DestinationForm;
+        && Destination.Equals(other.Destination);
 
     /// <inheritdoc />
     public override int GetHashCode()
@@ -207,56 +199,10 @@ public sealed record QualificationIntent
         hash.Add(SourceKind);
         hash.Add(PositionFrom);
         hash.Add(PositionTo);
-        hash.Add(DestinationStageId);
         hash.Add(GroupId);
         hash.Add(AcrossGroupsPosition);
         hash.Add(Condition);
-        foreach (var slotKey in DestinationSlotKeys)
-        {
-            hash.Add(slotKey, StringComparer.Ordinal);
-        }
-
-        foreach (var groupId in DestinationGroupIds)
-        {
-            hash.Add(groupId);
-        }
-
-        hash.Add(DestinationForm);
+        hash.Add(Destination);
         return hash.ToHashCode();
-    }
-
-    private static string[] NormalizeDestinationSlotKeys(
-        StageId destinationStageId,
-        IReadOnlyList<string>? destinationSlotKeys)
-    {
-        if (destinationSlotKeys is null || destinationSlotKeys.Count == 0)
-        {
-            return [];
-        }
-
-        var normalized = new string[destinationSlotKeys.Count];
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = 0; i < destinationSlotKeys.Count; i++)
-        {
-            var key = destinationSlotKeys[i];
-            if (string.IsNullOrWhiteSpace(key))
-            {
-                throw new DomainException(
-                    "Qualification place destination slot keys cannot be empty.",
-                    RulesErrorCodes.QualificationRulesInvalid);
-            }
-
-            var slotKey = QualificationDestination.ForSlot(destinationStageId, key).SlotKey!;
-            if (!seen.Add(slotKey))
-            {
-                throw new DomainException(
-                    "Qualification place destination slot keys must be unique within an intent.",
-                    RulesErrorCodes.QualificationRulesInvalid);
-            }
-
-            normalized[i] = slotKey;
-        }
-
-        return normalized;
     }
 }

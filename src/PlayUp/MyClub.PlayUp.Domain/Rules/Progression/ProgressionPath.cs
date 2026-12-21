@@ -27,7 +27,7 @@ public sealed record ProgressionPath
     public ProgressionPath(
         string sourcePairKey,
         ProgressionOutcome outcome,
-        ProgressionDestination destination)
+        PathDestination destination)
     {
         ArgumentNullException.ThrowIfNull(destination);
 
@@ -56,5 +56,5 @@ public sealed record ProgressionPath
     /// <summary>
     /// Gets the destination.
     /// </summary>
-    public ProgressionDestination Destination { get; }
+    public PathDestination Destination { get; }
 }

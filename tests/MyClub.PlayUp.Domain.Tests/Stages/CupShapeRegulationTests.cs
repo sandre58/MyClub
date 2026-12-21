@@ -28,7 +28,7 @@ public sealed class CupShapeRegulationTests
             [
                 new ProgressionPath("PF-P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(StageId.New()))
+                    PathDestination.ForPopulation(StageId.New()))
             ]),
             _clock,
             [stage]);
@@ -85,7 +85,7 @@ public sealed class CupShapeRegulationTests
             [
                 new ProgressionPath("PF-P1",
                     ProgressionOutcome.Loser,
-                    ProgressionDestination.ForPopulation(StageId.New()))
+                    PathDestination.ForPopulation(StageId.New()))
             ]),
             _clock,
             [stage]);
@@ -106,7 +106,7 @@ public sealed class CupShapeRegulationTests
             [
                 new ProgressionPath("T2-P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(peer))
+                    PathDestination.ForPopulation(peer))
             ]),
             _clock,
             [stage]);
@@ -127,7 +127,7 @@ public sealed class CupShapeRegulationTests
             [
                 new ProgressionPath("T2-P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(peer))
+                    PathDestination.ForPopulation(peer))
             ]),
             _clock,
             [stage]);
@@ -149,7 +149,7 @@ public sealed class CupShapeRegulationTests
                 new ProgressionPath(
                     terminalPair.PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(peer))
+                    PathDestination.ForPopulation(peer))
             ]),
             _clock,
             [stage]);

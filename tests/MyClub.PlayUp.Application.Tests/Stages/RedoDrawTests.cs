@@ -445,7 +445,7 @@ public sealed class RedoDrawTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A"))
+                    PathDestination.ForSlot(target.Id, "SF1-A"))
             ]),
             _clock);
 
@@ -489,12 +489,12 @@ public sealed class RedoDrawTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(target.Id, "SF1-A")),
+                    PathDestination.ForSlot(target.Id, "SF1-A")),
                 new QualificationPath(
                     2,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 2),
-                    QualificationDestination.ForSlot(target.Id, "SF1-B"))
+                    PathDestination.ForSlot(target.Id, "SF1-B"))
             ]),
             _clock);
 

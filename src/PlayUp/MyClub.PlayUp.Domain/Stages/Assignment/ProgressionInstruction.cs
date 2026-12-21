@@ -11,7 +11,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Result of applying a progression path: population and optional Placement grain.
-/// Mirrors <see cref="ProgressionDestination"/> one-of — not persisted.
+/// Mirrors <see cref="PathDestination"/> one-of — not persisted.
 /// Application Apply still consumes <see cref="ProgressionPath.Destination"/> as SoT for writes.
 /// </summary>
 public sealed record ProgressionInstruction

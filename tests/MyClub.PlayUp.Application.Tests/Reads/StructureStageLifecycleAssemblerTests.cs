@@ -599,7 +599,7 @@ public sealed class StructureStageLifecycleAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(StageId.New()))
+                    PathDestination.ForPopulation(StageId.New()))
             ]),
             _clock);
 

@@ -28,8 +28,8 @@ public sealed class ResolutionFreshnessDetectorTests
     private static QualificationPath OverallPath(int position, StageId destinationId, string? slot)
     {
         var destination = slot is null
-            ? QualificationDestination.ForPopulation(destinationId)
-            : QualificationDestination.ForSlot(destinationId, slot);
+            ? PathDestination.ForPopulation(destinationId)
+            : PathDestination.ForSlot(destinationId, slot);
         return new QualificationPath(
             position,
             QualificationSource.Overall(),
@@ -358,7 +358,7 @@ public sealed class ResolutionFreshnessDetectorTests
                     1,
                     QualificationSource.FromGroup(group.Id),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, "QF-A"))
+                    PathDestination.ForSlot(cup.Id, "QF-A"))
             ]),
             _clock);
         ApplyQualification.Execute(
@@ -382,7 +382,7 @@ public sealed class ResolutionFreshnessDetectorTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(ranking.Id, "R1"))
+                    new PathDestination(ranking.Id, "R1"))
             ]),
             _clock,
             [groups, cup, ranking]);
@@ -583,7 +583,7 @@ public sealed class ResolutionFreshnessDetectorTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForSlot(terminal.Id, "Champ"));
+            PathDestination.ForSlot(terminal.Id, "Champ"));
         source.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -690,7 +690,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            new ProgressionDestination(destination.Id, "Jouer"));
+            new PathDestination(destination.Id, "Jouer"));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
@@ -732,7 +732,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            new ProgressionDestination(destination.Id, "Jouer"));
+            new PathDestination(destination.Id, "Jouer"));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
@@ -784,7 +784,7 @@ public sealed class ResolutionFreshnessDetectorTests
             1,
             QualificationSource.Overall(),
             selection,
-            QualificationDestination.ForSlot(terminal.Id, "Champ"),
+            PathDestination.ForSlot(terminal.Id, "Champ"),
             minimumPoints is { } points ? QualificationCondition.PointsAtLeast(points) : null);
         league.ReplaceQualificationRules(new QualificationRules([path]), _clock);
         var provenance = new ResolutionProvenance(
@@ -831,7 +831,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            new ProgressionDestination(destination.Id, "Jouer"));
+            new PathDestination(destination.Id, "Jouer"));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,

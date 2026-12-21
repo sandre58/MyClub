@@ -28,7 +28,7 @@ public sealed class NeedsAttentionAssemblerTests
             position,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForSlot(destinationId, slot));
+            PathDestination.ForSlot(destinationId, slot));
 
     [Fact]
     public void Assemble_when_finished_match_without_consequence_rules_returns_empty()
@@ -257,7 +257,7 @@ public sealed class NeedsAttentionAssemblerTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(terminal.Id, "Champ"))
+                    PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
 
@@ -301,7 +301,7 @@ public sealed class NeedsAttentionAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForGroup(groups.Id, groupA.Id))
+                    PathDestination.ForGroup(groups.Id, groupA.Id))
             ]),
             _clock,
             [cup]);
@@ -357,7 +357,7 @@ public sealed class NeedsAttentionAssemblerTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);

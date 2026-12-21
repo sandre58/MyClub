@@ -81,12 +81,7 @@ internal static class CupInboundSlotEntryResolver
         return null;
     }
 
-    private static bool TargetsSlot(ProgressionDestination destination, StageId stageId, string slotKey) =>
-        destination.StageId.Equals(stageId)
-        && destination.TargetsSlot
-        && string.Equals(destination.SlotKey, slotKey, StringComparison.Ordinal);
-
-    private static bool TargetsSlot(QualificationDestination destination, StageId stageId, string slotKey) =>
+    private static bool TargetsSlot(PathDestination destination, StageId stageId, string slotKey) =>
         destination.StageId.Equals(stageId)
         && destination.TargetsSlot
         && string.Equals(destination.SlotKey, slotKey, StringComparison.Ordinal);

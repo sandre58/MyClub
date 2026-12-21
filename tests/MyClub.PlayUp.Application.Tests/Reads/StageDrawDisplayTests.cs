@@ -72,7 +72,7 @@ public sealed class StageDrawDisplayTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, fed))
+                    PathDestination.ForSlot(cup.Id, fed))
             ]),
             _clock);
         competition.AddStage(league.Id, _clock);

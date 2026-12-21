@@ -131,7 +131,7 @@ public static class ProgressionPathExpander
     {
         if (intent.TargetsPopulation)
         {
-            var destination = ProgressionDestination.ForPopulation(intent.DestinationStageId);
+            var destination = PathDestination.ForPopulation(intent.DestinationStageId, RuleKind.Progression);
             return sourceKeys.Select(key =>
                 new ProgressionPath(key, intent.Outcome, destination));
         }
@@ -146,9 +146,10 @@ public static class ProgressionPathExpander
                     : sourceKeys.Select((key, i) => new ProgressionPath(
                         key,
                         intent.Outcome,
-                        ProgressionDestination.ForGroup(
+                        PathDestination.ForGroup(
                             intent.DestinationStageId,
-                            intent.DestinationGroupIds[i])))
+                            intent.DestinationGroupIds[i],
+                            RuleKind.Progression)))
                 : intent.DestinationSlotKeys.Count != sourceKeys.Length
                     ? throw new DomainException(
                         "Progression place destination slot keys count must equal expand source count.",
@@ -156,11 +157,11 @@ public static class ProgressionPathExpander
                     : sourceKeys.Select((key, i) => new ProgressionPath(
                         key,
                         intent.Outcome,
-                        ProgressionDestination.ForSlot(intent.DestinationStageId, intent.DestinationSlotKeys[i])));
+                        PathDestination.ForSlot(intent.DestinationStageId, intent.DestinationSlotKeys[i], RuleKind.Progression)));
         }
 
         {
-            var destination = ProgressionDestination.ForForm(intent.DestinationStageId);
+            var destination = PathDestination.ForForm(intent.DestinationStageId, RuleKind.Progression);
             return sourceKeys.Select(key =>
                 new ProgressionPath(key, intent.Outcome, destination));
         }

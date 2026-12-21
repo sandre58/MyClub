@@ -95,7 +95,7 @@ public sealed class ProgressionRulesPathDiffTests
             .Select(s => new ProgressionPath(
                 s.PairKey,
                 s.Outcome,
-                ProgressionDestination.ForPopulation(s.DestinationStageId)))
+                PathDestination.ForPopulation(s.DestinationStageId)))
             .ToArray();
         return new ProgressionRules(paths);
     }

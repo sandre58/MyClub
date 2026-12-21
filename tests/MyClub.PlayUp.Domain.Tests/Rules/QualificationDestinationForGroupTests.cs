@@ -19,7 +19,7 @@ public sealed class QualificationDestinationForGroupTests
         var stageId = StageId.New();
         var groupId = GroupId.New();
 
-        var dest = QualificationDestination.ForGroup(stageId, groupId);
+        var dest = PathDestination.ForGroup(stageId, groupId);
 
         dest.TargetsGroup.Should().BeTrue();
         dest.TargetsSlot.Should().BeFalse();
@@ -31,7 +31,7 @@ public sealed class QualificationDestinationForGroupTests
     [Fact]
     public void Constructor_rejects_slot_and_group_together()
     {
-        var act = () => new QualificationDestination(StageId.New(), "SF1-A", GroupId.New());
+        var act = () => new PathDestination(StageId.New(), "SF1-A", GroupId.New());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }
@@ -71,8 +71,8 @@ public sealed class QualificationDestinationForGroupTests
         var paths = QualificationPathExpander.Materialize([intent], sourceGroupOrder);
 
         paths.Should().HaveCount(2);
-        paths[0].Destination.Should().BeEquivalentTo(QualificationDestination.ForGroup(destStage, groupA));
-        paths[1].Destination.Should().BeEquivalentTo(QualificationDestination.ForGroup(destStage, groupB));
+        paths[0].Destination.Should().BeEquivalentTo(PathDestination.ForGroup(destStage, groupA));
+        paths[1].Destination.Should().BeEquivalentTo(PathDestination.ForGroup(destStage, groupB));
     }
 
     [Fact]

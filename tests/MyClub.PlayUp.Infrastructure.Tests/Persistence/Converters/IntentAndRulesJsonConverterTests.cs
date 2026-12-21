@@ -113,7 +113,7 @@ public sealed class IntentAndRulesJsonConverterTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Loser,
-            ProgressionDestination.ForPopulation(destinationStageId));
+            PathDestination.ForPopulation(destinationStageId));
 
         var withIntents = ProgressionRules.FromPersisted([intent], [path]);
         var json = JsonSerializer.Serialize(withIntents, StageRegulationJson.Options);
@@ -143,7 +143,7 @@ public sealed class IntentAndRulesJsonConverterTests
             1,
             QualificationSource.FromGroup(groupId),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(destinationStageId));
+            PathDestination.ForPopulation(destinationStageId));
 
         var withIntents = QualificationRules.FromPersisted([intent], [path]);
         var json = JsonSerializer.Serialize(withIntents, StageRegulationJson.Options);

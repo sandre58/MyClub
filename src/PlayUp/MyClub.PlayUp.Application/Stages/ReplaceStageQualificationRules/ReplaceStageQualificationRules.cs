@@ -142,7 +142,7 @@ public static class ReplaceStageQualificationRules
         return new QualificationRules(domainPaths);
     }
 
-    private static QualificationDestination ResolvePathDestination(
+    private static PathDestination ResolvePathDestination(
         StageId stageId,
         string? slotKey,
         Guid? destinationGroupId,
@@ -151,7 +151,7 @@ public static class ReplaceStageQualificationRules
         var hasSlot = !string.IsNullOrWhiteSpace(slotKey);
         var hasGroup = destinationGroupId is not null;
         var modes = (destinationForm ? 1 : 0) + (hasSlot ? 1 : 0) + (hasGroup ? 1 : 0);
-        return modes > 1 ? throw new ApplicationFailureException( "Qualification path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? QualificationDestination.ForForm(stageId) : hasGroup ? QualificationDestination.ForGroup(stageId, new GroupId(destinationGroupId!.Value)) : hasSlot ? QualificationDestination.ForSlot(stageId, slotKey!) : QualificationDestination.ForPopulation(stageId);
+        return modes > 1 ? throw new ApplicationFailureException( "Qualification path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? PathDestination.ForForm(stageId) : hasGroup ? PathDestination.ForGroup(stageId, new GroupId(destinationGroupId!.Value)) : hasSlot ? PathDestination.ForSlot(stageId, slotKey!) : PathDestination.ForPopulation(stageId);
     }
 
     private static QualificationIntent ToDomainIntent(QualificationIntentSpec spec)

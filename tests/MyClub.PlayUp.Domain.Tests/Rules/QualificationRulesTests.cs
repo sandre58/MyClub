@@ -25,7 +25,7 @@ public sealed class QualificationRulesTests
             1,
             QualificationSource.FromGroup(groupId),
             new QualificationSelection(SelectionMode.Top, 2),
-            QualificationDestination.ForPopulation(destinationStageId));
+            PathDestination.ForPopulation(destinationStageId));
 
         // Act
         var rules = new QualificationRules([path]);
@@ -51,12 +51,12 @@ public sealed class QualificationRulesTests
                 1,
                 QualificationSource.FromGroup(groupId),
                 new QualificationSelection(SelectionMode.Top, 2),
-                QualificationDestination.ForPopulation(mainStage)),
+                PathDestination.ForPopulation(mainStage)),
             new QualificationPath(
                 2,
                 QualificationSource.FromGroup(groupId),
                 new QualificationSelection(SelectionMode.Bottom, 2),
-                QualificationDestination.ForPopulation(consolanteStage))
+                PathDestination.ForPopulation(consolanteStage))
         };
 
         // Act
@@ -78,7 +78,7 @@ public sealed class QualificationRulesTests
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Top, 4),
-            QualificationDestination.ForPopulation(destination));
+            PathDestination.ForPopulation(destination));
 
         // Act
         var rules = new QualificationRules([path]);
@@ -101,7 +101,7 @@ public sealed class QualificationRulesTests
                 i,
                 QualificationSource.AcrossGroups(3),
                 new QualificationSelection(SelectionMode.Position, i),
-                QualificationDestination.ForPopulation(destination)))
+                PathDestination.ForPopulation(destination)))
             .ToArray();
 
         // Act
@@ -139,7 +139,7 @@ public sealed class QualificationRulesTests
             1,
             QualificationSource.FromGroup(groupId),
             new QualificationSelection(SelectionMode.Position, 1),
-            QualificationDestination.ForPopulation(stageId));
+            PathDestination.ForPopulation(stageId));
     }
 
     [Fact]
@@ -153,12 +153,12 @@ public sealed class QualificationRulesTests
                 1,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Top, 1),
-                QualificationDestination.ForPopulation(stageId)),
+                PathDestination.ForPopulation(stageId)),
             new QualificationPath(
                 1,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Top, 2),
-                QualificationDestination.ForPopulation(stageId))
+                PathDestination.ForPopulation(stageId))
         };
 
         // Act
@@ -196,7 +196,7 @@ public sealed class QualificationRulesTests
             0,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Top, 1),
-            QualificationDestination.ForPopulation(StageId.New()));
+            PathDestination.ForPopulation(StageId.New()));
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
@@ -237,7 +237,7 @@ public sealed class QualificationRulesTests
                 1,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Top, 4),
-                QualificationDestination.ForPopulation(StageId.New()))
+                PathDestination.ForPopulation(StageId.New()))
         ]);
         var regulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
@@ -268,7 +268,7 @@ public sealed class QualificationRulesTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(stage.Id))
+                    PathDestination.ForPopulation(stage.Id))
             ]),
             clock);
 
@@ -293,7 +293,7 @@ public sealed class QualificationRulesTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(peerStageId))
+                    PathDestination.ForPopulation(peerStageId))
             ]),
             clock);
 

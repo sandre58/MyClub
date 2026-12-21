@@ -82,7 +82,7 @@ public sealed class RegulationIntegrationTests
                 1,
                 QualificationSource.Overall(),
                 new QualificationSelection(SelectionMode.Top, 2),
-                QualificationDestination.ForPopulation(StageId.New()))
+                PathDestination.ForPopulation(StageId.New()))
         ]);
         var stageRegulation = new StageRegulation(
             competition.Regulation.MatchRules,

@@ -157,7 +157,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Top, 2),
-                    QualificationDestination.ForPopulation(downstream.Id))
+                    PathDestination.ForPopulation(downstream.Id))
             ]),
             _clock);
 

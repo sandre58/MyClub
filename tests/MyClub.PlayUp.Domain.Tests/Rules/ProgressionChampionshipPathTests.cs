@@ -109,7 +109,7 @@ public sealed class ProgressionChampionshipPathTests
                 new ProgressionPath(
                     terminalPair.PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(peer))
+                    PathDestination.ForPopulation(peer))
             ]),
             _clock,
             [stage]);
@@ -208,7 +208,7 @@ public sealed class ProgressionChampionshipPathTests
                 new ProgressionPath(
                     pair.PairKey,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(peer))
+                    PathDestination.ForPopulation(peer))
             ]),
             _clock,
             [stage]);

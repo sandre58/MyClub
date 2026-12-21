@@ -98,5 +98,5 @@ public sealed class DeferredCupParticipantTests
             order,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, position),
-            QualificationDestination.ForSlot(cup.Id, slotKey));
+            PathDestination.ForSlot(cup.Id, slotKey));
 }

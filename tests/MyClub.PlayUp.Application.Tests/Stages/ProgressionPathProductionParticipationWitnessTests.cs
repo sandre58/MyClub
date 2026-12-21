@@ -269,16 +269,16 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var pathP1 = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         var pathP2 = new ProgressionPath(
             "P2",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var after = new ProgressionRules([
             pathP1, pathP2,
-            new ProgressionPath("P3", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id))
+            new ProgressionPath("P3", ProgressionOutcome.Winner, PathDestination.ForPopulation(destination.Id))
         ]);
         var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, after);
 
@@ -320,7 +320,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForForm(destination.Id));
+            PathDestination.ForForm(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -352,7 +352,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForSlot(destination.Id, "SF1-A"));
+            PathDestination.ForSlot(destination.Id, "SF1-A"));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
@@ -384,7 +384,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
         var path = new ProgressionPath(
             "P1",
             ProgressionOutcome.Winner,
-            ProgressionDestination.ForPopulation(destination.Id));
+            PathDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();

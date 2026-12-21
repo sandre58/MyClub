@@ -192,7 +192,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
                         1,
                         QualificationSource.Overall(),
                         new QualificationSelection(SelectionMode.Top, 2),
-                        QualificationDestination.ForPopulation(downstream.Id))
+                        PathDestination.ForPopulation(downstream.Id))
                 ]),
                 _clock);
             foreach (var entryId in entries.Take(2))

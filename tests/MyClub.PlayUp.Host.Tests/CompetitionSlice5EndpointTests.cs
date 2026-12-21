@@ -148,7 +148,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(terminal.Id))
+                    PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
 
@@ -216,7 +216,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -266,7 +266,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);

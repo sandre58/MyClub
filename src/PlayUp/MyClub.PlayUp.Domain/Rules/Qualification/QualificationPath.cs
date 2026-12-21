@@ -28,7 +28,7 @@ public sealed record QualificationPath
         int order,
         QualificationSource source,
         QualificationSelection selection,
-        QualificationDestination destination,
+        PathDestination destination,
         QualificationCondition? condition = null)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -79,5 +79,5 @@ public sealed record QualificationPath
     /// <summary>
     /// Gets the destination (stage population or Place).
     /// </summary>
-    public QualificationDestination Destination { get; }
+    public PathDestination Destination { get; }
 }

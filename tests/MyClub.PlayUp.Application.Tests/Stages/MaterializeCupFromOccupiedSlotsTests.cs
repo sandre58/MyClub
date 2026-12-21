@@ -443,10 +443,10 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(sf.Id)),
+                    PathDestination.ForPopulation(sf.Id)),
                 new ProgressionPath("P1",
                     ProgressionOutcome.Loser,
-                    ProgressionDestination.ForPopulation(sf.Id))
+                    PathDestination.ForPopulation(sf.Id))
             ]),
             _clock,
             [qf]);

@@ -50,24 +50,16 @@ public sealed record ProgressionIntent
                 RulesErrorCodes.ProgressionRulesInvalid);
         }
 
-        var slotKeys = destinationSlotKeys is { Count: > 0 } ? destinationSlotKeys : null;
-        var groupIds = destinationGroupIds is { Count: > 0 } ? destinationGroupIds : null;
-        var modes = (destinationForm ? 1 : 0) + (slotKeys is not null ? 1 : 0) + (groupIds is not null ? 1 : 0);
-        if (modes > 1)
-        {
-            throw new DomainException(
-                "Progression intent destination must be exactly one of: population, form, slot keys, or group ids.",
-                RulesErrorCodes.ProgressionRulesInvalid);
-        }
-
         Id = id;
         Order = order;
         RoundId = roundId;
         Outcome = outcome;
-        DestinationStageId = destinationStageId;
-        DestinationSlotKeys = NormalizeDestinationSlotKeys(destinationStageId, slotKeys);
-        DestinationGroupIds = groupIds is null ? [] : [.. groupIds];
-        DestinationForm = destinationForm;
+        Destination = new IntentDestination(
+            RuleKind.Progression,
+            destinationStageId,
+            destinationSlotKeys,
+            destinationGroupIds,
+            destinationForm);
     }
 
     /// <summary>Gets the stable authoring identity (Guid v7).</summary>
@@ -82,24 +74,27 @@ public sealed record ProgressionIntent
     /// <summary>Gets Winner or Loser applied to each fixture of the round.</summary>
     public ProgressionOutcome Outcome { get; }
 
+    /// <summary>Gets the destination (stage, slot keys, group ids, form) applied to every expanded path.</summary>
+    public IntentDestination Destination { get; }
+
     /// <summary>Gets the destination stage applied to every expanded path.</summary>
-    public StageId DestinationStageId { get; }
+    public StageId DestinationStageId => Destination.StageId;
 
     /// <summary>
     /// Gets Cup Place destination slot keys (fixture index ↔ key index). Empty when not slot-targeting.
     /// </summary>
-    public IReadOnlyList<string> DestinationSlotKeys { get; }
+    public IReadOnlyList<string> DestinationSlotKeys => Destination.SlotKeys;
 
     /// <summary>
     /// Gets Groups Place destination group ids (fixture index ↔ group index). Empty when not group-targeting.
     /// Duplicates allowed.
     /// </summary>
-    public IReadOnlyList<GroupId> DestinationGroupIds { get; }
+    public IReadOnlyList<GroupId> DestinationGroupIds => Destination.GroupIds;
 
     /// <summary>
     /// Gets a value indicating whether Expand emits <c>ForForm(DestinationStageId)</c> on every Path.
     /// </summary>
-    public bool DestinationForm { get; }
+    public bool DestinationForm => Destination.Form;
 
     /// <summary>Gets a value indicating whether this intent targets population only.</summary>
     public bool TargetsPopulation =>
@@ -121,10 +116,7 @@ public sealed record ProgressionIntent
         && Order == other.Order
         && RoundId == other.RoundId
         && Outcome == other.Outcome
-        && DestinationStageId == other.DestinationStageId
-        && DestinationSlotKeys.SequenceEqual(other.DestinationSlotKeys, StringComparer.Ordinal)
-        && DestinationGroupIds.SequenceEqual(other.DestinationGroupIds)
-        && DestinationForm == other.DestinationForm;
+        && Destination.Equals(other.Destination);
 
     /// <inheritdoc />
     public override int GetHashCode()
@@ -134,53 +126,7 @@ public sealed record ProgressionIntent
         hash.Add(Order);
         hash.Add(RoundId);
         hash.Add(Outcome);
-        hash.Add(DestinationStageId);
-        foreach (var slotKey in DestinationSlotKeys)
-        {
-            hash.Add(slotKey, StringComparer.Ordinal);
-        }
-
-        foreach (var groupId in DestinationGroupIds)
-        {
-            hash.Add(groupId);
-        }
-
-        hash.Add(DestinationForm);
+        hash.Add(Destination);
         return hash.ToHashCode();
-    }
-
-    private static string[] NormalizeDestinationSlotKeys(
-        StageId destinationStageId,
-        IReadOnlyList<string>? destinationSlotKeys)
-    {
-        if (destinationSlotKeys is null || destinationSlotKeys.Count == 0)
-        {
-            return [];
-        }
-
-        var normalized = new string[destinationSlotKeys.Count];
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = 0; i < destinationSlotKeys.Count; i++)
-        {
-            var key = destinationSlotKeys[i];
-            if (string.IsNullOrWhiteSpace(key))
-            {
-                throw new DomainException(
-                    "Progression place destination slot keys cannot be empty.",
-                    RulesErrorCodes.ProgressionRulesInvalid);
-            }
-
-            var slotKey = ProgressionDestination.ForSlot(destinationStageId, key).SlotKey!;
-            if (!seen.Add(slotKey))
-            {
-                throw new DomainException(
-                    "Progression place destination slot keys must be unique within an intent.",
-                    RulesErrorCodes.ProgressionRulesInvalid);
-            }
-
-            normalized[i] = slotKey;
-        }
-
-        return normalized;
     }
 }

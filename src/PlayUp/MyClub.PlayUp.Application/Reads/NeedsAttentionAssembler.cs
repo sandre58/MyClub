@@ -421,16 +421,7 @@ public static class NeedsAttentionAssembler
     private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, string sourcePairKey) =>
         stage.FindFixtureByBracketPairKey(sourcePairKey);
 
-    private static string ResolveAttentionTargetType(QualificationDestination destination) =>
-        destination.TargetsSlot
-            ? "Slot"
-            : destination.TargetsGroup
-                ? "Group"
-                : destination.TargetsForm
-                    ? "Form"
-                    : "Stage";
-
-    private static string ResolveAttentionTargetType(ProgressionDestination destination) =>
+    private static string ResolveAttentionTargetType(PathDestination destination) =>
         destination.TargetsSlot
             ? "Slot"
             : destination.TargetsGroup
@@ -441,7 +432,7 @@ public static class NeedsAttentionAssembler
 
     private static string ResolveAttentionTargetId(
         Stage destination,
-        QualificationDestination dest) =>
+        PathDestination dest) =>
         dest.TargetsSlot
             ? $"{destination.Id.Value}:{dest.SlotKey}"
             : dest.TargetsGroup
@@ -450,7 +441,7 @@ public static class NeedsAttentionAssembler
 
     private static string ResolveAttentionTargetId(
         Stage destination,
-        ProgressionDestination dest,
+        PathDestination dest,
         FixtureId fixtureId) =>
         dest.TargetsSlot
             ? $"{destination.Id.Value}:{dest.SlotKey}"

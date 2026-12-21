@@ -162,14 +162,14 @@ public sealed class ProgressionPathExpanderTests
             [
                 new ProgressionPath(fixture.BracketPairKey!,
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(peer.Id, "SF1-A"))
+                    PathDestination.ForSlot(peer.Id, "SF1-A"))
             ]),
             _clock,
             [source, peer]);
 
         act.Should().NotThrow();
         source.Regulation.ProgressionRules!.Paths.Should().ContainSingle()
-            .Which.Destination.Should().Be(ProgressionDestination.ForSlot(peer.Id, "SF1-A"));
+            .Which.Destination.Should().Be(PathDestination.ForSlot(peer.Id, "SF1-A"));
     }
 
     private Stage CreateCupWithFixtures(int fixtureCount)

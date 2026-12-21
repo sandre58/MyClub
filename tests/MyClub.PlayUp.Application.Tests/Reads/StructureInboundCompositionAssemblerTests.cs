@@ -42,7 +42,7 @@ public sealed class StructureInboundCompositionAssemblerTests
                     1,
                     QualificationSource.FromGroup(groupA.Id),
                     new QualificationSelection(SelectionMode.Range, 1, 2),
-                    QualificationDestination.ForPopulation(final.Id))
+                    PathDestination.ForPopulation(final.Id))
             ]),
             _clock);
 

@@ -42,11 +42,7 @@ public static class PlacementAwardApplier
                 StageErrorCodes.PlacementAwardApplyFixtureMismatch);
         }
 
-        var entryId = path.Outcome == ProgressionOutcome.Winner
-            ? outcome.WinnerEntryId
-            : outcome.LoserEntryId;
-
-        return new FinalPlacementInstruction(path.Rank, entryId);
+        return new FinalPlacementInstruction(path.Rank, outcome.EntryFor(path.Outcome));
     }
 
     /// <summary>

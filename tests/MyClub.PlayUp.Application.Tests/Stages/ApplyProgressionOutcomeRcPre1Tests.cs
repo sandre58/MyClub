@@ -160,7 +160,7 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForPopulation(destination.Id))
+                    PathDestination.ForPopulation(destination.Id))
             ]),
             _clock,
             [source, destination]);

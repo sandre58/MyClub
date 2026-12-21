@@ -27,10 +27,10 @@ public sealed class ProgressionRulesTests
         {
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(stageId, "SF1-A")),
+                new PathDestination(stageId, "SF1-A")),
             new ProgressionPath("P1",
                 ProgressionOutcome.Loser,
-                new ProgressionDestination(stageId, "Consolante-1"))
+                new PathDestination(stageId, "Consolante-1"))
         };
 
         // Act
@@ -58,8 +58,8 @@ public sealed class ProgressionRulesTests
         var stageId = StageId.New();
         var paths = new[]
         {
-            new ProgressionPath("P1", ProgressionOutcome.Winner, new ProgressionDestination(stageId, "SF1-A")),
-            new ProgressionPath("P1", ProgressionOutcome.Winner, new ProgressionDestination(stageId, "SF1-A"))
+            new ProgressionPath("P1", ProgressionOutcome.Winner, new PathDestination(stageId, "SF1-A")),
+            new ProgressionPath("P1", ProgressionOutcome.Winner, new PathDestination(stageId, "SF1-A"))
         };
 
         // Act
@@ -77,8 +77,8 @@ public sealed class ProgressionRulesTests
         var stageId = StageId.New();
         var paths = new[]
         {
-            new ProgressionPath("P1", ProgressionOutcome.Winner, new ProgressionDestination(stageId, "SF1-A")),
-            new ProgressionPath("P1", ProgressionOutcome.Winner, new ProgressionDestination(stageId, "SF1-B"))
+            new ProgressionPath("P1", ProgressionOutcome.Winner, new PathDestination(stageId, "SF1-A")),
+            new ProgressionPath("P1", ProgressionOutcome.Winner, new PathDestination(stageId, "SF1-B"))
         };
 
         // Act
@@ -107,7 +107,7 @@ public sealed class ProgressionRulesTests
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(stage.Id, "SF1-A"))
+                new PathDestination(stage.Id, "SF1-A"))
         ]);
 
         var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
@@ -134,7 +134,7 @@ public sealed class ProgressionRulesTests
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(stage.Id, "SF1-A"))
+                new PathDestination(stage.Id, "SF1-A"))
         ]);
 
         var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
@@ -160,7 +160,7 @@ public sealed class ProgressionRulesTests
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(downstream.Id, "SF1-A"))
+                new PathDestination(downstream.Id, "SF1-A"))
         ]);
 
         var act = () => source.ReplaceProgressionRules(rules, _clock, [source, downstream]);
@@ -171,7 +171,7 @@ public sealed class ProgressionRulesTests
     [Fact]
     public void Destination_rejects_empty_slot_key()
     {
-        var act = () => new ProgressionDestination(StageId.New(), "   ");
+        var act = () => new PathDestination(StageId.New(), "   ", null, false, RuleKind.Progression);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
     }
@@ -187,7 +187,7 @@ public sealed class ProgressionRulesTests
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(StageId.New(), "SF1-A"))
+                new PathDestination(StageId.New(), "SF1-A"))
         ]);
         var baseReg = StageRegulation.MaterializeFrom(SampleRegulations.Standard());
 
@@ -220,7 +220,7 @@ public sealed class ProgressionRulesTests
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(stage.Id, "SF1-A"))
+                new PathDestination(stage.Id, "SF1-A"))
         ]);
 
         var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
@@ -250,7 +250,7 @@ public sealed class ProgressionRulesTests
             [
                 new ProgressionPath("P1",
                     ProgressionOutcome.Winner,
-                    new ProgressionDestination(downstream.Id, "SF1-A"))
+                    new PathDestination(downstream.Id, "SF1-A"))
             ]),
             _clock,
             [stage, downstream]);
@@ -275,7 +275,7 @@ public sealed class ProgressionRulesTests
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new ProgressionDestination(stage.Id, "SF1-A"))
+                new PathDestination(stage.Id, "SF1-A"))
         ]);
 
         // Act

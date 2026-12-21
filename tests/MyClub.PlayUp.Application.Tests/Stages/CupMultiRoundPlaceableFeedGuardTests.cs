@@ -58,7 +58,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, "T2-S1"))
+                    PathDestination.ForSlot(cup.Id, "T2-S1"))
             ]),
             _clock);
 
@@ -80,7 +80,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
                     1,
                     QualificationSource.Overall(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForSlot(cup.Id, "PF-S1"))
+                    PathDestination.ForSlot(cup.Id, "PF-S1"))
             ]),
             _clock);
 
@@ -101,7 +101,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "T2-S1"))
+                    PathDestination.ForSlot(destination.Id, "T2-S1"))
             ]),
             _clock,
             [source, destination]);
@@ -128,7 +128,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
                 new ProgressionPath(
                     "P1",
                     ProgressionOutcome.Winner,
-                    ProgressionDestination.ForSlot(destination.Id, "PF-S1"))
+                    PathDestination.ForSlot(destination.Id, "PF-S1"))
             ]),
             _clock,
             [source, destination]);
@@ -171,7 +171,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
                     new ProgressionPath(
                         fixture.BracketPairKey ?? "P1",
                         ProgressionOutcome.Winner,
-                        ProgressionDestination.ForSlot(destination.Id, "T2-S1"))
+                        PathDestination.ForSlot(destination.Id, "T2-S1"))
                 ])),
             _clock);
 
