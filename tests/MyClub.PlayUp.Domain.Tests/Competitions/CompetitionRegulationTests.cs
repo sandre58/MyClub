@@ -104,6 +104,7 @@ public sealed class CompetitionRegulationTests
             SampleRegulations.Standard(),
             _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Team B", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         return competition;

@@ -121,6 +121,7 @@ public sealed class ThinAuthoringTests
         var competition = CreateCompetition.Execute("Cup-D1-Run", _clock);
         AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Only"), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
 

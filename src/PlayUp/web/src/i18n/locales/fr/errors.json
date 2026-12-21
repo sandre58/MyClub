@@ -146,6 +146,7 @@
     "DuplicateMember": "Ce joueur figure déjà dans l’effectif.",
     "DuplicateStage": "Cette phase est déjà rattachée.",
     "DuplicateTeam": "Cette équipe est déjà inscrite.",
+    "EntryMinimumNotReached": "La compétition doit compter davantage d’équipes actives avant d’être préparée.",
     "EntryNotFound": "Participant introuvable.",
     "InvalidDisplayName": "Le nom affiché est invalide.",
     "InvalidLogoMediaId": "Choisissez une image de logo valide.",

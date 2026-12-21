@@ -367,6 +367,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Late", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -395,6 +396,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     {
         var competition = CreateCompetition.Execute("Cup-C2-Susp", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);

@@ -1333,6 +1333,7 @@ public sealed class UseCaseExecutorTests
     {
         var competition = Competition.Create(new CompetitionName("Match Ops"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
 
         if (status == CompetitionStatus.Draft)

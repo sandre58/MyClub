@@ -91,6 +91,32 @@ public sealed class CompetitionTeamLimitsTests
             CreateRegulation(1, maximumTeams),
             _clock);
 
+    [Fact]
+    public void Prepare_refuses_fewer_active_entries_than_minimum_teams()
+    {
+        var competition = Competition.Create(new CompetitionName("League"), CreateRegulation(4, 16), _clock);
+        AddEntries(competition, 1);
+        competition.AddStage(StageId.New(), _clock);
+
+        var act = () => competition.Prepare(_clock);
+
+        act.Should().Throw<DomainException>()
+            .Which.Code.Should().Be(CompetitionErrorCodes.EntryMinimumNotReached);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
+    }
+
+    [Fact]
+    public void Prepare_accepts_exactly_minimum_teams()
+    {
+        var competition = Competition.Create(new CompetitionName("League"), CreateRegulation(4, 16), _clock);
+        AddEntries(competition, 4);
+        competition.AddStage(StageId.New(), _clock);
+
+        competition.Prepare(_clock);
+
+        competition.Status.Should().Be(CompetitionStatus.Ready);
+    }
+
     private void AddEntries(Competition competition, int count)
     {
         for (var i = 0; i < count; i++)

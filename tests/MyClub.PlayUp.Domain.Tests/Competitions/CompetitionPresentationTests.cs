@@ -135,6 +135,7 @@ public sealed class CompetitionPresentationTests
     {
         var competition = CreateDraft();
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "B", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -149,6 +150,7 @@ public sealed class CompetitionPresentationTests
     {
         var competition = CreateDraft();
         var entry = competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "B", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -166,6 +168,7 @@ public sealed class CompetitionPresentationTests
     {
         var competition = CreateDraft();
         var entry = competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "B", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);

@@ -494,6 +494,15 @@ public sealed class Competition : AggregateRoot<CompetitionId>
                 CompetitionErrorCodes.InvalidTransition);
         }
 
+        var activeCount = _entries.Count(e => e.Status == EntryStatus.Active);
+        var minimumTeams = Regulation.EntryRules.MinimumTeams;
+        if (activeCount < minimumTeams)
+        {
+            throw new DomainException(
+                $"Competition requires at least {minimumTeams} active entries before Prepare: {activeCount} active.",
+                CompetitionErrorCodes.EntryMinimumNotReached);
+        }
+
         Status = CompetitionStatus.Ready;
         Raise(new CompetitionPrepared(Id, clock));
     }

@@ -146,6 +146,7 @@
     "DuplicateMember": "This player is already on the squad.",
     "DuplicateStage": "This phase is already attached.",
     "DuplicateTeam": "This team is already entered.",
+    "EntryMinimumNotReached": "The competition needs more active teams before it can be prepared.",
     "EntryNotFound": "Participant not found.",
     "InvalidDisplayName": "The display name is invalid.",
     "InvalidLogoMediaId": "Choose a valid logo image.",

@@ -485,6 +485,7 @@ public sealed class ResolutionDefinitivenessTests
     {
         var competition = CreateCompetition.Execute($"Definitive {Guid.NewGuid():N}", Clock);
         AddEntry.Execute(competition, "Nord", Clock);
+        AddEntry.Execute(competition, "Sud", Clock);
         var destination = Stage.Create(competition.Id, new StageName("Terminal"), SampleRegulations.Standard(), Clock);
         destination.AddSlot("Champ");
         competition.AddStage(destination.Id, Clock);

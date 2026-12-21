@@ -66,6 +66,7 @@ public sealed class PrepareCompetitionTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "B", _clock);
         competition.AddStage(StageId.New(), _clock);
         return competition;
     }

@@ -154,6 +154,7 @@ public sealed class DraftUnderRunningAuthoringTests
     {
         var competition = CreateCompetition.Execute("orphan", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Seule"), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -176,6 +177,7 @@ public sealed class DraftUnderRunningAuthoringTests
     {
         var competition = CreateCompetition.Execute("standing-live", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -260,6 +262,7 @@ public sealed class DraftUnderRunningAuthoringTests
     {
         var competition = CreateCompetition.Execute($"orphan-{liveStatus}", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Seule"), _clock);
         GoLive(competition, liveStatus);
 
@@ -282,6 +285,7 @@ public sealed class DraftUnderRunningAuthoringTests
     {
         var competition = CreateCompetition.Execute("standing-suspended", _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("League"), _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);

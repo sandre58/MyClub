@@ -32,6 +32,7 @@ public sealed class ArchiveCompetitionTests
     {
         var competition = Competition.Create(new CompetitionName("R"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -66,6 +67,7 @@ public sealed class ArchiveCompetitionTests
     {
         var competition = Competition.Create(new CompetitionName("C"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
+        competition.AddEntry(TeamId.New(), "Second", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);

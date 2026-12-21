@@ -32,6 +32,11 @@ public static class CompetitionErrorCodes
     public const string EntryMaxBelowOccupying = "Competition.EntryMaxBelowOccupying";
 
     /// <summary>
+    /// Gets the code when Prepare is refused because active entries are below <c>EntryRules.MinimumTeams</c>.
+    /// </summary>
+    public const string EntryMinimumNotReached = "Competition.EntryMinimumNotReached";
+
+    /// <summary>
     /// Gets the code when a StageId is already attached.
     /// </summary>
     public const string DuplicateStage = "Competition.DuplicateStage";
