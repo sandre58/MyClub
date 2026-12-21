@@ -381,7 +381,7 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         problem.Should().NotBeNull();
-        GetCode(problem).Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+        GetCode(problem).Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
 
         using var scope = factory.Services.CreateScope();
         var loaded = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()

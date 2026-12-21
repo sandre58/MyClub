@@ -283,12 +283,22 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Form path team still occupies a case", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleGenerationLimitExceeded } application =>
                 (StatusCodes.Status400BadRequest, "Schedule generation limits exceeded", application.Code),
+            ApplicationFailureException { Code: { } code } application when IsNotFoundCode(code) =>
+                (StatusCodes.Status404NotFound, "Not found", application.Code),
             ApplicationFailureException application =>
                 (StatusCodes.Status400BadRequest, "Application failure", application.Code),
+            DomainException { Code: { } code } domain when IsNotFoundCode(code) =>
+                (StatusCodes.Status404NotFound, "Not found", domain.Code),
             DomainException domain =>
                 (StatusCodes.Status409Conflict, "Domain rule violation", domain.Code),
             _ => (null, null, null)
         };
+
+    /// <summary>
+    /// Whether a business code names a missing resource (<c>*NotFound</c>), which maps to 404 rather than 409.
+    /// </summary>
+    private static bool IsNotFoundCode(string code) =>
+        code.EndsWith("NotFound", StringComparison.Ordinal);
 
     private static (int? StatusCode, string? Title, string? Code) MapPlacementRejection(
         GroupPlacementRejectedException rejected) =>

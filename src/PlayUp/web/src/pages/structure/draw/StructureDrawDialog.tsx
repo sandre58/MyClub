@@ -406,7 +406,10 @@ export function StructureDrawDialog({
       onClose();
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 409) {
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 404)
+      ) {
         scheduleDrawHubRefresh();
       }
     },
@@ -424,7 +427,10 @@ export function StructureDrawDialog({
       notify.success(tDraw('toastCancelled'));
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 409) {
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 404)
+      ) {
         scheduleDrawOverviewRefresh();
         scheduleDrawHubRefresh();
       }
@@ -440,7 +446,10 @@ export function StructureDrawDialog({
       notify.success(tDraw('toastReleased', { count: result.releasedCount }));
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 409) {
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 404)
+      ) {
         scheduleDrawHubRefresh();
       }
     },
@@ -460,7 +469,10 @@ export function StructureDrawDialog({
       onClose();
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 409) {
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 404)
+      ) {
         scheduleDrawHubRefresh();
       }
     },

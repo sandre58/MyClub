@@ -43,28 +43,28 @@ public sealed record QualificationIntent
         {
             throw new DomainException(
                 "Qualification intent source kind is unknown.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         if (order < 1)
         {
             throw new DomainException(
                 "Qualification intent order must be at least 1.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         if (positionFrom < 1)
         {
             throw new DomainException(
                 "Position from must be at least 1.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         if (positionTo < positionFrom)
         {
             throw new DomainException(
                 "Position to must be greater than or equal to position from.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         switch (sourceKind)
@@ -72,27 +72,27 @@ public sealed record QualificationIntent
             case QualificationIntentSourceKind.SingleGroup when groupId is null:
                 throw new DomainException(
                     "Single-group intent requires a group identity.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             case QualificationIntentSourceKind.SingleGroup when acrossGroupsPosition is not null:
                 throw new DomainException(
                     "Single-group intent cannot carry an across-groups position.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             case QualificationIntentSourceKind.EachGroup when groupId is not null || acrossGroupsPosition is not null:
                 throw new DomainException(
                     "Each-group intent cannot carry group id or across-groups position.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             case QualificationIntentSourceKind.Overall when groupId is not null || acrossGroupsPosition is not null:
                 throw new DomainException(
                     "Overall intent cannot carry group id or across-groups position.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             case QualificationIntentSourceKind.AcrossGroups when acrossGroupsPosition is null or < 1:
                 throw new DomainException(
                     "Across-groups intent requires position P ≥ 1.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             case QualificationIntentSourceKind.AcrossGroups when groupId is not null:
                 throw new DomainException(
                     "Across-groups intent cannot target a specific group.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             case QualificationIntentSourceKind.SingleGroup:
             case QualificationIntentSourceKind.EachGroup:
             case QualificationIntentSourceKind.Overall:
@@ -109,7 +109,7 @@ public sealed record QualificationIntent
         {
             throw new DomainException(
                 "Qualification intent destination must be exactly one of: population, form, slot keys, or group ids.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationIntentInvalid);
         }
 
         Id = id;
@@ -259,7 +259,7 @@ public sealed record QualificationIntent
             {
                 throw new DomainException(
                     "Qualification place destination slot keys cannot be empty.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             }
 
             var slotKey = QualificationDestination.ForSlot(destinationStageId, key).SlotKey!;
@@ -267,7 +267,7 @@ public sealed record QualificationIntent
             {
                 throw new DomainException(
                     "Qualification place destination slot keys must be unique within an intent.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationIntentInvalid);
             }
 
             normalized[i] = slotKey;

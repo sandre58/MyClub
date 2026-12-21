@@ -55,7 +55,7 @@ public sealed record BracketPair
         {
             throw new DomainException(
                 $"BracketPair '{PairKey}' cannot reference the same slot twice ('{SlotAKey}').",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         switch (isThirdPlace)
@@ -63,11 +63,11 @@ public sealed record BracketPair
             case true when roundNumber != CupShape.ThirdPlaceRoundNumber:
                 throw new DomainException(
                     "Third-place confrontations must use the third-place round number.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
             case false when roundNumber == CupShape.ThirdPlaceRoundNumber:
                 throw new DomainException(
                     "Only third-place confrontations may use the third-place round number.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.CupTreeInvalid);
         }
     }
 
@@ -107,7 +107,7 @@ public sealed record BracketPair
         {
             throw new DomainException(
                 $"Entry-round BracketPairs require a positive even slot count (got {slotKeys.Count}).",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.CupTreeInvalid);
         }
 
         var pairs = new List<BracketPair>(slotKeys.Count / 2);
@@ -130,7 +130,7 @@ public sealed record BracketPair
         return key.Length > PairKeyMaxLength
             ? throw new DomainException(
                 $"BracketPair key exceeds max length {PairKeyMaxLength}.",
-                StageErrorCodes.InvalidConfiguration)
+                StageErrorCodes.CupTreeInvalid)
             : key;
     }
 

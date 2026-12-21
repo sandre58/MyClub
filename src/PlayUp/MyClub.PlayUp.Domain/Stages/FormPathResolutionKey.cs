@@ -28,7 +28,7 @@ public static class FormPathResolutionKey
         {
             throw new DomainException(
                 "Qualification path resolution key requires a population or ForForm destination.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.FormPathInvalid);
         }
 
         var sb = new StringBuilder(128);
@@ -61,7 +61,7 @@ public static class FormPathResolutionKey
         {
             throw new DomainException(
                 "Form path resolution key requires a ForForm progression destination.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.FormPathInvalid);
         }
 
         var sb = new StringBuilder(96);

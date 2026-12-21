@@ -201,7 +201,7 @@ public sealed class QualificationRulesTests
         var act = () => new QualificationSelection(SelectionMode.Top, 0);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class QualificationRulesTests
             QualificationDestination.ForPopulation(StageId.New()));
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationPathInvalid);
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public sealed class QualificationRulesTests
         var act = () => new QualificationSource(RankingScope.Group);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSourceInvalid);
     }
 
     [Fact]

@@ -50,11 +50,11 @@ public static class SchedulingErrorCodes
     /// Gets the code when a match scheduling context is invalid.
     /// </summary>
     public const string MatchContextInvalid = "Scheduling.MatchContextInvalid";
+    public const string ResourceContextInvalid = "Scheduling.ResourceContextInvalid";
 
     /// <summary>
     /// Gets the code when a resource scheduling context is invalid.
     /// </summary>
-    public const string ResourceContextInvalid = "Scheduling.ResourceContextInvalid";
 
     /// <summary>
     /// Gets the code when a search budget value is invalid.

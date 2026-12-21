@@ -26,7 +26,7 @@ public sealed class SwissRoundOneSlotFeedEndpointTests(HostPostgresFixture fixtu
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 17, 11, 0, 0, TimeSpan.Zero));
 
     [IntegrationFact]
-    public async Task Put_qualification_to_a_missing_swiss_case_returns_409_slot_not_foundAsync()
+    public async Task Put_qualification_to_a_missing_swiss_case_returns_404_slot_not_foundAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         var (sourceId, swissId) = await SeedAsync(factory);
@@ -47,7 +47,7 @@ public sealed class SwissRoundOneSlotFeedEndpointTests(HostPostgresFixture fixtu
             ]),
             HostJson.Options);
 
-        response.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
         Code(problem!).Should().Be(StageErrorCodes.SlotNotFound);
     }

@@ -188,7 +188,7 @@ public sealed partial class Stage
             {
                 throw new DomainException(
                     $"Fixture '{link.FixtureId}' is already bound to pair '{fixture.BracketPairKey}'.",
-                    StageErrorCodes.InvalidConfiguration);
+                    StageErrorCodes.SwissSettingsInvalid);
             }
         }
     }

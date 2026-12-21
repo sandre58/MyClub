@@ -39,7 +39,7 @@ public sealed record QualificationDestination
         {
             throw new DomainException(
                 "Qualification destination must be exactly one of: population, form, slot, or group.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationDestinationInvalid);
         }
 
         StageId = stageId;
@@ -109,10 +109,10 @@ public sealed record QualificationDestination
         {
             0 => throw new DomainException(
                 "Slot key cannot be empty.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationDestinationInvalid),
             > SlotKeyMaxLength => throw new DomainException(
                 $"Slot key cannot exceed {SlotKeyMaxLength} characters.",
-                RulesErrorCodes.QualificationRulesInvalid),
+                RulesErrorCodes.QualificationDestinationInvalid),
             _ => trimmed
         };
     }

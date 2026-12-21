@@ -89,7 +89,10 @@ export function StructureDefinitiveReleaseDialog({
       setSummary(result);
     },
     onError: (error) => {
-      if (error instanceof ApiError && error.status === 409) {
+      if (
+        error instanceof ApiError &&
+        (error.status === 409 || error.status === 404)
+      ) {
         refresh();
       }
     },

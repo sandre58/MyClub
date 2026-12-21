@@ -266,7 +266,7 @@ public static class ApplyQualification
             var standingRules = sourceStage.Regulation.StandingRules
                                 ?? throw new ApplicationFailureException(
                                     "Standing rules are required for across-groups qualification.",
-                                    StandingErrorCodes.RulesRequired);
+                                    ApplicationErrorCodes.StandingRulesRequired);
             derived = CrossGroupStandingAssembler.Build(
                 sourceStage.Groups,
                 groupStandings,

@@ -228,7 +228,15 @@
     "ProgressionThirdPlaceExitForbidden": "Une sortie de progression depuis la petite finale est interdite.",
     "QualificationRulesInvalid": "Les règles de qualification sont invalides.",
     "RankingCriteriaInvalid": "Les critères de classement sont invalides.",
-    "TieFormatInvalid": "Les paramètres aller-retour sont invalides."
+    "TieFormatInvalid": "Les paramètres aller-retour sont invalides.",
+    "QualificationConditionInvalid": "La condition de qualification n’est pas valide.",
+    "QualificationDestinationInvalid": "La destination de qualification n’est pas valide.",
+    "QualificationGroupCapacityInvalid": "La qualification ne correspond pas à la capacité du groupe.",
+    "QualificationIntentInvalid": "L’intention de qualification n’est pas valide.",
+    "QualificationPathInvalid": "Le parcours de qualification n’est pas valide.",
+    "QualificationSelectionInvalid": "La sélection de qualification n’est pas valide.",
+    "QualificationSourceInvalid": "La source de qualification n’est pas valide.",
+    "QualificationSourceOccurrenceInvalid": "L’occurrence de la source de qualification n’est pas valide."
   },
   "Scheduling": {
     "AssignmentInvalid": "L’affectation au calendrier est invalide.",
@@ -316,12 +324,20 @@
     "SwissPairingInvalid": "La demande d’appariement est invalide.",
     "SwissResolvedDestinationLocked": "La destination d’un chemin déjà résolu ne peut plus passer de la forme à une case, ni l’inverse.",
     "SwissRoundOnePlayed": "Correction impossible : tour 1 joué.",
-    "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides."
+    "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides.",
+    "CupTreeInvalid": "La configuration de l’arbre de coupe n’est pas valide.",
+    "FormPathInvalid": "Le parcours de forme n’est pas valide.",
+    "GroupConfigurationInvalid": "La configuration du groupe n’est pas valide."
   },
   "Standing": {
     "MatchFilterInvalid": "Le filtre de matchs du classement est invalide.",
     "ParticipantsInvalid": "La liste des participants du classement est invalide.",
     "PenaltyInvalid": "La pénalité de classement est invalide.",
-    "RulesRequired": "Des règles de classement sont nécessaires pour calculer le classement."
+    "RulesRequired": "Des règles de classement sont nécessaires pour calculer le classement.",
+    "GoalsInvalid": "La valeur des buts n’est pas valide.",
+    "PositionInvalid": "La position au classement n’est pas valide."
+  },
+  "Common": {
+    "IdEmpty": "Un identifiant est manquant."
   }
 }

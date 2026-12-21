@@ -36,7 +36,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         var act = async () => await executor.FinishMatchAsync(first.Id, result);
 
         var exception = await act.Should().ThrowAsync<DomainException>();
-        exception.Which.Code.Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+        exception.Which.Code.Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
         first.Status.Should().Be(MatchStatus.Live);
     }
 
@@ -69,7 +69,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         var act = async () => await executor.CorrectMatchResultAsync(first.Id, illegal);
 
         var exception = await act.Should().ThrowAsync<DomainException>();
-        exception.Which.Code.Should().Be(MatchErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
+        exception.Which.Code.Should().Be(ApplicationErrorCodes.ExtraTimeOrShootoutOnNonFinalLeg);
         first.Result!.PenaltyShootoutScore.Should().BeNull();
     }
 

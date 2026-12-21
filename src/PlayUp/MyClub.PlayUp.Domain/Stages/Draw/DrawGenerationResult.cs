@@ -4,6 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
+
 namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
@@ -62,7 +64,7 @@ public sealed class DrawGenerationResult
     {
         ArgumentNullException.ThrowIfNull(resolution);
         return resolution.State != DrawResolutionState.Resolved
-            ? throw new ArgumentException("Resolution must be in Resolved state.", nameof(resolution))
+            ? throw new DomainException("Resolution must be in Resolved state.", StageErrorCodes.DrawResolutionInvalid)
             : new DrawGenerationResult(false, resolution, preferredViolations);
     }
 

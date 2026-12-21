@@ -132,6 +132,6 @@ public sealed class Group : Entity<GroupId>
         capacity < MinimumCapacity
             ? throw new DomainException(
                 $"Group capacity must be at least {MinimumCapacity}.",
-                StageErrorCodes.InvalidConfiguration)
+                StageErrorCodes.GroupConfigurationInvalid)
             : capacity;
 }

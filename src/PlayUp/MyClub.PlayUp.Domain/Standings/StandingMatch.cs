@@ -33,7 +33,7 @@ public sealed record StandingMatch
         {
             throw new DomainException(
                 "Standing match goals cannot be negative.",
-                StandingErrorCodes.ParticipantsInvalid);
+                StandingErrorCodes.GoalsInvalid);
         }
 
         HomeEntryId = homeEntryId;

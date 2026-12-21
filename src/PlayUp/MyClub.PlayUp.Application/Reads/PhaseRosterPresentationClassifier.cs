@@ -263,7 +263,7 @@ public static class PhaseRosterPresentationClassifier
         source.Regulation.StandingRules
         ?? throw new ApplicationFailureException(
             "Standing rules are required for qualification seat projection.",
-            StandingErrorCodes.RulesRequired);
+            ApplicationErrorCodes.StandingRulesRequired);
 
     private static Standing ResolveStanding(
         Stage sourceStage,

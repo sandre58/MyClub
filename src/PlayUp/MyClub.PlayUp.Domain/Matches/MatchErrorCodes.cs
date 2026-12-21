@@ -54,7 +54,6 @@ public static class MatchErrorCodes
     /// <summary>
     /// Gets the code when extra time or a penalty shootout is entered on a non-final confrontation leg.
     /// </summary>
-    public const string ExtraTimeOrShootoutOnNonFinalLeg = "Match.ExtraTimeOrShootoutOnNonFinalLeg";
 
     /// <summary>
     /// Gets the code when a result is already recorded (Finished).

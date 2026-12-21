@@ -89,7 +89,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 "Places per group must be at least 2.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.GroupConfigurationInvalid);
         }
 
         if (_groups.Count == 0)
@@ -168,7 +168,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 "Group capacity must be at least 2.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.GroupConfigurationInvalid);
         }
 
         if (appliedDrawExists)
@@ -372,7 +372,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 "A group lot requires a group capacity of at least 2.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.GroupConfigurationInvalid);
         }
 
         var simulated = group.EntryIds.Count;

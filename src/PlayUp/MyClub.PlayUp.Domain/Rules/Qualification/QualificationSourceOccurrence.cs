@@ -26,14 +26,14 @@ public sealed record QualificationSourceOccurrence
         {
             throw new DomainException(
                 "Ranking scope is unknown.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationSourceOccurrenceInvalid);
         }
 
         if (position < 1)
         {
             throw new DomainException(
                 "Occurrence position must be at least 1.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationSourceOccurrenceInvalid);
         }
 
         switch (scope)
@@ -41,23 +41,23 @@ public sealed record QualificationSourceOccurrence
             case RankingScope.Group when groupId is null:
                 throw new DomainException(
                     "Group occurrence requires a group identity.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSourceOccurrenceInvalid);
             case RankingScope.Overall when groupId is not null || acrossGroupsPosition is not null:
                 throw new DomainException(
                     "Overall occurrence cannot carry group or across-groups position.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSourceOccurrenceInvalid);
             case RankingScope.AcrossGroups when acrossGroupsPosition is null or < 1:
                 throw new DomainException(
                     "Across-groups occurrence requires a position P ≥ 1.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSourceOccurrenceInvalid);
             case RankingScope.AcrossGroups when groupId is not null:
                 throw new DomainException(
                     "Across-groups occurrence cannot target a specific group.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSourceOccurrenceInvalid);
             case RankingScope.Group when acrossGroupsPosition is not null:
                 throw new DomainException(
                     "Group occurrence cannot carry an across-groups position.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                    RulesErrorCodes.QualificationSourceOccurrenceInvalid);
             case RankingScope.Group:
             case RankingScope.Overall:
             case RankingScope.AcrossGroups:

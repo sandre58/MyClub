@@ -21,7 +21,7 @@ public sealed record BracketPairSlotFeed(string SourcePairKey, ProgressionOutcom
         outcome is not (ProgressionOutcome.Winner or ProgressionOutcome.Loser)
             ? throw new DomainException(
                 "Bracket pair slot feeds only support Winner or Loser outcomes.",
-                StageErrorCodes.InvalidConfiguration)
+                StageErrorCodes.CupTreeInvalid)
             : new BracketPairSlotFeed(
                 BracketPair.NormalizePairKey(sourcePairKey),
                 outcome);

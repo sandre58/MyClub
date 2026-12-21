@@ -25,7 +25,7 @@ public sealed record FormPathResolution
         {
             throw new DomainException(
                 "Form path resolution fingerprint is required.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.FormPathInvalid);
         }
 
         PathFingerprint = pathFingerprint;

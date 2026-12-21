@@ -282,7 +282,7 @@ public static class SwissNextRoundPlanning
         var standingRules = stage.Regulation.StandingRules
                             ?? throw new ApplicationFailureException(
                                 "Standing rules are required to generate a Swiss round.",
-                                StandingErrorCodes.RulesRequired);
+                                ApplicationErrorCodes.StandingRulesRequired);
         var standing = CalculateStanding.Execute(
             participants,
             attached.Values,
@@ -314,7 +314,7 @@ public static class SwissNextRoundPlanning
         var standingRules = stage.Regulation.StandingRules
                             ?? throw new ApplicationFailureException(
                                 "Standing rules are required to generate a Swiss round.",
-                                StandingErrorCodes.RulesRequired);
+                                ApplicationErrorCodes.StandingRulesRequired);
         var standing = CalculateStanding.Execute(
             participants,
             attached.Values,

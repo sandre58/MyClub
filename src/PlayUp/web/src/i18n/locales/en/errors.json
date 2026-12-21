@@ -228,7 +228,15 @@
     "ProgressionThirdPlaceExitForbidden": "Progression cannot leave from the third-place confrontation.",
     "QualificationRulesInvalid": "The qualification rules are invalid.",
     "RankingCriteriaInvalid": "The ranking criteria are invalid.",
-    "TieFormatInvalid": "The home-and-away settings are invalid."
+    "TieFormatInvalid": "The home-and-away settings are invalid.",
+    "QualificationConditionInvalid": "The qualification condition is not valid.",
+    "QualificationDestinationInvalid": "The qualification destination is not valid.",
+    "QualificationGroupCapacityInvalid": "The qualification does not fit the group capacity.",
+    "QualificationIntentInvalid": "The qualification intent is not valid.",
+    "QualificationPathInvalid": "The qualification path is not valid.",
+    "QualificationSelectionInvalid": "The qualification selection is not valid.",
+    "QualificationSourceInvalid": "The qualification source is not valid.",
+    "QualificationSourceOccurrenceInvalid": "The qualification source occurrence is not valid."
   },
   "Scheduling": {
     "AssignmentInvalid": "The schedule assignment is invalid.",
@@ -316,12 +324,20 @@
     "SwissPairingInvalid": "The pairing request is invalid.",
     "SwissResolvedDestinationLocked": "A resolved path can no longer switch between the form and a case.",
     "SwissRoundOnePlayed": "Upstream correction is impossible: round 1 has been played.",
-    "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase."
+    "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase.",
+    "CupTreeInvalid": "The cup tree configuration is not valid.",
+    "FormPathInvalid": "The form path is not valid.",
+    "GroupConfigurationInvalid": "The group configuration is not valid."
   },
   "Standing": {
     "MatchFilterInvalid": "The standings match filter is invalid.",
     "ParticipantsInvalid": "The standings participant list is invalid.",
     "PenaltyInvalid": "The standings penalty is invalid.",
-    "RulesRequired": "Ranking rules are required to compute standings."
+    "RulesRequired": "Ranking rules are required to compute standings.",
+    "GoalsInvalid": "The goals value is not valid.",
+    "PositionInvalid": "The standing position is not valid."
+  },
+  "Common": {
+    "IdEmpty": "An identifier is missing."
   }
 }

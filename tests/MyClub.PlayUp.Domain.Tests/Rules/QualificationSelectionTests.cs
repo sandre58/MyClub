@@ -28,7 +28,7 @@ public sealed class QualificationSelectionTests
     {
         var act = () => new QualificationSelection(SelectionMode.Range, 9);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class QualificationSelectionTests
     {
         var act = () => new QualificationSelection(SelectionMode.Range, 10, 5);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public sealed class QualificationSelectionTests
     {
         var act = () => new QualificationSelection(SelectionMode.Range, 0, 10);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class QualificationSelectionTests
     {
         var act = () => new QualificationSelection(SelectionMode.Top, 8, 10);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 
     [Fact]
@@ -60,6 +60,6 @@ public sealed class QualificationSelectionTests
     {
         var act = () => new QualificationSelection(SelectionMode.Position, 0);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSelectionInvalid);
     }
 }

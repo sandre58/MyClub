@@ -26,6 +26,15 @@ public static class StageErrorCodes
     /// </summary>
     public const string InvalidConfiguration = "Stage.InvalidConfiguration";
 
+    /// <summary>A cup tree, bracket or cup shape configuration is invalid.</summary>
+    public const string CupTreeInvalid = "Stage.CupTreeInvalid";
+
+    /// <summary>A group stage configuration is invalid.</summary>
+    public const string GroupConfigurationInvalid = "Stage.GroupConfigurationInvalid";
+
+    /// <summary>A form path resolution is invalid.</summary>
+    public const string FormPathInvalid = "Stage.FormPathInvalid";
+
     /// <summary>
     /// Gets the code when an illegal composition is requested.
     /// </summary>
@@ -144,7 +153,6 @@ public static class StageErrorCodes
     /// <summary>
     /// Gets the code when a resolved Swiss path would switch between form and a case.
     /// </summary>
-    public const string SwissResolvedDestinationLocked = "Stage.SwissResolvedDestinationLocked";
 
     /// <summary>
     /// Gets the code when a slot has more than one local feed (Direct and/or Progression).

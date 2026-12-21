@@ -41,7 +41,7 @@ public static class QualificationStandingFactory
         var rules = sourceStage.Regulation.StandingRules
                     ?? throw new ApplicationFailureException(
                         "Standing rules are required to calculate qualification standings.",
-                        StandingErrorCodes.RulesRequired);
+                        ApplicationErrorCodes.StandingRulesRequired);
 
         var needsOverall = paths.Any(path =>
             path.Source.Scope != RankingScope.AcrossGroups && !isGroupScoped(path));
@@ -106,7 +106,7 @@ public static class QualificationStandingFactory
         var rules = sourceStage.Regulation.StandingRules
                     ?? throw new ApplicationFailureException(
                         "Standing rules are required to calculate qualification standings.",
-                        StandingErrorCodes.RulesRequired);
+                        ApplicationErrorCodes.StandingRulesRequired);
 
         var needsOverall = paths.Any(path =>
             path.Source.Scope != RankingScope.AcrossGroups && !IsGroupScoped(path));

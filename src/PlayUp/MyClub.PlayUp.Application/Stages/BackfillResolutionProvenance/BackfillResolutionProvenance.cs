@@ -553,7 +553,7 @@ public static class BackfillResolutionProvenance
             var rules = sourceStage.Regulation.StandingRules
                         ?? throw new ApplicationFailureException(
                             "Standing rules are required for across-groups qualification.",
-                            StandingErrorCodes.RulesRequired);
+                            ApplicationErrorCodes.StandingRulesRequired);
             return CrossGroupStandingAssembler.Build(
                 sourceStage.Groups,
                 groupStandings,

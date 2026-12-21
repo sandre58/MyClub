@@ -39,14 +39,14 @@ public sealed record QualificationPath
         {
             throw new DomainException(
                 "Qualification path order must be at least 1.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         if (condition is not null && selection.Mode != SelectionMode.Position)
         {
             throw new DomainException(
                 "Qualification condition requires Position selection in V1.",
-                RulesErrorCodes.QualificationRulesInvalid);
+                RulesErrorCodes.QualificationPathInvalid);
         }
 
         Order = order;
