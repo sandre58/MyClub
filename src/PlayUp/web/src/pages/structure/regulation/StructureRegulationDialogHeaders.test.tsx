@@ -321,7 +321,7 @@ describe.each(['fr', 'en'] as const)(
         name: copy.cupShape.rebuildSubmit,
       });
       expect(rebuild).toBeDisabled();
-      await user.click(screen.getByRole('radio', { name: /2 · 4/ }));
+      await user.click(screen.getByRole('radio', { name: /4 · 2/ }));
       expect(rebuild).toBeEnabled();
     });
 
@@ -384,7 +384,7 @@ describe.each(['fr', 'en'] as const)(
         screen.queryByRole('button', { name: copy.cupShape.rebuildSubmit }),
       ).toBeNull();
       const confrontationGroup = screen.getByRole('radiogroup', {
-        name: copy.cupShape.firstRoundConfrontations,
+        name: copy.cupShape.firstRoundTeamCount,
       });
       for (const radio of within(confrontationGroup).getAllByRole('radio')) {
         expect(radio).toBeDisabled();

@@ -11,7 +11,7 @@
  *
  * Semantic token budget: 96 / ceiling 100 (raised from 70 on 2026-12-15 for tone
  *   recipes, overlays and raised surfaces; app numeric roles moved to app themes)
- *   color 58 (see tokens/colors.css) · spacing 7 · geometry 11 · typography 13 · density 4 · motion 3
+ *   color 59 (see tokens/colors.css) · spacing 7 · geometry 11 · typography 13 · density 4 · motion 3
  * Shell geometry (--shell-*) lives on .ds-root in foundations/shell.css.
  * Icon size tokens live in foundations/icons.css (not counted in the color budget).
  */
