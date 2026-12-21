@@ -565,7 +565,7 @@ public sealed class ScheduleGeneratorTests
     }
 
     [Fact]
-    public void Participant_same_entry_without_constraint_allows_overlap()
+    public void Participant_same_entry_never_overlaps_on_distinct_resources()
     {
         var entry = EntryId.New();
         var a = MatchId.New();
@@ -574,19 +574,164 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, home: MatchParticipantRef.Known(entry)),
-                Match(b, home: MatchParticipantRef.Known(entry))
+                Match(a, allowedResourceIds: [r1], home: MatchParticipantRef.Known(entry)),
+                Match(b, allowedResourceIds: [r2], home: MatchParticipantRef.Known(entry))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
-            horizon: HorizonMinutes(60));
+            horizon: HorizonMinutes(120));
 
         var result = ScheduleGenerator.Generate(request);
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        aa.Start.Should().Be(bb.Start);
+        (aa.Start.AddMinutes(60) <= bb.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_same_entry_without_room_to_separate_has_no_solution()
+    {
+        var entry = EntryId.New();
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var request = Request(
+            [
+                Match(a, home: MatchParticipantRef.Known(entry)),
+                Match(b, away: MatchParticipantRef.Known(entry))
+            ],
+            [Resource(ResourceId.New()), Resource(ResourceId.New())],
+            [a, b],
+            horizon: HorizonMinutes(60));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsNoSolution.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_same_entry_respects_minimum_gap_on_distinct_resources()
+    {
+        var entry = EntryId.New();
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(a, allowedResourceIds: [r1], home: MatchParticipantRef.Known(entry)),
+                Match(b, allowedResourceIds: [r2], away: MatchParticipantRef.Known(entry))
+            ],
+            [Resource(r1), Resource(r2)],
+            [a, b],
+            horizon: HorizonMinutes(240),
+            gap: new MinimumGapBetweenMatches(30));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
+        result.Schedule.TryGet(b, out var bb).Should().BeTrue();
+        var earlier = aa.Start <= bb.Start ? aa : bb;
+        var later = aa.Start <= bb.Start ? bb : aa;
+        later.Start.Should().BeOnOrAfter(earlier.Start.AddMinutes(90));
+    }
+
+    [Fact]
+    public void Participant_same_entry_as_fixed_match_is_separated_from_it()
+    {
+        var entry = EntryId.New();
+        var fixedMatch = MatchId.New();
+        var target = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(fixedMatch, home: MatchParticipantRef.Known(entry)),
+                Match(target, allowedResourceIds: [r2], away: MatchParticipantRef.Known(entry))
+            ],
+            [Resource(r1), Resource(r2)],
+            [target],
+            existing: ScheduleOf(Assignment(fixedMatch, r1, H0)));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Schedule!.TryGet(target, out var assigned).Should().BeTrue();
+        assigned.Start.Should().BeOnOrAfter(H0.AddMinutes(60));
+    }
+
+    [Fact]
+    public void Participant_same_entry_overlapping_fixed_matches_are_tolerated()
+    {
+        var entry = EntryId.New();
+        var fixedA = MatchId.New();
+        var fixedB = MatchId.New();
+        var target = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(fixedA, home: MatchParticipantRef.Known(entry)),
+                Match(fixedB, away: MatchParticipantRef.Known(entry)),
+                Match(target)
+            ],
+            [Resource(r1), Resource(r2)],
+            [target],
+            existing: ScheduleOf(Assignment(fixedA, r1, H0), Assignment(fixedB, r2, H0)));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_same_entries_in_interchangeable_targets_are_separated()
+    {
+        var home = EntryId.New();
+        var away = EntryId.New();
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var c = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(a, home: MatchParticipantRef.Known(home), away: MatchParticipantRef.Known(away)),
+                Match(b, home: MatchParticipantRef.Known(away), away: MatchParticipantRef.Known(home)),
+                Match(c, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.Known(EntryId.New()))
+            ],
+            [Resource(r1), Resource(r2)],
+            [a, b, c],
+            horizon: HorizonMinutes(120));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
+        result.Schedule.TryGet(b, out var bb).Should().BeTrue();
+        (aa.Start.AddMinutes(60) <= bb.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_different_or_unknown_entries_may_overlap()
+    {
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var c = MatchId.New();
+        var request = Request(
+            [
+                Match(a, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.UnknownStructural()),
+                Match(b, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.UnknownStructural()),
+                Match(c)
+            ],
+            [Resource(ResourceId.New()), Resource(ResourceId.New()), Resource(ResourceId.New())],
+            [a, b, c],
+            horizon: HorizonMinutes(60));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
     }
 
     [Fact]
