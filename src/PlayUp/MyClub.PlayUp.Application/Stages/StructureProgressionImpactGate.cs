@@ -29,7 +29,7 @@ internal static class StructureProgressionImpactGate
         ArgumentNullException.ThrowIfNull(competitionStages);
 
         var beforeRules = upstream.Regulation.ProgressionRules;
-        if (Equals(beforeRules, afterRules))
+        if (RulesOperationalEquality.SameProgressionPaths(beforeRules, afterRules))
         {
             return;
         }
