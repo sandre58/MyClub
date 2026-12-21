@@ -196,6 +196,28 @@ public sealed class MatchDeclaredParticipationsTests
     }
 
     [Fact]
+    public void Changing_unrelated_player_composition_status_allowed_when_substitution_involves_others_only()
+    {
+        var match = CreateFinishedWithoutLive();
+        var starterA = MemberId.New();
+        var benchB = MemberId.New();
+        var benchC = MemberId.New();
+        match.AddDeclaredParticipation(starterA, Side.Home, CompositionStatus.Starter, _clock);
+        match.AddDeclaredParticipation(benchB, Side.Home, CompositionStatus.Bench, _clock);
+        match.AddDeclaredParticipation(benchC, Side.Home, CompositionStatus.Bench, _clock);
+        match.RecordSubstitution(starterA, benchB, Side.Home, _clock);
+        match.ClearDomainEvents();
+
+        var act = () => match.ChangeDeclaredParticipationCompositionStatus(
+            benchC, CompositionStatus.Starter, _clock);
+
+        act.Should().NotThrow();
+        match.DeclaredParticipations.Single(p => p.Id.Equals(benchC)).CompositionStatus
+            .Should().Be(CompositionStatus.Starter);
+        match.DomainEvents.OfType<MatchDeclaredParticipationCompositionStatusChanged>().Should().ContainSingle();
+    }
+
+    [Fact]
     public void Changing_starter_to_bench_is_refused_when_recorded_substitution_needs_them_on_field()
     {
         var match = CreateFinishedWithoutLive();
@@ -258,6 +280,18 @@ public sealed class MatchDeclaredParticipationsTests
         var set = () => match.SetDeclaredParticipationJerseyNumber(memberId, -5, _clock);
         set.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.InvalidJerseyNumber);
         match.DeclaredParticipations.Single().JerseyNumber.Should().Be(8);
+    }
+
+    [Fact]
+    public void Accepts_zero_jersey_number()
+    {
+        var match = CreateMatch();
+        var memberId = MemberId.New();
+
+        match.AddDeclaredParticipation(memberId, Side.Home, CompositionStatus.Starter, _clock, 0);
+        match.SetDeclaredParticipationJerseyNumber(memberId, 0, _clock);
+
+        match.DeclaredParticipations.Single().JerseyNumber.Should().Be(0);
     }
 
     private Match CreateMatch() =>

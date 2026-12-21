@@ -519,6 +519,8 @@ public sealed class Match : AggregateRoot<MatchId>
         ArgumentNullException.ThrowIfNull(clock);
         EnsureCompositionMutable();
 
+        EnsureJerseyNumberValid(jerseyNumber);
+
         if (_declaredParticipations.Exists(participation => participation.Id.Equals(memberId)))
         {
             throw new DomainException(
@@ -526,7 +528,6 @@ public sealed class Match : AggregateRoot<MatchId>
                 MatchErrorCodes.DuplicateParticipation);
         }
 
-        EnsureJerseyNumberValid(jerseyNumber);
         EnsureJerseyAvailable(side, jerseyNumber, null);
 
         var participation = new DeclaredParticipation(memberId, side, compositionStatus, jerseyNumber);
@@ -592,7 +593,7 @@ public sealed class Match : AggregateRoot<MatchId>
         }
 
         // The recorded sequence must stay consistent with the on-field presence derived from the new status.
-        EnsureSubstitutionSequenceValid(_recordedSubstitutions, memberId, compositionStatus);
+        EnsureSubstitutionSequenceValid(_recordedSubstitutions, (memberId, compositionStatus));
 
         participation.ChangeCompositionStatus(compositionStatus);
         Raise(new MatchDeclaredParticipationCompositionStatusChanged(
@@ -869,15 +870,8 @@ public sealed class Match : AggregateRoot<MatchId>
         Raise(new MatchRecordedDisciplinaryEventRemoved(Id, disciplinaryEventId, clock));
     }
 
-    private static void EnsureJerseyNumberValid(int? jerseyNumber)
-    {
-        if (jerseyNumber is < 0)
-        {
-            throw new DomainException(
-                $"Jersey number '{jerseyNumber}' must not be negative.",
-                MatchErrorCodes.InvalidJerseyNumber);
-        }
-    }
+    private static void EnsureJerseyNumberValid(int? jerseyNumber) =>
+        DeclaredParticipation.EnsureJerseyNumberValid(jerseyNumber);
 
     private void ApplyRecordedGoalCorrection(
         GoalId goalId,
@@ -1019,19 +1013,19 @@ public sealed class Match : AggregateRoot<MatchId>
     /// (Starter baseline on-field, Bench off-field, then ordered replay).
     /// </summary>
     /// <param name="sequence">The substitution sequence to replay.</param>
-    /// <param name="statusOverrideMemberId">A member whose composition status is replaced for the replay.</param>
-    /// <param name="statusOverride">The composition status used for <paramref name="statusOverrideMemberId"/>.</param>
+    /// <param name="compositionStatusOverride">
+    /// When set, <see cref="DeclaredParticipation.CompositionStatus"/> for that member is replaced for the replay.
+    /// </param>
     private void EnsureSubstitutionSequenceValid(
         IReadOnlyList<RecordedSubstitution> sequence,
-        MemberId? statusOverrideMemberId = null,
-        CompositionStatus? statusOverride = null)
+        (MemberId MemberId, CompositionStatus Status)? compositionStatusOverride = null)
     {
         var onFieldBySide = new Dictionary<Side, HashSet<MemberId>> { [Side.Home] = [], [Side.Away] = [] };
 
         foreach (var participation in _declaredParticipations)
         {
-            var status = statusOverrideMemberId is { } overriddenId && participation.Id.Equals(overriddenId)
-                ? statusOverride
+            var status = compositionStatusOverride is { } o && participation.Id.Equals(o.MemberId)
+                ? o.Status
                 : participation.CompositionStatus;
             if (status == CompositionStatus.Starter)
             {
