@@ -145,6 +145,7 @@ public sealed partial class Stage
             {
                 slot = new Slot(slotKey);
                 _slots.Add(slot);
+                InvalidateLookupCaches();
             }
 
             if (occupants is null || !occupants.TryGetValue(slotKey, out var entryId))
@@ -155,6 +156,7 @@ public sealed partial class Stage
             if (slot.EntryId is null)
             {
                 slot.SetEntry(entryId);
+                InvalidateLookupCaches();
             }
             else if (!slot.EntryId.Value.Equals(entryId))
             {
@@ -189,6 +191,8 @@ public sealed partial class Stage
                     StageErrorCodes.SwissSettingsInvalid);
             }
         }
+
+        InvalidateLookupCaches();
     }
 
     /// <summary>
@@ -216,7 +220,7 @@ public sealed partial class Stage
             return;
         }
 
-        var shape = EntryRoundShape.For(this);
+        var shape = GetEntryRoundShape();
         if (shape.OrphanSlotKey is not { } orphan
             || _swissByeHistory.Any(bye => bye.RoundIndex == 1)
             || shape.Pairs.Count == 0
@@ -317,6 +321,7 @@ public sealed partial class Stage
 
         var fixture = new Fixture(FixtureId.New());
         matchday.AddFixture(fixture);
+        InvalidateLookupCaches();
         Raise(new StageFixtureAdded(Id, fixture.Id, clock));
         return fixture;
     }
@@ -347,6 +352,7 @@ public sealed partial class Stage
         }
 
         fixture.AttachMatch(matchId, legIndex);
+        InvalidateLookupCaches();
         Raise(new StageMatchAttached(Id, fixtureId, matchId, legIndex, clock));
     }
 
@@ -448,6 +454,7 @@ public sealed partial class Stage
         _slots.Clear();
         _bracketPairs.Clear();
         _directAssignments.Clear();
+        InvalidateLookupCaches();
     }
 
     private void EnsureNotSwiss(string composition)
@@ -487,6 +494,7 @@ public sealed partial class Stage
                 StageErrorCodes.FixtureNotFound);
         }
 
+        InvalidateLookupCaches();
         Raise(new StageFixtureRemoved(Id, fixtureId, clock));
     }
 

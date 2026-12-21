@@ -35,6 +35,7 @@ public sealed partial class Stage
         }
 
         _slots.Add(slot);
+        InvalidateLookupCaches();
         return slot;
     }
 
@@ -73,6 +74,7 @@ public sealed partial class Stage
 
         _slots.Remove(slot);
         _inboundProgressionSourceStageIds.Remove(key);
+        InvalidateLookupCaches();
     }
 
     /// <summary>
@@ -508,6 +510,7 @@ public sealed partial class Stage
         }
 
         slot.SetEntry(entryId, ResolutionProvenance.Directe(key, entryId));
+        InvalidateLookupCaches();
         TryRecordSwissRoundOneBye();
     }
 
@@ -544,6 +547,7 @@ public sealed partial class Stage
 
         _directAssignments.RemoveAt(index);
         slot.ClearEntry();
+        InvalidateLookupCaches();
     }
 
     /// <summary>
@@ -588,6 +592,7 @@ public sealed partial class Stage
         if (slot.EntryId is { } current && current.Equals(entryId))
         {
             slot.SetEntry(entryId, provenance);
+            InvalidateLookupCaches();
             TryRecordSwissRoundOneBye();
             return;
         }
@@ -646,6 +651,7 @@ public sealed partial class Stage
         var previousEntryId = slot.EntryId;
         slot.SetEntry(entryId, provenance);
         Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        InvalidateLookupCaches();
         TryRecordSwissRoundOneBye();
     }
 
@@ -714,6 +720,7 @@ public sealed partial class Stage
         var previousEntryId = slot.EntryId;
         slot.SetEntry(entryId, written);
         Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId, clock));
+        InvalidateLookupCaches();
         TryRecordSwissRoundOneBye();
     }
 
@@ -811,6 +818,7 @@ public sealed partial class Stage
         }
 
         slot.SetEntry(occupant, provenance);
+        InvalidateLookupCaches();
     }
 
     /// <summary>
@@ -901,6 +909,7 @@ public sealed partial class Stage
         var previousEntryId = slot.EntryId;
         slot.ClearEntry();
         Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, null, clock));
+        InvalidateLookupCaches();
     }
 
     /// <summary>
@@ -911,6 +920,6 @@ public sealed partial class Stage
     public Slot? FindSlot(string? slotKey)
     {
         var key = SlotKey.Create(slotKey ?? string.Empty).Value;
-        return _slots.FirstOrDefault(s => string.Equals(s.SlotKey, key, StringComparison.Ordinal));
+        return SlotsByKey.TryGetValue(key, out var slot) ? slot : null;
     }
 }

@@ -62,6 +62,7 @@ public sealed partial class Stage
         EnsureFixtureBracketPairBinding(slotAKey, slotBKey, bracketPairKey);
         var fixture = new Fixture(FixtureId.New(), slotAKey, slotBKey, bracketPairKey);
         round.AddFixture(fixture);
+        InvalidateLookupCaches();
         Raise(new StageFixtureAdded(Id, fixture.Id, clock));
         return fixture;
     }
@@ -119,6 +120,7 @@ public sealed partial class Stage
         EnsureFixtureBracketPairBinding(slotAKey, slotBKey, bracketPairKey);
         var fixture = new Fixture(FixtureId.New(), slotAKey, slotBKey, bracketPairKey);
         matchday.AddFixture(fixture);
+        InvalidateLookupCaches();
         Raise(new StageFixtureAdded(Id, fixture.Id, clock));
         return fixture;
     }
@@ -170,12 +172,14 @@ public sealed partial class Stage
         if (_rounds.Any(round => round.RemoveFixture(fixtureId)))
         {
             ClearMatchPlacements(matchIds);
+            InvalidateLookupCaches();
             Raise(new StageFixtureRemoved(Id, fixtureId, clock));
             return;
         }
 
         if (!_matchdays.Any(matchday => matchday.RemoveFixture(fixtureId))) return;
         ClearMatchPlacements(matchIds);
+        InvalidateLookupCaches();
         Raise(new StageFixtureRemoved(Id, fixtureId, clock));
     }
 
@@ -232,6 +236,7 @@ public sealed partial class Stage
         }
 
         fixture.AttachMatch(matchId, legIndex);
+        InvalidateLookupCaches();
         Raise(new StageMatchAttached(Id, fixtureId, matchId, legIndex, clock));
     }
 
@@ -276,6 +281,7 @@ public sealed partial class Stage
 
         fixture.DetachMatch(matchId);
         ClearMatchPlacement(matchId);
+        InvalidateLookupCaches();
         Raise(new StageMatchDetached(Id, fixtureId, matchId, clock));
     }
 
@@ -379,7 +385,7 @@ public sealed partial class Stage
     }
 
     private MatchPlacement? FindMatchPlacement(MatchId matchId) =>
-        _matchPlacements.Find(p => p.MatchId.Equals(matchId));
+        MatchPlacementByMatchId.TryGetValue(matchId, out var placement) ? placement : null;
 
     private void UpsertMatchPlacement(MatchPlacement placement)
     {
@@ -392,6 +398,8 @@ public sealed partial class Stage
         {
             _matchPlacements[index] = placement;
         }
+
+        InvalidateLookupCaches();
     }
 
     private void ClearMatchPlacement(MatchId matchId)
@@ -400,6 +408,7 @@ public sealed partial class Stage
         if (index >= 0)
         {
             _matchPlacements.RemoveAt(index);
+            InvalidateLookupCaches();
         }
     }
 
