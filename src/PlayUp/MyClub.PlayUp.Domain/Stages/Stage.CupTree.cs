@@ -17,12 +17,24 @@ public sealed partial class Stage
     internal void ClearInboundProgressionSlotTargets(
         SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages,
+        IClock clock) =>
+        ClearInboundProgressionSlotTargets([SlotKey.Create(slotKey).Value], competitionStages, clock);
+
+    internal void ClearInboundProgressionSlotTargets(
+        IReadOnlyList<string> slotKeys,
+        IReadOnlyList<Stage> competitionStages,
         IClock clock)
     {
+        ArgumentNullException.ThrowIfNull(slotKeys);
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var key = SlotKey.Create(slotKey).Value;
+        if (slotKeys.Count == 0)
+        {
+            return;
+        }
+
+        var removedKeys = slotKeys.ToHashSet(StringComparer.Ordinal);
         foreach (var peer in competitionStages)
         {
             if (peer.Regulation.ProgressionRules is not { } rules)
@@ -34,7 +46,7 @@ public sealed partial class Stage
                 .Where(path =>
                     !(path.Destination.StageId.Equals(Id)
                       && path.Destination.SlotKey is not null
-                      && string.Equals(path.Destination.SlotKey, key, StringComparison.Ordinal)))
+                      && removedKeys.Contains(SlotKey.Create(path.Destination.SlotKey).Value)))
                 .ToArray();
             if (kept.Length == rules.Paths.Count)
             {
@@ -129,40 +141,11 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureStructureMutable();
         EnsureNoAttachedMatchesForCupShapeEdit();
-        CupShape = null;
 
         var plan = CupTreeMaterializer.Plan(shape);
-        foreach (var round in _rounds.ToList())
-        {
-            RemoveRound(round.Id, clock);
-        }
-
-        ClearBracketPairs();
-
-        foreach (var slot in _slots.ToList())
-        {
-            if (_directAssignments.Any(a => string.Equals(a.SlotKey, slot.SlotKey, StringComparison.Ordinal)))
-            {
-                ClearSlotAssignment(slot.SlotKey);
-            }
-
-            RemoveSlotForStructureRebuild(slot.SlotKey, competitionStages, clock);
-        }
-
-        foreach (var (roundNumber, roundName) in plan.Rounds.OrderByDescending(static round => round.RoundNumber))
-        {
-            var round = AddRound(roundName, clock);
-            round.AssignCupTreeRoundNumber(roundNumber);
-        }
-
-        foreach (var slotKey in plan.SlotKeys)
-        {
-            var slot = AddSlot(slotKey);
-            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(slotKey));
-        }
-
-        ReplaceBracketPairs(plan.BracketPairs);
-        CupShape = shape;
+        var slotsToClear = _slots.Select(static slot => slot.SlotKey).ToArray();
+        EnsureCupTreeRebuildCanClearExistingTopology(slotsToClear, competitionStages, clock);
+        ApplyCupTreeMaterialization(plan, clock, competitionStages);
     }
 
     /// <summary>
@@ -200,12 +183,9 @@ public sealed partial class Stage
             .Where(a => CupShape.IsEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
             .ToList();
 
+        EnsurePreservedCupEntryAssignmentsRestorable(preservedAssignments, shape, competitionStages);
         MaterializeCupTree(shape, clock, competitionStages);
-
-        foreach (var assignment in preservedAssignments)
-        {
-            AssignEntryToSlot(assignment.SlotKey, assignment.EntryId, competitionStages);
-        }
+        RestorePreservedDirectAssignments(preservedAssignments);
     }
 
     /// <summary>
@@ -336,5 +316,122 @@ public sealed partial class Stage
                 "Cup tree shape cannot change while matches exist on the stage.",
                 StageErrorCodes.StructureLocked);
         }
+    }
+
+    private void EnsureCupTreeRebuildCanClearExistingTopology(
+        IReadOnlyList<string> slotKeys,
+        IReadOnlyList<Stage> competitionStages,
+        IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+
+        foreach (var slotKey in slotKeys)
+        {
+            EnsureInboundProgressionContextComplete(slotKey, competitionStages);
+            if (IsSlotFedByLocalProgression(slotKey) || IsSlotReferencedByFixture(slotKey))
+            {
+                throw new DomainException(
+                    $"Slot '{slotKey}' is still referenced.",
+                    StageErrorCodes.SlotReferenced);
+            }
+        }
+
+        EnsureInboundProgressionClearsAllowed(slotKeys, competitionStages);
+    }
+
+    private void EnsureInboundProgressionClearsAllowed(
+        IReadOnlyList<string> slotKeys,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        var removedKeys = slotKeys.ToHashSet(StringComparer.Ordinal);
+        foreach (var peer in competitionStages)
+        {
+            if (peer.Regulation.ProgressionRules is not { } rules)
+            {
+                continue;
+            }
+
+            var kept = rules.Paths
+                .Where(path =>
+                    !(path.Destination.StageId.Equals(Id)
+                      && path.Destination.SlotKey is not null
+                      && removedKeys.Contains(SlotKey.Create(path.Destination.SlotKey).Value)))
+                .ToArray();
+            if (kept.Length == rules.Paths.Count)
+            {
+                continue;
+            }
+
+            peer.EnsureProgressionRulesReplacementAllowed(
+                kept.Length == 0 ? null : new ProgressionRules(kept),
+                competitionStages);
+        }
+    }
+
+    private void ApplyCupTreeMaterialization(
+        CupTreeTopology plan,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        CupShape = null;
+
+        foreach (var round in _rounds.ToList())
+        {
+            RemoveRound(round.Id, clock);
+        }
+
+        ClearBracketPairs();
+
+        var slotsToClear = _slots.Select(static slot => slot.SlotKey).ToArray();
+        ClearInboundProgressionSlotTargets(slotsToClear, competitionStages, clock);
+
+        foreach (var slotKey in slotsToClear)
+        {
+            if (_directAssignments.Any(a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
+            {
+                ClearSlotAssignment(slotKey);
+            }
+
+            RemoveSlotAfterInboundTargetsCleared(slotKey, competitionStages);
+        }
+
+        foreach (var (roundNumber, roundName) in plan.Rounds.OrderByDescending(static round => round.RoundNumber))
+        {
+            var round = AddRound(roundName, clock);
+            round.AssignCupTreeRoundNumber(roundNumber);
+        }
+
+        foreach (var slotKey in plan.SlotKeys)
+        {
+            var slot = AddSlot(slotKey);
+            slot.AssignEntryUniquenessGroup(CupTreeSlotOccupancyRound.ResolveGroup(slotKey));
+        }
+
+        ReplaceBracketPairs(plan.BracketPairs);
+        CupShape = plan.Shape;
+    }
+
+    private void EnsurePreservedCupEntryAssignmentsRestorable(
+        List<DirectAssignment> preservedAssignments,
+        CupShape shape,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        if (preservedAssignments.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var assignment in preservedAssignments)
+        {
+            EnsureCanAssignEntryToSlot(assignment.SlotKey, assignment.EntryId, competitionStages);
+        }
+
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        foreach (var assignment in preservedAssignments)
+        {
+            proposed[assignment.SlotKey] = assignment.EntryId;
+        }
+
+        MaterializedOpponentCoherence.EnsureCupPairsCoherent(this, proposed, []);
     }
 }
