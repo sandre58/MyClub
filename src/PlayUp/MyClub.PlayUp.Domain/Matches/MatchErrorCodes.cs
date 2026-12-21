@@ -82,6 +82,11 @@ public static class MatchErrorCodes
     public const string DuplicateJerseyNumber = "Match.DuplicateJerseyNumber";
 
     /// <summary>
+    /// Gets the code when a jersey number is invalid (negative).
+    /// </summary>
+    public const string InvalidJerseyNumber = "Match.InvalidJerseyNumber";
+
+    /// <summary>
     /// Gets the code when a composition status value is invalid.
     /// </summary>
     public const string InvalidCompositionStatus = "Match.InvalidCompositionStatus";

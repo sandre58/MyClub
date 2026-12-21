@@ -170,6 +170,7 @@
     "DisciplinaryEventMutationNotAllowed": "Cette opération disciplinaire n’est pas autorisée dans l’état actuel du match.",
     "DisciplinaryEventNotFound": "Fait disciplinaire introuvable sur ce match.",
     "DuplicateJerseyNumber": "Ce numéro de maillot est déjà utilisé de ce côté.",
+    "InvalidJerseyNumber": "Le numéro de maillot ne peut pas être négatif.",
     "DuplicateParticipation": "Ce joueur est déjà sur la feuille.",
     "ExtraTimeOrShootoutOnNonFinalLeg": "Les prolongations et les tirs au but ne sont pas autorisés sur une manche qui n’est pas la dernière.",
     "FinishedResultMissing": "Seul un match terminé peut perdre son résultat.",
