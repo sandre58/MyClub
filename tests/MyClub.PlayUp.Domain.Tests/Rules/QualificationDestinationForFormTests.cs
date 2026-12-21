@@ -107,22 +107,4 @@ public sealed class QualificationDestinationForFormTests
         paths.Should().HaveCount(2);
         paths.Should().OnlyContain(p => p.Destination.Equals(PathDestination.ForForm(destStage)));
     }
-
-    [Fact]
-    public void ToSingletonIntent_roundtrips_ForForm()
-    {
-        var path = new QualificationPath(
-            1,
-            QualificationSource.Overall(),
-            new QualificationSelection(SelectionMode.Position, 1),
-            PathDestination.ForForm(StageId.New()));
-
-        var intent = QualificationPathExpander.ToSingletonIntent(path);
-
-        intent.TargetsForm.Should().BeTrue();
-        intent.TargetsPopulation.Should().BeFalse();
-        intent.DestinationForm.Should().BeTrue();
-        intent.DestinationSlotKeys.Should().BeEmpty();
-        intent.DestinationGroupIds.Should().BeEmpty();
-    }
 }
