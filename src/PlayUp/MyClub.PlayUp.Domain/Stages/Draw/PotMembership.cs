@@ -32,10 +32,7 @@ public sealed record PotMembership
                 StageErrorCodes.DrawInputsInvalid);
         }
 
-        // Copy ctor — collection expression cannot spread IDictionary into Dictionary.
-#pragma warning disable IDE0028
-        _pots = new Dictionary<EntryId, int>(pots);
-#pragma warning restore IDE0028
+        _pots = pots.ToDictionary(static pair => pair.Key, static pair => pair.Value);
     }
 
     /// <summary>

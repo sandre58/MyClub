@@ -50,6 +50,37 @@ public sealed class DrawResolutionGeneratorTests
     }
 
     [Fact]
+    public void Slot_free_assignment_preserves_uniform_slot_marginals_over_many_seeds()
+    {
+        var entries = NewEntries(4);
+        var targets = new[] { "QF1", "QF2", "QF3", "QF4" };
+        const int trials = 12_000;
+        var counts = targets.ToDictionary(
+            target => target,
+            _ => entries.ToDictionary(entry => entry, _ => 0));
+
+        for (var seed = 0; seed < trials; seed++)
+        {
+            var result = DrawResolutionGenerator.Generate(SlotRequest(entries, targets, [], [], seed));
+            result.IsResolved.Should().BeTrue();
+            foreach (var placement in result.Resolution!.SlotResults)
+            {
+                counts[placement.SlotKey][placement.EntryId]++;
+            }
+        }
+
+        const int expectedPerCell = 3_000;
+        const int tolerance = 300;
+        foreach (var target in targets)
+        {
+            foreach (var entry in entries)
+            {
+                counts[target][entry].Should().BeInRange(expectedPerCell - tolerance, expectedPerCell + tolerance);
+            }
+        }
+    }
+
+    [Fact]
     public void RC7_same_seed_is_reproducible()
     {
         var entries = NewEntries(6);
@@ -794,6 +825,48 @@ public sealed class DrawResolutionGeneratorTests
         result.Resolution!.GroupResults.Should()
             .Contain(p => p.EntryId.Equals(entries[0]) && p.GroupId.Equals(groups[0]));
         AssertMaxAssociation(result.Resolution.GroupResults, associations, 2);
+    }
+
+    [Fact]
+    public void Group_search_node_budget_exhaustion_returns_no_solution()
+    {
+        var entries = NewEntries(8);
+        var groups = NewGroups(2);
+        var pots = BalancedPots(entries, 4);
+        var previousBudget = DrawResolutionGenerator.GroupSearchNodeBudgetOverride;
+        try
+        {
+            DrawResolutionGenerator.GroupSearchNodeBudgetOverride = 1;
+            var result = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], 12));
+
+            result.IsNoSolution.Should().BeTrue();
+            result.IsResolved.Should().BeFalse();
+        }
+        finally
+        {
+            DrawResolutionGenerator.GroupSearchNodeBudgetOverride = previousBudget;
+        }
+    }
+
+    [Fact]
+    public void Group_search_node_budget_override_restores_resolution_when_sufficient()
+    {
+        var entries = NewEntries(8);
+        var groups = NewGroups(2);
+        var pots = BalancedPots(entries, 4);
+        var previousBudget = DrawResolutionGenerator.GroupSearchNodeBudgetOverride;
+        try
+        {
+            DrawResolutionGenerator.GroupSearchNodeBudgetOverride = 500_000;
+            var result = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], 12));
+
+            result.IsResolved.Should().BeTrue();
+            AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, 4);
+        }
+        finally
+        {
+            DrawResolutionGenerator.GroupSearchNodeBudgetOverride = previousBudget;
+        }
     }
 
     [Fact]
