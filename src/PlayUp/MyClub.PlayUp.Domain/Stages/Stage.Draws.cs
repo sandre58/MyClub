@@ -111,7 +111,7 @@ public sealed partial class Stage
         {
             foreach (var placement in resolution.SlotResults)
             {
-                var key = Slot.NormalizeKey(placement.SlotKey);
+                var key = SlotKey.Create(placement.SlotKey).Value;
                 if (FindSlot(key) is not null)
                 {
                     EnsurePlaceableSlotTarget(key);

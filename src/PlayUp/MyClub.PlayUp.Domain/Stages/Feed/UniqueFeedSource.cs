@@ -64,9 +64,9 @@ public sealed record UniqueFeedSource
     /// </summary>
     public static UniqueFeedSource ForProgression(
         StageId sourceStageId,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         ProgressionOutcome outcome) =>
-        new(FeedKind.Progression, null, new ProgressionFeedRef(sourceStageId, sourcePairKey, outcome), null, null);
+        new(FeedKind.Progression, null, new ProgressionFeedRef(sourceStageId, sourcePairKey.Value, outcome), null, null);
 
     /// <summary>
     /// Creates a unique direct feed source from configuration.

@@ -39,7 +39,7 @@ public sealed record SlotFeedResolution
                 StageErrorCodes.FeedSnapshotInvalid);
         }
 
-        SlotKey = Slot.NormalizeKey(slotKey);
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
         Status = status;
         Source = source;
         ContributingKinds = [.. contributingKinds];
@@ -68,24 +68,24 @@ public sealed record SlotFeedResolution
     /// <summary>
     /// Creates a missing resolution.
     /// </summary>
-    public static SlotFeedResolution Missing(string slotKey) =>
-        new(slotKey, FeedResolutionStatus.Missing, null, []);
+    public static SlotFeedResolution Missing(SlotKey slotKey) =>
+        new(slotKey.Value, FeedResolutionStatus.Missing, null, []);
 
     /// <summary>
     /// Creates a unique resolution.
     /// </summary>
-    public static SlotFeedResolution Unique(string slotKey, UniqueFeedSource source) =>
-        new(slotKey, FeedResolutionStatus.Unique, source, [source.Kind]);
+    public static SlotFeedResolution Unique(SlotKey slotKey, UniqueFeedSource source) =>
+        new(slotKey.Value, FeedResolutionStatus.Unique, source, [source.Kind]);
 
     /// <summary>
     /// Creates a multiple-feeds resolution.
     /// </summary>
-    public static SlotFeedResolution Multiple(string slotKey, IReadOnlyList<FeedKind> contributingKinds) =>
-        new(slotKey, FeedResolutionStatus.MultipleFeeds, null, contributingKinds);
+    public static SlotFeedResolution Multiple(SlotKey slotKey, IReadOnlyList<FeedKind> contributingKinds) =>
+        new(slotKey.Value, FeedResolutionStatus.MultipleFeeds, null, contributingKinds);
 
     /// <summary>
     /// Creates an invalid-feed resolution.
     /// </summary>
-    public static SlotFeedResolution Invalid(string slotKey, IReadOnlyList<FeedKind> contributingKinds) =>
-        new(slotKey, FeedResolutionStatus.InvalidFeed, null, contributingKinds);
+    public static SlotFeedResolution Invalid(SlotKey slotKey, IReadOnlyList<FeedKind> contributingKinds) =>
+        new(slotKey.Value, FeedResolutionStatus.InvalidFeed, null, contributingKinds);
 }

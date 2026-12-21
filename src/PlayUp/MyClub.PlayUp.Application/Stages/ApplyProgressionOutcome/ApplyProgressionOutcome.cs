@@ -215,7 +215,7 @@ public static class ApplyProgressionOutcome
     /// </summary>
     private static string ResolveSourcePairKey(Fixture fixture) =>
         !string.IsNullOrWhiteSpace(fixture.BracketPairKey)
-            ? BracketPair.NormalizePairKey(fixture.BracketPairKey)
+            ? PairKey.Create(fixture.BracketPairKey).Value
             : throw new ApplicationFailureException(
                 $"Fixture '{fixture.Id}' has no BracketPairKey; cannot resolve progression paths.",
                 ApplicationErrorCodes.FixtureInvalid);

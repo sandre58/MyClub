@@ -228,11 +228,11 @@ public static class CupEntryRoundStartRules
         }
     }
 
-    private static bool IsSlotPlacementFilled(Stage stage, string slotKey) =>
-        stage.FindSlot(slotKey)?.EntryId is not null
+    private static bool IsSlotPlacementFilled(Stage stage, SlotKey slotKey) =>
+        stage.FindSlot(slotKey.Value)?.EntryId is not null
             || (!stage.IsSwiss
               && stage.DirectAssignments.Any(assignment =>
-                  string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal)));
+                  string.Equals(assignment.SlotKey, slotKey.Value, StringComparison.Ordinal)));
 
     private static IEnumerable<Fixture> FixturesForEntryRoundPairs(
         Stage stage,

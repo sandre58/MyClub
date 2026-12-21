@@ -18,7 +18,7 @@ internal static class StructureAppliedDrawSlotPlacementGate
     private const string BlockMessage =
         "Slot assignment is protected by the applied draw on this stage.";
 
-    internal static void EnsureAssignAllowed(Stage stage, string slotKey, EntryId proposedEntryId)
+    internal static void EnsureAssignAllowed(Stage stage, SlotKey slotKey, EntryId proposedEntryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
         if (!TryGetProtectedEntry(stage, slotKey, out var protectedEntry))
@@ -32,7 +32,7 @@ internal static class StructureAppliedDrawSlotPlacementGate
         }
     }
 
-    internal static void EnsureClearAllowed(Stage stage, string slotKey)
+    internal static void EnsureClearAllowed(Stage stage, SlotKey slotKey)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -59,11 +59,11 @@ internal static class StructureAppliedDrawSlotPlacementGate
     /// </remarks>
     private static bool TryGetProtectedEntry(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         out EntryId? protectedEntry)
     {
         protectedEntry = null;
-        var slot = stage.FindSlot(slotKey);
+        var slot = stage.FindSlot(slotKey.Value);
         if (slot is null)
         {
             return false;
@@ -114,7 +114,7 @@ internal static class StructureAppliedDrawSlotPlacementGate
     /// <summary>
     /// Aligns resolution slot keys with stage slots the same way occupancy is resolved for draws.
     /// </summary>
-    private static bool PlacementTargetsSlot(Stage stage, string placementSlotKey, string canonicalSlotKey) =>
-        stage.FindSlot(placementSlotKey) is { SlotKey: var resolved }
+    private static bool PlacementTargetsSlot(Stage stage, SlotKey placementSlotKey, string canonicalSlotKey) =>
+        stage.FindSlot(placementSlotKey.Value) is { SlotKey: var resolved }
         && string.Equals(resolved, canonicalSlotKey, StringComparison.Ordinal);
 }

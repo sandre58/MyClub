@@ -22,7 +22,7 @@ public sealed record SlotDrawPlacement
     public SlotDrawPlacement(EntryId entryId, string slotKey)
     {
         EntryId = entryId;
-        SlotKey = Slot.NormalizeKey(slotKey);
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
     }
 
     /// <summary>

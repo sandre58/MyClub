@@ -20,7 +20,7 @@ public sealed record DirectFeedSource
     /// <param name="configuredEntryId"><see cref="DirectAssignment.EntryId"/>.</param>
     public DirectFeedSource(string slotKey, EntryId configuredEntryId)
     {
-        SlotKey = Slot.NormalizeKey(slotKey);
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
         ConfiguredEntryId = configuredEntryId;
     }
 

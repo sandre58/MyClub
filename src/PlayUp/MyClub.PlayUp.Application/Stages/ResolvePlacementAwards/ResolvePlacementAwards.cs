@@ -129,7 +129,7 @@ public static class ResolvePlacementAwards
 
     private static bool TryResolveSourceAwards(
         Stage stage,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         IReadOnlyList<MatchAttentionSlice> matches,
         PlacementAwardRules rules,
         out IReadOnlyList<FinalPlacementInstruction> instructions)
@@ -192,7 +192,7 @@ public static class ResolvePlacementAwards
         _ = stage;
         if (!string.IsNullOrWhiteSpace(fixture.BracketPairKey))
         {
-            sourcePairKey = BracketPair.NormalizePairKey(fixture.BracketPairKey);
+            sourcePairKey = PairKey.Create(fixture.BracketPairKey).Value;
             return true;
         }
 
@@ -200,7 +200,7 @@ public static class ResolvePlacementAwards
         return false;
     }
 
-    private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, string sourcePairKey) =>
+    private static Fixture? ResolveFixtureFromSourcePairKey(Stage stage, PairKey sourcePairKey) =>
         stage.FindFixtureByBracketPairKey(sourcePairKey);
 
     private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches)

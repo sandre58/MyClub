@@ -32,7 +32,7 @@ internal static class CascadeReplaceTreeDownstream
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(played);
 
-        var queue = new Queue<string>(sourcePairKeys.Select(BracketPair.NormalizePairKey));
+        var queue = new Queue<string>(sourcePairKeys.Select(k => PairKey.Create(k).Value));
         var seenPairs = new HashSet<string>(StringComparer.Ordinal);
         while (queue.Count > 0)
         {
@@ -55,14 +55,14 @@ internal static class CascadeReplaceTreeDownstream
         }
     }
 
-    private static IEnumerable<string> SlotsFedFrom(Stage stage, string sourcePairKey)
+    private static IEnumerable<string> SlotsFedFrom(Stage stage, PairKey sourcePairKey)
     {
-        var normalized = BracketPair.NormalizePairKey(sourcePairKey);
+        var normalized = PairKey.Create(sourcePairKey).Value;
         foreach (var pair in stage.BracketPairs)
         {
             if (pair.SlotAFeed is not null
                 && string.Equals(
-                    BracketPair.NormalizePairKey(pair.SlotAFeed.SourcePairKey),
+                    PairKey.Create(pair.SlotAFeed.SourcePairKey).Value,
                     normalized,
                     StringComparison.Ordinal))
             {
@@ -71,7 +71,7 @@ internal static class CascadeReplaceTreeDownstream
 
             if (pair.SlotBFeed is not null
                 && string.Equals(
-                    BracketPair.NormalizePairKey(pair.SlotBFeed.SourcePairKey),
+                    PairKey.Create(pair.SlotBFeed.SourcePairKey).Value,
                     normalized,
                     StringComparison.Ordinal))
             {
@@ -82,7 +82,7 @@ internal static class CascadeReplaceTreeDownstream
 
     private static IEnumerable<string?> InvalidateFinishedOnSlot(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         IReadOnlyList<Match> matches,
         IClock clock,
         List<CascadePlayedMatch> played)
@@ -94,8 +94,8 @@ internal static class CascadeReplaceTreeDownstream
         {
             foreach (var fixture in round.Fixtures)
             {
-                var onA = string.Equals(fixture.SlotAKey, slotKey, StringComparison.Ordinal);
-                var onB = string.Equals(fixture.SlotBKey, slotKey, StringComparison.Ordinal);
+                var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
+                var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);
                 if (!onA && !onB)
                 {
                     continue;

@@ -30,11 +30,11 @@ public static class SlotFeedResolver
     /// <param name="snapshot">Immutable feed snapshot.</param>
     /// <param name="slotKey">Slot key to resolve.</param>
     /// <returns>The resolution for that slot.</returns>
-    public static SlotFeedResolution Resolve(SlotFeedSnapshot snapshot, string slotKey)
+    public static SlotFeedResolution Resolve(SlotFeedSnapshot snapshot, SlotKey slotKey)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         if (!snapshot.SlotKeys.Contains(key, StringComparer.Ordinal))
         {
             throw new DomainException(

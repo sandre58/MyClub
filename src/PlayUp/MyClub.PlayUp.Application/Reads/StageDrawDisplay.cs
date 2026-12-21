@@ -248,8 +248,8 @@ internal static class StageDrawDisplay
     }
 
     private static StageDrawSlotDisplayCellDto WithoutTeam(
-        string slotKey,
+        SlotKey slotKey,
         SlotDrawCellState state,
         DrawPlacementOrigin? origin) =>
-        new(slotKey, state, null, null, null, null, null, origin);
+        new(slotKey.Value, state, null, null, null, null, null, origin);
 }

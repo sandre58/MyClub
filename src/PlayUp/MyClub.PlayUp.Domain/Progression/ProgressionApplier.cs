@@ -31,13 +31,13 @@ public static class ProgressionApplier
     [SuppressMessage("ReSharper", "ParameterOnlyUsedForPreconditionCheck.Global", Justification = "False positive")]
     public static ProgressionInstruction Apply(
         ProgressionPath path,
-        string sourcePairKey,
+        PairKey sourcePairKey,
         FixtureOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(outcome);
 
-        var key = BracketPair.NormalizePairKey(sourcePairKey);
+        var key = PairKey.Create(sourcePairKey).Value;
         return !string.Equals(path.SourcePairKey, key, StringComparison.Ordinal)
             ? throw new DomainException(
                 "Progression path source pair key does not match the supplied confrontation key.",

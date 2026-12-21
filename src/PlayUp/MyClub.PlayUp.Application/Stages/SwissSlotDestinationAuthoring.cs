@@ -115,9 +115,9 @@ internal static class SwissSlotDestinationAuthoring
         }
     }
 
-    private static void EnsureSwissSlot(Stage destination, string slotKey)
+    private static void EnsureSwissSlot(Stage destination, SlotKey slotKey)
     {
-        var key = Slot.NormalizeKey(slotKey);
+        var key = SlotKey.Create(slotKey).Value;
         if (destination.FindSlot(key) is null)
         {
             throw new DomainException(

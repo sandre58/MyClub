@@ -68,7 +68,7 @@ internal static class StructureMaterializeAttributionGate
 
             try
             {
-                if (unreachableKeys.Contains(BracketPair.NormalizePairKey(rawKey)))
+                if (unreachableKeys.Contains(PairKey.Create(rawKey).Value))
                 {
                     return true;
                 }

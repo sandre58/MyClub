@@ -22,15 +22,14 @@ internal static class DeferredMatchParticipantFill
     /// </summary>
     public static void EnsureSlotMatchesAllowManualPlacement(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IEnumerable<Match> matches)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(slotKey);
         ArgumentNullException.ThrowIfNull(matches);
 
-        foreach (var leg in CollectSlotLegs(stage, slotKey, matches))
+        foreach (var leg in CollectSlotLegs(stage, slotKey.Value, matches))
         {
             EnsureCancelledMatchDoesNotInvolveSlot(leg.Match);
             EnsureScheduledOrPostponedForPlacement(leg.Match);
@@ -46,16 +45,15 @@ internal static class DeferredMatchParticipantFill
     /// </summary>
     public static void ClearSlot(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         IEnumerable<Match> matches,
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(slotKey);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var legs = CollectSlotLegs(stage, slotKey, matches);
+        var legs = CollectSlotLegs(stage, slotKey.Value, matches);
         foreach (var leg in legs)
         {
             EnsureCancelledMatchDoesNotInvolveSlot(leg.Match);
@@ -73,13 +71,12 @@ internal static class DeferredMatchParticipantFill
     /// </summary>
     public static void FillSlot(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IEnumerable<Match> matches,
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        ArgumentNullException.ThrowIfNull(slotKey);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(clock);
 
@@ -98,13 +95,13 @@ internal static class DeferredMatchParticipantFill
 
     private static void FillFixture(
         Fixture fixture,
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         Dictionary<MatchId, Match> matches,
         IClock clock)
     {
-        var onA = string.Equals(fixture.SlotAKey, slotKey, StringComparison.Ordinal);
-        var onB = string.Equals(fixture.SlotBKey, slotKey, StringComparison.Ordinal);
+        var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
+        var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);
         if (!onA && !onB)
         {
             return;

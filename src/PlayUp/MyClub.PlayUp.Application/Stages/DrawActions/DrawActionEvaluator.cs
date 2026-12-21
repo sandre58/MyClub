@@ -84,10 +84,10 @@ internal static class DrawActionEvaluator
         ArgumentNullException.ThrowIfNull(stage);
 
         var cancelledWithReleasable = (from draw in stage.Draws
-            where draw.Status == DrawStatus.Cancelled
-            let release = EvaluateRelease(context, draw, false)
-            where release.ReleasableCount >= 1
-            select (draw, release)).ToList();
+                                       where draw.Status == DrawStatus.Cancelled
+                                       let release = EvaluateRelease(context, draw, false)
+                                       where release.ReleasableCount >= 1
+                                       select (draw, release)).ToList();
 
         if (cancelledWithReleasable.Count == 0)
         {
@@ -412,9 +412,9 @@ internal static class DrawActionEvaluator
         return slot?.EntryId is { } current && current.Equals(placement.EntryId);
     }
 
-    private static bool IsDirectAssignment(Stage stage, string slotKey) =>
+    private static bool IsDirectAssignment(Stage stage, SlotKey slotKey) =>
         stage.DirectAssignments.Any(assignment =>
-            string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal));
+            string.Equals(assignment.SlotKey, slotKey.Value, StringComparison.Ordinal));
 }
 
 /// <summary>Inputs the evaluator needs beyond the draw itself.</summary>

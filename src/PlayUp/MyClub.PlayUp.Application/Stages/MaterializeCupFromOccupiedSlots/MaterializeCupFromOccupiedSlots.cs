@@ -344,7 +344,7 @@ public static class MaterializeCupFromOccupiedSlots
             string key;
             try
             {
-                key = BracketPair.NormalizePairKey(rawKey);
+                key = PairKey.Create(rawKey).Value;
             }
             catch (DomainException)
             {
@@ -448,7 +448,7 @@ public static class MaterializeCupFromOccupiedSlots
             string key;
             try
             {
-                key = BracketPair.NormalizePairKey(rawKey);
+                key = PairKey.Create(rawKey).Value;
             }
             catch (DomainException)
             {

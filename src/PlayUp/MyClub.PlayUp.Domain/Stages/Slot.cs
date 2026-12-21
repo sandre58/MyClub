@@ -22,7 +22,7 @@ public sealed class Slot : Entity<string>
     public const int SlotKeyMaxLength = 100;
 
     internal Slot(string slotKey)
-        : base(NormalizeKey(slotKey)) =>
+        : base(global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value) =>
         EntryUniquenessGroup = CupTreeSlotOccupancyRound.NonCupTreeGroup;
 
     /// <summary>
@@ -65,23 +65,6 @@ public sealed class Slot : Entity<string>
                 ResolutionProvenanceKind.Value,
                 ResolutionSourcePathId!,
                 ResolutionUpstreamFingerprint!);
-
-    internal static string NormalizeKey(string slotKey)
-    {
-        ArgumentNullException.ThrowIfNull(slotKey);
-
-        var trimmed = slotKey.Trim();
-        return trimmed.Length switch
-        {
-            0 => throw new DomainException(
-                "Slot key cannot be empty.",
-                StageErrorCodes.SlotKeyInvalid),
-            > SlotKeyMaxLength => throw new DomainException(
-                $"Slot key cannot exceed {SlotKeyMaxLength} characters.",
-                StageErrorCodes.SlotKeyInvalid),
-            _ => trimmed
-        };
-    }
 
     internal void SetEntry(EntryId entryId, ResolutionProvenance? provenance = null)
     {

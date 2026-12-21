@@ -20,7 +20,7 @@ public sealed record DirectAssignment
     /// <param name="entryId">Configured entry identity.</param>
     public DirectAssignment(string slotKey, EntryId entryId)
     {
-        SlotKey = Slot.NormalizeKey(slotKey);
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
         EntryId = entryId;
     }
 

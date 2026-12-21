@@ -457,7 +457,7 @@ public sealed partial class UseCaseExecutor
     /// </summary>
     public async Task<Slot> AddStageSlotAsync(
         StageId stageId,
-        string slotKey,
+        SlotKey slotKey,
         CancellationToken cancellationToken = default)
     {
         Slot? slot = null;
@@ -468,7 +468,7 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                slot = AddStageSlot.Execute(stage, competition, slotKey);
+                slot = AddStageSlot.Execute(stage, competition, slotKey.Value);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -486,7 +486,7 @@ public sealed partial class UseCaseExecutor
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task AssignEntryToSlotAsync(
         StageId stageId,
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         EntryId? expectedEntryId,
         CancellationToken cancellationToken = default) =>
@@ -506,7 +506,7 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var mutated = AssignEntryToSlot.Execute(
                     stage,
-                    slotKey,
+                    slotKey.Value,
                     entryId,
                     expectedEntryId,
                     competitionStages,
@@ -529,7 +529,7 @@ public sealed partial class UseCaseExecutor
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task ClearSlotAssignmentAsync(
         StageId stageId,
-        string slotKey,
+        SlotKey slotKey,
         EntryId? expectedEntryId,
         CancellationToken cancellationToken = default) =>
         await ExecuteOnStageCompetitionAsync(
@@ -542,7 +542,7 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var mutated = ClearSlotAssignment.Execute(stage, slotKey, expectedEntryId, clock, stageMatches);
+                var mutated = ClearSlotAssignment.Execute(stage, slotKey.Value, expectedEntryId, clock, stageMatches);
                 if (mutated)
                 {
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -969,9 +969,9 @@ public sealed partial class UseCaseExecutor
                             existing,
                             matches,
                             clock) switch
-                        {
-                            var swiss => new DematerializePhaseResult(swiss.RemovedMatchCount, swiss.RemovedRoundNumber)
-                        },
+                    {
+                        var swiss => new DematerializePhaseResult(swiss.RemovedMatchCount, swiss.RemovedRoundNumber)
+                    },
                     _ => throw new ApplicationFailureException(
                         $"Dematerialization is not supported for format '{format}'.",
                         ApplicationErrorCodes.DematerializationFailure)
@@ -1121,10 +1121,10 @@ public sealed partial class UseCaseExecutor
         var contextIds = matchContexts.Select(context => context.MatchId).ToHashSet();
         matchContexts =
             (from target in targets
-                where !contextIds.Contains(target)
-                select loadedMatches.FirstOrDefault(candidate => candidate.Id.Equals(target)) ??
-                       throw new ApplicationFailureException($"Match '{target}' was not found for scheduling.",
-                           ApplicationErrorCodes.MatchNotFound)).Aggregate(matchContexts,
+             where !contextIds.Contains(target)
+             select loadedMatches.FirstOrDefault(candidate => candidate.Id.Equals(target)) ??
+                    throw new ApplicationFailureException($"Match '{target}' was not found for scheduling.",
+                        ApplicationErrorCodes.MatchNotFound)).Aggregate(matchContexts,
                 (current, match) =>
                 [
                     .. current,

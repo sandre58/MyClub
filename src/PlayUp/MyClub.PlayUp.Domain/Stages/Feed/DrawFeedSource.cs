@@ -21,7 +21,7 @@ public sealed record DrawFeedSource
     /// <param name="drawId">Published draw identity.</param>
     public DrawFeedSource(string slotKey, DrawId drawId)
     {
-        SlotKey = Slot.NormalizeKey(slotKey);
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
         DrawId = drawId;
     }
 
