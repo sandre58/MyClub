@@ -5,10 +5,14 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import i18n from '../../../i18n';
-import { defaultSkeletonForm } from './structureSkeletonForm';
+import {
+  defaultSkeletonForm,
+  skeletonStepValid,
+} from './structureSkeletonForm';
 import { CupTreeFormatParams } from './CupTreeFormatParams';
 import {
   cupRoundCountOptions,
+  firstRoundTeamCount,
   isValidCupTreeShape,
   MAX_FIRST_ROUND_CONFRONTATIONS,
 } from './cupTreeShapeHelpers';
@@ -33,7 +37,7 @@ describe('CupTreeFormatParams', () => {
     expect(screen.queryByText('Taille du tableau')).toBeNull();
   });
 
-  it('shows human structure hint for 8 confrontations and 4 rounds', () => {
+  it('renders cup mini-schematic for a complete 16-team bracket', () => {
     const onChange = vi.fn();
     render(
       <CupTreeFormatParams
@@ -46,19 +50,74 @@ describe('CupTreeFormatParams', () => {
         onChange={onChange}
       />,
     );
-    expect(screen.getByText('4 tours (8 → 4 → 2 → 1)')).toBeInTheDocument();
-    const roundLabel = screen.getByText('Nombre de tours');
-    const field = roundLabel.closest('.ds-field');
-    expect(field).not.toBeNull();
+    const preview = screen.getByRole('img', {
+      name: 'Aperçu du tableau par tours',
+    });
+    expect(preview).toBeInTheDocument();
     expect(
-      within(field as HTMLElement).getByText('4 tours (8 → 4 → 2 → 1)'),
+      within(preview).getByText('Huitièmes de finale'),
     ).toBeInTheDocument();
+    expect(within(preview).getByText('Finale')).toBeInTheDocument();
+    expect(screen.queryByText(/8 → 4 → 2 → 1/)).toBeNull();
   });
 
-  it('exposes third place as visible but disabled for 12 custom shape', () => {
+  it('uses numbered rounds for truncated 12-team bracket', () => {
+    const onChange = vi.fn();
+    render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 6,
+          cupRoundCount: 2,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+      />,
+    );
+    const preview = screen.getByRole('img', {
+      name: 'Aperçu du tableau par tours',
+    });
+    expect(within(preview).getByText('Tour 1')).toBeInTheDocument();
+    expect(within(preview).getByText('Tour 2')).toBeInTheDocument();
+    expect(within(preview).queryByText('Finale')).toBeNull();
+  });
+
+  it('shows third-place block under the final column when enabled', () => {
+    const onChange = vi.fn();
+    render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 4,
+          cupRoundCount: 3,
+          thirdPlace: true,
+        }}
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByText('3e')).toBeInTheDocument();
+  });
+
+  it('shows +N overflow on first round with many matches', () => {
+    const onChange = vi.fn();
+    render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 48,
+          cupRoundCount: 2,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByText('+44')).toBeInTheDocument();
+  });
+
+  it('hides third place when structurally unavailable for 12-team custom shape', () => {
     let state = {
       ...defaultSkeletonForm('Cup'),
-      firstRoundConfrontations: 12,
+      firstRoundConfrontations: 6,
       cupRoundCount: 3,
       thirdPlace: false,
     };
@@ -70,16 +129,42 @@ describe('CupTreeFormatParams', () => {
       <CupTreeFormatParams state={state} onChange={onChange} />,
     );
 
-    expect(state.firstRoundConfrontations).toBe(12);
+    expect(state.firstRoundConfrontations).toBe(6);
     expect(state.cupRoundCount).toBe(3);
 
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const thirdPlace = screen.getByRole('switch', { name: 'Petite finale' });
-    expect(thirdPlace).toBeInTheDocument();
-    expect(thirdPlace).toBeDisabled();
+    expect(screen.queryByRole('switch', { name: 'Petite finale' })).toBeNull();
   });
 
-  it('custom value 48 yields five round tiles and valid submit', async () => {
+  it('renders two slots per visible confrontation brick', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 4,
+          cupRoundCount: 3,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+      />,
+    );
+    const firstRoundColumn = container.querySelector(
+      '.structure-cup-mini-column[data-round="1"]',
+    );
+    expect(firstRoundColumn).not.toBeNull();
+    const matches = firstRoundColumn!.querySelectorAll(
+      '.structure-cup-mini-column__match',
+    );
+    expect(matches.length).toBe(4);
+    for (const match of matches) {
+      expect(
+        match.querySelectorAll('.structure-cup-mini-column__slot'),
+      ).toHaveLength(2);
+    }
+  });
+
+  it('custom value 96 teams yields five round tiles and valid submit', async () => {
     const user = userEvent.setup();
     let state = {
       ...defaultSkeletonForm('Cup'),
@@ -97,20 +182,21 @@ describe('CupTreeFormatParams', () => {
     await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
 
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
-    // Simulate user entering 48 via parent onChange (InputNumber is controlled)
     onChange({
       ...state,
       firstRoundConfrontations: 48,
       cupRoundCount: cupRoundCountOptions(48).at(-1)!,
       thirdPlace: false,
+      cupFirstRoundTeamInputInvalid: false,
     });
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
 
+    expect(firstRoundTeamCount(48)).toBe(96);
     expect(cupRoundCountOptions(48)).toEqual([1, 2, 3, 4, 5]);
     expect(isValidCupTreeShape(48, 5, false)).toBe(true);
   });
 
-  it('custom input clamps above max confrontations on blur', async () => {
+  it('custom input clamps above max teams on blur', async () => {
     const user = userEvent.setup();
     let state = {
       ...defaultSkeletonForm('Cup'),
@@ -130,7 +216,7 @@ describe('CupTreeFormatParams', () => {
 
     const input = screen.getByRole('textbox');
     await user.clear(input);
-    await user.type(input, '129');
+    await user.type(input, '300');
     await user.tab();
 
     const last = onChange.mock.calls.at(-1)?.[0] as typeof state | undefined;
@@ -140,7 +226,36 @@ describe('CupTreeFormatParams', () => {
     expect(screen.getByRole('button', { name: 'Augmenter' })).toBeDisabled();
   });
 
-  it('keeps round count when switching confrontations within max (arbitrage B)', async () => {
+  it('blocks submit for odd custom team count', async () => {
+    const user = userEvent.setup();
+    let state = {
+      ...defaultSkeletonForm('Cup'),
+      firstRoundConfrontations: 8,
+      cupRoundCount: 4,
+      thirdPlace: false,
+    };
+    const onChange = vi.fn((next: typeof state) => {
+      state = next;
+    });
+
+    const { rerender } = render(
+      <CupTreeFormatParams state={state} onChange={onChange} />,
+    );
+    await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
+    rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
+    const input = screen.getByRole('textbox');
+    await user.clear(input);
+    await user.type(input, '7');
+    rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
+
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(
+      "Un tableau à élimination directe requiert un nombre d'équipes pair.",
+    );
+    expect(skeletonStepValid(state)).toBe(false);
+  });
+
+  it('keeps round count when switching teams within max (arbitrage B)', async () => {
     const user = userEvent.setup();
     let state = {
       ...defaultSkeletonForm('Cup'),
@@ -153,15 +268,14 @@ describe('CupTreeFormatParams', () => {
     });
 
     render(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const fourConfrontations = screen.getByRole('radio', {
-      name: '4 · 8 équipes',
+    const eightTeams = screen.getByRole('radio', {
+      name: '8 · 4 confrontations',
     });
-    expect(fourConfrontations).toBeDefined();
-    await user.click(fourConfrontations!);
+    await user.click(eightTeams);
     expect(state.cupRoundCount).toBe(2);
   });
 
-  it('clamps round count when confrontations shrink below current round max (arbitrage B)', async () => {
+  it('clamps round count when teams shrink below current round max (arbitrage B)', async () => {
     const user = userEvent.setup();
     let state = {
       ...defaultSkeletonForm('Cup'),
@@ -174,16 +288,16 @@ describe('CupTreeFormatParams', () => {
     });
 
     render(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const twoConfrontations = screen.getByRole('radio', {
-      name: '2 · 4 équipes',
+    const fourTeams = screen.getByRole('radio', {
+      name: '4 · 2 confrontations',
     });
-    await user.click(twoConfrontations);
+    await user.click(fourTeams);
     expect(state.firstRoundConfrontations).toBe(2);
     expect(state.cupRoundCount).toBe(2);
     expect(cupRoundCountOptions(2)).toEqual([1, 2]);
   });
 
-  it('keeps disabled confrontation tiles same height with short entry-cap copy', () => {
+  it('keeps disabled team tiles same height with short entry-cap copy', () => {
     const onChange = vi.fn();
     const { container } = render(
       <CupTreeFormatParams
@@ -197,9 +311,7 @@ describe('CupTreeFormatParams', () => {
         competitionMaximumTeams={24}
       />,
     );
-    const group = container.querySelector(
-      '.structure-cup-shape__confrontation-tiles',
-    );
+    const group = container.querySelector('.structure-cup-shape__team-tiles');
     expect(group).not.toBeNull();
     const capCopy = within(group as HTMLElement).getAllByText(
       'Max. 24 équipes',
@@ -208,7 +320,7 @@ describe('CupTreeFormatParams', () => {
     expect(disabled).not.toBeNull();
     expect(disabled).toHaveAttribute('data-disabled', 'true');
     const descriptions = within(group as HTMLElement).getAllByText(
-      /équipes|Max\./,
+      /confrontations|Max\./,
       { selector: '.ds-choice-tile__description' },
     );
     expect(descriptions.length).toBeGreaterThan(0);
@@ -216,20 +328,20 @@ describe('CupTreeFormatParams', () => {
       expect(description).toHaveClass('ds-choice-tile__description');
     }
     expect(structureDialogsCss).toMatch(
-      /\.structure-cup-shape__confrontation-tiles \.ds-choice-tile__description\s*\{[^}]*white-space:\s*nowrap/,
+      /\.structure-cup-shape__team-tiles \.ds-choice-tile__description[\s\S]*?white-space:\s*nowrap/,
     );
     expect(structureDialogsCss).toMatch(
-      /\.structure-cup-shape__confrontation-tiles \.ds-choice-tile\s*\{[^}]*min-height:\s*var\(--control-height\)/,
+      /\.structure-cup-shape__team-tiles \.ds-choice-tile[\s\S]*?min-height:\s*var\(--control-height\)/,
     );
   });
 
-  it('does not focus custom input when mounted already on custom confrontations', () => {
+  it('does not focus custom input when mounted already on custom teams', () => {
     const onChange = vi.fn();
     render(
       <CupTreeFormatParams
         state={{
           ...defaultSkeletonForm('Cup'),
-          firstRoundConfrontations: 10,
+          firstRoundConfrontations: 5,
           cupRoundCount: 3,
           thirdPlace: false,
         }}
@@ -243,7 +355,7 @@ describe('CupTreeFormatParams', () => {
     expect(document.activeElement).not.toBe(input);
   });
 
-  it('keeps custom tile height aligned with quick confrontation tiles', async () => {
+  it('keeps custom tile height aligned with quick team tiles', async () => {
     const user = userEvent.setup();
     let state = {
       ...defaultSkeletonForm('Cup'),
@@ -258,7 +370,7 @@ describe('CupTreeFormatParams', () => {
     const { container, rerender } = render(
       <CupTreeFormatParams state={state} onChange={onChange} />,
     );
-    const quick = screen.getByRole('radio', { name: '2 · 4 équipes' });
+    const quick = screen.getByRole('radio', { name: '4 · 2 confrontations' });
     const customOption = container.querySelector(
       '.structure-cup-shape__custom-option',
     );
@@ -316,42 +428,39 @@ describe('CupTreeFormatParams', () => {
     expect(split?.firstElementChild).toBe(decrease);
     expect(split?.lastElementChild).toBe(increase);
     expect(split?.children[1]).toBe(textbox);
-    expect(check).not.toBeNull();
     expect(root.querySelector('.ds-choice-tile__check')).toBe(check);
   });
 
-  it('lays out confrontation tiles with count then teams in the label row', () => {
+  it('lays out team tiles with count then confrontations in the label row', () => {
     const onChange = vi.fn();
     const { container } = render(
       <CupTreeFormatParams
         state={{
           ...defaultSkeletonForm('Cup'),
-          firstRoundConfrontations: 8,
-          cupRoundCount: 4,
+          firstRoundConfrontations: 4,
+          cupRoundCount: 3,
           thirdPlace: false,
         }}
         onChange={onChange}
       />,
     );
-    const group = container.querySelector(
-      '.structure-cup-shape__confrontation-tiles',
-    );
+    const group = container.querySelector('.structure-cup-shape__team-tiles');
     expect(group).not.toBeNull();
     const tile = within(group as HTMLElement).getByRole('radio', {
-      name: '4 · 8 équipes',
+      name: '8 · 4 confrontations',
     });
     const label = tile.querySelector('.ds-choice-tile__label');
     expect(label).not.toBeNull();
     expect(label!.children[0]).toHaveClass('ds-choice-tile__title-row');
     expect(label!.children[1]).toHaveClass('ds-choice-tile__description');
-    expect(within(tile).getByText('4', { selector: '.ds-choice-tile__title' }));
-    expect(within(tile).getByText('8 équipes'));
+    expect(within(tile).getByText('8', { selector: '.ds-choice-tile__title' }));
+    expect(within(tile).getByText('4 confrontations'));
     const check = tile.querySelector('.ds-choice-tile__check');
     expect(check).not.toBeNull();
     expect(tile).toContainElement(check as HTMLElement);
   });
 
-  it('focuses custom input on first select from a quick confrontation tile', async () => {
+  it('focuses custom input on first select from a quick team tile', async () => {
     const user = userEvent.setup();
     let state = {
       ...defaultSkeletonForm('Cup'),
@@ -366,7 +475,9 @@ describe('CupTreeFormatParams', () => {
     const { rerender } = render(
       <CupTreeFormatParams state={state} onChange={onChange} />,
     );
-    await user.click(screen.getByRole('radio', { name: '8 · 16 équipes' }));
+    await user.click(
+      screen.getByRole('radio', { name: '16 · 8 confrontations' }),
+    );
     await user.click(screen.getByRole('radio', { name: 'Personnalisé' }));
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
     await waitFor(() => {
@@ -451,10 +562,10 @@ describe('CupTreeFormatParams', () => {
       />,
     );
 
-    const confrontationGroup = screen.getByRole('radiogroup', {
-      name: 'Nombre de confrontations',
+    const teamGroup = screen.getByRole('radiogroup', {
+      name: "Nombre d'équipes",
     });
-    for (const radio of within(confrontationGroup).getAllByRole('radio')) {
+    for (const radio of within(teamGroup).getAllByRole('radio')) {
       if (radio instanceof HTMLButtonElement) {
         expect(radio).toBeDisabled();
       } else {
@@ -462,5 +573,10 @@ describe('CupTreeFormatParams', () => {
       }
     }
     expect(screen.queryByRole('textbox')).toBeNull();
+    expect(
+      screen.getByText(
+        "Le nombre d'équipes du tour 1 est figé ; utilisez Reconstruire pour le modifier.",
+      ),
+    ).toBeInTheDocument();
   });
 });

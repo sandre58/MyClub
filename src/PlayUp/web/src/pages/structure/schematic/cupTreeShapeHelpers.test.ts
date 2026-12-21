@@ -3,7 +3,11 @@ import {
   computeMaxCompetitiveRoundCount,
   cupRoundPreviewChain,
   defaultCupRoundCount,
+  firstRoundTeamCount,
+  isQuickFirstRoundTeamCount,
   isValidCupTreeShape,
+  isValidFirstRoundTeamCount,
+  teamCountToFirstRoundConfrontations,
   thirdPlaceIsAvailable,
 } from './cupTreeShapeHelpers';
 
@@ -29,6 +33,21 @@ describe('cupRoundPreviewChain', () => {
   it('lists confrontations per competitive round', () => {
     expect(cupRoundPreviewChain(8, 4)).toEqual([8, 4, 2, 1]);
     expect(cupRoundPreviewChain(12, 3)).toEqual([12, 6, 3]);
+  });
+});
+
+describe('first round team count helpers', () => {
+  it('converts between teams and confrontations', () => {
+    expect(firstRoundTeamCount(8)).toBe(16);
+    expect(teamCountToFirstRoundConfrontations(16)).toBe(8);
+  });
+
+  it('validates even team counts within cap', () => {
+    expect(isValidFirstRoundTeamCount(16)).toBe(true);
+    expect(isValidFirstRoundTeamCount(7)).toBe(false);
+    expect(isValidFirstRoundTeamCount(16, 12)).toBe(false);
+    expect(isQuickFirstRoundTeamCount(64)).toBe(true);
+    expect(isQuickFirstRoundTeamCount(20)).toBe(false);
   });
 });
 

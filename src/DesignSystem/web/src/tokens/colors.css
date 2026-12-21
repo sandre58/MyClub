@@ -2,7 +2,7 @@
  * Semantic color roles. Foundations and UI must use these names only.
  * Values come from palette primitives — never from a hardcoded hex here.
  *
- * Public color API: 58 (counted in the budget of design-system/index.css)
+ * Public color API: 59 (counted in the budget of design-system/index.css)
  *   content 33 · tones 18 (6 × soft/border/strong) · chrome 4 (Shell rail only) · scrollbar 3
  *
  * Tones: for each of brand, success, attention, error, info, live —
@@ -30,6 +30,7 @@
   --color-surface-secondary: var(--primitive-surface-secondary);
   --color-surface-raised: var(--primitive-surface-raised);
   --color-surface-subtle: color-mix(in srgb, var(--primitive-surface-secondary) 55%, var(--primitive-surface));
+  --color-surface-inset: color-mix(in oklch, var(--color-surface-subtle) 50%, var(--color-canvas));
   --color-surface-translucent: color-mix(in srgb, var(--primitive-surface) 72%, transparent);
   --color-ink: var(--primitive-ink);
   --color-text-primary: var(--primitive-text-primary);
