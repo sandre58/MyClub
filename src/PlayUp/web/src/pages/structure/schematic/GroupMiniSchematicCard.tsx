@@ -16,7 +16,7 @@ export function GroupMiniSchematicCard({ name, capacity }: Props) {
         <span className="structure-group-mini-card__name">
           {t('structure.groupMiniCardName', { name })}
         </span>
-        <span className="structure-group-mini-card__capacity ds-num">
+        <span className="structure-mini-schematic__metric ds-num">
           {capacity}
         </span>
       </header>

@@ -63,7 +63,7 @@ export function CupMiniSchematicPreview({
                 <span className="structure-cup-mini-column__name">
                   {roundLabel}
                 </span>
-                <span className="structure-cup-mini-column__count ds-num">
+                <span className="structure-mini-schematic__metric ds-num">
                   {confrontations}
                 </span>
               </header>
@@ -81,6 +81,8 @@ export function CupMiniSchematicPreview({
                       <span className="structure-cup-mini-column__slot" />
                     </div>
                   ))}
+                </div>
+                <div className="structure-cup-mini-column__footer">
                   {overflow > 0 ? (
                     <span className="structure-cup-mini-column__overflow ds-num">
                       {t('structure.groupMiniSchematicOverflow', {
@@ -88,12 +90,12 @@ export function CupMiniSchematicPreview({
                       })}
                     </span>
                   ) : null}
+                  {thirdPlaceVisible && finaleRoundNumber === roundNumber ? (
+                    <span className="structure-cup-mini-column__third-place ds-num">
+                      {t('cupShape.thirdPlaceMini')}
+                    </span>
+                  ) : null}
                 </div>
-                {thirdPlaceVisible && finaleRoundNumber === roundNumber ? (
-                  <span className="structure-cup-mini-column__third-place ds-num">
-                    {t('cupShape.thirdPlaceMini')}
-                  </span>
-                ) : null}
               </div>
             </article>
           );
