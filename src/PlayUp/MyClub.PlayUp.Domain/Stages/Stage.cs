@@ -1291,17 +1291,15 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
     }
 
-    private bool IsSlotFedByLocalProgression(string slotKey) =>
-        Regulation.ProgressionRules?.Paths.Any(p =>
+    private bool IsSlotFedByLocalProgression(string slotKey)
+    {
+        var key = Slot.NormalizeKey(slotKey);
+        return Regulation.ProgressionRules?.Paths.Any(p =>
             p.Destination.StageId.Equals(Id)
-            && string.Equals(p.Destination.SlotKey, slotKey, StringComparison.Ordinal))
+            && p.Destination.SlotKey is not null
+            && string.Equals(Slot.NormalizeKey(p.Destination.SlotKey), key, StringComparison.Ordinal))
         == true;
-
-    private bool IsSlotReferencedByLocalProgression(string slotKey) =>
-        IsSlotFedByLocalProgression(slotKey);
-
-    private bool IsSlotFedByInboundProgression(string slotKey, IReadOnlyList<Stage> competitionStages) =>
-        IsSlotReferencedByInboundProgression(slotKey, competitionStages);
+    }
 
     private bool IsSlotFedByInboundQualification(string slotKey, IReadOnlyList<Stage> competitionStages)
     {
@@ -1321,13 +1319,14 @@ public sealed partial class Stage : AggregateRoot<StageId>
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
+        var key = Slot.NormalizeKey(slotKey);
 
         return competitionStages.Any(source =>
             !source.Id.Equals(Id)
             && source.Regulation.ProgressionRules?.Paths.Any(path =>
                 path.Destination.StageId.Equals(Id)
                 && path.Destination.SlotKey is not null
-                && string.Equals(path.Destination.SlotKey, slotKey, StringComparison.Ordinal))
+                && string.Equals(Slot.NormalizeKey(path.Destination.SlotKey), key, StringComparison.Ordinal))
             == true);
     }
 
