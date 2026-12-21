@@ -239,6 +239,9 @@ public sealed class Match : AggregateRoot<MatchId>
     /// <summary>
     /// Replaces a side that already has an entry. Filling an unknown side stays on <see cref="ResolveParticipant"/>.
     /// A live match is refused. A finished match is refused until <see cref="InvalidateFinishedResult"/>.
+    /// When the entry changes, the sheet data of that side (declared participations, substitutions, goals and
+    /// disciplinary events attributed to its players or credited to it) is cleared, so the new entry does not
+    /// inherit the previous team's players. The other side's sheet data is kept.
     /// </summary>
     /// <param name="side">Home or away.</param>
     /// <param name="entryId">The entry that now occupies that side.</param>
@@ -281,6 +284,8 @@ public sealed class Match : AggregateRoot<MatchId>
                 MatchErrorCodes.SameParticipant);
         }
 
+        ClearSheetForSide(side);
+
         if (side == Side.Home)
         {
             HomeEntryId = entryId;
@@ -296,6 +301,7 @@ public sealed class Match : AggregateRoot<MatchId>
     /// <summary>
     /// Clears a known side so the match participant is to be determined again.
     /// A side that is already unknown is left unchanged. A live or finished match is refused.
+    /// The sheet data of that side is cleared together with the entry, as for <see cref="ReplaceParticipant"/>.
     /// </summary>
     /// <param name="side">Home or away.</param>
     /// <param name="clock">The clock used for domain events.</param>
@@ -321,6 +327,8 @@ public sealed class Match : AggregateRoot<MatchId>
         {
             return;
         }
+
+        ClearSheetForSide(side);
 
         if (side == Side.Home)
         {
@@ -1046,6 +1054,27 @@ public sealed class Match : AggregateRoot<MatchId>
             onField.Remove(substitution.OutMemberId);
             onField.Add(substitution.InMemberId);
         }
+    }
+
+    /// <summary>
+    /// Removes the sheet data that belongs to one side: its declared participations and substitutions, the goals
+    /// credited to it or scored/assisted by its players, and the disciplinary events of its players.
+    /// The other side's data is kept.
+    /// </summary>
+    private void ClearSheetForSide(Side side)
+    {
+        var sideMembers = _declaredParticipations
+            .Where(participation => participation.Side == side)
+            .Select(participation => participation.Id)
+            .ToHashSet();
+
+        _declaredParticipations.RemoveAll(participation => participation.Side == side);
+        _recordedSubstitutions.RemoveAll(substitution => substitution.Side == side);
+        _recordedGoals.RemoveAll(goal =>
+            goal.CreditedSide == side
+            || sideMembers.Contains(goal.ScorerMemberId)
+            || (goal.AssisterMemberId is { } assister && sideMembers.Contains(assister)));
+        _recordedDisciplinaryEvents.RemoveAll(evt => sideMembers.Contains(evt.MemberId));
     }
 
     private DeclaredParticipation GetDeclaredParticipation(MemberId memberId) =>
