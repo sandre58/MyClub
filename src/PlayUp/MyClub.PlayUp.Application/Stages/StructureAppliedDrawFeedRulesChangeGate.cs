@@ -21,7 +21,7 @@ internal static class StructureAppliedDrawFeedRulesChangeGate
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        if (Equals(stage.Regulation.QualificationRules, afterRules))
+        if (RulesOperationalEquality.SameQualificationPaths(stage.Regulation.QualificationRules, afterRules))
         {
             return;
         }
