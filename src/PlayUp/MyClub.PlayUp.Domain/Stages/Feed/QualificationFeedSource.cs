@@ -30,7 +30,7 @@ public sealed record QualificationFeedSource
 
         SourceStageId = sourceStageId;
         PathOrder = pathOrder;
-        DestinationSlotKey = Slot.NormalizeKey(destinationSlotKey);
+        DestinationSlotKey = SlotKey.Create(destinationSlotKey).Value;
     }
 
     /// <summary>

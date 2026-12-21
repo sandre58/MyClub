@@ -35,9 +35,9 @@ public sealed record ProgressionFeedSource
         }
 
         SourceStageId = sourceStageId;
-        SourcePairKey = BracketPair.NormalizePairKey(sourcePairKey);
+        SourcePairKey = PairKey.Create(sourcePairKey).Value;
         Outcome = outcome;
-        DestinationSlotKey = Slot.NormalizeKey(destinationSlotKey);
+        DestinationSlotKey = SlotKey.Create(destinationSlotKey).Value;
     }
 
     /// <summary>

@@ -23,6 +23,6 @@ public sealed record BracketPairSlotFeed(string SourcePairKey, ProgressionOutcom
                 "Bracket pair slot feeds only support Winner or Loser outcomes.",
                 StageErrorCodes.InvalidConfiguration)
             : new BracketPairSlotFeed(
-                BracketPair.NormalizePairKey(sourcePairKey),
+                PairKey.Create(sourcePairKey).Value,
                 outcome);
 }

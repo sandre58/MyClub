@@ -19,7 +19,7 @@ internal static class CascadeMatchAlignment
 {
     public static void AlignSlot(
         Stage stage,
-        string slotKey,
+        SlotKey slotKey,
         EntryId entryId,
         IReadOnlyList<Match> matches,
         IClock clock,
@@ -32,8 +32,8 @@ internal static class CascadeMatchAlignment
         {
             foreach (var fixture in round.Fixtures)
             {
-                var onA = string.Equals(fixture.SlotAKey, slotKey, StringComparison.Ordinal);
-                var onB = string.Equals(fixture.SlotBKey, slotKey, StringComparison.Ordinal);
+                var onA = string.Equals(fixture.SlotAKey, slotKey.Value, StringComparison.Ordinal);
+                var onB = string.Equals(fixture.SlotBKey, slotKey.Value, StringComparison.Ordinal);
                 if (!onA && !onB)
                 {
                     continue;

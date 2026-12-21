@@ -141,10 +141,10 @@ internal static class CupPairEvaluation
     private static SlotSideEvaluation EvaluateSlotSide(
         CupPairEvaluationInput input,
         SlotFeedSnapshot snapshot,
-        string slotKey)
+        SlotKey slotKey)
     {
-        if (input.Stage.FindSlot(slotKey) is null
-            || !snapshot.SlotKeys.Contains(slotKey, StringComparer.Ordinal))
+        if (input.Stage.FindSlot(slotKey.Value) is null
+            || !snapshot.SlotKeys.Contains(slotKey.Value, StringComparer.Ordinal))
         {
             return new SlotSideEvaluation(
                 CupOccupationChannel.Missing,
@@ -165,7 +165,7 @@ internal static class CupPairEvaluation
                 ApplicationErrorCodes.SlotFeedsInvalid);
         }
 
-        var occupant = input.Stage.FindSlot(slotKey)?.EntryId;
+        var occupant = input.Stage.FindSlot(slotKey.Value)?.EntryId;
         return occupant is null && IsSlotFedByCupForm(input.Stage, slotKey)
             ? new SlotSideEvaluation(CupOccupationChannel.Missing, true, null, null)
             : channel switch
@@ -209,7 +209,7 @@ internal static class CupPairEvaluation
     private static SlotSideEvaluation EvaluateDrawChannel(
         Stage stage,
         SlotFeedResolution resolution,
-        string slotKey,
+        SlotKey slotKey,
         EntryId? occupant)
     {
         if (occupant is null)
@@ -271,7 +271,7 @@ internal static class CupPairEvaluation
             sourceStage!.Id,
             path!,
             replay.Value);
-        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation( CupOccupationChannel.Progression, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation( CupOccupationChannel.Progression, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Progression, true, null, null);
+        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation(CupOccupationChannel.Progression, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation(CupOccupationChannel.Progression, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Progression, true, null, null);
     }
 
     private static SlotSideEvaluation EvaluateQualificationChannel(
@@ -312,7 +312,7 @@ internal static class CupPairEvaluation
             sourceStage!.Id,
             path!,
             replay.Value);
-        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation( CupOccupationChannel.Qualification, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation( CupOccupationChannel.Qualification, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Qualification, true, null, null);
+        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation(CupOccupationChannel.Qualification, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation(CupOccupationChannel.Qualification, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Qualification, true, null, null);
     }
 
     private static bool TryResolveProgressionPath(
@@ -370,7 +370,7 @@ internal static class CupPairEvaluation
         return path is not null;
     }
 
-    private static EntryId? TryGetDrawPlacementEntry(Stage stage, DrawId drawId, string slotKey)
+    private static EntryId? TryGetDrawPlacementEntry(Stage stage, DrawId drawId, SlotKey slotKey)
     {
         var draw = stage.Draws.FirstOrDefault(candidate => candidate.Id.Equals(drawId));
         if (draw is null
@@ -381,23 +381,23 @@ internal static class CupPairEvaluation
         }
 
         var placement = draw.Resolution.SlotResults
-            .FirstOrDefault(result => string.Equals(result.SlotKey, slotKey, StringComparison.Ordinal));
+            .FirstOrDefault(result => string.Equals(result.SlotKey, slotKey.Value, StringComparison.Ordinal));
         return placement?.EntryId;
     }
 
-    private static bool IsSlotFedByCupForm(Stage stage, string slotKey)
+    private static bool IsSlotFedByCupForm(Stage stage, SlotKey slotKey)
     {
         if (stage.CupShape is null)
         {
             return false;
         }
 
-        var normalized = Slot.NormalizeKey(slotKey);
+        var normalized = SlotKey.Create(slotKey).Value;
         return stage.BracketPairs.Any(pair =>
             (pair.SlotAFeed is not null
-             && string.Equals(Slot.NormalizeKey(pair.SlotAKey), normalized, StringComparison.Ordinal))
+             && string.Equals(SlotKey.Create(pair.SlotAKey).Value, normalized, StringComparison.Ordinal))
             || (pair.SlotBFeed is not null
-                && string.Equals(Slot.NormalizeKey(pair.SlotBKey), normalized, StringComparison.Ordinal)));
+                && string.Equals(SlotKey.Create(pair.SlotBKey).Value, normalized, StringComparison.Ordinal)));
     }
 
     private static CupOccupationChannel MapChannel(SlotFeedResolution resolution) =>

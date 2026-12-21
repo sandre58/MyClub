@@ -144,9 +144,9 @@ internal static class CupEntryRoundPairPlacementGauge
     private static IReadOnlyList<BracketPair> ResolveEntryRoundPairs(Stage stage) =>
         CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
 
-    private static bool IsCupSlotPlacementFilled(StageSchematicDto schematic, string slotKey) =>
+    private static bool IsCupSlotPlacementFilled(StageSchematicDto schematic, SlotKey slotKey) =>
         (from place in schematic.Cases
-            where place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot &&
-                  string.Equals(place.FormPosition.SlotKey, slotKey, StringComparison.Ordinal)
-            select StructurePlaceOccupancyIssues.IsSchematicCaseOccupied(place)).FirstOrDefault();
+         where place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot &&
+               string.Equals(place.FormPosition.SlotKey, slotKey.Value, StringComparison.Ordinal)
+         select StructurePlaceOccupancyIssues.IsSchematicCaseOccupied(place)).FirstOrDefault();
 }

@@ -41,7 +41,7 @@ public sealed record PlacementAwardPath
                 RulesErrorCodes.PlacementAwardRulesInvalid);
         }
 
-        SourcePairKey = BracketPair.NormalizePairKey(sourcePairKey);
+        SourcePairKey = PairKey.Create(sourcePairKey).Value;
         Outcome = outcome;
         Rank = rank;
     }

@@ -151,11 +151,11 @@ public static class SlotFeedSnapshotAssembler
 
     private static void EnsureSlotExists(
         Stage target,
-        string destinationSlotKey,
+        SlotKey destinationSlotKey,
         StageId sourceStageId,
         string mechanism)
     {
-        if (target.FindSlot(destinationSlotKey) is not null)
+        if (target.FindSlot(destinationSlotKey.Value) is not null)
         {
             return;
         }

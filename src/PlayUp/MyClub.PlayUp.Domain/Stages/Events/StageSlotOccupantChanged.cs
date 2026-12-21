@@ -30,7 +30,7 @@ public sealed record StageSlotOccupantChanged : DomainEvent
         : base(clock)
     {
         StageId = stageId;
-        SlotKey = slotKey;
+        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
         PreviousEntryId = previousEntryId;
         EntryId = entryId;
     }

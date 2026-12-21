@@ -308,7 +308,7 @@ public static class CompetitionFlowAnalyzer
                 continue;
             }
 
-            var hits = new List<(Guid SourceId, Guid GroupId, string SlotKey, string PairKey)>();
+            var hits = new List<(Guid SourceId, Guid GroupId, SlotKey SlotKey, string PairKey)>();
             foreach (var source in stages)
             {
                 if (source.Groups.Count == 0 || source.Regulation.QualificationRules is not { } rules)
@@ -339,8 +339,8 @@ public static class CompetitionFlowAnalyzer
             }
 
             diagnostics.AddRange(from @group in hits.GroupBy(hit => (hit.SourceId, hit.GroupId, hit.PairKey))
-                where @group.Select(hit => hit.SlotKey).Distinct(StringComparer.Ordinal).Count() >= 2
-                select new CompetitionFlowDiagnostic(SameSourcePair, stage.Id.Value, @group.Key.PairKey));
+                                 where @group.Select(hit => hit.SlotKey.Value).Distinct(StringComparer.Ordinal).Count() >= 2
+                                 select new CompetitionFlowDiagnostic(SameSourcePair, stage.Id.Value, @group.Key.PairKey));
         }
     }
 
@@ -386,8 +386,8 @@ public static class CompetitionFlowAnalyzer
 
             // ExpectedRanks for PlacementAwards are the authored ranks on this stage.
             diagnostics.AddRange(from rank in authoredOnStage
-                where !reachableOnStage.Contains(rank)
-                select new CompetitionFlowDiagnostic(ExpectedRankUnreachable, stage.Id.Value));
+                                 where !reachableOnStage.Contains(rank)
+                                 select new CompetitionFlowDiagnostic(ExpectedRankUnreachable, stage.Id.Value));
         }
 
         return diagnostics;
@@ -408,10 +408,10 @@ public static class CompetitionFlowAnalyzer
         foreach (var stage in stages)
         {
             diagnostics.AddRange(from sourcePairKey in CollectNecessaryConfrontationKeys(stage)
-                where IsAddressableConfrontation(stage, sourcePairKey)
-                let tieFormat = ResolveEffectiveTieFormat(stage, sourcePairKey)
-                where !tieFormat.CanAlwaysDecideDraw()
-                select new CompetitionFlowDiagnostic(ConfrontationUndecidable, stage.Id.Value, sourcePairKey));
+                                 where IsAddressableConfrontation(stage, sourcePairKey)
+                                 let tieFormat = ResolveEffectiveTieFormat(stage, sourcePairKey)
+                                 where !tieFormat.CanAlwaysDecideDraw()
+                                 select new CompetitionFlowDiagnostic(ConfrontationUndecidable, stage.Id.Value, sourcePairKey));
         }
 
         return diagnostics;
@@ -536,10 +536,10 @@ public static class CompetitionFlowAnalyzer
 
         var baseline = entryStageId ?? stages[0].Id;
         diagnostics.AddRange(from stage in stages
-            where !stage.Id.Equals(baseline)
-            where !HasInboundFeed(stage, stages)
-            where stage.AffectationAuthoring.Count == 0
-            select new CompetitionFlowDiagnostic(NonRootUnfed, stage.Id.Value));
+                             where !stage.Id.Equals(baseline)
+                             where !HasInboundFeed(stage, stages)
+                             where stage.AffectationAuthoring.Count == 0
+                             select new CompetitionFlowDiagnostic(NonRootUnfed, stage.Id.Value));
     }
 
     private static void AppendRoutingNondeterminism(
@@ -673,13 +673,13 @@ public static class CompetitionFlowAnalyzer
     /// <summary>
     /// Returns whether a confrontation key exists on the stage form (pair or fixture).
     /// </summary>
-    private static bool IsAddressableConfrontation(Stage stage, string sourcePairKey) =>
+    private static bool IsAddressableConfrontation(Stage stage, PairKey sourcePairKey) =>
         stage.FindBracketPair(sourcePairKey) is not null
         || stage.FindFixtureByBracketPairKey(sourcePairKey) is not null;
 
     /// <summary>
     /// Resolves the effective TieFormat for a structural confrontation (same round binding as Domain progression).
     /// </summary>
-    private static TieFormat ResolveEffectiveTieFormat(Stage stage, string sourcePairKey) =>
+    private static TieFormat ResolveEffectiveTieFormat(Stage stage, PairKey sourcePairKey) =>
         stage.ResolveEffectiveTieFormatForKey(sourcePairKey);
 }

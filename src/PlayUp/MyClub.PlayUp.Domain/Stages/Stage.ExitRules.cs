@@ -165,7 +165,7 @@ public sealed partial class Stage
                         StageErrorCodes.InvalidConfiguration);
                 }
 
-                var slotKey = Slot.NormalizeKey(destination.SlotKey);
+                var slotKey = SlotKey.Create(destination.SlotKey).Value;
                 if (destinationStage.FindSlot(slotKey) is null)
                 {
                     throw new DomainException(

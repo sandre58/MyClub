@@ -1852,8 +1852,8 @@ public static class OverviewAssembler
     internal static OverviewNaturalProgressionDto? ResolveConstructionStructuralProgression(
         IReadOnlyList<OverviewActionDto> actions) =>
         (from code in ConstructionStructuralProgressionPriority
-            where actions.Any(action => action.Code == code)
-            select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
+         where actions.Any(action => action.Code == code)
+         select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
 
     /// <summary>
     /// Picks the highest-priority structural transition among projected actions.
@@ -1862,8 +1862,8 @@ public static class OverviewAssembler
     internal static OverviewNaturalProgressionDto? ResolveInProgressStructuralProgression(
         IReadOnlyList<OverviewActionDto> actions) =>
         (from code in InProgressStructuralProgressionPriority
-            where actions.Any(action => action.Code == code)
-            select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
+         where actions.Any(action => action.Code == code)
+         select new OverviewNaturalProgressionDto(code)).FirstOrDefault();
 
     private static bool TryDescribeCupTreeFromSlotsOpportunity(
         Competition competition,
@@ -2073,7 +2073,7 @@ public static class OverviewAssembler
     /// <summary>
     /// Post-materialize overlay: PairKey → bound Fixture Guid when present.
     /// </summary>
-    private static Guid? FindMaterializedFixtureIdByPairKey(Stage stage, string sourcePairKey) =>
+    private static Guid? FindMaterializedFixtureIdByPairKey(Stage stage, PairKey sourcePairKey) =>
         stage.FindFixtureByBracketPairKey(sourcePairKey)?.Id.Value;
 
     private static Guid? FindStageIdForFixture(IReadOnlyList<Stage> stages, Guid fixtureId)

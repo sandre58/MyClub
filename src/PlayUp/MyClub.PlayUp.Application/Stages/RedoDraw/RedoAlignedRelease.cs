@@ -93,13 +93,13 @@ internal static class RedoAlignedRelease
         return slot?.EntryId is { } current && current.Equals(placement.EntryId);
     }
 
-    private static bool IsDirectAssignment(Stage stage, string slotKey) =>
+    private static bool IsDirectAssignment(Stage stage, SlotKey slotKey) =>
         stage.DirectAssignments.Any(assignment =>
-            string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal));
+            string.Equals(assignment.SlotKey, slotKey.Value, StringComparison.Ordinal));
 
-    private static bool SlotProvenanceBlocksRelease(Stage stage, string slotKey)
+    private static bool SlotProvenanceBlocksRelease(Stage stage, SlotKey slotKey)
     {
-        var kind = stage.FindSlot(slotKey)?.ResolutionProvenanceKind;
+        var kind = stage.FindSlot(slotKey.Value)?.ResolutionProvenanceKind;
         return kind is ResolutionProvenanceKind.Qualification
             or ResolutionProvenanceKind.Progression
             or ResolutionProvenanceKind.Directe;

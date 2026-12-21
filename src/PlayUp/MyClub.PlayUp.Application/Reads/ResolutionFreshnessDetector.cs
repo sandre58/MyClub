@@ -389,7 +389,7 @@ public static class ResolutionFreshnessDetector
         if (occupant.Target != StructureResolutionOccupantTarget.Slot
             || occupant.SlotKey is null
             || !string.Equals(
-                Slot.NormalizeKey(occupant.SlotKey),
+                SlotKey.Create(occupant.SlotKey).Value,
                 cupForm.DestinationSlotKey,
                 StringComparison.Ordinal))
         {
@@ -786,14 +786,14 @@ public static class ResolutionFreshnessDetector
             : selection switch
             {
                 {
-                        Status: PathOccupantSelectionStatus.Indeterminate,
-                        Indeterminacy: PathOccupantIndeterminacyReason.Empty
-                    }
+                    Status: PathOccupantSelectionStatus.Indeterminate,
+                    Indeterminacy: PathOccupantIndeterminacyReason.Empty
+                }
                     => StructureResolutionIndeterminacyCause.SelectionVide,
                 {
-                        Status: PathOccupantSelectionStatus.Indeterminate,
-                        Indeterminacy: PathOccupantIndeterminacyReason.Ambiguous
-                    }
+                    Status: PathOccupantSelectionStatus.Indeterminate,
+                    Indeterminacy: PathOccupantIndeterminacyReason.Ambiguous
+                }
                     => StructureResolutionIndeterminacyCause.EgaliteClassement,
                 _ => StructureResolutionIndeterminacyCause.Autre
             };
@@ -1138,7 +1138,7 @@ public static class ResolutionFreshnessDetector
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> summaries,
         IReadOnlyDictionary<Guid, string> entryNames)
     {
-        private readonly Dictionary<(Guid StageId, string PairKey), OutcomeRead> _outcomes = [];
+        private readonly Dictionary<(Guid StageId, PairKey PairKey), OutcomeRead> _outcomes = [];
 
         private static FixtureLegSnapshot? GuidanceLeg(FixtureConfrontationSnapshot snapshot, DomainException exception)
         {
@@ -1156,9 +1156,9 @@ public static class ResolutionFreshnessDetector
         public OutcomeRead Resolve(Stage source, ProgressionPath path) =>
             ResolvePair(source, path.SourcePairKey);
 
-        public OutcomeRead ResolvePair(Stage source, string sourcePairKey)
+        public OutcomeRead ResolvePair(Stage source, PairKey sourcePairKey)
         {
-            var key = (source.Id.Value, BracketPair.NormalizePairKey(sourcePairKey));
+            var key = (source.Id.Value, PairKey.Create(sourcePairKey).Value);
             if (_outcomes.TryGetValue(key, out var cached))
             {
                 return cached;
@@ -1169,7 +1169,7 @@ public static class ResolutionFreshnessDetector
             return read;
         }
 
-        private OutcomeRead ReadPair(Stage source, string sourcePairKey)
+        private OutcomeRead ReadPair(Stage source, PairKey sourcePairKey)
         {
             var fixture = source.FindFixtureByBracketPairKey(sourcePairKey);
             if (fixture is null)
