@@ -91,7 +91,66 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(clock);
         ClearInboundProgressionSlotTargets(slotKey, competitionStages, clock);
-        RemoveSlot(slotKey, competitionStages);
+        RemoveSlotAfterInboundTargetsCleared(slotKey, competitionStages);
+    }
+
+    internal void RemoveSlotAfterInboundTargetsCleared(
+        SlotKey slotKey,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
+        var key = SlotKey.Create(slotKey).Value;
+        EnsureInboundProgressionContextComplete(key, competitionStages);
+        var slot = FindSlot(key)
+                   ?? throw StageErrors.SlotNotFound(key);
+
+        if (_directAssignments.Any(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal)))
+        {
+            throw new DomainException(
+                $"Slot '{key}' is referenced by a direct assignment.",
+                StageErrorCodes.SlotReferenced);
+        }
+
+        if (IsSlotFedByLocalProgression(key)
+            || IsSlotReferencedByFixture(key)
+            || IsSlotReferencedByBracketPair(key)
+            || IsSlotReferencedByInboundProgression(key, competitionStages))
+        {
+            throw new DomainException(
+                $"Slot '{key}' is still referenced.",
+                StageErrorCodes.SlotReferenced);
+        }
+
+        _slots.Remove(slot);
+        _inboundProgressionSourceStageIds.Remove(key);
+        InvalidateLookupCaches();
+    }
+
+    private void RestorePreservedDirectAssignments(List<DirectAssignment> preservedAssignments)
+    {
+        foreach (var assignment in preservedAssignments)
+        {
+            var slot = FindSlot(assignment.SlotKey)
+                       ?? throw StageErrors.SlotNotFound(assignment.SlotKey);
+            var existingIndex = _directAssignments.FindIndex(a =>
+                string.Equals(a.SlotKey, assignment.SlotKey, StringComparison.Ordinal));
+            if (existingIndex >= 0)
+            {
+                _directAssignments[existingIndex] = assignment;
+            }
+            else
+            {
+                _directAssignments.Add(assignment);
+            }
+
+            slot.SetEntry(assignment.EntryId, ResolutionProvenance.Directe(assignment.SlotKey, assignment.EntryId));
+        }
+
+        if (preservedAssignments.Count > 0)
+        {
+            InvalidateLookupCaches();
+        }
     }
 
     /// <summary>
@@ -454,9 +513,40 @@ public sealed partial class Stage
         EnsureOperationalExitRulesMutable();
 
         var key = SlotKey.Create(slotKey).Value;
+        EnsureCanAssignEntryToSlot(key, entryId, competitionStages);
+
+        var slot = FindSlot(key)!;
+        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
+        proposed[key] = entryId;
+        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+            this,
+            proposed,
+            materializedParticipants ?? []);
+
+        var existingIndex = _directAssignments.FindIndex(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal));
+        var assignment = new DirectAssignment(key, entryId);
+        if (existingIndex >= 0)
+        {
+            _directAssignments[existingIndex] = assignment;
+        }
+        else
+        {
+            _directAssignments.Add(assignment);
+        }
+
+        slot.SetEntry(entryId, ResolutionProvenance.Directe(key, entryId));
+        InvalidateLookupCaches();
+        TryRecordSwissRoundOneBye();
+    }
+
+    private void EnsureCanAssignEntryToSlot(
+        string key,
+        EntryId entryId,
+        IReadOnlyList<Stage> competitionStages)
+    {
         EnsureInboundProgressionContextComplete(key, competitionStages);
-        var slot = FindSlot(key)
-                   ?? throw StageErrors.SlotNotFound(key);
+        _ = FindSlot(key)
+            ?? throw StageErrors.SlotNotFound(key);
         EnsurePlaceableSlotTarget(key);
 
         if (_compositionEntries.All(entry => !entry.EntryId.Equals(entryId)))
@@ -490,28 +580,6 @@ public sealed partial class Stage
                 $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
                 StageErrorCodes.DuplicateEntry);
         }
-
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
-        proposed[key] = entryId;
-        MaterializedOpponentCoherence.EnsureCupPairsCoherent(
-            this,
-            proposed,
-            materializedParticipants ?? []);
-
-        var existingIndex = _directAssignments.FindIndex(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal));
-        var assignment = new DirectAssignment(key, entryId);
-        if (existingIndex >= 0)
-        {
-            _directAssignments[existingIndex] = assignment;
-        }
-        else
-        {
-            _directAssignments.Add(assignment);
-        }
-
-        slot.SetEntry(entryId, ResolutionProvenance.Directe(key, entryId));
-        InvalidateLookupCaches();
-        TryRecordSwissRoundOneBye();
     }
 
     /// <summary>
