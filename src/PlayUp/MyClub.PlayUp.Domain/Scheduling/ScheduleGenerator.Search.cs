@@ -34,13 +34,18 @@ public static partial class ScheduleGenerator
     /// the first complete schedule in exploration order, so the returned schedule is the same as a plain
     /// exhaustive search would return:
     /// <list type="bullet">
-    /// <item>Interchangeable targets (same domain inputs, referenced by no typed constraint) take
+    /// <item>Matches that share a known entry are separated by the minimum gap (no overlap when it is unset),
+    /// whatever their resources. Two Fixed matches are never re-checked against each other.</item>
+    /// <item>Interchangeable targets (same domain inputs and known entries, referenced by no typed constraint) take
     /// strictly increasing candidate positions in target order. Swapping two of them in any schedule gives
     /// another valid schedule, and the earliest one in exploration order already satisfies the rule.</item>
     /// <item>A group of two or more interchangeable targets is cut off when the free capacity left after the
     /// current partial schedule cannot hold its remaining members (greedy count, exact for equal durations).
     /// Single targets are not checked: without interchangeable peers the plain search finds the same dead ends
     /// at the same cost.</item>
+    /// <item>Groups with the same candidate domain but different known entries form a capacity class. A class
+    /// is cut off when the free capacity of the whole domain cannot hold its remaining members. Entry
+    /// separations are ignored there, so the count can only overestimate the capacity.</item>
     /// </list>
     /// </summary>
     private sealed class ScheduleSearch
@@ -58,6 +63,7 @@ public static partial class ScheduleGenerator
         private readonly int[] _groupSizes;
         private readonly int[] _groupRemaining;
         private readonly int[] _groupLastPosition;
+        private readonly int[][] _classGroups;
 
         private readonly Dictionary<MatchId, List<PrecedenceLink>> _precedencesByMatch = [];
         private readonly Dictionary<MatchId, List<MatchSeparation>> _separationsByMatch = [];
@@ -91,6 +97,7 @@ public static partial class ScheduleGenerator
             _componentBound = new Dictionary<MatchId, DateTimeOffset?>(componentBound);
 
             IndexConstraints(precedences, separations);
+            IndexSharedEntries(request.Matches);
 
             var constrained = new HashSet<MatchId>();
             foreach (var precedence in precedences)
@@ -161,6 +168,7 @@ public static partial class ScheduleGenerator
             _groupSizes = [.. groupSizes];
             _groupRemaining = [.. groupSizes];
             _groupLastPosition = [.. groupSizes.Select(_ => -1)];
+            _classGroups = BuildCapacityClasses(representatives);
 
             foreach (var assignment in fixedAssignments)
             {
@@ -219,6 +227,29 @@ public static partial class ScheduleGenerator
         private static bool HaveSameDomainInputs(MatchSchedulingContext a, MatchSchedulingContext b) =>
             ScheduleGenerator.HaveSameDomainInputs(a, b);
 
+        /// <summary>
+        /// Gathers groups with the same candidate domain; only classes of two or more groups are kept, a single
+        /// group being already checked on its own.
+        /// </summary>
+        private static int[][] BuildCapacityClasses(List<MatchSchedulingContext> representatives)
+        {
+            var classes = new List<List<int>>();
+            for (var group = 0; group < representatives.Count; group++)
+            {
+                var existing = classes.Find(members => HaveSameCandidateInputs(representatives[members[0]], representatives[group]));
+                if (existing is null)
+                {
+                    classes.Add([group]);
+                }
+                else
+                {
+                    existing.Add(group);
+                }
+            }
+
+            return [.. classes.Where(members => members.Count > 1).Select(members => members.ToArray())];
+        }
+
         private static Dictionary<DateTimeOffset, List<int>> IndexByStart(Candidate[] domain)
         {
             var index = new Dictionary<DateTimeOffset, List<int>>();
@@ -259,6 +290,17 @@ public static partial class ScheduleGenerator
             return low;
         }
 
+        private static void Link<T>(Dictionary<MatchId, List<T>> index, MatchId matchId, T link)
+        {
+            if (!index.TryGetValue(matchId, out var links))
+            {
+                links = [];
+                index[matchId] = links;
+            }
+
+            links.Add(link);
+        }
+
         private void IndexConstraints(IReadOnlyList<Precedence> precedences, IReadOnlyList<MinimumSeparation> separations)
         {
             foreach (var precedence in precedences)
@@ -272,16 +314,42 @@ public static partial class ScheduleGenerator
                 Link(_separationsByMatch, separation.MatchA, new MatchSeparation(separation.MatchB, separation.AsTimeSpan()));
                 Link(_separationsByMatch, separation.MatchB, new MatchSeparation(separation.MatchA, separation.AsTimeSpan()));
             }
+        }
 
-            static void Link<T>(Dictionary<MatchId, List<T>> index, MatchId matchId, T link)
+        /// <summary>
+        /// Links every pair of matches that share a known entry with a separation equal to the minimum gap.
+        /// </summary>
+        private void IndexSharedEntries(IReadOnlyList<MatchSchedulingContext> matches)
+        {
+            var matchesByEntry = new Dictionary<EntryId, List<MatchId>>();
+            foreach (var match in matches)
             {
-                if (!index.TryGetValue(matchId, out var links))
+                foreach (var entryId in KnownEntries(match).Distinct())
                 {
-                    links = [];
-                    index[matchId] = links;
-                }
+                    if (!matchesByEntry.TryGetValue(entryId, out var entryMatches))
+                    {
+                        entryMatches = [];
+                        matchesByEntry[entryId] = entryMatches;
+                    }
 
-                links.Add(link);
+                    entryMatches.Add(match.MatchId);
+                }
+            }
+
+            var linked = new HashSet<(MatchId, MatchId)>();
+            foreach (var entryMatches in matchesByEntry.Values)
+            {
+                for (var i = 0; i < entryMatches.Count; i++)
+                {
+                    for (var j = i + 1; j < entryMatches.Count; j++)
+                    {
+                        if (linked.Add((entryMatches[i], entryMatches[j])))
+                        {
+                            Link(_separationsByMatch, entryMatches[i], new MatchSeparation(entryMatches[j], _gap));
+                            Link(_separationsByMatch, entryMatches[j], new MatchSeparation(entryMatches[i], _gap));
+                        }
+                    }
+                }
             }
         }
 
@@ -446,7 +514,22 @@ public static partial class ScheduleGenerator
                     continue;
                 }
 
-                var check = CheckCapacity(group);
+                var check = CheckCapacity(group, _groupLastPosition[group] + 1, _groupRemaining[group]);
+                if (check != CapacityCheck.Sufficient)
+                {
+                    return check;
+                }
+            }
+
+            foreach (var groups in _classGroups)
+            {
+                var needed = groups.Sum(group => _groupRemaining[group]);
+                if (needed < 2)
+                {
+                    continue;
+                }
+
+                var check = CheckCapacity(groups[0], 0, needed);
                 if (check != CapacityCheck.Sufficient)
                 {
                     return check;
@@ -457,19 +540,18 @@ public static partial class ScheduleGenerator
         }
 
         /// <summary>
-        /// Counts, after the group's last placed position, how many group members still fit together
-        /// (earliest-first greedy per resource, which is optimal for equal durations).
+        /// Counts, from <paramref name="firstPosition"/> in the group's domain, how many occupations still fit
+        /// together (earliest-first greedy per resource, which is optimal for equal durations).
         /// </summary>
-        private CapacityCheck CheckCapacity(int group)
+        private CapacityCheck CheckCapacity(int group, int firstPosition, int needed)
         {
-            var needed = _groupRemaining[group];
             var domain = _groupDomains[group];
             var duration = _groupDurations[group];
             var fitting = 0;
             ResourceId? resource = null;
             DateTimeOffset? lastEnd = null;
 
-            for (var position = _groupLastPosition[group] + 1; position < domain.Length; position++)
+            for (var position = firstPosition; position < domain.Length; position++)
             {
                 if (!Step())
                 {

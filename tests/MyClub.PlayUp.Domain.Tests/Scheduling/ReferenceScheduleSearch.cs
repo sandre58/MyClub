@@ -11,7 +11,8 @@ namespace MyClub.PlayUp.Domain.Tests.Scheduling;
 
 /// <summary>
 /// Plain exhaustive search without pruning, used as an oracle: targets in request order, resources in order,
-/// starts in chronological order, first complete schedule wins. Only for valid requests.
+/// starts in chronological order, first complete schedule wins. Matches sharing a known entry are separated by
+/// the minimum gap. Only for valid requests.
 /// </summary>
 internal static class ReferenceScheduleSearch
 {
@@ -92,6 +93,17 @@ internal static class ReferenceScheduleSearch
                 }
             }
 
+            var entries = KnownEntries(matchById[matchId]);
+            foreach (var (otherId, o) in placed)
+            {
+                if (!otherId.Equals(matchId)
+                    && KnownEntries(matchById[otherId]).Overlaps(entries)
+                    && !(end + gap <= o.Start || o.End + gap <= start))
+                {
+                    return false;
+                }
+            }
+
             foreach (var sameStart in request.SameStarts)
             {
                 if (OtherEnd(sameStart.MatchA, sameStart.MatchB, matchId) is { } otherId && placed.TryGetValue(otherId, out var o) && o.Start != start)
@@ -103,6 +115,9 @@ internal static class ReferenceScheduleSearch
             return true;
         }
     }
+
+    private static HashSet<EntryId> KnownEntries(MatchSchedulingContext match) =>
+        [.. new[] { match.Home.EntryId, match.Away.EntryId }.OfType<EntryId>()];
 
     private static MatchId? OtherEnd(MatchId a, MatchId b, MatchId matchId)
     {

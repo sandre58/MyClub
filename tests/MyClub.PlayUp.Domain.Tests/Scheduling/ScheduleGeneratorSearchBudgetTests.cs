@@ -182,6 +182,61 @@ public sealed class ScheduleGeneratorSearchBudgetTests
     }
 
     [Fact]
+    public void Pruned_search_with_participants_returns_the_same_first_schedule_as_a_plain_exhaustive_search()
+    {
+        for (var seed = 0; seed < 400; seed++)
+        {
+            var request = RandomRequest(new SeededSequence(seed), withParticipants: true);
+
+            var result = ScheduleGenerator.Generate(request);
+
+            // Random SameStart links can join two Fixed matches with different starts; the oracle needs valid requests.
+            if (result.IsInvalidRequest)
+            {
+                continue;
+            }
+
+            var expected = ReferenceScheduleSearch.FirstSchedule(request);
+            if (expected is null)
+            {
+                result.Outcome.Should().Be(SchedulingOutcome.NoSolution, $"seed {seed} has no schedule");
+            }
+            else
+            {
+                result.Outcome.Should().Be(SchedulingOutcome.Success, $"seed {seed} has a schedule");
+                result.Schedule!.Assignments.Should().Equal(expected.Assignments, $"seed {seed} must return the first schedule");
+            }
+        }
+    }
+
+    [Fact]
+    public void Unsolvable_round_robin_with_known_entries_returns_no_solution_within_a_small_budget()
+    {
+        // Four entries play each other once: 6 matches of 60 minutes, one resource, 5 hours on a 5-minute grid.
+        var entries = Enumerable.Range(0, 4).Select(_ => EntryId.New()).ToArray();
+        var matches = (
+            from i in Enumerable.Range(0, entries.Length)
+            from j in Enumerable.Range(i + 1, entries.Length - i - 1)
+            select Match(
+                MatchId.New(),
+                home: MatchParticipantRef.Known(entries[i]),
+                away: MatchParticipantRef.Known(entries[j]))).ToArray();
+        var request = new SchedulingRequest(
+            HorizonMinutes(300),
+            Granularity(5),
+            "UTC",
+            matches,
+            [Resource(ResourceId.New(), H0, 300)],
+            Schedule.Empty,
+            [.. matches.Select(m => m.MatchId)],
+            searchBudget: new SearchBudget(200_000));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.Outcome.Should().Be(SchedulingOutcome.NoSolution);
+    }
+
+    [Fact]
     public void Budgeted_search_either_stops_or_returns_the_same_result_as_a_plain_exhaustive_search()
     {
         for (var seed = 0; seed < 400; seed++)
@@ -310,8 +365,9 @@ public sealed class ScheduleGeneratorSearchBudgetTests
             searchBudget: budget);
     }
 
-    private static SchedulingRequest RandomRequest(SeededSequence random, SearchBudget? budget = null)
+    private static SchedulingRequest RandomRequest(SeededSequence random, SearchBudget? budget = null, bool withParticipants = false)
     {
+        var entries = Enumerable.Range(0, 4).Select(_ => EntryId.New()).ToArray();
         var horizonMinutes = random.Next(4, 9) * 30;
         var resources = ResourceIds(random.Next(1, 4));
         var targets = Enumerable.Range(0, random.Next(1, 8)).Select(_ => MatchId.New()).ToArray();
@@ -324,8 +380,15 @@ public sealed class ScheduleGeneratorSearchBudgetTests
                 durationMinutes: random.Next(3) == 0 ? durations[random.Next(durations.Length)] : sharedDuration,
                 allowedStartWindows: random.Next(6) == 0 ? [Window(H0.AddMinutes(random.Next(2) * 30), horizonMinutes / 2)] : null,
                 allowedResourceIds: random.Next(6) == 0 ? [resources[random.Next(resources.Length)]] : null,
-                imposedStart: RandomImposedStart()))
+                imposedStart: RandomImposedStart(),
+                home: withParticipants ? RandomParticipant() : null,
+                away: withParticipants ? RandomParticipant() : null))
             .ToList();
+
+        MatchParticipantRef RandomParticipant() =>
+            random.Next(4) == 0
+                ? MatchParticipantRef.UnknownStructural()
+                : MatchParticipantRef.Known(entries[random.Next(entries.Length)]);
 
         DateTimeOffset? RandomImposedStart() =>
             random.Next(8) == 0
@@ -339,7 +402,7 @@ public sealed class ScheduleGeneratorSearchBudgetTests
         {
             var fixedId = MatchId.New();
             fixedIds.Add(fixedId);
-            matches.Add(Match(fixedId, durationMinutes: 30));
+            matches.Add(Match(fixedId, durationMinutes: 30, home: withParticipants ? RandomParticipant() : null));
             assignments.Add(Assignment(fixedId, resource, H0.AddMinutes(random.Next(horizonMinutes / 30) * 15)));
         }
 

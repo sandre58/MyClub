@@ -568,15 +568,34 @@ public static partial class ScheduleGenerator
     /// Whether two targets share the same scheduling domain inputs for interchangeability grouping.
     /// </summary>
     /// <remarks>
-    /// Participant identity (<see cref="MatchSchedulingContext.Home"/> / <see cref="MatchSchedulingContext.Away"/>)
-    /// is intentionally excluded: no per-team overlap constraint exists on the HTTP path today (#394). When team
-    /// constraints enter the search, extend this comparison to include participants.
+    /// Known entries are compared as a set: matches sharing an entry are separated from each other, so only
+    /// targets with the same known entries are linked to the same other matches and can be swapped.
     /// </remarks>
     internal static bool HaveSameDomainInputs(MatchSchedulingContext a, MatchSchedulingContext b) =>
+        HaveSameCandidateInputs(a, b)
+        && KnownEntries(a).ToHashSet().SetEquals(KnownEntries(b));
+
+    /// <summary>
+    /// Whether two targets build the same candidate domain, whatever their participants.
+    /// </summary>
+    private static bool HaveSameCandidateInputs(MatchSchedulingContext a, MatchSchedulingContext b) =>
         a.Duration.Minutes == b.Duration.Minutes
         && SameImposedStart(a.ImposedStart, b.ImposedStart)
         && SameSequence(a.AllowedResourceIds, b.AllowedResourceIds)
         && SameSequence(a.AllowedStartWindows, b.AllowedStartWindows);
+
+    private static IEnumerable<EntryId> KnownEntries(MatchSchedulingContext match)
+    {
+        if (match.Home.EntryId is { } home)
+        {
+            yield return home;
+        }
+
+        if (match.Away.EntryId is { } away)
+        {
+            yield return away;
+        }
+    }
 
     /// <summary>
     /// Compares instant and offset: grouped targets share one domain, so a returned start keeps the
