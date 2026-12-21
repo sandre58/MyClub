@@ -281,6 +281,8 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Swiss composition does not match the cases", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.SwissFormPathOccupiesSlot } application =>
                 (StatusCodes.Status409Conflict, "Form path team still occupies a case", application.Code),
+            ApplicationFailureException { Code: ApplicationErrorCodes.ScheduleGenerationLimitExceeded } application =>
+                (StatusCodes.Status400BadRequest, "Schedule generation limits exceeded", application.Code),
             ApplicationFailureException application =>
                 (StatusCodes.Status400BadRequest, "Application failure", application.Code),
             DomainException domain =>

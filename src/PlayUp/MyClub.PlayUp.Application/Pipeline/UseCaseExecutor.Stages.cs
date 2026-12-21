@@ -1070,10 +1070,38 @@ public sealed partial class UseCaseExecutor
                 ApplicationErrorCodes.ScheduleGenerationFailure);
         }
 
+        var staticLimitViolations = ScheduleGenerationLimits.CheckStaticInputs(
+            horizonStart,
+            horizonEnd,
+            granularityMinutes,
+            matchDurationMinutes);
+        if (staticLimitViolations.Count > 0)
+        {
+            throw new ApplicationFailureException(
+                "GenerateSchedule request exceeds the generation limits.",
+                ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
+                staticLimitViolations);
+        }
+
         var stage = await RequireStageAsync(stageId, cancellationToken).ConfigureAwait(false);
         StagePhaseExploitationGuard.EnsureScheduleExploitation(stage);
         var loadedMatches = await matches.ListByStageForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
         var targets = ResolveScheduleTargets(stage, loadedMatches, targetMatchIds);
+        var placementLimitViolations = ScheduleGenerationLimits.CheckCandidatePlacementLimits(
+            horizonStart,
+            horizonEnd,
+            granularityMinutes,
+            matchDurationMinutes,
+            targets.Length,
+            resourceIds.Count);
+        if (placementLimitViolations.Count > 0)
+        {
+            throw new ApplicationFailureException(
+                "GenerateSchedule request exceeds the generation limits.",
+                ApplicationErrorCodes.ScheduleGenerationLimitExceeded,
+                placementLimitViolations);
+        }
+
         var duration = new SchedulingDuration(matchDurationMinutes);
         var horizon = new Horizon(horizonStart, horizonEnd);
         var window = new TimeWindow(horizonStart, horizonEnd);
@@ -1118,7 +1146,9 @@ public sealed partial class UseCaseExecutor
             new TimeGranularity(granularityMinutes),
             timeZoneId,
             matchContexts,
-            resources);
+            resources,
+            searchBudget: ScheduleGenerationLimits.SearchBudget,
+            cancellationToken: cancellationToken);
 
         return ToScheduleProposal(result);
     }

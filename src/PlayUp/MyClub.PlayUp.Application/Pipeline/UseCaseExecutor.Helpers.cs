@@ -33,7 +33,12 @@ public sealed partial class UseCaseExecutor
     {
         var assignments = result.Schedule?.Assignments
             .Select(a => new ScheduleAssignmentDto(a.MatchId.Value, a.Start, a.ResourceId.Value)).ToArray() ?? [];
-        return new ScheduleProposalDto(result.IsSuccess, result.IsNoSolution, result.IsInvalidRequest, assignments);
+        return new ScheduleProposalDto(
+            result.IsSuccess,
+            result.IsNoSolution,
+            result.IsInvalidRequest,
+            assignments,
+            result.Outcome);
     }
 
     private static MatchId[] ResolveScheduleTargets(

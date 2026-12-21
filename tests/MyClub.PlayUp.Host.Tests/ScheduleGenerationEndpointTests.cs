@@ -1,0 +1,166 @@
+// -----------------------------------------------------------------------
+// <copyright file="ScheduleGenerationEndpointTests.cs" company="Stéphane ANDRE">
+// Copyright (c) Stéphane ANDRE. All rights reserved.
+// </copyright>
+// -----------------------------------------------------------------------
+
+using System.Net;
+using System.Text;
+using System.Text.Json;
+using FluentAssertions;
+using Microsoft.AspNetCore.Mvc;
+using MyClub.PlayUp.Application;
+using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Domain.Scheduling;
+using MyClub.PlayUp.Host.Contracts;
+using Xunit;
+
+namespace MyClub.PlayUp.Host.Tests;
+
+[Collection("host-postgres")]
+[Trait("Category", "Integration")]
+public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
+{
+    private static readonly DateTimeOffset HorizonStart = new(2026, 9, 1, 10, 0, 0, TimeSpan.Zero);
+
+    [IntegrationFact]
+    public async Task Unsolvable_request_returns_no_solution_outcomeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+
+        // 6 matches of 60 minutes, one resource, 5-hour horizon on a 5-minute grid: at most 5 fit.
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddHours(5),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [Guid.CreateVersion7()],
+                MatchDurationMinutes: 60));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var proposal = await ReadScheduleProposalAsync(response, "\"outcome\":\"NoSolution\"");
+        proposal.Outcome.Should().Be(SchedulingOutcome.NoSolution);
+        proposal.IsNoSolution.Should().BeTrue();
+        proposal.IsSuccess.Should().BeFalse();
+        proposal.Assignments.Should().BeEmpty();
+    }
+
+    [IntegrationFact]
+    public async Task Solvable_request_returns_success_outcomeAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [Guid.CreateVersion7(), Guid.CreateVersion7()],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var proposal = await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
+        proposal.Outcome.Should().Be(SchedulingOutcome.Success);
+        proposal.IsSuccess.Should().BeTrue();
+        proposal.Assignments.Should().HaveCount(6);
+    }
+
+    [IntegrationFact]
+    public async Task Request_above_limits_returns_400_with_reasonsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(400),
+                GranularityMinutes: 1,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [Guid.CreateVersion7()],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetProblemCode(problem).Should().Be(ApplicationErrorCodes.ScheduleGenerationLimitExceeded);
+        GetProblemReasons(problem).Should().HaveCount(2);
+    }
+
+    private static async Task<Guid> SeedChampionshipWithSixMatchesAsync(PlayUpWebApplicationFactory factory, HttpClient client)
+    {
+        using var createResponse = await client.PostAsJsonAsync(
+            "/competitions",
+            new CreateCompetitionRequest($"Schedule {Guid.CreateVersion7():N}"));
+        createResponse.IsSuccessStatusCode.Should().BeTrue();
+        var competitionId = (await createResponse.Content.ReadFromJsonAsync<WorkspaceSummaryDto>(HostJson.Options))!.Id;
+
+        for (var i = 0; i < 4; i++)
+        {
+            using var entryResponse = await client.PostAsJsonAsync(
+                $"/competitions/{competitionId}/entries",
+                new AddEntryRequest($"Team {i}"));
+            entryResponse.IsSuccessStatusCode.Should().BeTrue();
+        }
+
+        using var structureResponse = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/structure",
+            new ConfigureStructureRequest("Championship"));
+        structureResponse.IsSuccessStatusCode.Should().BeTrue();
+        var stageId = (await structureResponse.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options))!
+            .Structure.Format.PrimaryStageId!.Value;
+
+        await HostStageHttpHelpers.FillRootCompositionFromActiveEntriesAsync(factory, competitionId, stageId);
+
+        using (var prepare = await HostStageHttpHelpers.PostPrepareAsync(client, stageId))
+        {
+            prepare.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        using var materializeResponse = await client.PostAsync($"/stages/{stageId}/matches/materialize", null);
+        materializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        return stageId;
+    }
+
+    private static async Task<ScheduleProposalDto> ReadScheduleProposalAsync(
+        HttpResponseMessage response,
+        string expectedOutcomeJsonFragment)
+    {
+        var json = await response.Content.ReadAsStringAsync();
+        json.Should().Contain(expectedOutcomeJsonFragment);
+        await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
+        return (await JsonSerializer.DeserializeAsync<ScheduleProposalDto>(stream, HostJson.Options))!;
+    }
+
+    private static string? GetProblemCode(ProblemDetails problem) =>
+        !problem.Extensions.TryGetValue("code", out var raw) || raw is null
+            ? null
+            : raw switch
+            {
+                string text => text,
+                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+                _ => raw.ToString()
+            };
+
+    private static IReadOnlyList<string> GetProblemReasons(ProblemDetails problem) =>
+        !problem.Extensions.TryGetValue("reasons", out var raw) || raw is null
+            ? []
+            : raw switch
+            {
+                JsonElement { ValueKind: JsonValueKind.Array } element => [
+                    .. element.EnumerateArray().Select(item => item.GetString()!)
+                ]!,
+                IEnumerable<string> texts => [.. texts],
+                _ => []
+            };
+}
