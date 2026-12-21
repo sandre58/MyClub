@@ -172,7 +172,7 @@ public sealed class CompetitionEntriesTests
 
         // Assert
         competition.Status.Should().Be(CompetitionStatus.Ready);
-        competition.Entries.Should().BeEmpty();
+        competition.Entries.Should().NotContain(e => e.Id == entryId);
         competition.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<CompetitionEntryDeleted>();
     }
 
@@ -261,6 +261,7 @@ public sealed class CompetitionEntriesTests
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Team B", _clock);
         competition.AddStage(StageId.New(), _clock);
         competition.Prepare(_clock);
         return competition;

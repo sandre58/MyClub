@@ -117,7 +117,17 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     {
         ArgumentNullException.ThrowIfNull(regulation);
         ArgumentNullException.ThrowIfNull(clock);
+
         EnsureDraftOrReady();
+
+        var occupying = _entries.Count;
+        if (regulation.EntryRules.MaximumTeams < occupying)
+        {
+            throw new DomainException(
+                $"Cannot lower maximum teams to {regulation.EntryRules.MaximumTeams}: {occupying} entries currently occupy places.",
+                CompetitionErrorCodes.EntryMaxBelowOccupying);
+        }
+
         DemoteToDraftIfReady();
 
         Regulation = regulation.Copy();
@@ -243,8 +253,17 @@ public sealed class Competition : AggregateRoot<CompetitionId>
         EntryPresentation? presentation = null)
     {
         ArgumentNullException.ThrowIfNull(clock);
+
         EnsureDraftOrReady();
         DemoteToDraftIfReady();
+
+        var maximumTeams = Regulation.EntryRules.MaximumTeams;
+        if (_entries.Count >= maximumTeams)
+        {
+            throw new DomainException(
+                $"Competition already has the maximum of {maximumTeams} occupying entries.",
+                CompetitionErrorCodes.EntryCapacityExceeded);
+        }
 
         if (ContainsTeam(teamId))
         {
@@ -474,6 +493,15 @@ public sealed class Competition : AggregateRoot<CompetitionId>
             throw new DomainException(
                 "Competition requires at least one active entry before Prepare.",
                 CompetitionErrorCodes.InvalidTransition);
+        }
+
+        var activeCount = _entries.Count(e => e.Status == EntryStatus.Active);
+        var minimumTeams = Regulation.EntryRules.MinimumTeams;
+        if (activeCount < minimumTeams)
+        {
+            throw new DomainException(
+                $"Competition requires at least {minimumTeams} active entries before Prepare: {activeCount} active.",
+                CompetitionErrorCodes.EntryMinimumNotReached);
         }
 
         Status = CompetitionStatus.Ready;

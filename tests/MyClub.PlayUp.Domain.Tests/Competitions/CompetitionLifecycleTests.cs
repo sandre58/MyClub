@@ -254,6 +254,7 @@ public sealed class CompetitionLifecycleTests
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "Team A", _clock);
+        competition.AddEntry(TeamId.New(), "Team B", _clock);
         competition.AddStage(StageId.New(), _clock);
         return competition;
     }

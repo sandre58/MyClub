@@ -13,6 +13,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -407,7 +408,7 @@ public sealed class SwissNextRoundPlanningTests
 
     private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches) CreateSwissSingleParticipant()
     {
-        var competition = CreateCompetition.Execute("Swiss", _clock);
+        var competition = CreateCompetition.Execute("Swiss", new Regulation(new EntryRules(1, EntryRules.DefaultMaximumTeams), SampleRegulations.Standard().MatchRules, SampleRegulations.Standard().StandingRules), _clock);
         AddEntry.Execute(competition, "Only", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(2));

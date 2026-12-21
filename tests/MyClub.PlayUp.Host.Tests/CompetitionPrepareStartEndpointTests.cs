@@ -199,7 +199,7 @@ public sealed class CompetitionPrepareStartEndpointTests(HostPostgresFixture fix
     {
         using var scope = factory.Services.CreateScope();
         var situation = TestCompetition.Create("Prepare Cup", _clock)
-            .WithTeams("Alpha")
+            .WithTeams("Alpha", "Bravo")
             .WithStructure(StructureIntent.Championship(stageName: "League"));
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
         return situation.Competition.Id;
@@ -227,7 +227,7 @@ public sealed class CompetitionPrepareStartEndpointTests(HostPostgresFixture fix
     {
         using var scope = factory.Services.CreateScope();
         var situation = TestCompetition.Create("Ready Cup", _clock)
-            .WithTeams("Alpha")
+            .WithTeams("Alpha", "Bravo")
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PrepareCompetition();
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
@@ -238,7 +238,7 @@ public sealed class CompetitionPrepareStartEndpointTests(HostPostgresFixture fix
     {
         using var scope = factory.Services.CreateScope();
         var situation = TestCompetition.Create("Closed Cup", _clock)
-            .WithTeams("Alpha")
+            .WithTeams("Alpha", "Bravo")
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PrepareCompetition()
             .StartCompetition()

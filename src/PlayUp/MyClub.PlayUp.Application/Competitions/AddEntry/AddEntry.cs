@@ -13,8 +13,8 @@ namespace MyClub.PlayUp.Application.Competitions;
 /// Application use case: add a participating entry to a Competition.
 /// </summary>
 /// <remarks>
-/// Domain owns duplicate-team and Draft/Ready gates. Application enforces <c>EntryRules.MaximumTeams</c>
-/// on occupying entries (Domain stores the rule but does not apply it on AddEntry).
+/// Domain owns the <c>EntryRules.MaximumTeams</c> capacity, duplicate-team and Draft/Ready gates; this use
+/// case only maps the Domain capacity refusal to <see cref="ApplicationErrorCodes.EntryCapacityExceeded"/>.
 /// </remarks>
 public static class AddEntry
 {
@@ -40,12 +40,9 @@ public static class AddEntry
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var occupying = competition.Entries.Count;
-        return occupying >= competition.Regulation.EntryRules.MaximumTeams
-            ? throw new ApplicationFailureException(
-                $"Competition already has the maximum of {competition.Regulation.EntryRules.MaximumTeams} occupying entries.",
-                ApplicationErrorCodes.EntryCapacityExceeded)
-            : entryId is { } explicitEntryId
+        try
+        {
+            return entryId is { } explicitEntryId
                 ? competition.AddEntry(
                     teamId ?? TeamId.New(),
                     displayName,
@@ -53,5 +50,13 @@ public static class AddEntry
                     clock,
                     presentation)
                 : competition.AddEntry(teamId ?? TeamId.New(), displayName, clock, presentation);
+        }
+        catch (DomainException ex) when (ex.Code == CompetitionErrorCodes.EntryCapacityExceeded)
+        {
+            throw new ApplicationFailureException(
+                ex.Message,
+                ApplicationErrorCodes.EntryCapacityExceeded,
+                ex);
+        }
     }
 }

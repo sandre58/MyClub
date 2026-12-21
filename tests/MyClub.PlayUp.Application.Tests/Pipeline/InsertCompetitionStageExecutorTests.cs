@@ -69,6 +69,7 @@ public sealed class InsertCompetitionStageExecutorTests
         var first = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "First"), _clock);
         var second = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Second"), _clock);
         AddEntry.Execute(competition, "Alpha", _clock);
+        AddEntry.Execute(competition, "Second", _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
 
