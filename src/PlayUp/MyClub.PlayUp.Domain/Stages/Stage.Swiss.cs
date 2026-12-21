@@ -121,9 +121,7 @@ public sealed partial class Stage
             {
                 if (!slotKeys.Contains(slotKey, StringComparer.Ordinal))
                 {
-                    throw new DomainException(
-                        $"Slot '{slotKey}' was not found.",
-                        StageErrorCodes.SlotNotFound);
+                    throw StageErrors.SlotNotFound(slotKey);
                 }
 
                 if (!seen.Add(entryId))
@@ -470,7 +468,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 $"Swiss bye cannot be recorded when status is '{Status}'.",
-                StageErrorCodes.InvalidTransition);
+                StageErrorCodes.SwissByeLocked);
         }
     }
 
@@ -519,7 +517,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 $"Swiss round cannot be materialized when status is '{Status}'.",
-                StageErrorCodes.InvalidTransition);
+                StageErrorCodes.SwissRoundLocked);
         }
     }
 }

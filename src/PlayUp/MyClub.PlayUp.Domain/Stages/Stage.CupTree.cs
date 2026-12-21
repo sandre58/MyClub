@@ -259,9 +259,7 @@ public sealed partial class Stage
     {
         if (FindSlot(slotKey) is null)
         {
-            throw new DomainException(
-                $"Slot '{slotKey}' was not found.",
-                StageErrorCodes.SlotNotFound);
+            throw StageErrors.SlotNotFound(slotKey);
         }
     }
 

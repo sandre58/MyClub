@@ -130,7 +130,7 @@ public sealed class StageFixtureTests
 
         var act = () => stage.AttachMatch(fixture.Id, MatchId.New(), 1, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MatchAlreadyAttached);
     }
 
     [Fact]

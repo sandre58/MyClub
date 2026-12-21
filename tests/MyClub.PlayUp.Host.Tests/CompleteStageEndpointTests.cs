@@ -109,7 +109,7 @@ public sealed class CompleteStageEndpointTests(HostPostgresFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem).Should().Be(StageErrorCodes.InvalidTransition);
+        GetCode(problem).Should().Be(StageErrorCodes.CompletionNotAllowed);
     }
 
     private static Uri CompleteUri(StageId stageId) => new($"/stages/{stageId.Value}/complete", UriKind.Relative);

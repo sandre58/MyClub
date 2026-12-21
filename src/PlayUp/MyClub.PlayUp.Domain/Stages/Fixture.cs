@@ -71,7 +71,7 @@ public sealed class Fixture : Entity<FixtureId>
         {
             throw new DomainException(
                 $"Fixture already has a match attachment for leg index {legIndex}.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.MatchAlreadyAttached);
         }
 
         _attachments.Add(new MatchAttachment(matchId, legIndex));
@@ -102,7 +102,7 @@ public sealed class Fixture : Entity<FixtureId>
         {
             throw new DomainException(
                 "Fixture slot keys must be distinct.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.DuplicateSlotKey);
         }
 
         SlotAKey = a;

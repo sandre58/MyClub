@@ -72,7 +72,7 @@ public sealed class StageFixtureSlotsTests
 
         var act = () => stage.AddFixture(stage.Rounds[0].Id, _clock, "QF1-A", "QF1-A");
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateSlotKey);
     }
 
     [Fact]

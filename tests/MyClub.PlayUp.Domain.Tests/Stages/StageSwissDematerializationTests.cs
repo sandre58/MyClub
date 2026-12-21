@@ -57,6 +57,6 @@ public sealed class StageSwissDematerializationTests
         var act = () => stage.RemoveSwissRoundMaterialization(1, _clock);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+            .Which.Code.Should().Be(StageErrorCodes.SwissRoundLocked);
     }
 }

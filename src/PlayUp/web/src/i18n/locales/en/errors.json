@@ -226,7 +226,6 @@
     "ProgressionRulesInvalid": "The progression rules are invalid.",
     "ProgressionSameStageDestination": "Progression cannot target the same phase.",
     "ProgressionThirdPlaceExitForbidden": "Progression cannot leave from the third-place confrontation.",
-    "QualificationRulesInvalid": "The qualification rules are invalid.",
     "RankingCriteriaInvalid": "The ranking criteria are invalid.",
     "TieFormatInvalid": "The home-and-away settings are invalid.",
     "QualificationConditionInvalid": "The qualification condition is not valid.",
@@ -236,7 +235,8 @@
     "QualificationPathInvalid": "The qualification path is not valid.",
     "QualificationSelectionInvalid": "The qualification selection is not valid.",
     "QualificationSourceInvalid": "The qualification source is not valid.",
-    "QualificationSourceOccurrenceInvalid": "The qualification source occurrence is not valid."
+    "QualificationSourceOccurrenceInvalid": "The qualification source occurrence is not valid.",
+    "QualificationSameStageDestination": "A qualification destination cannot target the source stage."
   },
   "Scheduling": {
     "AssignmentInvalid": "The schedule assignment is invalid.",
@@ -291,7 +291,6 @@
     "GroupNotFound": "Group not found.",
     "GroupPlacementResolutionLocked": "This group placement was produced by qualification or progression and cannot be changed this way.",
     "InvalidComposition": "The phase composition is invalid.",
-    "InvalidConfiguration": "Invalid stage configuration.",
     "InvalidDisplayName": "The group or round name is invalid.",
     "InvalidMatchGenerationFormat": "The match generation format is invalid.",
     "InvalidOrder": "The order of items is invalid.",
@@ -327,7 +326,20 @@
     "SwissSettingsInvalid": "The Swiss-system settings are invalid for this phase.",
     "CupTreeInvalid": "The cup tree configuration is not valid.",
     "FormPathInvalid": "The form path is not valid.",
-    "GroupConfigurationInvalid": "The group configuration is not valid."
+    "GroupConfigurationInvalid": "The group configuration is not valid.",
+    "MatchdayInvalid": "The matchday number is not valid.",
+    "MatchdayRequired": "A poule stage needs at least one matchday before it is prepared.",
+    "SlotAssignmentOutOfSync": "The direct slot assignment is out of sync with the slot.",
+    "CompetitionContextIncomplete": "The competition context of this stage is incomplete.",
+    "MatchAttachmentLegInvalid": "The match leg number is not valid.",
+    "DestinationStageNotFound": "The destination stage was not found in this competition.",
+    "RegulationPartInvalid": "The regulation part is not valid.",
+    "CompletionNotAllowed": "This stage cannot be completed from its current status.",
+    "RevertToReadyNotAllowed": "This stage cannot go back to ready from its current status.",
+    "ResolutionLocked": "This resolution cannot be changed in the current stage status.",
+    "PenaltiesLocked": "Penalties cannot be changed in the current stage status.",
+    "SwissByeLocked": "The Swiss bye cannot be recorded in the current stage status.",
+    "SwissRoundLocked": "The Swiss round cannot be changed in the current stage status."
   },
   "Standing": {
     "MatchFilterInvalid": "The standings match filter is invalid.",

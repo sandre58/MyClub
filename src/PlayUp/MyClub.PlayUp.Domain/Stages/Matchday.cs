@@ -24,7 +24,7 @@ public sealed class Matchday : Entity<MatchdayId>
         {
             throw new DomainException(
                 "Matchday number must be greater than or equal to 1.",
-                StageErrorCodes.InvalidConfiguration);
+                StageErrorCodes.MatchdayInvalid);
         }
 
         Number = number;

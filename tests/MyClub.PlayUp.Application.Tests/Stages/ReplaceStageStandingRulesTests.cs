@@ -77,7 +77,7 @@ public sealed class ReplaceStageStandingRulesTests
             new StandingRules(new PointsPolicy(3, 1, 0), [RankingCriterion.Points]),
             _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StandingRulesLocked);
     }
 
     private (Competition Competition, Stage Stage) CreateReadyChampionship()

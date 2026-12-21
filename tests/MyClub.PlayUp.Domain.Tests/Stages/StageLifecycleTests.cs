@@ -113,7 +113,7 @@ public sealed class StageLifecycleTests
         var act = () => stage.Prepare(_clock);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MatchdayRequired);
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class StageLifecycleTests
         var act = () => stage.Complete(_clock);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompletionNotAllowed);
     }
 
     [Fact]

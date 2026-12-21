@@ -226,7 +226,6 @@
     "ProgressionRulesInvalid": "Les règles de progression sont invalides.",
     "ProgressionSameStageDestination": "Une progression ne peut pas viser la même phase.",
     "ProgressionThirdPlaceExitForbidden": "Une sortie de progression depuis la petite finale est interdite.",
-    "QualificationRulesInvalid": "Les règles de qualification sont invalides.",
     "RankingCriteriaInvalid": "Les critères de classement sont invalides.",
     "TieFormatInvalid": "Les paramètres aller-retour sont invalides.",
     "QualificationConditionInvalid": "La condition de qualification n’est pas valide.",
@@ -236,7 +235,8 @@
     "QualificationPathInvalid": "Le parcours de qualification n’est pas valide.",
     "QualificationSelectionInvalid": "La sélection de qualification n’est pas valide.",
     "QualificationSourceInvalid": "La source de qualification n’est pas valide.",
-    "QualificationSourceOccurrenceInvalid": "L’occurrence de la source de qualification n’est pas valide."
+    "QualificationSourceOccurrenceInvalid": "L’occurrence de la source de qualification n’est pas valide.",
+    "QualificationSameStageDestination": "Une destination de qualification ne peut pas cibler la phase source."
   },
   "Scheduling": {
     "AssignmentInvalid": "L’affectation au calendrier est invalide.",
@@ -291,7 +291,6 @@
     "GroupNotFound": "Groupe introuvable.",
     "GroupPlacementResolutionLocked": "Cette affectation de groupe provient d’une qualification ou d’une progression et ne peut pas être modifiée ainsi.",
     "InvalidComposition": "La composition de la phase est invalide.",
-    "InvalidConfiguration": "Configuration de phase invalide.",
     "InvalidDisplayName": "Le nom du groupe ou du tour est invalide.",
     "InvalidMatchGenerationFormat": "Le format de génération des matchs est invalide.",
     "InvalidOrder": "L’ordre des éléments est invalide.",
@@ -327,7 +326,20 @@
     "SwissSettingsInvalid": "Les paramètres de cette phase sont invalides.",
     "CupTreeInvalid": "La configuration de l’arbre de coupe n’est pas valide.",
     "FormPathInvalid": "Le parcours de forme n’est pas valide.",
-    "GroupConfigurationInvalid": "La configuration du groupe n’est pas valide."
+    "GroupConfigurationInvalid": "La configuration du groupe n’est pas valide.",
+    "MatchdayInvalid": "Le numéro de journée n’est pas valide.",
+    "MatchdayRequired": "Une phase en poules a besoin d’au moins une journée avant sa préparation.",
+    "SlotAssignmentOutOfSync": "L’affectation directe du créneau n’est pas synchronisée avec le créneau.",
+    "CompetitionContextIncomplete": "Le contexte de compétition de cette phase est incomplet.",
+    "MatchAttachmentLegInvalid": "Le numéro de manche du match n’est pas valide.",
+    "DestinationStageNotFound": "La phase de destination est introuvable dans cette compétition.",
+    "RegulationPartInvalid": "La partie de règlement n’est pas valide.",
+    "CompletionNotAllowed": "Cette phase ne peut pas être terminée depuis son statut actuel.",
+    "RevertToReadyNotAllowed": "Cette phase ne peut pas revenir à « prête » depuis son statut actuel.",
+    "ResolutionLocked": "Cette résolution ne peut pas être modifiée dans le statut actuel de la phase.",
+    "PenaltiesLocked": "Les tirs au but ne peuvent pas être modifiés dans le statut actuel de la phase.",
+    "SwissByeLocked": "Le repos suisse ne peut pas être enregistré dans le statut actuel de la phase.",
+    "SwissRoundLocked": "Le tour suisse ne peut pas être modifiée dans le statut actuel de la phase."
   },
   "Standing": {
     "MatchFilterInvalid": "Le filtre de matchs du classement est invalide.",

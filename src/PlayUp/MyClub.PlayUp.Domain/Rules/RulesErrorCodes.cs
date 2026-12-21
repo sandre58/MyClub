@@ -54,7 +54,8 @@ public static class RulesErrorCodes
     /// <summary>
     /// Gets the code when qualification rules are invalid.
     /// </summary>
-    public const string QualificationRulesInvalid = "Rules.QualificationRulesInvalid";
+    /// <summary>A qualification destination targets the source stage.</summary>
+    public const string QualificationSameStageDestination = "Rules.QualificationSameStageDestination";
 
     /// <summary>A qualification condition definition is invalid.</summary>
     public const string QualificationConditionInvalid = "Rules.QualificationConditionInvalid";

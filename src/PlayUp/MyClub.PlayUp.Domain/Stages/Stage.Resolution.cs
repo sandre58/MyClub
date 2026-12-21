@@ -52,7 +52,7 @@ public sealed partial class Stage
         var key = Slot.NormalizeKey(slotKey);
         EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
 
         if (_directAssignments.Any(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal)))
         {
@@ -454,7 +454,7 @@ public sealed partial class Stage
         var key = Slot.NormalizeKey(slotKey);
         EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
         EnsurePlaceableSlotTarget(key);
 
         if (_compositionEntries.All(entry => !entry.EntryId.Equals(entryId)))
@@ -526,7 +526,7 @@ public sealed partial class Stage
 
         var key = Slot.NormalizeKey(slotKey);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
 
         var index = _directAssignments.FindIndex(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal));
         if (index < 0)
@@ -576,7 +576,7 @@ public sealed partial class Stage
 
         var key = Slot.NormalizeKey(slotKey);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
 
         if (_directAssignments.Exists(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal)))
         {
@@ -672,7 +672,7 @@ public sealed partial class Stage
 
         var key = Slot.NormalizeKey(slotKey);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
         if (slot.EntryId is { } current && current.Equals(entryId))
         {
             return;
@@ -804,7 +804,7 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(provenance);
         var key = Slot.NormalizeKey(slotKey);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
         if (slot.EntryId is not { } occupant)
         {
             return;
@@ -877,7 +877,7 @@ public sealed partial class Stage
 
         var key = Slot.NormalizeKey(slotKey);
         var slot = FindSlot(key)
-                   ?? throw new DomainException($"Slot '{key}' was not found.", StageErrorCodes.SlotNotFound);
+                   ?? throw StageErrors.SlotNotFound(key);
 
         if (_directAssignments.Exists(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal)))
         {

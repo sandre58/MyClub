@@ -61,7 +61,7 @@ public sealed partial class Stage
         {
             throw new DomainException(
                 $"Penalties cannot be modified when status is '{Status}'.",
-                StageErrorCodes.InvalidTransition);
+                StageErrorCodes.PenaltiesLocked);
         }
     }
 }

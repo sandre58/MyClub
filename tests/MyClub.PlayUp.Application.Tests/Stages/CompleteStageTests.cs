@@ -75,7 +75,7 @@ public sealed class CompleteStageTests
 
         var act = () => CompleteStage.Execute(stage, [], _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompletionNotAllowed);
     }
 
     private (Stage Stage, Match Match) CreateRunningWithMatch()

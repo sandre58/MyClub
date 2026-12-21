@@ -181,7 +181,7 @@ public sealed class QualificationRulesTests
         var act = () => new QualificationRules(paths);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationPathInvalid);
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public sealed class QualificationRulesTests
         var act = () => new QualificationRules([]);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationPathInvalid);
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public sealed class QualificationRulesTests
             ]),
             clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationSameStageDestination);
     }
 
     [Fact]

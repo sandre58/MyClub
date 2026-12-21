@@ -221,7 +221,7 @@ public sealed class StageRegulationIsolationTests
             _clock);
 
         // Assert
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidTransition);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StandingRulesLocked);
     }
 
     private Stage CreateReady()
