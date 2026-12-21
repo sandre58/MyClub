@@ -29,16 +29,20 @@ public sealed partial class UseCaseExecutor
             draw.Resolution.State,
             draw.Resolution.State == DrawResolutionState.NoSolution);
 
-    private static ScheduleProposalDto ToScheduleProposal(SchedulingResult result)
+    internal static ScheduleProposalDto ToScheduleProposal(SchedulingResult result)
     {
         var assignments = result.Schedule?.Assignments
             .Select(a => new ScheduleAssignmentDto(a.MatchId.Value, a.Start, a.ResourceId.Value)).ToArray() ?? [];
+        var errors = result.Errors
+            .Select(error => new ScheduleValidationErrorDto(error.Code, error.Message, [.. error.Subjects]))
+            .ToArray();
         return new ScheduleProposalDto(
             result.IsSuccess,
             result.IsNoSolution,
             result.IsInvalidRequest,
             assignments,
-            result.Outcome);
+            result.Outcome,
+            errors);
     }
 
     private static MatchId[] ResolveScheduleTargets(

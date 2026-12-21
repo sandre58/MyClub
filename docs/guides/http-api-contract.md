@@ -1270,7 +1270,25 @@ The upfront check runs with the full competition stage list (same as the stage r
 
 ### `POST /stages/{stageId}/schedule/generate` → `ScheduleProposalDto`
 
-Proposes placements without saving them. **Clients should treat `outcome` as the canonical result** (`Success`, `NoSolution`, `InvalidRequest`, `SearchLimitReached`); it is serialized as a JSON string enum. The legacy `isSuccess` / `isNoSolution` / `isInvalidRequest` flags remain for existing callers; all three are `false` on `SearchLimitReached`. `assignments` is filled only on `Success`.
+Proposes placements without saving them. **Clients should treat `outcome` as the canonical result** (`Success`, `NoSolution`, `InvalidRequest`, `SearchLimitReached`); it is serialized as a JSON string enum. The legacy `isSuccess` / `isNoSolution` / `isInvalidRequest` flags remain for existing callers; all three are `false` on `SearchLimitReached`. `assignments` is filled only on `Success`. `errors` is always present: it is filled only on `InvalidRequest`, and is `[]` otherwise.
+
+- `InvalidRequest` → the scheduling engine rejected the request as inconsistent (for example duplicate `resourceIds` or `targetMatchIds`). Each `errors` item is `{ code, message, subjects }`:
+  - `code` — stable machine-readable code (today always `Scheduling.InvalidRequest`).
+  - `message` — English diagnostic text. Not contractual: do not parse it or show it as-is.
+  - `subjects` — match or resource ids (GUID strings) the error refers to; may be empty. Which kind depends on the error.
+
+```json
+{
+  "isSuccess": false,
+  "isNoSolution": false,
+  "isInvalidRequest": true,
+  "assignments": [],
+  "outcome": "InvalidRequest",
+  "errors": [
+    { "code": "Scheduling.InvalidRequest", "message": "Resource contexts must have unique resource identities.", "subjects": [] }
+  ]
+}
+```
 
 - `SearchLimitReached` → the search stopped at its step budget before finding or ruling out a schedule. Nothing is known about feasibility; narrow the targets, horizon or resources and retry.
 - Inputs above `ScheduleGenerationLimits` → **400** `Application.ScheduleGenerationLimitExceeded`, with `reasons`: granularity below 5 minutes, match duration outside 1–1440 minutes, horizon over 366 days, or more than 2,000,000 candidate placements (targets × resources × start slots).
