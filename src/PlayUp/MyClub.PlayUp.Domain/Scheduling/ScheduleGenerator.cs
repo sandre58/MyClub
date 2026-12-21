@@ -58,7 +58,7 @@ public static partial class ScheduleGenerator
             {
                 return SchedulingResult.InvalidRequest(
                 [
-                    Err("Fixed SameStart starts conflict.", fixedAssignment.MatchId.ToString())
+                    Err(SchedulingErrorCodes.FixedSameStartConflict, "Fixed SameStart starts conflict.", fixedAssignment.MatchId.ToString())
                 ]);
             }
 
@@ -75,7 +75,6 @@ public static partial class ScheduleGenerator
                 gap,
                 precedences,
                 separations,
-                sameStartParent,
                 errors))
         {
             return SchedulingResult.InvalidRequest(errors);
@@ -172,22 +171,22 @@ public static partial class ScheduleGenerator
     {
         if (request.Horizon.Start > request.Horizon.End)
         {
-            errors.Add(Err("Horizon start must not be greater than end."));
+            errors.Add(Err(SchedulingErrorCodes.HorizonInvalid, "Horizon start must not be greater than end."));
         }
 
         if (request.Matches.Select(m => m.MatchId).Distinct().Count() != request.Matches.Count)
         {
-            errors.Add(Err("Match contexts must have unique match identities."));
+            errors.Add(Err(SchedulingErrorCodes.DuplicateMatchContext, "Match contexts must have unique match identities.", DuplicateIds(request.Matches.Select(m => m.MatchId))));
         }
 
         if (request.Resources.Select(r => r.ResourceId).Distinct().Count() != request.Resources.Count)
         {
-            errors.Add(Err("Resource contexts must have unique resource identities."));
+            errors.Add(Err(SchedulingErrorCodes.DuplicateResourceContext, "Resource contexts must have unique resource identities.", DuplicateIds(request.Resources.Select(r => r.ResourceId))));
         }
 
         if (request.TargetMatchIds.Distinct().Count() != request.TargetMatchIds.Count)
         {
-            errors.Add(Err("Target match ids cannot contain duplicates."));
+            errors.Add(Err(SchedulingErrorCodes.DuplicateTargetMatch, "Target match ids cannot contain duplicates.", DuplicateIds(request.TargetMatchIds)));
         }
 
         var matchIds = request.Matches.Select(m => m.MatchId).ToHashSet();
@@ -198,40 +197,40 @@ public static partial class ScheduleGenerator
             if (match.Home.Kind == MatchParticipantKind.MissingExpected
                 || match.Away.Kind == MatchParticipantKind.MissingExpected)
             {
-                errors.Add(Err("Participant is missing but expected.", match.MatchId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.MatchParticipantMissing, "Participant is missing but expected.", match.MatchId.ToString()));
             }
 
             if (match.AllowedStartWindows is { Count: 0 })
             {
-                errors.Add(Err("AllowedStartWindows cannot be an empty list.", match.MatchId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.AllowedStartWindowsEmpty, "AllowedStartWindows cannot be an empty list.", match.MatchId.ToString()));
             }
 
             if (match.AllowedStartWindows is not null
                 && !AreWindowsStrictlyDisjointNonAdjacent(match.AllowedStartWindows))
             {
-                errors.Add(Err("AllowedStartWindows must be strictly disjoint and non-adjacent.", match.MatchId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.AllowedStartWindowsOverlap, "AllowedStartWindows must be strictly disjoint and non-adjacent.", match.MatchId.ToString()));
             }
 
             if (match.AllowedResourceIds is not null)
             {
-                errors.AddRange(from resourceId in match.AllowedResourceIds where !resourceIds.Contains(resourceId) select Err("Allowed resource is unknown.", resourceId.ToString()));
+                errors.AddRange(from resourceId in match.AllowedResourceIds where !resourceIds.Contains(resourceId) select Err(SchedulingErrorCodes.AllowedResourceUnknown, "Allowed resource is unknown.", match.MatchId.ToString(), resourceId.ToString()));
             }
         }
 
-        errors.AddRange(from resource in request.Resources where !AreWindowsStrictlyDisjointNonAdjacent(resource.AvailabilityWindows) select Err("Availability windows must be strictly disjoint and non-adjacent.", resource.ResourceId.ToString()));
+        errors.AddRange(from resource in request.Resources where !AreWindowsStrictlyDisjointNonAdjacent(resource.AvailabilityWindows) select Err(SchedulingErrorCodes.ResourceAvailabilityOverlap, "Availability windows must be strictly disjoint and non-adjacent.", resource.ResourceId.ToString()));
 
-        errors.AddRange(from targetId in request.TargetMatchIds where !matchIds.Contains(targetId) select Err("Target match has no scheduling context.", targetId.ToString()));
+        errors.AddRange(from targetId in request.TargetMatchIds where !matchIds.Contains(targetId) select Err(SchedulingErrorCodes.TargetMatchUnknown, "Target match has no scheduling context.", targetId.ToString()));
 
         foreach (var assignment in request.Existing.Assignments)
         {
             if (!matchIds.Contains(assignment.MatchId))
             {
-                errors.Add(Err("Existing assignment match has no scheduling context.", assignment.MatchId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.ExistingAssignmentMatchUnknown, "Existing assignment match has no scheduling context.", assignment.MatchId.ToString()));
             }
 
             if (!resourceIds.Contains(assignment.ResourceId))
             {
-                errors.Add(Err("Existing assignment resource is unknown.", assignment.ResourceId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.ExistingAssignmentResourceUnknown, "Existing assignment resource is unknown.", assignment.ResourceId.ToString()));
             }
         }
 
@@ -249,6 +248,7 @@ public static partial class ScheduleGenerator
                 || !matchIds.Contains(precedence.SuccessorMatchId))
             {
                 errors.Add(Err(
+                    SchedulingErrorCodes.PrecedenceEndpointUnknown,
                     "Precedence references an unknown match context.",
                     precedence.PredecessorMatchId.ToString(),
                     precedence.SuccessorMatchId.ToString()));
@@ -261,7 +261,7 @@ public static partial class ScheduleGenerator
             referenced.Add(sameStart.MatchB);
             if (!matchIds.Contains(sameStart.MatchA) || !matchIds.Contains(sameStart.MatchB))
             {
-                errors.Add(Err("SameStart references an unknown match context.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.SameStartEndpointUnknown, "SameStart references an unknown match context.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
             }
         }
 
@@ -271,11 +271,11 @@ public static partial class ScheduleGenerator
             referenced.Add(separation.MatchB);
             if (!matchIds.Contains(separation.MatchA) || !matchIds.Contains(separation.MatchB))
             {
-                errors.Add(Err("MinimumSeparation references an unknown match context.", separation.MatchA.ToString(), separation.MatchB.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.MinimumSeparationEndpointUnknown, "MinimumSeparation references an unknown match context.", separation.MatchA.ToString(), separation.MatchB.ToString()));
             }
         }
 
-        errors.AddRange(from match in request.Matches where !referenced.Contains(match.MatchId) select Err("Match context is unused (ghost context).", match.MatchId.ToString()));
+        errors.AddRange(from match in request.Matches where !referenced.Contains(match.MatchId) select Err(SchedulingErrorCodes.MatchContextUnused, "Match context is unused (ghost context).", match.MatchId.ToString()));
 
         // Fixed ∪ Targets: every constraint endpoint must be schedulable (assigned as Fixed or searched as Target).
         var schedulable = new HashSet<MatchId>(request.TargetMatchIds);
@@ -286,28 +286,24 @@ public static partial class ScheduleGenerator
 
         foreach (var precedence in request.Precedences)
         {
-            if (!schedulable.Contains(precedence.PredecessorMatchId))
+            var known = matchIds.Contains(precedence.PredecessorMatchId) && matchIds.Contains(precedence.SuccessorMatchId);
+            if (known && (!schedulable.Contains(precedence.PredecessorMatchId) || !schedulable.Contains(precedence.SuccessorMatchId)))
             {
                 errors.Add(Err(
-                    "Precedence predecessor must belong to Fixed ∪ Targets.",
-                    precedence.PredecessorMatchId.ToString()));
-            }
-
-            if (!schedulable.Contains(precedence.SuccessorMatchId))
-            {
-                errors.Add(Err(
-                    "Precedence successor must belong to Fixed ∪ Targets.",
+                    SchedulingErrorCodes.PrecedenceEndpointUnschedulable,
+                    "Precedence endpoints must belong to Fixed ∪ Targets.",
+                    precedence.PredecessorMatchId.ToString(),
                     precedence.SuccessorMatchId.ToString()));
             }
         }
 
-        errors.AddRange(from sameStart in request.SameStarts where !schedulable.Contains(sameStart.MatchA) || !schedulable.Contains(sameStart.MatchB) select Err("SameStart endpoints must belong to Fixed ∪ Targets.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
+        errors.AddRange(from sameStart in request.SameStarts where matchIds.Contains(sameStart.MatchA) && matchIds.Contains(sameStart.MatchB) && (!schedulable.Contains(sameStart.MatchA) || !schedulable.Contains(sameStart.MatchB)) select Err(SchedulingErrorCodes.SameStartEndpointUnschedulable, "SameStart endpoints must belong to Fixed ∪ Targets.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
 
-        errors.AddRange(from separation in request.MinimumSeparations where !schedulable.Contains(separation.MatchA) || !schedulable.Contains(separation.MatchB) select Err("MinimumSeparation endpoints must belong to Fixed ∪ Targets.", separation.MatchA.ToString(), separation.MatchB.ToString()));
+        errors.AddRange(from separation in request.MinimumSeparations where matchIds.Contains(separation.MatchA) && matchIds.Contains(separation.MatchB) && (!schedulable.Contains(separation.MatchA) || !schedulable.Contains(separation.MatchB)) select Err(SchedulingErrorCodes.MinimumSeparationEndpointUnschedulable, "MinimumSeparation endpoints must belong to Fixed ∪ Targets.", separation.MatchA.ToString(), separation.MatchB.ToString()));
 
-        if (HasPrecedenceCycle(request.Precedences))
+        if (TryFindPrecedenceCycle(request.Precedences, out var cycle))
         {
-            errors.Add(Err("Precedence graph contains a cycle."));
+            errors.Add(Err(SchedulingErrorCodes.PrecedenceCycle, "Precedence graph contains a cycle.", cycle.Select(id => id.ToString()).ToArray()));
         }
 
         return errors.Count == 0;
@@ -326,18 +322,14 @@ public static partial class ScheduleGenerator
             var end = assignment.Start + match.Duration.AsTimeSpan();
             if (!request.Horizon.ContainsOccupation(assignment.Start, end))
             {
-                errors.Add(Err("Fixed assignment is outside the horizon.", assignment.MatchId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.FixedOutsideHorizon, "Fixed assignment is outside the horizon.", assignment.MatchId.ToString()));
             }
 
-            if (!resourceById.TryGetValue(assignment.ResourceId, out var resource))
-            {
-                errors.Add(Err("Fixed assignment resource is unknown.", assignment.ResourceId.ToString()));
-                continue;
-            }
-
+            // Existing resources are checked in TryValidateRequest, so the lookup cannot miss here.
+            var resource = resourceById[assignment.ResourceId];
             if (!FitsAvailability(resource.AvailabilityWindows, assignment.Start, end))
             {
-                errors.Add(Err("Fixed assignment is outside resource availability.", assignment.MatchId.ToString()));
+                errors.Add(Err(SchedulingErrorCodes.FixedOutsideAvailability, "Fixed assignment is outside resource availability.", assignment.MatchId.ToString()));
             }
         }
 
@@ -350,33 +342,30 @@ public static partial class ScheduleGenerator
         MinimumGapBetweenMatches? gap,
         IReadOnlyList<Precedence> precedences,
         IReadOnlyList<MinimumSeparation> separations,
-        Dictionary<MatchId, MatchId> sameStartParent,
         List<SchedulingValidationError> errors)
     {
         var occupations = fixedAssignments.ToDictionary(
             a => a.MatchId,
             a => new Occupation(a.ResourceId, a.Start, a.Start + matchById[a.MatchId].Duration.AsTimeSpan()));
 
-        foreach (var group in occupations.Values.GroupBy(o => o.ResourceId))
+        foreach (var group in occupations.GroupBy(o => o.Value.ResourceId))
         {
-            var ordered = group.OrderBy(o => o.Start).ToArray();
+            var ordered = group.OrderBy(o => o.Value.Start).ToArray();
             for (var i = 0; i < ordered.Length; i++)
             {
                 for (var j = i + 1; j < ordered.Length; j++)
                 {
-                    if (Overlaps(ordered[i].Start, ordered[i].End, ordered[j].Start, ordered[j].End))
+                    var first = ordered[i].Value;
+                    var second = ordered[j].Value;
+                    string[] subjects = [ordered[i].Key.ToString(), ordered[j].Key.ToString()];
+                    if (Overlaps(first.Start, first.End, second.Start, second.End))
                     {
-                        errors.Add(Err("Fixed assignments overlap on the same resource."));
+                        errors.Add(Err(SchedulingErrorCodes.FixedOverlap, "Fixed assignments overlap on the same resource.", subjects));
                     }
                     else if (gap is not null
-                             && !RespectsSeparation(
-                                 ordered[i].Start,
-                                 ordered[i].End,
-                                 ordered[j].Start,
-                                 ordered[j].End,
-                                 gap.AsTimeSpan()))
+                             && !RespectsSeparation(first.Start, first.End, second.Start, second.End, gap.AsTimeSpan()))
                     {
-                        errors.Add(Err("Fixed assignments violate minimum gap on the same resource."));
+                        errors.Add(Err(SchedulingErrorCodes.FixedMinimumGap, "Fixed assignments violate minimum gap on the same resource.", subjects));
                     }
                 }
             }
@@ -389,6 +378,7 @@ public static partial class ScheduleGenerator
                 && succ.Start < pred.End + precedence.MinimumDelay)
             {
                 errors.Add(Err(
+                    SchedulingErrorCodes.FixedPrecedenceViolation,
                     "Fixed assignments violate precedence.",
                     precedence.PredecessorMatchId.ToString(),
                     precedence.SuccessorMatchId.ToString()));
@@ -402,23 +392,10 @@ public static partial class ScheduleGenerator
                 && !RespectsSeparation(a.Start, a.End, b.Start, b.End, separation.AsTimeSpan()))
             {
                 errors.Add(Err(
+                    SchedulingErrorCodes.FixedSeparationViolation,
                     "Fixed assignments violate minimum separation.",
                     separation.MatchA.ToString(),
                     separation.MatchB.ToString()));
-            }
-        }
-
-        var startsByRoot = new Dictionary<MatchId, DateTimeOffset>();
-        foreach (var assignment in fixedAssignments)
-        {
-            var root = FindRoot(sameStartParent, assignment.MatchId);
-            if (startsByRoot.TryGetValue(root, out var start) && start != assignment.Start)
-            {
-                errors.Add(Err("Fixed SameStart starts conflict.", assignment.MatchId.ToString()));
-            }
-            else
-            {
-                startsByRoot[root] = assignment.Start;
             }
         }
 
@@ -444,7 +421,7 @@ public static partial class ScheduleGenerator
         return true;
     }
 
-    private static bool HasPrecedenceCycle(IReadOnlyList<Precedence> precedences)
+    private static bool TryFindPrecedenceCycle(IReadOnlyList<Precedence> precedences, out IReadOnlyList<MatchId> cycle)
     {
         var adjacency = new Dictionary<MatchId, List<MatchId>>();
         foreach (var precedence in precedences)
@@ -458,35 +435,57 @@ public static partial class ScheduleGenerator
             list.Add(precedence.SuccessorMatchId);
         }
 
+        var path = new List<MatchId>();
         var visiting = new HashSet<MatchId>();
         var visited = new HashSet<MatchId>();
-
-        return adjacency.Keys.Any(dfs);
-
-        bool dfs(MatchId node)
+        foreach (var root in adjacency.Keys)
         {
-            if (visiting.Contains(node))
+            var found = FindCycleFrom(root, adjacency, path, visiting, visited);
+            if (found is not null)
             {
+                cycle = found;
                 return true;
             }
+        }
 
-            if (!visited.Add(node))
-            {
-                return false;
-            }
+        cycle = [];
+        return false;
+    }
 
-            visiting.Add(node);
-            if (adjacency.TryGetValue(node, out var next))
+    private static MatchId[]? FindCycleFrom(
+        MatchId node,
+        Dictionary<MatchId, List<MatchId>> adjacency,
+        List<MatchId> path,
+        HashSet<MatchId> visiting,
+        HashSet<MatchId> visited)
+    {
+        if (visiting.Contains(node))
+        {
+            return [.. path.Skip(path.IndexOf(node))];
+        }
+
+        if (!visited.Add(node))
+        {
+            return null;
+        }
+
+        visiting.Add(node);
+        path.Add(node);
+        if (adjacency.TryGetValue(node, out var next))
+        {
+            foreach (var successor in next)
             {
-                if (next.Any(dfs))
+                var found = FindCycleFrom(successor, adjacency, path, visiting, visited);
+                if (found is not null)
                 {
-                    return true;
+                    return found;
                 }
             }
-
-            visiting.Remove(node);
-            return false;
         }
+
+        path.RemoveAt(path.Count - 1);
+        visiting.Remove(node);
+        return null;
     }
 
     private static Dictionary<MatchId, MatchId> BuildSameStartParents(
@@ -561,8 +560,12 @@ public static partial class ScheduleGenerator
         return [.. map.Select(pair => new MinimumSeparation(pair.Key.Item1, pair.Key.Item2, pair.Value))];
     }
 
-    private static SchedulingValidationError Err(string message, params string[] subjects) =>
-        new(SchedulingErrorCodes.InvalidRequest, message, subjects);
+    private static SchedulingValidationError Err(string code, string message, params string[] subjects) =>
+        new(code, message, subjects);
+
+    private static string[] DuplicateIds<T>(IEnumerable<T> ids)
+        where T : notnull =>
+        ids.GroupBy(id => id).Where(g => g.Count() > 1).Select(g => g.Key.ToString() ?? string.Empty).ToArray();
 
     /// <summary>
     /// Whether two targets share the same scheduling domain inputs for interchangeability grouping.
