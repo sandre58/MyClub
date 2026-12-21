@@ -20,18 +20,22 @@ export function GroupMiniSchematicCard({ name, capacity }: Props) {
           {capacity}
         </span>
       </header>
-      <div
-        className="structure-group-mini-card__slots"
-        aria-hidden={capacity <= 0 ? true : undefined}
-      >
-        {Array.from({ length: visibleSlots }, (_, index) => (
-          <span key={index} className="structure-group-mini-card__slot" />
-        ))}
-        {overflow > 0 ? (
-          <span className="structure-group-mini-card__overflow ds-num">
-            {t('structure.groupMiniSchematicOverflow', { count: overflow })}
-          </span>
-        ) : null}
+      <div className="structure-group-mini-card__body">
+        <div
+          className="structure-group-mini-card__slots"
+          aria-hidden={capacity <= 0 ? true : undefined}
+        >
+          {Array.from({ length: visibleSlots }, (_, index) => (
+            <span key={index} className="structure-group-mini-card__slot" />
+          ))}
+        </div>
+        <div className="structure-group-mini-card__footer">
+          {overflow > 0 ? (
+            <span className="structure-group-mini-card__overflow ds-num">
+              {t('structure.groupMiniSchematicOverflow', { count: overflow })}
+            </span>
+          ) : null}
+        </div>
       </div>
     </article>
   );
