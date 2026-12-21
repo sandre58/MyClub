@@ -47,6 +47,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             "groups-draw-pending",
             "groups-manual-placement",
             "groups-heterogeneous",
+            "groups-heterogeneous-draft",
+            "groups-heterogeneous-to-ko",
             "groups-to-ko-mid",
             "qual-auto-place-mid",
             "qual-hybrid-auto-draw-mid",
@@ -93,7 +95,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         catalog.All.Select(s => s.Id).OrderBy(id => id, StringComparer.Ordinal)
             .Should().Equal(expectedIds.OrderBy(id => id, StringComparer.Ordinal));
-        catalog.All.Should().HaveCount(57);
+        catalog.All.Should().HaveCount(59);
 
         foreach (var id in progressiveIds)
         {
@@ -347,6 +349,104 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var attention = await executor.GetNeedsAttentionAsync(summary.Id);
         attention.Items.Should().NotContain(item =>
             item.Source == CompetitionFlowAnalyzer.PopulationShortfall);
+    }
+
+    [Fact]
+    public async Task Groups_heterogeneous_draft_group_draw_generates_end_to_endAsync()
+    {
+        await fixture.ResetAndRunAsync([SeedSpec.Parse("groups-heterogeneous-draft")]);
+
+        StageId stageId;
+        using (var readScope = fixture.Services.CreateScope())
+        {
+            var readExecutor = readScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            var competitions = readScope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+            var summary = (await competitions.ListAsync()).Should().ContainSingle().Subject;
+            var structure = await readExecutor.GetStructureViewAsync(summary.Id);
+            stageId = new StageId(structure.Stages.Should().ContainSingle().Subject.StageId);
+        }
+
+        DrawSummaryDto created;
+        using (var createScope = fixture.Services.CreateScope())
+        {
+            var executor = createScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            created = await executor.CreateDrawAsync(stageId, DrawResolutionKind.Group);
+        }
+
+        var drawId = new DrawId(created.DrawId);
+        using (var configureScope = fixture.Services.CreateScope())
+        {
+            var executor = configureScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            await executor.ConfigureDrawInputsAsync(stageId, drawId);
+        }
+
+        DrawGenerationDto generated;
+        using (var generateScope = fixture.Services.CreateScope())
+        {
+            var executor = generateScope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+            generated = await executor.GenerateDrawAsync(stageId, drawId);
+        }
+
+        generated.IsResolved.Should().BeTrue();
+        generated.IsNoSolution.Should().BeFalse();
+        generated.ResolutionState.Should().Be(DrawResolutionState.Resolved);
+    }
+
+    [Fact]
+    public async Task Groups_heterogeneous_draft_and_to_ko_scenariosAsync()
+    {
+        await fixture.ResetAndRunAsync(
+        [
+            SeedSpec.Parse("groups-heterogeneous-draft"),
+            SeedSpec.Parse("groups-heterogeneous-to-ko")
+        ]);
+
+        using var scope = fixture.Services.CreateScope();
+        var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
+        var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
+        var executor = scope.ServiceProvider.GetRequiredService<UseCaseExecutor>();
+        var list = await competitions.ListAsync();
+        list.Should().HaveCount(2);
+
+        var draftSummary = list.Single(c => c.Name.Value.Contains("pré-tirage", StringComparison.Ordinal));
+        draftSummary.Status.Should().Be(CompetitionStatus.Draft);
+        var draftStructure = await executor.GetStructureViewAsync(draftSummary.Id);
+        var draftHub = draftStructure.Stages.Should().ContainSingle().Subject;
+        draftHub.Status.Should().Be(StageStatus.Draft);
+        draftHub.CompositionEntryCount.Should().Be(13);
+        draftHub.GroupCapacities.Should().Equal(6, 4, 3);
+        draftHub.HasHeterogeneousGroupCapacities.Should().BeTrue();
+        draftHub.NumberOfPots.Should().Be(6);
+        draftStructure.Participants.ActiveCount.Should().Be(13);
+
+        var draftStage = await stages.GetByIdForUpdateAsync(new StageId(draftHub.StageId));
+        draftStage.Should().NotBeNull();
+        draftStage.Groups.Should().OnlyContain(group => group.EntryIds.Count == 0);
+        draftStage.Regulation.DrawRules!.PotRules!.NumberOfPots.Should().Be(6);
+        draftStage.Regulation.DrawRules.Constraints.Should().BeEmpty();
+
+        var koSummary = list.Single(c => c.Name.Value.Contains("KO 8", StringComparison.Ordinal));
+        koSummary.Status.Should().Be(CompetitionStatus.Running);
+        var koStructure = await executor.GetStructureViewAsync(koSummary.Id);
+        var groupsHub = koStructure.Stages.Single(stage => stage.Name.Contains("groupes", StringComparison.OrdinalIgnoreCase));
+        var knockoutHub = koStructure.Stages.Single(stage => stage.Name.Contains("élimination", StringComparison.OrdinalIgnoreCase));
+        groupsHub.GroupCapacities.Should().Equal(4, 4, 5);
+        groupsHub.HasHeterogeneousGroupCapacities.Should().BeTrue();
+        groupsHub.Status.Should().Be(StageStatus.Running);
+        groupsHub.MatchdayCount.Should().Be(5);
+        knockoutHub.Status.Should().Be(StageStatus.Draft);
+        knockoutHub.CompositionEntryCount.Should().Be(0);
+
+        var groupsStage = await stages.GetByIdForUpdateAsync(new StageId(groupsHub.StageId));
+        groupsStage!.Matchdays.Should().HaveCount(5);
+        var groupMatches = await matches.ListByStageForUpdateAsync(groupsStage.Id);
+        groupMatches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
+        groupsStage.Regulation.QualificationRules.Should().NotBeNull();
+        groupsStage.Regulation.QualificationRules!.Paths.Should().HaveCount(8);
+        groupsStage.Regulation.QualificationRules.Paths.Should().Contain(path =>
+            path.Source.Scope == RankingScope.AcrossGroups && path.Source.AcrossGroupsPosition == 3);
+        groupsHub.HasQualificationRules.Should().BeTrue();
     }
 
     [Fact]

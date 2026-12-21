@@ -793,6 +793,113 @@
   line-height: var(--leading-normal);
 }
 
+.structure-groups-customize__body {
+  gap: var(--space-12);
+}
+
+.structure-groups-customize__inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-16);
+}
+
+@media (min-width: 28rem) {
+  .structure-groups-customize__inputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.structure-groups-customize__alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.structure-groups-customize__alert p {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.structure-groups-customize__ratio {
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+}
+
+.structure-groups-preview {
+  margin: 0;
+}
+
+.structure-groups-preview__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+
+@media (min-width: 28rem) {
+  .structure-groups-preview__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.structure-group-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100%;
+  padding: var(--space-4) var(--space-8);
+  border: var(--border-width) solid var(--color-brand-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+
+.structure-group-mini-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 1.25rem;
+}
+
+.structure-group-mini-card__name {
+  color: var(--color-text-primary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+}
+
+.structure-group-mini-card__capacity {
+  color: var(--color-text-primary);
+  font-size: var(--text-label);
+  font-weight: var(--font-weight-semibold);
+}
+
+.structure-group-mini-card__slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 0.5rem;
+}
+
+.structure-group-mini-card__slot {
+  flex: 1 1 0.4rem;
+  min-width: 0.35rem;
+  max-width: 1.25rem;
+  height: 0.375rem;
+  border-radius: var(--radius-control);
+  border: var(--border-width) solid var(--color-brand-border);
+  background: var(--color-surface-translucent);
+}
+
+.structure-group-mini-card__overflow {
+  flex: 0 0 auto;
+  color: var(--color-text-secondary);
+  font-size: var(--text-meta);
+  font-weight: var(--font-weight-semibold);
+}
+
 .structure-add-phase__bracket-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

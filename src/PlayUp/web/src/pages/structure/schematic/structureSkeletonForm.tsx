@@ -8,17 +8,21 @@ import {
   isValidCupTreeShape,
 } from './cupTreeShapeHelpers';
 import {
-  hasHeterogeneousGroupCapacities,
-  resizeGroupCapacities,
+  balancedGroupCapacities,
+  capacitiesMatchBalancedDistribution,
+  clampGroupCount,
+  defaultGroupInputTeamCount,
+  resizeManualGroupCapacities,
   resolveGroupCapacities,
+  sumGroupCapacities,
   uniformGroupCapacity,
 } from '../composition/groupCapacities';
 
 export type SkeletonFormState = {
   format: StructureFormatKind;
+  groupInputTeamCount: number;
   groupCount: number;
-  participantsPerGroup: number;
-  heterogeneousGroupSizes: boolean;
+  customizeGroupDistribution: boolean;
   groupCapacities: number[];
   bracketSize: number;
   swissRoundCount: number;
@@ -29,26 +33,53 @@ export type SkeletonFormState = {
   thirdPlace: boolean;
 };
 
-function capacitiesFromStage(stage: StructureStageHubSummary): {
+function groupsFromStage(stage: StructureStageHubSummary): {
+  groupInputTeamCount: number;
   groupCount: number;
-  participantsPerGroup: number;
-  heterogeneousGroupSizes: boolean;
+  customizeGroupDistribution: boolean;
   groupCapacities: number[];
 } {
   const capacities = resolveGroupCapacities(stage);
   const groupCount = Math.max(2, capacities?.length || stage.groupCount || 2);
   const uniform = uniformGroupCapacity(capacities);
-  const participantsPerGroup = Math.max(2, uniform ?? capacities?.[0] ?? 2);
-  const heterogeneous = hasHeterogeneousGroupCapacities(stage);
+  const fallbackPerGroup = Math.max(2, uniform ?? capacities?.[0] ?? 2);
+  const resolvedCapacities =
+    capacities ?? Array.from({ length: groupCount }, () => fallbackPerGroup);
+  const groupInputTeamCount =
+    sumGroupCapacities(resolvedCapacities) ?? groupCount * fallbackPerGroup;
+  const customizeGroupDistribution = !capacitiesMatchBalancedDistribution(
+    resolvedCapacities,
+    groupInputTeamCount,
+  );
   return {
+    groupInputTeamCount,
     groupCount,
-    participantsPerGroup,
-    heterogeneousGroupSizes: heterogeneous,
-    groupCapacities: resizeGroupCapacities(
-      groupCount,
-      capacities ?? [],
-      participantsPerGroup,
-    ),
+    customizeGroupDistribution,
+    groupCapacities: [...resolvedCapacities],
+  };
+}
+
+export function defaultGroupsSkeletonFields(
+  maximumTeams?: number | null,
+): Pick<
+  SkeletonFormState,
+  | 'groupInputTeamCount'
+  | 'groupCount'
+  | 'customizeGroupDistribution'
+  | 'groupCapacities'
+> {
+  const groupInputTeamCount = defaultGroupInputTeamCount(maximumTeams);
+  const groupCount = 2;
+  const customizeGroupDistribution = false;
+  const groupCapacities = balancedGroupCapacities(
+    groupInputTeamCount,
+    groupCount,
+  ) ?? [4, 4];
+  return {
+    groupInputTeamCount,
+    groupCount,
+    customizeGroupDistribution,
+    groupCapacities,
   };
 }
 
@@ -59,7 +90,8 @@ export function skeletonFromStage(
 ): SkeletonFormState {
   const kind = (stage.formatKind ?? 'Championship') as StructureFormatKind;
   const bracketSize = Math.max(2, stage.slotCount || 4);
-  const groups = capacitiesFromStage(stage);
+  const groups =
+    kind === 'Groups' ? groupsFromStage(stage) : defaultGroupsSkeletonFields();
   const base: SkeletonFormState = {
     ...defaultSkeletonForm(kind),
     ...groups,
@@ -98,14 +130,13 @@ export function skeletonFromStage(
 
 export function defaultSkeletonForm(
   format: StructureFormatKind = 'Championship',
+  maximumTeams?: number | null,
 ): SkeletonFormState {
   const firstRoundConfrontations = 8;
+  const groups = defaultGroupsSkeletonFields(maximumTeams);
   return {
     format,
-    groupCount: 2,
-    participantsPerGroup: 2,
-    heterogeneousGroupSizes: false,
-    groupCapacities: [2, 2],
+    ...groups,
     bracketSize: 4,
     swissRoundCount: 3,
     swissTeamCount: 8,
@@ -121,15 +152,18 @@ export function isPowerOfTwo(value: number): boolean {
 }
 
 export function skeletonGroupCapacities(state: SkeletonFormState): number[] {
-  if (state.heterogeneousGroupSizes) {
-    return resizeGroupCapacities(
-      state.groupCount,
-      state.groupCapacities,
-      state.participantsPerGroup,
+  if (state.format !== 'Groups') {
+    return [];
+  }
+  if (!state.customizeGroupDistribution) {
+    return (
+      balancedGroupCapacities(state.groupInputTeamCount, state.groupCount) ?? []
     );
   }
-  return Array.from({ length: Math.max(2, state.groupCount) }, () =>
-    Math.max(2, state.participantsPerGroup),
+  return resizeManualGroupCapacities(
+    state.groupCount,
+    state.groupCapacities,
+    state.groupInputTeamCount,
   );
 }
 
@@ -150,13 +184,13 @@ export function skeletonPayload(state: SkeletonFormState) {
         };
 
   const groups = state.format === 'Groups';
-  const heterogeneous = groups && state.heterogeneousGroupSizes;
+  const capacities = groups ? skeletonGroupCapacities(state) : [];
+  const uniform = groups ? uniformGroupCapacity(capacities) : null;
 
   return {
     groupCount: groups ? state.groupCount : null,
-    participantsPerGroup:
-      groups && !heterogeneous ? state.participantsPerGroup : null,
-    groupCapacities: heterogeneous ? skeletonGroupCapacities(state) : null,
+    participantsPerGroup: groups && uniform != null ? uniform : null,
+    groupCapacities: groups && uniform == null ? capacities : null,
     ...cupTree,
     swissRoundCount: state.format === 'Swiss' ? state.swissRoundCount : null,
     swissTeamCount: state.format === 'Swiss' ? state.swissTeamCount : null,
@@ -171,18 +205,25 @@ export function skeletonStepValid(state: SkeletonFormState): boolean {
   switch (state.format) {
     case 'Championship':
       return true;
-    case 'Groups':
+    case 'Groups': {
       if (state.groupCount < 2) {
         return false;
       }
-      if (state.heterogeneousGroupSizes) {
-        const capacities = skeletonGroupCapacities(state);
-        return (
-          capacities.length === state.groupCount &&
-          capacities.every((capacity) => capacity >= 2)
-        );
+      const capacities = skeletonGroupCapacities(state);
+      if (
+        capacities.length !== state.groupCount ||
+        capacities.some((capacity) => capacity < 2)
+      ) {
+        return false;
       }
-      return state.participantsPerGroup >= 2;
+      if (state.customizeGroupDistribution) {
+        return sumGroupCapacities(capacities) === state.groupInputTeamCount;
+      }
+      return (
+        balancedGroupCapacities(state.groupInputTeamCount, state.groupCount) !=
+        null
+      );
+    }
     case 'Cup':
       return isValidCupTreeShape(
         state.firstRoundConfrontations,
@@ -203,4 +244,129 @@ export function skeletonCapacitiesEqual(
   const a = skeletonGroupCapacities(left);
   const b = skeletonGroupCapacities(right);
   return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+export function skeletonGroupsConfigEqual(
+  left: SkeletonFormState,
+  right: SkeletonFormState,
+): boolean {
+  return (
+    left.groupInputTeamCount === right.groupInputTeamCount &&
+    left.groupCount === right.groupCount &&
+    skeletonCapacitiesEqual(left, right)
+  );
+}
+
+export function applyGroupInputTeamCount(
+  state: SkeletonFormState,
+  teamCount: number,
+): SkeletonFormState {
+  const groupInputTeamCount = Math.max(4, teamCount);
+  const groupCount = clampGroupCount(groupInputTeamCount, state.groupCount);
+  const next: SkeletonFormState = {
+    ...state,
+    groupInputTeamCount,
+    groupCount,
+  };
+  if (!state.customizeGroupDistribution) {
+    const balanced = balancedGroupCapacities(groupInputTeamCount, groupCount);
+    return {
+      ...next,
+      groupCapacities: balanced ?? next.groupCapacities,
+    };
+  }
+  return {
+    ...next,
+    groupCapacities: resizeManualGroupCapacities(
+      groupCount,
+      state.groupCapacities,
+      groupInputTeamCount,
+    ),
+  };
+}
+
+export function applyGroupCount(
+  state: SkeletonFormState,
+  groupCount: number,
+): SkeletonFormState {
+  const nextCount = clampGroupCount(state.groupInputTeamCount, groupCount ?? 2);
+  const next: SkeletonFormState = { ...state, groupCount: nextCount };
+  if (!state.customizeGroupDistribution) {
+    const balanced = balancedGroupCapacities(
+      state.groupInputTeamCount,
+      nextCount,
+    );
+    return {
+      ...next,
+      groupCapacities: balanced ?? next.groupCapacities,
+    };
+  }
+  return {
+    ...next,
+    groupCapacities: resizeManualGroupCapacities(
+      nextCount,
+      state.groupCapacities,
+      state.groupInputTeamCount,
+    ),
+  };
+}
+
+export function applyCustomizeGroupDistribution(
+  state: SkeletonFormState,
+  customizeGroupDistribution: boolean,
+): SkeletonFormState {
+  if (!customizeGroupDistribution) {
+    const balanced = balancedGroupCapacities(
+      state.groupInputTeamCount,
+      state.groupCount,
+    );
+    return {
+      ...state,
+      customizeGroupDistribution: false,
+      groupCapacities: balanced ?? state.groupCapacities,
+    };
+  }
+  const balanced =
+    balancedGroupCapacities(state.groupInputTeamCount, state.groupCount) ??
+    skeletonGroupCapacities(state);
+  return {
+    ...state,
+    customizeGroupDistribution: true,
+    groupCapacities: [...balanced],
+  };
+}
+
+export function applyManualGroupCapacity(
+  state: SkeletonFormState,
+  index: number,
+  capacity: number,
+): SkeletonFormState {
+  const next = resizeManualGroupCapacities(
+    state.groupCount,
+    state.groupCapacities,
+    state.groupInputTeamCount,
+  );
+  next[index] = Math.max(2, capacity);
+  return {
+    ...state,
+    customizeGroupDistribution: true,
+    groupCapacities: next,
+  };
+}
+
+export function applyAutomaticGroupDistribution(
+  state: SkeletonFormState,
+): SkeletonFormState {
+  const balanced = balancedGroupCapacities(
+    state.groupInputTeamCount,
+    state.groupCount,
+  );
+  if (!balanced) {
+    return state;
+  }
+  return {
+    ...state,
+    customizeGroupDistribution: true,
+    groupCapacities: [...balanced],
+  };
 }
