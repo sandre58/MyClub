@@ -47,6 +47,7 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         proposal.IsNoSolution.Should().BeTrue();
         proposal.IsSuccess.Should().BeFalse();
         proposal.Assignments.Should().BeEmpty();
+        proposal.Errors.Should().BeEmpty();
     }
 
     [IntegrationFact]
@@ -71,6 +72,42 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         proposal.Outcome.Should().Be(SchedulingOutcome.Success);
         proposal.IsSuccess.Should().BeTrue();
         proposal.Assignments.Should().HaveCount(6);
+        proposal.Errors.Should().BeEmpty();
+    }
+
+    [IntegrationFact]
+    public async Task Invalid_generator_request_returns_validation_errorsAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+        var resourceId = Guid.CreateVersion7();
+
+        // Passes Application checks, but the generator rejects duplicate resource contexts.
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [resourceId, resourceId],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var proposal = await ReadScheduleProposalAsync(
+            response,
+            "\"errors\":[{\"code\":\"Scheduling.InvalidRequest\",\"message\":");
+        proposal.Outcome.Should().Be(SchedulingOutcome.InvalidRequest);
+        proposal.IsInvalidRequest.Should().BeTrue();
+        proposal.Assignments.Should().BeEmpty();
+        proposal.Errors.Should().NotBeEmpty();
+        proposal.Errors.Should().AllSatisfy(error =>
+        {
+            error.Code.Should().Be(SchedulingErrorCodes.InvalidRequest);
+            error.Message.Should().NotBeNullOrWhiteSpace();
+            error.Subjects.Should().NotBeNull();
+        });
     }
 
     [IntegrationFact]
