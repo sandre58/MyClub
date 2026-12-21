@@ -4,13 +4,12 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Progression;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -36,19 +35,7 @@ internal static class CupTreeReadSupport
     internal static IReadOnlyList<Round> RoundsInFormOrder(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.CupShape is null || stage.Rounds.Count == 0)
-        {
-            return stage.Rounds;
-        }
-
-        return
-        [
-            .. stage.Rounds
-                .OrderBy(round => round.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber
-                    ? int.MaxValue
-                    : round.CupTreeRoundNumber ?? int.MaxValue)
-                .ThenBy(round => round.Name, StringComparer.Ordinal)
-        ];
+        return stage.CupShape is null || stage.Rounds.Count == 0 ? stage.Rounds : [.. stage.Rounds.OrderBy(round => round.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber ? int.MaxValue : round.CupTreeRoundNumber ?? int.MaxValue).ThenBy(round => round.Name, StringComparer.Ordinal)];
     }
 
     internal static int RoundDisplayOrder(Stage stage, Round round)
@@ -86,29 +73,17 @@ internal static class CupTreeReadSupport
         {
             var cupTreeRoundNumber = round.CupTreeRoundNumber ?? 0;
             var pairsInRound = stage.BracketPairs
-                .Where(pair => PairBelongsToCupRound(stage, pair, cupTreeRoundNumber))
+                .Where(pair => PairBelongsToCupRound(pair, cupTreeRoundNumber))
                 .ToArray();
-            var eligible = 0;
             var pendingProgressionFixtures = new List<Guid>();
             var scope = new CupCreatableRoundRead.Scope(cupTreeRoundNumber, pairsInRound);
-            foreach (var pair in pairsInRound)
-            {
-                var evaluation = CupPairEvaluation.Evaluate(
-                    new CupPairEvaluationInput(
-                        competition,
-                        stage,
-                        pair,
-                        competitionStages,
-                        matchSummariesByStage,
-                        mutable));
-                if (evaluation.EligibleForMaterialize
-                    && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext))
-                {
-                    eligible++;
-                }
-            }
+            var eligible = (from pair in pairsInRound let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable)) where evaluation.EligibleForMaterialize && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) select pair).Count();
 
-            CollectPendingFormProgressionFixtureIds(stage, pairsInRound, matchSummariesByStage, pendingProgressionFixtures);
+            CollectPendingFormProgressionFixtureIds(
+                stage,
+                pairsInRound,
+                matchSummariesByStage,
+                pendingProgressionFixtures);
 
             var tie = Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
             list.Add(
@@ -118,7 +93,7 @@ internal static class CupTreeReadSupport
                     round.Name,
                     MapTieFormat(tie),
                     eligible,
-                    MaterializeCommandEnabled: mutable && eligible > 0,
+                    mutable && eligible > 0,
                     CupCreatableRoundRead.CountCapacityMatchSlots(stage, scope),
                     CupCreatableRoundRead.CountMaterializedMatchSlots(stage, scope),
                     pendingProgressionFixtures.Count == 0 ? null : pendingProgressionFixtures));
@@ -141,7 +116,7 @@ internal static class CupTreeReadSupport
                 round.Id.Value,
                 round.Name,
                 index,
-                InheritsDefaultTieFormat: round.TieFormat is null);
+                round.TieFormat is null);
             if (current is not null && SameTieSignature(current, tie))
             {
                 current = current with { Rounds = [.. current.Rounds, roundRef] };
@@ -153,9 +128,9 @@ internal static class CupTreeReadSupport
                 [roundRef],
                 tie.NumberOfLegs,
                 tie.AggregateScoring,
-                HasAwayGoalsRule: tie.AwayGoalsRule is not null,
-                HasTieExtraTime: tie.ExtraTimeRule is not null,
-                HasTiePenaltyShootout: tie.PenaltyShootoutRule is not null);
+                tie.AwayGoalsRule is not null,
+                tie.ExtraTimeRule is not null,
+                tie.PenaltyShootoutRule is not null);
             segments.Add(current);
         }
 
@@ -198,7 +173,8 @@ internal static class CupTreeReadSupport
 
         var fallbackPair = stage.BracketPairs.FirstOrDefault(candidate =>
             string.Equals(candidate.PairKey, path.SourcePairKey, StringComparison.Ordinal));
-        if (stage.CupShape is not null && fallbackPair is not null)
+        if (stage.CupShape is null || fallbackPair is null)
+            return stage.Rounds.Count > 0 ? RoundsInFormOrder(stage)[^1].Id.Value : Guid.Empty;
         {
             var round = CupBracketRoundMapping.ResolveRoundOwningPair(
                 stage.Rounds,
@@ -223,19 +199,10 @@ internal static class CupTreeReadSupport
 
         var pair = stage.BracketPairs.FirstOrDefault(candidate =>
             string.Equals(candidate.PairKey, path.SourcePairKey, StringComparison.Ordinal));
-        if (pair is { IsThirdPlace: true })
-        {
-            return false;
-        }
-
-        if (path.Outcome == ProgressionOutcome.Winner
-            && pair is not null
-            && pair.RoundNumber != stage.CupShape.RoundCount)
-        {
-            return false;
-        }
-
-        return pair is null || !pair.IsThirdPlace;
+        return pair is not { IsThirdPlace: true }
+            && ((path.Outcome != ProgressionOutcome.Winner
+                 || pair is null
+                 || pair.RoundNumber == stage.CupShape.RoundCount) && (pair?.IsThirdPlace != true));
     }
 
     internal static void CollectCupFormFeedAttentions(
@@ -282,7 +249,6 @@ internal static class CupTreeReadSupport
                     stage,
                     sourcePair.PairKey,
                     outcome,
-                    downstream,
                     downstream.SlotAKey,
                     downstream.SlotAFeed,
                     fixture,
@@ -291,7 +257,6 @@ internal static class CupTreeReadSupport
                     stage,
                     sourcePair.PairKey,
                     outcome,
-                    downstream,
                     downstream.SlotBKey,
                     downstream.SlotBFeed,
                     fixture,
@@ -317,19 +282,18 @@ internal static class CupTreeReadSupport
         return wires;
     }
 
-    internal static SchematicFeedOriginDto? MapCupFormFeedOrigin(
+    internal static SchematicFeedOriginDto MapCupFormFeedOrigin(
         Stage stage,
         string slotKey,
-        BracketPairSlotFeed feed,
-        IReadOnlyList<Stage> competitionStages)
+        BracketPairSlotFeed feed)
     {
         var sourcePair = stage.BracketPairs.FirstOrDefault(pair =>
             string.Equals(pair.PairKey, feed.SourcePairKey, StringComparison.Ordinal));
         var fixture = sourcePair is null ? null : stage.FindFixtureByBracketPairKey(sourcePair.PairKey);
         return new SchematicFeedOriginDto(
             FeedKind.Progression,
-            SourceStageId: stage.Id.Value,
-            SourceStageName: stage.Name.Value,
+            stage.Id.Value,
+            stage.Name.Value,
             SourcePairKey: feed.SourcePairKey,
             SourceFixtureNumber: fixture is null ? null : FindFixtureNumber(stage, fixture.Id),
             Outcome: feed.Outcome,
@@ -394,7 +358,6 @@ internal static class CupTreeReadSupport
         Stage stage,
         string normalizedSourcePairKey,
         FixtureOutcome outcome,
-        BracketPair downstream,
         string slotKey,
         BracketPairSlotFeed? feed,
         Fixture sourceFixture,
@@ -433,6 +396,7 @@ internal static class CupTreeReadSupport
         }
     }
 
+    [SuppressMessage("ReSharper", "LoopCanBeConvertedToQuery", Justification = "Cannot be converted")]
     private static void CollectPendingFormProgressionFixtureIds(
         Stage stage,
         IReadOnlyList<BracketPair> pairsInRound,
@@ -529,34 +493,12 @@ internal static class CupTreeReadSupport
         return slot?.EntryId is null || !slot.EntryId.Equals(expected);
     }
 
-    private static bool PairBelongsToCupRound(Stage stage, BracketPair pair, int cupTreeRoundNumber)
-    {
-        if (pair.IsThirdPlace)
-        {
-            return cupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber;
-        }
+    private static bool PairBelongsToCupRound(BracketPair pair, int cupTreeRoundNumber) =>
+        pair.IsThirdPlace
+            ? cupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber
+            : pair.RoundNumber == cupTreeRoundNumber;
 
-        return pair.RoundNumber == cupTreeRoundNumber;
-    }
-
-    private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches)
-    {
-        if (fixture.MatchIds.Count == 0)
-        {
-            return false;
-        }
-
-        foreach (var matchId in fixture.MatchIds)
-        {
-            var match = matches.FirstOrDefault(candidate => candidate.Id.Equals(matchId));
-            if (match is null || match.Status != MatchStatus.Finished)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    private static bool AllLegsFinished(Fixture fixture, IReadOnlyList<MatchAttentionSlice> matches) => fixture.MatchIds.Count != 0 && fixture.MatchIds.Select(matchId => matches.FirstOrDefault(candidate => candidate.Id.Equals(matchId))).All(match => match is not null && match.Status == MatchStatus.Finished);
 
     private static StructureTieFormatSummaryDto MapTieFormat(TieFormat tie) =>
         new(
@@ -569,9 +511,9 @@ internal static class CupTreeReadSupport
     private static bool SameTieSignature(StructureConfrontationSegmentDto segment, TieFormat tie) =>
         segment.NumberOfLegs == tie.NumberOfLegs
         && segment.AggregateScoring == tie.AggregateScoring
-        && segment.HasAwayGoalsRule == (tie.AwayGoalsRule is not null)
-        && segment.HasTieExtraTime == (tie.ExtraTimeRule is not null)
-        && segment.HasTiePenaltyShootout == (tie.PenaltyShootoutRule is not null);
+        && segment.HasAwayGoalsRule == tie.AwayGoalsRule is not null
+        && segment.HasTieExtraTime == tie.ExtraTimeRule is not null
+        && segment.HasTiePenaltyShootout == tie.PenaltyShootoutRule is not null;
 
     private static int? FindFixtureNumber(Stage stage, FixtureId fixtureId)
     {

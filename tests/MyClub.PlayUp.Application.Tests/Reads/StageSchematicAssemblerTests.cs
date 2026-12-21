@@ -29,7 +29,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
 
@@ -50,7 +50,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.AddSlot("S3");
@@ -73,7 +73,7 @@ public sealed class StageSchematicAssemblerTests
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
@@ -108,7 +108,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("Demi-finales", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("Demi-finales", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF-1-A");
         stage.AddSlot("SF-1-B");
         stage.AddSlot("SF-2-A");
@@ -126,7 +126,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("Demi-finale", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("Demi-finale", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.AddSlot("SF2-A");
@@ -208,10 +208,10 @@ public sealed class StageSchematicAssemblerTests
 
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             dest.Id,
             destinationGroupIds: [destA.Id, destA.Id]);
         source.ReplaceQualificationRules(
@@ -302,7 +302,7 @@ public sealed class StageSchematicAssemblerTests
                 situation.Competition,
                 league,
                 stages,
-                expectedOccupancy: 0)
+                0)
             .Should()
             .BeNull();
 
@@ -321,7 +321,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var source = Stage.Create(competition.Id, new StageName("R32"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R32", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R32", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("S1");
         source.AddSlot("S2");
         source.AddSlot("S3");
@@ -335,7 +335,7 @@ public sealed class StageSchematicAssemblerTests
         source.AddFixture(source.Rounds[0].Id, _clock, "S3", "S4", "P2");
 
         var target = Stage.Create(competition.Id, new StageName("R16"), SampleRegulations.Standard(), _clock);
-        target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("R16-A");
         target.AddSlot("R16-B");
         source.ReplaceProgressionRules(
@@ -365,7 +365,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("A");
         stage.AddFixture(stage.Rounds[0].Id, _clock);
 
@@ -381,12 +381,12 @@ public sealed class StageSchematicAssemblerTests
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("R32"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R32", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R32", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         var row = new MatchSummaryRow(matchId, stage.Id, MatchStatus.Finished, alpha.Id, beta.Id, null);
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], [row]);
@@ -410,7 +410,7 @@ public sealed class StageSchematicAssemblerTests
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
@@ -444,7 +444,7 @@ public sealed class StageSchematicAssemblerTests
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("R32"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R32", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R32", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
@@ -477,7 +477,7 @@ public sealed class StageSchematicAssemblerTests
         var source = Stage.Create(competition.Id, new StageName("Poules"), SampleRegulations.Standard(), _clock);
         var group = source.AddGroup("A", _clock);
         var target = Stage.Create(competition.Id, new StageName("Barrages"), SampleRegulations.Standard(), _clock);
-        target.AddRound("BR", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        target.AddRound("BR", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("BR-1-A");
 
         source.ReplaceQualificationRules(
@@ -505,7 +505,7 @@ public sealed class StageSchematicAssemblerTests
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount: 5, teamCount: 2));
+        stage.SetSwissSettings(new SwissSettings(5, 2));
         stage.ReplaceAffectationAuthoring(
             [competition.Entries[0].Id, competition.Entries[1].Id],
             _clock);
@@ -529,7 +529,7 @@ public sealed class StageSchematicAssemblerTests
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: 4));
+        stage.SetSwissSettings(new SwissSettings(3, 4));
         stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
         stage.AssignEntryToSlot("S1", alpha.Id, [stage]);
         stage.AssignEntryToSlot("S2", beta.Id, [stage]);
@@ -548,7 +548,7 @@ public sealed class StageSchematicAssemblerTests
         var alpha = competition.AddEntry(TeamId.New(), "Alpha", _clock);
         var beta = competition.AddEntry(TeamId.New(), "Beta", _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: 4));
+        stage.SetSwissSettings(new SwissSettings(3, 4));
         stage.ReplaceAffectationAuthoring([alpha.Id, beta.Id], _clock);
         stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
 
@@ -569,12 +569,10 @@ public sealed class StageSchematicAssemblerTests
 
         foreach (var schematicCase in schematic.Cases)
         {
-            if (schematicCase.FormPosition.SlotKey is "S1" or "S2")
-            {
-                schematicCase.FeedOrigin.Should().NotBeNull();
-                schematicCase.FeedOrigin!.Kind.Should().Be(FeedKind.Draw);
-                schematicCase.FeedOrigin.DrawId.Should().Be(draw.Id.Value);
-            }
+            if (schematicCase.FormPosition.SlotKey is not ("S1" or "S2")) continue;
+            schematicCase.FeedOrigin.Should().NotBeNull();
+            schematicCase.FeedOrigin!.Kind.Should().Be(FeedKind.Draw);
+            schematicCase.FeedOrigin.DrawId.Should().Be(draw.Id.Value);
         }
 
         schematic.Cases.Single(c => c.FormPosition.SlotKey == "S3").FeedOrigin.Should().BeNull();
@@ -585,7 +583,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Swiss"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount: 1, teamCount: 21));
+        stage.SetSwissSettings(new SwissSettings(1, 21));
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
@@ -604,7 +602,7 @@ public sealed class StageSchematicAssemblerTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var source = Stage.Create(competition.Id, new StageName("R32"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R32", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R32", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("S1");
         source.AddSlot("S2");
         source.AddSlot("S3");
@@ -616,7 +614,7 @@ public sealed class StageSchematicAssemblerTests
         ]);
 
         var target = Stage.Create(competition.Id, new StageName("R16"), SampleRegulations.Standard(), _clock);
-        target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("R16-A");
         target.AddSlot("R16-B");
         source.ReplaceProgressionRules(
@@ -644,14 +642,14 @@ public sealed class StageSchematicAssemblerTests
         var home = competition.AddEntry(TeamId.New(), "FC Menton", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("QF1-A");
         source.AddSlot("QF1-B");
         source.ReplaceBracketPairs([new BracketPair("P1", "QF1-A", "QF1-B")]);
         competition.AddStage(source.Id, _clock);
 
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
@@ -663,7 +661,7 @@ public sealed class StageSchematicAssemblerTests
         var match = Match.Create(competition.Id, source.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [

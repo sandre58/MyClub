@@ -27,9 +27,9 @@ internal sealed class ProgressionPathJsonConverter : JsonConverter<ProgressionPa
             root.GetProperty("Outcome").GetRawText(),
             options);
         var destination = JsonSerializer.Deserialize<ProgressionDestination>(
-            root.GetProperty("Destination").GetRawText(),
-            options)
-            ?? throw new JsonException("ProgressionPath.Destination is required.");
+                              root.GetProperty("Destination").GetRawText(),
+                              options)
+                          ?? throw new JsonException("ProgressionPath.Destination is required.");
 
         return !root.TryGetProperty("SourcePairKey", out var pairElement) || pairElement.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(pairElement.GetString()) ? throw new JsonException("ProgressionPath requires SourcePairKey.") : new ProgressionPath(pairElement.GetString()!, outcome, destination);
     }

@@ -77,7 +77,7 @@ public sealed class StructureUseCaseTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
 
-        ReplaceRegulation.Execute(competition, stages: [], replacement, _clock);
+        ReplaceRegulation.Execute(competition, [], replacement, _clock);
 
         competition.Regulation.EntryRules.MinimumTeams.Should().Be(4);
         competition.Regulation.EntryRules.MaximumTeams.Should().Be(16);
@@ -96,7 +96,7 @@ public sealed class StructureUseCaseTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
 
-        ReplaceRegulation.Execute(competition, stages: [], replacement, _clock);
+        ReplaceRegulation.Execute(competition, [], replacement, _clock);
 
         competition.Regulation.EntryRules.MaximumTeams.Should().Be(3);
         competition.Entries.Should().HaveCount(3);
@@ -115,7 +115,7 @@ public sealed class StructureUseCaseTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
 
-        var act = () => ReplaceRegulation.Execute(competition, stages: [], replacement, _clock);
+        var act = () => ReplaceRegulation.Execute(competition, [], replacement, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.EntryMaxBelowOccupying);
@@ -129,8 +129,8 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var stage = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(16, 2, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(16, 2, false),
             _clock,
             []).Stage;
         var replacement = new Regulation(
@@ -138,7 +138,7 @@ public sealed class StructureUseCaseTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
 
-        var act = () => ReplaceRegulation.Execute(competition, stages: [stage], replacement, _clock);
+        var act = () => ReplaceRegulation.Execute(competition, [stage], replacement, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
@@ -150,8 +150,8 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var stage = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(16, 2, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(16, 2, false),
             _clock,
             []).Stage;
         var replacement = new Regulation(
@@ -159,7 +159,7 @@ public sealed class StructureUseCaseTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
 
-        ReplaceRegulation.Execute(competition, stages: [stage], replacement, _clock);
+        ReplaceRegulation.Execute(competition, [stage], replacement, _clock);
 
         competition.Regulation.EntryRules.MaximumTeams.Should().Be(32);
     }
@@ -209,7 +209,7 @@ public sealed class StructureUseCaseTests
     public void StructureSkeleton_Clear_removes_fixtures_before_bracket_pairs()
     {
         var competition = CreateCompetition.Execute("Cup-Clear", _clock);
-        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Cup(4), _clock, []);
+        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = result.Stage;
         var pair = stage.BracketPairs.First(p => p.PairKey == "P1");
         stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
@@ -234,7 +234,7 @@ public sealed class StructureUseCaseTests
     public void ConfigureStructure_swiss_sets_settings_without_matchdays()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var result = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Swiss(3, 4), _clock, []);
+        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
 
         result.Stage.IsSwiss.Should().BeTrue();
         result.Stage.SwissSettings!.RoundCount.Should().Be(3);
@@ -413,7 +413,8 @@ public sealed class StructureUseCaseTests
         AddEntry.Execute(championshipCompetition, "A", _clock);
         AddEntry.Execute(championshipCompetition, "B", _clock);
         AddEntry.Execute(championshipCompetition, "C", _clock);
-        var championship = ConfigureStructure.Execute(championshipCompetition, null, StructureIntent.Championship(), _clock, []);
+        var championship =
+            ConfigureStructure.Execute(championshipCompetition, null, StructureIntent.Championship(), _clock, []);
         var championshipHub = StructureViewAssembler
             .Assemble(championshipCompetition, [championship.Stage])
             .Stages.Single();
@@ -603,7 +604,8 @@ public sealed class StructureUseCaseTests
         public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
+        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
@@ -634,14 +636,16 @@ public sealed class StructureUseCaseTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>> ListSummaryRowsByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>>
+            ListSummaryRowsByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>> ListAttentionSlicesByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>>
+            ListAttentionSlicesByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<MatchSheetMemberRef>> ListSheetMemberRefsByCompetitionReadOnlyAsync(

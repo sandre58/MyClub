@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -14,11 +15,24 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.SaveInterceptors;
 
 /// <summary>
 /// Writes Domain list order into shadow <c>sort_order</c>, and syncs group_entries / fixture_attachments rows.
-/// Domain remains the source of truth; Slots / DirectAssignments / MatchPlacements have natural keys and need no sort_order sync.
+/// Domain remains the source of truth; Slots / DirectAssignments / MatchPlacements have natural keys and need no
+/// sort_order sync.
 /// Draw/Penalty sort_order sync is independent of Groups/Rounds/Matchdays/Fixtures (shared helper only).
 /// </summary>
 internal sealed class StageOrderedCollectionsInterceptor : SaveChangesInterceptor, IMaterializationInterceptor
 {
+    /// <inheritdoc />
+    public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
+    {
+        if (entity is Stage stage)
+        {
+            // Entry() during materialization tracks the instance before EF does and leaves it detached.
+            stage.RehydrateSwissTeamCount(materializationData.GetPropertyValue<int?>("SwissTeamCount"));
+        }
+
+        return entity;
+    }
+
     /// <inheritdoc />
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -34,18 +48,6 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
     {
         Sync(eventData.Context);
         return ValueTask.FromResult(result);
-    }
-
-    /// <inheritdoc />
-    public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
-    {
-        if (entity is Stage stage)
-        {
-            // Entry() during materialization tracks the instance before EF does and leaves it detached.
-            stage.RehydrateSwissTeamCount(materializationData.GetPropertyValue<int?>("SwissTeamCount"));
-        }
-
-        return entity;
     }
 
     /// <summary>
@@ -128,7 +130,12 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
     /// </summary>
     private static void DeleteFixturesWithoutParent(DbContext context)
     {
-        foreach (var entry in from entry in context.ChangeTracker.Entries<Fixture>().ToList() where entry.State is not (EntityState.Deleted or EntityState.Detached) let roundId = entry.Property<RoundId?>("round_id").CurrentValue let matchdayId = entry.Property<MatchdayId?>("matchday_id").CurrentValue where roundId is null && matchdayId is null select entry)
+        foreach (var entry in from entry in context.ChangeTracker.Entries<Fixture>().ToList()
+                 where entry.State is not (EntityState.Deleted or EntityState.Detached)
+                 let roundId = entry.Property<RoundId?>("round_id").CurrentValue
+                 let matchdayId = entry.Property<MatchdayId?>("matchday_id").CurrentValue
+                 where roundId is null && matchdayId is null
+                 select entry)
         {
             context.Remove(entry.Entity);
         }
@@ -149,7 +156,7 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
         DbContext context,
         IEnumerable<TOwner> owners,
         Func<TOwner, TKey> ownerKey,
-        Func<TKey[], System.Linq.Expressions.Expression<Func<TRow, bool>>> rowsOf,
+        Func<TKey[], Expression<Func<TRow, bool>>> rowsOf,
         Func<TRow, TKey> rowKey)
         where TOwner : class
         where TRow : class
@@ -203,12 +210,7 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             var row = existing.Find(candidate => candidate.EntryId == entryId);
             if (row is null)
             {
-                context.Add(new GroupEntryRef
-                {
-                    GroupId = group.Id,
-                    EntryId = entryId,
-                    SortOrder = index
-                });
+                context.Add(new GroupEntryRef { GroupId = group.Id, EntryId = entryId, SortOrder = index });
             }
             else if (row.SortOrder != index)
             {
@@ -232,7 +234,10 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             : [.. persisted[group.Id]];
     }
 
-    private static void SyncAttachments(DbContext context, Fixture fixture, ILookup<FixtureId, FixtureAttachmentRef> persisted)
+    private static void SyncAttachments(
+        DbContext context,
+        Fixture fixture,
+        ILookup<FixtureId, FixtureAttachmentRef> persisted)
     {
         var fixtureEntry = context.Entry(fixture);
         if (fixtureEntry.State is EntityState.Detached or EntityState.Deleted)
@@ -255,9 +260,7 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             {
                 context.Add(new FixtureAttachmentRef
                 {
-                    FixtureId = fixture.Id,
-                    LegIndex = attachment.LegIndex,
-                    MatchId = attachment.MatchId
+                    FixtureId = fixture.Id, LegIndex = attachment.LegIndex, MatchId = attachment.MatchId
                 });
             }
             else if (!row.MatchId.Equals(attachment.MatchId))

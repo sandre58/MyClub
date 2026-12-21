@@ -5,14 +5,12 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Net.Http.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -41,11 +39,11 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         {
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var stage = await stages.GetByIdForUpdateAsync(stageId);
-            var fixture = stage!.FindFixtureByBracketPairKey("P1")!;
-            fixtureId = fixture.Id;
+            var bracketPairKey = stage!.FindFixtureByBracketPairKey("P1")!;
+            fixtureId = bracketPairKey.Id;
             var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
                 .ListByStageForUpdateAsync(stageId);
-            var match = matches.Single(matchCandidate => fixture.MatchIds.Contains(matchCandidate.Id));
+            var match = matches.Single(matchCandidate => bracketPairKey.MatchIds.Contains(matchCandidate.Id));
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
@@ -126,10 +124,10 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         using (var scope = factory.Services.CreateScope())
         {
             var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
-            var fixture = stage.FindFixtureByBracketPairKey("P1")!;
-            fixtureId = fixture.Id;
+            var bracketPairKey = stage.FindFixtureByBracketPairKey("P1")!;
+            fixtureId = bracketPairKey.Id;
             var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
-            var match = matches.Single(m => fixture.MatchIds.Contains(m.Id));
+            var match = matches.Single(m => bracketPairKey.MatchIds.Contains(m.Id));
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
@@ -174,42 +172,40 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         matchWinners.Should().HaveCount(expectedMatches);
         matchWinners.Select(row => row.PairKey).Should().OnlyHaveUniqueItems();
 
-        using (var scope = factory.Services.CreateScope())
+        using var scope = factory.Services.CreateScope();
+        var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
+        for (var index = 1; index <= 24; index++)
         {
-            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
-            for (var index = 1; index <= 24; index++)
-            {
-                var key = $"S{index}";
-                stage.FindSlot(key)!.EntryId.Should().Be(
-                    entryRoundOccupants[key],
-                    $"entry round slot {key} must stay occupied after T1→T2→T3");
-            }
+            var key = $"S{index}";
+            stage.FindSlot(key)!.EntryId.Should().Be(
+                entryRoundOccupants[key],
+                $"entry round slot {key} must stay occupied after T1→T2→T3");
+        }
 
-            foreach (var slot in stage.Slots.Where(candidate => candidate.SlotKey.StartsWith("T2-", StringComparison.Ordinal)))
-            {
-                slot.EntryId.Should().NotBeNull($"{slot.SlotKey} must remain occupied");
-            }
+        foreach (var slot in stage.Slots.Where(candidate => candidate.SlotKey.StartsWith("T2-", StringComparison.Ordinal)))
+        {
+            slot.EntryId.Should().NotBeNull($"{slot.SlotKey} must remain occupied");
+        }
 
-            foreach (var slot in stage.Slots.Where(candidate => candidate.SlotKey.StartsWith("T3-", StringComparison.Ordinal)))
-            {
-                slot.EntryId.Should().NotBeNull($"{slot.SlotKey} must remain occupied");
-            }
+        foreach (var slot in stage.Slots.Where(candidate => candidate.SlotKey.StartsWith("T3-", StringComparison.Ordinal)))
+        {
+            slot.EntryId.Should().NotBeNull($"{slot.SlotKey} must remain occupied");
+        }
 
-            stage.BracketPairs.Where(pair => pair.RoundNumber == 3).Should().HaveCount(3);
-            var t3WinnerSlots = stage.BracketPairs
-                .Where(pair => pair.RoundNumber == 3)
-                .Select(pair => stage.FindSlot(pair.SlotAKey)!.EntryId!.Value)
-                .ToArray();
-            t3WinnerSlots.Should().OnlyHaveUniqueItems();
-            t3WinnerSlots.Should().HaveCount(3);
-            foreach (var (pairKey, winner) in matchWinners)
-            {
-                var fixture = stage.FindFixtureByBracketPairKey(pairKey)!;
-                var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
-                var match = matches.Single(candidate => fixture.MatchIds.Contains(candidate.Id));
-                match.Result.Should().NotBeNull();
-                match.HomeEntryId.Should().Be(winner, $"winner for {pairKey} must match finished match");
-            }
+        stage.BracketPairs.Where(pair => pair.RoundNumber == 3).Should().HaveCount(3);
+        var t3WinnerSlots = stage.BracketPairs
+            .Where(pair => pair.RoundNumber == 3)
+            .Select(pair => stage.FindSlot(pair.SlotAKey)!.EntryId!.Value)
+            .ToArray();
+        t3WinnerSlots.Should().OnlyHaveUniqueItems();
+        t3WinnerSlots.Should().HaveCount(3);
+        foreach (var (pairKey, winner) in matchWinners)
+        {
+            var bracketPairKey = stage.FindFixtureByBracketPairKey(pairKey)!;
+            var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
+            var match = matches.Single(candidate => bracketPairKey.MatchIds.Contains(candidate.Id));
+            match.Result.Should().NotBeNull();
+            match.HomeEntryId.Should().Be(winner, $"winner for {pairKey} must match finished match");
         }
     }
 
@@ -254,8 +250,8 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
             var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
             stage.FindFixtureByBracketPairKey("PF-P1").Should().NotBeNull();
             var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
-            var fixture = stage.FindFixtureByBracketPairKey("PF-P1")!;
-            matches.Should().Contain(match => fixture.MatchIds.Contains(match.Id));
+            var bracketPairKey = stage.FindFixtureByBracketPairKey("PF-P1")!;
+            matches.Should().Contain(match => bracketPairKey.MatchIds.Contains(match.Id));
         }
     }
 
@@ -284,12 +280,10 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
             await PlayAndApplyProgressionViaHttpAsync(factory, client, stageId, pairKey);
         }
 
-        using (var scope = factory.Services.CreateScope())
-        {
-            var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
-            stage.FindSlot("PF-S1")!.EntryId.Should().NotBeNull();
-            stage.FindSlot("PF-S2")!.EntryId.Should().NotBeNull();
-        }
+        using var scope = factory.Services.CreateScope();
+        var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
+        stage.FindSlot("PF-S1")!.EntryId.Should().NotBeNull();
+        stage.FindSlot("PF-S2")!.EntryId.Should().NotBeNull();
     }
 
     private async Task<EntryId> PlayAndApplyProgressionViaHttpAsync(
@@ -317,9 +311,9 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         using (var scope = factory.Services.CreateScope())
         {
             var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
-            var fixture = stage.FindFixtureByBracketPairKey(pairKey)!;
+            var bracketPairKey = stage.FindFixtureByBracketPairKey(pairKey)!;
             var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().ListByStageForUpdateAsync(stageId);
-            var match = matches.Single(m => fixture.MatchIds.Contains(m.Id));
+            var match = matches.Single(m => bracketPairKey.MatchIds.Contains(m.Id));
             match.Start(_clock);
             match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
             winner = match.HomeEntryId!.Value;
@@ -337,11 +331,13 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
     {
         using var scope = factory.Services.CreateScope();
         var stage = (await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId))!;
-        return stage.BracketPairs
-            .Where(pair => pair.RoundNumber == roundNumber)
-            .Select(pair => pair.PairKey)
-            .OrderBy(key => key, StringComparer.Ordinal)
-            .ToArray();
+        return
+        [
+            .. stage.BracketPairs
+                .Where(pair => pair.RoundNumber == roundNumber)
+                .Select(pair => pair.PairKey)
+                .OrderBy(key => key, StringComparer.Ordinal)
+        ];
     }
 
     private static async Task<FixtureId?> TryFindFixtureIdAsync(
@@ -392,7 +388,7 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var entries = competition.Entries.Take(slotCount).ToArray();
-        stage.ReplaceAffectationAuthoring(entries.Select(entry => entry.Id).ToArray(), clock);
+        stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
         var occupants = new Dictionary<string, EntryId>(slotCount, StringComparer.Ordinal);
         for (var i = 0; i < slotCount; i++)
         {

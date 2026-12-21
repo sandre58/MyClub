@@ -18,11 +18,13 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
+using Match = MyClub.PlayUp.Domain.Matches.Match;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
 
 /// <summary>
-/// A10-REST-5 — Replace* rules / intents / formats under <see cref="UseCaseExecutor.ExecuteOnStageCompetitionAsync"/>.
+/// A10-REST-5 — Replace* rules / intents / formats under <see cref="UseCaseExecutor.ExecuteOnStageCompetitionAsync"/>
+/// .
 /// </summary>
 public sealed class UseCaseExecutorRest5ReplaceRulesTests
 {
@@ -75,7 +77,8 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     }
 
     [Fact]
-    public async Task ReplaceStageSwissSettingsAsync_when_stage_missing_throws_without_lock_or_saveAsync() => await AssertStageMissingAsync(stageId => executor => executor.ReplaceStageSwissSettingsAsync(stageId, 3));
+    public async Task ReplaceStageSwissSettingsAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
+        await AssertStageMissingAsync(stageId => executor => executor.ReplaceStageSwissSettingsAsync(stageId, 3));
 
     [Fact]
     public async Task ReplaceStageProgressionRulesAsync_saves_once_under_stage_competition_lockAsync()
@@ -85,7 +88,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        await executor.ReplaceStageProgressionRulesAsync(scenario.Stage.Id, paths: null);
+        await executor.ReplaceStageProgressionRulesAsync(scenario.Stage.Id, null);
 
         scenario.Stage.Regulation.ProgressionRules.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -94,7 +97,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStageProgressionRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageProgressionRulesAsync(stageId, paths: null));
+            executor.ReplaceStageProgressionRulesAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStageProgressionIntentsAsync_saves_once_under_stage_competition_lockAsync()
@@ -104,7 +107,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        await executor.ReplaceStageProgressionIntentsAsync(scenario.Stage.Id, intents: null);
+        await executor.ReplaceStageProgressionIntentsAsync(scenario.Stage.Id, null);
 
         scenario.Stage.Regulation.ProgressionRules.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -113,7 +116,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStageProgressionIntentsAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageProgressionIntentsAsync(stageId, intents: null));
+            executor.ReplaceStageProgressionIntentsAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStageQualificationRulesAsync_saves_once_under_stage_competition_lockAsync()
@@ -145,7 +148,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStageQualificationRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageQualificationRulesAsync(stageId, paths: null));
+            executor.ReplaceStageQualificationRulesAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStageQualificationIntentsAsync_saves_once_under_stage_competition_lockAsync()
@@ -179,7 +182,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStageQualificationIntentsAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageQualificationIntentsAsync(stageId, intents: null));
+            executor.ReplaceStageQualificationIntentsAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStagePlacementAwardRulesAsync_saves_once_under_stage_competition_lockAsync()
@@ -189,7 +192,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        await executor.ReplaceStagePlacementAwardRulesAsync(scenario.Stage.Id, paths: null);
+        await executor.ReplaceStagePlacementAwardRulesAsync(scenario.Stage.Id, null);
 
         scenario.Stage.Regulation.PlacementAwardRules.Should().BeNull();
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -198,7 +201,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStagePlacementAwardRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStagePlacementAwardRulesAsync(stageId, paths: null));
+            executor.ReplaceStagePlacementAwardRulesAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStageStandingRulesAsync_saves_once_under_stage_competition_lockAsync()
@@ -281,7 +284,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStageDrawRulesAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageDrawRulesAsync(stageId, drawRules: null));
+            executor.ReplaceStageDrawRulesAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceStageDefaultTieFormatAsync_saves_once_under_stage_competition_lockAsync()
@@ -289,7 +292,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         var scenario = CreateDraftCupStage();
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
-        var tieFormat = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var tieFormat = new TieFormat(TieFormat.TwoLegs, true);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         await executor.ReplaceStageDefaultTieFormatAsync(scenario.Stage.Id, tieFormat);
@@ -301,7 +304,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     [Fact]
     public async Task ReplaceStageDefaultTieFormatAsync_when_stage_missing_throws_without_lock_or_saveAsync() =>
         await AssertStageMissingAsync(stageId => executor =>
-            executor.ReplaceStageDefaultTieFormatAsync(stageId, tieFormat: null));
+            executor.ReplaceStageDefaultTieFormatAsync(stageId, null));
 
     [Fact]
     public async Task ReplaceRoundTieFormatAsync_saves_once_under_stage_competition_lockAsync()
@@ -310,7 +313,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         var roundId = scenario.Stage.Rounds[0].Id;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, scenario.Competition, scenario.Stage);
-        var tieFormat = new TieFormat(TieFormat.SingleLeg, aggregateScoring: false);
+        var tieFormat = new TieFormat(TieFormat.SingleLeg, false);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
         await executor.ReplaceRoundTieFormatAsync(scenario.Stage.Id, roundId, tieFormat);
@@ -323,7 +326,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     public async Task ApplyStageTieFormatEditsAsync_saves_once_under_stage_competition_lockAsync()
     {
         var scenario = CreateDraftCupStage();
-        var defaultTie = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var defaultTie = new TieFormat(TieFormat.TwoLegs, true);
         scenario.Stage.ReplaceDefaultTieFormat(defaultTie, _clock);
         var roundId = scenario.Stage.Rounds[0].Id;
         scenario.Stage.ReplaceRoundTieFormat(roundId, defaultTie, _clock);
@@ -335,7 +338,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         await executor.ApplyStageTieFormatEditsAsync(
             scenario.Stage.Id,
             defaultTie,
-            replaceDefault: true,
+            true,
             [new StageTieFormatRoundEdit(roundId, null)]);
 
         scenario.Stage.Status.Should().Be(StageStatus.Ready);
@@ -350,7 +353,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             executor.ReplaceRoundTieFormatAsync(
                 stageId,
                 RoundId.New(),
-                new TieFormat(TieFormat.SingleLeg, aggregateScoring: false)));
+                new TieFormat(TieFormat.SingleLeg, false)));
 
     private static void SetupExclusive(Mock<IUnitOfWork> unitOfWork) =>
         unitOfWork
@@ -360,7 +363,10 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-    private static void SetupCompetitionId(Mock<IStageRepository> stages, StageId stageId, CompetitionId? competitionId) =>
+    private static void SetupCompetitionId(
+        Mock<IStageRepository> stages,
+        StageId stageId,
+        CompetitionId? competitionId) =>
         stages
             .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(stageId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competitionId);
@@ -385,13 +391,14 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             .Setup(repository => repository.GetByIdsForUpdateAsync(competition.StageIds, It.IsAny<CancellationToken>()))
             .ReturnsAsync([stage]);
         matches
-            .Setup(repository => repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         matches
             .Setup(repository => repository.ListByStageIdsForUpdateAsync(
                 It.IsAny<IReadOnlyList<StageId>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<global::MyClub.PlayUp.Domain.Matches.Match>>());
+            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<Match>>());
         SetupStructureReads(matches, stages, competition.Id, [stage]);
     }
 
@@ -417,13 +424,14 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             .ReturnsAsync((IReadOnlyList<StageId> ids, CancellationToken _) =>
                 [.. loadedStages.Where(candidate => ids.Contains(candidate.Id))]);
         matches
-            .Setup(repository => repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.ListByStageForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([]);
         matches
             .Setup(repository => repository.ListByStageIdsForUpdateAsync(
                 It.IsAny<IReadOnlyList<StageId>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<global::MyClub.PlayUp.Domain.Matches.Match>>());
+            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<Match>>());
         SetupStructureReads(matches, stages, competition.Id, loadedStages);
     }
 
@@ -522,7 +530,8 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     private StageScenario CreateDraftChampionship()
     {
         var competition = CreateCompetition.Execute("Champ replace", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, [])
+            .Stage;
         return new StageScenario(competition, stage);
     }
 

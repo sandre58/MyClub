@@ -8,7 +8,7 @@ namespace MyClub.PlayUp.Domain.Rules;
 
 /// <summary>
 /// How an individual match is played (duration and optional policies).
-/// Optional policies use presence for enabled and <see langword="null"/> for disabled.
+/// Optional policies use presence for enabled and <see langword="null" /> for disabled.
 /// </summary>
 public sealed record MatchRules
 {
@@ -17,8 +17,8 @@ public sealed record MatchRules
     /// </summary>
     /// <param name="duration">Regulation-time duration.</param>
     /// <param name="administrativeResultPolicy">Default administrative / forfeit score policy.</param>
-    /// <param name="extraTimePolicy">Extra time when enabled; <see langword="null"/> when disabled.</param>
-    /// <param name="penaltyShootoutPolicy">Penalty shootout when enabled; <see langword="null"/> when disabled.</param>
+    /// <param name="extraTimePolicy">Extra time when enabled; <see langword="null" /> when disabled.</param>
+    /// <param name="penaltyShootoutPolicy">Penalty shootout when enabled; <see langword="null" /> when disabled.</param>
     public MatchRules(
         MatchDuration duration,
         AdministrativeResultPolicy administrativeResultPolicy,
@@ -45,12 +45,12 @@ public sealed record MatchRules
     public AdministrativeResultPolicy AdministrativeResultPolicy { get; }
 
     /// <summary>
-    /// Gets the extra-time policy when enabled; otherwise <see langword="null"/>.
+    /// Gets the extra-time policy when enabled; otherwise <see langword="null" />.
     /// </summary>
     public ExtraTimePolicy? ExtraTimePolicy { get; }
 
     /// <summary>
-    /// Gets the penalty shootout policy when enabled; otherwise <see langword="null"/>.
+    /// Gets the penalty shootout policy when enabled; otherwise <see langword="null" />.
     /// </summary>
     public PenaltyShootoutPolicy? PenaltyShootoutPolicy { get; }
 }

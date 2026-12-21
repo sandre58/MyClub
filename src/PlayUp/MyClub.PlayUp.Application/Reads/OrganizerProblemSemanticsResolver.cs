@@ -13,6 +13,8 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 public static class OrganizerProblemSemanticsResolver
 {
+    private const string CycleDetectedCanon = CompetitionFlowAnalyzer.CycleDetected;
+
     public static OrganizerProblemReadDto? TryFromLifecycleTransition(
         string? transitionCode,
         string? disabledReasonCode,
@@ -31,7 +33,7 @@ public static class OrganizerProblemSemanticsResolver
                     CompleteStage.ReasonOpenMatches,
                     OrganizerProblemSemanticLevels.Gate,
                     [OverviewAssembler.ActionCompleteStage],
-                    TransportCode: CompleteStage.ReasonOpenMatches);
+                    CompleteStage.ReasonOpenMatches);
             case OverviewAssembler.ActionPrepareStage
                 when disabledReasonCode == StructureStageLifecycleAssembler.DisabledStructureGraphInvalid:
                 {
@@ -41,7 +43,7 @@ public static class OrganizerProblemSemanticsResolver
                         canon,
                         OrganizerProblemSemanticLevels.Gate,
                         [OverviewAssembler.ActionPrepareStage],
-                        TransportCode: StructureStageLifecycleAssembler.DisabledStructureGraphInvalid);
+                        StructureStageLifecycleAssembler.DisabledStructureGraphInvalid);
                 }
 
             case OverviewAssembler.ActionPrepareStage when disabledReasonCode == CompetitionFlowAnalyzer.CycleDetected:
@@ -61,14 +63,14 @@ public static class OrganizerProblemSemanticsResolver
                 NeedsAttentionAssembler.SourceQualificationPending,
                 OrganizerProblemSemanticLevels.Attention,
                 [],
-                TransportCode: NeedsAttentionAssembler.SourceQualificationPending,
-                SuggestedActionCode: OverviewAssembler.ActionApplyQualification),
+                NeedsAttentionAssembler.SourceQualificationPending,
+                OverviewAssembler.ActionApplyQualification),
             StructurePresentedStageDiagnostics.PresentedAwaitingInboundQualification =>
                 new OrganizerProblemReadDto(
                     StructurePresentedStageDiagnostics.PresentedAwaitingInboundQualification,
                     OrganizerProblemSemanticLevels.Attention,
                     [],
-                    TransportCode: StructurePresentedStageDiagnostics.PresentedAwaitingInboundQualification),
+                    StructurePresentedStageDiagnostics.PresentedAwaitingInboundQualification),
             StructureStageLifecycleAssembler.DisabledIncompleteEntryRound
                 or StructureStageLifecycleAssembler.DisabledNoDeterminedConfrontations
                 or StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations
@@ -88,7 +90,7 @@ public static class OrganizerProblemSemanticsResolver
                     disabledReasonCode,
                     OrganizerProblemSemanticLevels.Gate,
                     [OverviewAssembler.ActionStartStage],
-                    TransportCode: disabledReasonCode),
+                    disabledReasonCode),
             StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations
                 or StructureStageLifecycleAssembler.DisabledNoExploitableInitialConfrontations
                 or StructureStageLifecycleAssembler.DisabledPhaseRosterIncomplete
@@ -97,7 +99,7 @@ public static class OrganizerProblemSemanticsResolver
                     disabledReasonCode,
                     OrganizerProblemSemanticLevels.Gate,
                     [OverviewAssembler.ActionStartStage],
-                    TransportCode: disabledReasonCode),
+                    disabledReasonCode),
             _ => null
         };
 
@@ -107,7 +109,7 @@ public static class OrganizerProblemSemanticsResolver
                 CycleDetectedCanon,
                 OrganizerProblemSemanticLevels.Gate,
                 [OverviewAssembler.ActionPrepareStage],
-                TransportCode: issueCode)
+                issueCode)
             : null;
 
     public static IReadOnlyList<OrganizerProblemReadDto> CollectStructureIssueSemantics(
@@ -117,14 +119,12 @@ public static class OrganizerProblemSemanticsResolver
             : structureIssues.Distinct(StringComparer.Ordinal).Select(TryFromStructureIssue)
                 .OfType<OrganizerProblemReadDto>().ToList();
 
-    private const string CycleDetectedCanon = CompetitionFlowAnalyzer.CycleDetected;
-
     private static OrganizerProblemReadDto PrepareGate(string canon, string transport) =>
         new(
             canon,
             OrganizerProblemSemanticLevels.Gate,
             [OverviewAssembler.ActionPrepareStage],
-            TransportCode: transport);
+            transport);
 
     private static string? ResolveFirstGraphGateIssue(IReadOnlyList<string>? structureIssues) =>
         structureIssues?.FirstOrDefault(CompetitionFlowAnalyzer.IsStructureGraphGateIssue);

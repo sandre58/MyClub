@@ -77,7 +77,7 @@ public sealed class MatchParticipantReplacementTests
     [Fact]
     public void ReplaceParticipant_refuses_an_unknown_side()
     {
-        var match = Match.Create(CompetitionId.New(), StageId.New(), homeEntryId: null, awayEntryId: null, _clock);
+        var match = Match.Create(CompetitionId.New(), StageId.New(), null, null, _clock);
 
         var act = () => match.ReplaceParticipant(Side.Home, EntryId.New(), _clock);
 
@@ -102,7 +102,7 @@ public sealed class MatchParticipantReplacementTests
         var match = Match.Create(CompetitionId.New(), StageId.New(), EntryId.New(), EntryId.New(), _clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         var scorer = MemberId.New();
-        match.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock, jerseyNumber: 9);
+        match.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock, 9);
         match.RecordGoal(scorer, Side.Home, _clock);
         match.ClearDomainEvents();
 

@@ -9,7 +9,6 @@ using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -23,8 +22,8 @@ public sealed class CascadeReplaceVersionTests
     public void Compute_differs_when_shootout_inverts_with_same_play_score()
     {
         var stages = MinimalStages();
-        var matchBefore = PlayedMatch(new Score(1, 1), extraTime: true, new PenaltyShootoutScore(5, 4));
-        var matchAfter = PlayedMatch(new Score(1, 1), extraTime: true, new PenaltyShootoutScore(4, 5));
+        var matchBefore = PlayedMatch(new Score(1, 1), true, new PenaltyShootoutScore(5, 4));
+        var matchAfter = PlayedMatch(new Score(1, 1), true, new PenaltyShootoutScore(4, 5));
 
         var tokenBefore = CascadeReplaceVersion.Compute(stages, [matchBefore]);
         var tokenAfter = CascadeReplaceVersion.Compute(stages, [matchAfter]);
@@ -36,7 +35,7 @@ public sealed class CascadeReplaceVersionTests
     public void Compute_is_stable_when_result_unchanged()
     {
         var stages = MinimalStages();
-        var match = PlayedMatch(new Score(2, 2), extraTime: true, new PenaltyShootoutScore(5, 4));
+        var match = PlayedMatch(new Score(2, 2), true, new PenaltyShootoutScore(5, 4));
 
         var first = CascadeReplaceVersion.Compute(stages, [match]);
         var second = CascadeReplaceVersion.Compute(stages, [match]);
@@ -49,7 +48,7 @@ public sealed class CascadeReplaceVersionTests
     {
         var stages = MinimalStages();
         var withoutEt = PlayedMatch(new Score(0, 0));
-        var withEt = PlayedMatch(new Score(0, 0), extraTime: true);
+        var withEt = PlayedMatch(new Score(0, 0), true);
 
         CascadeReplaceVersion.Compute(stages, [withoutEt])
             .Should()

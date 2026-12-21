@@ -28,7 +28,8 @@ public sealed class StageApplyResolvedEntryTests
 
         stage.FindSlot("A")!.EntryId.Should().Be(entryId);
         stage.DirectAssignments.Should().BeEmpty();
-        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>().Subject;
+        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>()
+            .Subject;
         changed.StageId.Should().Be(stage.Id);
         changed.SlotKey.Should().Be("A");
         changed.PreviousEntryId.Should().BeNull();
@@ -47,7 +48,8 @@ public sealed class StageApplyResolvedEntryTests
         stage.ApplyResolvedEntry("A", second, _clock);
 
         stage.FindSlot("A")!.EntryId.Should().Be(second);
-        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>().Subject;
+        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>()
+            .Subject;
         changed.PreviousEntryId.Should().Be(first);
         changed.EntryId.Should().Be(second);
     }
@@ -113,7 +115,8 @@ public sealed class StageApplyResolvedEntryTests
         stage.ClearResolvedEntry("A", _clock);
 
         stage.FindSlot("A")!.EntryId.Should().BeNull();
-        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>().Subject;
+        var changed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageSlotOccupantChanged>()
+            .Subject;
         changed.PreviousEntryId.Should().Be(entryId);
         changed.EntryId.Should().BeNull();
     }

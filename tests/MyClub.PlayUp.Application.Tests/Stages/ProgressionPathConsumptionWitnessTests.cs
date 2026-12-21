@@ -27,12 +27,12 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var (source, destination, _, _, _, fixtureId, match, summaries) = CreateAppliedPopulationScenario();
         ApplyProgressionOutcome.Execute(source, fixtureId, [match], [source, destination], _clock);
 
-        var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, afterRules: null);
+        var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, null);
         diff.Touched.Should().ContainSingle();
 
         var verdict = ProgressionPathConsumptionWitness.EvaluateTouchedPath(
             diff.Touched[0],
-            afterRules: null,
+            null,
             source,
             destination,
             summaries);
@@ -46,11 +46,11 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var (source, destination, _, _, _, fixtureId, match, _) = CreateAppliedPopulationScenario();
         ApplyProgressionOutcome.Execute(source, fixtureId, [match], [source, destination], _clock);
 
-        var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, afterRules: null);
+        var diff = ProgressionRulesPathDiff.Compare(source.Regulation.ProgressionRules, null);
 
         var verdict = ProgressionPathConsumptionWitness.EvaluateTouchedPath(
             diff.Touched[0],
-            afterRules: null,
+            null,
             source,
             destination,
             new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>());
@@ -106,8 +106,14 @@ public sealed class ProgressionPathConsumptionWitnessTests
             new BracketPair("P2", "P2-A", "P2-B")
         ]);
         var destination = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        var pathP1 = new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
-        var pathP2 = new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(destination.Id));
+        var pathP1 = new ProgressionPath(
+            "P1",
+            ProgressionOutcome.Winner,
+            ProgressionDestination.ForPopulation(destination.Id));
+        var pathP2 = new ProgressionPath(
+            "P2",
+            ProgressionOutcome.Winner,
+            ProgressionDestination.ForPopulation(destination.Id));
         source.ReplaceProgressionRules(new ProgressionRules([pathP1, pathP2]), _clock, [source, destination]);
 
         var (fixtureP1, matchP1) = AttachFinishedMatch(source, "P1", "P1-A", "P1-B", EntryId.New(), EntryId.New());
@@ -151,10 +157,10 @@ public sealed class ProgressionPathConsumptionWitnessTests
         var (source, destination, _, _, _, _, _, summaries) = CreateAppliedPopulationScenario();
         var before = source.Regulation.ProgressionRules;
 
-        var diff = ProgressionRulesPathDiff.Compare(before, afterRules: null);
+        var diff = ProgressionRulesPathDiff.Compare(before, null);
         var verdict = ProgressionPathConsumptionWitness.EvaluateTouchedPath(
             diff.Touched[0],
-            afterRules: null,
+            null,
             source,
             destination,
             summaries);
@@ -214,7 +220,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
     {
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, slotA, slotB, pairKey);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         return (fixture.Id, match);
@@ -223,7 +229,7 @@ public sealed class ProgressionPathConsumptionWitnessTests
     private Stage CreateKnockoutStage(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         foreach (var key in slotKeys)
         {
             stage.AddSlot(key);

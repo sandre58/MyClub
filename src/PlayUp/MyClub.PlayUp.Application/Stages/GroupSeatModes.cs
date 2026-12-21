@@ -35,7 +35,7 @@ public static class GroupSeatModes
     /// Maps the first refusal code of the matching route to a seat mode.
     /// A lifecycle lock and every other code stay <see cref="Editable"/>; they are not a seventh mode.
     /// </summary>
-    /// <param name="refusalCode">The first refusal, or <see langword="null"/> when the route would succeed.</param>
+    /// <param name="refusalCode">The first refusal, or <see langword="null" /> when the route would succeed.</param>
     /// <returns>The seat mode.</returns>
     public static string FromRefusal(string? refusalCode) =>
         refusalCode switch

@@ -29,7 +29,8 @@ public sealed class ResolutionVisualRecetteIntegrationTests(DevelopmentPostgresF
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
 
         var listed = await competitions.ListAsync();
-        listed.Select(competition => competition.Name.Value).Should().BeEquivalentTo(ResolutionVisualRecetteChecks.Names);
+        listed.Select(competition => competition.Name.Value).Should()
+            .BeEquivalentTo(ResolutionVisualRecetteChecks.Names);
         foreach (var summary in listed)
         {
             var competition = (await competitions.GetByIdForUpdateAsync(summary.Id))!;

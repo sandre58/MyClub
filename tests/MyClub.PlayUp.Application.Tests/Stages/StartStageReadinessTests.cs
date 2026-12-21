@@ -48,7 +48,8 @@ public sealed class StartStageReadinessTests
         var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
+        var act = () =>
+            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().NotThrow();
         StartStage.Execute(stage, _clock, []);
@@ -227,7 +228,7 @@ public sealed class StartStageReadinessTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         _ = groups.AddGroup("A", _clock);
@@ -284,7 +285,7 @@ public sealed class StartStageReadinessTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         _ = groups.AddGroup("A", _clock);
@@ -388,7 +389,8 @@ public sealed class StartStageReadinessTests
             [stage]);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
+        var act = () =>
+            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
@@ -411,11 +413,11 @@ public sealed class StartStageReadinessTests
         var stage = situation.RequirePrimaryStage();
         stage.ReplaceRegulation(
             stage.Regulation.WithTieFormat(
-                new TieFormat(TieFormat.TwoLegs, aggregateScoring: true)),
+                new TieFormat(TieFormat.TwoLegs, true)),
             _clock);
         stage.ReplaceRoundTieFormat(
             stage.Rounds[0].Id,
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
+            new TieFormat(TieFormat.SingleLeg, false),
             _clock);
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock);
@@ -433,7 +435,8 @@ public sealed class StartStageReadinessTests
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
         materialized.CreatedMatches.Should().ContainSingle();
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
+        var act = () =>
+            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
 
         act.Should().NotThrow();
     }
@@ -447,7 +450,7 @@ public sealed class StartStageReadinessTests
         var stage = situation.RequirePrimaryStage();
         stage.ReplaceRegulation(
             stage.Regulation.WithTieFormat(
-                new TieFormat(TieFormat.TwoLegs, aggregateScoring: true)),
+                new TieFormat(TieFormat.TwoLegs, true)),
             _clock);
         stage.Rounds[0].TieFormat.Should().BeNull();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
@@ -466,7 +469,8 @@ public sealed class StartStageReadinessTests
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
         materialized.CreatedMatches.Should().HaveCount(2);
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
+        var act = () =>
+            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages);
         act.Should().NotThrow();
     }
 
@@ -477,7 +481,7 @@ public sealed class StartStageReadinessTests
             .WithTeams("A", "B")
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
-        var twoLegDefault = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var twoLegDefault = new TieFormat(TieFormat.TwoLegs, true);
         stage.ReplaceRegulation(stage.Regulation.WithTieFormat(twoLegDefault), _clock);
         var futureRound = stage.AddRound("SF", _clock);
         futureRound.TieFormat.Should().BeNull();

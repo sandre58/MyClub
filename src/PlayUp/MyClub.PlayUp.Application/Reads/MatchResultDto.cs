@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="HomeGoals">Play goals for home.</param>
 /// <param name="AwayGoals">Play goals for away.</param>
 /// <param name="ExtraTimePlayed">Whether extra time was played.</param>
-/// <param name="Shootout">Shootout kicks when taken; otherwise <see langword="null"/>.</param>
+/// <param name="Shootout">Shootout kicks when taken; otherwise <see langword="null" />.</param>
 public sealed record MatchResultDto(
     ResultType Type,
     int HomeGoals,

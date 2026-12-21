@@ -16,7 +16,8 @@ public sealed class UbiquitousLanguageEnumTests
 {
     [Fact]
     public void CompetitionStatus_matches_documented_lifecycle() =>
-        Enum.GetNames<CompetitionStatus>().Should().BeEquivalentTo("Draft", "Ready", "Running", "Suspended", "Completed", "Archived");
+        Enum.GetNames<CompetitionStatus>().Should()
+            .BeEquivalentTo("Draft", "Ready", "Running", "Suspended", "Completed", "Archived");
 
     [Fact]
     public void StageStatus_matches_documented_lifecycle() =>

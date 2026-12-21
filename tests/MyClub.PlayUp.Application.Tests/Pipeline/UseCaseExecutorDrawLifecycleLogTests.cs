@@ -33,7 +33,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
     [InlineData(DrawCancelledEventId, "Cancel")]
     public async Task Draw_lifecycle_logs_after_exclusive_write_completesAsync(int eventId, string operation)
     {
-        var (executor, stageId, drawId) = CreateExecutorForSuccessfulDraw(operation, simulateCommitFailure: false);
+        var (executor, stageId, drawId) = CreateExecutorForSuccessfulDraw(operation, false);
 
         await InvokeDrawAsync(executor, stageId, drawId, operation);
 
@@ -43,7 +43,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
     [Fact]
     public async Task PublishAndApplyDrawAsync_emits_log_1020_after_publish_step_commitAsync()
     {
-        var (executor, stageId, drawId) = CreateExecutorForPublishAndApply(simulatePublishCommitFailure: false);
+        var (executor, stageId, drawId) = CreateExecutorForPublishAndApply(false);
 
         await executor.PublishAndApplyDrawAsync(stageId, drawId);
 
@@ -55,7 +55,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
     [Fact]
     public async Task PublishAndApplyDrawAsync_publish_step_does_not_emit_log_1020_when_commit_failsAsync()
     {
-        var (executor, stageId, drawId) = CreateExecutorForPublishAndApply(simulatePublishCommitFailure: true);
+        var (executor, stageId, drawId) = CreateExecutorForPublishAndApply(true);
 
         var act = async () => await executor.PublishAndApplyDrawAsync(stageId, drawId);
 
@@ -68,7 +68,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
     [InlineData("Cancel")]
     public async Task Draw_lifecycle_does_not_log_when_exclusive_write_fails_after_saveAsync(string operation)
     {
-        var (executor, stageId, drawId) = CreateExecutorForSuccessfulDraw(operation, simulateCommitFailure: true);
+        var (executor, stageId, drawId) = CreateExecutorForSuccessfulDraw(operation, true);
 
         var act = async () => await InvokeDrawAsync(executor, stageId, drawId, operation);
 

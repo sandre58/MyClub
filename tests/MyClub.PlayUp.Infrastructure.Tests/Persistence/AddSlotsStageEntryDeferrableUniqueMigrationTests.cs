@@ -175,7 +175,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
     [IntegrationFact]
     public async Task Up_aborts_with_an_explicit_message_when_duplicate_occupied_pairs_existAsync()
     {
-        var (competitionId, stageId, entryId) = await SeedStageWithEntryAsync().ConfigureAwait(false);
+        var (_, stageId, entryId) = await SeedStageWithEntryAsync().ConfigureAwait(false);
 
         using var scope = CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();

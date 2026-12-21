@@ -4,18 +4,9 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
-using MyClub.PlayUp.Application.Stages.CascadeReplace;
-using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Scheduling;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Pipeline;
@@ -282,7 +273,7 @@ public sealed partial class UseCaseExecutor
                     stage,
                     kind,
                     clock,
-                    competitionStages: competitionStages,
+                    competitionStages,
                     intent: intent);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 dto = ToDrawSummary(stage.Id, draw);
@@ -351,7 +342,7 @@ public sealed partial class UseCaseExecutor
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
                 var draw = stage.GetDraw(drawId);
-                IReadOnlyList<string>? slotTargets = draw.Kind == DrawResolutionKind.Slot
+                var slotTargets = draw.Kind == DrawResolutionKind.Slot
                     ? stage.PlaceableSlotKeys
                     : null;
                 IReadOnlyList<GroupId>? groupTargets = draw.Kind == DrawResolutionKind.Group

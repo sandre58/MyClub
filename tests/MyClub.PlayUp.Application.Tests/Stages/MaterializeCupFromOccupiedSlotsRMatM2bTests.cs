@@ -52,7 +52,7 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
             SampleRegulations.Standard(),
             _clock);
         competition.AddStage(t.Id, _clock);
-        t.AddRound("Finale", tieFormat: null, _clock);
+        t.AddRound("Finale", null, _clock);
         t.AddSlot("F-A");
         t.AddSlot("F-B");
         t.ReplaceBracketPairs([new BracketPair("F1", "F-A", "F-B")]);
@@ -90,7 +90,7 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
     private Stage CreateSemiCupStage(CompetitionId competitionId)
     {
         var stage = Stage.Create(competitionId, new StageName("Demi"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("Demi-finales", tieFormat: null, _clock);
+        stage.AddRound("Demi-finales", null, _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.AddSlot("SF2-A");

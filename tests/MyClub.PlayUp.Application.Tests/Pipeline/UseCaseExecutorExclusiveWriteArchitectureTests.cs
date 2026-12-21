@@ -230,7 +230,8 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
 
         PendingByLot.Intersect(Rest7PresentationMethods)
             .Should()
-            .BeEmpty("REST-7 presentation / members / regulation / backfill writes must not appear on the pending list");
+            .BeEmpty(
+                "REST-7 presentation / members / regulation / backfill writes must not appear on the pending list");
 
         pendingExtraneous.Should().BeEmpty(
             "the pending list must only name methods that still exist and call SaveChangesAsync without a lock");
@@ -254,7 +255,8 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
             }
 
             var cursor = publicIndex + memberPrefix.Length;
-            if (source.AsSpan(cursor).StartsWith("partial ", StringComparison.Ordinal) || !TryParseMethod(source, cursor, out var name, out var body, out var methodEnd))
+            if (source.AsSpan(cursor).StartsWith("partial ", StringComparison.Ordinal) ||
+                !TryParseMethod(source, cursor, out var name, out var body, out var methodEnd))
             {
                 searchStart = publicIndex + 1;
                 continue;
@@ -310,7 +312,7 @@ public sealed class UseCaseExecutorExclusiveWriteArchitectureTests
         if (cursor < source.Length && source.AsSpan(cursor).StartsWith("where ", StringComparison.Ordinal))
         {
             while (cursor < source.Length && source[cursor] != '{'
-                   && !source.AsSpan(cursor).StartsWith("=>", StringComparison.Ordinal))
+                                          && !source.AsSpan(cursor).StartsWith("=>", StringComparison.Ordinal))
             {
                 cursor++;
             }

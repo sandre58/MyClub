@@ -15,9 +15,10 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 internal static class MatchDeclaredParticipationsAccessor
 {
     private static readonly FieldInfo DeclaredParticipationsField = typeof(Match).GetField(
-        "_declaredParticipations",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("Match._declaredParticipations backing field was not found.");
+                                                                        "_declaredParticipations",
+                                                                        BindingFlags.Instance | BindingFlags.NonPublic)
+                                                                    ?? throw new InvalidOperationException(
+                                                                        "Match._declaredParticipations backing field was not found.");
 
     internal static List<DeclaredParticipation> GetList(Match match)
     {

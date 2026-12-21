@@ -53,7 +53,7 @@ public static class DematerializeChampionshipOrGroups
             scope.Matches);
         if (scope.Matches.Count == 0)
         {
-            return new DematerializeChampionshipOrGroupsResult(RemovedMatchCount: 0);
+            return new DematerializeChampionshipOrGroupsResult(0);
         }
 
         DematerializationPreflight.EnsureNonePlayed(scope.Matches);

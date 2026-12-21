@@ -5,9 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
@@ -55,7 +53,7 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
                 AssertNoUnhandledPostgresContention(dematerializeResponse);
 
                 startResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
-                (await ReadCodeAsync(dematerializeResponse))
+                (await HostProblemDetails.ReadCodeAsync(dematerializeResponse))
                     .Should().Be(ApplicationErrorCodes.DematerializationBlocked);
 
                 var match = await ReadMatchAsync(factory, seed.MatchId);
@@ -89,7 +87,7 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
 
                 dematerializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
                 startResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
-                (await ReadCodeAsync(startResponse)).Should().Be(ApplicationErrorCodes.MatchNotFound);
+                (await HostProblemDetails.ReadCodeAsync(startResponse)).Should().Be(ApplicationErrorCodes.MatchNotFound);
 
                 (await CountStageMatchesAsync(factory, seed.StageId)).Should().BeLessThan(matchCountBefore);
                 (await ReadMatchAsync(factory, seed.MatchId)).Should().BeNull();
@@ -257,22 +255,6 @@ public sealed class MatchDematerializeStartConcurrencyEndpointTests(HostPostgres
         var list = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
             .ListByStageForUpdateAsync(stageId);
         return list.Count;
-    }
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
     }
 
     private static Task<HttpResponseMessage> PostDematerializeAsync(HttpClient client, StageId stageId) =>

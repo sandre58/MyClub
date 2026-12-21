@@ -19,16 +19,6 @@ public sealed class RunningScoreJsonConverter : ValueConverter<RunningScore?, st
     private static readonly JsonSerializerOptions Options = new();
 
     /// <summary>
-    /// Gets the comparer that uses Domain struct equality and reconstructs snapshots via the public constructor.
-    /// </summary>
-    public static ValueComparer<RunningScore?> Comparer { get; } = new(
-        static (left, right) => left == right,
-        static score => score == null ? 0 : score.GetHashCode(),
-        static score => score == null
-            ? null
-            : new RunningScore(score.Value.HomeGoals, score.Value.AwayGoals));
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="RunningScoreJsonConverter"/> class.
     /// </summary>
     public RunningScoreJsonConverter()
@@ -38,13 +28,23 @@ public sealed class RunningScoreJsonConverter : ValueConverter<RunningScore?, st
     {
     }
 
+    /// <summary>
+    /// Gets the comparer that uses Domain struct equality and reconstructs snapshots via the public constructor.
+    /// </summary>
+    public static ValueComparer<RunningScore?> Comparer { get; } = new(
+        static (left, right) => left == right,
+        static score => score == null ? 0 : score.GetHashCode(),
+        static score => score == null
+            ? null
+            : new RunningScore(score.Value.HomeGoals, score.Value.AwayGoals));
+
     private static string Serialize(RunningScore score) =>
         JsonSerializer.Serialize(new RunningScoreDocument(score.HomeGoals, score.AwayGoals), Options);
 
     private static RunningScore Deserialize(string json)
     {
         var document = JsonSerializer.Deserialize<RunningScoreDocument>(json, Options)
-            ?? throw new InvalidOperationException("RunningScore JSON is empty.");
+                       ?? throw new InvalidOperationException("RunningScore JSON is empty.");
         return new RunningScore(document.HomeGoals, document.AwayGoals);
     }
 

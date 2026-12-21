@@ -32,7 +32,8 @@ public interface IScenario
     CompetitionRecipe? Recipe { get; }
 
     /// <summary>
-    /// Executes the scenario against ports in <paramref name="context"/> and commits once via <see cref="ScenarioContext.UnitOfWork"/>.
+    /// Executes the scenario against ports in <paramref name="context" /> and commits once via
+    /// <see cref="ScenarioContext.UnitOfWork"/>.
     /// </summary>
     /// <param name="context">Execution context.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

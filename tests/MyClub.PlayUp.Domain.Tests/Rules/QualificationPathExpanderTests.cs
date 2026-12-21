@@ -21,10 +21,10 @@ public sealed class QualificationPathExpanderTests
         var dest = StageId.New();
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 2,
+            1,
+            2,
             dest);
 
         var occurrences = QualificationPathExpander.Expand(intent, [gA, gB]);

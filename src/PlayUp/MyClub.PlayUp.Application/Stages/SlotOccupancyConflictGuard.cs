@@ -18,7 +18,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class SlotOccupancyConflictGuard
 {
     /// <summary>
-    /// Ensures applying <paramref name="instruction"/> would not overwrite another occupant.
+    /// Ensures applying <paramref name="instruction" /> would not overwrite another occupant.
     /// </summary>
     /// <param name="destination">Destination stage owning the slot.</param>
     /// <param name="instruction">Resolved assignment instruction.</param>
@@ -28,9 +28,9 @@ public static class SlotOccupancyConflictGuard
         ArgumentNullException.ThrowIfNull(instruction);
 
         var slot = destination.FindSlot(instruction.SlotKey)
-            ?? throw new ApplicationFailureException(
-                $"Destination slot '{instruction.SlotKey}' was not found on stage '{destination.Id}'.",
-                ApplicationErrorCodes.DanglingFeedTarget);
+                   ?? throw new ApplicationFailureException(
+                       $"Destination slot '{instruction.SlotKey}' was not found on stage '{destination.Id}'.",
+                       ApplicationErrorCodes.DanglingFeedTarget);
 
         // DirectAssignment conflicts remain Domain SlotFeedConflict — this guard covers dynamic occupants only.
         if (destination.DirectAssignments.Any(assignment =>

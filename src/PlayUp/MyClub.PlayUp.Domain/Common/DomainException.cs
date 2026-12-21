@@ -39,7 +39,8 @@ public class DomainException : Exception
     }
 
     /// <summary>
-    /// Initializes a new instance of the <see cref="DomainException"/> class with a message, a business code, and an inner exception.
+    /// Initializes a new instance of the <see cref="DomainException"/> class with a message, a business code, and an
+    /// inner exception.
     /// </summary>
     /// <param name="message">The error message that explains the reason for the exception.</param>
     /// <param name="code">A machine-readable code identifying the business failure.</param>

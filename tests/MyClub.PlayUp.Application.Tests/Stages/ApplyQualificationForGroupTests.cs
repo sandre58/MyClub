@@ -49,10 +49,10 @@ public sealed class ApplyQualificationForGroupTests
 
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             dest.Id,
             destinationGroupIds: [destA.Id, destB.Id]);
         source.ReplaceQualificationRules(
@@ -61,12 +61,8 @@ public sealed class ApplyQualificationForGroupTests
 
         var applied = ApplyQualification.Execute(
             source,
-            overallStanding: null,
-            new Dictionary<GroupId, Standing>
-            {
-                [groupA.Id] = standingA,
-                [groupB.Id] = standingB
-            },
+            null,
+            new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
             [source, dest],
             _clock);
 
@@ -82,12 +78,12 @@ public sealed class ApplyQualificationForGroupTests
             .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: r.Points))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                r.Points))
         ]);
 }

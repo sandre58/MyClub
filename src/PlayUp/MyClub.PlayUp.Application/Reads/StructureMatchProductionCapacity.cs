@@ -52,7 +52,7 @@ internal static class StructureMatchProductionCapacity
             total += ConfrontationsToMatchSlots(confrontations, legs);
         }
 
-        if (shape.ThirdPlaceEnabled)
+        if (!shape.ThirdPlaceEnabled) return total;
         {
             var thirdPlaceRound = stage.Rounds.FirstOrDefault(candidate =>
                 candidate.CupTreeRoundNumber == CupShape.ThirdPlaceRoundNumber);
@@ -150,9 +150,12 @@ internal static class StructureMatchProductionCapacity
         StructureMaterializeDto? materialize,
         StructureFormatKind? formatKind,
         PhaseRosterPresentationKind? phaseRosterPresentation,
-        StageStatus status) => materialize?.DisabledReason == StructureMaterializeDisabledReasons.PhaseRosterIncomplete || (status == StageStatus.Ready
-        && formatKind is StructureFormatKind.Championship or StructureFormatKind.Swiss && phaseRosterPresentation is PhaseRosterPresentationKind.AwaitingInboundQualification
-            or PhaseRosterPresentationKind.CompositionIncomplete);
+        StageStatus status) =>
+        materialize?.DisabledReason == StructureMaterializeDisabledReasons.PhaseRosterIncomplete ||
+        (status == StageStatus.Ready
+         && formatKind is StructureFormatKind.Championship or StructureFormatKind.Swiss &&
+         phaseRosterPresentation is PhaseRosterPresentationKind.AwaitingInboundQualification
+             or PhaseRosterPresentationKind.CompositionIncomplete);
 
     internal static int ResolveCreatableRoundMaterializedMatchSlots(Stage stage) =>
         CupCreatableRoundRead.TryResolveGaugeScope(stage) is { } scope
@@ -177,20 +180,22 @@ internal static class StructureMatchProductionCapacity
         int legsPerConfrontation,
         out int capacity)
     {
-        if (formatKind == StructureFormatKind.Cup
-            && TryResolveCreatableRoundCapacityMatchSlots(stage, out capacity))
+        switch (formatKind)
         {
-            return true;
-        }
-
-        if (formatKind == StructureFormatKind.Swiss)
-        {
-            var pairCount = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage).Count;
-            if (pairCount > 0)
-            {
-                capacity = ConfrontationsToMatchSlots(pairCount, legsPerConfrontation);
+            case StructureFormatKind.Cup
+                when TryResolveCreatableRoundCapacityMatchSlots(stage, out capacity):
                 return true;
-            }
+            case StructureFormatKind.Swiss:
+                {
+                    var pairCount = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage).Count;
+                    if (pairCount > 0)
+                    {
+                        capacity = ConfrontationsToMatchSlots(pairCount, legsPerConfrontation);
+                        return true;
+                    }
+
+                    break;
+                }
         }
 
         capacity = 0;

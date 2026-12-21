@@ -21,6 +21,8 @@ namespace MyClub.PlayUp.Development.Tests;
 [Trait("Category", "Integration")]
 public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentPostgresFixture fixture)
 {
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 6, 15, 0, 0, TimeSpan.Zero));
+
     private static string[] DeferredPairSlots(Stage stage, Match match)
     {
         foreach (var round in stage.Rounds)
@@ -36,8 +38,6 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
 
         throw new InvalidOperationException($"No fixture found for match '{match.Id}'.");
     }
-
-    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 6, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
     public async Task Persisted_assign_and_clear_sync_deferred_match_participantsAsync()

@@ -38,7 +38,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
     {
         var scenario = BuildPlacementStage(
             "Amateur 2x6",
-            teamCount: 12,
+            12,
             [
                 ("Final", 1, 2),
                 ("Bronze", 3, 4),
@@ -48,7 +48,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
                 ("Place11", 11, 12)
             ]);
 
-        FinishAllPlacementFixtures(scenario, homeAlwaysWins: true);
+        FinishAllPlacementFixtures(scenario, true);
         CompleteCompetition(scenario);
 
         var view = OverviewAssembler.Assemble(
@@ -83,7 +83,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
     {
         var scenario = BuildPlacementStage(
             "Cup16 consolantes",
-            teamCount: 16,
+            16,
             [
                 ("Final", 1, 2),
                 ("Bronze", 3, 4),
@@ -99,7 +99,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         scenario.Stage.AddSlot("Consolante3");
         scenario.Stage.AddSlot("ConsolanteMagic");
 
-        FinishAllPlacementFixtures(scenario, homeAlwaysWins: true);
+        FinishAllPlacementFixtures(scenario, true);
         CompleteCompetition(scenario);
 
         var view = OverviewAssembler.Assemble(
@@ -126,7 +126,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
     {
         var scenario = BuildPlacementStage(
             "Partial placements",
-            teamCount: 8,
+            8,
             [
                 ("Final", 1, 2),
                 ("Bronze", 3, 4),
@@ -138,28 +138,25 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         MaterializeAllFixturesUnfinished(scenario);
         PrepareAndStart(scenario);
 
-        FinishAttachedMatch(scenario, fixtureIndex: 0, homeWins: true);
+        FinishAttachedMatch(scenario, 0, true);
         scenario.Competition.Complete(CompletionMode.Normal, _clock);
 
-        var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>>
-        {
-            [scenario.Stage.Id] = scenario.Matches
-        };
+        var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches };
 
         var partial = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage);
         partial.CompetitionOutcome.Should().NotBeNull();
         partial.CompetitionOutcome!.Places.Select(p => p.Rank).Should().Equal(1, 2);
         partial.CompetitionOutcome.Places.Should().NotContain(p => p.Rank >= 3);
 
-        FinishAttachedMatch(scenario, fixtureIndex: 1, homeWins: true);
+        FinishAttachedMatch(scenario, 1, true);
         matchesByStage[scenario.Stage.Id] = scenario.Matches;
 
         var afterBronze = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage);
         afterBronze.CompetitionOutcome!.Places.Select(p => p.Rank).Should().Equal(1, 2, 3, 4);
         afterBronze.CompetitionOutcome.Places.Should().NotContain(p => p.Rank >= 5);
 
-        FinishAttachedMatch(scenario, fixtureIndex: 2, homeWins: true);
-        FinishAttachedMatch(scenario, fixtureIndex: 3, homeWins: true);
+        FinishAttachedMatch(scenario, 2, true);
+        FinishAttachedMatch(scenario, 3, true);
         matchesByStage[scenario.Stage.Id] = scenario.Matches;
 
         var full = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage);
@@ -225,7 +222,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
     {
         for (var i = 0; i < scenario.FixtureIds.Count; i++)
         {
-            FinishFixture(scenario, i, homeWins: homeAlwaysWins);
+            FinishFixture(scenario, i, homeAlwaysWins);
         }
     }
 
@@ -238,7 +235,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
             var fixtureId = scenario.FixtureIds[i];
             OccupyFixtureSlots(scenario.Stage, fixtureId, home, away);
             var match = Match.Create(scenario.Competition.Id, scenario.Stage.Id, home, away, _clock);
-            scenario.Stage.AttachMatch(fixtureId, match.Id, legIndex: 1, _clock);
+            scenario.Stage.AttachMatch(fixtureId, match.Id, 1, _clock);
             scenario.Matches.Add(match);
         }
     }
@@ -261,7 +258,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         match.Finish(
             new MatchResult(ResultType.Played, homeWins ? new Score(1, 0) : new Score(0, 1)),
             _clock);
-        scenario.Stage.AttachMatch(fixtureId, match.Id, legIndex: 1, _clock);
+        scenario.Stage.AttachMatch(fixtureId, match.Id, 1, _clock);
         scenario.Matches.Add(match);
     }
 
@@ -341,10 +338,12 @@ public sealed class CompetitionOutcomePlacementScenariosTests
     private void StartCupStage(Stage stage, IReadOnlyList<Match> matches) =>
         stage.Start(
             _clock,
-            matches.Select(match => new MatchParticipantSnapshot(
-                match.Id,
-                match.HomeEntryId,
-                match.AwayEntryId)).ToArray());
+            [
+                .. matches.Select(match => new MatchParticipantSnapshot(
+                    match.Id,
+                    match.HomeEntryId,
+                    match.AwayEntryId))
+            ]);
 
     private sealed class PlacementScenario(
         Competition competition,

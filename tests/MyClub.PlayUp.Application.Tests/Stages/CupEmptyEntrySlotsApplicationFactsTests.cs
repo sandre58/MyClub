@@ -5,9 +5,7 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
@@ -27,18 +25,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 6, 9, 30, 0, TimeSpan.Zero));
 
-    private static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage)
-    {
-        if (stage.CupShape is not null)
-        {
-            return
-            [
-                .. stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
-            ];
-        }
-
-        return stage.BracketPairs;
-    }
+    private static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage) =>
+        stage.CupShape is not null ? [.. stage.BracketPairs.Where(pair => pair is { RoundNumber: 1, IsThirdPlace: false })] : stage.BracketPairs;
 
     private static IEnumerable<string> EntryRoundSlotKeys(Stage stage)
     {
@@ -76,7 +64,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
     {
         var situation = TestCompetition.Create("Cup-tree-empty", _clock)
             .WithTeams(8)
-            .WithStructure(StructureIntent.CupTree(4, roundCount: 1, thirdPlaceEnabled: false, "Finale"));
+            .WithStructure(StructureIntent.CupTree(4, 1, false, "Finale"));
         var stage = situation.RequirePrimaryStage();
         situation.PreparePrimaryStage();
 
@@ -98,8 +86,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         var (stage, deferredMatch, slotA, slotB, entryA, entryB) = SeedDeferredSemiFinalPair();
         var matches = new List<Match> { deferredMatch };
 
-        AssignEntryToSlot.Execute(stage, slotA, entryA, expectedEntryId: null, [stage], _clock, matches);
-        AssignEntryToSlot.Execute(stage, slotB, entryB, expectedEntryId: null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, slotA, entryA, null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, slotB, entryB, null, [stage], _clock, matches);
 
         stage.FindSlot(slotA)!.EntryId.Should().Be(entryA);
         stage.FindSlot(slotB)!.EntryId.Should().Be(entryB);
@@ -167,10 +155,9 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             stage,
             occupiedSlot,
             entries[2],
-            expectedEntryId: currentEntry,
+            currentEntry,
             [stage],
-            _clock,
-            null);
+            _clock);
         actAssign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 

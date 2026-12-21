@@ -17,10 +17,10 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class RemoveCompetitionStage
 {
     /// <summary>
-    /// Removes <paramref name="target"/> from the competition and clears peer paths that targeted it.
+    /// Removes <paramref name="target" /> from the competition and clears peer paths that targeted it.
     /// </summary>
     /// <param name="competition">Owning competition.</param>
-    /// <param name="target">Stage to remove (must be in <paramref name="peerStages"/>).</param>
+    /// <param name="target">Stage to remove (must be in <paramref name="peerStages" />).</param>
     /// <param name="peerStages">All competition stages loaded for update (including target).</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <returns>Impact summary (paths scrubbed on peer stages).</returns>

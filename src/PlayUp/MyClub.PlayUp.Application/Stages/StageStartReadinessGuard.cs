@@ -10,7 +10,6 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages;
@@ -197,49 +196,17 @@ internal static class StageStartReadinessGuard
         }
 
         var format = StructureSkeleton.InferFormat(stage);
-        if (format == StructureFormatKind.Swiss)
+        if (format != StructureFormatKind.Swiss)
         {
-            if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
-            {
-                return DisabledIncompleteEntryRound;
-            }
-
-            if (StageConfrontationMaterializationState.CountEligibleUnmaterialized(
-                    competition,
-                    stage,
-                    matchSummaries,
-                    competitionStages) > 0)
-            {
-                return DisabledUnmaterializedConfrontations;
-            }
-
-            if (!SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages))
-            {
-                return ApplicationErrorCodes.SwissCompositionSlotMismatch;
-            }
-
-            return null;
+            return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized( competition, stage, matchSummaries, competitionStages) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete( competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
         }
 
-        if ((format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage))
-            || StageConfrontationMaterializationState.CountEligibleUnmaterialized(
-                competition,
-                stage,
-                matchSummaries,
-                competitionStages) > 0
-            || CupReadyEntryRoundMatchProductionIncomplete(stage))
+        if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
         {
-            return DisabledUnmaterializedConfrontations;
+            return DisabledIncompleteEntryRound;
         }
 
-        return format switch
-        {
-            StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(
-                competition,
-                stage,
-                competitionStages) => DisabledPhaseRosterIncomplete,
-            _ => null
-        };
+        return StageConfrontationMaterializationState.CountEligibleUnmaterialized( competition, stage, matchSummaries, competitionStages) > 0 ? DisabledUnmaterializedConfrontations : !SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages) ? ApplicationErrorCodes.SwissCompositionSlotMismatch : null;
     }
 
     private static bool BracketPairPlacementStarted(Stage stage, BracketPair pair)
@@ -376,15 +343,11 @@ internal static class StageStartReadinessGuard
         }
 
         var shape = EntryRoundShape.For(stage);
-        foreach (var pair in shape.Pairs)
+        if (shape.Pairs.Select(pair => stage.FindFixtureByBracketPairKey(pair.PairKey)).Any(fixture => fixture is null || fixture.Attachments.Count == 0))
         {
-            var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey);
-            if (fixture is null || fixture.Attachments.Count == 0)
-            {
-                throw new ApplicationFailureException(
-                    "Start is blocked because eligible confrontations are not fully materialized.",
-                    ApplicationErrorCodes.StartBlockedUnmaterialized);
-            }
+            throw new ApplicationFailureException(
+                "Start is blocked because eligible confrontations are not fully materialized.",
+                ApplicationErrorCodes.StartBlockedUnmaterialized);
         }
 
         SwissRoundOneRoster.EnsureCompositionMatchesSlotOccupants(stage, competitionStages);
@@ -418,12 +381,6 @@ internal static class StageStartReadinessGuard
             .Select(row => new MatchParticipantSnapshot(row.Id, row.HomeEntryId, row.AwayEntryId))
             .ToArray();
 
-        if (CupEntryRoundStartRules.HasIncompletePlacement(stage)
-            || CupEntryRoundStartRules.HasIncompleteMaterializedEntryMatches(stage, snapshots))
-        {
-            return DisabledIncompleteEntryRound;
-        }
-
-        return null;
+        return CupEntryRoundStartRules.HasIncompletePlacement(stage) || CupEntryRoundStartRules.HasIncompleteMaterializedEntryMatches(stage, snapshots) ? DisabledIncompleteEntryRound : null;
     }
 }

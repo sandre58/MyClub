@@ -16,8 +16,8 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class AddStageGroup
 {
     /// <summary>
-    /// Adds a group. When <paramref name="name"/> is null/blank, uses A, B, … labels.
-    /// When <paramref name="capacity"/> is omitted, reuses the shared capacity of existing groups.
+    /// Adds a group. When <paramref name="name" /> is null/blank, uses A, B, … labels.
+    /// When <paramref name="capacity" /> is omitted, reuses the shared capacity of existing groups.
     /// </summary>
     public static Group Execute(
         Stage stage,

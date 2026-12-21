@@ -39,7 +39,8 @@ public sealed class ProgressionRulesTests
         // Assert
         rules.Paths.Should().HaveCount(2);
         rules.Paths.Should().Contain(p => p.Outcome == ProgressionOutcome.Winner && p.Destination.SlotKey == "SF1-A");
-        rules.Paths.Should().Contain(p => p.Outcome == ProgressionOutcome.Loser && p.Destination.SlotKey == "Consolante-1");
+        rules.Paths.Should()
+            .Contain(p => p.Outcome == ProgressionOutcome.Loser && p.Destination.SlotKey == "Consolante-1");
     }
 
     [Fact]

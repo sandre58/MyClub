@@ -18,7 +18,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class SetGroupCapacity
 {
     /// <summary>
-    /// Sets <paramref name="groupId"/> capacity. Allowed in Draft and Ready before matches exist in the group.
+    /// Sets <paramref name="groupId" /> capacity. Allowed in Draft and Ready before matches exist in the group.
     /// </summary>
     public static void Execute(
         Stage stage,

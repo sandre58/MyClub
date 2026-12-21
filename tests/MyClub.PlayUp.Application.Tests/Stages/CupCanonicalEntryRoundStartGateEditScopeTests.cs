@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -30,7 +29,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Stage_only_gate_returns_false_when_no_canonical_pairs_explicit_topology()
     {
-        var stage = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: true);
+        var stage = CreateExplicitSemiFinalStage(CompetitionId.New(), true);
 
         CupCanonicalEntryRoundStartGate.TryGetCanonicalEntryRoundProgress(
                 stage,
@@ -46,7 +45,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Competition_scoped_gate_returns_false_when_no_canonical_pairs_explicit_topology()
     {
-        var (competition, source, destination) = CreateExplicitSemiFinalCompetition(bothSlotsFilled: false);
+        var (competition, source, destination) = CreateExplicitSemiFinalCompetition(false);
 
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
             .Should()
@@ -56,11 +55,11 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Operational_exit_guard_denies_edits_when_attached_matches_on_non_canonical_topology()
     {
-        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: true);
+        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), true);
         AttachScheduledMatch(destination);
         PrepareStage.Execute(destination, [destination], _clock);
 
-        StructureOperationalExitEditGuard.DenialCode(destination, hasAttachedMatches: true)
+        StructureOperationalExitEditGuard.DenialCode(destination, true)
             .Should()
             .Be(ApplicationErrorCodes.StructureNotMutable);
     }
@@ -68,12 +67,12 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     [Fact]
     public void Operational_exit_guard_allows_edits_via_has_undetermined_bracket_pairs_on_explicit_topology()
     {
-        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), bothSlotsFilled: false);
+        var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), false);
         AttachScheduledMatch(destination);
         PrepareStage.Execute(destination, [destination], _clock);
 
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, [destination]).Should().BeTrue();
-        StructureOperationalExitEditGuard.DenialCode(destination, hasAttachedMatches: true)
+        StructureOperationalExitEditGuard.DenialCode(destination, true)
             .Should()
             .BeNull();
     }
@@ -91,19 +90,19 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         var pair = stage.BracketPairs[0];
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(competition.Id, stage.Id, entries[0], entries[1], _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         PrepareStage.Execute(stage, [stage], _clock);
 
         CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage]).Should().BeTrue();
-        StructureOperationalExitEditGuard.DenialCode(stage, hasAttachedMatches: true).Should().BeNull();
+        StructureOperationalExitEditGuard.DenialCode(stage, true).Should().BeNull();
     }
 
     [Fact]
     public void Structure_ready_actions_exclude_slot_assign_when_attached_matches_on_non_canonical_topology()
     {
         var (competition, source, destination) = CreateExplicitSemiFinalCompetition(
-            bothSlotsFilled: false,
-            prepareDestination: false);
+            false,
+            false);
         AttachScheduledMatch(destination);
         PrepareStage.Execute(destination, [source, destination], _clock);
 
@@ -140,7 +139,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         var competition = CreateCompetition.Execute("Explicit-SF", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         competition.AddStage(source.Id, _clock);
-        var sourceRound = source.AddRound("QF", tieFormat: null, _clock);
+        var sourceRound = source.AddRound("QF", null, _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
@@ -169,7 +168,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     private Stage CreateExplicitSemiFinalStage(CompetitionId competitionId, bool bothSlotsFilled)
     {
         var destination = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        var destinationRound = destination.AddRound("SF", tieFormat: null, _clock);
+        var destinationRound = destination.AddRound("SF", null, _clock);
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
@@ -186,11 +185,10 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         return destination;
     }
 
-    private Match AttachScheduledMatch(Stage stage)
+    private void AttachScheduledMatch(Stage stage)
     {
         var fixture = stage.Rounds[0].Fixtures[0];
         var match = Match.Create(stage.CompetitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
-        return match;
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
     }
 }

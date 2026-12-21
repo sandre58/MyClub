@@ -14,11 +14,11 @@ namespace MyClub.Media.Application.Abstractions;
 public interface IMediaRepository
 {
     /// <summary>
-    /// Loads media metadata by identity, or <see langword="null"/> if missing.
+    /// Loads media metadata by identity, or <see langword="null" /> if missing.
     /// </summary>
     /// <param name="id">Media identity.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The media item, or <see langword="null"/>.</returns>
+    /// <returns>The media item, or <see langword="null" />.</returns>
     Task<MediaItem?> GetByIdAsync(MediaId id, CancellationToken cancellationToken = default);
 
     /// <summary>

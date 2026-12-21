@@ -110,7 +110,15 @@ public static class ScheduleGenerator
         var root = FindRoot(state.SameStartParent, matchId);
         var bound = state.ComponentBound[root];
 
-        foreach (var candidate in domains[matchId].Where(candidate => (bound is null || candidate.Start == bound.Value) && IsFeasible(matchId, context, candidate, gap, precedences, separations, state)))
+        foreach (var candidate in domains[matchId].Where(candidate =>
+                     (bound is null || candidate.Start == bound.Value) && IsFeasible(
+                         matchId,
+                         context,
+                         candidate,
+                         gap,
+                         precedences,
+                         separations,
+                         state)))
         {
             state.Apply(matchId, candidate, root, bound is null);
             if (Search(index + 1, targets, domains, matchById, gap, precedences, separations, state))
@@ -243,7 +251,10 @@ public static class ScheduleGenerator
         foreach (var resourceId in resources)
         {
             var availability = resourceById[resourceId].AvailabilityWindows;
-            result.AddRange(from start in rawStarts let end = start + duration where FitsAvailability(availability, start, end) select new Candidate(resourceId, start));
+            result.AddRange(from start in rawStarts
+                let end = start + duration
+                where FitsAvailability(availability, start, end)
+                select new Candidate(resourceId, start));
         }
 
         return result;
@@ -329,18 +340,26 @@ public static class ScheduleGenerator
             if (match.AllowedStartWindows is not null
                 && !AreWindowsStrictlyDisjointNonAdjacent(match.AllowedStartWindows))
             {
-                errors.Add(Err("AllowedStartWindows must be strictly disjoint and non-adjacent.", match.MatchId.ToString()));
+                errors.Add(Err("AllowedStartWindows must be strictly disjoint and non-adjacent.",
+                    match.MatchId.ToString()));
             }
 
             if (match.AllowedResourceIds is not null)
             {
-                errors.AddRange(from resourceId in match.AllowedResourceIds where !resourceIds.Contains(resourceId) select Err("Allowed resource is unknown.", resourceId.ToString()));
+                errors.AddRange(from resourceId in match.AllowedResourceIds
+                    where !resourceIds.Contains(resourceId)
+                    select Err("Allowed resource is unknown.", resourceId.ToString()));
             }
         }
 
-        errors.AddRange(from resource in request.Resources where !AreWindowsStrictlyDisjointNonAdjacent(resource.AvailabilityWindows) select Err("Availability windows must be strictly disjoint and non-adjacent.", resource.ResourceId.ToString()));
+        errors.AddRange(from resource in request.Resources
+            where !AreWindowsStrictlyDisjointNonAdjacent(resource.AvailabilityWindows)
+            select Err("Availability windows must be strictly disjoint and non-adjacent.",
+                resource.ResourceId.ToString()));
 
-        errors.AddRange(from targetId in request.TargetMatchIds where !matchIds.Contains(targetId) select Err("Target match has no scheduling context.", targetId.ToString()));
+        errors.AddRange(from targetId in request.TargetMatchIds
+            where !matchIds.Contains(targetId)
+            select Err("Target match has no scheduling context.", targetId.ToString()));
 
         foreach (var assignment in request.Existing.Assignments)
         {
@@ -381,7 +400,10 @@ public static class ScheduleGenerator
             referenced.Add(sameStart.MatchB);
             if (!matchIds.Contains(sameStart.MatchA) || !matchIds.Contains(sameStart.MatchB))
             {
-                errors.Add(Err("SameStart references an unknown match context.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
+                errors.Add(Err(
+                    "SameStart references an unknown match context.",
+                    sameStart.MatchA.ToString(),
+                    sameStart.MatchB.ToString()));
             }
         }
 
@@ -391,11 +413,16 @@ public static class ScheduleGenerator
             referenced.Add(separation.MatchB);
             if (!matchIds.Contains(separation.MatchA) || !matchIds.Contains(separation.MatchB))
             {
-                errors.Add(Err("MinimumSeparation references an unknown match context.", separation.MatchA.ToString(), separation.MatchB.ToString()));
+                errors.Add(Err(
+                    "MinimumSeparation references an unknown match context.",
+                    separation.MatchA.ToString(),
+                    separation.MatchB.ToString()));
             }
         }
 
-        errors.AddRange(from match in request.Matches where !referenced.Contains(match.MatchId) select Err("Match context is unused (ghost context).", match.MatchId.ToString()));
+        errors.AddRange(from match in request.Matches
+            where !referenced.Contains(match.MatchId)
+            select Err("Match context is unused (ghost context).", match.MatchId.ToString()));
 
         // Fixed ∪ Targets: every constraint endpoint must be schedulable (assigned as Fixed or searched as Target).
         var schedulable = new HashSet<MatchId>(request.TargetMatchIds);
@@ -421,9 +448,19 @@ public static class ScheduleGenerator
             }
         }
 
-        errors.AddRange(from sameStart in request.SameStarts where !schedulable.Contains(sameStart.MatchA) || !schedulable.Contains(sameStart.MatchB) select Err("SameStart endpoints must belong to Fixed ∪ Targets.", sameStart.MatchA.ToString(), sameStart.MatchB.ToString()));
+        errors.AddRange(from sameStart in request.SameStarts
+            where !schedulable.Contains(sameStart.MatchA) || !schedulable.Contains(sameStart.MatchB)
+            select Err(
+                "SameStart endpoints must belong to Fixed ∪ Targets.",
+                sameStart.MatchA.ToString(),
+                sameStart.MatchB.ToString()));
 
-        errors.AddRange(from separation in request.MinimumSeparations where !schedulable.Contains(separation.MatchA) || !schedulable.Contains(separation.MatchB) select Err("MinimumSeparation endpoints must belong to Fixed ∪ Targets.", separation.MatchA.ToString(), separation.MatchB.ToString()));
+        errors.AddRange(from separation in request.MinimumSeparations
+            where !schedulable.Contains(separation.MatchA) || !schedulable.Contains(separation.MatchB)
+            select Err(
+                "MinimumSeparation endpoints must belong to Fixed ∪ Targets.",
+                separation.MatchA.ToString(),
+                separation.MatchB.ToString()));
 
         if (HasPrecedenceCycle(request.Precedences))
         {
@@ -690,9 +727,9 @@ public static class ScheduleGenerator
 
     private sealed class SearchState
     {
+        private readonly Dictionary<MatchId, MatchSchedulingContext> _matchById;
         private readonly Dictionary<MatchId, Occupation> _occupations = [];
         private readonly List<Effect> _undo = [];
-        private readonly Dictionary<MatchId, MatchSchedulingContext> _matchById;
 
         private SearchState(
             Dictionary<MatchId, MatchId> sameStartParent,
@@ -716,7 +753,10 @@ public static class ScheduleGenerator
         {
             // Copy ctor — collection expression cannot spread IDictionary into Dictionary.
 #pragma warning disable IDE0028
-            var state = new SearchState(sameStartParent, new Dictionary<MatchId, DateTimeOffset?>(componentBound), matchById);
+            var state = new SearchState(
+                sameStartParent,
+                new Dictionary<MatchId, DateTimeOffset?>(componentBound),
+                matchById);
 #pragma warning restore IDE0028
             foreach (var assignment in fixedAssignments)
             {

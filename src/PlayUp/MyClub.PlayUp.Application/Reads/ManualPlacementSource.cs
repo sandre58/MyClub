@@ -18,7 +18,7 @@ namespace MyClub.PlayUp.Application.Reads;
 public static class ManualPlacementSource
 {
     /// <summary>
-    /// True when <paramref name="sourceStageId"/> is absent from the competition,
+    /// True when <paramref name="sourceStageId" /> is absent from the competition,
     /// or the loaded source phase is <see cref="StageStatus.Completed"/>.
     /// </summary>
     public static bool AllowsOverwrite(Competition competition, Stage? source, Guid? sourceStageId)
@@ -30,11 +30,6 @@ public static class ManualPlacementSource
         }
 
         var listed = competition.StageIds.Any(stageId => stageId.Value == id);
-        if (!listed)
-        {
-            return true;
-        }
-
-        return source is { Status: StageStatus.Completed };
+        return !listed || source is { Status: StageStatus.Completed };
     }
 }

@@ -12,7 +12,8 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Reads;
 
 /// <summary>
-/// Cup schematic — resolved occupant on a slot from Qual/Prog feeds when <see cref="Slot.EntryId"/> is not yet synced.
+/// Cup schematic — resolved occupant on a slot from Qual/Prog feeds when <see cref="Slot.EntryId"/> is not yet
+/// synced.
 /// </summary>
 internal static class CupInboundSlotEntryResolver
 {

@@ -38,7 +38,7 @@ internal static class StructureOperationalExitEditGuard
         ArgumentNullException.ThrowIfNull(upstream);
 
         var attached = upstreamMatches is not null
-            && StageAttachedProduction.HasAttachedMatches(upstream, upstreamMatches);
+                       && StageAttachedProduction.HasAttachedMatches(upstream, upstreamMatches);
         if (DenialCode(upstream, attached) is not { } code)
         {
             return;
@@ -53,24 +53,18 @@ internal static class StructureOperationalExitEditGuard
     /// <summary>
     /// Same predicate as <see cref="Ensure"/>, as a block code for draw-action projection.
     /// </summary>
-    /// <returns><see cref="ApplicationErrorCodes.StructureNotMutable"/> or <see langword="null"/>.</returns>
+    /// <returns><see cref="ApplicationErrorCodes.StructureNotMutable"/> or <see langword="null" />.</returns>
     internal static string? DenialCode(Stage stage, bool hasAttachedMatches)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        if (stage.Status is StageStatus.Draft)
-        {
-            return null;
-        }
-
-        if (stage.Status is not StageStatus.Ready)
-        {
-            return ApplicationErrorCodes.StructureNotMutable;
-        }
-
-        return hasAttachedMatches && !AllowsOperationalEditsDespiteAttachedProduction(stage)
-            ? ApplicationErrorCodes.StructureNotMutable
-            : null;
+        return stage.Status is StageStatus.Draft
+            ? null
+            : stage.Status is not StageStatus.Ready
+                ? ApplicationErrorCodes.StructureNotMutable
+                : hasAttachedMatches && !AllowsOperationalEditsDespiteAttachedProduction(stage)
+                    ? ApplicationErrorCodes.StructureNotMutable
+                    : null;
     }
 
     /// <summary>
@@ -79,30 +73,16 @@ internal static class StructureOperationalExitEditGuard
     private static bool AllowsOperationalEditsDespiteAttachedProduction(Stage stage)
     {
         var format = StructureSkeleton.InferFormat(stage);
-        if (format == StructureFormatKind.Cup)
-        {
-            return CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage]);
-        }
-
-        return format == StructureFormatKind.Swiss && SwissEntryRoundStillEditable(stage);
+        return format == StructureFormatKind.Cup
+            ? CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage])
+            : format == StructureFormatKind.Swiss && SwissEntryRoundStillEditable(stage);
     }
 
     /// <summary>
     /// A Swiss entry round stays editable while a case is empty or a pair has no match.
     /// </summary>
-    private static bool SwissEntryRoundStillEditable(Stage stage)
-    {
-        if (stage.SwissSettings?.TeamCount is null)
-        {
-            return false;
-        }
-
-        if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
-        {
-            return true;
-        }
-
-        return EntryRoundShape.For(stage).Pairs.Any(pair =>
-            stage.FindFixtureByBracketPairKey(pair.PairKey) is not { Attachments.Count: > 0 });
-    }
+    private static bool SwissEntryRoundStillEditable(Stage stage) =>
+        stage.SwissSettings?.TeamCount is not null
+            && (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null || EntryRoundShape.For(stage).Pairs.Any(pair =>
+                stage.FindFixtureByBracketPairKey(pair.PairKey) is not { Attachments.Count: > 0 }));
 }

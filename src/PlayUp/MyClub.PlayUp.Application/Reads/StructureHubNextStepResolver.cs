@@ -18,18 +18,6 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 public static class StructureHubNextStepResolver
 {
-    private enum HubNextStepTier
-    {
-        Resume = 1,
-        Prepare = 2,
-        ApplyDraw = 3,
-        RunDraw = 4,
-        Materialize = 5,
-        GenerateSwissRound = 6,
-        Start = 7,
-        Complete = 8
-    }
-
     /// <summary>
     /// Resolves the hub next step from an assembled Structure view and loaded stages.
     /// </summary>
@@ -181,7 +169,8 @@ public static class StructureHubNextStepResolver
             ? StageAttachedProduction.HasAttachedMatches(stage, summaries)
             : StructureSkeleton.CountAttachedMatches(stage) > 0;
         var context = new DrawActionContext(stage, competitionStages, snapshots, hasAttached);
-        if (stage.Draws.Any(draw => DrawActionEvaluator.Evaluate(context, draw).Apply.State == StageDrawActionState.Available))
+        if (stage.Draws.Any(draw =>
+                DrawActionEvaluator.Evaluate(context, draw).Apply.State == StageDrawActionState.Available))
         {
             decision = Pack(stage, OverviewAssembler.ActionApplyDraw);
             return true;
@@ -263,4 +252,16 @@ public static class StructureHubNextStepResolver
 
     private static StructureHubNextStepDto Pack(Stage stage, string code) =>
         new(code, stage.Id.Value, stage.Name.Value);
+
+    private enum HubNextStepTier
+    {
+        Resume = 1,
+        Prepare = 2,
+        ApplyDraw = 3,
+        RunDraw = 4,
+        Materialize = 5,
+        GenerateSwissRound = 6,
+        Start = 7,
+        Complete = 8
+    }
 }

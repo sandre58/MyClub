@@ -128,7 +128,7 @@ public sealed class StageDrawRerunLaunchGuardTests
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
 
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Default);
+        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
 
         stage.GetDraw(draw.Id).Inputs!.FixedSlots.Should().ContainSingle();
     }

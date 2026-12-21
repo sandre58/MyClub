@@ -28,7 +28,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Draft_championship_projects_Prepare_enabled()
     {
         var situation = TestCompetition.Create("Lifecycle Draft", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"));
+            .WithStructure(StructureIntent.Championship("League"));
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Single();
 
@@ -59,7 +59,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var situation = TestCompetition.Create("Lifecycle Draft partial", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"));
+            .WithStructure(StructureIntent.Championship("League"));
         var stage = situation.PrimaryStage!;
         stage.ClearCompositionEntries(_clock);
         foreach (var entry in situation.Competition.Entries.Take(2))
@@ -79,7 +79,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Ready_without_teams_blocks_Start_until_roster_and_matches()
     {
         var situation = TestCompetition.Create("Lifecycle Ready", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Single();
@@ -95,7 +95,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var situation = TestCompetition.Create("Lifecycle Ready Ch", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Single();
@@ -184,10 +184,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_with_open_match_blocks_Complete()
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -204,10 +201,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_with_finished_match_allows_Complete()
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Finished);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -220,7 +214,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_without_matches_allows_Complete()
     {
         var situation = TestCompetition.Create("Lifecycle Empty Running", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
@@ -234,7 +228,8 @@ public sealed class StructureStageLifecycleAssemblerTests
     [Fact]
     public void Assemble_competition_Running_freezes_lone_Draft_phase_Prepare()
     {
-        var competition = Competition.Create(new CompetitionName("Running multi"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Running multi"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
         competition.AddEntry(TeamId.New(), "C", _clock);
@@ -284,7 +279,8 @@ public sealed class StructureStageLifecycleAssemblerTests
     [Fact]
     public void Assemble_competition_Suspended_freezes_lone_Draft_phase_Prepare()
     {
-        var competition = Competition.Create(new CompetitionName("Suspended multi"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Suspended multi"), SampleRegulations.Standard(), _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
         competition.AddEntry(TeamId.New(), "C", _clock);
@@ -313,7 +309,10 @@ public sealed class StructureStageLifecycleAssemblerTests
     [Fact]
     public void Assemble_competition_Suspended_freezes_lone_Ready_phase_Start()
     {
-        var competition = Competition.Create(new CompetitionName("Frozen suspended start"), SampleRegulations.Standard(), _clock);
+        var competition = Competition.Create(
+            new CompetitionName("Frozen suspended start"),
+            SampleRegulations.Standard(),
+            _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
@@ -385,7 +384,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var situation = TestCompetition.Create("Flux split prepare", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "Phase propre"));
+            .WithStructure(StructureIntent.Championship("Phase propre"));
         var clean = situation.PrimaryStage!;
         foreach (var entry in situation.Competition.Entries)
         {
@@ -455,7 +454,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var situation = TestCompetition.Create("Downstream prepare", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "Phase aller"));
+            .WithStructure(StructureIntent.Championship("Phase aller"));
         var semi = situation.AddKnockoutStage(
             "Demi-finale",
             "Demi-finales",
@@ -483,10 +482,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_projects_cancel_start_when_all_matches_scheduled()
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -500,10 +496,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_projects_cancel_start_disabled_when_a_match_is_finished()
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Finished);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -517,10 +510,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Running_projects_Suspend_enabled_when_no_live_match()
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -534,10 +524,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         match.Start(_clock);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -552,10 +539,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         stage.Suspend(_clock);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -568,10 +552,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     {
         var (competition, stage, match) = CreateRunningWithMatch(MatchStatus.Scheduled);
         stage.Suspend(_clock);
-        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-        {
-            [stage.Id] = [ToSummaryRow(match)]
-        };
+        var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = [ToSummaryRow(match)] };
         var view = StructureViewAssembler.Assemble(competition, [stage], matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
 
@@ -583,7 +564,7 @@ public sealed class StructureStageLifecycleAssemblerTests
     public void Assemble_Ready_projects_RevertToDraft_when_no_attached_matches()
     {
         var situation = TestCompetition.Create("Revert draft", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var hub = view.Stages.Single();
@@ -686,7 +667,8 @@ public sealed class StructureStageLifecycleAssemblerTests
         hub.Materialize!.CommandEnabled.Should().BeTrue();
         hub.Materialize.EligibleCount.Should().Be(2);
         hub.Materialize.DeterminedCount.Should().Be(0);
-        hub.Materialize.MaterializedCount.Should().Be(0, "fixture shells without attached legs are not materialized confrontations");
+        hub.Materialize.MaterializedCount.Should()
+            .Be(0, "fixture shells without attached legs are not materialized confrontations");
         hub.Materialize.DisabledReason.Should().BeNull();
     }
 

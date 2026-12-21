@@ -31,7 +31,7 @@ public interface IUnitOfWork
     void ClearTrackedChanges();
 
     /// <summary>
-    /// Runs <paramref name="write"/> inside one transaction that excludes another writer
+    /// Runs <paramref name="write" /> inside one transaction that excludes another writer
     /// for the same competition. The delegate loads the aggregates it mutates and calls
     /// <see cref="SaveChangesAsync"/> once.
     /// </summary>

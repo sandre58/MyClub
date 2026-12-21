@@ -19,7 +19,8 @@ namespace MyClub.PlayUp.Application.Matches;
 internal static class ConfrontationTiePenaltyShootoutEligibility
 {
     /// <summary>
-    /// Builds a confrontation-tie flagged result when every eligibility criterion is met; otherwise throws <see cref="MatchErrorCodes.InvalidResult"/>.
+    /// Builds a confrontation-tie flagged result when every eligibility criterion is met; otherwise throws
+    /// <see cref="MatchErrorCodes.InvalidResult"/>.
     /// </summary>
     /// <remarks>Eligibility on finish/result routes is a precondition for calling this method.</remarks>
     public static async Task<MatchResult> BuildFlaggedResultAsync(
@@ -42,9 +43,9 @@ internal static class ConfrontationTiePenaltyShootoutEligibility
         }
 
         var shootout = shape.Shootout
-                        ?? throw new DomainException(
-                            "Confrontation tie penalty shootout requires a decisive shootout score.",
-                            MatchErrorCodes.InvalidResult);
+                       ?? throw new DomainException(
+                           "Confrontation tie penalty shootout requires a decisive shootout score.",
+                           MatchErrorCodes.InvalidResult);
 
         var fixtureId = stage.FindFixtureIdContainingMatch(match.Id);
         if (fixtureId is null)
@@ -111,7 +112,7 @@ internal static class ConfrontationTiePenaltyShootoutEligibility
         }
 
         var firstLeg = await matches.GetByIdReadOnlyAsync(firstLegAttachment.MatchId, cancellationToken)
-                           .ConfigureAwait(false);
+            .ConfigureAwait(false);
         if (firstLeg is null)
         {
             throw new DomainException(
@@ -120,9 +121,9 @@ internal static class ConfrontationTiePenaltyShootoutEligibility
         }
 
         var firstResult = firstLeg.Result
-                           ?? throw new DomainException(
-                               "Confrontation tie penalty shootout requires a finished first leg with a score.",
-                               MatchErrorCodes.InvalidResult);
+                          ?? throw new DomainException(
+                              "Confrontation tie penalty shootout requires a finished first leg with a score.",
+                              MatchErrorCodes.InvalidResult);
 
         var firstHome = firstLeg.HomeEntryId
                         ?? throw new DomainException(

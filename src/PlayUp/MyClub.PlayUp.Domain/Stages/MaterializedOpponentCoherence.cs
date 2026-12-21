@@ -113,7 +113,7 @@ public static class MaterializedOpponentCoherence
         Dictionary<string, EntryId?> current,
         IReadOnlyDictionary<string, EntryId?> slotOccupantsAfter)
     {
-        if (!stage.IsSwiss || !stage.SwissByeHistory.Any(bye => bye.RoundIndex == 1))
+        if (!stage.IsSwiss || stage.SwissByeHistory.All(bye => bye.RoundIndex != 1))
         {
             return;
         }
@@ -136,17 +136,12 @@ public static class MaterializedOpponentCoherence
             $"Swiss exempt case '{orphan}' is materialized; its occupant cannot change while round 1 exists.");
     }
 
-    private static DomainException Materialized(Stage stage, string message)
-    {
-        if (stage.IsSwiss && stage.Status is StageStatus.Running or StageStatus.Suspended)
-        {
-            return new DomainException(
+    private static DomainException Materialized(Stage stage, string message) =>
+        stage is { IsSwiss: true, Status: StageStatus.Running or StageStatus.Suspended }
+            ? new DomainException(
                 "Upstream correction is impossible: round 1 has been played (correction impossible : tour 1 joué).",
-                StageErrorCodes.SwissRoundOnePlayed);
-        }
-
-        return Conflict(message);
-    }
+                StageErrorCodes.SwissRoundOnePlayed)
+            : Conflict(message);
 
     /// <summary>
     /// Ensures an entry that appears on an attached match cannot leave its determination group.

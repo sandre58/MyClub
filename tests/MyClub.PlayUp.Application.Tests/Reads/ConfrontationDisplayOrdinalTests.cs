@@ -23,7 +23,7 @@ public sealed class ConfrontationDisplayOrdinalTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.AddSlot("C");
@@ -42,7 +42,7 @@ public sealed class ConfrontationDisplayOrdinalTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         for (var i = 1; i <= 11; i++)
         {
             stage.AddSlot($"S{i}-A");
@@ -66,7 +66,7 @@ public sealed class ConfrontationDisplayOrdinalTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);

@@ -31,7 +31,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("QF", tieFormat: null, _clock);
+        var round = stage.AddRound("QF", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -67,7 +67,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     [Fact]
     public void ReplaceQualificationRules_R_D1a_allows_top2_to_top1_when_downstream_draft()
     {
-        var (upstream, downstream, stages) = CreateQualFeedTopology(applyQualification: false);
+        var (upstream, downstream, stages) = CreateQualFeedTopology(false);
         PrepareStage.Execute(upstream, stages, _clock);
         upstream.Status.Should().Be(StageStatus.Ready);
         downstream.Status.Should().Be(StageStatus.Draft);
@@ -82,7 +82,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     [Fact]
     public void ReplaceQualificationRules_R_D1b_refuses_top2_to_top1_when_ready_consumer_w3()
     {
-        var (upstream, downstream, stages) = CreateQualFeedTopology(applyQualification: true);
+        var (upstream, downstream, stages) = CreateQualFeedTopology(true);
         PrepareStage.Execute(upstream, stages, _clock);
         PrepareStage.Execute(downstream, stages, _clock);
         upstream.Status.Should().Be(StageStatus.Ready);
@@ -106,7 +106,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     [Fact]
     public void ReplaceQualificationRules_R_D1b_refuses_clear_qual_when_ready_consumer_has_placed_entries()
     {
-        var (upstream, downstream, stages) = CreateQualFeedTopology(applyQualification: true);
+        var (upstream, downstream, stages) = CreateQualFeedTopology(true);
         PrepareStage.Execute(upstream, stages, _clock);
         PrepareStage.Execute(downstream, stages, _clock);
 
@@ -128,7 +128,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     [Fact]
     public void ReplaceQualificationRules_R_D1b_refuses_when_intents_cleared_on_ready_consumer()
     {
-        var (upstream, downstream, stages) = CreateQualFeedTopology(applyQualification: true);
+        var (upstream, downstream, stages) = CreateQualFeedTopology(true);
         upstream.Prepare(_clock);
         downstream.Prepare(_clock);
 

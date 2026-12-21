@@ -51,7 +51,8 @@ public sealed class DeferredMatchParticipantTests
 
         match.HomeEntryId.Should().Be(home);
         match.ParticipantsResolved.Should().BeTrue();
-        var resolved = match.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<MatchParticipantResolved>().Subject;
+        var resolved = match.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<MatchParticipantResolved>()
+            .Subject;
         resolved.Side.Should().Be(Side.Home);
         resolved.EntryId.Should().Be(home);
 
@@ -108,7 +109,7 @@ public sealed class DeferredMatchParticipantTests
     public void Cup_coherence_compares_known_sides_only()
     {
         var stage = Stage.Create(_competitionId, new StageName("Demi"), SampleRegulations.Standard(), _clock);
-        var round = stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var round = stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF-A");
         stage.AddSlot("SF-B");
         stage.SeedEntryRoundBracketPairs();
@@ -117,7 +118,7 @@ public sealed class DeferredMatchParticipantTests
         var home = EntryId.New();
         var fixture = stage.AddFixture(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(_competitionId, stage.Id, null, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, null, away) };
         var proposed = MaterializedOpponentCoherence.CopySlotOccupants(stage);

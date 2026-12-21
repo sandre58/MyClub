@@ -202,7 +202,7 @@ public sealed class NeedsAttentionAssemblerTests
     public void Assemble_coalesces_qualification_conflict_when_matching_slot_is_perime()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         matches.Single().CorrectMatchResult(
             new MatchResult(ResultType.Played, new Score(0, 2)),
             _clock);
@@ -227,7 +227,7 @@ public sealed class NeedsAttentionAssemblerTests
     public void Assemble_keeps_qualification_conflict_blocking_for_direct_slot_assignment()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
         terminal.AssignEntryToSlot("Champ", entries[1], [terminal]);
 
@@ -280,7 +280,7 @@ public sealed class NeedsAttentionAssemblerTests
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var cup = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        cup.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         cup.AddSlot("KO-A");
         cup.AddSlot("KO-B");
         cup.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
@@ -295,7 +295,7 @@ public sealed class NeedsAttentionAssemblerTests
         var match = Match.Create(competition.Id, cup.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        cup.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        cup.AttachMatch(fixture.Id, match.Id, 1, _clock);
         cup.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -328,14 +328,15 @@ public sealed class NeedsAttentionAssemblerTests
             item.Source == NeedsAttentionAssembler.SourceProgressionPending);
     }
 
-    private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgression()
+    private (Competition Competition, Stage Stage, Stage Downstream,
+        Match Match) CreateFinishedKnockoutWithProgression()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         downstream.AddRound("SF", _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -350,7 +351,7 @@ public sealed class NeedsAttentionAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -387,10 +388,10 @@ public sealed class NeedsAttentionAssemblerTests
 
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             champ.Id,
             destinationForm: true);
         source.ReplaceQualificationRules(

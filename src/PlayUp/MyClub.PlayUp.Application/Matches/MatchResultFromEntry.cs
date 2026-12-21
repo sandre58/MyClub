@@ -29,17 +29,12 @@ internal static class MatchResultFromEntry
         Match match,
         MatchResultEntryShape shape,
         IMatchRepository matches,
-        CancellationToken cancellationToken)
-    {
-        if (!shape.RequiresConfrontationTieEligibility)
-        {
-            return new MatchResult(shape.Type, shape.Score, shape.ExtraTimePlayed, shape.Shootout);
-        }
-
-        return await ConfrontationTiePenaltyShootoutEligibility
-            .BuildFlaggedResultAsync(stage, match, shape, matches, cancellationToken)
-            .ConfigureAwait(false);
-    }
+        CancellationToken cancellationToken) =>
+        !shape.RequiresConfrontationTieEligibility
+            ? new MatchResult(shape.Type, shape.Score, shape.ExtraTimePlayed, shape.Shootout)
+            : await ConfrontationTiePenaltyShootoutEligibility
+                .BuildFlaggedResultAsync(stage, match, shape, matches, cancellationToken)
+                .ConfigureAwait(false);
 
     private static MatchResultEntryShape Parse(MatchResultEntry entry)
     {
@@ -51,7 +46,7 @@ internal static class MatchResultFromEntry
         }
 
         PenaltyShootoutScore? shootout = null;
-        if (entry.PenaltyShootoutHomeGoals is { } homeShootout && entry.PenaltyShootoutAwayGoals is { } awayShootout)
+        if (entry is { PenaltyShootoutHomeGoals: { } homeShootout, PenaltyShootoutAwayGoals: { } awayShootout })
         {
             shootout = new PenaltyShootoutScore(homeShootout, awayShootout);
         }

@@ -86,12 +86,8 @@ public sealed class QualPopulationVerticalSliceTests
 
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
-            new Dictionary<GroupId, Standing>
-            {
-                [groupA.Id] = standingA,
-                [groupB.Id] = standingB
-            },
+            null,
+            new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
             [groups, phaseB],
             _clock);
 
@@ -141,7 +137,7 @@ public sealed class QualPopulationVerticalSliceTests
     private Stage CreateKnockout(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         foreach (var key in slotKeys)
         {
             stage.AddSlot(key);

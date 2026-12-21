@@ -17,12 +17,7 @@ internal static class SwissRoundOneMaterialization
     {
         var slotA = stage.FindSlot(pair.SlotAKey);
         var slotB = stage.FindSlot(pair.SlotBKey);
-        if (slotA?.EntryId is not { } home || slotB?.EntryId is not { } away)
-        {
-            return false;
-        }
-
-        return !home.Equals(away);
+        return slotA?.EntryId is { } home && slotB?.EntryId is { } away && !home.Equals(away);
     }
 
     internal static bool IsEligible(

@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
+using Npgsql;
 
 namespace MyClub.PlayUp.Development.Tests.Support;
 
@@ -42,7 +43,7 @@ internal sealed class SeedSnapshotCache(
     {
         if (Directory.Exists(SnapshotMediaRoot))
         {
-            Directory.Delete(SnapshotMediaRoot, recursive: true);
+            Directory.Delete(SnapshotMediaRoot, true);
         }
     }
 
@@ -50,7 +51,7 @@ internal sealed class SeedSnapshotCache(
     {
         if (Directory.Exists(target))
         {
-            Directory.Delete(target, recursive: true);
+            Directory.Delete(target, true);
         }
 
         Directory.CreateDirectory(target);
@@ -90,7 +91,8 @@ internal sealed class SeedSnapshotCache(
         var watch = Stopwatch.StartNew();
         await seed(items).ConfigureAwait(false);
         var profile = profiler.Stop(key, watch.Elapsed);
-        await File.AppendAllTextAsync(Path.Combine(AppContext.BaseDirectory, $"seed-profile-{databaseName}.txt"), profile).ConfigureAwait(false);
+        await File.AppendAllTextAsync(Path.Combine(AppContext.BaseDirectory, $"seed-profile-{databaseName}.txt"),
+            profile).ConfigureAwait(false);
         snapshot = databaseName + "_seed_" + _snapshots.Count.ToString(CultureInfo.InvariantCulture);
         await CloneDatabaseAsync(databaseName, snapshot).ConfigureAwait(false);
         CopyDirectory(mediaStorageRoot, Path.Combine(SnapshotMediaRoot, snapshot));
@@ -100,8 +102,8 @@ internal sealed class SeedSnapshotCache(
     private async Task CloneDatabaseAsync(string source, string target)
     {
         // CREATE DATABASE ... TEMPLATE refuses a source with open sessions, idle pooled ones included.
-        Npgsql.NpgsqlConnection.ClearAllPools();
-        var admin = new Npgsql.NpgsqlConnection(adminConnectionString);
+        NpgsqlConnection.ClearAllPools();
+        var admin = new NpgsqlConnection(adminConnectionString);
         await using (admin.ConfigureAwait(false))
         {
             await admin.OpenAsync().ConfigureAwait(false);
@@ -110,11 +112,11 @@ internal sealed class SeedSnapshotCache(
             [
                 $"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{source}' AND pid <> pg_backend_pid();",
                 $"DROP DATABASE IF EXISTS \"{target}\" WITH (FORCE);",
-                $"CREATE DATABASE \"{target}\" TEMPLATE \"{source}\";",
+                $"CREATE DATABASE \"{target}\" TEMPLATE \"{source}\";"
             ];
             foreach (var sql in statements)
             {
-                var command = new Npgsql.NpgsqlCommand(sql, admin);
+                var command = new NpgsqlCommand(sql, admin);
                 await using (command.ConfigureAwait(false))
                 {
                     await command.ExecuteNonQueryAsync().ConfigureAwait(false);

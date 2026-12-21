@@ -279,7 +279,7 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var imposed = H0.AddMinutes(45);
         var request = Request(
-            [Match(matchId, durationMinutes: 60, imposedStart: imposed)],
+            [Match(matchId, imposedStart: imposed)],
             [Resource(resource)],
             [matchId],
             horizon: HorizonMinutes(180),
@@ -298,7 +298,7 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var h1 = H0.AddMinutes(120);
         var request = Request(
-            [Match(matchId, durationMinutes: 60, imposedStart: h1)],
+            [Match(matchId, imposedStart: h1)],
             [Resource(resource, availabilityMinutes: 180)],
             [matchId],
             horizon: new Horizon(H0, h1));
@@ -314,7 +314,7 @@ public sealed class ScheduleGeneratorTests
         var matchId = MatchId.New();
         var resource = ResourceId.New();
         var request = Request(
-            [Match(matchId, durationMinutes: 60, imposedStart: H0)],
+            [Match(matchId, imposedStart: H0)],
             [Resource(resource, availabilityMinutes: 60)],
             [matchId],
             horizon: new Horizon(H0, H0.AddMinutes(60)));
@@ -332,7 +332,7 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var late = H0.AddMinutes(90);
         var request = Request(
-            [Match(matchId, durationMinutes: 60)],
+            [Match(matchId)],
             [new ResourceSchedulingContext(resource, [Window(late, 60)])],
             [matchId],
             horizon: HorizonMinutes(180),
@@ -374,7 +374,7 @@ public sealed class ScheduleGeneratorTests
             [Resource(r1), Resource(r2)],
             [targetId],
             existing,
-            horizon: HorizonMinutes(60));
+            HorizonMinutes(60));
 
         var result = ScheduleGenerator.Generate(request);
 
@@ -396,8 +396,8 @@ public sealed class ScheduleGeneratorTests
             [Resource(resource)],
             [targetId],
             existing,
-            horizon: HorizonMinutes(180),
-            granularity: Granularity(60));
+            HorizonMinutes(180),
+            Granularity(60));
 
         var result = ScheduleGenerator.Generate(request);
 
@@ -434,8 +434,8 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var request = Request(
             [
-                Match(a, durationMinutes: 60, allowedResourceIds: [resource]),
-                Match(b, durationMinutes: 60, allowedResourceIds: [resource])
+                Match(a, allowedResourceIds: [resource]),
+                Match(b, allowedResourceIds: [resource])
             ],
             [Resource(resource, availabilityMinutes: 120)],
             [a, b],
@@ -693,8 +693,8 @@ public sealed class ScheduleGeneratorTests
             [Resource(r1, availabilityMinutes: 120), Resource(r2, availabilityMinutes: 120)],
             [a, b],
             existing,
-            horizon: HorizonMinutes(120),
-            granularity: Granularity(60),
+            HorizonMinutes(120),
+            Granularity(60),
             sameStarts: [new SameStart(a, b)]);
 
         var result = ScheduleGenerator.Generate(request);
@@ -717,8 +717,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, durationMinutes: 60, imposedStart: H0),
-                Match(b, durationMinutes: 60, imposedStart: H0.AddMinutes(75))
+                Match(a, imposedStart: H0),
+                Match(b, imposedStart: H0.AddMinutes(75))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -744,8 +744,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, durationMinutes: 60, imposedStart: H0),
-                Match(b, durationMinutes: 60, imposedStart: H0.AddMinutes(74))
+                Match(a, imposedStart: H0),
+                Match(b, imposedStart: H0.AddMinutes(74))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -774,7 +774,7 @@ public sealed class ScheduleGeneratorTests
             [Resource(r1), Resource(r2), Resource(r3)],
             [target],
             existing,
-            horizon: HorizonMinutes(60));
+            HorizonMinutes(60));
 
         var result = ScheduleGenerator.Generate(request);
 

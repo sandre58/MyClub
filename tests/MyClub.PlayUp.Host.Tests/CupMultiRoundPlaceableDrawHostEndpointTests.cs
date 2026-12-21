@@ -9,7 +9,6 @@ using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
@@ -194,7 +193,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
     public async Task Post_qualification_apply_to_round_two_slot_returns_409_CupBeyondEntryRoundSlotAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var (cupStageId, groupsStageId, _) = await SeedGroupsQualificationApplyToCupSlotAsync(factory, "T2-S1");
+        var (_, groupsStageId, _) = await SeedGroupsQualificationApplyToCupSlotAsync(factory, "T2-S1");
 
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
@@ -267,7 +266,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
             .WithStructure(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false));
         var stage = situation.RequirePrimaryStage();
         stage.ReplaceAffectationAuthoring(
-            situation.Competition.Entries.Select(entry => entry.Id).ToArray(),
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         ReplaceStageDrawRules.Execute(
             stage,
@@ -287,14 +286,14 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         situation.WithStructure(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: thirdPlace));
         var cup = situation.RequirePrimaryStage();
         cup.ReplaceAffectationAuthoring(
-            situation.Competition.Entries.Select(entry => entry.Id).ToArray(),
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         var groups = AddCompetitionStage.Execute(
             situation.Competition,
             StructureIntent.Groups(2, 4),
             _clock);
         groups.ReplaceAffectationAuthoring(
-            situation.Competition.Entries.Select(entry => entry.Id).ToArray(),
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -364,9 +363,9 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         {
             for (var away = home + 1; away < entries.Length; away++)
             {
-                var fixture = league.AddFixture(matchday.Id, _clock);
+                var addFixture = league.AddFixture(matchday.Id, _clock);
                 var match = Match.Create(league.CompetitionId, league.Id, entries[home], entries[away], _clock);
-                league.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+                league.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
                 persistedMatches.Add(match);
@@ -405,20 +404,20 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
             _clock);
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
         source.ReplaceAffectationAuthoring(entries, _clock);
-        var fixture = source.FindFixtureByBracketPairKey("P1")
+        var addFixture = source.FindFixtureByBracketPairKey("P1")
                       ?? source.AddFixture(source.Rounds[0].Id, _clock, source.Slots[0].SlotKey, source.Slots[1].SlotKey, "P1");
         source.ReplaceRegulation(
             source.Regulation.WithProgressionRules(
                 new ProgressionRules(
                 [
                     new ProgressionPath(
-                        fixture.BracketPairKey ?? "P1",
+                        addFixture.BracketPairKey ?? "P1",
                         ProgressionOutcome.Winner,
                         ProgressionDestination.ForSlot(cup.Id, slotKey))
                 ])),
             _clock);
         var match = Match.Create(source.CompetitionId, source.Id, entries[0], entries[1], _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
@@ -431,7 +430,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
         stages.Add(source);
         matches.Add(match);
         await unitOfWork.SaveChangesAsync();
-        return (source.Id, fixture.Id, situation.Competition.Id.Value);
+        return (source.Id, addFixture.Id, situation.Competition.Id.Value);
     }
 
     private static string? GetCode(ProblemDetails problem) =>

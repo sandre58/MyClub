@@ -33,7 +33,8 @@ public static class TemplateSeeds
         CompetitionRecipe recipe,
         CancellationToken cancellationToken = default)
     {
-        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, recipe, cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, recipe, cancellationToken)
+            .ConfigureAwait(false);
         var roundOf32 = seed.PrimaryStageId!.Value;
         await seed.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         var knockout = await AddKnockoutPhasesAsync(
@@ -41,7 +42,7 @@ public static class TemplateSeeds
                 roundOf32,
                 [(16, "16es de finale"), (8, "Quarts de finale"), (4, "Demi-finales"), (2, "Finale")],
                 cancellationToken,
-                drawn: true)
+                true)
             .ConfigureAwait(false);
         await seed.FocusStage(knockout[^1]).AwardPlacesAsync(1, 2, cancellationToken).ConfigureAwait(false);
 
@@ -65,7 +66,8 @@ public static class TemplateSeeds
         CompetitionRecipe recipe,
         CancellationToken cancellationToken = default)
     {
-        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, recipe, cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, recipe, cancellationToken)
+            .ConfigureAwait(false);
         var groups = seed.PrimaryStageId!.Value;
         var roundOf16 = await AddDrawnRoundOf16Async(seed, cancellationToken).ConfigureAwait(false);
         var knockout = await AddKnockoutPhasesAsync(
@@ -97,7 +99,8 @@ public static class TemplateSeeds
         CompetitionRecipe recipe,
         CancellationToken cancellationToken = default)
     {
-        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, recipe, cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, recipe, cancellationToken)
+            .ConfigureAwait(false);
         var groups = seed.PrimaryStageId!.Value;
         var roundOf16 = await AddDrawnRoundOf16Async(seed, cancellationToken).ConfigureAwait(false);
         var knockout = await AddKnockoutPhasesAsync(
@@ -108,16 +111,18 @@ public static class TemplateSeeds
             .ConfigureAwait(false);
         var semi = knockout[^1];
         var final = await AddKnockoutPhaseAsync(seed, 2, "Finale", cancellationToken).ConfigureAwait(false);
-        var bronze = await AddKnockoutPhaseAsync(seed, 2, "Match pour la 3e place", cancellationToken).ConfigureAwait(false);
+        var bronze = await AddKnockoutPhaseAsync(seed, 2, "Match pour la 3e place", cancellationToken)
+            .ConfigureAwait(false);
         await seed.FocusStage(semi)
             .RouteAsync([(ProgressionOutcome.Winner, final), (ProgressionOutcome.Loser, bronze)], cancellationToken)
             .ConfigureAwait(false);
         await seed.FocusStage(final).AwardPlacesAsync(1, 2, cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(bronze).AwardPlacesAsync(3, 4, cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(roundOf16, 1, 2, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(roundOf16, 1, 2, cancellationToken)
+            .ConfigureAwait(false);
 
         await PlayGroupsThenRoundOf16Async(seed, groups, roundOf16, cancellationToken).ConfigureAwait(false);
-        await PlayKnockoutPhasesAsync(seed, knockout, cancellationToken, last: false).ConfigureAwait(false);
+        await PlayKnockoutPhasesAsync(seed, knockout, cancellationToken, false).ConfigureAwait(false);
         await PlayPhaseAsync(seed.FocusStage(bronze), cancellationToken).ConfigureAwait(false);
         await seed.CompleteStageAsync(cancellationToken).ConfigureAwait(false);
         await PlayPhaseAsync(seed.FocusStage(final), cancellationToken).ConfigureAwait(false);
@@ -128,7 +133,8 @@ public static class TemplateSeeds
     private static async Task<StageId> AddDrawnRoundOf16Async(CompetitionSeed seed, CancellationToken cancellationToken)
     {
         var groups = seed.PrimaryStageId!.Value;
-        var roundOf16 = await AddKnockoutPhaseAsync(seed, 16, "Huitièmes de finale", cancellationToken).ConfigureAwait(false);
+        var roundOf16 = await AddKnockoutPhaseAsync(seed, 16, "Huitièmes de finale", cancellationToken)
+            .ConfigureAwait(false);
 
         // Draw rules are a structure edit: only possible while the competition is Draft.
         await seed.FocusStage(roundOf16).UseRandomDrawRulesAsync(cancellationToken).ConfigureAwait(false);
@@ -137,9 +143,9 @@ public static class TemplateSeeds
     }
 
     /// <summary>
-    /// Adds one single-leg knockout phase per <paramref name="phases"/> entry, each fed by the previous phase's
-    /// winners, the first by <paramref name="source"/>: on its places (Prog Auto Place), or into its population
-    /// for a draw when <paramref name="drawn"/>.
+    /// Adds one single-leg knockout phase per <paramref name="phases" /> entry, each fed by the previous phase's
+    /// winners, the first by <paramref name="source" />: on its places (Prog Auto Place), or into its population
+    /// for a draw when <paramref name="drawn" />.
     /// </summary>
     private static async Task<IReadOnlyList<StageId>> AddKnockoutPhasesAsync(
         CompetitionSeed seed,
@@ -157,7 +163,8 @@ public static class TemplateSeeds
             {
                 // Draw rules are a structure edit: only possible while the competition is Draft.
                 await seed.FocusStage(phase).UseRandomDrawRulesAsync(cancellationToken).ConfigureAwait(false);
-                await seed.FocusStage(previous).SendWinnersToPopulationAsync(phase, cancellationToken).ConfigureAwait(false);
+                await seed.FocusStage(previous).SendWinnersToPopulationAsync(phase, cancellationToken)
+                    .ConfigureAwait(false);
             }
             else
             {
@@ -200,12 +207,12 @@ public static class TemplateSeeds
         await seed.CompleteStageAsync(cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(roundOf16).DrawPlacesAsync(cancellationToken).ConfigureAwait(false);
         await PlayPhaseAsync(seed, cancellationToken).ConfigureAwait(false);
-        await PlayAndSendOnAsync(seed, cancellationToken, play: false).ConfigureAwait(false);
+        await PlayAndSendOnAsync(seed, cancellationToken, false).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Plays each knockout phase in turn, drawing its places first when <paramref name="drawn"/>, and sends its
-    /// winners on; the last one completes the competition unless <paramref name="last"/> is false.
+    /// Plays each knockout phase in turn, drawing its places first when <paramref name="drawn" />, and sends its
+    /// winners on; the last one completes the competition unless <paramref name="last" /> is false.
     /// </summary>
     private static async Task PlayKnockoutPhasesAsync(
         CompetitionSeed seed,
@@ -218,7 +225,8 @@ public static class TemplateSeeds
         {
             foreach (var phase in phases)
             {
-                await DrawThenPlayAsync(seed.FocusStage(phase), phase == phases[^1], cancellationToken).ConfigureAwait(false);
+                await DrawThenPlayAsync(seed.FocusStage(phase), phase == phases[^1], cancellationToken)
+                    .ConfigureAwait(false);
             }
 
             return;
@@ -228,7 +236,7 @@ public static class TemplateSeeds
         for (var index = 0; index < played; index++)
         {
             await PlayPhaseAsync(seed.FocusStage(phases[index]), cancellationToken).ConfigureAwait(false);
-            await PlayAndSendOnAsync(seed, cancellationToken, play: false).ConfigureAwait(false);
+            await PlayAndSendOnAsync(seed, cancellationToken, false).ConfigureAwait(false);
         }
 
         if (last)
@@ -249,7 +257,7 @@ public static class TemplateSeeds
             return;
         }
 
-        await PlayAndSendOnAsync(seed, cancellationToken, play: false).ConfigureAwait(false);
+        await PlayAndSendOnAsync(seed, cancellationToken, false).ConfigureAwait(false);
     }
 
     /// <summary>Prepares the current phase, schedules its kickoffs, starts it and plays it to the end.</summary>
@@ -261,8 +269,11 @@ public static class TemplateSeeds
         await seed.PlayPercentAsync(100, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Plays the current (started) phase when <paramref name="play"/>, applies its progressions and completes it.</summary>
-    private static async Task PlayAndSendOnAsync(CompetitionSeed seed, CancellationToken cancellationToken, bool play = true)
+    /// <summary>Plays the current (started) phase when <paramref name="play" />, applies its progressions and completes it.</summary>
+    private static async Task PlayAndSendOnAsync(
+        CompetitionSeed seed,
+        CancellationToken cancellationToken,
+        bool play = true)
     {
         if (play)
         {

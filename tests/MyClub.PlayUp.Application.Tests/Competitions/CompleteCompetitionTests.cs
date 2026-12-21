@@ -86,7 +86,8 @@ public sealed class CompleteCompetitionTests
         act.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.InvalidTransition);
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateRunningFinished()
+    private (Competition Competition, Stage Stage, Match Match)
+        CreateRunningFinished()
     {
         var ctx = CreateRunningScheduled();
         ctx.Match.Start(_clock);
@@ -94,7 +95,8 @@ public sealed class CompleteCompetitionTests
         return ctx;
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateRunningScheduled()
+    private (Competition Competition, Stage Stage, Match Match)
+        CreateRunningScheduled()
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "A", _clock);

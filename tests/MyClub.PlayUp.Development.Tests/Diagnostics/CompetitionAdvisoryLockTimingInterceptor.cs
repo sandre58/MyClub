@@ -13,7 +13,10 @@ namespace MyClub.PlayUp.Development.Tests.Diagnostics;
 /// <summary>
 /// Measures competition advisory lock wait (acquisition command) and retention (until async commit/rollback).
 /// </summary>
-[SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Registered as EF Core interceptor singleton; instance entry points required.")]
+[SuppressMessage(
+    "Performance",
+    "CA1822:Mark members as static",
+    Justification = "Registered as EF Core interceptor singleton; instance entry points required.")]
 internal sealed class CompetitionAdvisoryLockTimingInterceptor : DbCommandInterceptor
 {
     public static CompetitionAdvisoryLockTimingSnapshot? LastSnapshot =>

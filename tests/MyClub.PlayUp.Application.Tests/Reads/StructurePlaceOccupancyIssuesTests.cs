@@ -31,7 +31,7 @@ public sealed class StructurePlaceOccupancyIssuesTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Groupes"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         groups.AddGroup("A", _clock);
@@ -62,7 +62,7 @@ public sealed class StructurePlaceOccupancyIssuesTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Groupes"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         groups.AddGroup("A", _clock);

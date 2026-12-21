@@ -4,9 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -185,7 +183,8 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Adds a resolved population entry without provenance (legacy test/helper path — prefer the overload with provenance).
+    /// Adds a resolved population entry without provenance (legacy test/helper path — prefer the overload with
+    /// provenance).
     /// </summary>
     public void AddResolvedPopulationEntry(EntryId entryId, IClock clock) =>
         AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
@@ -552,7 +551,8 @@ public sealed partial class Stage
     /// </summary>
     /// <remarks>
     /// Resolution mutation (not structure): allowed in Draft, Ready, Running, and Suspended; forbidden when Completed.
-    /// Does not demote Ready to Draft. A DirectAssignment on the target slot yields <see cref="StageErrorCodes.SlotFeedConflict"/>.
+    /// Does not demote Ready to Draft. A DirectAssignment on the target slot yields
+    /// <see cref="StageErrorCodes.SlotFeedConflict"/>.
     /// When the entry already occupies another slot of this stage, that slot is cleared and emits its own event.
     /// Validates final simulated BracketPair occupants against attached match participants.
     /// </remarks>
@@ -639,7 +639,7 @@ public sealed partial class Stage
                 }
 
                 other.ClearEntry();
-                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, entryId: null, clock));
+                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, null, clock));
             }
         }
 
@@ -652,7 +652,7 @@ public sealed partial class Stage
     /// <summary>
     /// Substitutes the occupant of one case and keeps that case.
     /// A direct assignment or a draw placement is updated in place.
-    /// Another case that already holds <paramref name="entryId"/> is refused.
+    /// Another case that already holds <paramref name="entryId" /> is refused.
     /// </summary>
     /// <param name="slotKey">Case that keeps its position.</param>
     /// <param name="entryId">Team that takes the case.</param>
@@ -731,7 +731,7 @@ public sealed partial class Stage
     /// Resolves a slot occupant without provenance (legacy test/helper path — prefer the overload with provenance).
     /// </summary>
     public void ApplyResolvedEntry(string slotKey, EntryId entryId, IClock clock) =>
-        ApplyResolvedEntry(slotKey, entryId, clock, ResolutionProvenance.NonVerifiee(), materializedParticipants: null);
+        ApplyResolvedEntry(slotKey, entryId, clock, ResolutionProvenance.NonVerifiee());
 
     /// <summary>
     /// Resolves group membership dynamically (Groups A1 Placement) under resolution mutability.
@@ -900,14 +900,14 @@ public sealed partial class Stage
 
         var previousEntryId = slot.EntryId;
         slot.ClearEntry();
-        Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, entryId: null, clock));
+        Raise(new StageSlotOccupantChanged(Id, key, previousEntryId, null, clock));
     }
 
     /// <summary>
     /// Finds a slot by key.
     /// </summary>
     /// <param name="slotKey">The slot key.</param>
-    /// <returns>The slot, or <see langword="null"/>.</returns>
+    /// <returns>The slot, or <see langword="null" />.</returns>
     public Slot? FindSlot(string? slotKey)
     {
         var key = Slot.NormalizeKey(slotKey ?? string.Empty);

@@ -130,7 +130,7 @@ public sealed class MatchResultJsonConverterTests
         var restored = (MatchResult?)_converter.ConvertFromProvider(legacy);
 
         restored.Should().Be(new MatchResult(ResultType.Played, new Score(2, 1)));
-        restored!.ConfrontationTiePenaltyShootout.Should().BeFalse();
+        restored.ConfrontationTiePenaltyShootout.Should().BeFalse();
     }
 
     [Fact]
@@ -141,7 +141,7 @@ public sealed class MatchResultJsonConverterTests
             + "\"PenaltyHomeGoals\":5,\"PenaltyAwayGoals\":4,\"ConfrontationTiePenaltyShootout\":true}";
         var result = (MatchResult?)_converter.ConvertFromProvider(incoming);
         result.Should().NotBeNull();
-        result!.ConfrontationTiePenaltyShootout.Should().BeTrue();
+        result.ConfrontationTiePenaltyShootout.Should().BeTrue();
 
         var json = _converter.ConvertToProvider(result).Should().BeOfType<string>().Subject;
 

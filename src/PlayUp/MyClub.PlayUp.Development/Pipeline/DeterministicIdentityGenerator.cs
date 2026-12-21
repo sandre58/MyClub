@@ -20,9 +20,9 @@ public sealed class DeterministicIdentityGenerator(DeterministicIdFactory ids) :
 {
     private readonly DeterministicIdFactory _ids = ids ?? throw new ArgumentNullException(nameof(ids));
     private int _competitions;
-    private int _teams;
     private int _entries;
     private int _members;
+    private int _teams;
 
     /// <inheritdoc />
     public CompetitionId NewCompetitionId() => _ids.Competition($"pipeline-competition-{_competitions++}");

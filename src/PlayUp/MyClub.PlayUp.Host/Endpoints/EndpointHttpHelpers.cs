@@ -51,9 +51,11 @@ internal static class EndpointHttpHelpers
         return Results.Ok(new ConfigureStructureResponse(result.StageCreated, impact, view));
     }
 
-    internal static CompletionMode ParseCompletionMode(string mode) => mode.Equals("Normal", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Normal : mode.Equals("Administrative", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Administrative : mode.Equals("Abandoned", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Abandoned : throw new ApplicationFailureException($"Unknown completion mode '{mode}'. Expected Normal, Administrative, or Abandoned.", ApplicationErrorCodes.InvalidCompletionMode);
+    internal static CompletionMode ParseCompletionMode(string mode) =>
+        mode.Equals("Normal", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Normal : mode.Equals("Administrative", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Administrative : mode.Equals("Abandoned", StringComparison.OrdinalIgnoreCase) ? CompletionMode.Abandoned : throw new ApplicationFailureException( $"Unknown completion mode '{mode}'. Expected Normal, Administrative, or Abandoned.", ApplicationErrorCodes.InvalidCompletionMode);
 
-    internal static DrawResolutionKind ParseDrawKind(string kind) => kind.Equals("Slot", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Slot : kind.Equals("Group", StringComparison.OrdinalIgnoreCase) || kind.Equals("Groups", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Group : throw new ApplicationFailureException($"Unknown draw kind '{kind}'. Expected Slot or Group.", ApplicationErrorCodes.DrawKindNotSupported);
+    internal static DrawResolutionKind ParseDrawKind(string kind) =>
+        kind.Equals("Slot", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Slot : kind.Equals("Group", StringComparison.OrdinalIgnoreCase) || kind.Equals("Groups", StringComparison.OrdinalIgnoreCase) ? DrawResolutionKind.Group : throw new ApplicationFailureException($"Unknown draw kind '{kind}'. Expected Slot or Group.", ApplicationErrorCodes.DrawKindNotSupported);
 
     internal static DrawInputsIntent ParseDrawInputsIntent(string? intent)
     {
@@ -62,17 +64,11 @@ internal static class EndpointHttpHelpers
             return DrawInputsIntent.Default;
         }
 
-        if (intent.Equals("Rerun", StringComparison.OrdinalIgnoreCase))
-        {
-            return DrawInputsIntent.Rerun;
-        }
-
-        if (intent.Equals("Partial", StringComparison.OrdinalIgnoreCase))
-        {
-            return DrawInputsIntent.Partial;
-        }
-
-        throw new BadHttpRequestException(
-            $"Unknown draw inputs intent '{intent}'. Expected Default, Rerun, or Partial.");
+        return intent.Equals("Rerun", StringComparison.OrdinalIgnoreCase)
+            ? DrawInputsIntent.Rerun
+            : intent.Equals("Partial", StringComparison.OrdinalIgnoreCase)
+                ? DrawInputsIntent.Partial
+                : throw new BadHttpRequestException(
+                    $"Unknown draw inputs intent '{intent}'. Expected Default, Rerun, or Partial.");
     }
 }

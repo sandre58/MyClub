@@ -14,8 +14,14 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is <see cref="StructureResolutionOccupantTarget.Slot"/>.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is <see cref="StructureResolutionOccupantTarget.Group"/>.</param>
+/// <param name="SlotKey">
+/// Slot key when <paramref name="Target" /> is <see cref="StructureResolutionOccupantTarget.Slot"/>
+/// .
+/// </param>
+/// <param name="GroupId">
+/// Group id when <paramref name="Target" /> is
+/// <see cref="StructureResolutionOccupantTarget.Group"/>.
+/// </param>
 public sealed record ResolutionReleasePreviewRequest(
     StructureResolutionOccupantTarget Target,
     Guid EntryId,
@@ -27,8 +33,8 @@ public sealed record ResolutionReleasePreviewRequest(
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is a slot.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is a group.</param>
+/// <param name="SlotKey">Slot key when <paramref name="Target" /> is a slot.</param>
+/// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 /// <param name="VersionToken">Token returned by the preview.</param>
 public sealed record ResolutionReleaseConfirmRequest(
     StructureResolutionOccupantTarget Target,

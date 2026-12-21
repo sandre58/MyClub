@@ -21,7 +21,7 @@ public static class ReplaceStageDrawRules
     /// </summary>
     /// <param name="stage">Target stage.</param>
     /// <param name="competition">Owning competition.</param>
-    /// <param name="drawRules">Replacement rules, or <see langword="null"/> to clear.</param>
+    /// <param name="drawRules">Replacement rules, or <see langword="null" /> to clear.</param>
     /// <param name="clock">Clock for domain events.</param>
     public static void Execute(Stage stage, Competition competition, DrawRules? drawRules, IClock clock)
     {
@@ -31,7 +31,7 @@ public static class ReplaceStageDrawRules
     }
 
     /// <summary>
-    /// Replaces stage draw rules (<see langword="null"/> clears).
+    /// Replaces stage draw rules (<see langword="null" /> clears).
     /// When replacing, existing constraints are preserved if the incoming
     /// <see cref="DrawRules"/> carries none — the write API has no constraints
     /// surface yet, so a pots/seeds-only update must not wipe them.

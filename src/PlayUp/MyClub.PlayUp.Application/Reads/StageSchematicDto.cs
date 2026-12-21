@@ -25,7 +25,10 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="Connections">Cup bracket wires only; empty for other formats.</param>
 /// <param name="SwissRoundCount">Planned Swiss rounds (structural K) when Kind is Swiss.</param>
 /// <param name="CupRoundCount">Cup rounds in this phase when Kind is Cup.</param>
-/// <param name="GroupFeeds">Optional Groups feed summary (compat); Structure SPA paints ForGroup WhoFeeds on empty seats in <see cref="Cases"/>.</param>
+/// <param name="GroupFeeds">
+/// Optional Groups feed summary (compat); Structure SPA paints ForGroup WhoFeeds on empty seats
+/// in <see cref="Cases"/>.
+/// </param>
 /// <param name="ExpectedFormParticipants">
 /// Championship/Swiss expected form bag: Composition occupants + pending ForForm intentions.
 /// Projected into <see cref="Cases"/> (N cells, non-addressing order).
@@ -82,23 +85,32 @@ public sealed record SchematicGroupFeedDto(
 /// <param name="Entry">Entry actually placed in this unit; null = empty.</param>
 /// <param name="Assignment">Resolved participant of that entry when known.</param>
 /// <param name="SeatMode">
-/// Groups seat mode (<c>Editable</c>, <c>QualProg</c>, <c>Draw</c>, <c>MatchLocked</c>, <c>Reserved</c>, <c>DrawPending</c>).
+/// Groups seat mode (<c>Editable</c>, <c>QualProg</c>, <c>Draw</c>, <c>MatchLocked</c>, <c>Reserved</c>,
+/// <c>DrawPending</c>).
 /// Null for Cup and roster places.
 /// </param>
 /// <param name="CanClear">Whether a manual clear of this Groups seat would succeed. Null outside Groups.</param>
 /// <param name="Excess">Whether this Groups member sits past the group's declared capacity. Null outside Groups.</param>
 /// <param name="OutsideComposition">Whether this Groups member is absent from the phase composition. Null outside Groups.</param>
-/// <param name="Placeable">False when the cup slot is outside the entry round on a multi-round tree; omitted when placeable or not a cup slot.</param>
+/// <param name="Placeable">
+/// False when the cup slot is outside the entry round on a multi-round tree; omitted when
+/// placeable or not a cup slot.
+/// </param>
 public sealed record SchematicCaseDto(
     SchematicFormPositionDto FormPosition,
     SchematicFeedOriginDto? FeedOrigin,
     SchematicEntryRefDto? Entry,
     SchematicParticipantRefDto? Assignment,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? SeatMode = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? CanClear = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Excess = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? OutsideComposition = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Placeable = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? SeatMode = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? CanClear = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? Excess = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? OutsideComposition = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    bool? Placeable = null);
 
 /// <summary>
 /// Discriminated form position (<c>Kind</c>: CupSlot | GroupPlace | RosterPlace).
@@ -112,7 +124,10 @@ public sealed record SchematicCaseDto(
 /// <param name="Side">Bracket side (<c>A</c> | <c>B</c>) when known for Cup address.</param>
 /// <param name="RoundOrder">0-based Cup round order when the unit belongs to a fixture in that round.</param>
 /// <param name="RoundName">Domain round display name (organizer-authored; not localized by Host).</param>
-/// <param name="PairOrdinal">1-based pair ordinal within the round when the round has multiple fixtures; null for a single-pair round (e.g. Finale).</param>
+/// <param name="PairOrdinal">
+/// 1-based pair ordinal within the round when the round has multiple fixtures; null for a
+/// single-pair round (e.g. Finale).
+/// </param>
 /// <param name="Capacity">Declared group capacity when Kind is GroupPlace.</param>
 public sealed record SchematicFormPositionDto(
     string Kind,
@@ -142,7 +157,10 @@ public sealed record SchematicFormPositionDto(
 /// <param name="GroupName">Resolved source group name when known.</param>
 /// <param name="AcrossGroupsPosition">Across-groups position when applicable.</param>
 /// <param name="SourcePairKey">Progression structural source key (Cup = PairKey).</param>
-/// <param name="SourceFixtureNumber">1-based index of the source fixture within its round when materialized (display overlay).</param>
+/// <param name="SourceFixtureNumber">
+/// 1-based index of the source fixture within its round when materialized (display
+/// overlay).
+/// </param>
 /// <param name="Outcome">Progression outcome.</param>
 /// <param name="DrawId">Draw feed target id when Kind is Draw.</param>
 /// <param name="ConfiguredEntryId">Direct assignment configured entry.</param>

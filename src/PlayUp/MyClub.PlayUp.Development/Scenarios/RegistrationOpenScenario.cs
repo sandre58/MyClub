@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Development.Pipeline;
 using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
@@ -35,9 +34,7 @@ public sealed class RegistrationOpenScenario : IScenario
     /// <inheritdoc />
     public CompetitionRecipe? Recipe { get; } = new()
     {
-        DisplayName = "Inscriptions en cours",
-        Format = RecipeFormat.Championship,
-        TeamCount = 16
+        DisplayName = "Inscriptions en cours", Format = RecipeFormat.Championship, TeamCount = 16
     };
 
     /// <inheritdoc />
@@ -47,7 +44,7 @@ public sealed class RegistrationOpenScenario : IScenario
             .ConfigureAwait(false);
         await seed.ReplaceRegulationAsync(
                 current => new Regulation(
-                    new EntryRules(minimumTeams: Recipe.TeamCount, maximumTeams: Recipe.TeamCount),
+                    new EntryRules(Recipe.TeamCount, Recipe.TeamCount),
                     current.MatchRules,
                     current.StandingRules,
                     current.DisciplinaryRules),

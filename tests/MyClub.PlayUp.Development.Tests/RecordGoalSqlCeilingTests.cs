@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Development.Tests.Support;
 using MyClub.PlayUp.Domain.Common;
@@ -70,12 +69,11 @@ public sealed class RecordGoalSqlCeilingTests(LockMeasurePostgresFixture fixture
         var target = allMatches.FirstOrDefault(match => match.Status == MatchStatus.Live)
                      ?? allMatches.First(match => match.Status == MatchStatus.Scheduled);
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, target.Id).ConfigureAwait(false);
-        if (target.Status == MatchStatus.Scheduled)
-        {
-            await executor.StartMatchAsync(target.Id).ConfigureAwait(false);
-            unitOfWork.ClearTrackedChanges();
-        }
+        var scorer = await LiveMatchScorer.EnsureAsync(executor, competitions, matches, unitOfWork, target.Id)
+            .ConfigureAwait(false);
+        if (target.Status != MatchStatus.Scheduled) return new LiveMatchTarget(target.Id, scorer);
+        await executor.StartMatchAsync(target.Id).ConfigureAwait(false);
+        unitOfWork.ClearTrackedChanges();
 
         return new LiveMatchTarget(target.Id, scorer);
     }

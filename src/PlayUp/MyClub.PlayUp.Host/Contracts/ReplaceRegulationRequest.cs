@@ -10,7 +10,7 @@ namespace MyClub.PlayUp.Host.Contracts;
 
 /// <summary>
 /// HTTP body for replacing the full competition regulation (defaults), then propagating bound stage parts.
-/// <see cref="AllowedTypes"/>: omit/<see langword="null"/> = preserve existing
+/// <see cref="AllowedTypes"/>: omit/<see langword="null" /> = preserve existing
 /// <see cref="DisciplinaryRules"/>; empty = <see cref="DisciplinaryRules.None"/>;
 /// non-empty = replace catalogue.
 /// Extra time / shootout: omit or null = disabled; send values when enabled.

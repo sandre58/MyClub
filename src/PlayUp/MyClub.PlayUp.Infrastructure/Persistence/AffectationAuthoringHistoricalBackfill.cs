@@ -13,7 +13,7 @@ public static class AffectationAuthoringHistoricalBackfill
 {
     /// <summary>
     /// Returns whether a stage should receive Composition → Affectation copy during historical migration.
-    /// True when no other stage lists <paramref name="stageId"/> as a Qual/Prog <c>DestinationStageId</c>.
+    /// True when no other stage lists <paramref name="stageId" /> as a Qual/Prog <c>DestinationStageId</c>.
     /// </summary>
     public static bool ShouldCopyCompositionToAffectation(
         Guid stageId,

@@ -142,7 +142,7 @@ public sealed class StructurePlaceOccupancyCountParityTests
         new(
             new SchematicFormPositionDto(
                 StageSchematicAssembler.FormKindCupSlot,
-                SlotKey: slotKey,
+                slotKey,
                 RoundOrder: roundOrder),
             null,
             entryId is { } id ? new SchematicEntryRefDto(id, "Team") : null,

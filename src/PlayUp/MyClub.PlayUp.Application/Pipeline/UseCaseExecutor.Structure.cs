@@ -123,7 +123,7 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Reorders stages. <paramref name="orderedStageIds"/> is a permutation of the current ids.
+    /// Reorders stages. <paramref name="orderedStageIds" /> is a permutation of the current ids.
     /// </summary>
     /// <param name="competitionId">Owning competition.</param>
     /// <param name="orderedStageIds">Desired stage order.</param>
@@ -200,9 +200,9 @@ public sealed partial class UseCaseExecutor
                 var peerStages = await LoadCompetitionStagesForUpdateAsync(loaded, innerToken)
                     .ConfigureAwait(false);
                 var target = peerStages.FirstOrDefault(stage => stage.Id.Equals(stageId))
-                    ?? throw new ApplicationFailureException(
-                        $"Stage '{stageId}' was not found.",
-                        ApplicationErrorCodes.StageNotFound);
+                             ?? throw new ApplicationFailureException(
+                                 $"Stage '{stageId}' was not found.",
+                                 ApplicationErrorCodes.StageNotFound);
 
                 impact = RemoveCompetitionStage.Execute(loaded, target, peerStages, clock);
                 stages.Remove(target);

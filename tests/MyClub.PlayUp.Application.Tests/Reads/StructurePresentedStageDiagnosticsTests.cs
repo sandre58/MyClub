@@ -86,8 +86,8 @@ public sealed class StructurePresentedStageDiagnosticsTests
 
                 items.Should().Contain(
                     item => item.Source == code
-                        && item.TargetType == "Stage"
-                        && item.TargetId == hub.StageId.ToString(),
+                            && item.TargetType == "Stage"
+                            && item.TargetId == hub.StageId.ToString(),
                     $"stage {hub.Name} should surface {code} on /attention");
             }
         }
@@ -183,7 +183,8 @@ public sealed class StructurePresentedStageDiagnosticsTests
     }
 
     [Fact]
-    public void Assemble_cup_partial_round_materialization_surfaces_incomplete_entry_round_without_unmaterialized_duplicate()
+    public void
+        Assemble_cup_partial_round_materialization_surfaces_incomplete_entry_round_without_unmaterialized_duplicate()
     {
         var situation = TestCompetition.Create("Cup partial presented", _clock)
             .WithTeams("A", "B", "C", "D")
@@ -223,13 +224,14 @@ public sealed class StructurePresentedStageDiagnosticsTests
     }
 
     [Fact]
-    public void Assemble_multi_round_cup_partial_tree_with_construction_frozen_does_not_surface_unmaterialized_presented_issue()
+    public void
+        Assemble_multi_round_cup_partial_tree_with_construction_frozen_does_not_surface_unmaterialized_presented_issue()
     {
         var competition = CreateCompetition.Execute("Cup frozen start", _clock);
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            StructureIntent.CupTree(4, 3, true),
             _clock,
             []).Stage;
         for (var i = 0; i < 8; i++)
@@ -237,7 +239,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
             competition.AddEntry(TeamId.New(), $"T{i}", _clock);
         }
 
-        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
         for (var slot = 1; slot <= 8; slot++)
         {
             stage.ApplyResolvedEntry($"S{slot}", competition.Entries[slot - 1].Id, _clock);
@@ -275,7 +277,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            StructureIntent.CupTree(4, 3, true),
             _clock,
             []).Stage;
         for (var i = 0; i < 8; i++)
@@ -283,7 +285,7 @@ public sealed class StructurePresentedStageDiagnosticsTests
             competition.AddEntry(TeamId.New(), $"T{i}", _clock);
         }
 
-        stage.ReplaceAffectationAuthoring(competition.Entries.Select(entry => entry.Id).ToArray(), _clock);
+        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(entry => entry.Id)], _clock);
         stage.ApplyResolvedEntry("S1", competition.Entries[0].Id, _clock);
         stage.ApplyResolvedEntry("S2", competition.Entries[1].Id, _clock);
         stage.Prepare(_clock);

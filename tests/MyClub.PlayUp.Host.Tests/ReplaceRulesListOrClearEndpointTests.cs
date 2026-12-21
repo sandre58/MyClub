@@ -221,7 +221,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
                 new ProgressionIntentRequest(
                     IntentId: null,
                     Order: 1,
-                    RoundId: thirdPlaceRound!.Id.Value,
+                    RoundId: thirdPlaceRound.Id.Value,
                     Outcome: ProgressionOutcome.Loser,
                     DestinationStageId: Guid.NewGuid())
             ]),
@@ -294,7 +294,7 @@ public sealed class ReplaceRulesListOrClearEndpointTests(HostPostgresFixture fix
             stage.BracketPairs,
             pair);
         round.Should().NotBeNull();
-        return round!;
+        return round;
     }
 
     private async Task<StageId> SeedCupTreeWithThirdPlaceAsync(PlayUpWebApplicationFactory factory)

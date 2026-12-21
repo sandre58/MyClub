@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Development.Pipeline;
+using MyClub.PlayUp.Development.Recipes;
 using MyClub.PlayUp.Development.Runtime;
 
 namespace MyClub.PlayUp.Development.Scenarios;
@@ -31,13 +32,19 @@ public sealed class SwissSuspendedScenario : IScenario
     public bool AcceptsProgress => false;
 
     /// <inheritdoc />
-    public Recipes.CompetitionRecipe? Recipe { get; }
+    public CompetitionRecipe? Recipe => null;
 
     /// <inheritdoc />
     public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var seed = await CompetitionSeed.CreateSwissDraftAsync(context, "Suisse — suspendue (milieu de tournoi)", 8, 3, "Suisse", cancellationToken)
+        var seed = await CompetitionSeed.CreateSwissDraftAsync(
+                context,
+                "Suisse — suspendue (milieu de tournoi)",
+                8,
+                3,
+                "Suisse",
+                cancellationToken)
             .ConfigureAwait(false);
         await seed.StartSwissFromCasesAsync(cancellationToken).ConfigureAwait(false);
         await seed.ApplyProgressAsync(SeedProgress.Running, cancellationToken).ConfigureAwait(false);

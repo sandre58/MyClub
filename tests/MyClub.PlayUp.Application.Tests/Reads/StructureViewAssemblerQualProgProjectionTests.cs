@@ -62,7 +62,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -94,7 +94,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
         competition.AddStage(source.Id, _clock);
         competition.AddStage(destination.Id, _clock);
 
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("S1");
         source.AddSlot("S2");
         source.AddSlot("S3");
@@ -105,11 +105,11 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             source,
             [
                 new ProgressionIntentSpec(
-                    IntentId: null,
-                    Order: 1,
-                    RoundId: source.Rounds[0].Id,
-                    Outcome: ProgressionOutcome.Winner,
-                    DestinationStageId: destination.Id)
+                    null,
+                    1,
+                    source.Rounds[0].Id,
+                    ProgressionOutcome.Winner,
+                    destination.Id)
             ],
             _clock,
             [source, destination]);
@@ -215,14 +215,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
 
         source.ReplaceProgressionRules(new ProgressionRules(paths), _clock, [source, groups]);
 
-        static (string SourcePairKey, GroupId GroupId)[] Snapshot(Stage stage) =>
-        [
-            .. stage.Regulation.ProgressionRules!.Paths
-                .OrderBy(path => path.SourcePairKey, StringComparer.Ordinal)
-                .Select(path => (path.SourcePairKey, path.Destination.GroupId!.Value))
-        ];
-
-        var pathsBeforeRoundTrip = Snapshot(source);
+        var pathsBeforeRoundTrip = snapshot(source);
 
         var hub = StructureViewAssembler.Assemble(competition, [source, groups])
             .Stages.Single(stage => stage.StageId == source.Id.Value);
@@ -234,20 +227,28 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             .OrderBy(key => key, StringComparer.Ordinal)
             .ToArray();
         intent.DestinationGroupIds.Should().Equal(
-            expandOrder.Select(key => groupByPairKey[key].Value).ToArray());
+            [.. expandOrder.Select(key => groupByPairKey[key].Value)]);
         intent.ExpandedPathCount.Should().Be(11);
 
         var spec = new ProgressionIntentSpec(
-            IntentId: intent.IntentId,
-            Order: intent.Order,
-            RoundId: round.Id,
-            Outcome: intent.Outcome,
-            DestinationStageId: groups.Id,
-            DestinationGroupIds: intent.DestinationGroupIds!.Select(id => new GroupId(id)).ToArray());
+            intent.IntentId,
+            intent.Order,
+            round.Id,
+            intent.Outcome,
+            groups.Id,
+            DestinationGroupIds: [.. intent.DestinationGroupIds!.Select(id => new GroupId(id))]);
 
         ReplaceStageProgressionRules.Execute(source, [spec], _clock, [source, groups]);
 
-        Snapshot(source).Should().Equal(pathsBeforeRoundTrip);
+        snapshot(source).Should().Equal(pathsBeforeRoundTrip);
+        return;
+
+        static (string SourcePairKey, GroupId GroupId)[] snapshot(Stage stage) =>
+        [
+            .. stage.Regulation.ProgressionRules!.Paths
+                .OrderBy(path => path.SourcePairKey, StringComparer.Ordinal)
+                .Select(path => (path.SourcePairKey, path.Destination.GroupId!.Value))
+        ];
     }
 
     [Fact]

@@ -26,8 +26,8 @@ if (options.ShowHelp)
 
 var configuration = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
-    .AddJsonFile("appsettings.json", optional: true)
-    .AddUserSecrets(typeof(Program).Assembly, optional: true)
+    .AddJsonFile("appsettings.json", true)
+    .AddUserSecrets(typeof(Program).Assembly, true)
     .AddEnvironmentVariables()
     .Build();
 
@@ -67,9 +67,9 @@ else if (!Path.IsPathRooted(mediaStorageRoot))
 var wantsRandom = options.Scenarios.Any(static s =>
     string.Equals(s.Id, "random", StringComparison.OrdinalIgnoreCase));
 var seed = options.Seed
-    ?? (wantsRandom
-        ? Environment.TickCount
-        : configuration.GetValue("PlayUp:Development:Seed", 42));
+           ?? (wantsRandom
+               ? Environment.TickCount
+               : configuration.GetValue("PlayUp:Development:Seed", 42));
 if (options.Seed is null && wantsRandom)
 {
 #pragma warning disable CA1303
@@ -139,13 +139,13 @@ var scenarioRunner = provider.GetRequiredService<ScenarioRunner>();
 if (options.Templates.Count > 0)
 {
     // Wipe on failure only after --reset: never destroy a workspace the user seeded earlier.
-    await templateRunner.RunAsync(options.Templates, resetOnFailure: options.Reset).ConfigureAwait(false);
+    await templateRunner.RunAsync(options.Templates, options.Reset).ConfigureAwait(false);
 }
 
 if (options.Scenarios.Count > 0)
 {
     // Wipe on failure only after --reset: never destroy a workspace the user seeded earlier.
-    await scenarioRunner.RunAsync(options.Scenarios, resetOnFailure: options.Reset).ConfigureAwait(false);
+    await scenarioRunner.RunAsync(options.Scenarios, options.Reset).ConfigureAwait(false);
 }
 
 using var scope = provider.CreateScope();

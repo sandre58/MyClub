@@ -219,7 +219,8 @@ public static class ApplicationErrorCodes
     public const string InvalidStructureIntent = "Application.InvalidStructureIntent";
 
     /// <summary>
-    /// Gets the code when a PUT rules body carries neither a non-empty list (intents / paths) nor <c>clear: true</c>, or both.
+    /// Gets the code when a PUT rules body carries neither a non-empty list (intents / paths) nor <c>clear: true</c>, or
+    /// both.
     /// Mapped to HTTP 400.
     /// </summary>
     public const string RulesReplaceRequiresListOrClear = "Application.RulesReplaceRequiresListOrClear";
@@ -287,7 +288,8 @@ public static class ApplicationErrorCodes
     /// <summary>
     /// Gets the code when downstream production participation for a touched path cannot be determined.
     /// </summary>
-    public const string ProgressionProductionParticipationAmbiguous = "Application.ProgressionProductionParticipationAmbiguous";
+    public const string ProgressionProductionParticipationAmbiguous =
+        "Application.ProgressionProductionParticipationAmbiguous";
 
     /// <summary>
     /// Gets the code when a Cup slot assignment would break a placement guaranteed by an Applied draw.
@@ -318,7 +320,8 @@ public static class ApplicationErrorCodes
     public const string GroupMembershipConflict = "Application.GroupMembershipConflict";
 
     /// <summary>
-    /// Gets the code when the competition advisory lock could not be acquired before <c>lock_timeout</c>, or when PostgreSQL reports a deadlock while waiting for that lock.
+    /// Gets the code when the competition advisory lock could not be acquired before <c>lock_timeout</c>, or when
+    /// PostgreSQL reports a deadlock while waiting for that lock.
     /// </summary>
     public const string CompetitionLockTimeout = "Application.CompetitionLockTimeout";
 
@@ -402,7 +405,8 @@ public static class ApplicationErrorCodes
     /// <summary>
     /// Round 1 is created from the phase cases, not by GenerateNextRound.
     /// </summary>
-    public const string SwissRoundOneRequiresCaseMaterialization = "Application.SwissRoundOneRequiresCaseMaterialization";
+    public const string SwissRoundOneRequiresCaseMaterialization =
+        "Application.SwissRoundOneRequiresCaseMaterialization";
 
     /// <summary>
     /// Round 1 cannot be removed while the Swiss phase is Running.
@@ -591,7 +595,8 @@ public static class ApplicationErrorCodes
         "Application.StartBlockedNoDeterminedConfrontations";
 
     /// <summary>
-    /// Gets the code when Start is refused because Championship / Groups require initial confrontations but none are established.
+    /// Gets the code when Start is refused because Championship / Groups require initial confrontations but none are
+    /// established.
     /// </summary>
     public const string StartBlockedNoExploitableInitialConfrontations =
         "Application.StartBlockedNoExploitableInitialConfrontations";
@@ -728,7 +733,8 @@ public static class ApplicationErrorCodes
     /// Gets the code when a cancelled match involves the team.
     /// Mapped to HTTP 409.
     /// </summary>
-    public const string ResolutionReleaseBlockedByCancelledMatch = "Application.ResolutionReleaseBlockedByCancelledMatch";
+    public const string ResolutionReleaseBlockedByCancelledMatch =
+        "Application.ResolutionReleaseBlockedByCancelledMatch";
 
     /// <summary>
     /// Gets the code when a grouped confirmation names a place that is no longer definitive.
@@ -752,7 +758,8 @@ public static class ApplicationErrorCodes
     /// Gets the code when an attached match involves the team and the phase is Running or Suspended.
     /// Mapped to HTTP 409.
     /// </summary>
-    public const string ResolutionReleaseBlockedByMatchesRunning = "Application.ResolutionReleaseBlockedByMatchesRunning";
+    public const string ResolutionReleaseBlockedByMatchesRunning =
+        "Application.ResolutionReleaseBlockedByMatchesRunning";
 
     /// <summary>
     /// Gets the code when the team is still in a draw whose placements remain.

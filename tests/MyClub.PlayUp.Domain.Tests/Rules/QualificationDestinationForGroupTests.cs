@@ -41,10 +41,10 @@ public sealed class QualificationDestinationForGroupTests
     {
         var act = () => new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.Overall,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             StageId.New(),
             destinationSlotKeys: ["SF1-A"],
             destinationGroupIds: [GroupId.New()]);
@@ -61,10 +61,10 @@ public sealed class QualificationDestinationForGroupTests
         var sourceGroupOrder = new[] { GroupId.New(), GroupId.New() };
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             destStage,
             destinationGroupIds: [groupA, groupB]);
 
@@ -83,10 +83,10 @@ public sealed class QualificationDestinationForGroupTests
         var sourceGroupOrder = new[] { GroupId.New(), GroupId.New() };
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             destStage,
             destinationGroupIds: [groupA, groupA]);
 

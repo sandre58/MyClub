@@ -17,7 +17,10 @@ public enum CupBracketTopologyKind
     /// <summary>Mono-round Cup with non-canonical naming or misaligned existing pairs — no automatic repair.</summary>
     ExplicitTopology = 1,
 
-    /// <summary>Canonical <c>S1…Sn</c> naming but invalid for a standard entry bracket (e.g. odd <c>n</c>, not a power of two).</summary>
+    /// <summary>
+    /// Canonical <c>S1…Sn</c> naming but invalid for a standard entry bracket (e.g. odd <c>n</c>, not a power of
+    /// two).
+    /// </summary>
     InvalidCanonicalShape = 2,
 
     /// <summary>Canonical, valid shape, all expected pairs present.</summary>

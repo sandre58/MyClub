@@ -82,7 +82,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             $"/stages/{conflict.StageId.Value}/draws",
             new CreateDrawRequest("Group"));
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
+        (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
         (await ReloadAsync(factory, conflict.StageId)).Draws.Should().BeEmpty();
 
         var fed = await SeedGroupsAsync(factory, withPendingFeed: true);
@@ -90,7 +90,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             $"/stages/{fed.StageId.Value}/draws",
             new CreateDrawRequest("Group"));
         feed.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(feed)).Should().Be(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed);
+        (await HostProblemDetails.ReadCodeAsync(feed)).Should().Be(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed);
         (await ReloadAsync(factory, fed.StageId)).Draws.Should().BeEmpty();
         await AssertAtMostOneOpenDrawAsync(fed.StageId);
     }
@@ -107,7 +107,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             new CreateDrawRequest("Group", "Rerun"));
 
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
+        (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
         (await ReloadAsync(factory, seed.StageId)).Draws.Should().BeEmpty();
     }
 
@@ -198,7 +198,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         responses.Select(response => (int)response.StatusCode).Should().ContainSingle(code => code >= 200 && code < 300);
         var failure = responses.Single(response => (int)response.StatusCode >= 400);
         failure.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(failure)).Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);
+        (await HostProblemDetails.ReadCodeAsync(failure)).Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);
         (await ReloadAsync(factory, seed.StageId)).Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
         await AssertAtMostOneOpenDrawAsync(seed.StageId);
         foreach (var response in responses)
@@ -229,7 +229,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         responses.Count(response => (int)response.StatusCode is >= 200 and < 300).Should().Be(1);
         var failure = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
-        (await ReadCodeAsync(failure)).Should().BeOneOf(
+        (await HostProblemDetails.ReadCodeAsync(failure)).Should().BeOneOf(
             ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw,
             ApplicationErrorCodes.DrawFixedPotConflict);
         await AssertAtMostOneOpenDrawAsync(seed.StageId);
@@ -284,7 +284,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         responses.Should().ContainSingle(response => response.StatusCode == HttpStatusCode.OK);
         var failure = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
-        (await ReadCodeAsync(failure)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
+        (await HostProblemDetails.ReadCodeAsync(failure)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         (await ReloadAsync(factory, seed.StageId)).Groups.SelectMany(group => group.EntryIds).Should().BeEmpty();
         await AssertAtMostOneOpenDrawAsync(seed.StageId);
         foreach (var response in responses)
@@ -316,7 +316,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         if (codes.SequenceEqual([200, 409]))
         {
             var failure = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
-            (await ReadCodeAsync(failure)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
+            (await HostProblemDetails.ReadCodeAsync(failure)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         }
 
         var stage = await ReloadAsync(factory, seed.StageId);
@@ -355,7 +355,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var failure = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
         var success = responses.Single(response => response.StatusCode == HttpStatusCode.OK);
         success.RequestMessage!.Method.Should().Be(HttpMethod.Post);
-        var code = await ReadCodeAsync(failure);
+        var code = await HostProblemDetails.ReadCodeAsync(failure);
         code.Should().BeOneOf(
             ApplicationErrorCodes.AppliedDrawGroupPlacementProtected,
             ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
@@ -756,7 +756,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
         redo.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await redo.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        ReadCode(problem).Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
+        HostProblemDetails.ReadExtension(problem, "code").Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
         var reasons = ReadReasons(problem);
         reasons.Should().NotBeEmpty();
 
@@ -857,30 +857,10 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
     private static Uri EntryUri(StageId stageId, GroupId groupId, EntryId entryId) =>
         new($"/stages/{stageId.Value}/groups/{groupId.Value}/entries/{entryId.Value}", UriKind.Relative);
 
-    private static string? ReadCode(ProblemDetails? problem)
-    {
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
-    }
-
-    private static string[] ReadReasons(ProblemDetails? problem)
-    {
-        if (problem is null || !problem.Extensions.TryGetValue("reasons", out var raw) || raw is not JsonElement element)
-        {
-            return [];
-        }
-
-        return [.. element.EnumerateArray().Select(item => item.GetString()!)];
-    }
+    private static string[] ReadReasons(ProblemDetails? problem) =>
+        problem is null || !problem.Extensions.TryGetValue("reasons", out var raw) || raw is not JsonElement element
+            ? []
+            : [.. element.EnumerateArray().Select(item => item.GetString()!)];
 
     private static Uri MembershipUri(Seed seed) =>
         new($"/stages/{seed.StageId.Value}/groups/{seed.GroupId.Value}/membership", UriKind.Relative);
@@ -896,22 +876,6 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
     private static Uri RedoUri(StageId stageId, DrawId drawId) =>
         new($"/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
-    }
 
     private static async Task<Stage> ReloadAsync(PlayUpWebApplicationFactory factory, StageId stageId)
     {

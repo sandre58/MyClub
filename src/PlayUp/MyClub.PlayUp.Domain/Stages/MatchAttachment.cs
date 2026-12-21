@@ -12,7 +12,8 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Link from a fixture to an attached match with an explicit confrontation leg index.
 /// </summary>
 /// <remarks>
-/// <see cref="LegIndex"/> is 1-based (1 = first leg, 2 = second leg). Collection order of attachments is not a business semantic.
+/// <see cref="LegIndex"/> is 1-based (1 = first leg, 2 = second leg). Collection order of attachments is not a
+/// business semantic.
 /// </remarks>
 public sealed record MatchAttachment
 {

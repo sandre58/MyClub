@@ -27,7 +27,8 @@ public enum SelectionMode
     Bottom = 2,
 
     /// <summary>
-    /// Inclusive ranking range from <see cref="QualificationSelection.Value"/> to <see cref="QualificationSelection.EndValue"/>.
+    /// Inclusive ranking range from <see cref="QualificationSelection.Value"/> to
+    /// <see cref="QualificationSelection.EndValue"/>.
     /// </summary>
     Range = 5
 }

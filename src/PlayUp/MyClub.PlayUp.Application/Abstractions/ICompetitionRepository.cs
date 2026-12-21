@@ -19,7 +19,7 @@ public interface ICompetitionRepository
     /// </summary>
     /// <param name="id">The competition identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The tracked competition, or <see langword="null"/>.</returns>
+    /// <returns>The tracked competition, or <see langword="null" />.</returns>
     Task<Competition?> GetByIdForUpdateAsync(CompetitionId id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -27,7 +27,7 @@ public interface ICompetitionRepository
     /// </summary>
     /// <param name="id">The competition identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The competition snapshot, or <see langword="null"/>.</returns>
+    /// <returns>The competition snapshot, or <see langword="null" />.</returns>
     Task<Competition?> GetByIdReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default);
 
     /// <summary>

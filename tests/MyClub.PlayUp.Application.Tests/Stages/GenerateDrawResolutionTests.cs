@@ -37,7 +37,7 @@ public sealed class GenerateDrawResolutionTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: ["QF1", "QF2", "QF3", "QF4"],
+            ["QF1", "QF2", "QF3", "QF4"],
             seed: 42);
 
         result.IsResolved.Should().BeTrue();
@@ -56,8 +56,8 @@ public sealed class GenerateDrawResolutionTests
         var draw1 = PrepareSlotDraw(stage1, entries, targets);
         var draw2 = PrepareSlotDraw(stage2, entries, targets);
 
-        var r1 = GenerateDrawResolution.Execute(stage1, draw1.Id, _clock, [stage1], slotTargets: targets, seed: 123);
-        var r2 = GenerateDrawResolution.Execute(stage2, draw2.Id, _clock, [stage2], slotTargets: targets, seed: 123);
+        var r1 = GenerateDrawResolution.Execute(stage1, draw1.Id, _clock, [stage1], targets, seed: 123);
+        var r2 = GenerateDrawResolution.Execute(stage2, draw2.Id, _clock, [stage2], targets, seed: 123);
 
         r1.Resolution!.SlotResults.Select(s => (s.SlotKey, s.EntryId.Value))
             .Should().Equal(r2.Resolution!.SlotResults.Select(s => (s.SlotKey, s.EntryId.Value)));
@@ -77,7 +77,7 @@ public sealed class GenerateDrawResolutionTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var act = () => GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets: ["A"], seed: 1);
+        var act = () => GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], ["A"], seed: 1);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);
@@ -98,7 +98,7 @@ public sealed class GenerateDrawResolutionTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: ["A"],
+            ["A"],
             seed: 1);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
@@ -118,7 +118,7 @@ public sealed class GenerateDrawResolutionTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: ["A", "Missing"],
+            ["A", "Missing"],
             seed: 1);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -152,7 +152,7 @@ public sealed class GenerateDrawResolutionTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: ["S1", "S2", "S3", "S4"],
+            ["S1", "S2", "S3", "S4"],
             seed: 9);
 
         result.IsResolved.Should().BeTrue();
@@ -163,7 +163,7 @@ public sealed class GenerateDrawResolutionTests
     [Fact]
     public void Execute_group_records_resolved_resolution()
     {
-        var stage = CreateStageWithPots(numberOfPots: 4);
+        var stage = CreateStageWithPots(4);
         var entries = NewEntries(8);
         var groups = new[] { stage.AddGroup("A", _clock), stage.AddGroup("B", _clock) };
         var pots = BalancedPots(entries, 4);
@@ -391,7 +391,7 @@ public sealed class GenerateDrawResolutionTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: ["A", "B"],
+            ["A", "B"],
             seed: 1);
 
         result.IsResolved.Should().BeTrue();

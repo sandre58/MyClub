@@ -22,8 +22,7 @@ internal static class SlotEntryUniqueViolation
     {
         for (var current = exception; current is not null; current = current.InnerException)
         {
-            if (current is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } postgres
-                && (postgres.TableName is null or "slots")
+            if (current is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation, TableName: null or "slots" } postgres
                 && (string.Equals(postgres.ConstraintName, StageEntryGroupConstraint, StringComparison.Ordinal)
                     || string.Equals(postgres.ConstraintName, LegacyStageEntryConstraint, StringComparison.Ordinal)))
             {

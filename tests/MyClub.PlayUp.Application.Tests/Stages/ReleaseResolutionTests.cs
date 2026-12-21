@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Application.Tests.Common;
@@ -49,11 +50,7 @@ public sealed class ReleaseResolutionTests
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(
         Match first,
         Match second) =>
-        new()
-        {
-            [first.StageId] = [Row(first)],
-            [second.StageId] = [Row(second)]
-        };
+        new() { [first.StageId] = [Row(first)], [second.StageId] = [Row(second)] };
 
     private static MatchSummaryRow Row(Match match) =>
         new(
@@ -69,7 +66,7 @@ public sealed class ReleaseResolutionTests
     public void Preview_writes_nothing_and_confirmation_clears_an_empty_selection()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var target = SlotTarget(entries[0]);
@@ -104,7 +101,7 @@ public sealed class ReleaseResolutionTests
     public void An_unconfirmed_slot_can_be_released_from_an_open_phase(StageStatus status)
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         Move(terminal, status);
 
         ReleaseResolution.Execute(
@@ -123,7 +120,7 @@ public sealed class ReleaseResolutionTests
     public void A_completed_phase_refuses_the_release()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         Move(terminal, StageStatus.Completed);
 
         var act = () => ReleaseResolution.Plan(
@@ -143,7 +140,7 @@ public sealed class ReleaseResolutionTests
     public void A_completed_downstream_phase_does_not_block_the_released_place()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var downstream = Stage.Create(competition.Id, new StageName("Aval"), SampleRegulations.Standard(), _clock);
         downstream.AddMatchday(1, _clock);
         competition.AddStage(downstream.Id, _clock);
@@ -164,7 +161,7 @@ public sealed class ReleaseResolutionTests
     public void A_current_place_is_not_indeterminate_and_a_direct_assignment_is_not_released()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 1);
+        StampSlot(league, terminal, entries[0], 1);
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
 
@@ -193,7 +190,7 @@ public sealed class ReleaseResolutionTests
     public void Confirmation_rechecks_the_state_when_the_token_is_unchanged()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 1, minimumPoints: 100);
+        StampSlot(league, terminal, entries[0], 1, minimumPoints: 100);
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var target = SlotTarget(entries[0]);
@@ -210,7 +207,7 @@ public sealed class ReleaseResolutionTests
             ]),
             _clock);
 
-        var token = MyClub.PlayUp.Application.Stages.CascadeReplace.CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches);
         token.Should().Be(preview.VersionToken);
         var act = () => ReleaseResolution.Execute(competition, terminal.Id, target, stages, matches, _clock);
         act.Should().Throw<ApplicationFailureException>()
@@ -224,7 +221,7 @@ public sealed class ReleaseResolutionTests
         var competition = CreateCompetition.Execute("Config", _clock);
         var entry = AddEntry.Execute(competition, "Nord", _clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Tableau"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         competition.AddStage(source.Id, _clock);
         var terminal = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
         terminal.AddSlot("Champ");
@@ -263,7 +260,7 @@ public sealed class ReleaseResolutionTests
     public void A_population_still_referenced_by_a_group_is_refused()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        var path = PopulationPath(league, terminal, position: 9);
+        var path = PopulationPath(league, terminal, 9);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
             ResolutionPathIdentifier.ForQualification(league.Id, path),
@@ -296,7 +293,7 @@ public sealed class ReleaseResolutionTests
     public void Withdrawn_club_in_non_root_phase_population_is_stale_not_releasable()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        var path = PopulationPath(league, terminal, position: 1);
+        var path = PopulationPath(league, terminal, 1);
         var winner = entries[0];
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -340,7 +337,7 @@ public sealed class ReleaseResolutionTests
     public void Releasing_a_population_removes_the_witness_and_a_later_apply_writes_it_again()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        var path = PopulationPath(league, terminal, position: 9);
+        var path = PopulationPath(league, terminal, 9);
         var winner = entries[0];
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Qualification,
@@ -421,11 +418,11 @@ public sealed class ReleaseResolutionTests
         var opponent = entries[1];
         var team = entries[0];
         terminal.AddSlot("B");
-        terminal.AddRound("Finale", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        terminal.AddRound("Finale", new TieFormat(TieFormat.TwoLegs, true), _clock);
         terminal.ReplaceBracketPairs([new BracketPair("P1", "Champ", "B")]);
         var fixture = terminal.AddFixture(terminal.Rounds[0].Id, _clock, "Champ", "B", "P1");
-        StampSlot(league, terminal, opponent, position: 1, slot: "B");
-        StampSlot(league, terminal, team, position: 9);
+        StampSlot(league, terminal, opponent, 1, "B");
+        StampSlot(league, terminal, team, 9);
         var leg1 = Match.Create(competition.Id, terminal.Id, team, opponent, _clock);
         var leg2 = Match.Create(competition.Id, terminal.Id, opponent, team, _clock);
         terminal.AttachMatch(fixture.Id, leg1.Id, 1, _clock);
@@ -454,7 +451,7 @@ public sealed class ReleaseResolutionTests
     public void A_non_bracket_place_with_an_attached_match_is_refused()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var matchday = terminal.AddMatchday(1, _clock);
         var fixture = terminal.AddFixture(matchday.Id, _clock);
         var attached = Match.Create(competition.Id, terminal.Id, entries[0], entries[1], _clock);
@@ -487,7 +484,7 @@ public sealed class ReleaseResolutionTests
     public void A_live_or_finished_match_on_the_phase_blocks_the_release()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var played = Match.Create(competition.Id, terminal.Id, entries[0], entries[1], _clock);
         played.Start(_clock);
         played.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -508,7 +505,7 @@ public sealed class ReleaseResolutionTests
     public void A_cancelled_match_on_the_phase_blocks_the_release_before_detachment()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var cancelled = Match.Create(competition.Id, terminal.Id, entries[0], entries[1], _clock);
         cancelled.Cancel(_clock);
 
@@ -558,7 +555,11 @@ public sealed class ReleaseResolutionTests
         var act = () => ReleaseResolution.Plan(
             competition,
             terminal.Id,
-            new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Group, entries[0].Value, null, group.Id.Value),
+            new ResolutionReleaseTarget(
+                StructureResolutionOccupantTarget.Group,
+                entries[0].Value,
+                null,
+                group.Id.Value),
             [league, terminal],
             [match, attached],
             _clock);
@@ -571,7 +572,7 @@ public sealed class ReleaseResolutionTests
     public void A_team_held_by_a_published_or_cancelled_draw_cannot_be_released()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var draw = terminal.CreateDraw(DrawResolutionKind.Slot, _clock);
         terminal.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
         terminal.RecordDrawResolution(
@@ -598,7 +599,7 @@ public sealed class ReleaseResolutionTests
     public void A_draft_draw_does_not_block_the_release()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var draw = terminal.CreateDraw(DrawResolutionKind.Slot, _clock);
         terminal.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
 
@@ -742,7 +743,8 @@ public sealed class ReleaseResolutionTests
     [Theory]
     [InlineData(StageStatus.Running)]
     [InlineData(StageStatus.Suspended)]
-    public void A_group_or_population_with_generated_matches_cannot_be_released_while_the_phase_is_open(StageStatus status)
+    public void A_group_or_population_with_generated_matches_cannot_be_released_while_the_phase_is_open(
+        StageStatus status)
     {
         var (competition, league, terminal, entries, match) = Pair();
         var group = terminal.AddGroup("A", _clock);
@@ -777,7 +779,11 @@ public sealed class ReleaseResolutionTests
         var groupRelease = () => ReleaseResolution.Plan(
             competition,
             terminal.Id,
-            new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Group, entries[0].Value, null, group.Id.Value),
+            new ResolutionReleaseTarget(
+                StructureResolutionOccupantTarget.Group,
+                entries[0].Value,
+                null,
+                group.Id.Value),
             stages,
             matches,
             _clock);
@@ -826,7 +832,7 @@ public sealed class ReleaseResolutionTests
     public void A_draw_blocks_on_entries_alone_and_on_a_group_and_lets_go_once_cancelled_placements_are_gone()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         terminal.AddSlot("B");
         var draw = terminal.CreateDraw(DrawResolutionKind.Slot, _clock);
         terminal.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
@@ -886,7 +892,11 @@ public sealed class ReleaseResolutionTests
         var held = () => ReleaseResolution.Plan(
             competition,
             grouped.Id,
-            new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Group, entries[0].Value, null, group.Id.Value),
+            new ResolutionReleaseTarget(
+                StructureResolutionOccupantTarget.Group,
+                entries[0].Value,
+                null,
+                group.Id.Value),
             [league, grouped],
             matches,
             _clock);
@@ -976,7 +986,7 @@ public sealed class ReleaseResolutionTests
     public void A_downstream_phase_of_any_status_does_not_block_the_release(StageStatus status)
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
         var downstream = Stage.Create(competition.Id, new StageName("Aval"), SampleRegulations.Standard(), _clock);
         downstream.AddMatchday(1, _clock);
         competition.AddStage(downstream.Id, _clock);
@@ -997,15 +1007,15 @@ public sealed class ReleaseResolutionTests
     public void A_penalty_that_confirms_the_team_again_refuses_confirmation_without_writing()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 1, minimumPoints: 3);
-        var penalty = league.AddPenalty(entries[0], pointsDeducted: 1, _clock);
+        StampSlot(league, terminal, entries[0], 1, minimumPoints: 3);
+        var penalty = league.AddPenalty(entries[0], 1, _clock);
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var target = SlotTarget(entries[0]);
         var preview = ReleaseResolution.Plan(competition, terminal.Id, target, stages, matches, _clock);
 
         league.RemovePenalty(penalty.Id, _clock);
-        var token = MyClub.PlayUp.Application.Stages.CascadeReplace.CascadeReplaceVersion.Compute(stages, matches);
+        var token = CascadeReplaceVersion.Compute(stages, matches);
 
         var act = () => ReleaseResolution.Execute(
             competition, terminal.Id, target, stages, matches, _clock);
@@ -1042,7 +1052,11 @@ public sealed class ReleaseResolutionTests
         ReleaseResolution.Execute(
             competition,
             terminal.Id,
-            new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Group, entries[0].Value, null, group.Id.Value),
+            new ResolutionReleaseTarget(
+                StructureResolutionOccupantTarget.Group,
+                entries[0].Value,
+                null,
+                group.Id.Value),
             [league, terminal],
             [match],
             _clock);
@@ -1053,8 +1067,8 @@ public sealed class ReleaseResolutionTests
             terminal,
             [league, terminal],
             group,
-            index: 2,
-            occupant: null,
+            2,
+            null,
             [.. terminal.CompositionEntries.Select(entry => entry.EntryId)],
             [],
             pending);
@@ -1065,7 +1079,7 @@ public sealed class ReleaseResolutionTests
     public void An_unconfirmed_qualification_is_releasable_and_a_current_one_is_not()
     {
         var (competition, league, terminal, entries, match) = Pair();
-        StampSlot(league, terminal, entries[0], position: 9);
+        StampSlot(league, terminal, entries[0], 9);
 
         var occupants = ResolutionFreshnessDetector.Evaluate(
             competition,
@@ -1074,7 +1088,7 @@ public sealed class ReleaseResolutionTests
 
         occupants.Should().Contain(occupant =>
             occupant.SlotKey == "Champ" && occupant.Releasable);
-        StampSlot(league, terminal, entries[0], position: 1);
+        StampSlot(league, terminal, entries[0], 1);
         ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], Summaries(league, match))
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant => occupant.SlotKey == "Champ" && !occupant.Releasable);
@@ -1085,8 +1099,7 @@ public sealed class ReleaseResolutionTests
         var competition = CreateCompetition.Execute($"Release {Guid.NewGuid():N}", _clock);
         var entries = new[]
         {
-            AddEntry.Execute(competition, "Nord", _clock).Id,
-            AddEntry.Execute(competition, "Sud", _clock).Id
+            AddEntry.Execute(competition, "Nord", _clock).Id, AddEntry.Execute(competition, "Sud", _clock).Id
         };
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         league.AddMatchday(1, _clock);
@@ -1138,13 +1151,14 @@ public sealed class ReleaseResolutionTests
         return path;
     }
 
-    private (Competition Competition, Stage Source, Stage Destination, Match Match, Fixture Fixture, EntryId Winner) Progression()
+    private (Competition Competition, Stage Source, Stage Destination, Match Match, Fixture Fixture, EntryId Winner)
+        Progression()
     {
         var competition = CreateCompetition.Execute("Progression release", _clock);
         var winner = AddEntry.Execute(competition, "Nord", _clock).Id;
         var other = AddEntry.Execute(competition, "Sud", _clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Barrage"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);

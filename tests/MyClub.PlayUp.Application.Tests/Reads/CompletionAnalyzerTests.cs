@@ -163,7 +163,8 @@ public sealed class CompletionAnalyzerTests
         analysis.CanCompleteNormally.Should().BeTrue();
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateRunningWithFinishedMatch()
+    private (Competition Competition, Stage Stage, Match Match)
+        CreateRunningWithFinishedMatch()
     {
         var ctx = CreateRunningWithScheduledMatch();
         ctx.Match.Start(_clock);
@@ -171,7 +172,8 @@ public sealed class CompletionAnalyzerTests
         return ctx;
     }
 
-    private (Competition Competition, Stage Stage, Match Match) CreateRunningWithScheduledMatch()
+    private (Competition Competition, Stage Stage, Match Match)
+        CreateRunningWithScheduledMatch()
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "A", _clock);
@@ -187,14 +189,15 @@ public sealed class CompletionAnalyzerTests
         return (competition, stage, match);
     }
 
-    private (Competition Competition, Stage Stage, Stage Downstream, Match Match) CreateFinishedKnockoutWithProgressionPending()
+    private (Competition Competition, Stage Stage, Stage Downstream,
+        Match Match) CreateFinishedKnockoutWithProgressionPending()
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         var downstream = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         downstream.AddRound("SF", _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -211,7 +214,7 @@ public sealed class CompletionAnalyzerTests
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [

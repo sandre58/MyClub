@@ -13,7 +13,8 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
-/// Refuses progression rule changes when a touched path is already consumed or participates in downstream match production.
+/// Refuses progression rule changes when a touched path is already consumed or participates in downstream match
+/// production.
 /// </summary>
 internal static class StructureProgressionImpactGate
 {
@@ -91,14 +92,16 @@ internal static class StructureProgressionImpactGate
         StageId destinationId) =>
         _ = verdict switch
         {
-            ProgressionPathProductionParticipationWitness.Verdict.Participating => throw new ApplicationFailureException(
-                "Progression rules cannot change: a touched path participates in downstream match production.",
-                ApplicationErrorCodes.ProgressionDownstreamProductionBlocked,
-                [destinationId.Value.ToString()]),
-            ProgressionPathProductionParticipationWitness.Verdict.ParticipationAmbiguous => throw new ApplicationFailureException(
-                "Progression rules cannot change: downstream production link for a touched path cannot be determined.",
-                ApplicationErrorCodes.ProgressionProductionParticipationAmbiguous,
-                [destinationId.Value.ToString()]),
+            ProgressionPathProductionParticipationWitness.Verdict.Participating => throw new
+                ApplicationFailureException(
+                    "Progression rules cannot change: a touched path participates in downstream match production.",
+                    ApplicationErrorCodes.ProgressionDownstreamProductionBlocked,
+                    [destinationId.Value.ToString()]),
+            ProgressionPathProductionParticipationWitness.Verdict.ParticipationAmbiguous => throw new
+                ApplicationFailureException(
+                    "Progression rules cannot change: downstream production link for a touched path cannot be determined.",
+                    ApplicationErrorCodes.ProgressionProductionParticipationAmbiguous,
+                    [destinationId.Value.ToString()]),
             _ => (object?)null
         };
 }

@@ -19,13 +19,13 @@ namespace MyClub.PlayUp.Domain.Tests.Matches;
 /// </summary>
 public sealed class MatchRecordedSubstitutionsTests
 {
+    private readonly MemberId _bernard = MemberId.New();
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 30, 21, 0, 0, TimeSpan.Zero));
     private readonly CompetitionId _competitionId = CompetitionId.New();
-    private readonly StageId _stageId = StageId.New();
     private readonly MemberId _dupont = MemberId.New();
     private readonly MemberId _martin = MemberId.New();
-    private readonly MemberId _bernard = MemberId.New();
     private readonly MemberId _rossi = MemberId.New();
+    private readonly StageId _stageId = StageId.New();
 
     [Fact]
     public void A1_live_substitution_does_not_mutate_composition_status()
@@ -48,7 +48,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void A2_multiple_substitutions_leave_sheet_declarative()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
         match.RecordSubstitution(_martin, _bernard, Side.Home, _clock);
 
@@ -64,7 +64,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void B1_order_is_preserved_without_minute()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         var first = match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
         var second = match.RecordSubstitution(_martin, _bernard, Side.Home, _clock);
 
@@ -75,7 +75,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void B2_correct_last_and_remove_keep_sheet_unchanged()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         _ = match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
         var second = match.RecordSubstitution(_martin, _bernard, Side.Home, _clock);
         match.ClearDomainEvents();
@@ -95,7 +95,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void B2_correct_middle_fact_revalidates_full_sequence()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         var first = match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
         _ = match.RecordSubstitution(_martin, _bernard, Side.Home, _clock);
 
@@ -147,7 +147,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void C4_reentry_is_rejected()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
 
         var act = () => match.RecordSubstitution(_bernard, _dupont, Side.Home, _clock);
@@ -158,7 +158,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void C4a_double_exit_is_rejected()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
 
         var act = () => match.RecordSubstitution(_dupont, _bernard, Side.Home, _clock);
@@ -169,7 +169,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void C4b_double_entry_is_rejected()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
 
         var act = () => match.RecordSubstitution(_bernard, _martin, Side.Home, _clock);
@@ -238,7 +238,7 @@ public sealed class MatchRecordedSubstitutionsTests
 
         // Correct needs a valid alternative: only two members — correcting to same is noop.
         // Add Bernard on sheet before finish path:
-        var match2 = CreateLiveWithHomeSheet(includeBernard: true);
+        var match2 = CreateLiveWithHomeSheet(true);
         var sub = match2.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
         match2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         match2.ClearDomainEvents();
@@ -251,7 +251,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void D4_correct_after_finish_without_live_leaves_result_unchanged()
     {
-        var match = CreateScheduledWithHomeSheet(includeBernard: true);
+        var match = CreateScheduledWithHomeSheet(true);
         var result = new MatchResult(ResultType.Played, new Score(2, 1));
         match.Finish(result, _clock);
         var sub = match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
@@ -268,7 +268,7 @@ public sealed class MatchRecordedSubstitutionsTests
     [Fact]
     public void D5_live_supports_create_correct_remove()
     {
-        var match = CreateLiveWithHomeSheet(includeBernard: true);
+        var match = CreateLiveWithHomeSheet(true);
         var sub = match.RecordSubstitution(_dupont, _martin, Side.Home, _clock);
         match.ClearDomainEvents();
         match.CorrectRecordedSubstitution(sub.Id, _dupont, _bernard, Side.Home, _clock);

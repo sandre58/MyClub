@@ -15,7 +15,8 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// Does not mutate Draw / Stage. Slot and Group (pots). Invalid request → <see cref="DomainException"/>.
 /// Group: per-group capacity, mandatory degressive pots, ≤1 entry per pot per eligible group;
 /// optional Required <c>MaxSameAssociationPerGroup</c>. Soft Group constraints are out of scope.
-/// Without MaxSameAssociation, pot and capacity constraints alone always resolve; with MaxSameAssociation, NoSolution is a real outcome.
+/// Without MaxSameAssociation, pot and capacity constraints alone always resolve; with MaxSameAssociation, NoSolution
+/// is a real outcome.
 /// </summary>
 public static class DrawResolutionGenerator
 {
@@ -73,8 +74,6 @@ public static class DrawResolutionGenerator
                 ValidateGroupShape(request);
                 ValidateGroupConstraints(request);
                 break;
-            default:
-                break;
         }
     }
 
@@ -95,7 +94,8 @@ public static class DrawResolutionGenerator
         }
 
         if (request.FixedSlots.Select(f => f.EntryId).Distinct().Count() != request.FixedSlots.Count
-            || request.FixedSlots.Select(f => f.SlotKey).Distinct(StringComparer.Ordinal).Count() != request.FixedSlots.Count)
+            || request.FixedSlots.Select(f => f.SlotKey).Distinct(StringComparer.Ordinal).Count() !=
+            request.FixedSlots.Count)
         {
             throw Invalid("Fixed slot placements must have unique entries and unique slot keys.");
         }
@@ -271,17 +271,11 @@ public static class DrawResolutionGenerator
     {
         if (request.GroupCapacities is { } declared)
         {
-            if (declared.Count != request.GroupTargets!.Count)
-            {
-                throw Invalid("Group capacities must align with group targets.");
-            }
-
-            if (declared.Any(capacity => capacity < 2))
-            {
-                throw Invalid("Each group capacity must be at least 2.");
-            }
-
-            return [.. declared];
+            return declared.Count != request.GroupTargets!.Count
+                ? throw Invalid("Group capacities must align with group targets.")
+                : declared.Any(capacity => capacity < 2)
+                    ? throw Invalid("Each group capacity must be at least 2.")
+                    : [.. declared];
         }
 
         if (request.Entries.Count % request.GroupTargets!.Count != 0)
@@ -388,7 +382,8 @@ public static class DrawResolutionGenerator
 
     private static void ValidateGroupConstraints(DrawGenerationRequest request)
     {
-        if (request.Constraints.Any(constraint => constraint.ConstraintType != DrawConstraintType.MaxSameAssociationPerGroup))
+        if (request.Constraints.Any(constraint =>
+                constraint.ConstraintType != DrawConstraintType.MaxSameAssociationPerGroup))
         {
             throw Invalid("Group generation accepts only MaxSameAssociationPerGroup constraints in V1.");
         }
@@ -532,25 +527,7 @@ public static class DrawResolutionGenerator
             pots,
             request.RandomSource);
 
-        if (!TryAssignGroups(
-                remaining,
-                placements,
-                occupiedPots,
-                counts,
-                associationCounts,
-                pots,
-                associationMap,
-                maxSameAssociation,
-                capacities,
-                drawableCapacities,
-                reserved,
-                groupTargets,
-                request.RandomSource))
-        {
-            return DrawGenerationResult.NoSolution();
-        }
-
-        return DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
+        return !TryAssignGroups( remaining, placements, occupiedPots, counts, associationCounts, pots, associationMap, maxSameAssociation, capacities, drawableCapacities, reserved, groupTargets, request.RandomSource) ? DrawGenerationResult.NoSolution() : DrawGenerationResult.Resolved(DrawResolution.ResolvedGroups(placements));
     }
 
     private static bool TryAssignGroups(

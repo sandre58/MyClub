@@ -43,27 +43,26 @@ internal static class FreshnessActionsRecetteChecks
                     match.HasObservedLive))
             ]);
         var byStage = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries);
-        StructureResolutionOccupantDto First(string stageName) =>
-            byStage[StageId(stages, stageName)].Single(occupant => occupant.SlotKey == FirstPlace);
 
-        var tableau = First("Tableau");
+        var tableau = first("Tableau");
         tableau.State.Should().Be(StructureResolutionFreshness.Perime);
         tableau.StalenessCause.Should().Be(StructureResolutionStalenessCause.ResultatAmont);
         tableau.ProvenanceKind.Should().Be(ResolutionProvenanceKind.Qualification);
         tableau.CascadeReplaceable.Should().BeTrue("the e2e spec opens Remplacer from it");
-        var aval = First("Aval");
+        var aval = first("Aval");
         aval.StalenessCause.Should().Be(StructureResolutionStalenessCause.AmontPerime);
         aval.UpstreamStageId.Should().Be(StageId(stages, "Tableau"));
-        Indeterminate(First("Classement"), StructureResolutionIndeterminacyCause.SelectionVide);
-        Indeterminate(First("Condition"), StructureResolutionIndeterminacyCause.ConditionNonRemplie);
-        var drawn = First("A départager");
+        Indeterminate(first("Classement"), StructureResolutionIndeterminacyCause.SelectionVide);
+        Indeterminate(first("Condition"), StructureResolutionIndeterminacyCause.ConditionNonRemplie);
+        var drawn = first("A départager");
         Indeterminate(drawn, StructureResolutionIndeterminacyCause.Egalite);
         drawn.ActionMatchId.Should().NotBeNull();
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             stages,
-            matches.GroupBy(match => match.StageId).ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]));
+            matches.GroupBy(match => match.StageId)
+                .ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]));
         attention.Items.Should().Contain(item =>
             item.Source == NeedsAttentionAssembler.SourceResolutionPerime
             && item.TargetType == "Slot"
@@ -81,12 +80,18 @@ internal static class FreshnessActionsRecetteChecks
         {
             attention.Items.Should().Contain(
                 item => item.Source == NeedsAttentionAssembler.SourceResolutionIndetermine
-                    && item.TargetId == StageId(stages, name).ToString(),
+                        && item.TargetId == StageId(stages, name).ToString(),
                 name);
         }
+
+        return;
+
+        StructureResolutionOccupantDto first(string stageName) =>
+            byStage[StageId(stages, stageName)].Single(occupant => occupant.SlotKey == FirstPlace);
     }
 
-    private static void Indeterminate(StructureResolutionOccupantDto occupant, StructureResolutionIndeterminacyCause cause)
+    private static void Indeterminate(StructureResolutionOccupantDto occupant,
+        StructureResolutionIndeterminacyCause cause)
     {
         occupant.State.Should().Be(StructureResolutionFreshness.Indetermine);
         occupant.IndeterminacyCause.Should().Be(cause);

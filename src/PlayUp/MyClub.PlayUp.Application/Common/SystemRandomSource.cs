@@ -12,7 +12,10 @@ namespace MyClub.PlayUp.Application;
 /// <summary>
 /// Application <see cref="IRandomSource"/> backed by <see cref="Random.Shared"/>.
 /// </summary>
-[SuppressMessage("Security", "CA5394:Do not use insecure randomness", Justification = "Non-cryptographic draw generation.")]
+[SuppressMessage(
+    "Security",
+    "CA5394:Do not use insecure randomness",
+    Justification = "Non-cryptographic draw generation.")]
 public sealed class SystemRandomSource : IRandomSource
 {
     /// <inheritdoc />

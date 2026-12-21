@@ -100,11 +100,11 @@ internal static class CascadeReplaceRecetteChecks
         var final = stages.Single(stage => stage.Name.Value == "Finale");
         var stale = Inspect(competition, stages, matches).Single(row =>
             row.StageId == middle.Id.Value
-            && row.Target == StructureResolutionOccupantTarget.Group
-            && row.State == StructureResolutionFreshness.Perime);
+            && row is { Target: StructureResolutionOccupantTarget.Group, State: StructureResolutionFreshness.Perime });
         var group = middle.Groups.Single(candidate => candidate.Id.Value == stale.GroupId);
         var before = new EntryId(stale.EntryId);
-        final.Slots.Select(slot => slot.EntryId).Should().Contain(before, "the stale group winner went on to the final");
+        final.Slots.Select(slot => slot.EntryId).Should()
+            .Contain(before, "the stale group winner went on to the final");
 
         CascadeReplace.Execute(
             competition,
@@ -126,8 +126,7 @@ internal static class CascadeReplaceRecetteChecks
         string code)
     {
         var occupant = Inspect(competition, stages, matches).Single(row =>
-            row.Target == StructureResolutionOccupantTarget.Slot
-            && row.SlotKey == FirstPlace);
+            row is { Target: StructureResolutionOccupantTarget.Slot, SlotKey: FirstPlace });
         var act = () => CascadeReplace.Execute(
             competition,
             new StageId(occupant.StageId),

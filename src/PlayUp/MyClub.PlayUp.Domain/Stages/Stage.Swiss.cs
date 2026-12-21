@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
@@ -14,11 +13,11 @@ namespace MyClub.PlayUp.Domain.Stages;
 public sealed partial class Stage
 {
     /// <summary>
-    /// Enables or updates Swiss Kind settings. Pass <see langword="null"/> to clear when history is empty.
+    /// Enables or updates Swiss Kind settings. Pass <see langword="null" /> to clear when history is empty.
     /// A team count that differs from one already stored is refused: only structure rebuild may change it.
     /// A null incoming team count keeps the stored one. The first stored team count builds cases S1–SN and pairs P1–Pk.
     /// </summary>
-    /// <param name="settings">Swiss settings, or <see langword="null"/> to clear.</param>
+    /// <param name="settings">Swiss settings, or <see langword="null" /> to clear.</param>
     /// <param name="entryRules">When set, N must fit the competition maximum.</param>
     public void SetSwissSettings(SwissSettings? settings, EntryRules? entryRules = null)
     {
@@ -79,7 +78,7 @@ public sealed partial class Stage
         SwissSettings = settings;
         if (settings.TeamCount is { } installed)
         {
-            InstallSwissEntryRound(installed, occupants: null, fixtureLinks: null);
+            InstallSwissEntryRound(installed, null, null);
         }
     }
 
@@ -214,7 +213,7 @@ public sealed partial class Stage
     /// </summary>
     public void TryRecordSwissRoundOneBye()
     {
-        if (!IsSwiss || SwissSettings?.TeamCount is not int teamCount || teamCount % 2 == 0)
+        if (!IsSwiss || SwissSettings?.TeamCount is not { } teamCount || teamCount % 2 == 0)
         {
             return;
         }
@@ -318,7 +317,7 @@ public sealed partial class Stage
                            $"Matchday '{matchdayId}' was not found.",
                            StageErrorCodes.MatchdayNotFound);
 
-        var fixture = new Fixture(FixtureId.New(), slotAKey: null, slotBKey: null);
+        var fixture = new Fixture(FixtureId.New());
         matchday.AddFixture(fixture);
         Raise(new StageFixtureAdded(Id, fixture.Id, clock));
         return fixture;

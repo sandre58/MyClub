@@ -15,15 +15,15 @@ namespace MyClub.PlayUp.Development.Generators;
 /// </summary>
 public static class TeamNameGenerator
 {
-    private static readonly Lazy<GeneratedTeamNameLexicon> Lexicon = new(
-        static () => GeneratedTeamNameLexicon.LoadFromAssembly(typeof(TeamNameGenerator).Assembly));
+    private static readonly Lazy<GeneratedTeamNameLexicon> Lexicon = new(static () =>
+        GeneratedTeamNameLexicon.LoadFromAssembly(typeof(TeamNameGenerator).Assembly));
 
     /// <summary>
     /// Resolves display name and presentation for a team index.
     /// </summary>
     /// <param name="index">Zero-based team index.</param>
     /// <param name="source">Name source.</param>
-    /// <param name="datasetKey">Dataset key when <paramref name="source"/> is Dataset.</param>
+    /// <param name="datasetKey">Dataset key when <paramref name="source" /> is Dataset.</param>
     /// <param name="datasets">Dataset catalog when using Dataset source.</param>
     /// <param name="logoMediaId">Resolved Media id for dataset logos (imported by the caller).</param>
     public static (string DisplayName, EntryPresentation Presentation) CreatePresentation(int index,

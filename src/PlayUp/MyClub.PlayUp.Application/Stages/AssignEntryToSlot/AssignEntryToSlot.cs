@@ -16,8 +16,8 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class AssignEntryToSlot
 {
     /// <summary>
-    /// Pins <paramref name="entryId"/> on <paramref name="slotKey"/> when the resolved occupant
-    /// is still <paramref name="expectedEntryId"/>. Returns <see langword="false"/> when the
+    /// Pins <paramref name="entryId" /> on <paramref name="slotKey" /> when the resolved occupant
+    /// is still <paramref name="expectedEntryId" />. Returns <see langword="false" /> when the
     /// requested entry is already that occupant (no persistence).
     /// </summary>
     /// <remarks>

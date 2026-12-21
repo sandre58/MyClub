@@ -37,10 +37,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(
         Stage stage,
         IReadOnlyList<Match> matches) =>
-        new()
-        {
-            [stage.Id] = StageStartReadinessGuard.ToSummaryRows(matches)
-        };
+        new() { [stage.Id] = StageStartReadinessGuard.ToSummaryRows(matches) };
 
     [Fact]
     public void Running_stage_accepts_a_volume_stable_rule_change_after_apply_and_marks_occupants_stale()
@@ -152,7 +149,8 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var downstream = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []).Stage;
+        var downstream = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [])
+            .Stage;
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         ReplaceStageDrawRules.Execute(
             stage,

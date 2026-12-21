@@ -21,8 +21,8 @@ public sealed partial class UseCaseExecutor
 {
     private static readonly StageReadCapabilities StructureDrawsAndSlotsCapabilities = new(
         StageLoadProfile.Structure,
-        IncludeDraws: true,
-        IncludeSlots: true);
+        true,
+        true);
 
     /// <summary>
     /// Assembles <see cref="StructureViewDto"/> for the Structure hub.
@@ -211,16 +211,16 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Stage '{stageId}' was not found.",
-                ApplicationErrorCodes.StageNotFound);
+                                .ConfigureAwait(false)
+                            ?? throw new ApplicationFailureException(
+                                $"Stage '{stageId}' was not found.",
+                                ApplicationErrorCodes.StageNotFound);
 
         var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Competition '{competitionId}' was not found.",
-                ApplicationErrorCodes.CompetitionNotFound);
+                              .ConfigureAwait(false)
+                          ?? throw new ApplicationFailureException(
+                              $"Competition '{competitionId}' was not found.",
+                              ApplicationErrorCodes.CompetitionNotFound);
 
         var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
         var loaded = await stages
@@ -277,17 +277,12 @@ public sealed partial class UseCaseExecutor
 
     private static IReadOnlyList<StageId> CompetitionStageBatch(
         StageId stageId,
-        IReadOnlyList<StageId> competitionStageIds)
-    {
-        if (competitionStageIds.Count == 0)
-        {
-            return [stageId];
-        }
-
-        return competitionStageIds.Any(id => id.Equals(stageId))
-            ? competitionStageIds
-            : [stageId, .. competitionStageIds];
-    }
+        IReadOnlyList<StageId> competitionStageIds) =>
+        competitionStageIds.Count == 0
+            ? [stageId]
+            : competitionStageIds.Any(id => id.Equals(stageId))
+                ? competitionStageIds
+                : [stageId, .. competitionStageIds];
 
     /// <summary>
     /// Loads a stage schematic read model (form units + placed entries).
@@ -301,16 +296,16 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var competitionId = await stages.GetCompetitionIdReadOnlyAsync(stageId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Stage '{stageId}' was not found.",
-                ApplicationErrorCodes.StageNotFound);
+                                .ConfigureAwait(false)
+                            ?? throw new ApplicationFailureException(
+                                $"Stage '{stageId}' was not found.",
+                                ApplicationErrorCodes.StageNotFound);
 
         var competition = await competitions.GetByIdReadOnlyAsync(competitionId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? throw new ApplicationFailureException(
-                $"Competition '{competitionId}' was not found.",
-                ApplicationErrorCodes.CompetitionNotFound);
+                              .ConfigureAwait(false)
+                          ?? throw new ApplicationFailureException(
+                              $"Competition '{competitionId}' was not found.",
+                              ApplicationErrorCodes.CompetitionNotFound);
 
         var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
         var loaded = await stages
@@ -411,34 +406,30 @@ public sealed partial class UseCaseExecutor
             .ConfigureAwait(false);
 
         IReadOnlyList<Match>? fixtureMatches = null;
-        if (stage is not null)
+        if (stage is null) return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+        var fixtureId = stage.FindFixtureIdContainingMatch(match.Id);
+        if (fixtureId is not { } fid)
+            return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+        var fixture = stage.FindFixture(fid);
+        if (fixture is null)
+            return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+        var loaded = new List<Match> { match };
+        foreach (var attachment in fixture.Attachments)
         {
-            var fixtureId = stage.FindFixtureIdContainingMatch(match.Id);
-            if (fixtureId is { } fid)
+            if (attachment.MatchId.Equals(match.Id))
             {
-                var fixture = stage.FindFixture(fid);
-                if (fixture is not null)
-                {
-                    var loaded = new List<Match> { match };
-                    foreach (var attachment in fixture.Attachments)
-                    {
-                        if (attachment.MatchId.Equals(match.Id))
-                        {
-                            continue;
-                        }
+                continue;
+            }
 
-                        var sibling = await matches.GetByIdReadOnlyAsync(attachment.MatchId, cancellationToken)
-                            .ConfigureAwait(false);
-                        if (sibling is not null)
-                        {
-                            loaded.Add(sibling);
-                        }
-                    }
-
-                    fixtureMatches = loaded;
-                }
+            var sibling = await matches.GetByIdReadOnlyAsync(attachment.MatchId, cancellationToken)
+                .ConfigureAwait(false);
+            if (sibling is not null)
+            {
+                loaded.Add(sibling);
             }
         }
+
+        fixtureMatches = loaded;
 
         return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
     }

@@ -40,10 +40,7 @@ public static class ReplaceStageAffectationAuthoring
         }
 
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Affectation authoring");
-        if (competitionStages is not null)
-        {
-            StructureReadyConsumerFeedGate.EnsureAffectationReplaceAllowed(stage, entryIds, competitionStages);
-        }
+        StructureReadyConsumerFeedGate.EnsureAffectationReplaceAllowed(stage, entryIds, competitionStages);
 
         StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(stage, entryIds);
 

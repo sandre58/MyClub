@@ -12,10 +12,11 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// HTTP body for replacing progression rules on a stage (intents authoring SoT).
 /// </summary>
 /// <param name="Intents">
-/// Authoring intents. A non-empty list replaces rules. Absent, null, or empty is accepted only when <paramref name="Clear"/> is <see langword="true"/>.
+/// Authoring intents. A non-empty list replaces rules. Absent, null, or empty is accepted only when
+/// <paramref name="Clear" /> is <see langword="true" />.
 /// </param>
 /// <param name="Clear">
-/// When <see langword="true"/>, clears rules. Mutually exclusive with a non-empty <paramref name="Intents"/> list.
+/// When <see langword="true" />, clears rules. Mutually exclusive with a non-empty <paramref name="Intents" /> list.
 /// </param>
 public sealed record ReplaceStageProgressionRulesRequest(
     IReadOnlyList<ProgressionIntentRequest>? Intents = null,

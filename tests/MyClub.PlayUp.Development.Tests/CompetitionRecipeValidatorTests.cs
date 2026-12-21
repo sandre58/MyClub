@@ -35,12 +35,7 @@ public sealed class CompetitionRecipeValidatorTests
     public void Swiss_requires_round_count()
     {
         var act = () => CompetitionRecipeValidator.ToStructureIntent(
-            new CompetitionRecipe
-            {
-                DisplayName = "Swiss",
-                Format = RecipeFormat.Swiss,
-                TeamCount = 8
-            });
+            new CompetitionRecipe { DisplayName = "Swiss", Format = RecipeFormat.Swiss, TeamCount = 8 });
 
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("*SwissRoundCount*");

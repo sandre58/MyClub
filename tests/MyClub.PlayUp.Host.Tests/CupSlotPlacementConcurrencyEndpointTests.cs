@@ -6,9 +6,7 @@
 
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
@@ -300,7 +298,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         {
             using var response = await client.PutAsync(AssignmentPath(seed.StageId, slot), missing);
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-            (await ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+            (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
         }
 
         (await PutSlotAsync(client, seed.StageId, slot, seed.Entries[0], expected: null))
@@ -776,7 +774,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         var outcomes = new CallOutcome[responses.Length];
         for (var index = 0; index < responses.Length; index++)
         {
-            outcomes[index] = new CallOutcome(responses[index].StatusCode, await ReadCodeAsync(responses[index]));
+            outcomes[index] = new CallOutcome(responses[index].StatusCode, await HostProblemDetails.ReadCodeAsync(responses[index]));
             responses[index].Dispose();
         }
 
@@ -802,27 +800,6 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         }
 
         return outcomes;
-    }
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        if (response.Content.Headers.ContentLength == 0)
-        {
-            return null;
-        }
-
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        if (problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
     }
 
     private static (Guid Left, Guid Right) NormalizePair(Guid left, Guid right) =>

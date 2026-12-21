@@ -28,7 +28,7 @@ namespace MyClub.PlayUp.Application.Reads;
 /// Not a cycle code — Draft/Ready stay Construction. SPA composes Prep variants from this field only.
 /// </param>
 /// <param name="CalendarSummary">
-/// Overview calendar synthesis when <paramref name="PreparationFocus"/> is GeneratedCalendar; otherwise null.
+/// Overview calendar synthesis when <paramref name="PreparationFocus" /> is GeneratedCalendar; otherwise null.
 /// </param>
 /// <param name="CompetitionOutcome">
 /// Derived final placements when Completed can conclude them for the Result surface.
@@ -39,14 +39,18 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="ConstructionDimensions">Teams · Structure · Regulation · Matches.</param>
 /// <param name="OperationalFocus">Stages, draws, match counters, temporal sport units, compact standing.</param>
 /// <param name="Situations">Derived operational situations (not persisted alerts).</param>
-/// <param name="AttentionSummary">Blocking Needs Attention subset of <paramref name="Situations"/> (same ensemble as GET /attention).</param>
+/// <param name="AttentionSummary">
+/// Blocking Needs Attention subset of <paramref name="Situations" /> (same ensemble as GET
+/// /attention).
+/// </param>
 /// <param name="AvailableActions">Semantic actions/transitions available from known state.</param>
 /// <param name="NaturalProgression">
 /// One structural tip to highlight, or null when none.
 /// Draft/Ready: null is a valid calm Construction state (no ContinueStructure fallback).
 /// Running/Suspended: null is a valid calm state (no OpenMatches fallback).
-/// Distinct from <paramref name="AvailableActions"/> (full opportunity set).
-/// PrepareCompetition / StartCompetition / SuspendCompetition / ResumeCompetition are never elevated here (lifecycle only).
+/// Distinct from <paramref name="AvailableActions" /> (full opportunity set).
+/// PrepareCompetition / StartCompetition / SuspendCompetition / ResumeCompetition are never elevated here (lifecycle
+/// only).
 /// </param>
 /// <param name="ClosureHint">Completion synthesis (distinct from Attention).</param>
 /// <param name="NavigationHints">Navigable targets including resolved match ids.</param>
@@ -71,7 +75,7 @@ public sealed record OverviewViewDto(
 
 /// <summary>
 /// Read projection of competition final placements — not Domain.
-/// <paramref name="Presentation"/> is Host UX composition (<c>Winner</c> | <c>Podium</c>), not a Domain concept.
+/// <paramref name="Presentation" /> is Host UX composition (<c>Winner</c> | <c>Podium</c>), not a Domain concept.
 /// </summary>
 /// <param name="Places">
 /// All determined final placements (full table when Championship Standing is the source).
@@ -202,7 +206,10 @@ public sealed record OverviewTransitionReadinessDto(
 /// <param name="NextUnit">
 /// Upcoming matches — next sport unit after RecentUnit, or first unit before kickoff (null → SPA empty state).
 /// </param>
-/// <param name="StandingCompact">Compact standing for In-progress / Completed; null when not applicable (Cup / no structure).</param>
+/// <param name="StandingCompact">
+/// Compact standing for In-progress / Completed; null when not applicable (Cup / no
+/// structure).
+/// </param>
 /// <param name="ReferenceStageGameRules">
 /// Game-rule facts for Overview Regulation (ReferenceStage). Null when no ReferenceStage.
 /// SPA picks 2–3 explanatory facts by formatKind — does not dump all fields.
@@ -236,7 +243,7 @@ public sealed record OverviewOperationalFocusDto(
 /// <param name="HasTieExtraTime">TieFormat ExtraTimeRule present.</param>
 /// <param name="HasTiePenaltyShootout">TieFormat PenaltyShootoutRule present.</param>
 /// <param name="SwissPlannedRounds">SwissSettings.RoundCount when Swiss; otherwise null.</param>
-/// <param name="VariesByRound"><see langword="true"/> when rounds disagree on effective TieFormat.</param>
+/// <param name="VariesByRound"><see langword="true" /> when rounds disagree on effective TieFormat.</param>
 public sealed record OverviewReferenceStageGameRulesDto(
     Guid StageId,
     string StageName,
@@ -327,7 +334,10 @@ public sealed record OverviewMatchLineDto(
     string? AwayDisplayName,
     MatchScoreDto? Score);
 
-/// <summary>Compact standing for Overview — derived from ReferenceStage only (Running or Suspended preferred, else last Completed).</summary>
+/// <summary>
+/// Compact standing for Overview — derived from ReferenceStage only (Running or Suspended preferred, else last
+/// Completed).
+/// </summary>
 /// <param name="StageId">Reference stage identity.</param>
 /// <param name="StageName">Reference stage display name.</param>
 /// <param name="Tables">
@@ -360,7 +370,8 @@ public sealed record OverviewStandingCompactRowDto(
 
 /// <summary>Derived situation unit — codes + targets; copy in SPA i18n.</summary>
 /// <remarks>
-/// Stable identity = <see cref="Source"/> + <see cref="TargetType"/> + <see cref="TargetId"/> (not translated text).
+/// Stable identity = <see cref="Source"/> + <see cref="TargetType"/> + <see cref="TargetId"/> (not translated
+/// text).
 /// Reason copy = SPA i18n keyed by <see cref="Source"/> (+ <see cref="Params"/>).
 /// AttentionSummary = situations with <see cref="Nature"/> = Blocking only.
 /// </remarks>
@@ -369,7 +380,10 @@ public sealed record OverviewStandingCompactRowDto(
 /// <param name="TargetType">Optional target kind.</param>
 /// <param name="TargetId">Optional target identity.</param>
 /// <param name="MatchId">Resolved match when Fixture target maps to an attachment.</param>
-/// <param name="Actionable">True when <see cref="ActionCode"/> is projected (Host opportunity — not an execution guarantee).</param>
+/// <param name="Actionable">
+/// True when <see cref="ActionCode"/> is projected (Host opportunity — not an execution
+/// guarantee).
+/// </param>
 /// <param name="ActionCode">Optional related semantic action code.</param>
 /// <param name="ImpactCode">Optional machine impact code for SPA i18n; omit when not reliably derivable.</param>
 /// <param name="Params">Optional structured params for SPA templates (e.g. slotKey, stageName).</param>

@@ -43,7 +43,7 @@ public sealed class QualificationDestinationForFormTests
     [Fact]
     public void Constructor_rejects_form_with_slot()
     {
-        var act = () => new QualificationDestination(StageId.New(), "SF1-A", groupId: null, form: true);
+        var act = () => new QualificationDestination(StageId.New(), "SF1-A", null, true);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }
@@ -51,7 +51,7 @@ public sealed class QualificationDestinationForFormTests
     [Fact]
     public void Constructor_rejects_form_with_group()
     {
-        var act = () => new QualificationDestination(StageId.New(), slotKey: null, GroupId.New(), form: true);
+        var act = () => new QualificationDestination(StageId.New(), null, GroupId.New(), true);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }
@@ -61,10 +61,10 @@ public sealed class QualificationDestinationForFormTests
     {
         var act = () => new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.Overall,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             StageId.New(),
             destinationSlotKeys: ["SF1-A"],
             destinationForm: true);
@@ -77,10 +77,10 @@ public sealed class QualificationDestinationForFormTests
     {
         var act = () => new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.Overall,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             StageId.New(),
             destinationGroupIds: [GroupId.New()],
             destinationForm: true);
@@ -95,10 +95,10 @@ public sealed class QualificationDestinationForFormTests
         var sourceGroupOrder = new[] { GroupId.New(), GroupId.New() };
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             destStage,
             destinationForm: true);
 
@@ -112,7 +112,7 @@ public sealed class QualificationDestinationForFormTests
     public void ToSingletonIntent_roundtrips_ForForm()
     {
         var path = new QualificationPath(
-            order: 1,
+            1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Position, 1),
             QualificationDestination.ForForm(StageId.New()));

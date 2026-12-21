@@ -65,6 +65,9 @@ public static class NeedsAttentionAssembler
     /// <summary>Non-blocking severity (drawer warning group).</summary>
     public const string SeverityWarning = "Warning";
 
+    /// <summary>Attention params flag when a qualification conflict is merged with a périmé slot occupant.</summary>
+    public const string QualificationCoalescedParam = "qualificationCoalesced";
+
     /// <summary>
     /// Builds Needs Attention for a competition.
     /// </summary>
@@ -185,9 +188,6 @@ public static class NeedsAttentionAssembler
                 "Draw",
                 draw.Id.Value.ToString(),
                 new Dictionary<string, string> { ["stageId"] = stage.Id.Value.ToString() }));
-
-    /// <summary>Attention params flag when a qualification conflict is merged with a périmé slot occupant.</summary>
-    public const string QualificationCoalescedParam = "qualificationCoalesced";
 
     private static void CollectQualificationAttentions(
         Competition competition,

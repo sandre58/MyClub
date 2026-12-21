@@ -16,14 +16,6 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 public sealed class DefaultsBindingJsonConverter : ValueConverter<DefaultsBinding, string>
 {
     /// <summary>
-    /// Gets the comparer using Domain equality and <see cref="DefaultsBinding.Copy"/>.
-    /// </summary>
-    public static ValueComparer<DefaultsBinding> Comparer { get; } = new(
-        static (left, right) => left == null ? right == null : left.Equals(right),
-        static binding => binding.GetHashCode(),
-        static binding => binding.Copy());
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="DefaultsBindingJsonConverter"/> class.
     /// </summary>
     public DefaultsBindingJsonConverter()
@@ -32,4 +24,12 @@ public sealed class DefaultsBindingJsonConverter : ValueConverter<DefaultsBindin
             static json => DefaultsBindingJson.Deserialize(json))
     {
     }
+
+    /// <summary>
+    /// Gets the comparer using Domain equality and <see cref="DefaultsBinding.Copy"/>.
+    /// </summary>
+    public static ValueComparer<DefaultsBinding> Comparer { get; } = new(
+        static (left, right) => left == null ? right == null : left.Equals(right),
+        static binding => binding.GetHashCode(),
+        static binding => binding.Copy());
 }

@@ -20,8 +20,8 @@ public sealed record MediaContentResult(
     string? OriginalName) : IAsyncDisposable, IDisposable
 {
     /// <inheritdoc />
-    public void Dispose() => Content.Dispose();
+    public ValueTask DisposeAsync() => Content.DisposeAsync();
 
     /// <inheritdoc />
-    public ValueTask DisposeAsync() => Content.DisposeAsync();
+    public void Dispose() => Content.Dispose();
 }

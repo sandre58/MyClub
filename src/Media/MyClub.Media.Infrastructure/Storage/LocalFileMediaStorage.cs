@@ -45,8 +45,8 @@ public sealed class LocalFileMediaStorage : IMediaStorage
             FileMode.CreateNew,
             FileAccess.Write,
             FileShare.None,
-            bufferSize: 81920,
-            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+            81920,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
         await using (file.ConfigureAwait(false))
         {
             await content.CopyToAsync(file, cancellationToken).ConfigureAwait(false);
@@ -70,8 +70,8 @@ public sealed class LocalFileMediaStorage : IMediaStorage
             FileMode.Open,
             FileAccess.Read,
             FileShare.Read,
-            bufferSize: 81920,
-            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
+            81920,
+            FileOptions.Asynchronous | FileOptions.SequentialScan);
 
         return Task.FromResult(stream);
     }
@@ -104,6 +104,8 @@ public sealed class LocalFileMediaStorage : IMediaStorage
         }
 
         var fullPath = Path.GetFullPath(Path.Combine(_storageRoot, storageKey));
-        return !fullPath.StartsWith(_storageRoot, StringComparison.OrdinalIgnoreCase) ? throw new ArgumentException("Storage key resolves outside the storage root.", nameof(storageKey)) : fullPath;
+        return !fullPath.StartsWith(_storageRoot, StringComparison.OrdinalIgnoreCase)
+            ? throw new ArgumentException("Storage key resolves outside the storage root.", nameof(storageKey))
+            : fullPath;
     }
 }

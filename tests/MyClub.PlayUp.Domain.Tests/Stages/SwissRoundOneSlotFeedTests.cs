@@ -28,7 +28,8 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Tirage(draw, "S1", entry));
         stage.ApplyResolvedEntry("S2", other, _clock, ResolutionProvenance.Directe("S2", other));
 
-        var moveDraw = () => stage.ApplyResolvedEntry("S3", entry, _clock, ResolutionProvenance.Tirage(draw, "S3", entry));
+        var moveDraw = () =>
+            stage.ApplyResolvedEntry("S3", entry, _clock, ResolutionProvenance.Tirage(draw, "S3", entry));
         var moveDirect = () => stage.ApplyResolvedEntry("S4", other, _clock, ResolutionProvenance.Directe("S4", other));
 
         moveDraw.Should().Throw<DomainException>()
@@ -54,7 +55,8 @@ public sealed class SwissRoundOneSlotFeedTests
 
         stage.DirectAssignments.Should().ContainSingle(assignment => assignment.SlotKey == "S1");
         CupEntryRoundStartRules.FirstEmptySwissCase(stage).Should().Be("S1");
-        CupEntryRoundStartRules.IsPairPlacementComplete(stage, stage.BracketPairs.First(pair => pair.SlotAKey == "S1")).Should().BeFalse();
+        CupEntryRoundStartRules.IsPairPlacementComplete(stage, stage.BracketPairs.First(pair => pair.SlotAKey == "S1"))
+            .Should().BeFalse();
     }
 
     [Fact]
@@ -152,7 +154,8 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.FindSlot("S1")!.EntryId.Should().Be(nextDraw);
         stage.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Tirage);
         stage.FindSlot("S2")!.EntryId.Should().Be(nextManual);
-        stage.DirectAssignments.Should().ContainSingle(assignment => assignment.SlotKey == "S2" && assignment.EntryId.Equals(nextManual));
+        stage.DirectAssignments.Should().ContainSingle(assignment =>
+            assignment.SlotKey == "S2" && assignment.EntryId.Equals(nextManual));
         stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(2);
     }
 
@@ -199,7 +202,11 @@ public sealed class SwissRoundOneSlotFeedTests
 
     private Stage FeedByQualification(Stage destination, string slotKey)
     {
-        var source = Stage.Create(destination.CompetitionId, new StageName("Groups"), SampleRegulations.Standard(), _clock);
+        var source = Stage.Create(
+            destination.CompetitionId,
+            new StageName("Groups"),
+            SampleRegulations.Standard(),
+            _clock);
         var group = source.AddGroup("A", _clock);
         var path = new QualificationPath(
             1,
@@ -212,7 +219,11 @@ public sealed class SwissRoundOneSlotFeedTests
 
     private Stage FeedByProgression(Stage destination, string slotKey)
     {
-        var source = Stage.Create(destination.CompetitionId, new StageName("Cup"), SampleRegulations.Standard(), _clock);
+        var source = Stage.Create(
+            destination.CompetitionId,
+            new StageName("Cup"),
+            SampleRegulations.Standard(),
+            _clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.AddRound("Final", _clock);
@@ -247,7 +258,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var matchday = stage.AddMatchday(1, _clock);
         var fixture = stage.AddFixture(matchday.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         return (stage, home, away, exempt, [new MatchParticipantSnapshot(match.Id, home, away)]);
     }
 }

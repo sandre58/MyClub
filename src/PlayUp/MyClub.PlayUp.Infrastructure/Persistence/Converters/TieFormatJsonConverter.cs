@@ -16,14 +16,6 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 public sealed class TieFormatJsonConverter : ValueConverter<TieFormat?, string?>
 {
     /// <summary>
-    /// Gets the comparer that uses Domain equality and <see cref="TieFormat.Copy"/> for snapshots.
-    /// </summary>
-    public static ValueComparer<TieFormat?> Comparer { get; } = new(
-        static (left, right) => left == right,
-        static tieFormat => tieFormat == null ? 0 : tieFormat.GetHashCode(),
-        static tieFormat => tieFormat == null ? null : tieFormat.Copy());
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="TieFormatJsonConverter"/> class.
     /// </summary>
     public TieFormatJsonConverter()
@@ -32,4 +24,12 @@ public sealed class TieFormatJsonConverter : ValueConverter<TieFormat?, string?>
             static json => string.IsNullOrEmpty(json) ? null : TieFormatJson.Deserialize(json))
     {
     }
+
+    /// <summary>
+    /// Gets the comparer that uses Domain equality and <see cref="TieFormat.Copy"/> for snapshots.
+    /// </summary>
+    public static ValueComparer<TieFormat?> Comparer { get; } = new(
+        static (left, right) => left == right,
+        static tieFormat => tieFormat == null ? 0 : tieFormat.GetHashCode(),
+        static tieFormat => tieFormat == null ? null : tieFormat.Copy());
 }

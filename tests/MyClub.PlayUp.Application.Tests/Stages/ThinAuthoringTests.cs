@@ -36,7 +36,7 @@ public sealed class ThinAuthoringTests
             qf,
             competition,
             "QF",
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
+            new TieFormat(TieFormat.SingleLeg, false),
             _clock);
         AddStageSlot.Execute(qf, competition, "QF1-A");
         AddStageSlot.Execute(qf, competition, "QF1-B");
@@ -48,7 +48,7 @@ public sealed class ThinAuthoringTests
             sf,
             competition,
             "SF",
-            AddStageRound.BuildTieFormat(numberOfLegs: 2, aggregateScoring: true),
+            AddStageRound.BuildTieFormat(2, true),
             _clock);
         AddStageSlot.Execute(sf, competition, "SF1-A");
         AddStageSlot.Execute(sf, competition, "SF1-B");
@@ -59,13 +59,11 @@ public sealed class ThinAuthoringTests
                 new ProgressionPathSpec(
                     "P1",
                     ProgressionOutcome.Winner,
-                    sf.Id,
-                    DestinationSlotKey: null),
+                    sf.Id),
                 new ProgressionPathSpec(
                     "P1",
                     ProgressionOutcome.Loser,
-                    sf.Id,
-                    DestinationSlotKey: null)
+                    sf.Id)
             ],
             _clock,
             [qf]);
@@ -109,7 +107,11 @@ public sealed class ThinAuthoringTests
         groups.Regulation.QualificationRules.Paths.Should().ContainSingle();
         groups.Regulation.QualificationRules.Paths[0].Destination.StageId.Should().Be(ko.Id);
 
-        ReplaceStageQualificationRules.Execute(groups, (IReadOnlyList<QualificationPathSpec>?)null, _clock, [groups, ko]);
+        ReplaceStageQualificationRules.Execute(
+            groups,
+            (IReadOnlyList<QualificationPathSpec>?)null,
+            _clock,
+            [groups, ko]);
         groups.Regulation.QualificationRules.Should().BeNull();
     }
 
@@ -172,8 +174,8 @@ public sealed class ThinAuthoringTests
         ReplaceStagePlacementAwardRules.Execute(
             stage,
             [
-                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Winner, Rank: 1),
-                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Loser, Rank: 2)
+                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Winner, 1),
+                new PlacementAwardPathSpec(PathKey(fixture), ProgressionOutcome.Loser, 2)
             ],
             _clock);
 
@@ -263,7 +265,7 @@ public sealed class ThinAuthoringTests
     [Fact]
     public void BuildTieFormat_rejects_invalid_legs()
     {
-        var act = () => AddStageRound.BuildTieFormat(3, aggregateScoring: true);
+        var act = () => AddStageRound.BuildTieFormat(3, true);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -277,8 +279,8 @@ public sealed class ThinAuthoringTests
         var stage = Stage.Create(
             competition.Id,
             new StageName(name),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
-            DefaultsBinding.AllBound(isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
+            DefaultsBinding.AllBound(false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         return stage;

@@ -17,7 +17,10 @@ namespace MyClub.Media.Application.Tests;
 public sealed class MediaServiceTests
 {
     [SuppressMessage("ReSharper", "AccessToDisposedClosure", Justification = "Test")]
-    [SuppressMessage("Reliability", "CA2025:Do not pass 'IDisposable' instances into unawaited tasks", Justification = "Test")]
+    [SuppressMessage(
+        "Reliability",
+        "CA2025:Do not pass 'IDisposable' instances into unawaited tasks",
+        Justification = "Test")]
     [Fact]
     public async Task CreateAsync_WhenRepositoryFails_DeletesStoredFileAsync()
     {

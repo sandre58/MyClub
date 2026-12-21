@@ -5,11 +5,9 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -122,7 +120,7 @@ public static class MatchReadAssembler
     /// </summary>
     /// <param name="match">Loaded match.</param>
     /// <param name="competition">Competition for display names.</param>
-    /// <param name="stage">Owning stage when loaded; otherwise <see langword="null"/>.</param>
+    /// <param name="stage">Owning stage when loaded; otherwise <see langword="null" />.</param>
     /// <param name="fixtureMatches">Sibling matches for the same fixture when loaded by the read pipeline.</param>
     /// <returns>The assembled detail.</returns>
     public static MatchDetailDto AssembleDetail(
@@ -197,8 +195,6 @@ public static class MatchReadAssembler
         return summary.RoundName is { Length: > 0 } ? summary.RoundName : summary.MatchdayNumber is { } number ? $"Journée {number}" : null;
     }
 
-    private readonly record struct MatchSlotOrigin(string? HomeSlotKey, string? AwaySlotKey);
-
     private static Dictionary<MatchId, MatchSlotOrigin> BuildSlotOrigins(Stage stage)
     {
         var map = new Dictionary<MatchId, MatchSlotOrigin>();
@@ -272,18 +268,15 @@ public static class MatchReadAssembler
             : Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
 
         var matchesForFixture = fixtureMatches ?? [match];
-        if (!FixtureMatchesAreComplete(fixture, matchesForFixture))
-        {
-            return null;
-        }
-
-        return MatchConfrontationReadAssembler.TryAssemble(
-            stage,
-            fixture,
-            match,
-            matchesForFixture,
-            tieFormat,
-            entries);
+        return !FixtureMatchesAreComplete(fixture, matchesForFixture)
+            ? null
+            : MatchConfrontationReadAssembler.TryAssemble(
+                stage,
+                fixture,
+                match,
+                matchesForFixture,
+                tieFormat,
+                entries);
     }
 
     private static MatchDetailDto BuildDetail(
@@ -443,7 +436,7 @@ public static class MatchReadAssembler
                         sequence++,
                         fixture.Id,
                         round.Id,
-                        MatchdayNumber: null,
+                        null,
                         round.Name);
                 }
             }
@@ -460,9 +453,9 @@ public static class MatchReadAssembler
                         index[attachment.MatchId] = new FixturePlacement(
                             sequence++,
                             fixture.Id,
-                            RoundId: null,
+                            null,
                             matchday.Number,
-                            RoundName: null);
+                            null);
                     }
                 }
             }
@@ -503,6 +496,8 @@ public static class MatchReadAssembler
 
         return null;
     }
+
+    private readonly record struct MatchSlotOrigin(string? HomeSlotKey, string? AwaySlotKey);
 
     private readonly record struct FixturePlacement(
         int Sequence,

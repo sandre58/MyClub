@@ -33,9 +33,7 @@ public sealed class DraftEmptyScenario : IScenario
     /// <inheritdoc />
     public CompetitionRecipe? Recipe { get; } = new()
     {
-        DisplayName = "Draft vide",
-        Format = RecipeFormat.Championship,
-        TeamCount = 0
+        DisplayName = "Draft vide", Format = RecipeFormat.Championship, TeamCount = 0
     };
 
     /// <inheritdoc />

@@ -19,7 +19,7 @@ namespace MyClub.PlayUp.Application.Matches;
 public static class StartMatch
 {
     /// <summary>
-    /// Starts <paramref name="match"/>.
+    /// Starts <paramref name="match" />.
     /// </summary>
     /// <param name="match">Match aggregate.</param>
     /// <param name="clock">Clock for domain events.</param>

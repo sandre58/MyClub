@@ -27,7 +27,10 @@ internal static class NearestRankPercentiles
 
         if (percentile is < 0 or > 100)
         {
-            throw new ArgumentOutOfRangeException(nameof(percentile), percentile, "Percentile must be between 0 and 100.");
+            throw new ArgumentOutOfRangeException(
+                nameof(percentile),
+                percentile,
+                "Percentile must be between 0 and 100.");
         }
 
         var sorted = samples.Select(sample => sample.Ticks).Order().ToArray();

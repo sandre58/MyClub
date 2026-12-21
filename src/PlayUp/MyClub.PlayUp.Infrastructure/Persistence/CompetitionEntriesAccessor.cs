@@ -15,9 +15,10 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 internal static class CompetitionEntriesAccessor
 {
     private static readonly FieldInfo EntriesField = typeof(Competition).GetField(
-        "_entries",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("Competition._entries backing field was not found.");
+                                                         "_entries",
+                                                         BindingFlags.Instance | BindingFlags.NonPublic)
+                                                     ?? throw new InvalidOperationException(
+                                                         "Competition._entries backing field was not found.");
 
     internal static List<CompetitionEntry> GetList(Competition competition)
     {

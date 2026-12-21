@@ -18,13 +18,10 @@ namespace MyClub.PlayUp.Development.Generators;
 /// </summary>
 public sealed class SquadCatalog
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    private static readonly Lazy<SquadCatalog> Shared = new(
-        static () => LoadFromAssembly(typeof(SquadCatalog).Assembly));
+    private static readonly Lazy<SquadCatalog> Shared =
+        new(static () => LoadFromAssembly(typeof(SquadCatalog).Assembly));
 
     private readonly IReadOnlyDictionary<string, IReadOnlyList<GeneratedSquadMember>> _byDisplayName;
 
@@ -47,14 +44,14 @@ public sealed class SquadCatalog
         ArgumentNullException.ThrowIfNull(assembly);
         const string marker = ".Generators.squads.json";
         var resourceName = assembly.GetManifestResourceNames()
-            .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException("Embedded resource 'squads.json' was not found.");
+                               .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
+                           ?? throw new InvalidOperationException("Embedded resource 'squads.json' was not found.");
 
         using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
+                           ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
         using var reader = new StreamReader(stream);
         var document = JsonSerializer.Deserialize<Dictionary<string, SquadJson>>(reader.ReadToEnd(), JsonOptions)
-            ?? throw new InvalidOperationException($"Invalid squads JSON '{resourceName}'.");
+                       ?? throw new InvalidOperationException($"Invalid squads JSON '{resourceName}'.");
 
         var byName = new Dictionary<string, IReadOnlyList<GeneratedSquadMember>>(StringComparer.Ordinal);
         foreach (var (displayName, squad) in document)
@@ -96,7 +93,9 @@ public sealed class SquadCatalog
                     $"Squad '{displayName}' must declare at least 11 players (found {members.Count}).");
             }
 
-            members.AddRange(from staffName in squad.Staff where !string.IsNullOrWhiteSpace(staffName) select new GeneratedSquadMember(staffName.Trim(), DeclaredMemberRole.Staff, null));
+            members.AddRange(from staffName in squad.Staff
+                where !string.IsNullOrWhiteSpace(staffName)
+                select new GeneratedSquadMember(staffName.Trim(), DeclaredMemberRole.Staff, null));
 
             byName[displayName] = new ReadOnlyCollection<GeneratedSquadMember>(members);
         }
@@ -109,7 +108,7 @@ public sealed class SquadCatalog
     /// </summary>
     /// <param name="displayName">Team display name.</param>
     /// <param name="members">Resolved members when found.</param>
-    /// <returns><see langword="true"/> when an overlay exists.</returns>
+    /// <returns><see langword="true" /> when an overlay exists.</returns>
     public bool TryGet(string displayName, out IReadOnlyList<GeneratedSquadMember> members)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(displayName);

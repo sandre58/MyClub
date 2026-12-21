@@ -30,15 +30,12 @@ internal static class CupTreeRoundPairs
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(pair);
-        if (stage.CupShape is null)
-        {
-            return stage.FindRoundForConfrontationKey(pair.PairKey);
-        }
-
-        return CupBracketRoundMapping.ResolveRoundOwningPair(
-            stage.Rounds,
-            stage.CupShape,
-            stage.BracketPairs,
-            pair);
+        return stage.CupShape is null
+            ? stage.FindRoundForConfrontationKey(pair.PairKey)
+            : CupBracketRoundMapping.ResolveRoundOwningPair(
+                stage.Rounds,
+                stage.CupShape,
+                stage.BracketPairs,
+                pair);
     }
 }

@@ -38,25 +38,22 @@ public static class ProgressionApplier
         ArgumentNullException.ThrowIfNull(outcome);
 
         var key = BracketPair.NormalizePairKey(sourcePairKey);
-        if (!string.Equals(path.SourcePairKey, key, StringComparison.Ordinal))
-        {
-            throw new DomainException(
+        return !string.Equals(path.SourcePairKey, key, StringComparison.Ordinal)
+            ? throw new DomainException(
                 "Progression path source pair key does not match the supplied confrontation key.",
-                StageErrorCodes.ProgressionApplyFixtureMismatch);
-        }
-
-        return PathOccupantSelector.SelectProgression(path, outcome) switch
-        {
-            { Status: PathOccupantSelectionStatus.Indeterminate } => throw new DomainException(
-                "Progression path did not resolve an entry from the fixture outcome.",
-                StageErrorCodes.FixtureOutcomeUndecided),
-            { Status: PathOccupantSelectionStatus.Resolved, EntryId: { } entryId } => new ProgressionInstruction(
-                path.Destination.StageId,
-                entryId,
-                path.Destination.SlotKey,
-                path.Destination.GroupId,
-                path.Destination.Form),
-            _ => throw new InvalidOperationException("Unexpected progression selection outcome.")
-        };
+                StageErrorCodes.ProgressionApplyFixtureMismatch)
+            : PathOccupantSelector.SelectProgression(path, outcome) switch
+            {
+                { Status: PathOccupantSelectionStatus.Indeterminate } => throw new DomainException(
+                    "Progression path did not resolve an entry from the fixture outcome.",
+                    StageErrorCodes.FixtureOutcomeUndecided),
+                { Status: PathOccupantSelectionStatus.Resolved, EntryId: { } entryId } => new ProgressionInstruction(
+                    path.Destination.StageId,
+                    entryId,
+                    path.Destination.SlotKey,
+                    path.Destination.GroupId,
+                    path.Destination.Form),
+                _ => throw new InvalidOperationException("Unexpected progression selection outcome.")
+            };
     }
 }

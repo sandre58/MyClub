@@ -28,8 +28,9 @@ public sealed class TestCompetition
     private static readonly DateTimeOffset DefaultEpoch =
         new(2026, 8, 16, 12, 0, 0, TimeSpan.Zero);
 
-    private readonly List<Stage> _stages = [];
     private readonly List<Match> _matches = [];
+
+    private readonly List<Stage> _stages = [];
 
     private TestCompetition(Competition competition, IClock clock, Stage? primaryStage)
     {
@@ -74,7 +75,7 @@ public sealed class TestCompetition
         var resolvedClock = clock ?? new FixedClock(DefaultEpoch);
         var resolvedRegulation = regulation ?? RegulationPacks.Standard();
         var competition = CreateCompetition.Execute(name, resolvedRegulation, resolvedClock, competitionId);
-        return new TestCompetition(competition, resolvedClock, primaryStage: null);
+        return new TestCompetition(competition, resolvedClock, null);
     }
 
     /// <summary>
@@ -95,7 +96,7 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Registers <paramref name="count"/> teams named <c>Team 1</c> … <c>Team N</c>.
+    /// Registers <paramref name="count" /> teams named <c>Team 1</c> … <c>Team N</c>.
     /// </summary>
     /// <param name="count">Number of teams.</param>
     /// <returns>This situation.</returns>
@@ -223,7 +224,7 @@ public sealed class TestCompetition
         ArgumentNullException.ThrowIfNull(slotKeys);
         var regulation = StageRegulation.MaterializeFrom(
             Competition.Regulation,
-            isClassifyingPhase: false);
+            false);
         var stage = stageId is { } id
             ? Stage.Create(Competition.Id, new StageName(name), regulation, id, Clock)
             : Stage.Create(Competition.Id, new StageName(name), regulation, Clock);
@@ -231,7 +232,7 @@ public sealed class TestCompetition
             roundName,
             new TieFormat(
                 TieFormat.SingleLeg,
-                aggregateScoring: false,
+                false,
                 penaltyShootoutRule: new PenaltyShootoutRule()),
             Clock);
         foreach (var key in slotKeys)
@@ -257,13 +258,13 @@ public sealed class TestCompetition
     {
         var regulation = StageRegulation.MaterializeFrom(
             Competition.Regulation,
-            isClassifyingPhase: false);
+            false);
         var stage = stageId is { } id
             ? Stage.Create(Competition.Id, new StageName(name), regulation, id, Clock)
             : Stage.Create(Competition.Id, new StageName(name), regulation, Clock);
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var quarter = stage.AddRound("Quarts", tie, Clock);
         var semi = stage.AddRound("Demis", tie, Clock);
@@ -280,7 +281,7 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Replaces qualification paths on <paramref name="stage"/> via Application authoring.
+    /// Replaces qualification paths on <paramref name="stage" /> via Application authoring.
     /// </summary>
     /// <param name="stage">Source stage.</param>
     /// <param name="paths">Qualification path specs.</param>
@@ -294,7 +295,7 @@ public sealed class TestCompetition
     }
 
     /// <summary>
-    /// Replaces progression paths on <paramref name="stage"/> via Application authoring.
+    /// Replaces progression paths on <paramref name="stage" /> via Application authoring.
     /// </summary>
     /// <param name="stage">Source stage.</param>
     /// <param name="paths">Progression path specs.</param>
@@ -315,7 +316,7 @@ public sealed class TestCompetition
     /// without replaying Publish → Apply. Does not call Draw publish or apply use cases.
     /// </remarks>
     /// <param name="stage">Stage receiving the draw.</param>
-    /// <param name="pool">Entry pool (ordered to match <paramref name="slotKeys"/>).</param>
+    /// <param name="pool">Entry pool (ordered to match <paramref name="slotKeys" />).</param>
     /// <param name="slotKeys">Target slot keys.</param>
     /// <param name="drawId">Optional explicit draw identity.</param>
     /// <returns>The created draw identity.</returns>

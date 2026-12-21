@@ -13,12 +13,13 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Builds a stable content fingerprint for a <see cref="QualificationPath"/> /
-/// <see cref="ProgressionPath"/> feeding population or ForForm. Does not use Path.Order (expansion ordinal is fragile).
+/// <see cref="ProgressionPath"/> feeding population or ForForm. Does not use Path.Order (expansion ordinal is
+/// fragile).
 /// </summary>
 public static class FormPathResolutionKey
 {
     /// <summary>
-    /// Fingerprint for a qualification path owned by <paramref name="sourceStageId"/> (population or ForForm).
+    /// Fingerprint for a qualification path owned by <paramref name="sourceStageId" /> (population or ForForm).
     /// </summary>
     public static string FromQualification(StageId sourceStageId, QualificationPath path)
     {
@@ -51,7 +52,7 @@ public static class FormPathResolutionKey
     }
 
     /// <summary>
-    /// Fingerprint for a progression ForForm path owned by <paramref name="sourceStageId"/>.
+    /// Fingerprint for a progression ForForm path owned by <paramref name="sourceStageId" />.
     /// </summary>
     public static string FromProgression(StageId sourceStageId, ProgressionPath path)
     {

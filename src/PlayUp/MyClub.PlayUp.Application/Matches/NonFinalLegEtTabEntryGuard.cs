@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Matches;
 internal static class NonFinalLegEtTabEntryGuard
 {
     /// <summary>
-    /// Ensures <paramref name="result"/> may be entered for <paramref name="matchId"/> on <paramref name="stage"/>.
+    /// Ensures <paramref name="result" /> may be entered for <paramref name="matchId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that may attach the match to a fixture.</param>
     /// <param name="matchId">Match being finished or corrected.</param>
@@ -27,7 +27,7 @@ internal static class NonFinalLegEtTabEntryGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(result);
 
-        if (!result.ExtraTimePlayed && result.PenaltyShootoutScore is null)
+        if (result is { ExtraTimePlayed: false, PenaltyShootoutScore: null })
         {
             return;
         }

@@ -42,7 +42,8 @@ public sealed class Ligue1Template : ICompetitionTemplate
     public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, Recipe, cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, Recipe, cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.ScheduleKickoffsAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);

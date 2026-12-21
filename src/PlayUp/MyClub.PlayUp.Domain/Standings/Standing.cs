@@ -34,7 +34,7 @@ public sealed class Standing
     /// Finds the row for an entry, if present.
     /// </summary>
     /// <param name="entryId">Entry identity.</param>
-    /// <returns>The row, or <see langword="null"/>.</returns>
+    /// <returns>The row, or <see langword="null" />.</returns>
     public StandingRow? Find(EntryId entryId) =>
         _rows.FirstOrDefault(r => r.EntryId.Equals(entryId));
 
@@ -42,7 +42,7 @@ public sealed class Standing
     /// Gets the entry at a 1-based position, if present.
     /// </summary>
     /// <param name="position">1-based position.</param>
-    /// <returns>The entry identity, or <see langword="null"/>.</returns>
+    /// <returns>The entry identity, or <see langword="null" />.</returns>
     public EntryId? EntryAt(int position) =>
         _rows.FirstOrDefault(r => r.Position == position)?.EntryId;
 }

@@ -41,7 +41,7 @@ public sealed class SchedulingResult
     public bool IsSuccess => !IsInvalidRequest && !IsNoSolution;
 
     /// <summary>
-    /// Gets the schedule when <see cref="IsSuccess"/>; otherwise <see langword="null"/>.
+    /// Gets the schedule when <see cref="IsSuccess"/>; otherwise <see langword="null" />.
     /// </summary>
     public Schedule? Schedule { get; }
 

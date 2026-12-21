@@ -28,16 +28,18 @@ public static class MaterializeCupFromOccupiedSlots
     /// <param name="competition">Owning competition.</param>
     /// <param name="stage">Cup stage (rounds only).</param>
     /// <param name="pairKeys">
-    /// Explicit <see cref="BracketPair.PairKey"/> list. Non-empty → only those pairs, each of which must exist and be eligible.
-    /// Null or empty does not plan the round unless <paramref name="planEntireRound"/> is true.
+    /// Explicit <see cref="BracketPair.PairKey"/> list. Non-empty → only those pairs, each of which must exist and be
+    /// eligible.
+    /// Null or empty does not plan the round unless <paramref name="planEntireRound" /> is true.
     /// </param>
     /// <param name="existingMatches">Matches already known for the stage.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">Stages of competition.</param>
     /// <param name="matchSummariesByStage">Summaries match by stage.</param>
     /// <param name="planEntireRound">
-    /// When true and <paramref name="pairKeys"/> is null or empty, plans every eligible pair on the round, including a side that is still unknown.
-    /// Ignored when <paramref name="pairKeys"/> lists specific pairs.
+    /// When true and <paramref name="pairKeys" /> is null or empty, plans every eligible pair on the round, including a
+    /// side that is still unknown.
+    /// Ignored when <paramref name="pairKeys" /> lists specific pairs.
     /// </param>
     public static MaterializeCupFromOccupiedSlotsResult Execute(
         Competition competition,
@@ -106,7 +108,7 @@ public static class MaterializeCupFromOccupiedSlots
             competition);
         if (targets.Count == 0)
         {
-            return requestEmpty && stage.BracketPairs.Count > 0 && stage.BracketPairs.All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)) ? new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true) : throw new ApplicationFailureException("No eligible bracket pairs to materialize.", ApplicationErrorCodes.MaterializationFailure);
+            return requestEmpty && stage.BracketPairs.Count > 0 && stage.BracketPairs.All(pair => CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)) ? new MaterializeCupFromOccupiedSlotsResult([], [], true) : throw new ApplicationFailureException("No eligible bracket pairs to materialize.", ApplicationErrorCodes.MaterializationFailure);
         }
 
         var knownById = existingMatches
@@ -124,7 +126,7 @@ public static class MaterializeCupFromOccupiedSlots
                     pair,
                     competitionStages,
                     matchSummariesByStage,
-                    PhaseMutable: true));
+                    true));
             var home = stage.FindSlot(pair.SlotAKey)?.EntryId;
             var away = stage.FindSlot(pair.SlotBKey)?.EntryId;
             if (!evaluation.EligibleForMaterialize
@@ -187,7 +189,7 @@ public static class MaterializeCupFromOccupiedSlots
             return new MaterializeCupFromOccupiedSlotsResult(
                 [],
                 [.. matchedMatchIds],
-                AlreadyComplete: true);
+                true);
         }
 
         if (!noneMatched || unmatchedOnTargets.Length > 0 || anyAttachments)
@@ -211,7 +213,7 @@ public static class MaterializeCupFromOccupiedSlots
             attached.AddRange(legs.Select(match => match.Id));
         }
 
-        return new MaterializeCupFromOccupiedSlotsResult(created, attached, AlreadyComplete: false);
+        return new MaterializeCupFromOccupiedSlotsResult(created, attached, false);
     }
 
     private static MaterializeCupFromOccupiedSlotsResult ExecuteSwiss(
@@ -261,26 +263,22 @@ public static class MaterializeCupFromOccupiedSlots
             pairKeys,
             requestEmpty,
             pairContext);
-        if (targets.Count > 0
-            && shape.Pairs.All(pair =>
-                targets.Any(target => string.Equals(target.PairKey, pair.PairKey, StringComparison.Ordinal))
-                || CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
+        switch (targets.Count)
         {
-            SwissRoundOneRoster.EnsureCompositionMatchesSlotOccupants(stage, competitionStages);
-        }
-
-        if (targets.Count == 0)
-        {
-            if (requestEmpty && shape.Pairs.Count > 0 && shape.Pairs.All(pair =>
-                    CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)))
-            {
+            case > 0
+                when shape.Pairs.All(pair =>
+                    targets.Any(target => string.Equals(target.PairKey, pair.PairKey, StringComparison.Ordinal))
+                    || CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)):
+                SwissRoundOneRoster.EnsureCompositionMatchesSlotOccupants(stage, competitionStages);
+                break;
+            case 0 when requestEmpty && shape.Pairs.Count > 0 && shape.Pairs.All(pair =>
+                CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext)):
                 stage.TryRecordSwissRoundOneBye();
-                return new MaterializeCupFromOccupiedSlotsResult([], [], AlreadyComplete: true);
-            }
-
-            throw new ApplicationFailureException(
-                "No eligible bracket pairs to materialize.",
-                ApplicationErrorCodes.MaterializationFailure);
+                return new MaterializeCupFromOccupiedSlotsResult([], [], true);
+            case 0:
+                throw new ApplicationFailureException(
+                    "No eligible bracket pairs to materialize.",
+                    ApplicationErrorCodes.MaterializationFailure);
         }
 
         var matchday = stage.Matchdays.FirstOrDefault(item => item.Number == 1)
@@ -303,7 +301,7 @@ public static class MaterializeCupFromOccupiedSlots
                 pair.SlotBKey,
                 pair.PairKey);
             var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-            stage.AttachSwissRoundMatch(fixture.Id, match.Id, legIndex: 1, clock);
+            stage.AttachSwissRoundMatch(fixture.Id, match.Id, 1, clock);
             created.Add(match);
         }
 
@@ -312,7 +310,7 @@ public static class MaterializeCupFromOccupiedSlots
         return new MaterializeCupFromOccupiedSlotsResult(
             created,
             [.. created.Select(match => match.Id)],
-            AlreadyComplete: false);
+            false);
     }
 
     private static List<BracketPair> ResolveTargetPairs(
@@ -325,7 +323,11 @@ public static class MaterializeCupFromOccupiedSlots
     {
         if (requestEmpty)
         {
-            return [.. stage.BracketPairs.Where(pair => IsEligible(stage, pair, competitionStages, pairContext, competition))];
+            return
+            [
+                .. stage.BracketPairs.Where(pair =>
+                    IsEligible(stage, pair, competitionStages, pairContext, competition))
+            ];
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -372,7 +374,7 @@ public static class MaterializeCupFromOccupiedSlots
                         pair,
                         competitionStages,
                         pairContext?.MatchSummariesByStage,
-                        PhaseMutable: true));
+                        true));
                 throw new ApplicationFailureException(
                     $"Bracket pair '{key}' is not eligible for materialization.",
                     CupPairEvaluation.ResolveMaterializeErrorCode(evaluation));
@@ -397,14 +399,11 @@ public static class MaterializeCupFromOccupiedSlots
         ArgumentNullException.ThrowIfNull(competitionStages);
         var context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
 
-        if (stage.IsSwiss)
-        {
-            return stage.BracketPairs.Count(pair =>
-                SwissRoundOneMaterialization.IsEligible(stage, pair, context));
-        }
-
-        return stage.BracketPairs.Count(pair =>
-            IsEligible(stage, pair, competitionStages, context, competition));
+        return stage.IsSwiss
+            ? stage.BracketPairs.Count(pair =>
+                SwissRoundOneMaterialization.IsEligible(stage, pair, context))
+            : stage.BracketPairs.Count(pair =>
+                IsEligible(stage, pair, competitionStages, context, competition));
     }
 
     /// <summary>Eligible pair keys (no side effects).</summary>
@@ -418,22 +417,7 @@ public static class MaterializeCupFromOccupiedSlots
         ArgumentNullException.ThrowIfNull(competitionStages);
         var context = new CupBracketPairMaterialization.ResolutionContext(competitionStages, matchSummariesByStage);
 
-        if (stage.IsSwiss)
-        {
-            return
-            [
-                .. stage.BracketPairs
-                    .Where(pair => SwissRoundOneMaterialization.IsEligible(stage, pair, context))
-                    .Select(pair => pair.PairKey)
-            ];
-        }
-
-        return
-        [
-            .. stage.BracketPairs
-                .Where(pair => IsEligible(stage, pair, competitionStages, context, competition))
-                .Select(pair => pair.PairKey)
-        ];
+        return stage.IsSwiss ? [.. stage.BracketPairs.Where(pair => SwissRoundOneMaterialization.IsEligible(stage, pair, context)).Select(pair => pair.PairKey)] : [.. stage.BracketPairs.Where(pair => IsEligible(stage, pair, competitionStages, context, competition)).Select(pair => pair.PairKey)];
     }
 
     private static List<BracketPair> ResolveSwissTargetPairs(

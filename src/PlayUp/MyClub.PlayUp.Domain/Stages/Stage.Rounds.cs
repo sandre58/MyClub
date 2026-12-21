@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
@@ -14,19 +13,19 @@ namespace MyClub.PlayUp.Domain.Stages;
 public sealed partial class Stage
 {
     /// <summary>
-    /// Adds a round to the stage; the round TieFormat stays <see langword="null"/> until explicitly set.
+    /// Adds a round to the stage; the round TieFormat stays <see langword="null" /> until explicitly set.
     /// </summary>
     /// <param name="name">The round name.</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <returns>The created round.</returns>
     public Round AddRound(string name, IClock clock) =>
-        AddRound(name, tieFormat: null, clock);
+        AddRound(name, null, clock);
 
     /// <summary>
-    /// Adds a round with an explicit tie format (or <see langword="null"/> to inherit the stage default).
+    /// Adds a round with an explicit tie format (or <see langword="null" /> to inherit the stage default).
     /// </summary>
     /// <param name="name">The round name.</param>
-    /// <param name="tieFormat">The tie format to materialize, or <see langword="null"/>.</param>
+    /// <param name="tieFormat">The tie format to materialize, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <returns>The created round.</returns>
     public Round AddRound(string name, TieFormat? tieFormat, IClock clock)
@@ -57,7 +56,7 @@ public sealed partial class Stage
     /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
-    /// <param name="tieFormat">The new tie format, or <see langword="null"/>.</param>
+    /// <param name="tieFormat">The new tie format, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplaceRoundTieFormat(RoundId roundId, TieFormat? tieFormat, IClock clock)
     {
@@ -67,9 +66,9 @@ public sealed partial class Stage
                     ?? throw new DomainException($"Round '{roundId}' was not found.", StageErrorCodes.RoundNotFound);
 
         EnsureTieFormatMutationAllowed(
-            replaceDefault: false,
-            defaultTieFormat: null,
-            roundEdits: new Dictionary<RoundId, TieFormat?> { [roundId] = tieFormat });
+            false,
+            null,
+            new Dictionary<RoundId, TieFormat?> { [roundId] = tieFormat });
 
         round.ReplaceTieFormat(tieFormat?.Copy());
         Raise(new StageRoundTieFormatReplaced(Id, roundId, clock));
@@ -175,7 +174,7 @@ public sealed partial class Stage
     /// <param name="clock">The clock used for domain events.</param>
     /// <returns>The created matchday.</returns>
     public Matchday AddMatchday(int number, IClock clock) =>
-        AddMatchdayInternal(number, clock, forMatchProduction: false);
+        AddMatchdayInternal(number, clock, false);
 
     /// <summary>
     /// Adds a matchday while materializing matches (Ready or Draft). Not for structure authoring.
@@ -184,7 +183,7 @@ public sealed partial class Stage
     /// <param name="clock">The clock used for domain events.</param>
     /// <returns>The created matchday.</returns>
     public Matchday AddMatchdayForMatchProduction(int number, IClock clock) =>
-        AddMatchdayInternal(number, clock, forMatchProduction: true);
+        AddMatchdayInternal(number, clock, true);
 
     private Matchday AddMatchdayInternal(int number, IClock clock, bool forMatchProduction)
     {
@@ -212,13 +211,13 @@ public sealed partial class Stage
     /// <param name="matchdayId">The matchday identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void RemoveMatchday(MatchdayId matchdayId, IClock clock) =>
-        RemoveMatchdayInternal(matchdayId, clock, forMatchProduction: false);
+        RemoveMatchdayInternal(matchdayId, clock, false);
 
     /// <summary>
     /// Removes a matchday while dematerializing matches (Ready or Draft).
     /// </summary>
     public void RemoveMatchdayForMatchProduction(MatchdayId matchdayId, IClock clock) =>
-        RemoveMatchdayInternal(matchdayId, clock, forMatchProduction: true);
+        RemoveMatchdayInternal(matchdayId, clock, true);
 
     private void RemoveMatchdayInternal(MatchdayId matchdayId, IClock clock, bool forMatchProduction)
     {

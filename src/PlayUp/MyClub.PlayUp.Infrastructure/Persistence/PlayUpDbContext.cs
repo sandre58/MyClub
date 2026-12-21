@@ -26,43 +26,6 @@ public sealed class PlayUpDbContext(
     DbContextOptions<PlayUpDbContext> options,
     PlayUpCompetitionLockOptions lockOptions) : DbContext(options), IUnitOfWork
 {
-    private static ApplicationFailureException CreateCompetitionLockTimeoutException(Exception innerException) =>
-        new(
-            "Another operation is in progress on this competition. Please try again shortly.",
-            ApplicationErrorCodes.CompetitionLockTimeout,
-            innerException);
-
-    private static ApplicationFailureException CreateSlotEntryUniqueConflictException() =>
-        new(
-            "This team already occupies another place in the phase.",
-            ApplicationErrorCodes.SlotEntryUniqueConflict);
-
-    /// <inheritdoc />
-    public override int SaveChanges()
-    {
-        try
-        {
-            return base.SaveChanges();
-        }
-        catch (Exception exception) when (exception is not ApplicationFailureException && SlotEntryUniqueViolation.IsMatch(exception))
-        {
-            throw CreateSlotEntryUniqueConflictException();
-        }
-    }
-
-    /// <inheritdoc />
-    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            return await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception exception) when (exception is not ApplicationFailureException && SlotEntryUniqueViolation.IsMatch(exception))
-        {
-            throw CreateSlotEntryUniqueConflictException();
-        }
-    }
-
     /// <inheritdoc />
     Task IUnitOfWork.SaveChangesAsync(CancellationToken cancellationToken) => SaveChangesAsync(cancellationToken);
 
@@ -131,6 +94,45 @@ public sealed class PlayUpDbContext(
         }
     }
 
+    private static ApplicationFailureException CreateCompetitionLockTimeoutException(Exception innerException) =>
+        new(
+            "Another operation is in progress on this competition. Please try again shortly.",
+            ApplicationErrorCodes.CompetitionLockTimeout,
+            innerException);
+
+    private static ApplicationFailureException CreateSlotEntryUniqueConflictException() =>
+        new(
+            "This team already occupies another place in the phase.",
+            ApplicationErrorCodes.SlotEntryUniqueConflict);
+
+    /// <inheritdoc />
+    public override int SaveChanges()
+    {
+        try
+        {
+            return base.SaveChanges();
+        }
+        catch (Exception exception) when (exception is not ApplicationFailureException &&
+                                          SlotEntryUniqueViolation.IsMatch(exception))
+        {
+            throw CreateSlotEntryUniqueConflictException();
+        }
+    }
+
+    /// <inheritdoc />
+    public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not ApplicationFailureException &&
+                                          SlotEntryUniqueViolation.IsMatch(exception))
+        {
+            throw CreateSlotEntryUniqueConflictException();
+        }
+    }
+
     /// <summary>
     /// A stage or match loaded before the lock is the instance the repositories return.
     /// The write must load those aggregates after the lock is held.
@@ -148,5 +150,6 @@ public sealed class PlayUpDbContext(
     }
 
     /// <inheritdoc />
-    protected override void OnModelCreating(ModelBuilder modelBuilder) => modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlayUpDbContext).Assembly);
+    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlayUpDbContext).Assembly);
 }

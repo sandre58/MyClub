@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Globalization;
 using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
@@ -78,7 +79,7 @@ public sealed class WithdrawEntryTests
         var away = AddEntry.Execute(competition, "Away", _clock);
         var stage = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
+            null,
             StructureIntent.Cup(2),
             _clock,
             []).Stage;
@@ -89,8 +90,8 @@ public sealed class WithdrawEntryTests
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
-            pairKeys: null,
-            existingMatches: [],
+            null,
+            [],
             _clock,
             [stage],
             planEntireRound: true);
@@ -137,7 +138,7 @@ public sealed class WithdrawEntryTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         var entries = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var slots = stage.Slots
-            .OrderBy(slot => int.Parse(slot.SlotKey[1..], System.Globalization.CultureInfo.InvariantCulture))
+            .OrderBy(slot => int.Parse(slot.SlotKey[1..], CultureInfo.InvariantCulture))
             .ToArray();
         for (var index = 0; index < entries.Length; index++)
         {
@@ -148,8 +149,8 @@ public sealed class WithdrawEntryTests
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
-            pairKeys: null,
-            existingMatches: [],
+            null,
+            [],
             _clock,
             [stage],
             planEntireRound: true);

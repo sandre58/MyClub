@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class ChampionshipOrGroupsMaterializationScope
 {
     /// <summary>
-    /// Collects fixtures and matches currently attached via matchdays on <paramref name="stage"/>.
+    /// Collects fixtures and matches currently attached via matchdays on <paramref name="stage" />.
     /// </summary>
     public static ChampionshipOrGroupsScope Collect(Stage stage, IReadOnlyList<Match> stageMatches)
     {

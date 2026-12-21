@@ -34,7 +34,8 @@ public sealed class MediaItemTests
     [Fact]
     public void Create_WithOversizedPayload_Throws()
     {
-        var act = () => MediaItem.Create(MediaContentTypes.Jpeg, MediaPolicies.MaxByteSize + 1, "big.jpg", DateTimeOffset.UtcNow);
+        var act = () =>
+            MediaItem.Create(MediaContentTypes.Jpeg, MediaPolicies.MaxByteSize + 1, "big.jpg", DateTimeOffset.UtcNow);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MediaErrorCodes.PayloadTooLarge);
     }

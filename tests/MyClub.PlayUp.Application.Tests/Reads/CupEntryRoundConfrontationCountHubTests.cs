@@ -10,7 +10,6 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -322,7 +321,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         return StructureViewAssembler.Assemble(situation.Competition, [stage]).Stages.Single();
     }
 
-    private (Round Quarter, Round Semi) InstallQuarterToSemiAsFirstRounds(Stage cup)
+    private void InstallQuarterToSemiAsFirstRounds(Stage cup)
     {
         var quarter = cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
         var semi = cup.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
@@ -341,7 +340,6 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         cup.AddFixture(quarter.Id, _clock, "QF-A", "QF-B", "Q1");
         cup.AddFixture(quarter.Id, _clock, "QF-C", "QF-D", "Q2");
         cup.AddFixture(semi.Id, _clock, "SF-A", "SF-B", "S1");
-        return (quarter, semi);
     }
 
     private (Round Quarter, Round Semi) InstallFourQuarterToSemiAsFirstRounds(

@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Reflection;
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
@@ -25,7 +26,7 @@ public sealed class ProgressionChampionshipPathTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
 
         ProgressionChampionshipPath.TerminalRound(stage.Rounds).Should().Be(stage.Rounds[0]);
     }
@@ -38,8 +39,8 @@ public sealed class ProgressionChampionshipPathTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
-        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
 
         ProgressionChampionshipPath.TerminalRound(stage.Rounds).Should().BeNull();
     }
@@ -78,7 +79,7 @@ public sealed class ProgressionChampionshipPathTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var shape = CupShape.Create(4, 3, thirdPlaceEnabled: true);
+        var shape = CupShape.Create(4, 3, true);
         stage.MaterializeCupTree(shape, _clock, [stage]);
         var terminalPair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == shape.RoundCount);
         var finale = stage.Rounds.Single(r => r.CupTreeRoundNumber == shape.RoundCount);
@@ -87,9 +88,9 @@ public sealed class ProgressionChampionshipPathTests
         stage.Rounds.Should().Contain(r => r.CupTreeRoundNumber == 1);
         typeof(Round).GetMethod(
                 "Rename",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(finale, ["Finale"]);
-        stage.ArrangeRounds(stage.Rounds.Select(r => r.Id).Reverse().ToList());
+        stage.ArrangeRounds([.. stage.Rounds.Select(r => r.Id).Reverse()]);
         var roundsInReverseStorageOrder = stage.Rounds.ToList();
 
         ProgressionChampionshipPath.TerminalRound(roundsInReverseStorageOrder, shape, stage.BracketPairs)
@@ -132,8 +133,8 @@ public sealed class ProgressionChampionshipPathTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("Empty", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
-        var playable = stage.AddRound("Final", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("Empty", new TieFormat(TieFormat.SingleLeg, false), _clock);
+        var playable = stage.AddRound("Final", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddFixture(playable.Id, _clock);
 
         ProgressionChampionshipPath.TerminalRound(stage.Rounds).Should().Be(playable);
@@ -142,7 +143,7 @@ public sealed class ProgressionChampionshipPathTests
     [Fact]
     public void Materialize_rejects_Winner_on_intermediate_round()
     {
-        var stage = CreateCupWithRoundFixtures([2, 1], expandPairCount: 2);
+        var stage = CreateCupWithRoundFixtures([2, 1], 2);
         var peer = StageId.New();
         var intent = new ProgressionIntent(
             IntentId.New(),
@@ -160,7 +161,7 @@ public sealed class ProgressionChampionshipPathTests
     [Fact]
     public void Materialize_allows_Winner_on_championship_terminal()
     {
-        var stage = CreateCupWithRoundFixtures([2, 1], expandPairCount: 1);
+        var stage = CreateCupWithRoundFixtures([2, 1], 1);
         var peer = StageId.New();
         var intent = new ProgressionIntent(
             IntentId.New(),
@@ -177,7 +178,7 @@ public sealed class ProgressionChampionshipPathTests
     [Fact]
     public void Materialize_allows_Loser_on_intermediate_round()
     {
-        var stage = CreateCupWithRoundFixtures([2, 1], expandPairCount: 2);
+        var stage = CreateCupWithRoundFixtures([2, 1], 2);
         var peer = StageId.New();
         var intent = new ProgressionIntent(
             IntentId.New(),
@@ -194,7 +195,7 @@ public sealed class ProgressionChampionshipPathTests
     [Fact]
     public void ReplaceProgressionRules_rejects_Winner_path_from_intermediate_round()
     {
-        var stage = CreateCupWithRoundFixtures([2, 1], expandPairCount: 2);
+        var stage = CreateCupWithRoundFixtures([2, 1], 2);
         var peer = StageId.New();
         var pair = stage.BracketPairs[0];
 
@@ -227,7 +228,7 @@ public sealed class ProgressionChampionshipPathTests
         {
             var round = stage.AddRound(
                 $"R{r + 1}",
-                new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
+                new TieFormat(TieFormat.SingleLeg, false),
                 _clock);
             for (var i = 0; i < fixtureCountsPerRound[r]; i++)
             {

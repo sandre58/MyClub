@@ -22,7 +22,7 @@ public static class AssignEntriesToGroup
     public const int MaxBatchSize = 64;
 
     /// <summary>
-    /// Places <paramref name="entryIds"/> after the current members, in list order.
+    /// Places <paramref name="entryIds" /> after the current members, in list order.
     /// An entry already in the group is skipped and does not consume a place.
     /// Lifecycle is checked first. The lot is then refused, with no membership change, when
     /// the target group's capacity is below 2, or when any new entry would pass the free
@@ -34,7 +34,7 @@ public static class AssignEntriesToGroup
     /// <param name="entryIds">Entries in the order they should be appended.</param>
     /// <param name="competitionStages">
     /// Phases whose qualification and progression paths reserve places. When omitted, only
-    /// <paramref name="stage"/> is considered.
+    /// <paramref name="stage" /> is considered.
     /// </param>
     /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     public static void Execute(

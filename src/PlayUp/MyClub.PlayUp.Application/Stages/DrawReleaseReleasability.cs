@@ -15,23 +15,6 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class DrawReleaseReleasability
 {
-    internal sealed class LastDrawnAuthorIndex
-    {
-        internal LastDrawnAuthorIndex(
-            IReadOnlyDictionary<string, DrawId> slotLastAuthorByKey,
-            IReadOnlyDictionary<GroupTarget, DrawId> groupLastAuthorByTarget)
-        {
-            SlotLastAuthorByKey = slotLastAuthorByKey;
-            GroupLastAuthorByTarget = groupLastAuthorByTarget;
-        }
-
-        internal IReadOnlyDictionary<string, DrawId> SlotLastAuthorByKey { get; }
-
-        internal IReadOnlyDictionary<GroupTarget, DrawId> GroupLastAuthorByTarget { get; }
-    }
-
-    internal readonly record struct GroupTarget(GroupId GroupId, EntryId EntryId);
-
     internal static LastDrawnAuthorIndex BuildIndex(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
@@ -61,58 +44,42 @@ internal static class DrawReleaseReleasability
         return new LastDrawnAuthorIndex(slotAuthors, groupAuthors);
     }
 
-    internal static int CountReleasable(Stage stage, Draw draw, LastDrawnAuthorIndex index)
-    {
-        if (draw.Resolution.State != DrawResolutionState.Resolved)
-        {
-            return 0;
-        }
-
-        return draw.Kind switch
-        {
-            DrawResolutionKind.Slot => DrawnSlotPlacements(draw)
-                .Count(placement => IsReleasableSlot(stage, draw, placement, index)),
-            DrawResolutionKind.Group => draw.Resolution.GroupResults
-                .Count(placement => IsReleasableGroup(stage, draw, placement, index)),
-            _ => 0
-        };
-    }
+    internal static int CountReleasable(Stage stage, Draw draw, LastDrawnAuthorIndex index) =>
+        draw.Resolution.State != DrawResolutionState.Resolved
+            ? 0
+            : draw.Kind switch
+            {
+                DrawResolutionKind.Slot => DrawnSlotPlacements(draw)
+                    .Count(placement => IsReleasableSlot(stage, draw, placement, index)),
+                DrawResolutionKind.Group => draw.Resolution.GroupResults
+                    .Count(placement => IsReleasableGroup(stage, draw, placement, index)),
+                _ => 0
+            };
 
     /// <summary>
     /// Drawn targets in this execution's resolution (slot results minus fixed slots, or drawn group entries).
     /// </summary>
-    internal static int CountDrawnTargets(Draw draw)
-    {
-        if (draw.Resolution.State != DrawResolutionState.Resolved)
-        {
-            return 0;
-        }
-
-        return draw.Kind switch
-        {
-            DrawResolutionKind.Slot => DrawnSlotPlacements(draw).Count(),
-            DrawResolutionKind.Group => GroupDrawLaunchRules.DrawnEntries(draw).Count,
-            _ => 0
-        };
-    }
+    internal static int CountDrawnTargets(Draw draw) =>
+        draw.Resolution.State != DrawResolutionState.Resolved
+            ? 0
+            : draw.Kind switch
+            {
+                DrawResolutionKind.Slot => DrawnSlotPlacements(draw).Count(),
+                DrawResolutionKind.Group => GroupDrawLaunchRules.DrawnEntries(draw).Count,
+                _ => 0
+            };
 
     internal static bool IsReleasableSlot(
         Stage stage,
         Draw draw,
         SlotDrawPlacement placement,
-        LastDrawnAuthorIndex index)
-    {
-        if (IsDirectAssignment(stage, placement.SlotKey)
-            || !SlotAligned(stage, placement)
-            || SlotProvenanceBlocksRelease(stage, placement.SlotKey)
-            || IsFixedSlot(draw, placement.SlotKey))
-        {
-            return false;
-        }
-
-        return index.SlotLastAuthorByKey.TryGetValue(placement.SlotKey, out var author)
-               && author.Equals(draw.Id);
-    }
+        LastDrawnAuthorIndex index) =>
+        !IsDirectAssignment(stage, placement.SlotKey)
+        && SlotAligned(stage, placement)
+        && !SlotProvenanceBlocksRelease(stage, placement.SlotKey)
+        && !IsFixedSlot(draw, placement.SlotKey)
+            && index.SlotLastAuthorByKey.TryGetValue(placement.SlotKey, out var author)
+              && author.Equals(draw.Id);
 
     internal static bool IsReleasableGroup(
         Stage stage,
@@ -214,4 +181,21 @@ internal static class DrawReleaseReleasability
     private static bool IsDirectAssignment(Stage stage, string slotKey) =>
         stage.DirectAssignments.Any(assignment =>
             string.Equals(assignment.SlotKey, slotKey, StringComparison.Ordinal));
+
+    internal sealed class LastDrawnAuthorIndex
+    {
+        internal LastDrawnAuthorIndex(
+            IReadOnlyDictionary<string, DrawId> slotLastAuthorByKey,
+            IReadOnlyDictionary<GroupTarget, DrawId> groupLastAuthorByTarget)
+        {
+            SlotLastAuthorByKey = slotLastAuthorByKey;
+            GroupLastAuthorByTarget = groupLastAuthorByTarget;
+        }
+
+        internal IReadOnlyDictionary<string, DrawId> SlotLastAuthorByKey { get; }
+
+        internal IReadOnlyDictionary<GroupTarget, DrawId> GroupLastAuthorByTarget { get; }
+    }
+
+    internal readonly record struct GroupTarget(GroupId GroupId, EntryId EntryId);
 }

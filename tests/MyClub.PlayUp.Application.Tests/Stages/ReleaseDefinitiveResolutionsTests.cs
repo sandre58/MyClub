@@ -9,6 +9,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
@@ -43,7 +44,8 @@ public sealed class ReleaseDefinitiveResolutionsTests
         Primary(planned).Should().ContainSingle(row => row.SlotKey == "A" && row.EntryName == "Nord");
         planned.Exclusions.Should().ContainSingle(row =>
             row.SlotKey == "B" && row.Code == ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch);
-        planned.Releases.Should().Contain(row => row.SideEffect && row.Target == StructureResolutionOccupantTarget.Population);
+        planned.Releases.Should()
+            .Contain(row => row.SideEffect && row.Target == StructureResolutionOccupantTarget.Population);
 
         ReleaseDefinitiveResolutions.Execute(
             competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock);
@@ -63,7 +65,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var ouest = AddEntry.Execute(competition, "Ouest", _clock).Id;
         Stamp(league, ("Keep", good, entries[1]), ("Bad", bad, entries[0]));
         bad.AddSlot("Mate");
-        bad.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        bad.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, false), _clock);
         bad.ReplaceBracketPairs([new BracketPair("P1", "Bad", "Mate")]);
         var fixture = bad.AddFixture(bad.Rounds[0].Id, _clock, "Bad", "Mate", "P1");
         var mismatched = Match.Create(competition.Id, bad.Id, est, ouest, _clock);
@@ -169,7 +171,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: true,
+                true,
                 new PenaltyShootoutScore(5, 4)),
             _clock);
 
@@ -179,7 +181,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: true,
+                true,
                 new PenaltyShootoutScore(4, 5)),
             _clock);
 
@@ -203,7 +205,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         competition.WithdrawEntry(entries[0], _clock);
         competition.WithdrawEntry(entries[1], _clock);
 
-        MyClub.PlayUp.Application.Stages.CascadeReplace.CascadeReplaceVersion
+        CascadeReplaceVersion
             .Compute(stages, matches).Should().Be(token);
         var act = () => ReleaseDefinitiveResolutions.Execute(
             competition, league.Id, null, token, Places(planned), stages, matches, _clock);
@@ -358,8 +360,10 @@ public sealed class ReleaseDefinitiveResolutionsTests
             competition, null, terminal.Id, stages, matches, _clock);
 
         Primary(planned).Select(row => row.SlotKey).Should().Equal("Champ");
-        planned.Releases.Should().Contain(row => row.SideEffect && row.Target == StructureResolutionOccupantTarget.Population);
-        planned.Exclusions.Should().NotContain(row => row.Code == ApplicationErrorCodes.ResolutionReleaseOccupantNotFound);
+        planned.Releases.Should()
+            .Contain(row => row.SideEffect && row.Target == StructureResolutionOccupantTarget.Population);
+        planned.Exclusions.Should()
+            .NotContain(row => row.Code == ApplicationErrorCodes.ResolutionReleaseOccupantNotFound);
         ReleaseDefinitiveResolutions.Execute(
             competition, null, terminal.Id, planned.VersionToken, Places(planned), stages, matches, _clock);
         terminal.FindSlot("Champ")!.EntryId.Should().BeNull();
@@ -591,8 +595,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var competition = CreateCompetition.Execute($"Lot {Guid.NewGuid():N}", _clock);
         var entries = new[]
         {
-            AddEntry.Execute(competition, "Nord", _clock).Id,
-            AddEntry.Execute(competition, "Sud", _clock).Id
+            AddEntry.Execute(competition, "Nord", _clock).Id, AddEntry.Execute(competition, "Sud", _clock).Id
         };
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         league.AddMatchday(1, _clock);

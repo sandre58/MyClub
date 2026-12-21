@@ -108,7 +108,8 @@ internal sealed class MatchConfiguration : IEntityTypeConfiguration<Match>
             .OnDelete(DeleteBehavior.Restrict);
     }
 
-    private static void ConfigureDeclaredParticipations(OwnedNavigationBuilder<Match, DeclaredParticipation> participations)
+    private static void ConfigureDeclaredParticipations(
+        OwnedNavigationBuilder<Match, DeclaredParticipation> participations)
     {
         participations.ToTable("match_declared_participations");
         participations.WithOwner().HasForeignKey("match_id");
@@ -182,7 +183,8 @@ internal sealed class MatchConfiguration : IEntityTypeConfiguration<Match>
         goals.HasIndex("match_id", "SortOrder").IsUnique();
     }
 
-    private static void ConfigureRecordedSubstitutions(OwnedNavigationBuilder<Match, RecordedSubstitution> substitutions)
+    private static void ConfigureRecordedSubstitutions(
+        OwnedNavigationBuilder<Match, RecordedSubstitution> substitutions)
     {
         substitutions.ToTable("match_recorded_substitutions");
         substitutions.WithOwner().HasForeignKey("match_id");

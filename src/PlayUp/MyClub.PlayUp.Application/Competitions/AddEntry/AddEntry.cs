@@ -19,7 +19,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class AddEntry
 {
     /// <summary>
-    /// Adds an entry; generates <paramref name="teamId"/> / entry id when null.
+    /// Adds an entry; generates <paramref name="teamId" /> / entry id when null.
     /// </summary>
     /// <param name="competition">Target competition (tracked).</param>
     /// <param name="displayName">Entry display name.</param>

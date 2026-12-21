@@ -21,13 +21,6 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 public static class PhaseRosterPresentationClassifier
 {
-    internal enum InboundQualSeatProductState
-    {
-        NotYetProducible,
-        ProducibleButNotConsumed,
-        Conflict
-    }
-
     public static PhaseRosterPresentationKind Classify(
         Competition competition,
         Stage destination,
@@ -135,13 +128,14 @@ public static class PhaseRosterPresentationClassifier
     {
         if (path.Destination is { TargetsForm: false, TargetsPopulation: false })
         {
-            return InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(sourceStage, path, matchSummariesByStage, out var instruction) || instruction is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, instruction.EntryId));
+            return
+                InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(sourceStage, path, matchSummariesByStage, out var instruction) || instruction is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification( destination, sourceStage.Id, path, instruction.EntryId));
         }
 
         var fingerprint = FormPathResolutionKey.FromQualification(sourceStage.Id, path);
         var witness = destination.FormPathResolutions
             .FirstOrDefault(resolution => resolution.PathFingerprint == fingerprint);
-        return witness is not null ? MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, witness.EntryId)) : InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(sourceStage, path, matchSummariesByStage, out var instruction1) || instruction1 is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, instruction1.EntryId));
+        return witness is not null ? MapSatisfaction( DestinationSatisfaction.EvaluateQualification(destination, sourceStage.Id, path, witness.EntryId)) : InboundQualificationSeatProjection.TryResolveSeat(path, sourceStage, destination, matchSummariesByStage) is not null ? InboundQualSeatProductState.ProducibleButNotConsumed : sourceStage.Status is not (StageStatus.Running or StageStatus.Completed) || !TryResolveQualificationInstruction(sourceStage, path, matchSummariesByStage, out var instruction1) || instruction1 is null ? InboundQualSeatProductState.NotYetProducible : MapSatisfaction(DestinationSatisfaction.EvaluateQualification( destination, sourceStage.Id, path, instruction1.EntryId));
     }
 
     private static InboundQualSeatProductState ClassifyUnresolvedProgressionSeat(
@@ -339,5 +333,12 @@ public static class PhaseRosterPresentationClassifier
         return rules?.Paths.FirstOrDefault(path =>
             string.Equals(path.SourcePairKey, pathDto.SourcePairKey, StringComparison.Ordinal)
             && path.Outcome == pathDto.Outcome);
+    }
+
+    internal enum InboundQualSeatProductState
+    {
+        NotYetProducible,
+        ProducibleButNotConsumed,
+        Conflict
     }
 }

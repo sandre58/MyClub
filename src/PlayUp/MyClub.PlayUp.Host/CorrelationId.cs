@@ -33,10 +33,10 @@ internal static partial class CorrelationId
     public static string NewId() => Guid.NewGuid().ToString("D");
 
     /// <summary>
-    /// Returns whether <paramref name="value"/> is an acceptable inbound correlation id.
+    /// Returns whether <paramref name="value" /> is an acceptable inbound correlation id.
     /// </summary>
     /// <param name="value">Candidate header value.</param>
-    /// <returns><see langword="true"/> when the value may be echoed; otherwise <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> when the value may be echoed; otherwise <see langword="false" />.</returns>
     public static bool IsValid([NotNullWhen(true)] string? value) =>
         !string.IsNullOrWhiteSpace(value)
         && value.Length <= MaxLength

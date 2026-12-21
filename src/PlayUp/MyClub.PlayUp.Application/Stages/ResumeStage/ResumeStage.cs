@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ResumeStage
 {
     /// <summary>
-    /// Resumes <paramref name="stage"/>.
+    /// Resumes <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage aggregate.</param>
     /// <param name="clock">Clock for domain events.</param>

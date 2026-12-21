@@ -19,7 +19,7 @@ public interface IMatchRepository
     /// </summary>
     /// <param name="id">The match identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The competition id, or <see langword="null"/> when the match does not exist.</returns>
+    /// <returns>The competition id, or <see langword="null" /> when the match does not exist.</returns>
     Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -27,7 +27,7 @@ public interface IMatchRepository
     /// </summary>
     /// <param name="id">The match identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The tracked match, or <see langword="null"/>.</returns>
+    /// <returns>The tracked match, or <see langword="null" />.</returns>
     Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -35,7 +35,7 @@ public interface IMatchRepository
     /// </summary>
     /// <param name="ids">Match identities (caller order preserved for found rows).</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>Matches found, in the same order as <paramref name="ids"/> (missing ids omitted).</returns>
+    /// <returns>Matches found, in the same order as <paramref name="ids" /> (missing ids omitted).</returns>
     Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
         IReadOnlyList<MatchId> ids,
         CancellationToken cancellationToken = default);
@@ -45,7 +45,7 @@ public interface IMatchRepository
     /// </summary>
     /// <param name="id">The match identity.</param>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
-    /// <returns>The match snapshot, or <see langword="null"/>.</returns>
+    /// <returns>The match snapshot, or <see langword="null" />.</returns>
     Task<Match?> GetByIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -22,9 +22,9 @@ namespace MyClub.PlayUp.Development.Tests.Support;
 internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageRepository, IMatchRepository, IUnitOfWork
 {
     private readonly Dictionary<CompetitionId, Competition> _competitions = [];
-    private readonly Dictionary<StageId, Stage> _stages = [];
     private readonly Dictionary<MatchId, Match> _matches = [];
     private readonly bool _reverseListOrder;
+    private readonly Dictionary<StageId, Stage> _stages = [];
     private bool _stageOrMatchTracked;
 
     /// <summary>Initializes a new instance of the <see cref="InMemoryPlayUpStore"/> class.</summary>
@@ -55,49 +55,11 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
 
     public void Add(Competition competition) => _competitions.Add(competition.Id, competition);
 
-    // IStageRepository
-    public Task<Stage?> GetByIdForUpdateAsync(StageId id, CancellationToken cancellationToken = default) =>
-        Track(_stages.GetValueOrDefault(id));
-
-    public Task<IReadOnlyList<Stage>> GetByIdsForUpdateAsync(
-        IReadOnlyList<StageId> ids,
-        CancellationToken cancellationToken = default) =>
-        Track(Stages(ids));
-
-    public Task<Stage?> GetByIdReadOnlyAsync(
-        StageId id,
-        StageLoadProfile profile,
-        CancellationToken cancellationToken = default) =>
-        Task.FromResult(_stages.GetValueOrDefault(id));
-
-    public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(StageId id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_stages.TryGetValue(id, out var stage) ? stage.CompetitionId : (CompetitionId?)null);
-
-    public Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
-        IReadOnlyList<StageId> ids,
-        StageLoadProfile profile,
-        CancellationToken cancellationToken = default) =>
-        Task.FromResult(Stages(ids));
-
-    public Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
-        IReadOnlyList<StageId> ids,
-        StageReadCapabilities capabilities,
-        CancellationToken cancellationToken = default) =>
-        Task.FromResult(Stages(ids));
-
-    public Task<IReadOnlyList<StageSummaryRow>> ListSummariesReadOnlyAsync(
-        IReadOnlyList<StageId> ids,
-        CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<StageSummaryRow>>(
-            [.. Stages(ids).Select(stage => new StageSummaryRow(stage.Id, stage.Name.Value, stage.Status))]);
-
-    public void Add(Stage stage) => _stages.Add(stage.Id, stage);
-
-    public void Remove(Stage stage) => _stages.Remove(stage.Id);
-
     // IMatchRepository
-    public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(_matches.TryGetValue(id, out var match) ? match.CompetitionId : (CompetitionId?)null);
+    public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(
+        MatchId id,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<CompetitionId?>(_matches.TryGetValue(id, out var match) ? match.CompetitionId : null);
 
     public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
         Track(_matches.GetValueOrDefault(id));
@@ -138,9 +100,10 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
                 id => id,
                 id => (IReadOnlyList<MatchSummaryRow>)[.. MatchesOf(id).Select(ToSummaryRow)]));
 
-    public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>> ListAttentionSlicesByStageIdsReadOnlyAsync(
-        IReadOnlyList<StageId> stageIds,
-        CancellationToken cancellationToken = default) =>
+    public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>>
+        ListAttentionSlicesByStageIdsReadOnlyAsync(
+            IReadOnlyList<StageId> stageIds,
+            CancellationToken cancellationToken = default) =>
         Task.FromResult(MatchAttentionSlice.FromMatchesByStage(MatchesByStage(stageIds)));
 
     public Task<IReadOnlyList<MatchSheetMemberRef>> ListSheetMemberRefsByCompetitionReadOnlyAsync(
@@ -151,6 +114,48 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public void Add(Match match) => _matches.Add(match.Id, match);
 
     public void Remove(Match match) => _matches.Remove(match.Id);
+
+    // IStageRepository
+    public Task<Stage?> GetByIdForUpdateAsync(StageId id, CancellationToken cancellationToken = default) =>
+        Track(_stages.GetValueOrDefault(id));
+
+    public Task<IReadOnlyList<Stage>> GetByIdsForUpdateAsync(
+        IReadOnlyList<StageId> ids,
+        CancellationToken cancellationToken = default) =>
+        Track(Stages(ids));
+
+    public Task<Stage?> GetByIdReadOnlyAsync(
+        StageId id,
+        StageLoadProfile profile,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(_stages.GetValueOrDefault(id));
+
+    public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(
+        StageId id,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<CompetitionId?>(_stages.TryGetValue(id, out var stage) ? stage.CompetitionId : null);
+
+    public Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
+        IReadOnlyList<StageId> ids,
+        StageLoadProfile profile,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(Stages(ids));
+
+    public Task<IReadOnlyList<Stage>> GetByIdsReadOnlyAsync(
+        IReadOnlyList<StageId> ids,
+        StageReadCapabilities capabilities,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult(Stages(ids));
+
+    public Task<IReadOnlyList<StageSummaryRow>> ListSummariesReadOnlyAsync(
+        IReadOnlyList<StageId> ids,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<StageSummaryRow>>(
+            [.. Stages(ids).Select(stage => new StageSummaryRow(stage.Id, stage.Name.Value, stage.Status))]);
+
+    public void Add(Stage stage) => _stages.Add(stage.Id, stage);
+
+    public void Remove(Stage stage) => _stages.Remove(stage.Id);
 
     // IUnitOfWork
     public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
@@ -183,7 +188,7 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     }
 
     private Dictionary<StageId, IReadOnlyList<Match>> MatchesByStage(IReadOnlyList<StageId> stageIds) =>
-        stageIds.Distinct().ToDictionary(id => id, id => MatchesOf(id));
+        stageIds.Distinct().ToDictionary(id => id, MatchesOf);
 
     /// <summary>Like EF, a for-update load stays tracked until the tracker is cleared.</summary>
     private Task<T> Track<T>(T loaded)
@@ -195,8 +200,11 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     /// <summary>Media ports kept in memory: dataset templates import their logos through MediaService.</summary>
     internal sealed class InMemoryMedia : IMediaRepository, IMediaStorage, IMediaReferenceChecker
     {
-        private readonly Dictionary<MediaId, MediaItem> _items = [];
         private readonly Dictionary<string, byte[]> _blobs = new(StringComparer.Ordinal);
+        private readonly Dictionary<MediaId, MediaItem> _items = [];
+
+        public Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
+            Task.FromResult(_items.Keys.Any(id => id.Value == mediaId));
 
         public Task<MediaItem?> GetByIdAsync(MediaId id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_items.GetValueOrDefault(id));
@@ -213,18 +221,15 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
             string contentType,
             CancellationToken cancellationToken = default)
         {
-            using var buffer = new MemoryStream();
+            await using var buffer = new MemoryStream();
             await content.CopyToAsync(buffer, cancellationToken).ConfigureAwait(false);
             _blobs[storageKey] = buffer.ToArray();
         }
 
         public Task<Stream> OpenReadAsync(string storageKey, CancellationToken cancellationToken = default) =>
-            Task.FromResult<Stream>(new MemoryStream(_blobs[storageKey], writable: false));
+            Task.FromResult<Stream>(new MemoryStream(_blobs[storageKey], false));
 
         public Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(_blobs.Remove(storageKey));
-
-        public Task<bool> ExistsAsync(Guid mediaId, CancellationToken cancellationToken = default) =>
-            Task.FromResult(_items.Keys.Any(id => id.Value == mediaId));
     }
 }

@@ -50,10 +50,10 @@ public sealed record ProgressionInstruction
     /// <summary>Gets the resolved competition entry.</summary>
     public EntryId EntryId { get; }
 
-    /// <summary>Gets the Cup slot when <see cref="TargetsSlot"/>; otherwise <see langword="null"/>.</summary>
+    /// <summary>Gets the Cup slot when <see cref="TargetsSlot"/>; otherwise <see langword="null" />.</summary>
     public string? SlotKey { get; }
 
-    /// <summary>Gets the Groups poule when <see cref="TargetsGroup"/>; otherwise <see langword="null"/>.</summary>
+    /// <summary>Gets the Groups poule when <see cref="TargetsGroup"/>; otherwise <see langword="null" />.</summary>
     public GroupId? GroupId { get; }
 
     /// <summary>Gets a value indicating whether this instruction is Form Placement.</summary>

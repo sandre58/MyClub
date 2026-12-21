@@ -44,11 +44,11 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             source,
             [
                 new ProgressionIntentSpec(
-                    IntentId: null,
-                    Order: 1,
-                    RoundId: source.Rounds[0].Id,
-                    Outcome: ProgressionOutcome.Winner,
-                    DestinationStageId: destination.Id)
+                    null,
+                    1,
+                    source.Rounds[0].Id,
+                    ProgressionOutcome.Winner,
+                    destination.Id)
             ],
             _clock,
             [source, destination]);
@@ -113,17 +113,17 @@ public sealed class ApplyProgressionOutcomeRcPre1Tests
             source,
             [
                 new ProgressionIntentSpec(
-                    IntentId: null,
-                    Order: 1,
-                    RoundId: source.Rounds[0].Id,
-                    Outcome: ProgressionOutcome.Winner,
-                    DestinationStageId: destination.Id)
+                    null,
+                    1,
+                    source.Rounds[0].Id,
+                    ProgressionOutcome.Winner,
+                    destination.Id)
             ],
             _clock,
             [source, destination]);
 
         var match = Match.Create(competition.Id, source.Id, EntryId.New(), EntryId.New(), _clock);
-        source.AttachMatch(orphan.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(orphan.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 

@@ -34,7 +34,7 @@ public sealed class CupUniformReadLot4Tests
     [InlineData("multi-tree")]
     public void Entry_round_pair_gauge_uses_shared_entry_round_rules(string form)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 8);
+        var (competition, stage) = CreateCupForm(form, 8);
         SeedEntrySlots(competition, stage, 8);
 
         var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
@@ -85,7 +85,7 @@ public sealed class CupUniformReadLot4Tests
     [InlineData("multi-tree", false)]
     public void Schematic_emits_placeable_wire_on_non_entry_slots(string form, bool entryPlaceable)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 8);
+        var (competition, stage) = CreateCupForm(form, 8);
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
         var cupSlots = schematic.Cases
             .Where(c => c.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot)
@@ -112,7 +112,7 @@ public sealed class CupUniformReadLot4Tests
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
         schematic.Cases
-            .Where(c => c.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot && c.FormPosition.RoundOrder == 0)
+            .Where(c => c.FormPosition is { Kind: StageSchematicAssembler.FormKindCupSlot, RoundOrder: 0 })
             .Should()
             .HaveCount(entrySlots)
             .And.OnlyContain(c => c.Placeable == null);
@@ -143,7 +143,7 @@ public sealed class CupUniformReadLot4Tests
     [InlineData("multi-tree")]
     public void Match_production_gauge_complete_when_entire_tree_materialized(string form)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 8);
+        var (competition, stage) = CreateCupForm(form, 8);
         SeedEntrySlots(competition, stage, 8);
         stage.Prepare(_clock);
         MaterializeEntireCupTree(competition, stage);
@@ -165,7 +165,7 @@ public sealed class CupUniformReadLot4Tests
 
         var scope = CupCreatableRoundRead.TryResolveCreatableRound(stage);
         scope.Should().NotBeNull();
-        scope!.Value.CupTreeRoundNumber.Should().Be(2);
+        scope.Value.CupTreeRoundNumber.Should().Be(2);
         scope.Value.Pairs.Should().HaveCount(2);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
@@ -210,12 +210,12 @@ public sealed class CupUniformReadLot4Tests
     [Fact]
     public void Incomplete_entry_round_remains_creatable_on_shaped_tree()
     {
-        var (competition, stage) = CreateMultiTreeCup(8);
+        var (_, stage) = CreateMultiTreeCup(8);
         stage.Prepare(_clock);
 
         var scope = CupCreatableRoundRead.TryResolveCreatableRound(stage);
         scope.Should().NotBeNull();
-        scope!.Value.CupTreeRoundNumber.Should().Be(1);
+        scope.Value.CupTreeRoundNumber.Should().Be(1);
     }
 
     [Fact]
@@ -231,7 +231,8 @@ public sealed class CupUniformReadLot4Tests
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         var materialize = hub.Materialize!;
-        materialize.CreatableRoundRemainingMatchSlots.Should().Be(2, "final plus third place once semis are materialized");
+        materialize.CreatableRoundRemainingMatchSlots.Should()
+            .Be(2, "final plus third place once semis are materialized");
         materialize.Confrontations.Single(row => row.Key == "PF-P1").Eligible.Should().BeTrue();
         materialize.Confrontations.Should().Contain(row => row.CupTreeRoundNumber == 3 && row.Eligible);
 
@@ -256,7 +257,7 @@ public sealed class CupUniformReadLot4Tests
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], planEntireRound: true);
 
         var finalPairKey = stage.BracketPairs.Single(pair =>
-            pair.RoundNumber == 3 && !pair.IsThirdPlace).PairKey;
+            pair is { RoundNumber: 3, IsThirdPlace: false }).PairKey;
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, [finalPairKey], [], _clock, [stage]);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
@@ -277,7 +278,7 @@ public sealed class CupUniformReadLot4Tests
     [InlineData("mono-tree")]
     public void Primary_gauge_remaining_matches_creatable_round_for_non_multi_tree_forms(string form)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 8);
+        var (competition, stage) = CreateCupForm(form, 8);
         SeedEntrySlots(competition, stage, 8);
         stage.Prepare(_clock);
 
@@ -297,7 +298,7 @@ public sealed class CupUniformReadLot4Tests
     [Fact]
     public void Multi_tree_primary_gauge_matches_full_tree_while_remaining_follows_creatable_round()
     {
-        var (competition, stage) = CreateCupForm("multi-tree", teamCount: 8);
+        var (competition, stage) = CreateCupForm("multi-tree", 8);
         SeedEntrySlots(competition, stage, 8);
         stage.Prepare(_clock);
         MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], planEntireRound: true);
@@ -316,7 +317,7 @@ public sealed class CupUniformReadLot4Tests
         var (competition, stage) = CreateMultiTreeCup(8);
         SeedEntrySlots(competition, stage, 8);
         stage.ReplaceRegulation(
-            stage.Regulation.WithTieFormat(new TieFormat(TieFormat.TwoLegs, aggregateScoring: true)),
+            stage.Regulation.WithTieFormat(new TieFormat(TieFormat.TwoLegs, true)),
             _clock);
         stage.Prepare(_clock);
 
@@ -326,7 +327,7 @@ public sealed class CupUniformReadLot4Tests
             scope.Value,
             competition,
             [stage],
-            phaseMutable: true);
+            true);
 
         remaining.Should().Be(8, "four entry confrontations × two legs");
     }
@@ -359,21 +360,19 @@ public sealed class CupUniformReadLot4Tests
         var away = stage.FindSlot(pair.SlotBKey)!.EntryId!.Value;
         var fixture = stage.AddFixture(round.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(competition.Id, stage.Id, null, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
         ForceStageStatus(stage, StageStatus.Running);
-        var summaries = new[]
-        {
-            new MatchSummaryRow(match.Id, stage.Id, MatchStatus.Scheduled, null, away, null)
-        };
+        var summaries = new[] { new MatchSummaryRow(match.Id, stage.Id, MatchStatus.Scheduled, null, away, null) };
 
         var hub = StructureViewAssembler.Assemble(
-            competition,
-            [stage],
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [stage.Id] = summaries
-            }).Stages.Single();
+                competition,
+                [stage],
+                matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+                {
+                    [stage.Id] = summaries
+                })
+            .Stages.Single();
 
         hub.PresentedIssueCodes.Should().Contain(CupExploitationEntryIntegrityRead.PresentedCode);
         hub.Lifecycle!.CupExploitationEntryIntegrity.Should().NotBeNull();
@@ -384,14 +383,11 @@ public sealed class CupUniformReadLot4Tests
     public void Running_materialized_entry_match_without_both_teams_signals_exploitation_integrity()
     {
         var (stage, matchId, awayId) = CreateRunningMonoRoundWithPartialMaterializedMatch();
-        var summaries = new[]
-        {
-            new MatchSummaryRow(matchId, stage.Id, MatchStatus.Scheduled, null, awayId, null)
-        };
+        var summaries = new[] { new MatchSummaryRow(matchId, stage.Id, MatchStatus.Scheduled, null, awayId, null) };
 
         var signal = CupExploitationEntryIntegrityRead.TryAssemble(stage, summaries);
         signal.Should().NotBeNull();
-        signal!.MaterializedEntryMatchesIncomplete.Should().BeTrue();
+        signal.MaterializedEntryMatchesIncomplete.Should().BeTrue();
         signal.PlacementIncomplete.Should().BeFalse();
         signal.RevertToReadyPossible.Should().BeTrue();
     }
@@ -401,14 +397,11 @@ public sealed class CupUniformReadLot4Tests
     {
         var (stage, matchId, awayId) = CreateRunningMonoRoundWithPartialMaterializedMatch();
         ForceStageStatus(stage, StageStatus.Suspended);
-        var summaries = new[]
-        {
-            new MatchSummaryRow(matchId, stage.Id, MatchStatus.Scheduled, null, awayId, null)
-        };
+        var summaries = new[] { new MatchSummaryRow(matchId, stage.Id, MatchStatus.Scheduled, null, awayId, null) };
 
         var signal = CupExploitationEntryIntegrityRead.TryAssemble(stage, summaries);
         signal.Should().NotBeNull();
-        signal!.MaterializedEntryMatchesIncomplete.Should().BeTrue();
+        signal.MaterializedEntryMatchesIncomplete.Should().BeTrue();
     }
 
     [Fact]
@@ -422,7 +415,7 @@ public sealed class CupUniformReadLot4Tests
 
         var signal = CupExploitationEntryIntegrityRead.TryAssemble(stage, []);
         signal.Should().NotBeNull();
-        signal!.PlacementIncomplete.Should().BeTrue();
+        signal.PlacementIncomplete.Should().BeTrue();
         signal.MaterializedEntryMatchesIncomplete.Should().BeFalse();
     }
 
@@ -442,14 +435,11 @@ public sealed class CupUniformReadLot4Tests
     public void Running_live_match_blocks_revert_to_ready_on_exploitation_signal()
     {
         var (stage, matchId, awayId) = CreateRunningMonoRoundWithPartialMaterializedMatch();
-        var summaries = new[]
-        {
-            new MatchSummaryRow(matchId, stage.Id, MatchStatus.Live, null, awayId, null, HasObservedLive: true)
-        };
+        var summaries = new[] { new MatchSummaryRow(matchId, stage.Id, MatchStatus.Live, null, awayId, null, true) };
 
         var signal = CupExploitationEntryIntegrityRead.TryAssemble(stage, summaries);
         signal.Should().NotBeNull();
-        signal!.RevertToReadyPossible.Should().BeFalse();
+        signal.RevertToReadyPossible.Should().BeFalse();
         signal.RevertBlockedReasonCode.Should().NotBeNullOrEmpty();
     }
 
@@ -495,12 +485,13 @@ public sealed class CupUniformReadLot4Tests
 
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
         var hub = StructureViewAssembler.Assemble(
-            situation.Competition,
-            [stage],
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [stage.Id] = summaries
-            }).Stages.Single();
+                situation.Competition,
+                [stage],
+                matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
+                {
+                    [stage.Id] = summaries
+                })
+            .Stages.Single();
 
         hub.Lifecycle!.CupExploitationEntryIntegrity.Should().BeNull();
     }
@@ -511,7 +502,7 @@ public sealed class CupUniformReadLot4Tests
     [InlineData("multi-tree")]
     public void Creatable_round_resolves_for_each_form_before_materialization(string form)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 8);
+        var (competition, stage) = CreateCupForm(form, 8);
         SeedEntrySlots(competition, stage, 8);
         stage.Prepare(_clock);
 
@@ -527,11 +518,9 @@ public sealed class CupUniformReadLot4Tests
             .Be(remaining);
     }
 
-    private static void ForceStageStatus(Stage stage, StageStatus status)
-    {
+    private static void ForceStageStatus(Stage stage, StageStatus status) =>
         typeof(Stage).GetProperty(nameof(Stage.Status), BindingFlags.Instance | BindingFlags.Public)!
             .SetValue(stage, status);
-    }
 
     private static Stage CreateMonoRoundCupDomain(int bracketSize)
     {
@@ -547,15 +536,13 @@ public sealed class CupUniformReadLot4Tests
         return stage;
     }
 
-    private (Competition Competition, Stage Stage) CreateCupForm(string form, int teamCount)
-    {
-        return form switch
+    private (Competition Competition, Stage Stage) CreateCupForm(string form, int teamCount) =>
+        form switch
         {
             "legacy" => CreateLegacyCup(teamCount),
             "mono-tree" => CreateMonoTreeCup(teamCount),
             _ => CreateMultiTreeCup(teamCount)
         };
-    }
 
     private (Competition Competition, Stage Stage) CreateLegacyCup(int teamCount)
     {
@@ -576,7 +563,7 @@ public sealed class CupUniformReadLot4Tests
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(teamCount / 2, roundCount: 1, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(teamCount / 2, 1, false),
             _clock,
             []).Stage;
         return (competition, stage);
@@ -593,7 +580,7 @@ public sealed class CupUniformReadLot4Tests
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            StructureIntent.CupTree(4, 3, true),
             _clock,
             []).Stage;
         return (competition, stage);
@@ -645,7 +632,7 @@ public sealed class CupUniformReadLot4Tests
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var away = stage.FindSlot(pair.SlotBKey)!.EntryId!.Value;
         var match = Match.Create(competitionId, stage.Id, null, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
         ForceStageStatus(stage, StageStatus.Running);
         return (stage, match.Id, away);

@@ -43,14 +43,20 @@ public sealed class PipelineCompositionTests
         var b = EntryId.New();
         var c = EntryId.New();
         var d = EntryId.New();
-        var (fx1, m1) = AttachFinishedMatch(qf, a, b, homeGoals: 2, awayGoals: 0);
-        var (fx2, m2) = AttachFinishedMatch(qf, c, d, homeGoals: 0, awayGoals: 1);
+        var (fx1, m1) = AttachFinishedMatch(qf, a, b, 2, 0);
+        var (fx2, m2) = AttachFinishedMatch(qf, c, d, 0, 1);
 
         qf.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath(PathKey(qf, fx1), ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id)),
-                new ProgressionPath(PathKey(qf, fx2), ProgressionOutcome.Winner, ProgressionDestination.ForPopulation(bridge.Id))
+                new ProgressionPath(
+                    PathKey(qf, fx1),
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(bridge.Id)),
+                new ProgressionPath(
+                    PathKey(qf, fx2),
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForPopulation(bridge.Id))
             ]),
             _clock,
             [qf, bridge]);
@@ -132,7 +138,7 @@ public sealed class PipelineCompositionTests
         var match = materialized.CreatedMatches[0];
         var fixture = stage.Rounds[0].Fixtures.Should().ContainSingle().Subject;
         StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
-        Finish(match, homeGoals: 3, awayGoals: 1);
+        Finish(match, 3, 1);
 
         ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, sfStage], _clock);
 
@@ -381,7 +387,7 @@ public sealed class PipelineCompositionTests
     {
         var fixture = AddCupFixture(stage);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, homeGoals, awayGoals);
         return (fixture.Id, match);
     }

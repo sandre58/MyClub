@@ -66,7 +66,7 @@ public sealed class BackfillResolutionProvenanceTests
     {
         var competition = Competition.Create(new CompetitionName("Mixed"), SampleRegulations.Standard(), _clock);
         var source = Stage.Create(competition.Id, new StageName("Source"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.SeedEntryRoundBracketPairs();

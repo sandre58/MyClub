@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Application.Tests.Common;
 internal static class NullableExtensions
 {
     /// <summary>
-    /// Returns <paramref name="value"/> or throws when null.
+    /// Returns <paramref name="value" /> or throws when null.
     /// </summary>
     /// <typeparam name="T">Reference type.</typeparam>
     /// <param name="value">Possibly null value.</param>

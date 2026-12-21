@@ -17,8 +17,8 @@ public sealed class ProgressionApplierTests
 {
     private const string SourcePairKey = "P1";
     private readonly StageId _destinationStageId = StageId.New();
-    private readonly EntryId _winner = EntryId.New();
     private readonly EntryId _loser = EntryId.New();
+    private readonly EntryId _winner = EntryId.New();
 
     [Fact]
     public void Apply_winner_maps_winner_entry_and_destination()

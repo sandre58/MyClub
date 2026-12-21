@@ -22,7 +22,7 @@ public sealed class StructureDrawCreateLaunchDtoTests
         var roundtrip = JsonSerializer.Deserialize<StructureDrawCreateLaunchDto>(json, options);
         roundtrip.Should().NotBeNull();
 
-        roundtrip!.Allowed.Should().BeTrue();
+        roundtrip.Allowed.Should().BeTrue();
         roundtrip.BlockReasonCode.Should().BeNull();
     }
 
@@ -69,7 +69,7 @@ public sealed class StructureDrawCreateLaunchDtoTests
         var roundtrip = JsonSerializer.Deserialize<StructureDrawCreateLaunchDto>(json, options);
         roundtrip.Should().NotBeNull();
 
-        roundtrip!.Allowed.Should().BeFalse();
+        roundtrip.Allowed.Should().BeFalse();
         roundtrip.BlockReasonCode.Should().Be("UnsupportedFormat");
     }
 }

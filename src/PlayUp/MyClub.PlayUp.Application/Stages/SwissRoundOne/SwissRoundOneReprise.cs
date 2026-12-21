@@ -129,7 +129,20 @@ public static class SwissRoundOneReprise
                         continue;
                     }
 
-                    CountRoundOne(stage, item.Competition, roundOne, stageMatches, isRoot, ref readyWithEvenRoundOne, ref readyWithOddRoundOne, ref runningRoundOneUnplayed, ref runningLaterRoundsPlayed, ref suspended, ref roundOneContainsWithdrawn, ref rootEntriesExceedRoundOne, ref completed);
+                    CountRoundOne(
+                        stage,
+                        item.Competition,
+                        roundOne,
+                        stageMatches,
+                        isRoot,
+                        ref readyWithEvenRoundOne,
+                        ref readyWithOddRoundOne,
+                        ref runningRoundOneUnplayed,
+                        ref runningLaterRoundsPlayed,
+                        ref suspended,
+                        ref roundOneContainsWithdrawn,
+                        ref rootEntriesExceedRoundOne,
+                        ref completed);
                     if (Store(stage, roundOne.TeamCount, roundOne.Occupants, roundOne.FixtureLinks) && !hadTeamCount)
                     {
                         installed++;
@@ -142,7 +155,8 @@ public static class SwissRoundOneReprise
                         readyWithoutRoundOne++;
                     }
 
-                    var places = ChampionshipSwissPhasePlaces.ResolveLegacyPlacesN(item.Competition, stage, item.Stages);
+                    var places =
+                        ChampionshipSwissPhasePlaces.ResolveLegacyPlacesN(item.Competition, stage, item.Stages);
                     if (places is not (>= SwissEntryRound.MinimumTeamCount and <= EntryRules.MaxMaximumTeams))
                     {
                         leftWithoutTeamCount++;
@@ -154,19 +168,17 @@ public static class SwissRoundOneReprise
                         continue;
                     }
 
-                    if (Store(stage, places.Value, occupants: null, fixtureLinks: null) && !hadTeamCount)
+                    if (Store(stage, places.Value, null, null) && !hadTeamCount)
                     {
                         installed++;
                     }
                 }
 
-                if (stage.SwissSettings?.TeamCount is null)
+                if (stage.SwissSettings?.TeamCount is not null) continue;
+                leftWithoutTeamCount++;
+                if (!isRoot)
                 {
-                    leftWithoutTeamCount++;
-                    if (!isRoot)
-                    {
-                        nonRootLeftWithoutTeamCount++;
-                    }
+                    nonRootLeftWithoutTeamCount++;
                 }
             }
 
@@ -216,29 +228,25 @@ public static class SwissRoundOneReprise
     {
         foreach (var stage in item.Stages)
         {
-            foreach (var assignment in stage.DirectAssignments)
+            directAssignmentsWithoutOccupant += stage.DirectAssignments.Count(assignment => stage.FindSlot(assignment.SlotKey)?.EntryId is null);
+
+            if (!stage.IsSwiss
+                || stage.Status != StageStatus.Running
+                || stage.SwissSettings?.TeamCount is null
+                || StructureStageInboundTopology.IsRootComposition(stage, item.Stages))
             {
-                if (stage.FindSlot(assignment.SlotKey)?.EntryId is null)
-                {
-                    directAssignmentsWithoutOccupant++;
-                }
+                continue;
             }
 
-            if (stage.IsSwiss
-                && stage.Status == StageStatus.Running
-                && stage.SwissSettings?.TeamCount is not null
-                && !StructureStageInboundTopology.IsRootComposition(stage, item.Stages))
+            var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
+            var occupants = stage.Slots
+                .Select(slot => slot.EntryId)
+                .Where(entryId => entryId is not null)
+                .Select(entryId => entryId!.Value)
+                .ToHashSet();
+            if (!composition.SetEquals(occupants))
             {
-                var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToHashSet();
-                var occupants = stage.Slots
-                    .Select(slot => slot.EntryId)
-                    .Where(entryId => entryId is not null)
-                    .Select(entryId => entryId!.Value)
-                    .ToHashSet();
-                if (!composition.SetEquals(occupants))
-                {
-                    runningCompositionSlotGaps++;
-                }
+                runningCompositionSlotGaps++;
             }
         }
 
@@ -253,14 +261,14 @@ public static class SwissRoundOneReprise
                         path.Destination.StageId,
                         path.Destination.TargetsSlot,
                         path.Destination.SlotKey,
-                        progression: false,
+                        false,
                         ref swissSlotPaths,
                         ref orphanCupSlotPaths,
                         ref progressionRelations);
                 }
             }
 
-            if (source.Regulation.ProgressionRules is { } progression)
+            if (source.Regulation.ProgressionRules is not { } progression) continue;
             {
                 foreach (var path in progression.Paths)
                 {
@@ -269,7 +277,7 @@ public static class SwissRoundOneReprise
                         path.Destination.StageId,
                         path.Destination.TargetsSlot,
                         path.Destination.SlotKey,
-                        progression: true,
+                        true,
                         ref swissSlotPaths,
                         ref orphanCupSlotPaths,
                         ref progressionRelations);
@@ -332,38 +340,33 @@ public static class SwissRoundOneReprise
         ref int rootEntriesExceedRoundOne,
         ref int completed)
     {
-        if (stage.Status == StageStatus.Ready)
+        switch (stage.Status)
         {
-            if (roundOne.ByeEntryId is null)
-            {
+            case StageStatus.Ready when roundOne.ByeEntryId is null:
                 readyWithEvenRoundOne++;
-            }
-            else
-            {
+                break;
+            case StageStatus.Ready:
                 readyWithOddRoundOne++;
-            }
-        }
-
-        if (stage.Status == StageStatus.Running)
-        {
-            if (LaterRoundPlayed(stage, matches))
-            {
+                break;
+            case StageStatus.Running when LaterRoundPlayed(stage, matches):
                 runningLaterRoundsPlayed++;
-            }
-            else if (roundOne.Matches.All(match => match.Status == MatchStatus.Scheduled))
-            {
-                runningRoundOneUnplayed++;
-            }
-        }
+                break;
+            case StageStatus.Running:
+                {
+                    if (roundOne.Matches.All(match => match.Status == MatchStatus.Scheduled))
+                    {
+                        runningRoundOneUnplayed++;
+                    }
 
-        if (stage.Status == StageStatus.Suspended)
-        {
-            suspended++;
-        }
+                    break;
+                }
 
-        if (stage.Status == StageStatus.Completed)
-        {
-            completed++;
+            case StageStatus.Suspended:
+                suspended++;
+                break;
+            case StageStatus.Completed:
+                completed++;
+                break;
         }
 
         if (RoundOneContainsWithdrawn(competition, roundOne))
@@ -383,7 +386,8 @@ public static class SwissRoundOneReprise
         IReadOnlyDictionary<string, EntryId>? occupants,
         IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
     {
-        if (stage.SwissSettings?.TeamCount is { } current && current == teamCount && CasesMatch(stage, teamCount, occupants, fixtureLinks))
+        if (stage.SwissSettings?.TeamCount is { } current && current == teamCount &&
+            CasesMatch(stage, teamCount, occupants, fixtureLinks))
         {
             return false;
         }
@@ -419,24 +423,15 @@ public static class SwissRoundOneReprise
             return true;
         }
 
-        foreach (var link in fixtureLinks)
-        {
-            var fixture = stage.GetFixture(link.FixtureId);
-            if (!string.Equals(fixture.BracketPairKey, link.PairKey, StringComparison.Ordinal))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !(from link in fixtureLinks let fixture = stage.GetFixture(link.FixtureId) where !string.Equals(fixture.BracketPairKey, link.PairKey, StringComparison.Ordinal) select link).Any();
     }
 
     private static bool HasRoundOne(Stage stage) =>
-        stage.Matchdays.Any(matchday => matchday.Number == 1 && matchday.Fixtures.Count > 0);
+        stage.Matchdays.Any(matchday => matchday is { Number: 1, Fixtures.Count: > 0 });
 
     private static RoundOne? ReadRoundOne(Stage stage, IReadOnlyList<Match> matches)
     {
-        var matchday = stage.Matchdays.First(matchday => matchday.Number == 1 && matchday.Fixtures.Count > 0);
+        var matchday = stage.Matchdays.First(matchday => matchday is { Number: 1, Fixtures.Count: > 0 });
         var byId = matches.ToDictionary(match => match.Id);
         var pairs = new List<(Fixture Fixture, EntryId Home, EntryId Away, Match Match)>();
         foreach (var fixture in matchday.Fixtures)
@@ -456,12 +451,9 @@ public static class SwissRoundOneReprise
 
         var bye = stage.SwissByeHistory.FirstOrDefault(item => item.RoundIndex == 1)?.EntryId;
         var distinct = new HashSet<EntryId>();
-        foreach (var pair in pairs)
+        if (pairs.Any(pair => !distinct.Add(pair.Home) || !distinct.Add(pair.Away)))
         {
-            if (!distinct.Add(pair.Home) || !distinct.Add(pair.Away))
-            {
-                return null;
-            }
+            return null;
         }
 
         if (bye is { } byeEntry && !distinct.Add(byeEntry))
@@ -490,7 +482,7 @@ public static class SwissRoundOneReprise
             occupants[SwissEntryRound.SlotKey(distinct.Count)] = byeId;
         }
 
-        return new RoundOne(distinct.Count, bye, occupants, links, pairs.Select(pair => pair.Match).ToArray());
+        return new RoundOne(distinct.Count, bye, occupants, links, [.. pairs.Select(pair => pair.Match)]);
     }
 
     private static bool LaterRoundPlayed(Stage stage, IReadOnlyList<Match> matches)
@@ -518,19 +510,7 @@ public static class SwissRoundOneReprise
         return false;
     }
 
-    private static bool RoundOneContainsWithdrawn(Competition competition, RoundOne roundOne)
-    {
-        foreach (var entryId in roundOne.Occupants.Values)
-        {
-            var entry = competition.Entries.FirstOrDefault(candidate => candidate.Id.Equals(entryId));
-            if (entry?.Status == EntryStatus.Withdrawn)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+    private static bool RoundOneContainsWithdrawn(Competition competition, RoundOne roundOne) => roundOne.Occupants.Values.Select(entryId => competition.Entries.FirstOrDefault(candidate => candidate.Id.Equals(entryId))).Any(entry => entry?.Status == EntryStatus.Withdrawn);
 
     private static int CountQualificationRelations(Stage stage, IReadOnlyList<Stage> stages)
     {
@@ -571,7 +551,10 @@ public sealed record SwissRoundOneRepriseCompetition(
 /// <param name="ReadyWithoutRoundOne">Ready Swiss phases with no round-1 fixtures.</param>
 /// <param name="ReadyWithEvenRoundOne">Ready phases whose round 1 has no bye.</param>
 /// <param name="ReadyWithOddRoundOne">Ready phases whose round 1 has a bye.</param>
-/// <param name="RunningRoundOneUnplayed">Running phases whose round-1 matches are still scheduled and no later round is finished.</param>
+/// <param name="RunningRoundOneUnplayed">
+/// Running phases whose round-1 matches are still scheduled and no later round is
+/// finished.
+/// </param>
 /// <param name="RunningLaterRoundsPlayed">Running phases with a finished match on round 2 or later.</param>
 /// <param name="Suspended">Suspended Swiss phases that already have round 1.</param>
 /// <param name="RoundOneContainsWithdrawn">Round 1 includes a withdrawn entry.</param>
@@ -583,7 +566,10 @@ public sealed record SwissRoundOneRepriseCompetition(
 /// <param name="LeftWithoutTeamCount">Swiss phases still without a team count after the pass.</param>
 /// <param name="Installed">Phases whose team count was stored by this pass.</param>
 /// <param name="DirectAssignmentsWithoutOccupant">Direct assignments whose case has no occupant. Counted, not cleared.</param>
-/// <param name="RunningCompositionSlotGaps">Running Swiss phases whose composition does not match the case occupants. Counted, not rewritten.</param>
+/// <param name="RunningCompositionSlotGaps">
+/// Running Swiss phases whose composition does not match the case occupants.
+/// Counted, not rewritten.
+/// </param>
 /// <param name="SwissSlotPaths">Qualification or progression paths that target a Swiss case. Counted, not rewritten.</param>
 /// <param name="OrphanCupSlotPaths">Paths that target a Cup case which does not exist. Counted, not rewritten.</param>
 /// <param name="ProgressionRelations">Progression paths whose destination is a Swiss phase. Counted, not rewritten.</param>

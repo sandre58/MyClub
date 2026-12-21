@@ -32,9 +32,8 @@ public sealed class ReplaceStageDrawRulesTests
 
         var constrained = new DrawRules(
             DrawMode.Random,
-            seedingRules: new SeedingRules(2),
-            potRules: new PotRules(4),
-            constraints:
+            new SeedingRules(2),
+            new PotRules(4),
             [
                 new DrawConstraint(DrawConstraintType.SameAssociationAvoidance),
                 DrawConstraint.MaxSameAssociationPerGroup(2)
@@ -89,7 +88,7 @@ public sealed class ReplaceStageDrawRulesTests
 
         ReplaceStageDrawRules.Execute(
             stage,
-            new DrawRules(DrawMode.Random, seedingRules: new SeedingRules(4)),
+            new DrawRules(DrawMode.Random, new SeedingRules(4)),
             _clock);
 
         ReplaceStageDrawRules.Execute(

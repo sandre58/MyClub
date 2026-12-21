@@ -27,7 +27,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
     {
         var situation = TestCompetition.Create("Groups", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Groups(groupCount: 2, participantsPerGroup: 2));
+            .WithStructure(StructureIntent.Groups(2, 2));
         var stage = situation.RequirePrimaryStage();
 
         stage.Matchdays.Count.Should().Be(1);
@@ -79,7 +79,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         _ = AddEntry.Execute(competition, "A", _clock);
         _ = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(bracketSize: 4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
         var stage = configured.Stage;
         stage.Matchdays.Should().BeEmpty();
 
@@ -96,7 +96,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         _ = source.AddGroup("A", _clock);
@@ -124,8 +124,10 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
     private static void EnsureConfiguredMatchdayCount(Stage stage, int target, IClock clock)
     {
         for (var nextNumber = stage.Matchdays.Count == 0
-            ? 1
-            : stage.Matchdays.Max(m => m.Number) + 1; stage.Matchdays.Count < target; nextNumber++)
+                 ? 1
+                 : stage.Matchdays.Max(m => m.Number) + 1;
+             stage.Matchdays.Count < target;
+             nextNumber++)
         {
             stage.AddMatchday(nextNumber, clock);
         }
@@ -140,6 +142,6 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
     {
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
     }
 }

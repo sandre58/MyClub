@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -93,7 +92,8 @@ internal static class CupEntryRoundPairPlacementGauge
 
         var schematic = StageSchematicAssembler.Assemble(stage, competition, competitionStages);
         var startedPairs = pairs.Where(pair => PairPlacementStarted(schematic, pair)).ToArray();
-        return startedPairs.Length != 0 && startedPairs.All(pair => IsPairPlacementComplete(schematic, pair)) && pairs.Count > startedPairs.Length;
+        return startedPairs.Length != 0 && startedPairs.All(pair => IsPairPlacementComplete(schematic, pair)) &&
+               pairs.Count > startedPairs.Length;
     }
 
     /// <summary>
@@ -144,5 +144,9 @@ internal static class CupEntryRoundPairPlacementGauge
     private static IReadOnlyList<BracketPair> ResolveEntryRoundPairs(Stage stage) =>
         CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
 
-    private static bool IsCupSlotPlacementFilled(StageSchematicDto schematic, string slotKey) => (from place in schematic.Cases where place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot && string.Equals(place.FormPosition.SlotKey, slotKey, StringComparison.Ordinal) select StructurePlaceOccupancyIssues.IsSchematicCaseOccupied(place)).FirstOrDefault();
+    private static bool IsCupSlotPlacementFilled(StageSchematicDto schematic, string slotKey) =>
+        (from place in schematic.Cases
+            where place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot &&
+                  string.Equals(place.FormPosition.SlotKey, slotKey, StringComparison.Ordinal)
+            select StructurePlaceOccupancyIssues.IsSchematicCaseOccupied(place)).FirstOrDefault();
 }

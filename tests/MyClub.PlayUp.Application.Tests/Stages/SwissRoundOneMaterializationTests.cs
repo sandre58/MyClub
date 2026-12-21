@@ -5,16 +5,12 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
-using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -26,7 +22,7 @@ public sealed class SwissRoundOneMaterializationTests
     [Fact]
     public void Plan_entire_round_creates_matches_for_complete_pairs_only()
     {
-        var (competition, stage, entries) = CreateReadySwiss(teamCount: 8);
+        var (competition, stage, entries) = CreateReadySwiss(8);
         stage.AssignEntryToSlot("S1", entries[0], [stage]);
         stage.AssignEntryToSlot("S2", entries[1], [stage]);
         var stages = new[] { stage };
@@ -48,7 +44,7 @@ public sealed class SwissRoundOneMaterializationTests
     [Fact]
     public void Hub_command_disabled_when_two_singleton_slots_in_different_pairs()
     {
-        var (competition, stage, entries) = CreateReadySwiss(teamCount: 8);
+        var (competition, stage, entries) = CreateReadySwiss(8);
         stage.AssignEntryToSlot("S1", entries[0], [stage]);
         stage.AssignEntryToSlot("S3", entries[1], [stage]);
         var stages = new[] { stage };
@@ -69,7 +65,7 @@ public sealed class SwissRoundOneMaterializationTests
     [Fact]
     public void Explicit_pair_keys_refuse_incomplete_pair_with_swiss_code()
     {
-        var (competition, stage, entries) = CreateReadySwiss(teamCount: 4);
+        var (competition, stage, entries) = CreateReadySwiss(4);
         stage.AssignEntryToSlot("S1", entries[0], [stage]);
         var stages = new[] { stage };
 
@@ -88,7 +84,7 @@ public sealed class SwissRoundOneMaterializationTests
     [Fact]
     public void Two_step_materialization_allows_start_when_all_pairs_complete()
     {
-        var (competition, stage, entries) = CreateReadySwiss(teamCount: 4);
+        var (competition, stage, entries) = CreateReadySwiss(4);
         stage.AssignEntryToSlot("S1", entries[0], [stage]);
         stage.AssignEntryToSlot("S2", entries[1], [stage]);
         stage.AssignEntryToSlot("S3", entries[2], [stage]);
@@ -126,7 +122,7 @@ public sealed class SwissRoundOneMaterializationTests
             .Select(index => competition.AddEntry(TeamId.New(), $"T{index + 1}", _clock).Id)
             .ToArray();
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
-        stage.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: teamCount));
+        stage.SetSwissSettings(new SwissSettings(3, teamCount));
         stage.ReplaceAffectationAuthoring(entries, _clock);
         PrepareStage.Execute(stage, [stage], _clock);
         return (competition, stage, entries);

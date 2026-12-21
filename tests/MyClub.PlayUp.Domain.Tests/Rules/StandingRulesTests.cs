@@ -19,12 +19,7 @@ public sealed class StandingRulesTests
     public void Ranking_criteria_preserve_order()
     {
         // Arrange
-        var criteria = new[]
-        {
-            RankingCriterion.HeadToHead,
-            RankingCriterion.Points,
-            RankingCriterion.GoalDifference
-        };
+        var criteria = new[] { RankingCriterion.HeadToHead, RankingCriterion.Points, RankingCriterion.GoalDifference };
 
         // Act
         var rules = new StandingRules(StandardPoints(), criteria);

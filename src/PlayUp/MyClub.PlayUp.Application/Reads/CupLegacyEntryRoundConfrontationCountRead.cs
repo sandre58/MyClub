@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Application.Reads;
 internal static class CupLegacyEntryRoundConfrontationCountRead
 {
     /// <summary>
-    /// Resolves a count when the entry round is identifiable; otherwise <see langword="null"/>.
+    /// Resolves a count when the entry round is identifiable; otherwise <see langword="null" />.
     /// </summary>
     internal static int? TryResolve(Stage stage)
     {
@@ -43,17 +43,14 @@ internal static class CupLegacyEntryRoundConfrontationCountRead
             .OrderByDescending(group => group.Count)
             .ToArray();
 
-        if (byRound.Length == 0)
+        switch (byRound.Length)
         {
-            return null;
+            case 0:
+            case > 1 when byRound[1].Count == byRound[0].Count:
+                return null;
+            default:
+                return byRound[0].Count;
         }
-
-        if (byRound.Length > 1 && byRound[1].Count == byRound[0].Count)
-        {
-            return null;
-        }
-
-        return byRound[0].Count;
     }
 
     private static bool IsAmbiguousManualExtraRoundWithoutFixtures(Stage stage) =>

@@ -22,7 +22,7 @@ public static class SetGroupEntries
     public const int MaxBatchSize = 64;
 
     /// <summary>
-    /// Evaluates or applies the membership list. Returns <see langword="false"/> on a set noop (no persistence).
+    /// Evaluates or applies the membership list. Returns <see langword="false" /> on a set noop (no persistence).
     /// </summary>
     public static bool Execute(
         Stage stage,

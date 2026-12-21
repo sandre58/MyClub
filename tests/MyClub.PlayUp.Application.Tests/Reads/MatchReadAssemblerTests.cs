@@ -32,7 +32,7 @@ public sealed class MatchReadAssemblerTests
         var otherAway = competition.AddEntry(TeamId.New(), "Other Away", _clock);
 
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var fixture1 = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var fixture2 = stage.AddFixture(stage.Rounds[0].Id, _clock);
 
@@ -41,8 +41,8 @@ public sealed class MatchReadAssemblerTests
         match1.Start(_clock);
         match1.Finish(new MatchResult(ResultType.Played, new Score(3, 1)), _clock);
 
-        stage.AttachMatch(fixture1.Id, match1.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixture2.Id, match2.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture1.Id, match1.Id, 1, _clock);
+        stage.AttachMatch(fixture2.Id, match2.Id, 1, _clock);
 
         var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, [match2, match1]);
 
@@ -80,7 +80,7 @@ public sealed class MatchReadAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Forfeit, new Score(3, 0)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, [match]);
 
@@ -100,10 +100,10 @@ public sealed class MatchReadAssemblerTests
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
 
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var kickoff = new DateTimeOffset(2026, 9, 1, 15, 0, 0, TimeSpan.Zero);
         var resourceId = ResourceId.New();
@@ -137,7 +137,7 @@ public sealed class MatchReadAssemblerTests
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
@@ -145,10 +145,10 @@ public sealed class MatchReadAssemblerTests
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: true,
-                penaltyShootoutScore: new PenaltyShootoutScore(5, 4)),
+                true,
+                new PenaltyShootoutScore(5, 4)),
             _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var detail = MatchReadAssembler.AssembleDetail(match, competition, stage);
 
@@ -176,7 +176,7 @@ public sealed class MatchReadAssemblerTests
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var match = Match.Create(competition.Id, StageId.New(), home.Id, away.Id, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage: null);
+        var detail = MatchReadAssembler.AssembleDetail(match, competition, null);
 
         detail.Result.Should().BeNull();
         detail.FixtureId.Should().BeNull();
@@ -210,13 +210,13 @@ public sealed class MatchReadAssemblerTests
         var stage = Stage.Create(competition.Id, new StageName("Stage 1"), competition.Regulation, _clock);
         competition.AddStage(stage.Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
-        match.AddDeclaredParticipation(dupont.Id, Side.Home, CompositionStatus.Starter, _clock, jerseyNumber: 9);
+        match.AddDeclaredParticipation(dupont.Id, Side.Home, CompositionStatus.Starter, _clock, 9);
         match.AddDeclaredParticipation(martin.Id, Side.Home, CompositionStatus.Bench, _clock);
         match.AddDeclaredParticipation(awayPlayer.Id, Side.Away, CompositionStatus.Starter, _clock);
         match.Start(_clock);
         SetRunningScore.Execute(match, 2, 0, _clock);
 
-        var goal = RecordGoal.Execute(match, dupont.Id, Side.Home, _clock, assisterMemberId: martin.Id);
+        var goal = RecordGoal.Execute(match, dupont.Id, Side.Home, _clock, martin.Id);
         var substitution = RecordSubstitution.Execute(match, dupont.Id, martin.Id, Side.Home, _clock);
         var disciplinary = RecordDisciplinaryEvent.Execute(
             match, competition, awayPlayer.Id, DisciplinaryType.Yellow, _clock);
@@ -241,7 +241,7 @@ public sealed class MatchReadAssemblerTests
             Side.Home,
             martin.Id.Value,
             "Martin",
-            IsOwnGoal: false));
+            false));
 
         detail.RecordedSubstitutions.Should().ContainSingle().Which.Should().BeEquivalentTo(
             new RecordedSubstitutionDto(

@@ -31,7 +31,8 @@ internal static class StructureEndpoints
                     ConfigureStructureRequest request,
                     UseCaseExecutor executor,
                     CancellationToken cancellationToken) =>
-                await EndpointHttpHelpers.ConfigureStructureHttpAsync(competitionId, request, executor, cancellationToken)
+                await EndpointHttpHelpers
+                    .ConfigureStructureHttpAsync(competitionId, request, executor, cancellationToken)
                     .ConfigureAwait(false));
 
         app.MapPost(
