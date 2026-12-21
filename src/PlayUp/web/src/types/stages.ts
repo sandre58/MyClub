@@ -147,6 +147,8 @@ export interface StageGroupOverview {
   id: string;
   name: string;
   entryIds: string[];
+  /** Declared seat capacity of the group. */
+  capacity?: number;
 }
 
 export interface StageDrawBracketLaunchFacts {
@@ -208,6 +210,8 @@ export interface SchematicFormPosition {
   roundName?: string | null;
   /** 1-based pair ordinal within the round; null for a single-pair round. */
   pairOrdinal?: number | null;
+  /** Declared seat capacity of the Groups unit. */
+  capacity?: number | null;
 }
 
 export interface SchematicFeedOrigin {
@@ -261,7 +265,7 @@ export interface SchematicCase {
   seatMode?: SchematicSeatMode | null;
   /** Whether a manual clear of this Groups seat would succeed. */
   canClear?: boolean | null;
-  /** Member past PlacesPerGroup. Not a seat mode. */
+  /** Member past the group's declared capacity. Not a seat mode. */
   excess?: boolean | null;
   /** Member absent from the phase composition. Not a seat mode. */
   outsideComposition?: boolean | null;

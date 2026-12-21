@@ -910,13 +910,49 @@ public sealed class CompetitionSeed
     /// <param name="potCount">Number of pots.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>This seed.</returns>
-    public async Task<CompetitionSeed> UsePotDrawRulesAsync(int potCount, CancellationToken cancellationToken = default)
+    public async Task<CompetitionSeed> UsePotDrawRulesAsync(
+        int potCount,
+        CancellationToken cancellationToken = default) =>
+        await UsePotDrawRulesAsync(potCount, constraints: null, cancellationToken).ConfigureAwait(false);
+
+    /// <summary>
+    /// Random draw rules with <paramref name="potCount"/> pots and optional constraints
+    /// (<c>ReplaceStageDrawRules</c>).
+    /// </summary>
+    /// <param name="potCount">Number of pots.</param>
+    /// <param name="constraints">Optional draw constraints (e.g. <c>MaxSameAssociationPerGroup</c>).</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> UsePotDrawRulesAsync(
+        int potCount,
+        IReadOnlyList<DrawConstraint>? constraints,
+        CancellationToken cancellationToken = default)
     {
         await _useCases.ReplaceStageDrawRulesAsync(
                 RequireStage(),
-                new DrawRules(DrawMode.Random, potRules: new PotRules(potCount)),
+                new DrawRules(DrawMode.Random, potRules: new PotRules(potCount), constraints: constraints),
                 cancellationToken)
             .ConfigureAwait(false);
+        return this;
+    }
+
+    /// <summary>Registers teams with the given display names (one <c>AddEntry</c> each).</summary>
+    /// <param name="displayNames">Entry display names in registration order.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>This seed.</returns>
+    public async Task<CompetitionSeed> AddNamedTeamsAsync(
+        IReadOnlyList<string> displayNames,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(displayNames);
+        foreach (var name in displayNames)
+        {
+            Tick(TimeSpan.FromMinutes(5));
+            await _useCases.AddEntryAsync(Id, name, cancellationToken: cancellationToken).ConfigureAwait(false);
+            var competition = await RequireCompetitionAsync(cancellationToken).ConfigureAwait(false);
+            _registered.Add(competition.Entries.Select(entry => entry.Id).Except(_registered).Single());
+        }
+
         return this;
     }
 

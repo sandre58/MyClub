@@ -40,6 +40,25 @@ public static class CompetitionRecipeValidator
 
     private static StructureIntent ValidateGroups(CompetitionRecipe recipe)
     {
+        if (recipe.GroupCapacities is { Count: > 0 } capacities)
+        {
+            if (capacities.Count < 2)
+            {
+                throw new InvalidOperationException("Groups recipe requires at least two groups.");
+            }
+
+            if (capacities.Any(capacity => capacity < 2))
+            {
+                throw new InvalidOperationException("Groups recipe requires every group capacity to be at least 2.");
+            }
+
+            var places = capacities.Sum();
+            return places != recipe.TeamCount
+                ? throw new InvalidOperationException(
+                    $"Groups recipe requires the sum of GroupCapacities == TeamCount ({places}≠{recipe.TeamCount}).")
+                : StructureIntent.Groups(capacities, recipe.StageName, recipe.MatchGenerationFormat);
+        }
+
         var groups = recipe.GroupCount
             ?? throw new InvalidOperationException("Groups recipe requires GroupCount.");
         var perGroup = recipe.PlacesPerGroup

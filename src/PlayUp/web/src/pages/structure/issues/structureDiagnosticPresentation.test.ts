@@ -35,7 +35,7 @@ function stage(
     progressionPathCount: 0,
     hasTieFormat: false,
     formatKind: 'Groups',
-    placesPerGroup: 4,
+    groupCapacities: [4, 4, 4, 4],
     compositionCapacity: 8,
     affectationEntryCount: 0,
     ...partial,

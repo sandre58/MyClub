@@ -535,7 +535,6 @@ export function StructurePhaseFiche({
     if (stage.formatKind === 'Groups') {
       return listGroupManualPlacementMenuItems(
         cases,
-        stage.placesPerGroup ?? 0,
         (name) => t('place.group', { name }),
         {
           excessSuffix: t('groupPlacement.excessShort'),
@@ -1615,12 +1614,7 @@ export function StructurePhaseFiche({
                 if (!seatGroupId) {
                   return;
                 }
-                if (
-                  canSetGroupMembership(
-                    stage.actions ?? [],
-                    stage.placesPerGroup,
-                  )
-                ) {
+                if (canSetGroupMembership(stage.actions ?? [])) {
                   setGroupPlace(null);
                   setFixedGroupId(seatGroupId);
                 } else {
@@ -1631,7 +1625,6 @@ export function StructurePhaseFiche({
                 setGroupOpen(true);
               }}
               groupActions={stage.actions}
-              placesPerGroup={stage.placesPerGroup}
               schematicIssuesBanner={(() => {
                 const placesBanner = !showPlacementBlock
                   ? railIssueBanner(placesBanners)

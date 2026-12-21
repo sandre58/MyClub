@@ -35,7 +35,7 @@ No orphan top-level sections identified for removal without a product decision o
 
 ## `StructureStageHubSummaryDto` — consumption summary
 
-**Actively used on fiche / dialogs** (non-exhaustive): `lifecycle`, `materialize`, `dematerialize`, `formatKind`, `compositionCapacity`, `compositionPreviewNames`, `compositionEntryIds`, `affectation*`, `inboundComposition`, `qualificationIntents` / `qualificationPaths`, `progressionIntents` / `progressionPaths`, `placementAwards`, `structureIssues`, `structureIssueSemantics`, `drawExecutionBadge`, `defaultsBinding`, `confrontationSegments`, `defaultTieFormat`, topology (`groupCount`, `roundCount`, `matchdayCount`, `slotCount`, `teamCount`, `matchCount`), regulation tokens for strip/digest, `actions`, `directAssignmentCount`, `placesPerGroup`, `swissRoundCount`.
+**Actively used on fiche / dialogs** (non-exhaustive): `lifecycle`, `materialize`, `dematerialize`, `formatKind`, `compositionCapacity`, `compositionPreviewNames`, `compositionEntryIds`, `affectation*`, `inboundComposition`, `qualificationIntents` / `qualificationPaths`, `progressionIntents` / `progressionPaths`, `placementAwards`, `structureIssues`, `structureIssueSemantics`, `drawExecutionBadge`, `defaultsBinding`, `confrontationSegments`, `defaultTieFormat`, topology (`groupCount`, `roundCount`, `matchdayCount`, `slotCount`, `teamCount`, `matchCount`), regulation tokens for strip/digest, `actions`, `directAssignmentCount`, `groupCapacities`, `hasHeterogeneousGroupCapacities`, `swissRoundCount`.
 
 ### Removed in this audit tranche
 
@@ -76,7 +76,7 @@ No orphan top-level sections identified for removal without a product decision o
 | `structureIssues`, `structureIssueSemantics` | Anomaly hint, diagnostic icons | Keep |
 | `directAssignmentCount` | Composition / places | Keep |
 | `compositionEntryCount`, `compositionEntryIds`, `compositionPreviewNames`, `compositionIneligibleCount` | Draw, composition band, manual place | Keep |
-| `compositionCapacity`, `placesPerGroup` | Occupancy meter, Places N (`structurePlaces`) | Keep |
+| `compositionCapacity`, `groupCapacities` | Occupancy meter, Places N (`structurePlaces`) | Keep |
 | `affectationEntryCount`, `affectationEntryIds`, `affectationPreviewNames`, `affectationIneligibleCount` | Population / affectation tile | Keep |
 | `isRootComposition` | Qualifiés visibility, draw eligibility (`drawUi`, `structurePlaces`) | Keep |
 | `materialize`, `dematerialize` | Aside Matchs strip | Keep |

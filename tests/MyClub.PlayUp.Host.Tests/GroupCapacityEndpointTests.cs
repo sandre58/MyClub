@@ -33,8 +33,8 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await response.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options);
         var hub = body!.Structure.Stages.Single();
-        hub.PlacesPerGroup.Should().Be(4);
         hub.GroupCapacities.Should().Equal(4, 4);
+        hub.HasHeterogeneousGroupCapacities.Should().BeFalse();
         hub.CompositionCapacity.Should().Be(8);
     }
 
@@ -52,7 +52,7 @@ public sealed class GroupCapacityEndpointTests(HostPostgresFixture fixture)
         var body = await response.Content.ReadFromJsonAsync<ConfigureStructureResponse>(HostJson.Options);
         var hub = body!.Structure.Stages.Single();
         hub.GroupCapacities.Should().Equal(4, 4, 3);
-        hub.PlacesPerGroup.Should().BeNull();
+        hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         hub.CompositionCapacity.Should().Be(11);
 
         var overview = await client.GetFromJsonAsync<StageOverviewDto>(

@@ -7,6 +7,7 @@ import { matchGenerationFormatLabel } from '../../../i18n/enumLabels';
 import type { MatchGenerationFormat } from '../../../types';
 import type { SkeletonFormState } from './structureSkeletonForm';
 import { CupTreeFormatParams } from './CupTreeFormatParams';
+import { GroupsStageFormatSection } from './GroupsStageFormatSection';
 
 type Props = {
   state: SkeletonFormState;
@@ -24,8 +25,6 @@ export function AddPhaseFormatParams({
   competitionMaximumTeams = null,
 }: Props) {
   const { t } = useTranslation('structure');
-  const groupsId = useId();
-  const placesId = useId();
   const swissId = useId();
   const swissTeamsId = useId();
 
@@ -34,63 +33,37 @@ export function AddPhaseFormatParams({
     value: SkeletonFormState[K],
   ) => onChange({ ...state, [key]: value });
 
-  const matchGeneration = (
-    <Field label={t('structure.matchGenerationFormat')}>
-      <ToggleButtonGroup
-        aria-label={t('structure.matchGenerationFormat')}
-        value={state.matchGenerationFormat}
-        onChange={(value) =>
-          set('matchGenerationFormat', value as MatchGenerationFormat)
-        }
-        options={[
-          {
-            value: 'SingleRoundRobin',
-            label: matchGenerationFormatLabel('SingleRoundRobin'),
-          },
-          {
-            value: 'DoubleRoundRobin',
-            label: matchGenerationFormatLabel('DoubleRoundRobin'),
-          },
-        ]}
-      />
-    </Field>
-  );
-
   switch (state.format) {
     case 'Championship':
-      return matchGeneration;
+      return (
+        <Field label={t('structure.matchGenerationFormat')}>
+          <ToggleButtonGroup
+            aria-label={t('structure.matchGenerationFormat')}
+            value={state.matchGenerationFormat}
+            onChange={(value) =>
+              set('matchGenerationFormat', value as MatchGenerationFormat)
+            }
+            options={[
+              {
+                value: 'SingleRoundRobin',
+                label: matchGenerationFormatLabel('SingleRoundRobin'),
+              },
+              {
+                value: 'DoubleRoundRobin',
+                label: matchGenerationFormatLabel('DoubleRoundRobin'),
+              },
+            ]}
+          />
+        </Field>
+      );
 
     case 'Groups':
       return (
-        <>
-          <div className="ds-form--inline">
-            <Field
-              label={t('structure.groupCount')}
-              htmlFor={groupsId}
-              required
-            >
-              <InputNumber
-                id={groupsId}
-                min={2}
-                value={state.groupCount}
-                onChange={(value) => set('groupCount', value ?? 2)}
-              />
-            </Field>
-            <Field
-              label={t('structure.participantsPerGroup')}
-              htmlFor={placesId}
-              required
-            >
-              <InputNumber
-                id={placesId}
-                min={2}
-                value={state.participantsPerGroup}
-                onChange={(value) => set('participantsPerGroup', value ?? 2)}
-              />
-            </Field>
-          </div>
-          {matchGeneration}
-        </>
+        <GroupsStageFormatSection
+          state={state}
+          onChange={onChange}
+          competitionMaximumTeams={competitionMaximumTeams}
+        />
       );
 
     case 'Cup':

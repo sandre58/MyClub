@@ -1040,7 +1040,7 @@ describe('StructurePhaseOperationalStrip', () => {
           ...leagueStageBase,
           formatKind: 'Groups',
           groupCount: 2,
-          placesPerGroup: 2,
+          groupCapacities: [2, 2],
           status: 'Ready',
           materialize,
         },

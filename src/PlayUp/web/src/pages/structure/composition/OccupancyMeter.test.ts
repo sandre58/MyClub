@@ -93,7 +93,7 @@ describe('OverExtraction DestinationDraftMeter Hub inputs', () => {
       name: 'Poules',
       formatKind: 'Groups',
       groupCount: 2,
-      placesPerGroup: 2,
+      groupCapacities: [2, 2],
       compositionCapacity: 4,
       qualificationIntents: [
         {

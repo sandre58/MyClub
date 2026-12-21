@@ -128,7 +128,7 @@ public sealed record StructureRegulationSummaryDto(
 /// <param name="MatchdayCount">Matchdays.</param>
 /// <param name="SlotCount">Slots.</param>
 /// <param name="HasDrawRules">Whether stage DrawRules are set.</param>
-/// <param name="NumberOfPots">Draw PotRules only (draw). Never a substitute for <c>PlacesPerGroup</c>.</param>
+/// <param name="NumberOfPots">Draw PotRules only (draw). Never a substitute for group capacity.</param>
 /// <param name="MatchGenerationFormat">Championship / Groups generation mode.</param>
 /// <param name="SwissRoundCount">Planned Swiss rounds K when Kind is Swiss.</param>
 public sealed record StructureTopologySummaryDto(
@@ -199,7 +199,7 @@ public sealed record StructureReadinessDto(
 /// <param name="LossPoints">Standing loss points when HasStandingRules.</param>
 /// <param name="HasDrawRules">DrawRules present.</param>
 /// <param name="DrawMode">DrawRules.Mode when HasDrawRules.</param>
-/// <param name="NumberOfPots">Draw PotRules only (draw). Never a substitute for <c>PlacesPerGroup</c>.</param>
+/// <param name="NumberOfPots">Draw PotRules only (draw). Never a substitute for group capacity.</param>
 /// <param name="HasQualificationRules">QualificationRules present.</param>
 /// <param name="QualificationPathCount">Qualification path count.</param>
 /// <param name="HasProgressionRules">ProgressionRules present.</param>
@@ -247,7 +247,7 @@ public sealed record StructureReadinessDto(
 /// <param name="CompositionCapacity">
 /// Target Places N at T (≠ composition set k). Cup = entry places (1st-round cardinality;
 /// ≠ total slotCount when multi-round); Championship/Swiss = Active;
-/// Groups = groupCount × placesPerGroup. Null means indeterminable, not zero.
+/// Groups = sum of group capacities. Null means indeterminable, not zero.
 /// </param>
 /// <param name="CompositionPreviewNames">Display names for runtime composition (Draw / Live).</param>
 /// <param name="CompositionIneligibleCount">Runtime composition entries that are no longer Active (row chrome only).</param>
@@ -256,10 +256,6 @@ public sealed record StructureReadinessDto(
 /// <param name="AffectationPreviewNames">Display names for Affectation authoring.</param>
 /// <param name="AffectationIneligibleCount">Affectation authoring entries that are no longer Active.</param>
 /// <param name="IsRootComposition">True when the phase has no inbound Qualif/Prog feeds.</param>
-/// <param name="PlacesPerGroup">
-/// Transitional Groups projection: shared capacity when every group has the same value; otherwise <see langword="null"/>.
-/// Independent of Draw <paramref name="NumberOfPots"/>. Removed after the Web SPA reads per-group capacity.
-/// </param>
 /// <param name="GroupCapacities">Per-group declared capacities in group order. Null when the stage has no groups.</param>
 /// <param name="DefaultTieFormat">Stage regulation TieFormat (AddRound copy source); null when unset.</param>
 /// <param name="DrawExecutionBadge">Topology execution badge when DrawRules engaged; null otherwise.</param>
@@ -360,7 +356,6 @@ public sealed record StructureStageHubSummaryDto(
     IReadOnlyList<string>? AffectationPreviewNames = null,
     int AffectationIneligibleCount = 0,
     bool IsRootComposition = true,
-    int? PlacesPerGroup = null,
     IReadOnlyList<int>? GroupCapacities = null,
     StructureTieFormatSummaryDto? DefaultTieFormat = null,
     StructureDrawExecutionBadge? DrawExecutionBadge = null,
@@ -545,8 +540,8 @@ public sealed record StructureMatchProductionDematerializeActionDto(
 /// <param name="CanonicalEntryPairCount">Canonical Cup entry-round pair count; zero when not applicable.</param>
 /// <param name="UndeterminedCanonicalEntryPairCount">Canonical pairs with at least one placement slot empty (aligned with operational « Paires » gauge); zero when not applicable.</param>
 /// <param name="GroupsPlacementFilledCount">Groups: entries assigned across pools; zero when not applicable.</param>
-/// <param name="GroupsPlacementCapacityCount">Groups: groupCount × placesPerGroup; zero when not applicable.</param>
-/// <param name="ProspectiveConfrontationCount">Groups: round-robin pairs if every pool were filled to PlacesPerGroup; zero when not applicable.</param>
+/// <param name="GroupsPlacementCapacityCount">Groups: sum of group capacities; zero when not applicable.</param>
+/// <param name="ProspectiveConfrontationCount">Groups: round-robin pairs if every pool were filled to its declared capacity; zero when not applicable.</param>
 /// <param name="CreatableRoundRemainingMatchSlots">Cup: match slots remaining on the creatable round (legs included).</param>
 /// <param name="CreatableRoundCupTreeRoundNumber">Cup: domain cup-tree round number for the creatable round; null when not applicable.</param>
 public sealed record StructureMaterializeDto(
