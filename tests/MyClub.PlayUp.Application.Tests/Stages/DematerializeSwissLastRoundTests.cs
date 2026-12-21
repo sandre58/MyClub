@@ -27,7 +27,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_last_round_keeps_earlier_rounds_intact()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
         FinishAll(round1);
         Track(round1);
 
@@ -54,7 +54,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_removes_bye_on_last_round()
     {
-        var (competition, stage, round1) = CreateReadyWithRoundOne(participantCount: 3, roundCount: 2);
+        var (competition, stage, round1) = CreateReadyWithRoundOne(3, 2);
         Track(round1);
         stage.Status.Should().Be(StageStatus.Ready);
 
@@ -73,7 +73,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_is_no_op_when_no_round_exists()
     {
-        var (competition, stage) = CreateRunningSwiss(participantCount: 4, roundCount: 2);
+        var (competition, stage) = CreateRunningSwiss(4, 2);
 
         var result = DematerializeSwissLastRound.Execute(
             competition,
@@ -89,7 +89,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Finished_match_on_last_round_blocks_dematerialization()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 2);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         FinishAll(round1);
         Track(round1);
         var round2 = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
@@ -110,7 +110,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Dematerialize_round_one_while_running_names_revert_to_ready()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 2);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         Track(round1);
 
         var act = () => DematerializeSwissLastRound.Execute(
@@ -130,7 +130,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Remove_change_orphan_case_and_recreate_rewrites_the_bye()
     {
-        var (competition, stage, round1) = CreateReadyWithRoundOne(participantCount: 5, roundCount: 2);
+        var (competition, stage, round1) = CreateReadyWithRoundOne(5, 2);
         Track(round1);
         var originalBye = stage.SwissByeHistory.Should().ContainSingle().Subject.EntryId;
         var movedHome = stage.FindSlot("S1")!.EntryId ?? throw new InvalidOperationException("S1 is empty.");
@@ -160,7 +160,7 @@ public sealed class DematerializeSwissLastRoundTests
     [Fact]
     public void Orphan_match_blocks_swiss_dematerialization()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 2);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         Track(round1);
 
         var orphan = Match.Create(
@@ -257,19 +257,11 @@ public sealed class DematerializeSwissLastRoundTests
 
         public List<Match> Removed { get; } = [];
 
-        public void Track(Match match)
-        {
-            ArgumentNullException.ThrowIfNull(match);
-            if (_tracked.All(candidate => !candidate.Id.Equals(match.Id)))
-            {
-                _tracked.Add(match);
-            }
-        }
-
         public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
+        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
@@ -300,14 +292,16 @@ public sealed class DematerializeSwissLastRoundTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>> ListSummaryRowsByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>>
+            ListSummaryRowsByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>> ListAttentionSlicesByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>>
+            ListAttentionSlicesByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<MatchSheetMemberRef>> ListSheetMemberRefsByCompetitionReadOnlyAsync(
@@ -321,6 +315,15 @@ public sealed class DematerializeSwissLastRoundTests
         {
             Removed.Add(match);
             _tracked.RemoveAll(candidate => candidate.Id.Equals(match.Id));
+        }
+
+        public void Track(Match match)
+        {
+            ArgumentNullException.ThrowIfNull(match);
+            if (_tracked.All(candidate => !candidate.Id.Equals(match.Id)))
+            {
+                _tracked.Add(match);
+            }
         }
     }
 }

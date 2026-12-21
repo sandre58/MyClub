@@ -54,23 +54,21 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
         CountFilledSwissCases(stage).Should().Be(expectedFilledSlots);
         matches.Should().HaveCount(expectedMatches);
 
-        if (scenarioId == "swiss-running-r1-unplayed")
+        switch (scenarioId)
         {
-            matches.Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
-        }
-
-        if (scenarioId == "swiss-running-r1-complete")
-        {
-            matches.Should().HaveCount(4);
-            matches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
-            stage.Matchdays.Should().ContainSingle(md => md.Number == 1);
-        }
-
-        if (scenarioId == "swiss-suspended")
-        {
-            stage.Matchdays.Should().HaveCount(2);
-            matches.Count(match => match.Status == MatchStatus.Finished).Should().BeGreaterThan(0);
-            matches.Count(match => match.Status == MatchStatus.Scheduled).Should().BeGreaterThan(0);
+            case "swiss-running-r1-unplayed":
+                matches.Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
+                break;
+            case "swiss-running-r1-complete":
+                matches.Should().HaveCount(4);
+                matches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
+                stage.Matchdays.Should().ContainSingle(md => md.Number == 1);
+                break;
+            case "swiss-suspended":
+                stage.Matchdays.Should().HaveCount(2);
+                matches.Count(match => match.Status == MatchStatus.Finished).Should().BeGreaterThan(0);
+                matches.Count(match => match.Status == MatchStatus.Scheduled).Should().BeGreaterThan(0);
+                break;
         }
     }
 
@@ -107,10 +105,10 @@ public sealed class SwissDevScenariosIntegrationTests(DevelopmentPostgresFixture
         var competition = await competitions.GetByIdForUpdateAsync(summary.Id);
         competition.Should().NotBeNull();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
-            .GetByIdForUpdateAsync(competition!.StageIds[0]);
+            .GetByIdForUpdateAsync(competition.StageIds[0]);
         stage.Should().NotBeNull();
         var matches = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
-            .ListByStageForUpdateAsync(stage!.Id);
+            .ListByStageForUpdateAsync(stage.Id);
         return (competition, stage, matches);
     }
 }

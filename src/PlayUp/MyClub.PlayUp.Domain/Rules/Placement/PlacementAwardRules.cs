@@ -57,15 +57,15 @@ public sealed record PlacementAwardRules
     /// </summary>
     public IReadOnlyList<PlacementAwardPath> Paths => _paths;
 
+    /// <inheritdoc />
+    public bool Equals(PlacementAwardRules? other) =>
+        other is not null && _paths.SequenceEqual(other._paths);
+
     /// <summary>
     /// Returns a deep copy.
     /// </summary>
     public PlacementAwardRules Copy() =>
         new([.. _paths.Select(p => p.Copy())]);
-
-    /// <inheritdoc />
-    public bool Equals(PlacementAwardRules? other) =>
-        other is not null && _paths.SequenceEqual(other._paths);
 
     /// <inheritdoc />
     public override int GetHashCode()

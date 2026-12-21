@@ -4,19 +4,11 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application.Abstractions;
-using MyClub.PlayUp.Application.Competitions;
-using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
-using MyClub.PlayUp.Application.Stages.ApplyStageTieFormatEdits;
 using MyClub.PlayUp.Application.Stages.CascadeReplace;
 using MyClub.PlayUp.Application.Stages.ReleaseResolution;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Scheduling;
-using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Pipeline;
 
@@ -69,7 +61,7 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Confirms a cascade replacement when <paramref name="versionToken"/> still matches, then saves once.
+    /// Confirms a cascade replacement when <paramref name="versionToken" /> still matches, then saves once.
     /// </summary>
     public async Task<CascadeReplaceResult> ConfirmCascadeReplaceAsync(
         StageId stageId,
@@ -131,7 +123,7 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Confirms a resolution release when <paramref name="versionToken"/> still matches, then saves once.
+    /// Confirms a resolution release when <paramref name="versionToken" /> still matches, then saves once.
     /// </summary>
     public async Task<ResolutionReleaseResult> ConfirmResolutionReleaseAsync(
         StageId stageId,
@@ -180,7 +172,7 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Previews a grouped release of definitive places fed by <paramref name="sourceId"/> without persisting it.
+    /// Previews a grouped release of definitive places fed by <paramref name="sourceId" /> without persisting it.
     /// </summary>
     public async Task<DefinitiveResolutionReleaseResult> PreviewDefinitiveResolutionReleaseAsync(
         StageId sourceId,

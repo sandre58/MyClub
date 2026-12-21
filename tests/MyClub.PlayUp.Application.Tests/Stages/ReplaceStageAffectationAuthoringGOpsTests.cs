@@ -29,7 +29,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         var competition = CreateCompetition.Execute("G-OPS-aff-allow", _clock);
         var stage = AddCompetitionStage.Execute(
             competition,
-            StructureIntent.Championship(stageName: "Phase"),
+            StructureIntent.Championship("Phase"),
             _clock);
         var e1 = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "B", _clock).Id;
@@ -51,7 +51,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("QF", tieFormat: null, _clock);
+        var round = stage.AddRound("QF", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");

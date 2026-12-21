@@ -58,13 +58,10 @@ internal static class CupEntryRoundResolvedTeamGauge
         var cupSlots = schematic.Cases
             .Where(place => place.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot)
             .ToList();
-        if (cupSlots.Count == 0)
-        {
-            return stage.PlaceableSlotKeys.Count(slotKey => stage.FindSlot(slotKey)?.EntryId is not null);
-        }
-
-        return cupSlots.Count(place =>
-            place.Placeable != false && IsCupSlotTeamResolved(stage, place));
+        return cupSlots.Count == 0
+            ? stage.PlaceableSlotKeys.Count(slotKey => stage.FindSlot(slotKey)?.EntryId is not null)
+            : cupSlots.Count(place =>
+                place.Placeable != false && IsCupSlotTeamResolved(stage, place));
     }
 
     private static bool IsCupSlotTeamResolved(Stage stage, SchematicCaseDto place)
@@ -80,7 +77,8 @@ internal static class CupEntryRoundResolvedTeamGauge
         }
 
         var slotKey = place.FormPosition.SlotKey;
-        return (!string.IsNullOrEmpty(slotKey) && stage.FindSlot(slotKey)?.EntryId is not null) || (place.FeedOrigin is { Kind: FeedKind.Direct, ConfiguredEntryId: { } directId }
+        return (!string.IsNullOrEmpty(slotKey) && stage.FindSlot(slotKey)?.EntryId is not null) || (place.FeedOrigin is
+                { Kind: FeedKind.Direct, ConfiguredEntryId: { } directId }
             && directId != Guid.Empty);
     }
 

@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class SwissRoundOperationLifecycle
 {
     internal static bool AllowsDematerializeLastRound(Competition competition, Stage stage) =>
-        TryGetGenerateOrDematerializeBlocker(competition, stage, nextRoundIndex: null) is null
+        TryGetGenerateOrDematerializeBlocker(competition, stage, null) is null
         && stage.Status is StageStatus.Ready or StageStatus.Running;
 
     internal static string? TryGetGenerateBlocker(Competition competition, Stage stage, int nextRoundIndex) =>
@@ -25,25 +25,17 @@ internal static class SwissRoundOperationLifecycle
     private static string? TryGetGenerateOrDematerializeBlocker(
         Competition competition,
         Stage stage,
-        int? nextRoundIndex)
-    {
-        if (competition.Status is CompetitionStatus.Suspended
-            or CompetitionStatus.Completed
-            or CompetitionStatus.Archived)
-        {
-            return SwissGenerateNextRoundBlockers.CompetitionLifecycleBlocked;
-        }
-
-        return stage.Status switch
-        {
-            StageStatus.Draft => SwissGenerateNextRoundBlockers.StageNotRunning,
-            StageStatus.Suspended => SwissGenerateNextRoundBlockers.StageSuspended,
-            StageStatus.Completed => SwissGenerateNextRoundBlockers.StageNotRunning,
-            StageStatus.Ready when nextRoundIndex is int round && round > 1 =>
-                SwissGenerateNextRoundBlockers.StartPhaseForNextRound,
-            StageStatus.Ready => null,
-            StageStatus.Running => null,
-            _ => SwissGenerateNextRoundBlockers.StageNotRunning
-        };
-    }
+        int? nextRoundIndex) =>
+        competition.Status is CompetitionStatus.Suspended or CompetitionStatus.Completed or CompetitionStatus.Archived
+            ? SwissGenerateNextRoundBlockers.CompetitionLifecycleBlocked
+            : stage.Status switch
+            {
+                StageStatus.Draft => SwissGenerateNextRoundBlockers.StageNotRunning,
+                StageStatus.Suspended => SwissGenerateNextRoundBlockers.StageSuspended,
+                StageStatus.Completed => SwissGenerateNextRoundBlockers.StageNotRunning,
+                StageStatus.Ready when nextRoundIndex is > 1 => SwissGenerateNextRoundBlockers
+                    .StartPhaseForNextRound,
+                StageStatus.Ready => null, StageStatus.Running => null,
+                _ => SwissGenerateNextRoundBlockers.StageNotRunning
+            };
 }

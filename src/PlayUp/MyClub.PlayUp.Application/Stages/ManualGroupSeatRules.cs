@@ -101,7 +101,7 @@ internal static class ManualGroupSeatRules
 
         var pending = unresolvedPendingFeeds
             ?? GroupPendingFeeds.CountUnresolved(stage, competitionStages, group.Id);
-        return IsReserved(stage, group, pending, projectedMemberCount)
+        return IsReserved(group, pending, projectedMemberCount)
             ? ApplicationErrorCodes.GroupSeatReservedByInboundFeed
             : null;
     }
@@ -268,7 +268,7 @@ internal static class ManualGroupSeatRules
             && draw.Status != DrawStatus.Cancelled
             && !DrawAppliedState.IsApplied(draw, stage));
 
-    private static bool IsReserved(Stage stage, Group group, int pending, int? projectedMemberCount = null)
+    private static bool IsReserved(Group group, int pending, int? projectedMemberCount = null)
     {
         if (group.Capacity < 1 || pending <= 0)
         {

@@ -40,18 +40,12 @@ public sealed class TypedIdTests
         // Arrange
         var factories = new (Func<Guid, object> Factory, string Name)[]
         {
-            (v => new CompetitionId(v), nameof(CompetitionId)),
-            (v => new StageId(v), nameof(StageId)),
-            (v => new MatchId(v), nameof(MatchId)),
-            (v => new EntryId(v), nameof(EntryId)),
-            (v => new DrawId(v), nameof(DrawId)),
-            (v => new PenaltyId(v), nameof(PenaltyId)),
-            (v => new GroupId(v), nameof(GroupId)),
-            (v => new RoundId(v), nameof(RoundId)),
-            (v => new FixtureId(v), nameof(FixtureId)),
-            (v => new MatchdayId(v), nameof(MatchdayId)),
-            (v => new TeamId(v), nameof(TeamId)),
-            (v => new MemberId(v), nameof(MemberId))
+            (v => new CompetitionId(v), nameof(CompetitionId)), (v => new StageId(v), nameof(StageId)),
+            (v => new MatchId(v), nameof(MatchId)), (v => new EntryId(v), nameof(EntryId)),
+            (v => new DrawId(v), nameof(DrawId)), (v => new PenaltyId(v), nameof(PenaltyId)),
+            (v => new GroupId(v), nameof(GroupId)), (v => new RoundId(v), nameof(RoundId)),
+            (v => new FixtureId(v), nameof(FixtureId)), (v => new MatchdayId(v), nameof(MatchdayId)),
+            (v => new TeamId(v), nameof(TeamId)), (v => new MemberId(v), nameof(MemberId))
         };
 
         // Act / Assert
@@ -69,18 +63,9 @@ public sealed class TypedIdTests
         // Arrange
         var factories = new Func<object>[]
         {
-            () => CompetitionId.New(),
-            () => StageId.New(),
-            () => MatchId.New(),
-            () => EntryId.New(),
-            () => DrawId.New(),
-            () => PenaltyId.New(),
-            () => GroupId.New(),
-            () => RoundId.New(),
-            () => FixtureId.New(),
-            () => MatchdayId.New(),
-            () => TeamId.New(),
-            () => MemberId.New()
+            () => CompetitionId.New(), () => StageId.New(), () => MatchId.New(), () => EntryId.New(),
+            () => DrawId.New(), () => PenaltyId.New(), () => GroupId.New(), () => RoundId.New(),
+            () => FixtureId.New(), () => MatchdayId.New(), () => TeamId.New(), () => MemberId.New()
         };
 
         // Act / Assert

@@ -14,8 +14,8 @@ namespace MyClub.PlayUp.Domain.Tests.Stages.Feed;
 
 public sealed class SlotFeedResolverTests
 {
-    private readonly StageId _target = StageId.New();
     private readonly StageId _source = StageId.New();
+    private readonly StageId _target = StageId.New();
 
     [Fact]
     public void Direct_assignment_resolves_unique_direct()
@@ -23,7 +23,7 @@ public sealed class SlotFeedResolverTests
         var entryId = EntryId.New();
         var snapshot = Snapshot(
             ["SF1-A"],
-            directs: [new DirectFeedSource("SF1-A", entryId)]);
+            [new DirectFeedSource("SF1-A", entryId)]);
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
@@ -51,8 +51,7 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            directs: [new DirectFeedSource("SF1-A", EntryId.New())],
-            progressions:
+            [new DirectFeedSource("SF1-A", EntryId.New())],
             [
                 new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "SF1-A")
             ]);
@@ -134,7 +133,7 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            directs: [new DirectFeedSource("SF1-A", EntryId.New())],
+            [new DirectFeedSource("SF1-A", EntryId.New())],
             draws: [new DrawFeedSource("SF1-A", DrawId.New())]);
 
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.MultipleFeeds);

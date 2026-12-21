@@ -134,7 +134,7 @@ internal static class InboundQualificationSeatProjection
         if (path.Source.Scope == RankingScope.AcrossGroups)
         {
             var position = path.Source.AcrossGroupsPosition
-                ?? throw new InvalidOperationException("AcrossGroups position missing.");
+                           ?? throw new InvalidOperationException("AcrossGroups position missing.");
             return CrossGroupStandingAssembler.BuildFromAttentionSlices(
                 sourceStage.Groups,
                 groupStandings,

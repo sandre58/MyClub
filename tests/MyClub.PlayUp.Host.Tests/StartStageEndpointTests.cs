@@ -170,15 +170,15 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
         }
 
         var pair = stage.BracketPairs[0];
-        var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
+        var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var away = stage.FindSlot(pair.SlotBKey)!.EntryId!.Value;
-        var match = MyClub.PlayUp.Domain.Matches.Match.Create(
+        var match = Domain.Matches.Match.Create(
             situation.Competition.Id,
             stage.Id,
             null,
             away,
             _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
         situation.TrackMatch(match);
         situation.PreparePrimaryStage();
 

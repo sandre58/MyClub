@@ -10,7 +10,6 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Runtime;
-using MyClub.PlayUp.Development.Templates;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
@@ -99,12 +98,12 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         foreach (var id in progressiveIds)
         {
-            catalog.Get(id).AcceptsProgress.Should().BeTrue(because: id);
+            catalog.Get(id).AcceptsProgress.Should().BeTrue(id);
         }
 
         foreach (var scenario in catalog.All.Where(s => !progressiveIds.Contains(s.Id, StringComparer.Ordinal)))
         {
-            scenario.AcceptsProgress.Should().BeFalse(because: scenario.Id);
+            scenario.AcceptsProgress.Should().BeFalse(scenario.Id);
         }
 
         catalog.Get("random").Category.Should().Be(ScenarioCategory.Random);
@@ -128,9 +127,9 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         list.Should().HaveCount(3);
         list.Should().OnlyContain(c => c.Status == CompetitionStatus.Draft);
 
-        await assertCompositionAsync("tirage en attente", expectedComposition: 0, expectDrawRules: true);
-        await assertCompositionAsync("composition partielle", expectedComposition: 10, expectDrawRules: false);
-        await assertCompositionAsync("composition complète", expectedComposition: 16, expectDrawRules: true);
+        await assertCompositionAsync("tirage en attente", 0, true);
+        await assertCompositionAsync("composition partielle", 10, false);
+        await assertCompositionAsync("composition complète", 16, true);
         return;
 
         async Task assertCompositionAsync(string nameFragment, int expectedComposition, bool expectDrawRules)
@@ -169,7 +168,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         {
             var competition = await competitions.GetByIdForUpdateAsync(summary.Id);
             competition.Should().NotBeNull();
-            competition.StageIds.Should().HaveCountGreaterThanOrEqualTo(2, because: competition.Name.Value);
+            competition.StageIds.Should().HaveCountGreaterThanOrEqualTo(2, competition.Name.Value);
         }
     }
 
@@ -203,7 +202,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
     public async Task Groups_prepared_running_finished_progressAsync()
     {
         await fixture.ResetAndRunAsync([SeedSpec.Parse("groups:prepared")]);
-        await AssertMatchSplitAsync(finished: 0, requireScheduled: true);
+        await AssertMatchSplitAsync(0, true);
 
         await fixture.ResetAndRunAsync([SeedSpec.Parse("groups:running")]);
         await AssertPartialAsync();
@@ -429,8 +428,10 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var koSummary = list.Single(c => c.Name.Value.Contains("KO 8", StringComparison.Ordinal));
         koSummary.Status.Should().Be(CompetitionStatus.Running);
         var koStructure = await executor.GetStructureViewAsync(koSummary.Id);
-        var groupsHub = koStructure.Stages.Single(stage => stage.Name.Contains("groupes", StringComparison.OrdinalIgnoreCase));
-        var knockoutHub = koStructure.Stages.Single(stage => stage.Name.Contains("élimination", StringComparison.OrdinalIgnoreCase));
+        var groupsHub =
+            koStructure.Stages.Single(stage => stage.Name.Contains("groupes", StringComparison.OrdinalIgnoreCase));
+        var knockoutHub = koStructure.Stages.Single(stage =>
+            stage.Name.Contains("élimination", StringComparison.OrdinalIgnoreCase));
         groupsHub.GroupCapacities.Should().Equal(4, 4, 5);
         groupsHub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         groupsHub.Status.Should().Be(StageStatus.Running);
@@ -714,10 +715,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [champ.Id] = matchRows
-            });
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [champ.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
         hub.MatchCount.Should().Be(6);
         hub.MatchdayCount.Should().BeGreaterThan(0);
@@ -1200,7 +1198,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             EntryIds = competition.Entries.Select(e => e.Id.Value).Order().ToArray(),
             Names = competition.Entries.Select(e => e.DisplayName).Order().ToArray(),
             Matches = matches
-                .Select(m => $"{names[m.HomeEntryId!.Value]}-{names[m.AwayEntryId!.Value]}:{m.Status}:{m.Result?.Score.HomeGoals}-{m.Result?.Score.AwayGoals}")
+                .Select(m =>
+                    $"{names[m.HomeEntryId!.Value]}-{names[m.AwayEntryId!.Value]}:{m.Status}:{m.Result?.Score.HomeGoals}-{m.Result?.Score.AwayGoals}")
                 .Order(StringComparer.Ordinal)
                 .ToArray()
         };

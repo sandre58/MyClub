@@ -25,15 +25,8 @@ internal static class ChampionshipSwissPhasePlaces
     internal static int? ResolvePlacesN(
         Competition competition,
         Stage stage,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        if (stage.IsSwiss)
-        {
-            return stage.SwissSettings?.TeamCount;
-        }
-
-        return ResolveLegacyPlacesN(competition, stage, competitionStages);
-    }
+        IReadOnlyList<Stage> competitionStages) =>
+        stage.IsSwiss ? stage.SwissSettings?.TeamCount : ResolveLegacyPlacesN(competition, stage, competitionStages);
 
     /// <summary>
     /// Places N from occupying entries, used by Swiss reprise for phases that have no stored team count yet.
@@ -75,20 +68,8 @@ internal static class ChampionshipSwissPhasePlaces
     internal static int? ResolvePlacesN(
         int occupyingEntryCount,
         bool isRootComposition,
-        int expectedOccupancy)
-    {
-        if (occupyingEntryCount == 0)
-        {
-            return null;
-        }
-
-        if (isRootComposition)
-        {
-            return occupyingEntryCount;
-        }
-
-        return expectedOccupancy > 0 ? expectedOccupancy : null;
-    }
+        int expectedOccupancy) =>
+        occupyingEntryCount == 0 ? null : isRootComposition ? occupyingEntryCount : expectedOccupancy > 0 ? expectedOccupancy : null;
 
     /// <summary>
     /// Active entries in phase composition (Materialize / Start / Swiss rounds).

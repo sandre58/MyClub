@@ -8,7 +8,8 @@ namespace MyClub.PlayUp.Domain.Common;
 
 /// <summary>
 /// Base type for domain events (in-memory observation for tests/audit — not runtime integration).
-/// Callers must supply <see cref="OccurredOn"/> via <see cref="IClock"/> or an explicit timestamp — never <c>DateTime.UtcNow</c>.
+/// Callers must supply <see cref="OccurredOn"/> via <see cref="IClock"/> or an explicit timestamp — never
+/// <c>DateTime.UtcNow</c>.
 /// </summary>
 /// <remarks>
 /// Not persisted. Not dispatched by Application or Host.

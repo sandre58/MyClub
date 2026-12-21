@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +15,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
@@ -42,7 +40,7 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         previewResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var preview = await previewResponse.Content.ReadFromJsonAsync<SwissNextRoundPreviewDto>(HostJson.Options);
         preview.Should().NotBeNull();
-        preview!.Ready.Should().BeFalse();
+        preview.Ready.Should().BeFalse();
         preview.Pairs.Should().BeEmpty();
         preview.PreviewFingerprint.Should().BeNull();
         preview.BlockerCodes.Should().Contain(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
@@ -184,21 +182,6 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         }
 
         stage.Start(_clock, []);
-        await unitOfWork.SaveChangesAsync();
-    }
-
-    private async Task FinishRoundOneAsync(PlayUpWebApplicationFactory factory, StageId stageId)
-    {
-        using var scope = factory.Services.CreateScope();
-        var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
-        var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-        var loaded = await matches.ListByStageForUpdateAsync(stageId);
-        foreach (var match in loaded)
-        {
-            match.Start(_clock);
-            match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        }
-
         await unitOfWork.SaveChangesAsync();
     }
 

@@ -45,7 +45,7 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
             HostJson.Options);
         shrink.EnsureSuccessStatusCode();
 
-        using var response = await client.PostAsync(MaterializeUri(seed.StageId), content: null);
+        using var response = await client.PostAsync(MaterializeUri(seed.StageId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);

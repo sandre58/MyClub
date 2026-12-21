@@ -91,7 +91,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
                 CompetitionOrderedWriterConcurrencySupport.AssertNoUnhandledPostgresContention(dematerializeResponse);
 
                 generateResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(generateResponse))
+                (await HostProblemDetails.ReadCodeAsync(generateResponse))
                     .Should()
                     .Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
 
@@ -127,7 +127,7 @@ public sealed class GenerateNextRoundApplyScheduleConcurrencyEndpointTests(HostP
 
                 dematerializeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
                 applyResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
-                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(applyResponse))
+                (await HostProblemDetails.ReadCodeAsync(applyResponse))
                     .Should()
                     .Be(StageErrorCodes.MatchPlacementInvalid);
             }

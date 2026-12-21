@@ -23,10 +23,10 @@ namespace MyClub.PlayUp.Development.Tests.Diagnostics;
 /// <remarks>Seeds of one fixture run one at a time, so one clock for "previous statement ended" is enough.</remarks>
 internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
 {
-    private readonly Dictionary<string, ShapeStats> _shapes = new(StringComparer.Ordinal);
     private readonly ConditionalWeakTable<DbCommand, Running> _running = [];
-    private bool _recording;
+    private readonly Dictionary<string, ShapeStats> _shapes = new(StringComparer.Ordinal);
     private long _lastEnd;
+    private bool _recording;
 
     public void Start()
     {
@@ -45,20 +45,29 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
             _recording = false;
             var stats = _shapes.Values;
             var report = new StringBuilder();
-            TimeSpan Total(Func<ShapeStats, TimeSpan> part) => stats.Aggregate(TimeSpan.Zero, (total, shape) => total + part(shape));
             var commands = stats.Sum(shape => shape.Count);
             var rows = stats.Sum(shape => shape.Rows);
-            var execute = Seconds(Total(shape => shape.Execute));
-            var read = Seconds(Total(shape => shape.Read));
-            var before = Seconds(Total(shape => shape.Before));
-            report.AppendLine(CultureInfo.InvariantCulture, $"{seed}: {elapsed.TotalSeconds:F1} s, {commands} SQL commands, executing {execute} s, reading {rows} rows {read} s, application before statements {before} s");
-            Append(report, "  costliest reads (execute + read):", _shapes.OrderByDescending(pair => pair.Value.Execute + pair.Value.Read));
+            var execute = Seconds(total(shape => shape.Execute));
+            var read = Seconds(total(shape => shape.Read));
+            var before = Seconds(total(shape => shape.Before));
+            report.AppendLine(CultureInfo.InvariantCulture,
+                $"{seed}: {elapsed.TotalSeconds:F1} s, {commands} SQL commands, executing {execute} s, reading {rows} rows {read} s, application before statements {before} s");
+            Append(
+                report,
+                "  costliest reads (execute + read):",
+                _shapes.OrderByDescending(pair => pair.Value.Execute + pair.Value.Read));
             Append(report, "  most application time before:", _shapes.OrderByDescending(pair => pair.Value.Before));
             return report.ToString();
+
+            TimeSpan total(Func<ShapeStats, TimeSpan> part) =>
+                stats.Aggregate(TimeSpan.Zero, (span, shape) => span + part(shape));
         }
     }
 
-    public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result)
+    public override InterceptionResult<DbDataReader> ReaderExecuting(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<DbDataReader> result)
     {
         Begin(command);
         return base.ReaderExecuting(command, eventData, result);
@@ -74,9 +83,12 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
         return base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
     }
 
-    public override DbDataReader ReaderExecuted(DbCommand command, CommandExecutedEventData eventData, DbDataReader result)
+    public override DbDataReader ReaderExecuted(
+        DbCommand command,
+        CommandExecutedEventData eventData,
+        DbDataReader result)
     {
-        Executed(command, endsStatement: false);
+        Executed(command, false);
         return base.ReaderExecuted(command, eventData, result);
     }
 
@@ -86,28 +98,33 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
         DbDataReader result,
         CancellationToken cancellationToken = default)
     {
-        Executed(command, endsStatement: false);
+        Executed(command, false);
         return base.ReaderExecutedAsync(command, eventData, result, cancellationToken);
     }
 
-    public override InterceptionResult DataReaderDisposing(DbCommand command, DataReaderDisposingEventData eventData, InterceptionResult result)
+    public override InterceptionResult DataReaderDisposing(
+        DbCommand command,
+        DataReaderDisposingEventData eventData,
+        InterceptionResult result)
     {
         lock (_shapes)
         {
-            if (_recording && _running.TryGetValue(command, out var running) && running.Executed is { } executed)
-            {
-                var now = Stopwatch.GetTimestamp();
-                running.Stats.Read += Stopwatch.GetElapsedTime(executed, now);
-                running.Stats.Rows += eventData.ReadCount;
-                _running.Remove(command);
-                _lastEnd = now;
-            }
+            if (!_recording || !_running.TryGetValue(command, out var running) || running.Executed is not { } executed)
+                return base.DataReaderDisposing(command, eventData, result);
+            var now = Stopwatch.GetTimestamp();
+            running.Stats.Read += Stopwatch.GetElapsedTime(executed, now);
+            running.Stats.Rows += eventData.ReadCount;
+            _running.Remove(command);
+            _lastEnd = now;
         }
 
         return base.DataReaderDisposing(command, eventData, result);
     }
 
-    public override InterceptionResult<int> NonQueryExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<int> result)
+    public override InterceptionResult<int> NonQueryExecuting(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<int> result)
     {
         Begin(command);
         return base.NonQueryExecuting(command, eventData, result);
@@ -125,7 +142,7 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
 
     public override int NonQueryExecuted(DbCommand command, CommandExecutedEventData eventData, int result)
     {
-        Executed(command, endsStatement: true);
+        Executed(command, true);
         return base.NonQueryExecuted(command, eventData, result);
     }
 
@@ -135,11 +152,14 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
         int result,
         CancellationToken cancellationToken = default)
     {
-        Executed(command, endsStatement: true);
+        Executed(command, true);
         return base.NonQueryExecutedAsync(command, eventData, result, cancellationToken);
     }
 
-    public override InterceptionResult<object> ScalarExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<object> result)
+    public override InterceptionResult<object> ScalarExecuting(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<object> result)
     {
         Begin(command);
         return base.ScalarExecuting(command, eventData, result);
@@ -157,7 +177,7 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
 
     public override object? ScalarExecuted(DbCommand command, CommandExecutedEventData eventData, object? result)
     {
-        Executed(command, endsStatement: true);
+        Executed(command, true);
         return base.ScalarExecuted(command, eventData, result);
     }
 
@@ -167,7 +187,7 @@ internal sealed partial class SeedSqlProfiler : DbCommandInterceptor
         object? result,
         CancellationToken cancellationToken = default)
     {
-        Executed(command, endsStatement: true);
+        Executed(command, true);
         return base.ScalarExecutedAsync(command, eventData, result, cancellationToken);
     }
 

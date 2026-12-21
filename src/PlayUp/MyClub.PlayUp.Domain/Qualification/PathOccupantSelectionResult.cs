@@ -12,7 +12,10 @@ namespace MyClub.PlayUp.Domain.Qualification;
 /// <summary>
 /// Why a pure selection did not resolve to one entry.
 /// </summary>
-[SuppressMessage("Design", "CA1008:Enums should have zero value", Justification = "Explicit indeterminacy reasons without an unknown sentinel.")]
+[SuppressMessage(
+    "Design",
+    "CA1008:Enums should have zero value",
+    Justification = "Explicit indeterminacy reasons without an unknown sentinel.")]
 public enum PathOccupantIndeterminacyReason
 {
     /// <summary>The standing designated no entry.</summary>
@@ -28,7 +31,10 @@ public enum PathOccupantIndeterminacyReason
 /// <summary>
 /// Outcome status for a pure path occupant selection.
 /// </summary>
-[SuppressMessage("Design", "CA1008:Enums should have zero value", Justification = "Explicit selection outcomes without unknown sentinel.")]
+[SuppressMessage(
+    "Design",
+    "CA1008:Enums should have zero value",
+    Justification = "Explicit selection outcomes without unknown sentinel.")]
 public enum PathOccupantSelectionStatus
 {
     /// <summary>

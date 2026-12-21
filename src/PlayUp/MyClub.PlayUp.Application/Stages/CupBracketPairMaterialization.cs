@@ -17,10 +17,6 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class CupBracketPairMaterialization
 {
-    internal readonly record struct ResolutionContext(
-        IReadOnlyList<Stage> CompetitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage);
-
     internal static EntryId? ResolveSlotEntry(
         Stage stage,
         string slotKey,
@@ -97,15 +93,15 @@ internal static class CupBracketPairMaterialization
         ResolutionContext? context = null,
         Competition? competition = null,
         bool phaseMutable = true) =>
-        competition is not null && competitionStages is not null
+        competition is not null
             ? CupPairEvaluation.Evaluate(
-                new CupPairEvaluationInput(
-                    competition,
-                    stage,
-                    pair,
-                    competitionStages,
-                    context?.MatchSummariesByStage,
-                    phaseMutable)).EligibleForMaterialize
+                  new CupPairEvaluationInput(
+                      competition,
+                      stage,
+                      pair,
+                      competitionStages,
+                      context?.MatchSummariesByStage,
+                      phaseMutable)).EligibleForMaterialize
               && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, context)
             : IsPairPersistedDistinct(stage, pair)
               && !IsConfrontationMaterialized(stage, pair, context)
@@ -115,13 +111,13 @@ internal static class CupBracketPairMaterialization
     {
         var slotA = stage.FindSlot(pair.SlotAKey);
         var slotB = stage.FindSlot(pair.SlotBKey);
-        if (slotA is null || slotB is null)
-        {
-            return false;
-        }
-
-        return slotA.EntryId is not { } home
-               || slotB.EntryId is not { } away
-               || !home.Equals(away);
+        return slotA is not null && slotB is not null
+            && (slotA.EntryId is not { } home
+              || slotB.EntryId is not { } away
+              || !home.Equals(away));
     }
+
+    internal readonly record struct ResolutionContext(
+        IReadOnlyList<Stage> CompetitionStages,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage);
 }

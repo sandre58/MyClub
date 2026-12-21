@@ -22,7 +22,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class InsertCompetitionStage
 {
     /// <summary>
-    /// Creates a Draft stage and places it before or after <paramref name="anchorStageId"/>.
+    /// Creates a Draft stage and places it before or after <paramref name="anchorStageId" />.
     /// </summary>
     /// <param name="competition">Owning competition.</param>
     /// <param name="intent">Validated format intent (name + kind + skeleton params).</param>

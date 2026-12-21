@@ -29,7 +29,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -65,7 +65,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -74,7 +74,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var target = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -100,7 +100,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);
@@ -109,7 +109,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var target = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -146,15 +146,15 @@ public sealed class StructureViewAssemblerIssuesTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
-        var round = stage.AddRound("QF", tieFormat: null, _clock);
+        var round = stage.AddRound("QF", null, _clock);
         stage.AddFixture(round.Id, _clock);
         var downstream = Stage.Create(
             competition.Id,
             new StageName("SF"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(downstream.Id, _clock);
         downstream.AddRound("SF", _clock);
@@ -193,7 +193,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var target = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(target.Id, _clock);
         target.AddRound("QF", _clock);
@@ -214,12 +214,12 @@ public sealed class StructureViewAssemblerIssuesTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Demi-finales"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         var destination = Stage.Create(
             competition.Id,
             new StageName("Finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(destination.Id, _clock);
@@ -275,6 +275,7 @@ public sealed class StructureViewAssemblerIssuesTests
         var pathListHub = StructureViewAssembler.Assemble(competition, [source, destination])
             .Stages.Single(stage => stage.StageId == source.Id.Value);
         pathListHub.StructureIssues.Should().NotContain(StructureViewAssembler.IssueDuplicateProgressionRoundOutcome);
-        pathListHub.PresentedIssueCodes.Should().NotContain(StructureViewAssembler.IssueDuplicateProgressionRoundOutcome);
+        pathListHub.PresentedIssueCodes.Should()
+            .NotContain(StructureViewAssembler.IssueDuplicateProgressionRoundOutcome);
     }
 }

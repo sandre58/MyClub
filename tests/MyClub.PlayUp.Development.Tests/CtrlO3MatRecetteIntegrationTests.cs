@@ -19,7 +19,8 @@ using Xunit;
 namespace MyClub.PlayUp.Development.Tests;
 
 /// <summary>
-/// Read-model gate for suspended-phase production UI (docs/design/structure-lifecycle/ctrl-o3-mat-devrunner-recette.md).
+/// Read-model gate for suspended-phase production UI
+/// (docs/design/structure-lifecycle/ctrl-o3-mat-devrunner-recette.md).
 /// </summary>
 [Collection("DevelopmentPostgres")]
 [Trait("Category", "Integration")]
@@ -135,7 +136,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         EntryRoundMatchesMissingParticipants(stage, stageMatches).Should().BeEmpty();
     }
 
-    private static bool IsCupPhase(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
+    private static bool IsCupPhase(Stage stage) => stage is { IsSwiss: false, Rounds.Count: > 0 };
 
     private static int CountFilledEntrySlots(Stage stage) =>
         EntryRoundSlotKeys(stage).Count(key => stage.FindSlot(key)!.EntryId != null);
@@ -143,7 +144,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     private static IEnumerable<string> EntryRoundSlotKeys(Stage stage)
     {
         var pairs = stage.CupShape is not null
-            ? stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
+            ? stage.BracketPairs.Where(pair => pair is { RoundNumber: 1, IsThirdPlace: false })
             : stage.BracketPairs;
         foreach (var pair in pairs)
         {
@@ -158,9 +159,8 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     {
         var fixtures = stage.Rounds
             .SelectMany(round => round.Fixtures)
-            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey))
-            .Where(fixture => stage.BracketPairs.Any(pair =>
-                pair.PairKey == fixture.BracketPairKey && pair.RoundNumber == 1 && !pair.IsThirdPlace))
+            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey) && stage.BracketPairs.Any(pair =>
+                pair.PairKey == fixture.BracketPairKey && pair is { RoundNumber: 1, IsThirdPlace: false }))
             .ToArray();
         if (fixtures.Length == 0 && IsCupPhase(stage))
         {
@@ -206,8 +206,9 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         return hub;
     }
 
-    private async Task<(Competition Competition, StructureStageHubSummaryDto Hub)> LoadPrimaryStageHubWithCompetitionAsync(
-        string namePrefix)
+    private async Task<(Competition Competition, StructureStageHubSummaryDto Hub)>
+        LoadPrimaryStageHubWithCompetitionAsync(
+            string namePrefix)
     {
         await fixture.ResetAndRunAsync([SeedSpec.Parse("ctrl-o3-mat-recette")]);
 
@@ -229,10 +230,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [stage.Id] = matchRows
-            });
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         return (competition, hub);
     }
@@ -263,10 +261,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [stage.Id] = matchRows
-            });
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         return (competition, hub, stage, stageMatches);
     }
@@ -294,10 +289,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [champ.Id] = matchRows
-            });
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [champ.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
         return (competition, hub);
     }

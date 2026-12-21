@@ -131,7 +131,7 @@ public static class PrepareStage
     /// </summary>
     private static void EnsureSwissInboundVolume(Stage target, IReadOnlyList<Stage> competitionStages)
     {
-        if (target.SwissSettings?.TeamCount is not int teamCount)
+        if (target.SwissSettings?.TeamCount is not { } teamCount)
         {
             return;
         }
@@ -303,9 +303,9 @@ public static class PrepareStage
         }
 
         var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(destinationStageId))
-            ?? throw new ApplicationFailureException(
-                $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
-                ApplicationErrorCodes.StageNotInCompetition);
+                          ?? throw new ApplicationFailureException(
+                              $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
+                              ApplicationErrorCodes.StageNotInCompetition);
 
         if (IsFormPlacementEligible(destination))
         {
@@ -334,9 +334,9 @@ public static class PrepareStage
         }
 
         var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(destinationStageId))
-            ?? throw new ApplicationFailureException(
-                $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
-                ApplicationErrorCodes.StageNotInCompetition);
+                          ?? throw new ApplicationFailureException(
+                              $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
+                              ApplicationErrorCodes.StageNotInCompetition);
 
         if (destination.FindSlot(slotKey) is not null)
         {
@@ -361,9 +361,9 @@ public static class PrepareStage
         }
 
         var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(destinationStageId))
-            ?? throw new ApplicationFailureException(
-                $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
-                ApplicationErrorCodes.StageNotInCompetition);
+                          ?? throw new ApplicationFailureException(
+                              $"{mechanism} destination stage '{destinationStageId}' is not part of the competition stages list.",
+                              ApplicationErrorCodes.StageNotInCompetition);
 
         if (destination.FindGroup(groupId) is not null)
         {

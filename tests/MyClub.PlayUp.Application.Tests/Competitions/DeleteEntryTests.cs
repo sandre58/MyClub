@@ -126,7 +126,7 @@ public sealed class DeleteEntryTests
     [Fact]
     public void DeleteEntry_of_a_team_composed_in_a_ready_swiss_is_refused_before_any_write()
     {
-        var (competition, stage, matches) = CreateReadySwiss(teamCount: 4);
+        var (competition, stage, matches) = CreateReadySwiss(4);
         var home = matches[0].HomeEntryId!.Value;
         var slotOccupant = stage.Slots.Single(slot => slot.EntryId is { } id && id.Equals(home)).EntryId;
         var entryCount = competition.Entries.Count;
@@ -152,7 +152,7 @@ public sealed class DeleteEntryTests
     [Fact]
     public void DeleteEntry_of_the_swiss_bye_in_a_ready_phase_changes_nothing()
     {
-        var (competition, stage, matches) = CreateReadySwiss(teamCount: 7);
+        var (competition, stage, matches) = CreateReadySwiss(7);
         var bye = stage.SwissByeHistory.Should().ContainSingle().Subject;
         bye.RoundIndex.Should().Be(1);
         var entryCount = competition.Entries.Count;
@@ -212,7 +212,8 @@ public sealed class DeleteEntryTests
         public Task<Match?> GetByIdForUpdateAsync(MatchId id, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id, CancellationToken cancellationToken = default) =>
+        public Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(MatchId id,
+            CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<Match>> GetByIdsForUpdateAsync(
@@ -243,14 +244,16 @@ public sealed class DeleteEntryTests
             CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>> ListSummaryRowsByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>>
+            ListSummaryRowsByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>> ListAttentionSlicesByStageIdsReadOnlyAsync(
-            IReadOnlyList<StageId> stageIds,
-            CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>>>
+            ListAttentionSlicesByStageIdsReadOnlyAsync(
+                IReadOnlyList<StageId> stageIds,
+                CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<IReadOnlyList<MatchSheetMemberRef>> ListSheetMemberRefsByCompetitionReadOnlyAsync(

@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Abstractions;
 /// <param name="Status">Lifecycle status.</param>
 /// <param name="HomeEntryId">Home entry when known.</param>
 /// <param name="AwayEntryId">Away entry when known.</param>
-/// <param name="Result">Result when finished; otherwise <see langword="null"/>.</param>
+/// <param name="Result">Result when finished; otherwise <see langword="null" />.</param>
 public sealed record MatchAttentionSlice(
     MatchId Id,
     StageId StageId,

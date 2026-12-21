@@ -13,7 +13,8 @@ namespace MyClub.PlayUp.Application.Tests.Architecture;
 /// Confrontation tie factory calls in product code must stay at eligibility and persistence edges.
 /// </summary>
 /// <remarks>
-/// Runtime reflection (<c>GetMethod</c>, <c>Invoke</c>, <c>Activator</c>, <c>GetUninitializedObject</c>) can bypass this scan; that gap is an accepted limitation.
+/// Runtime reflection (<c>GetMethod</c>, <c>Invoke</c>, <c>Activator</c>, <c>GetUninitializedObject</c>) can bypass
+/// this scan; that gap is an accepted limitation.
 /// </remarks>
 public sealed class MatchResultConfrontationTieFactoryArchitectureTests
 {
@@ -21,7 +22,7 @@ public sealed class MatchResultConfrontationTieFactoryArchitectureTests
     public void MatchResult_has_single_public_static_factory_for_flagged_results()
     {
         var names = MatchResultStaticFactoryScanner.DiscoverPublicMatchResultStaticFactoryNames();
-        names.Should().BeEquivalentTo(["CreateConfrontationTiePenaltyShootout"]);
+        names.Should().BeEquivalentTo("CreateConfrontationTiePenaltyShootout");
     }
 
     [Fact]

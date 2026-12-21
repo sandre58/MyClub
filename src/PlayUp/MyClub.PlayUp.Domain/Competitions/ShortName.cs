@@ -29,10 +29,10 @@ public sealed record ShortName
     public string Value { get; }
 
     /// <summary>
-    /// Creates a short name, or <see langword="null"/> when the input is null/whitespace.
+    /// Creates a short name, or <see langword="null" /> when the input is null/whitespace.
     /// </summary>
     /// <param name="value">Raw value; trimmed.</param>
-    /// <returns>The short name, or <see langword="null"/>.</returns>
+    /// <returns>The short name, or <see langword="null" />.</returns>
     public static ShortName? Create(string? value)
     {
         if (value is null)

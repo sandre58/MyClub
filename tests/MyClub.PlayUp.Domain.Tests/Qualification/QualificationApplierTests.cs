@@ -229,7 +229,7 @@ public sealed class QualificationApplierTests
     public void Apply_condition_satisfied_returns_instruction()
     {
         var standing = ManualStanding([(_a, 1, 50), (_b, 2, 45), (_c, 3, 42)]);
-        var path = ConditionalPositionPath(3, minimumPoints: 40);
+        var path = ConditionalPositionPath(3, 40);
 
         var instruction = QualificationApplier.Apply(path, standing);
 
@@ -241,7 +241,7 @@ public sealed class QualificationApplierTests
     public void Apply_condition_at_threshold_returns_instruction()
     {
         var standing = ManualStanding([(_a, 1, 50), (_b, 2, 45), (_c, 3, 40)]);
-        var path = ConditionalPositionPath(3, minimumPoints: 40);
+        var path = ConditionalPositionPath(3, 40);
 
         var instruction = QualificationApplier.Apply(path, standing);
 
@@ -254,7 +254,7 @@ public sealed class QualificationApplierTests
     public void Apply_condition_not_satisfied_returns_null_skip()
     {
         var standing = ManualStanding([(_a, 1, 50), (_b, 2, 45), (_c, 3, 39)]);
-        var path = ConditionalPositionPath(3, minimumPoints: 40);
+        var path = ConditionalPositionPath(3, 40);
 
         var instruction = QualificationApplier.Apply(path, standing);
 
@@ -265,7 +265,7 @@ public sealed class QualificationApplierTests
     public void Apply_condition_with_missing_position_is_unresolved_not_skip()
     {
         var standing = ManualStanding([(_a, 1, 50), (_b, 2, 45)]);
-        var path = ConditionalPositionPath(3, minimumPoints: 40);
+        var path = ConditionalPositionPath(3, 40);
 
         var act = () => QualificationApplier.Apply(path, standing);
 
@@ -315,16 +315,16 @@ public sealed class QualificationApplierTests
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
         new(
         [
-            ..rows.Select(r => new StandingRow(
+            .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: r.Points))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                r.Points))
         ]);
 
     private QualificationPath PopulationPath(QualificationSelection selection) =>
@@ -350,12 +350,8 @@ public sealed class QualificationApplierTests
 
         var matches = new[]
         {
-            new StandingMatch(_a, _b, 3, 0),
-            new StandingMatch(_a, _c, 2, 0),
-            new StandingMatch(_a, _d, 1, 0),
-            new StandingMatch(_b, _c, 2, 0),
-            new StandingMatch(_b, _d, 1, 0),
-            new StandingMatch(_c, _d, 1, 0)
+            new StandingMatch(_a, _b, 3, 0), new StandingMatch(_a, _c, 2, 0), new StandingMatch(_a, _d, 1, 0),
+            new StandingMatch(_b, _c, 2, 0), new StandingMatch(_b, _d, 1, 0), new StandingMatch(_c, _d, 1, 0)
         };
 
         return StandingCalculator.Calculate([_a, _b, _c, _d], matches, rules);

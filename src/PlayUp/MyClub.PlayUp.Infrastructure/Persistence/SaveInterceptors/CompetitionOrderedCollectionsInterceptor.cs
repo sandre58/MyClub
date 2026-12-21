@@ -80,9 +80,7 @@ internal sealed class CompetitionOrderedCollectionsInterceptor : SaveChangesInte
             {
                 context.Add(new CompetitionStageRef
                 {
-                    CompetitionId = competition.Id,
-                    StageId = stageId,
-                    SortOrder = index
+                    CompetitionId = competition.Id, StageId = stageId, SortOrder = index
                 });
             }
             else
@@ -101,7 +99,9 @@ internal sealed class CompetitionOrderedCollectionsInterceptor : SaveChangesInte
             .Where(row => row.CompetitionId == competition.Id)
             .ToList();
 
-        return entry.State == EntityState.Added ? local : [.. context.Set<CompetitionStageRef>().Where(row => row.CompetitionId == competition.Id)];
+        return entry.State == EntityState.Added
+            ? local
+            : [.. context.Set<CompetitionStageRef>().Where(row => row.CompetitionId == competition.Id)];
     }
 
     private static void SyncEntrySortOrder(DbContext context, Competition competition)

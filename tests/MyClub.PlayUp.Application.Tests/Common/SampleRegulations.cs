@@ -22,6 +22,6 @@ internal static class SampleRegulations
     public static TieFormat KnockoutTieDecidable() =>
         new(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
 }

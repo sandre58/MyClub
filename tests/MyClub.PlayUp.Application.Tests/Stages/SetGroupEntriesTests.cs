@@ -24,7 +24,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Set_same_membership_is_noop_without_domain_write()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 3);
+        var (competition, stage, ids) = Groups(4, 3);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[0]);
         stage.AssignEntryToGroup(group.Id, ids[1]);
@@ -34,7 +34,7 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[0], ids[1]],
-            expectedEntryIds: null,
+            null,
             [stage]);
 
         mutated.Should().BeFalse();
@@ -44,7 +44,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Set_reorders_additions_at_end_and_keeps_conserved_order()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 4);
+        var (competition, stage, ids) = Groups(4, 4);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[0]);
         stage.AssignEntryToGroup(group.Id, ids[1]);
@@ -63,7 +63,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Set_stale_expected_refuses_without_mutation()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 3);
+        var (competition, stage, ids) = Groups(4, 3);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[0]);
 
@@ -83,7 +83,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Set_expected_order_is_ignored_for_stale_check()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 3);
+        var (competition, stage, ids) = Groups(4, 3);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[0]);
         stage.AssignEntryToGroup(group.Id, ids[1]);
@@ -102,7 +102,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Set_missing_expected_on_mutation_returns_400()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 2);
+        var (competition, stage, ids) = Groups(4, 2);
         var group = stage.Groups[0];
 
         var act = () => SetGroupEntries.Execute(stage, competition, group.Id, [ids[0]], null, [stage]);
@@ -126,7 +126,7 @@ public sealed class SetGroupEntriesTests
             competition,
             group.Id,
             [ids[3]],
-            expectedEntryIds: null,
+            null,
             [stage]);
 
         mutated.Should().BeFalse();
@@ -160,7 +160,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_4_of_4_with_one_feed_swap_one_for_one_succeeds()
     {
-        var (competition, destination, source, ids) = ReservedGroup(places: 4, entryCount: 5);
+        var (competition, destination, _, ids) = ReservedGroup(4, 5);
         var group = destination.Groups[0];
         foreach (var entryId in ids.Take(4))
         {
@@ -181,7 +181,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_5_of_4_identical_set_is_noop()
     {
-        var (competition, stage, _, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 6);
+        var (competition, stage, _, group) = ExcessGroup(4, 5, 6);
         var current = group.EntryIds.ToArray();
         var mutated = SetGroupEntries.Execute(stage, competition, group.Id, current, null, [stage]);
         mutated.Should().BeFalse();
@@ -190,7 +190,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_5_of_4_plus_one_is_group_full()
     {
-        var (competition, stage, ids, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 7);
+        var (competition, stage, ids, group) = ExcessGroup(4, 5, 7);
         var current = group.EntryIds.ToArray();
         var act = () => SetGroupEntries.Execute(
             stage,
@@ -205,7 +205,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_4_of_3_with_one_feed_plus_one_is_reserved()
     {
-        var (competition, destination, source, ids) = ReservedGroup(places: 3, entryCount: 6);
+        var (competition, destination, source, ids) = ReservedGroup(3, 6);
         var group = destination.Groups[0];
         destination.SetPlacesPerGroup(4);
         foreach (var entryId in ids.Take(4))
@@ -230,7 +230,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_5_of_4_swap_one_for_one_succeeds()
     {
-        var (competition, stage, ids, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 6);
+        var (competition, stage, ids, group) = ExcessGroup(4, 5, 6);
         var current = group.EntryIds.ToArray();
         _ = SetGroupEntries.Execute(
             stage,
@@ -245,7 +245,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_5_of_4_minus_two_plus_one_succeeds()
     {
-        var (competition, stage, ids, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 6);
+        var (competition, stage, ids, group) = ExcessGroup(4, 5, 6);
         var current = group.EntryIds.ToArray();
         _ = SetGroupEntries.Execute(
             stage,
@@ -260,7 +260,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_5_of_4_minus_two_plus_two_succeeds()
     {
-        var (competition, stage, ids, group) = ExcessGroup(places: 4, memberCount: 5, entryCount: 7);
+        var (competition, stage, ids, group) = ExcessGroup(4, 5, 7);
         var current = group.EntryIds.ToArray();
         _ = SetGroupEntries.Execute(
             stage,
@@ -275,7 +275,7 @@ public sealed class SetGroupEntriesTests
     [Fact]
     public void Ceiling_4_of_2_with_three_feeds_plus_one_is_reserved()
     {
-        var (competition, destination, source, ids) = ReservedGroup(places: 2, entryCount: 8, feeds: 3);
+        var (competition, destination, source, ids) = ReservedGroup(2, 8, 3);
         var group = destination.Groups[0];
         destination.SetPlacesPerGroup(4);
         foreach (var entryId in ids.Take(4))

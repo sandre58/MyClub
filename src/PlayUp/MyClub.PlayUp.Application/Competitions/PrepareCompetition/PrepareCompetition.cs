@@ -19,7 +19,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class PrepareCompetition
 {
     /// <summary>
-    /// Prepares <paramref name="competition"/> when Domain allows it.
+    /// Prepares <paramref name="competition" /> when Domain allows it.
     /// </summary>
     /// <param name="competition">Target competition.</param>
     /// <param name="clock">Clock for domain events.</param>

@@ -115,7 +115,7 @@ public sealed class Slice3DrawPipelineTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: [.. stage.Slots.Select(slot => slot.SlotKey)]);
+            [.. stage.Slots.Select(slot => slot.SlotKey)]);
         PublishDraw.Execute(stage, draw.Id, _clock);
 
         var act = () => GenerateDrawResolution.Execute(
@@ -123,7 +123,7 @@ public sealed class Slice3DrawPipelineTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: [.. stage.Slots.Select(slot => slot.SlotKey)]);
+            [.. stage.Slots.Select(slot => slot.SlotKey)]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);
     }

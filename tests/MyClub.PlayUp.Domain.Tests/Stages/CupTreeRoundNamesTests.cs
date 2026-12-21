@@ -22,18 +22,14 @@ public sealed class CupTreeRoundNamesTests
     public void DefaultFrenchName_maps_distance_to_final_for_competitive_rounds(
         int competitiveRoundCount,
         int cupTreeRoundNumber,
-        string expected)
-    {
+        string expected) =>
         CupTreeRoundNames.DefaultFrenchName(cupTreeRoundNumber, competitiveRoundCount)
             .Should()
             .Be(expected);
-    }
 
     [Fact]
-    public void DefaultFrenchName_third_place_is_unchanged()
-    {
+    public void DefaultFrenchName_third_place_is_unchanged() =>
         CupTreeRoundNames.DefaultFrenchName(CupShape.ThirdPlaceRoundNumber, 3)
             .Should()
             .Be("Petite finale");
-    }
 }

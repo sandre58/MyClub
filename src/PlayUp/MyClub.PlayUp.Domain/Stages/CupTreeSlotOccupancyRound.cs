@@ -17,7 +17,8 @@ public static class CupTreeSlotOccupancyRound
     public const int NonCupTreeGroup = -1;
 
     /// <summary>
-    /// Resolves the occupancy group for <paramref name="slotKey"/> on a cup tree, or <see cref="NonCupTreeGroup"/> when unknown.
+    /// Resolves the occupancy group for <paramref name="slotKey" /> on a cup tree, or <see cref="NonCupTreeGroup"/> when
+    /// unknown.
     /// </summary>
     public static int ResolveGroup(string slotKey)
     {
@@ -41,13 +42,10 @@ public static class CupTreeSlotOccupancyRound
         }
 
         var dash = slotKey.IndexOf('-', StringComparison.Ordinal);
-        if (dash <= 1)
-        {
-            return NonCupTreeGroup;
-        }
-
-        return int.TryParse(slotKey.AsSpan(1, dash - 1), out var roundNumber)
-            ? roundNumber
-            : NonCupTreeGroup;
+        return dash <= 1
+            ? NonCupTreeGroup
+            : int.TryParse(slotKey.AsSpan(1, dash - 1), out var roundNumber)
+                ? roundNumber
+                : NonCupTreeGroup;
     }
 }

@@ -25,10 +25,10 @@ public sealed class QualificationIntentReferenceCasesTests
         var intentId = IntentId.New();
         var intent = new QualificationIntent(
             intentId,
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 2,
+            1,
+            2,
             dest);
 
         var rules = QualificationRules.FromIntents([intent], groups);

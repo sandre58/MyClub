@@ -123,7 +123,11 @@ public sealed class StageGroupsTests
     [InlineData(true)]
     public void Manual_clear_is_refused_when_another_group_has_a_match(bool prepare)
     {
-        var stage = StageWithTwoGroupsAndAMatchOnTheFirst(prepare, out var quietGroup, out var entryOnQuietGroup, out _);
+        var stage = StageWithTwoGroupsAndAMatchOnTheFirst(
+            prepare,
+            out var quietGroup,
+            out var entryOnQuietGroup,
+            out _);
 
         var act = () => stage.RemoveEntryFromGroup(quietGroup.Id, entryOnQuietGroup);
 
@@ -167,7 +171,7 @@ public sealed class StageGroupsTests
     [Fact]
     public void Manual_assign_of_an_entry_already_in_a_group_with_a_match_is_idempotent()
     {
-        var stage = StageWithTwoGroupsAndAMatchOnTheFirst(prepare: false, out _, out _, out var snapshots);
+        var stage = StageWithTwoGroupsAndAMatchOnTheFirst(false, out _, out _, out var snapshots);
         var alreadyThere = stage.Groups[0].EntryIds[0];
 
         stage.AssignManualEntryToGroup(stage.Groups[0].Id, alreadyThere, snapshots);
@@ -271,7 +275,7 @@ public sealed class StageGroupsTests
         stage.AssignEntryToGroup(group.Id, entryB);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, entryA, entryB, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, entryA, entryB) };
         stage.Prepare(_clock);
 
@@ -419,7 +423,7 @@ public sealed class StageGroupsTests
         stage.AssignEntryToGroup(quietGroup.Id, partner);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         snapshots = [new MatchParticipantSnapshot(match.Id, home, away)];
         if (prepare)
         {

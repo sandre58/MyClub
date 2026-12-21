@@ -217,7 +217,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
     public void Execute_group_aligned_membership_in_Ready_is_cleared_and_stage_stays_Ready()
     {
         var stage = CreateStage();
-        var (draw, group, _) = PublishApplyCancelGroup(stage, withMatchday: true);
+        var (draw, group, _) = PublishApplyCancelGroup(stage, true);
         stage.Prepare(_clock);
 
         var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
@@ -328,14 +328,14 @@ public sealed class ReleaseDrawAlignedPlacementsTests
     public void Execute_group_Ready_with_attached_matches_is_refused()
     {
         var stage = CreateStage();
-        var (draw, group, entry) = PublishApplyCancelGroup(stage, withMatchday: true);
+        var (draw, group, entry) = PublishApplyCancelGroup(stage, true);
         var home = EntryId.New();
         var away = EntryId.New();
         stage.AssignEntryToGroup(group.Id, home);
         stage.AssignEntryToGroup(group.Id, away);
         var fixture = stage.AddFixture(stage.Matchdays[0].Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
 
         var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]);
@@ -356,7 +356,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.AssignEntryToGroup(group.Id, other);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, entry, other, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]);
 
@@ -370,7 +370,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
     public void Execute_group_Running_is_refused()
     {
         var stage = CreateStage();
-        var (draw, group, entry) = PublishApplyCancelGroup(stage, withMatchday: true);
+        var (draw, group, entry) = PublishApplyCancelGroup(stage, true);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 

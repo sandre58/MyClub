@@ -20,7 +20,7 @@ public sealed class DrawResolutionGeneratorTests
     {
         var entries = NewEntries(4);
         var targets = new[] { "QF1", "QF2", "QF3", "QF4" };
-        var request = SlotRequest(entries, targets, fixedSlots: [], constraints: [], seed: 42);
+        var request = SlotRequest(entries, targets, [], [], 42);
 
         var result = DrawResolutionGenerator.Generate(request);
 
@@ -37,7 +37,7 @@ public sealed class DrawResolutionGeneratorTests
         var entries = NewEntries(6);
         var targets = new[] { "S1", "S2", "S3", "S4", "S5", "S6" };
         var fixedSlots = new[] { new SlotDrawPlacement(entries[0], "S1"), new SlotDrawPlacement(entries[1], "S2") };
-        var request = SlotRequest(entries, targets, fixedSlots, [], seed: 7);
+        var request = SlotRequest(entries, targets, fixedSlots, [], 7);
 
         var result = DrawResolutionGenerator.Generate(request);
 
@@ -54,8 +54,8 @@ public sealed class DrawResolutionGeneratorTests
     {
         var entries = NewEntries(6);
         var targets = new[] { "A", "B", "C", "D", "E", "F" };
-        var r1 = DrawResolutionGenerator.Generate(SlotRequest(entries, targets, [], [], seed: 99));
-        var r2 = DrawResolutionGenerator.Generate(SlotRequest(entries, targets, [], [], seed: 99));
+        var r1 = DrawResolutionGenerator.Generate(SlotRequest(entries, targets, [], [], 99));
+        var r2 = DrawResolutionGenerator.Generate(SlotRequest(entries, targets, [], [], 99));
 
         r1.IsResolved.Should().BeTrue();
         r2.IsResolved.Should().BeTrue();
@@ -68,14 +68,14 @@ public sealed class DrawResolutionGeneratorTests
     {
         var entries = NewEntries(16);
         var groups = NewGroups(4);
-        var pots = BalancedPots(entries, numberOfPots: 4);
-        var request = GroupRequest(entries, groups, pots, numberOfPots: 4, fixedGroups: [], seed: 21);
+        var pots = BalancedPots(entries, 4);
+        var request = GroupRequest(entries, groups, pots, 4, [], 21);
 
         var result = DrawResolutionGenerator.Generate(request);
 
         result.IsResolved.Should().BeTrue();
         result.PreferredViolations.Should().BeEmpty();
-        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, capacity: 4);
+        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, 4);
     }
 
     [Fact]
@@ -83,13 +83,13 @@ public sealed class DrawResolutionGeneratorTests
     {
         var entries = NewEntries(9);
         var groups = NewGroups(3);
-        var pots = BalancedPots(entries, numberOfPots: 3);
-        var request = GroupRequest(entries, groups, pots, 3, [], seed: 9);
+        var pots = BalancedPots(entries, 3);
+        var request = GroupRequest(entries, groups, pots, 3, [], 9);
 
         var result = DrawResolutionGenerator.Generate(request);
 
         result.IsResolved.Should().BeTrue();
-        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, capacity: 3);
+        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, 3);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class DrawResolutionGeneratorTests
         var entries = NewEntries(10);
         var groups = NewGroups(4);
         var act = () => DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, BalancedPots(entries, 2), 2, [], seed: 1));
+            GroupRequest(entries, groups, BalancedPots(entries, 2), 2, [], 1));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
     }
@@ -137,7 +137,7 @@ public sealed class DrawResolutionGeneratorTests
         }
 
         var act = () => DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, numberOfPots: 5, [], seed: 1));
+            GroupRequest(entries, groups, pots, 5, [], 1));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawPotCountNotEqualCapacity);
     }
@@ -160,7 +160,7 @@ public sealed class DrawResolutionGeneratorTests
         };
 
         var act = () => DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, numberOfPots: 4, [], seed: 1));
+            GroupRequest(entries, groups, pots, 4, [], 1));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawPotSizeMismatch);
     }
@@ -170,7 +170,7 @@ public sealed class DrawResolutionGeneratorTests
     {
         var entries = NewEntries(8);
         var groups = NewGroups(2);
-        var pots = BalancedPots(entries, numberOfPots: 4);
+        var pots = BalancedPots(entries, 4);
 
         // Ensure pots of fixed entries differ.
         pots[entries[0]] = 1;
@@ -187,14 +187,14 @@ public sealed class DrawResolutionGeneratorTests
         };
 
         var result = DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, 4, fixedGroups, seed: 12));
+            GroupRequest(entries, groups, pots, 4, fixedGroups, 12));
 
         result.IsResolved.Should().BeTrue();
         result.Resolution!.GroupResults.Should()
             .Contain(p => p.EntryId.Equals(entries[0]) && p.GroupId.Equals(groups[0]));
         result.Resolution.GroupResults.Should()
             .Contain(p => p.EntryId.Equals(entries[2]) && p.GroupId.Equals(groups[0]));
-        AssertGroupResolution(result.Resolution.GroupResults, entries, groups, pots, capacity: 4);
+        AssertGroupResolution(result.Resolution.GroupResults, entries, groups, pots, 4);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class DrawResolutionGeneratorTests
         };
 
         var act = () => DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, 4, fixedGroups, seed: 1));
+            GroupRequest(entries, groups, pots, 4, fixedGroups, 1));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawFixedPotConflict);
     }
@@ -224,8 +224,7 @@ public sealed class DrawResolutionGeneratorTests
         var pots = BalancedPots(entries, 4);
         var fixedGroups = new[]
         {
-            new GroupDrawPlacement(entries[0], groups[0]),
-            new GroupDrawPlacement(entries[2], groups[1])
+            new GroupDrawPlacement(entries[0], groups[0]), new GroupDrawPlacement(entries[2], groups[1])
         };
 
         for (var seed = 1; seed <= 8; seed++)
@@ -247,8 +246,8 @@ public sealed class DrawResolutionGeneratorTests
         var entries = NewEntries(12);
         var groups = NewGroups(3);
         var pots = BalancedPots(entries, 4);
-        var r1 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], seed: 77));
-        var r2 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], seed: 77));
+        var r1 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], 77));
+        var r2 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], 77));
 
         r1.IsResolved.Should().BeTrue();
         NormalizeGroupPlacements(r1.Resolution!.GroupResults)
@@ -262,7 +261,7 @@ public sealed class DrawResolutionGeneratorTests
         var groups = NewGroups(3);
         var capacities = new[] { 4, 4, 3 };
         var pots = DegressivePots(entries, capacities);
-        var request = GroupRequest(entries, groups, pots, 4, [], seed: 11, groupCapacities: capacities);
+        var request = GroupRequest(entries, groups, pots, 4, [], 11, groupCapacities: capacities);
 
         var result = DrawResolutionGenerator.Generate(request);
 
@@ -283,7 +282,7 @@ public sealed class DrawResolutionGeneratorTests
         var groups = NewGroups(3);
         var capacities = new[] { 4, 4, 5 };
         var pots = DegressivePots(entries, capacities);
-        var request = GroupRequest(entries, groups, pots, 5, [], seed: 13, groupCapacities: capacities);
+        var request = GroupRequest(entries, groups, pots, 5, [], 13, groupCapacities: capacities);
 
         var result = DrawResolutionGenerator.Generate(request);
 
@@ -309,7 +308,7 @@ public sealed class DrawResolutionGeneratorTests
         var context = new DrawConstraintContext(null, null, associations);
 
         var result = DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, 4, [], seed: 21, constraints, context, capacities));
+            GroupRequest(entries, groups, pots, 4, [], 21, constraints, context, capacities));
 
         result.IsResolved.Should().BeTrue();
         AssertHeterogeneousResolution(result.Resolution!.GroupResults, entries, groups, pots, capacities);
@@ -341,7 +340,7 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 4,
                 [],
-                seed: 21,
+                21,
                 [DrawConstraint.MaxSameAssociationPerGroup(1)],
                 new DrawConstraintContext(null, null, associations),
                 capacities));
@@ -370,7 +369,7 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 5,
                 [new GroupDrawPlacement(entries[0], groups[2])],
-                seed: 13,
+                13,
                 [DrawConstraint.MaxSameAssociationPerGroup(1)],
                 new DrawConstraintContext(null, null, associations),
                 capacities));
@@ -389,7 +388,7 @@ public sealed class DrawResolutionGeneratorTests
         var fixedGroups = new[] { new GroupDrawPlacement(entries[0], groups[0]) };
 
         var result = DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, 4, fixedGroups, seed: 8, groupCapacities: capacities));
+            GroupRequest(entries, groups, pots, 4, fixedGroups, 8, groupCapacities: capacities));
 
         result.IsResolved.Should().BeTrue();
         result.Resolution!.GroupResults.Should()
@@ -415,7 +414,7 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 4,
                 [],
-                seed: 8,
+                8,
                 groupCapacities: capacities,
                 reservedGroupSeats: reserved));
 
@@ -446,7 +445,7 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 4,
                 [],
-                seed: 8,
+                8,
                 groupCapacities: capacities,
                 reservedGroupSeats: reserved));
 
@@ -458,14 +457,14 @@ public sealed class DrawResolutionGeneratorTests
     {
         var entries = NewEntries(4);
         var groups = NewGroups(2);
-        var pots = BalancedPots(entries, numberOfPots: 2);
-        var request = GroupRequest(entries, groups, pots, 2, [], seed: 3);
+        var pots = BalancedPots(entries, 2);
+        var request = GroupRequest(entries, groups, pots, 2, [], 3);
 
         var result = DrawResolutionGenerator.Generate(request);
 
         result.IsResolved.Should().BeTrue();
         result.IsNoSolution.Should().BeFalse();
-        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, capacity: 2);
+        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, 2);
     }
 
     [Fact]
@@ -474,13 +473,13 @@ public sealed class DrawResolutionGeneratorTests
         var entries = NewEntries(8);
         var groups = NewGroups(2);
         var pots = BalancedPots(entries, 4);
-        var r1 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], seed: 1));
-        var r2 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], seed: 2));
+        var r1 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], 1));
+        var r2 = DrawResolutionGenerator.Generate(GroupRequest(entries, groups, pots, 4, [], 2));
 
         r1.IsResolved.Should().BeTrue();
         r2.IsResolved.Should().BeTrue();
-        AssertGroupResolution(r1.Resolution!.GroupResults, entries, groups, pots, capacity: 4);
-        AssertGroupResolution(r2.Resolution!.GroupResults, entries, groups, pots, capacity: 4);
+        AssertGroupResolution(r1.Resolution!.GroupResults, entries, groups, pots, 4);
+        AssertGroupResolution(r2.Resolution!.GroupResults, entries, groups, pots, 4);
 
         // Seeds may produce different optima; inequality is not asserted.
     }
@@ -510,14 +509,14 @@ public sealed class DrawResolutionGeneratorTests
         };
 
         var result = DrawResolutionGenerator.Generate(
-            GroupRequest(entries, groups, pots, 4, fixedGroups, seed: 6));
+            GroupRequest(entries, groups, pots, 4, fixedGroups, 6));
 
         result.IsResolved.Should().BeTrue();
         result.Resolution!.GroupResults.Where(p => p.GroupId.Equals(groups[0])).Should().HaveCount(4);
         result.Resolution.GroupResults.Where(p => p.GroupId.Equals(groups[1]))
             .Select(p => p.EntryId)
             .Should().BeEquivalentTo([entries[1], entries[3], entries[5], entries[7]]);
-        AssertGroupResolution(result.Resolution.GroupResults, entries, groups, pots, capacity: 4);
+        AssertGroupResolution(result.Resolution.GroupResults, entries, groups, pots, 4);
     }
 
     [Fact]
@@ -540,7 +539,7 @@ public sealed class DrawResolutionGeneratorTests
                 GroupRequest(entries, groups, pots, potCount, [], seed));
 
             result.IsNoSolution.Should().BeFalse(
-                because: "G3–G7 validated Group requests without MaxSameAssociation are always resolvable");
+                "G3–G7 validated Group requests without MaxSameAssociation are always resolvable");
             result.IsResolved.Should().BeTrue();
         }
     }
@@ -560,13 +559,13 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 4,
                 [],
-                seed: 5,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)],
-                context: new DrawConstraintContext(null, null, associations)));
+                5,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations)));
 
         result.IsResolved.Should().BeTrue();
-        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, capacity: 4);
-        AssertMaxAssociation(result.Resolution.GroupResults, associations, maxPerGroup: 1);
+        AssertGroupResolution(result.Resolution!.GroupResults, entries, groups, pots, 4);
+        AssertMaxAssociation(result.Resolution.GroupResults, associations, 1);
     }
 
     [Fact]
@@ -585,9 +584,9 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 [],
-                seed: 1,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)],
-                context: new DrawConstraintContext(null, null, associations)));
+                1,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations)));
 
         result.IsNoSolution.Should().BeTrue();
         result.IsResolved.Should().BeFalse();
@@ -609,12 +608,12 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 [],
-                seed: 1,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(2)],
-                context: new DrawConstraintContext(null, null, associations)));
+                1,
+                [DrawConstraint.MaxSameAssociationPerGroup(2)],
+                new DrawConstraintContext(null, null, associations)));
 
         result.IsResolved.Should().BeTrue();
-        AssertMaxAssociation(result.Resolution!.GroupResults, associations, maxPerGroup: 2);
+        AssertMaxAssociation(result.Resolution!.GroupResults, associations, 2);
     }
 
     [Fact]
@@ -637,9 +636,9 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 [],
-                seed: 1,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)],
-                context: new DrawConstraintContext(null, null, associations)));
+                1,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations)));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
     }
@@ -658,10 +657,9 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 [],
-                seed: 1,
-                constraints:
+                1,
                 [new DrawConstraint(DrawConstraintType.SameGroupAvoidance, ConstraintEnforcement.Required)],
-                context: DrawConstraintContext.Empty));
+                DrawConstraintContext.Empty));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
     }
@@ -687,9 +685,9 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 fixedGroups,
-                seed: 1,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)],
-                context: new DrawConstraintContext(null, null, associations)));
+                1,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations)));
 
         result.IsNoSolution.Should().BeTrue();
         result.IsResolved.Should().BeFalse();
@@ -703,10 +701,7 @@ public sealed class DrawResolutionGeneratorTests
         var groups = NewGroups(2);
         var pots = new Dictionary<EntryId, int>
         {
-            [entries[0]] = 1,
-            [entries[1]] = 1,
-            [entries[2]] = 2,
-            [entries[3]] = 2
+            [entries[0]] = 1, [entries[1]] = 1, [entries[2]] = 2, [entries[3]] = 2
         };
         var associationA = AssociationId.New();
         var associationB = AssociationId.New();
@@ -731,9 +726,9 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 fixedGroups,
-                seed: 1,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)],
-                context: new DrawConstraintContext(null, null, associations)));
+                1,
+                [DrawConstraint.MaxSameAssociationPerGroup(1)],
+                new DrawConstraintContext(null, null, associations)));
 
         result.IsNoSolution.Should().BeTrue();
     }
@@ -753,13 +748,12 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 2,
                 [],
-                seed: 1,
-                constraints:
+                1,
                 [
                     DrawConstraint.MaxSameAssociationPerGroup(1),
                     DrawConstraint.MaxSameAssociationPerGroup(2)
                 ],
-                context: new DrawConstraintContext(null, null, associations)));
+                new DrawConstraintContext(null, null, associations)));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawGenerationInvalid);
     }
@@ -792,14 +786,14 @@ public sealed class DrawResolutionGeneratorTests
                 pots,
                 4,
                 fixedGroups,
-                seed: 9,
-                constraints: [DrawConstraint.MaxSameAssociationPerGroup(2)],
-                context: new DrawConstraintContext(null, null, associations)));
+                9,
+                [DrawConstraint.MaxSameAssociationPerGroup(2)],
+                new DrawConstraintContext(null, null, associations)));
 
         result.IsResolved.Should().BeTrue();
         result.Resolution!.GroupResults.Should()
             .Contain(p => p.EntryId.Equals(entries[0]) && p.GroupId.Equals(groups[0]));
-        AssertMaxAssociation(result.Resolution.GroupResults, associations, maxPerGroup: 2);
+        AssertMaxAssociation(result.Resolution.GroupResults, associations, 2);
     }
 
     [Fact]
@@ -845,7 +839,7 @@ public sealed class DrawResolutionGeneratorTests
     public void Invalid_slot_coverage_throws()
     {
         var entries = NewEntries(3);
-        var request = SlotRequest(entries, ["A", "B"], [], [], seed: 1);
+        var request = SlotRequest(entries, ["A", "B"], [], [], 1);
 
         var act = () => DrawResolutionGenerator.Generate(request);
 
@@ -861,7 +855,7 @@ public sealed class DrawResolutionGeneratorTests
             ["A", "B"],
             [new SlotDrawPlacement(entries[0], "Z")],
             [],
-            seed: 1);
+            1);
 
         var act = () => DrawResolutionGenerator.Generate(request);
 

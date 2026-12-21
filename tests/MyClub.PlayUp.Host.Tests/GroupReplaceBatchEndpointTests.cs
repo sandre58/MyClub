@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -79,11 +78,11 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             new { replacementEntryId = seed.Entries[1].Value });
 
         missing.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
         empty.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(empty)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(empty)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
         unknown.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await ReadCodeAsync(unknown)).Should().Be(ApplicationErrorCodes.StageNotFound);
+        (await HostProblemDetails.ReadCodeAsync(unknown)).Should().Be(ApplicationErrorCodes.StageNotFound);
     }
 
     [IntegrationFact]
@@ -102,23 +101,23 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
             new { replacementEntryId = seed.Entries[2].Value });
 
         absent.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(absent)).Should().Be(StageErrorCodes.EntryNotFound);
+        (await HostProblemDetails.ReadCodeAsync(absent)).Should().Be(StageErrorCodes.EntryNotFound);
         duplicate.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(duplicate)).Should().Be(StageErrorCodes.DuplicateEntry);
+        (await HostProblemDetails.ReadCodeAsync(duplicate)).Should().Be(StageErrorCodes.DuplicateEntry);
 
         var matched = await SeedWithMatchAsync(factory);
         using var locked = await client.PostAsJsonAsync(
             ReplaceUri(matched, matched.Entries[0]),
             new { replacementEntryId = matched.Entries[2].Value });
         locked.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(locked)).Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
+        (await HostProblemDetails.ReadCodeAsync(locked)).Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
 
         var drafted = await SeedWithDraftDrawAsync(factory);
         using var draw = await client.PostAsJsonAsync(
             ReplaceUri(drafted, drafted.Entries[0]),
             new { replacementEntryId = drafted.Entries[1].Value });
         draw.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(draw)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
+        (await HostProblemDetails.ReadCodeAsync(draw)).Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
     }
 
     [IntegrationFact]
@@ -143,10 +142,10 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var reloaded = await ReloadAsync(factory, seed.StageId);
         reloaded.GetGroup(seed.GroupId).EntryIds.Should().Equal(seed.Entries[0], seed.Entries[2], seed.Entries[1]);
         empty.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(empty)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(empty)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
         duplicate.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         tooMany.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     [IntegrationFact]
@@ -186,7 +185,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         responses.Select(response => response.StatusCode).Should().BeEquivalentTo(
             [HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
         var refused = responses.Single(response => response.StatusCode == HttpStatusCode.Conflict);
-        (await ReadCodeAsync(refused)).Should().Be(StageErrorCodes.GroupFull);
+        (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(StageErrorCodes.GroupFull);
         responses.Should().OnlyContain(response => (int)response.StatusCode < 500);
         var reloaded = await ReloadAsync(factory, seed.StageId);
         reloaded.GetGroup(seed.GroupId).EntryIds.Should().HaveCount(2);
@@ -224,7 +223,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         }
         else
         {
-            (await ReadCodeAsync(raced[0])).Should().Be(StageErrorCodes.GroupFull);
+            (await HostProblemDetails.ReadCodeAsync(raced[0])).Should().Be(StageErrorCodes.GroupFull);
             afterRace.GetGroup(seed.GroupId).EntryIds.Should().BeEmpty();
         }
 
@@ -248,7 +247,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         puts.Select(response => response.StatusCode).Should().BeEquivalentTo(
             [HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
         puts.Should().OnlyContain(response => (int)response.StatusCode < 500);
-        (await ReadCodeAsync(puts.Single(response => response.StatusCode == HttpStatusCode.Conflict)))
+        (await HostProblemDetails.ReadCodeAsync(puts.Single(response => response.StatusCode == HttpStatusCode.Conflict)))
             .Should().Be(StageErrorCodes.GroupFull);
         var reloaded = await ReloadAsync(factory, lastSeat.StageId);
         reloaded.GetGroup(lastSeat.GroupId).EntryIds.Should().HaveCount(2);
@@ -277,7 +276,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         responses.Select(response => response.StatusCode).Should().BeEquivalentTo(
             [HttpStatusCode.NoContent, HttpStatusCode.Conflict]);
         responses.Should().OnlyContain(response => (int)response.StatusCode < 500);
-        (await ReadCodeAsync(responses.Single(response => response.StatusCode == HttpStatusCode.Conflict)))
+        (await HostProblemDetails.ReadCodeAsync(responses.Single(response => response.StatusCode == HttpStatusCode.Conflict)))
             .Should().Be(StageErrorCodes.DuplicateEntry);
         var reloaded = await ReloadAsync(factory, seed.StageId);
         reloaded.Groups.SelectMany(group => group.EntryIds).Should().Equal(seed.Entries[0]);
@@ -378,28 +377,12 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         return responses;
     }
 
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response) =>
-        (await ReadProblemAsync(response)).Code;
-
     private static async Task<(string? Code, Guid? EntryId)> ReadProblemAsync(HttpResponseMessage response)
     {
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        return (ReadExtension(problem, "code"), Guid.TryParse(ReadExtension(problem, "entryId"), out var entryId) ? entryId : null);
-    }
-
-    private static string? ReadExtension(ProblemDetails? problem, string name)
-    {
-        if (problem is null || !problem.Extensions.TryGetValue(name, out var raw) || raw is null)
-        {
-            return null;
-        }
-
-        return raw switch
-        {
-            string text => text,
-            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-            _ => raw.ToString()
-        };
+        return (
+            HostProblemDetails.ReadExtension(problem, "code"),
+            Guid.TryParse(HostProblemDetails.ReadExtension(problem, "entryId"), out var entryId) ? entryId : null);
     }
 
     private async Task<Seed> SeedAsync(

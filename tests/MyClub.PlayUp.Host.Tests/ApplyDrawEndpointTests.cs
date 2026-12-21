@@ -35,12 +35,13 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedPublishedSlotDrawAsync(factory);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), content: null);
+        using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var scope = factory.Services.CreateScope();
-        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
+        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+            .GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
         stage.FindSlot("S1")!.EntryId.Should().Be(seed.EntryA);
         stage.FindSlot("S2")!.EntryId.Should().Be(seed.EntryB);
@@ -56,7 +57,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
             ApplyUri(StageId.New(), DrawId.New()),
-            content: null);
+            null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -82,7 +83,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             HostJson.Options);
         shrink.EnsureSuccessStatusCode();
 
-        using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), content: null);
+        using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -96,7 +97,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedDraftSlotDrawAsync(factory);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), content: null);
+        using var response = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -104,7 +105,8 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         GetCode(problem).Should().Be(ApplicationErrorCodes.DrawApplyFailure);
 
         using var scope = factory.Services.CreateScope();
-        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
+        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+            .GetByIdForUpdateAsync(seed.StageId);
         stage!.FindSlot("S1")!.EntryId.Should().BeNull();
         stage.FindSlot("S2")!.EntryId.Should().BeNull();
     }
@@ -116,7 +118,7 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedPublishedSlotDrawAsync(factory);
 
         using var client = factory.CreateClient();
-        using (var apply = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), content: null))
+        using (var apply = await client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null))
         {
             apply.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
@@ -141,18 +143,20 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         MatchId matchId;
         using (var scope = factory.Services.CreateScope())
         {
-            var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
+            var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+                .GetByIdForUpdateAsync(seed.StageId);
             matchId = stage!.FindFixtureByBracketPairKey("P1")!.MatchIds.Should().ContainSingle().Subject;
         }
 
-        using (var start = await client.PostAsync(new Uri($"/matches/{matchId.Value}/start", UriKind.Relative), content: null))
+        using (var start = await client.PostAsync(new Uri($"/matches/{matchId.Value}/start", UriKind.Relative), null))
         {
             start.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         using (var scope = factory.Services.CreateScope())
         {
-            var match = await scope.ServiceProvider.GetRequiredService<IMatchRepository>().GetByIdForUpdateAsync(matchId);
+            var match = await scope.ServiceProvider.GetRequiredService<IMatchRepository>()
+                .GetByIdForUpdateAsync(matchId);
             match!.Status.Should().Be(MatchStatus.Live);
         }
     }
@@ -222,10 +226,10 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
     }
 
     private Task<SlotDrawSeed> SeedPublishedSlotDrawAsync(PlayUpWebApplicationFactory factory) =>
-        SeedSlotDrawAsync(factory, publish: true);
+        SeedSlotDrawAsync(factory, true);
 
     private Task<SlotDrawSeed> SeedDraftSlotDrawAsync(PlayUpWebApplicationFactory factory) =>
-        SeedSlotDrawAsync(factory, publish: false);
+        SeedSlotDrawAsync(factory, false);
 
     private async Task<SlotDrawSeed> SeedSlotDrawAsync(PlayUpWebApplicationFactory factory, bool publish)
     {
@@ -234,7 +238,8 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var competition = Competition.Create(new CompetitionName("Apply Draw Cup"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Apply Draw Cup"), SampleRegulations.Standard(), _clock);
         competitions.Add(competition);
 
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);

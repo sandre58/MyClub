@@ -27,8 +27,8 @@ public sealed record CascadeReplaceResult(
 /// <param name="StageId">Stage that owns the match.</param>
 /// <param name="HomeEntryId">Home entry before the cascade.</param>
 /// <param name="AwayEntryId">Away entry before the cascade.</param>
-/// <param name="HomeName">Display name of <paramref name="HomeEntryId"/>, or null when missing.</param>
-/// <param name="AwayName">Display name of <paramref name="AwayEntryId"/>, or null when missing.</param>
+/// <param name="HomeName">Display name of <paramref name="HomeEntryId" />, or null when missing.</param>
+/// <param name="AwayName">Display name of <paramref name="AwayEntryId" />, or null when missing.</param>
 /// <param name="StageName">Name of the stage that owns the match, or null when missing.</param>
 /// <param name="LegIndex">Leg of a multi-leg tie, or null for a single leg or an unknown attachment.</param>
 public sealed record CascadePlayedMatch(
@@ -63,8 +63,8 @@ public sealed record CascadeReplacement(
 /// </summary>
 /// <param name="Target">Surface the organiser pointed at.</param>
 /// <param name="EntryId">Stored entry.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is a slot.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is a group.</param>
+/// <param name="SlotKey">Slot key when <paramref name="Target" /> is a slot.</param>
+/// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 public sealed record CascadeReplaceTarget(
     StructureResolutionOccupantTarget Target,
     Guid EntryId,

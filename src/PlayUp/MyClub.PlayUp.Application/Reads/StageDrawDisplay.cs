@@ -95,7 +95,7 @@ internal static class StageDrawDisplay
 
             cells[index] = fact.Occupancy switch
             {
-                SlotDrawPlaceOccupancy.Free => WithoutTeam(fact.SlotKey, SlotDrawCellState.Free, origin: null),
+                SlotDrawPlaceOccupancy.Free => WithoutTeam(fact.SlotKey, SlotDrawCellState.Free, null),
                 SlotDrawPlaceOccupancy.StructuralFeed => FromOccupant(
                     fact,
                     SlotDrawCellState.HeldByFeed,
@@ -143,7 +143,7 @@ internal static class StageDrawDisplay
             var slotKey = placeableKeys[index];
             cells[index] = resolution.TryGetValue(slotKey, out var placement)
                 ? FromPlacement(placement, SlotDrawCellState.Drawn, DrawPlacementOrigin.Draw, entries)
-                : WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, origin: null);
+                : WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, null);
         }
 
         return cells;
@@ -176,7 +176,7 @@ internal static class StageDrawDisplay
 
             if (!factsByKey.TryGetValue(slotKey, out var fact))
             {
-                cells[index] = WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, origin: null);
+                cells[index] = WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, null);
                 continue;
             }
 
@@ -192,24 +192,19 @@ internal static class StageDrawDisplay
                     SlotDrawCellState.Withdrawn,
                     DrawPlacementOrigin.Manual,
                     entries),
-                _ => WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, origin: null)
+                _ => WithoutTeam(slotKey, SlotDrawCellState.OutsideDraw, null)
             };
         }
 
         return cells;
     }
 
-    private static Dictionary<string, SlotDrawPlacement> ResolutionBySlot(Draw draw)
-    {
-        if (draw.Resolution.State != DrawResolutionState.Resolved)
-        {
-            return [];
-        }
-
-        return draw.Resolution.SlotResults.ToDictionary(
-            placement => placement.SlotKey,
-            StringComparer.Ordinal);
-    }
+    private static Dictionary<string, SlotDrawPlacement> ResolutionBySlot(Draw draw) =>
+        draw.Resolution.State != DrawResolutionState.Resolved
+            ? []
+            : draw.Resolution.SlotResults.ToDictionary(
+                placement => placement.SlotKey,
+                StringComparer.Ordinal);
 
     private static StageDrawSlotDisplayCellDto FromPlacement(
         SlotDrawPlacement placement,

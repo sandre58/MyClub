@@ -46,11 +46,12 @@ public sealed class BackfillConfirmResolutionReleaseConcurrencyEndpointTests(Hos
             var previewBody = await preview.Content.ReadFromJsonAsync<ResolutionReleaseResponse>(HostJson.Options);
             previewBody.Should().NotBeNull();
 
-            var (_, confirmResponse) = await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
-                fixture.ConnectionString,
-                competitionId,
-                () => BackfillAndAssertOccupantStillPresentAsync(factory, client, seeded),
-                () => ConfirmAsync(client, seeded, previewBody.VersionToken));
+            var (_, confirmResponse) =
+                await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
+                    fixture.ConnectionString,
+                    competitionId,
+                    () => BackfillAndAssertOccupantStillPresentAsync(factory, client, seeded),
+                    () => ConfirmAsync(client, seeded, previewBody.VersionToken));
 
             using (confirmResponse)
             {
@@ -77,11 +78,12 @@ public sealed class BackfillConfirmResolutionReleaseConcurrencyEndpointTests(Hos
             var previewBody = await preview.Content.ReadFromJsonAsync<ResolutionReleaseResponse>(HostJson.Options);
             previewBody.Should().NotBeNull();
 
-            var (confirmResponse, _) = await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
-                fixture.ConnectionString,
-                competitionId,
-                () => ConfirmAsync(client, seeded, previewBody.VersionToken),
-                () => BackfillInProcessAsync(factory, competitionId));
+            var (confirmResponse, _) =
+                await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
+                    fixture.ConnectionString,
+                    competitionId,
+                    () => ConfirmAsync(client, seeded, previewBody.VersionToken),
+                    () => BackfillInProcessAsync(factory, competitionId));
 
             using (confirmResponse)
             {
@@ -113,7 +115,7 @@ public sealed class BackfillConfirmResolutionReleaseConcurrencyEndpointTests(Hos
 
     private async Task<Seed> SeedSelectionVideAsync(PlayUpWebApplicationFactory factory)
     {
-        var (competition, league, terminal, entries, match) = Build(position: 9);
+        var (competition, league, terminal, entries, match) = Build(9);
         await PersistAsync(factory, competition, [league, terminal], [match]);
         return new Seed(
             competition.Id.Value,

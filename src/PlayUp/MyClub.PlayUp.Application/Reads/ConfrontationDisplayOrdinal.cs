@@ -108,6 +108,7 @@ internal static class ConfrontationDisplayOrdinal
             }
         }
 
-        return stage.Matchdays.SelectMany(matchday => matchday.Fixtures).FirstOrDefault(fixture => fixture.Id.Equals(fixtureId));
+        return stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
+            .FirstOrDefault(fixture => fixture.Id.Equals(fixtureId));
     }
 }

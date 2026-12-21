@@ -22,10 +22,10 @@ public sealed partial record TeamColor
     public string Value { get; }
 
     /// <summary>
-    /// Creates a team color, or <see langword="null"/> when the input is null/whitespace.
+    /// Creates a team color, or <see langword="null" /> when the input is null/whitespace.
     /// </summary>
     /// <param name="value">Raw hex color.</param>
-    /// <returns>The color, or <see langword="null"/>.</returns>
+    /// <returns>The color, or <see langword="null" />.</returns>
     public static TeamColor? Create(string? value)
     {
         if (value is null)

@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -27,7 +26,7 @@ public sealed class SwissReadyNMinusOneTests
     [Fact]
     public void Non_root_swiss_ready_generates_round1_at_N_minus_one_after_withdraw_then_starts()
     {
-        var (competition, league, swiss, stages, leagueMatches, entries) = CreateNonRootSwissReady();
+        var (competition, _, swiss, stages, leagueMatches, entries) = CreateNonRootSwissReady();
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -51,7 +50,8 @@ public sealed class SwissReadyNMinusOneTests
         swiss.Matchdays.Should().BeEmpty();
     }
 
-    private (Competition Competition, Stage League, Stage Swiss, Stage[] Stages, List<Match> LeagueMatches, EntryId[] Entries)
+    private (Competition Competition, Stage League, Stage Swiss, Stage[] Stages, List<Match> LeagueMatches, EntryId[]
+        Entries)
         CreateNonRootSwissReady()
     {
         var competition = CreateCompetition.Execute($"Swiss non-root {Guid.NewGuid():N}", _clock);
@@ -65,7 +65,7 @@ public sealed class SwissReadyNMinusOneTests
         league.ReplaceAffectationAuthoring(entries, _clock);
 
         var swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
-        swiss.SetSwissSettings(new SwissSettings(roundCount: 3, teamCount: 4), competition.Regulation.EntryRules);
+        swiss.SetSwissSettings(new SwissSettings(3, 4), competition.Regulation.EntryRules);
         competition.AddStage(swiss.Id, _clock);
 
         var paths = Enumerable.Range(1, 4)

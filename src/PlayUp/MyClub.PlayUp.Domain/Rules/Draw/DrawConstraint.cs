@@ -17,7 +17,10 @@ public sealed record DrawConstraint
     /// Initializes a new instance of the <see cref="DrawConstraint"/> class for non-parameterized types.
     /// </summary>
     /// <param name="type">The constraint kind (not <see cref="DrawConstraintType.MaxSameAssociationPerGroup"/>).</param>
-    /// <param name="enforcement">How strictly the constraint applies; defaults to <see cref="ConstraintEnforcement.Preferred"/>.</param>
+    /// <param name="enforcement">
+    /// How strictly the constraint applies; defaults to
+    /// <see cref="ConstraintEnforcement.Preferred"/>.
+    /// </param>
     public DrawConstraint(DrawConstraintType type, ConstraintEnforcement enforcement = ConstraintEnforcement.Preferred)
     {
         if (!Enum.IsDefined(type))
@@ -75,18 +78,6 @@ public sealed record DrawConstraint
     }
 
     /// <summary>
-    /// Creates a Required Group composition constraint: at most <paramref name="maxPerGroup"/>
-    /// entries sharing an association in the same group.
-    /// </summary>
-    /// <param name="maxPerGroup">Maximum entries per association per group (&gt; 0).</param>
-    /// <param name="enforcement">Must be <see cref="ConstraintEnforcement.Required"/>.</param>
-    /// <returns>A parameterized draw constraint.</returns>
-    public static DrawConstraint MaxSameAssociationPerGroup(
-        int maxPerGroup,
-        ConstraintEnforcement enforcement = ConstraintEnforcement.Required) =>
-        new(maxPerGroup, enforcement);
-
-    /// <summary>
     /// Gets the constraint kind.
     /// </summary>
     public DrawConstraintType ConstraintType { get; }
@@ -98,9 +89,21 @@ public sealed record DrawConstraint
 
     /// <summary>
     /// Gets MaxPerGroup when <see cref="ConstraintType"/> is
-    /// <see cref="DrawConstraintType.MaxSameAssociationPerGroup"/>; otherwise <see langword="null"/>.
+    /// <see cref="DrawConstraintType.MaxSameAssociationPerGroup"/>; otherwise <see langword="null" />.
     /// </summary>
     public int? MaxPerGroup { get; }
+
+    /// <summary>
+    /// Creates a Required Group composition constraint: at most <paramref name="maxPerGroup" />
+    /// entries sharing an association in the same group.
+    /// </summary>
+    /// <param name="maxPerGroup">Maximum entries per association per group (&gt; 0).</param>
+    /// <param name="enforcement">Must be <see cref="ConstraintEnforcement.Required"/>.</param>
+    /// <returns>A parameterized draw constraint.</returns>
+    public static DrawConstraint MaxSameAssociationPerGroup(
+        int maxPerGroup,
+        ConstraintEnforcement enforcement = ConstraintEnforcement.Required) =>
+        new(maxPerGroup, enforcement);
 
     /// <summary>
     /// Returns an independent copy.

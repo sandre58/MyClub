@@ -18,7 +18,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ReplaceRoundTieFormat
 {
     /// <summary>
-    /// Replaces the round tie format (<see langword="null"/> clears → inherit stage default).
+    /// Replaces the round tie format (<see langword="null" /> clears → inherit stage default).
     /// </summary>
     public static void Execute(
         Stage stage,

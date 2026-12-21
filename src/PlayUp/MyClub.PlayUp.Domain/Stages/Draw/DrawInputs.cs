@@ -18,8 +18,8 @@ namespace MyClub.PlayUp.Domain.Stages;
 public sealed record DrawInputs
 {
     private readonly EntryId[] _entries;
-    private readonly SlotDrawPlacement[] _fixedSlots;
     private readonly GroupDrawPlacement[] _fixedGroups;
+    private readonly SlotDrawPlacement[] _fixedSlots;
 
     private DrawInputs(
         IReadOnlyList<EntryId> entries,

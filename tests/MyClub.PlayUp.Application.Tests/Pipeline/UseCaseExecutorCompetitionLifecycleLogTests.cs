@@ -42,7 +42,7 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
     [InlineData(CompetitionArchivedEventId, "Archive")]
     public async Task Competition_lifecycle_logs_after_exclusive_write_completesAsync(int eventId, string operation)
     {
-        var (executor, competitionId) = CreateExecutorForSuccessfulLifecycle(operation, simulateCommitFailure: false);
+        var (executor, competitionId) = CreateExecutorForSuccessfulLifecycle(operation, false);
 
         await InvokeLifecycleAsync(executor, competitionId, operation);
 
@@ -58,7 +58,7 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
     [InlineData("Archive")]
     public async Task Competition_lifecycle_does_not_log_when_exclusive_write_fails_after_saveAsync(string operation)
     {
-        var (executor, competitionId) = CreateExecutorForSuccessfulLifecycle(operation, simulateCommitFailure: true);
+        var (executor, competitionId) = CreateExecutorForSuccessfulLifecycle(operation, true);
 
         var act = async () => await InvokeLifecycleAsync(executor, competitionId, operation);
 
@@ -82,7 +82,8 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
         string operation,
         bool simulateCommitFailure)
     {
-        var competition = Competition.Create(new CompetitionName("Competition Log"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Competition Log"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "H", _clock);
         var away = competition.AddEntry(TeamId.New(), "A", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD1"), SampleRegulations.Standard(), _clock);

@@ -31,12 +31,13 @@ public sealed class CancelDrawEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedPublishedDrawAsync(factory);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync(CancelUri(seed.StageId, seed.DrawId), content: null);
+        using var response = await client.PostAsync(CancelUri(seed.StageId, seed.DrawId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
         using var scope = factory.Services.CreateScope();
-        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
+        var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+            .GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
         stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
     }
@@ -47,7 +48,7 @@ public sealed class CancelDrawEndpointTests(HostPostgresFixture fixture)
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync(CancelUri(StageId.New(), DrawId.New()), content: null);
+        using var response = await client.PostAsync(CancelUri(StageId.New(), DrawId.New()), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -62,10 +63,10 @@ public sealed class CancelDrawEndpointTests(HostPostgresFixture fixture)
         var seed = await SeedPublishedDrawAsync(factory);
 
         using var client = factory.CreateClient();
-        using var first = await client.PostAsync(CancelUri(seed.StageId, seed.DrawId), content: null);
+        using var first = await client.PostAsync(CancelUri(seed.StageId, seed.DrawId), null);
         first.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-        using var second = await client.PostAsync(CancelUri(seed.StageId, seed.DrawId), content: null);
+        using var second = await client.PostAsync(CancelUri(seed.StageId, seed.DrawId), null);
         second.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
@@ -89,7 +90,8 @@ public sealed class CancelDrawEndpointTests(HostPostgresFixture fixture)
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var competition = Competition.Create(new CompetitionName("Cancel Draw Cup"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Cancel Draw Cup"), SampleRegulations.Standard(), _clock);
         competitions.Add(competition);
 
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);

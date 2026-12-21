@@ -150,7 +150,7 @@ public sealed class SlotPartialDrawTests
             [],
             DrawConstraintContext.Empty,
             new ZeroRandom(),
-            targets: ["S3", "S4"]);
+            ["S3", "S4"]);
 
         var result = DrawResolutionGenerator.Generate(request);
 
@@ -175,9 +175,10 @@ public sealed class SlotPartialDrawTests
     [InlineData(7, SlotPartialDrawRefusal.NotEnoughTeams)]
     [InlineData(8, SlotPartialDrawRefusal.None)]
     [InlineData(9, SlotPartialDrawRefusal.TooManyTeams)]
-    public void Compose_on_multi_round_tree_counts_only_entry_round_places(int teamCount, SlotPartialDrawRefusal expected)
+    public void Compose_on_multi_round_tree_counts_only_entry_round_places(int teamCount,
+        SlotPartialDrawRefusal expected)
     {
-        var stage = CreateMultiRoundTree(thirdPlace: false);
+        var stage = CreateMultiRoundTree(false);
         AddPopulation(stage, teamCount);
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
@@ -193,7 +194,7 @@ public sealed class SlotPartialDrawTests
     [Fact]
     public void Compose_on_multi_round_tree_with_third_place_still_has_eight_draw_places()
     {
-        var stage = CreateMultiRoundTree(thirdPlace: true);
+        var stage = CreateMultiRoundTree(true);
         AddPopulation(stage, 8);
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
@@ -207,7 +208,7 @@ public sealed class SlotPartialDrawTests
     [Fact]
     public void RecordDrawResolution_rejects_placement_on_round_two_slot()
     {
-        var stage = CreateMultiRoundTree(thirdPlace: false);
+        var stage = CreateMultiRoundTree(false);
         var entries = AddPopulation(stage, 8);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));

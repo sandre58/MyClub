@@ -18,7 +18,7 @@ public sealed class ResourceSchedulingContext
     /// </summary>
     /// <param name="resourceId">Resource identity.</param>
     /// <param name="availabilityWindows">
-    /// Allowed availability windows (never <see langword="null"/>; empty = never available).
+    /// Allowed availability windows (never <see langword="null" />; empty = never available).
     /// Must be strictly disjoint and non-adjacent.
     /// </param>
     public ResourceSchedulingContext(ResourceId resourceId, IReadOnlyList<TimeWindow> availabilityWindows)
@@ -35,7 +35,7 @@ public sealed class ResourceSchedulingContext
     public ResourceId ResourceId { get; }
 
     /// <summary>
-    /// Gets availability windows (never <see langword="null"/>).
+    /// Gets availability windows (never <see langword="null" />).
     /// </summary>
     public IReadOnlyList<TimeWindow> AvailabilityWindows { get; }
 }

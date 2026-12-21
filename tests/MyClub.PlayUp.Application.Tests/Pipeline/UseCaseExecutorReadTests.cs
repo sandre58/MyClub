@@ -31,10 +31,20 @@ public sealed class UseCaseExecutorReadTests
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         competitions
-            .Setup(repository => repository.GetByIdReadOnlyAsync(It.IsAny<CompetitionId>(), It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.GetByIdReadOnlyAsync(It.IsAny<CompetitionId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Competition?)null);
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
         var act = async () => await executor.GetCompetitionDetailAsync(CompetitionId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -55,7 +65,16 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((CompetitionId?)null);
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
         var act = async () => await executor.GetStageOverviewAsync(StageId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -74,7 +93,16 @@ public sealed class UseCaseExecutorReadTests
             .Setup(repository => repository.GetByIdReadOnlyAsync(It.IsAny<MatchId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((DomainMatch?)null);
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
         var act = async () => await executor.GetMatchDetailAsync(MatchId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -89,10 +117,16 @@ public sealed class UseCaseExecutorReadTests
         var home = competition.AddEntry(TeamId.New(), "Home", _clock);
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         competition.AddStage(stage.Id, _clock);
         var match = DomainMatch.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
-        var row = new MatchSummaryRow(match.Id, match.StageId, match.Status, match.HomeEntryId, match.AwayEntryId, match.Result);
+        var row = new MatchSummaryRow(
+            match.Id,
+            match.StageId,
+            match.Status,
+            match.HomeEntryId,
+            match.AwayEntryId,
+            match.Result);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
@@ -107,10 +141,20 @@ public sealed class UseCaseExecutorReadTests
             .Setup(repository => repository.GetByIdReadOnlyAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
         matches
-            .Setup(repository => repository.ListSummaryRowsByStageReadOnlyAsync(stage.Id, It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.ListSummaryRowsByStageReadOnlyAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync([row]);
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
         var summaries = await executor.ListMatchesByStageAsync(stage.Id);
 
         summaries.Should().ContainSingle();
@@ -131,7 +175,16 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((CompetitionId?)null);
 
-        var executor = new UseCaseExecutor(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        var executor = new UseCaseExecutor(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
         var act = async () => await executor.GetStageSchematicAsync(StageId.New());
 
         (await act.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
@@ -144,10 +197,10 @@ public sealed class UseCaseExecutorReadTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var source = Stage.Create(competition.Id, new StageName("R32"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R32", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R32", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("S1");
         var target = Stage.Create(competition.Id, new StageName("R16"), SampleRegulations.Standard(), _clock);
-        target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("R16-A");
         competition.AddStage(source.Id, _clock);
         competition.AddStage(target.Id, _clock);
@@ -216,9 +269,9 @@ public sealed class UseCaseExecutorReadTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var target = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        target.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        target.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("SF-A");
         competition.AddStage(source.Id, _clock);
         competition.AddStage(target.Id, _clock);

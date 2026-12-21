@@ -15,13 +15,14 @@ namespace MyClub.PlayUp.Domain.Stages;
 public static class CupTreeMaterializer
 {
     /// <summary>
-    /// Materializes the tree topology described by <paramref name="shape"/>.
+    /// Materializes the tree topology described by <paramref name="shape" />.
     /// </summary>
     public static CupTreeTopology Plan(CupShape shape)
     {
         ArgumentNullException.ThrowIfNull(shape);
 
-        var roundLabels = new List<(int RoundNumber, string RoundName)>(shape.RoundCount + (shape.ThirdPlaceEnabled ? 1 : 0));
+        var roundLabels =
+            new List<(int RoundNumber, string RoundName)>(shape.RoundCount + (shape.ThirdPlaceEnabled ? 1 : 0));
         var slotKeys = new List<string>();
         var pairs = new List<BracketPair>();
 
@@ -45,39 +46,37 @@ public static class CupTreeMaterializer
                     slotAKey,
                     slotBKey,
                     roundNumber,
-                    isThirdPlace: false,
+                    false,
                     slotAFeed,
                     slotBFeed));
             }
         }
 
-        if (shape.ThirdPlaceEnabled)
+        if (!shape.ThirdPlaceEnabled) return new CupTreeTopology(roundLabels, slotKeys, pairs, shape);
+        roundLabels.Add((CupShape.ThirdPlaceRoundNumber, "Petite finale"));
+        var semiFinalPairs = pairs
+            .Where(p => p.RoundNumber == shape.RoundCount - 1 && !p.IsThirdPlace)
+            .OrderBy(p => p.PairKey, StringComparer.Ordinal)
+            .ToArray();
+        if (semiFinalPairs.Length != 2)
         {
-            roundLabels.Add((CupShape.ThirdPlaceRoundNumber, "Petite finale"));
-            var semiFinalPairs = pairs
-                .Where(p => p.RoundNumber == shape.RoundCount - 1 && !p.IsThirdPlace)
-                .OrderBy(p => p.PairKey, StringComparer.Ordinal)
-                .ToArray();
-            if (semiFinalPairs.Length != 2)
-            {
-                throw new DomainException(
-                    "Third-place materialization requires exactly two semi-final confrontations.",
-                    StageErrorCodes.InvalidConfiguration);
-            }
-
-            const string slotA = "PF-S1";
-            const string slotB = "PF-S2";
-            slotKeys.Add(slotA);
-            slotKeys.Add(slotB);
-            pairs.Add(new BracketPair(
-                "PF-P1",
-                slotA,
-                slotB,
-                CupShape.ThirdPlaceRoundNumber,
-                isThirdPlace: true,
-                BracketPairSlotFeed.FromConfrontation(semiFinalPairs[0].PairKey, ProgressionOutcome.Loser),
-                BracketPairSlotFeed.FromConfrontation(semiFinalPairs[1].PairKey, ProgressionOutcome.Loser)));
+            throw new DomainException(
+                "Third-place materialization requires exactly two semi-final confrontations.",
+                StageErrorCodes.InvalidConfiguration);
         }
+
+        const string slotA = "PF-S1";
+        const string slotB = "PF-S2";
+        slotKeys.Add(slotA);
+        slotKeys.Add(slotB);
+        pairs.Add(new BracketPair(
+            "PF-P1",
+            slotA,
+            slotB,
+            CupShape.ThirdPlaceRoundNumber,
+            true,
+            BracketPairSlotFeed.FromConfrontation(semiFinalPairs[0].PairKey, ProgressionOutcome.Loser),
+            BracketPairSlotFeed.FromConfrontation(semiFinalPairs[1].PairKey, ProgressionOutcome.Loser)));
 
         return new CupTreeTopology(roundLabels, slotKeys, pairs, shape);
     }
@@ -102,20 +101,7 @@ public static class CupTreeMaterializer
             ? $"P{confrontationIndex * 2}"
             : $"T{previousRound}-P{confrontationIndex * 2}";
 
-        if (existingPairs.All(p => !string.Equals(p.PairKey, parentAKey, StringComparison.Ordinal))
-            || existingPairs.All(p => !string.Equals(p.PairKey, parentBKey, StringComparison.Ordinal)))
-        {
-            throw new DomainException(
-                $"Missing parent confrontations for '{pairKey}'.",
-                StageErrorCodes.InvalidConfiguration);
-        }
-
-        return (
-            pairKey,
-            slotAKey,
-            slotBKey,
-            BracketPairSlotFeed.FromConfrontation(parentAKey, ProgressionOutcome.Winner),
-            BracketPairSlotFeed.FromConfrontation(parentBKey, ProgressionOutcome.Winner));
+        return existingPairs.All(p => !string.Equals(p.PairKey, parentAKey, StringComparison.Ordinal)) || existingPairs.All(p => !string.Equals(p.PairKey, parentBKey, StringComparison.Ordinal)) ? throw new DomainException($"Missing parent confrontations for '{pairKey}'.", StageErrorCodes.InvalidConfiguration) : ((string PairKey, string SlotA, string SlotB, BracketPairSlotFeed? FeedA, BracketPairSlotFeed? FeedB))( pairKey, slotAKey, slotBKey, BracketPairSlotFeed.FromConfrontation(parentAKey, ProgressionOutcome.Winner), BracketPairSlotFeed.FromConfrontation(parentBKey, ProgressionOutcome.Winner));
     }
 }
 

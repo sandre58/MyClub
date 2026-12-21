@@ -4,15 +4,18 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
 public sealed partial class Stage
 {
+    /// <summary>
+    /// Default capacity used when a caller adds the first group without an explicit capacity.
+    /// </summary>
+    public const int DefaultUniformGroupCapacity = 4;
+
     /// <summary>
     /// Counts every stored member, including one that is no longer in the composition.
     /// Policy-4 withdrawal removes that membership; a leftover member still occupies a place.
@@ -62,7 +65,7 @@ public sealed partial class Stage
     /// Finds a group by identity, if any.
     /// </summary>
     /// <param name="groupId">The group identity.</param>
-    /// <returns>The group, or <see langword="null"/>.</returns>
+    /// <returns>The group, or <see langword="null" />.</returns>
     public Group? FindGroup(GroupId groupId) =>
         _groups.FirstOrDefault(g => g.Id.Equals(groupId));
 
@@ -70,7 +73,7 @@ public sealed partial class Stage
     /// Determines whether a group is present.
     /// </summary>
     /// <param name="groupId">The group identity.</param>
-    /// <returns><see langword="true"/> if present; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if present; otherwise, <see langword="false" />.</returns>
     public bool HasGroup(GroupId groupId) => FindGroup(groupId) is not null;
 
     /// <summary>
@@ -130,27 +133,14 @@ public sealed partial class Stage
     /// <remarks>
     /// When the stage has no groups yet, or capacities already differ, callers must pass an explicit capacity.
     /// </remarks>
-    public Group AddGroup(string name, IClock clock)
-    {
-        if (_groups.Count == 0)
-        {
-            return AddGroup(name, DefaultUniformGroupCapacity, clock);
-        }
-
-        if (UniformGroupCapacity is not { } capacity)
-        {
-            throw new DomainException(
-                "Adding a group requires an explicit capacity when group capacities already differ.",
-                StageErrorCodes.GroupCapacityRequired);
-        }
-
-        return AddGroup(name, capacity, clock);
-    }
-
-    /// <summary>
-    /// Default capacity used when a caller adds the first group without an explicit capacity.
-    /// </summary>
-    public const int DefaultUniformGroupCapacity = 4;
+    public Group AddGroup(string name, IClock clock) =>
+        _groups.Count == 0
+            ? AddGroup(name, DefaultUniformGroupCapacity, clock)
+            : UniformGroupCapacity is not { } capacity
+                ? throw new DomainException(
+                    "Adding a group requires an explicit capacity when group capacities already differ.",
+                    StageErrorCodes.GroupCapacityRequired)
+                : AddGroup(name, capacity, clock);
 
     /// <summary>
     /// Changes one group's declared capacity. Allowed in Draft and Ready before matches exist in the group.
@@ -359,7 +349,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Places every entry in <paramref name="entryIds"/> at the end of the group, in list order.
+    /// Places every entry in <paramref name="entryIds" /> at the end of the group, in list order.
     /// An entry already in the group is skipped and does not consume a place.
     /// Validates the whole list before any membership change.
     /// </summary>
@@ -425,7 +415,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Replaces the whole group membership with <paramref name="ordered"/>.
+    /// Replaces the whole group membership with <paramref name="ordered" />.
     /// Resolution provenance is cleared for removed entries. Caller has already evaluated every guard.
     /// </summary>
     /// <param name="groupId">The group identity.</param>
@@ -447,7 +437,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Gets the first refusal code of a manual group assignment, or <see langword="null"/> when it would succeed.
+    /// Gets the first refusal code of a manual group assignment, or <see langword="null" /> when it would succeed.
     /// A same-group membership is a success. Does not mutate and does not throw.
     /// </summary>
     /// <param name="groupId">The group identity.</param>
@@ -462,7 +452,7 @@ public sealed partial class Stage
     /// <param name="ignoreCapacity">
     /// Skips <see cref="StageErrorCodes.GroupFull"/>. Used by a seat replacement, which does not consume a place.
     /// </param>
-    /// <returns>The domain refusal code, or <see langword="null"/>.</returns>
+    /// <returns>The domain refusal code, or <see langword="null" />.</returns>
     public string? FindManualAssignRefusal(
         GroupId groupId,
         EntryId entryId,
@@ -502,21 +492,18 @@ public sealed partial class Stage
         }
 
         var group = FindGroup(groupId);
-        if (group is null)
-        {
-            return StageErrorCodes.GroupNotFound;
-        }
-
-        return ignoreCapacity
-            ? null
-            : FindGroupCapacityRefusal(group, entryId, projectedMemberCount);
+        return group is null
+            ? StageErrorCodes.GroupNotFound
+            : ignoreCapacity
+                ? null
+                : FindGroupCapacityRefusal(group, entryId, projectedMemberCount);
     }
 
     /// <summary>
-    /// Gets the lifecycle refusal for manual group placement, or <see langword="null"/> in Draft and Ready.
+    /// Gets the lifecycle refusal for manual group placement, or <see langword="null" /> in Draft and Ready.
     /// Does not mutate. This is the same check as operational exit-rules mutability.
     /// </summary>
-    /// <returns><see cref="StageErrorCodes.StructureLocked"/>, or <see langword="null"/>.</returns>
+    /// <returns><see cref="StageErrorCodes.StructureLocked"/>, or <see langword="null" />.</returns>
     public string? FindManualPlacementLifecycleRefusal() => FindOperationalExitRulesRefusal();
 
     /// <summary>
@@ -528,7 +515,7 @@ public sealed partial class Stage
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none).
     /// </param>
-    /// <returns>The domain refusal code, or <see langword="null"/>.</returns>
+    /// <returns>The domain refusal code, or <see langword="null" />.</returns>
     public string? FindManualAssignSeatRefusal(
         GroupId groupId,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
@@ -544,7 +531,7 @@ public sealed partial class Stage
         }
 
         var group = FindGroup(groupId);
-        return group is null ? StageErrorCodes.GroupNotFound : FindGroupCapacityRefusal(group, entryId: null);
+        return group is null ? StageErrorCodes.GroupNotFound : FindGroupCapacityRefusal(group, null);
     }
 
     /// <summary>
@@ -569,12 +556,12 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Gets the first refusal code of a manual group clear, or <see langword="null"/> when it would succeed.
+    /// Gets the first refusal code of a manual group clear, or <see langword="null" /> when it would succeed.
     /// Does not mutate and does not throw.
     /// </summary>
     /// <param name="groupId">The group identity.</param>
     /// <param name="entryId">The entry identity.</param>
-    /// <returns>The domain refusal code, or <see langword="null"/>.</returns>
+    /// <returns>The domain refusal code, or <see langword="null" />.</returns>
     public string? FindManualClearRefusal(GroupId groupId, EntryId entryId)
     {
         if (FindOperationalExitRulesRefusal() is { } lifecycle)
@@ -588,23 +575,7 @@ public sealed partial class Stage
             return StageErrorCodes.GroupNotFound;
         }
 
-        if (!group.Contains(entryId))
-        {
-            return StageErrorCodes.EntryNotFound;
-        }
-
-        if (_groupResolutionProvenances.Any(row =>
-                row.GroupId.Equals(groupId)
-                && row.EntryId.Equals(entryId)
-                && row.ProvenanceKind is ResolutionProvenanceKind.Qualification
-                    or ResolutionProvenanceKind.Progression))
-        {
-            return StageErrorCodes.GroupPlacementResolutionLocked;
-        }
-
-        return StageHasAttachedMatch()
-            ? StageErrorCodes.GroupClearLockedByStageMatches
-            : null;
+        return !group.Contains(entryId) ? StageErrorCodes.EntryNotFound : _groupResolutionProvenances.Any(row => row.GroupId.Equals(groupId) && row.EntryId.Equals(entryId) && row.ProvenanceKind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression) ? StageErrorCodes.GroupPlacementResolutionLocked : StageHasAttachedMatch() ? StageErrorCodes.GroupClearLockedByStageMatches : null;
     }
 
     /// <summary>
@@ -613,7 +584,7 @@ public sealed partial class Stage
     /// <param name="code">The refusal code.</param>
     /// <param name="groupId">The target group.</param>
     /// <param name="entryId">The entry.</param>
-    /// <returns>The domain message for <paramref name="code"/>.</returns>
+    /// <returns>The domain message for <paramref name="code" />.</returns>
     public string DescribeManualAssignRefusal(string code, GroupId groupId, EntryId entryId) =>
         ManualAssignRefusalMessage(code, groupId, entryId);
 
@@ -623,7 +594,7 @@ public sealed partial class Stage
     /// <param name="code">The refusal code.</param>
     /// <param name="groupId">The target group.</param>
     /// <param name="entryId">The entry.</param>
-    /// <returns>The domain message for <paramref name="code"/>.</returns>
+    /// <returns>The domain message for <paramref name="code" />.</returns>
     public string DescribeManualClearRefusal(string code, GroupId groupId, EntryId entryId) =>
         ManualClearRefusalMessage(code, groupId, entryId);
 
@@ -633,7 +604,8 @@ public sealed partial class Stage
     /// <param name="groupId">The group identity.</param>
     /// <param name="entryId">The entry identity.</param>
     /// <param name="materializedParticipants">
-    /// Participant snapshots of matches attached on this stage (empty when none). Required for group determination coherence.
+    /// Participant snapshots of matches attached on this stage (empty when none). Required for group determination
+    /// coherence.
     /// </param>
     public void RemoveDrawEntryFromGroup(
         GroupId groupId,

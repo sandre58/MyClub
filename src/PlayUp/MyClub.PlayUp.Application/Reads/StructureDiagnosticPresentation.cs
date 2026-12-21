@@ -63,13 +63,6 @@ public static class StructureDiagnosticPresentation
             ? NeedsAttentionAssembler.SeverityBlocking
             : NeedsAttentionAssembler.SeverityWarning;
 
-    private enum MatrixCell
-    {
-        Danger,
-        Attention,
-        Progress
-    }
-
     private static MatrixCell ResolveMatrixCell(
         string code,
         PresentationPhaseBucket bucket,
@@ -99,7 +92,8 @@ public static class StructureDiagnosticPresentation
         }
 
         var baselineId = view.Format.PrimaryStageId ?? view.Stages.FirstOrDefault()?.StageId;
-        return (baselineId is null || !stage.StageId.Equals(baselineId)) && !StageHasInboundQualProgFeed(view, stage.StageId) && stage.AffectationEntryCount <= 0;
+        return (baselineId is null || !stage.StageId.Equals(baselineId)) &&
+               !StageHasInboundQualProgFeed(view, stage.StageId) && stage.AffectationEntryCount <= 0;
     }
 
     internal static bool StageHasInboundQualProgFeed(StructureViewDto view, Guid destinationStageId)
@@ -118,5 +112,12 @@ public static class StructureDiagnosticPresentation
         }
 
         return false;
+    }
+
+    private enum MatrixCell
+    {
+        Danger,
+        Attention,
+        Progress
     }
 }

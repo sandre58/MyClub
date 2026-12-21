@@ -6,7 +6,6 @@
 
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -66,7 +65,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
 
         var again = await ConfirmAsync(client, seeded.LeagueId, body);
         again.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        GetCode(await again.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
+        HostProblemDetails.ReadExtension(await again.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options), "code")
             .Should().Be(ApplicationErrorCodes.ResolutionReleaseConflict);
     }
 
@@ -82,7 +81,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             new DefinitiveResolutionReleasePreviewRequest(null),
             HostJson.Options);
         missing.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        GetCode(await missing.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))
+        HostProblemDetails.ReadExtension(await missing.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options), "code")
             .Should().Be(ApplicationErrorCodes.StageNotFound);
 
         using var malformed = new StringContent("{", Encoding.UTF8, "application/json");
@@ -96,7 +95,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             new { destinationStageId = seeded.TerminalId, versionToken = "abc" },
             HostJson.Options);
         missingPlaces.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(missingPlaces)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(missingPlaces)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
 
         var place = new DefinitiveResolutionReleasePlaceRequest(
             seeded.TerminalId,
@@ -109,7 +108,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             new DefinitiveResolutionReleaseConfirmRequest(seeded.TerminalId, " ", [place]),
             HostJson.Options);
         blank.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(blank)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(blank)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
         (await ReadOccupantsAsync(client, seeded.CompetitionId))
             .Should().Contain(occupant => occupant.SlotKey == "Champ");
 
@@ -128,7 +127,7 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
             new DeletedSourceDefinitiveReleaseConfirmRequest(" ", [place]),
             HostJson.Options);
         blankDeleted.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(blankDeleted)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
+        (await HostProblemDetails.ReadCodeAsync(blankDeleted)).Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
     }
 
     private async Task<Seed> SeedAsync(PlayUpWebApplicationFactory factory)
@@ -200,24 +199,6 @@ public sealed class DefinitiveResolutionReleaseEndpointTests(HostPostgresFixture
         view.Should().NotBeNull();
         return [.. view.Stages.SelectMany(stage => stage.ResolutionOccupants ?? [])];
     }
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(HostJson.Options);
-        return body.ValueKind == JsonValueKind.Object && body.TryGetProperty("code", out var code)
-            ? code.GetString()
-            : null;
-    }
-
-    private static string? GetCode(ProblemDetails? problem) =>
-        problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null
-            ? null
-            : raw switch
-            {
-                string text => text,
-                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-                _ => raw.ToString()
-            };
 
     private sealed record Seed(Guid CompetitionId, Guid LeagueId, Guid TerminalId, Guid EntryId);
 }

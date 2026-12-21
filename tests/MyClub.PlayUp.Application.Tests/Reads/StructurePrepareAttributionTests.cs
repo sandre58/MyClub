@@ -28,7 +28,7 @@ public sealed class StructurePrepareAttributionTests
     [Fact]
     public void R1_cup_without_placement_award_rules_allows_Prepare()
     {
-        var (competition, stage) = CreateFedCupFinal(placementRules: null, bracketIntact: true);
+        var (competition, stage) = CreateFedCupFinal(null, true);
 
         var hub = AssembleHub(competition, stage);
 
@@ -42,12 +42,11 @@ public sealed class StructurePrepareAttributionTests
     public void R2_coherent_placement_award_allows_Prepare()
     {
         var (competition, stage) = CreateFedCupFinal(
-            placementRules:
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, rank: 2)
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
             ],
-            bracketIntact: true);
+            true);
 
         var hub = AssembleHub(competition, stage);
 
@@ -60,8 +59,8 @@ public sealed class StructurePrepareAttributionTests
     public void R3_authored_award_unreachable_blocks_Prepare_with_Attribution()
     {
         var (competition, stage) = CreateFedCupFinal(
-            placementRules: [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1)],
-            bracketIntact: false);
+            [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)],
+            false);
 
         var hub = AssembleHub(competition, stage);
 
@@ -85,12 +84,12 @@ public sealed class StructurePrepareAttributionTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Petite finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("B", tie, _clock);
         stage.AddFixture(round.Id, _clock);
@@ -100,8 +99,8 @@ public sealed class StructurePrepareAttributionTests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Winner, rank: 3),
-                new PlacementAwardPath("BRONZE", ProgressionOutcome.Loser, rank: 4)
+                new PlacementAwardPath("BRONZE", ProgressionOutcome.Winner, 3),
+                new PlacementAwardPath("BRONZE", ProgressionOutcome.Loser, 4)
             ]),
             _clock);
         FeedSlots(stage, "B-A", "B-B");
@@ -118,8 +117,8 @@ public sealed class StructurePrepareAttributionTests
     public void R5_incomplete_match_results_do_not_block_Prepare_when_bracket_coherent()
     {
         var (competition, stage) = CreateFedCupFinal(
-            placementRules: [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1)],
-            bracketIntact: true);
+            [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)],
+            true);
 
         var hub = AssembleHub(competition, stage);
 
@@ -134,7 +133,7 @@ public sealed class StructurePrepareAttributionTests
     {
         var situation = TestCompetition.Create("Champ", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"));
+            .WithStructure(StructureIntent.Championship("League"));
         var stage = situation.PrimaryStage!;
         foreach (var entry in situation.Competition.Entries)
         {
@@ -149,15 +148,15 @@ public sealed class StructurePrepareAttributionTests
                     [CompetitionFlowAnalyzer.AuthoredAwardUnreachable],
                     [],
                     StructureFormatKind.Championship,
-                    HasDrawRules: false,
-                    HasQualificationRules: false,
-                    HasProgressionRules: false,
-                    IsRootComposition: true,
-                    CompositionEntryCount: situation.Competition.Entries.Count,
-                    CompositionCapacity: situation.Competition.Entries.Count,
-                    AffectationEntryCount: 0,
-                    DrawExecutionBadge: null,
-                    Materialize: null))
+                    false,
+                    false,
+                    false,
+                    true,
+                    situation.Competition.Entries.Count,
+                    situation.Competition.Entries.Count,
+                    0,
+                    null,
+                    null))
             .Should().BeFalse();
     }
 
@@ -175,12 +174,12 @@ public sealed class StructurePrepareAttributionTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("F", tie, _clock);
         stage.AddFixture(round.Id, _clock);

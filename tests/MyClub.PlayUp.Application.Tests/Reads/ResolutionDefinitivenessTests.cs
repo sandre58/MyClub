@@ -51,7 +51,10 @@ public sealed class ResolutionDefinitivenessTests
         };
         var sourceStatuses = new[] { "Draft", "Ready", "Running", "Suspended", "Completed", "Deleted" };
         var scopes = new[] { "Group", "Overall", "AcrossGroups" };
-        var competitions = new[] { CompetitionStatus.Running, CompetitionStatus.Suspended, CompetitionStatus.Completed };
+        var competitions = new[]
+        {
+            CompetitionStatus.Running, CompetitionStatus.Suspended, CompetitionStatus.Completed
+        };
         foreach (var (cause, absence) in causes)
         {
             foreach (var sourceStatus in sourceStatuses)
@@ -85,8 +88,14 @@ public sealed class ResolutionDefinitivenessTests
             StructureResolutionIndeterminacyCause.MatchNonJoue, string.Empty, "Running", "Group",
             CompetitionStatus.Running, false
         },
-        { StructureResolutionIndeterminacyCause.Egalite, string.Empty, "Completed", "Overall", CompetitionStatus.Suspended, true },
-        { StructureResolutionIndeterminacyCause.Egalite, string.Empty, "Draft", "Overall", CompetitionStatus.Completed, false },
+        {
+            StructureResolutionIndeterminacyCause.Egalite, string.Empty, "Completed", "Overall",
+            CompetitionStatus.Suspended, true
+        },
+        {
+            StructureResolutionIndeterminacyCause.Egalite, string.Empty, "Draft", "Overall",
+            CompetitionStatus.Completed, false
+        },
         {
             StructureResolutionIndeterminacyCause.EgaliteClassement, string.Empty, "Completed", "Overall",
             CompetitionStatus.Running, false
@@ -159,7 +168,11 @@ public sealed class ResolutionDefinitivenessTests
             : Enum.Parse<ResolutionSourceAbsence>(absenceName);
         var (competition, source, destination) = World(competitionStatus, sourceStatus);
         var parsedId = source?.Id.Value ?? Guid.NewGuid();
-        var occupant = Occupant(destination, cause, absence, cause == StructureResolutionIndeterminacyCause.SourceAbsente ? parsedId : source?.Id.Value);
+        var occupant = Occupant(
+            destination,
+            cause,
+            absence,
+            cause == StructureResolutionIndeterminacyCause.SourceAbsente ? parsedId : source?.Id.Value);
         var path = Path(scope, destination.Id);
 
         var verdict = ResolutionDefinitiveness.Evaluate(
@@ -170,7 +183,8 @@ public sealed class ResolutionDefinitivenessTests
             destination,
             []);
 
-        verdict.Definitive.Should().Be(DesignTable.IsDefinitive(cause, absenceName, sourceStatus, scope, competitionStatus));
+        verdict.Definitive.Should()
+            .Be(DesignTable.IsDefinitive(cause, absenceName, sourceStatus, scope, competitionStatus));
     }
 
     [Theory]
@@ -191,10 +205,10 @@ public sealed class ResolutionDefinitivenessTests
     public void Overall_standing_causes_stay_open_while_the_competition_can_withdraw_a_team()
     {
         foreach (var cause in new[]
-        {
-            StructureResolutionIndeterminacyCause.EgaliteClassement,
-            StructureResolutionIndeterminacyCause.ConditionNonRemplie
-        })
+                 {
+                     StructureResolutionIndeterminacyCause.EgaliteClassement,
+                     StructureResolutionIndeterminacyCause.ConditionNonRemplie
+                 })
         {
             var running = JudgeStanding(cause, "Overall", CompetitionStatus.Running, StageStatus.Completed);
             var suspended = JudgeStanding(cause, "Overall", CompetitionStatus.Suspended, StageStatus.Completed);
@@ -237,9 +251,13 @@ public sealed class ResolutionDefinitivenessTests
 
         var verdict = ResolutionDefinitiveness.Evaluate(
             competition,
-            source: null,
-            qualificationPath: null,
-            Occupant(destination, StructureResolutionIndeterminacyCause.SourceAbsente, ResolutionSourceAbsence.StageNotLoaded, missing),
+            null,
+            null,
+            Occupant(
+                destination,
+                StructureResolutionIndeterminacyCause.SourceAbsente,
+                ResolutionSourceAbsence.StageNotLoaded,
+                missing),
             destination,
             []);
 
@@ -254,7 +272,11 @@ public sealed class ResolutionDefinitivenessTests
             competition,
             source,
             null,
-            Occupant(destination, StructureResolutionIndeterminacyCause.SourceAbsente, ResolutionSourceAbsence.Unreadable, null),
+            Occupant(
+                destination,
+                StructureResolutionIndeterminacyCause.SourceAbsente,
+                ResolutionSourceAbsence.Unreadable,
+                null),
             destination,
             []);
         verdict.Definitive.Should().BeFalse();
@@ -263,7 +285,7 @@ public sealed class ResolutionDefinitivenessTests
     [Fact]
     public void A_partial_stage_list_does_not_make_a_place_definitive()
     {
-        var (competition, league, terminal, _, _) = QualifiedSlot(position: 9);
+        var (competition, league, terminal, _, _) = QualifiedSlot(9);
         Move(league, StageStatus.Completed);
 
         var occupants = ResolutionFreshnessDetector.Evaluate(
@@ -284,7 +306,7 @@ public sealed class ResolutionDefinitivenessTests
     [Fact]
     public void A_removed_phase_is_definitive_when_the_source_id_parses()
     {
-        var (competition, league, terminal, _, _) = QualifiedSlot(position: 9);
+        var (competition, league, terminal, _, _) = QualifiedSlot(9);
         competition.RemoveStage(league.Id, Clock);
 
         var place = ResolutionFreshnessDetector.Evaluate(competition, [terminal], Summaries(league))
@@ -301,10 +323,16 @@ public sealed class ResolutionDefinitivenessTests
     [InlineData(true)]
     public void A_cancelled_leg_is_definitive_only_when_the_source_is_completed(bool completed)
     {
-        var (competition, source, destination, match) = Progression(finish: false);
+        var (competition, source, destination, match) = Progression(false);
         match.Cancel(Clock);
         Move(source, completed ? StageStatus.Completed : StageStatus.Running, [match]);
-        AssertProgression(competition, source, destination, [match], completed, StructureResolutionIndeterminacyCause.MatchNonJoue);
+        AssertProgression(
+            competition,
+            source,
+            destination,
+            [match],
+            completed,
+            StructureResolutionIndeterminacyCause.MatchNonJoue);
     }
 
     [Theory]
@@ -312,9 +340,15 @@ public sealed class ResolutionDefinitivenessTests
     [InlineData(true)]
     public void Legs_that_were_never_generated_are_definitive_only_when_the_source_is_completed(bool completed)
     {
-        var (competition, source, destination, _) = Progression(finish: false, attach: false);
+        var (competition, source, destination, _) = Progression(false, attach: false);
         Move(source, completed ? StageStatus.Completed : StageStatus.Running);
-        AssertProgression(competition, source, destination, [], completed, StructureResolutionIndeterminacyCause.MatchNonJoue);
+        AssertProgression(
+            competition,
+            source,
+            destination,
+            [],
+            completed,
+            StructureResolutionIndeterminacyCause.MatchNonJoue);
     }
 
     [Theory]
@@ -323,11 +357,17 @@ public sealed class ResolutionDefinitivenessTests
     public void Extra_time_that_was_not_played_is_definitive_only_when_the_source_is_completed(bool completed)
     {
         var (competition, source, destination, match) = Progression(
-            finish: true,
-            draw: true,
-            tie: new TieFormat(TieFormat.SingleLeg, aggregateScoring: false, extraTimeRule: new ExtraTimeRule()));
+            true,
+            true,
+            tie: new TieFormat(TieFormat.SingleLeg, false, extraTimeRule: new ExtraTimeRule()));
         Move(source, completed ? StageStatus.Completed : StageStatus.Running, [match]);
-        AssertProgression(competition, source, destination, [match], completed, StructureResolutionIndeterminacyCause.Egalite);
+        AssertProgression(
+            competition,
+            source,
+            destination,
+            [match],
+            completed,
+            StructureResolutionIndeterminacyCause.Egalite);
     }
 
     [Theory]
@@ -335,15 +375,21 @@ public sealed class ResolutionDefinitivenessTests
     [InlineData(true)]
     public void A_draw_without_a_shootout_is_definitive_only_when_the_source_is_completed(bool completed)
     {
-        var (competition, source, destination, match) = Progression(finish: true, draw: true);
+        var (competition, source, destination, match) = Progression(true, true);
         Move(source, completed ? StageStatus.Completed : StageStatus.Running, [match]);
-        AssertProgression(competition, source, destination, [match], completed, StructureResolutionIndeterminacyCause.Egalite);
+        AssertProgression(
+            competition,
+            source,
+            destination,
+            [match],
+            completed,
+            StructureResolutionIndeterminacyCause.Egalite);
     }
 
     [Fact]
     public void The_structure_read_reports_the_same_verdict_as_the_function()
     {
-        var (competition, league, terminal, entries, match) = QualifiedSlot(position: 9);
+        var (competition, league, terminal, entries, match) = QualifiedSlot(9);
         Move(league, StageStatus.Completed);
         var stages = new List<Stage> { league, terminal };
         var summaries = Summaries(league, match);
@@ -372,7 +418,11 @@ public sealed class ResolutionDefinitivenessTests
     public void Releasable_follows_the_release_guards_and_stays_false_when_matches_were_not_loaded()
     {
         var (competition, source, destination) = World(CompetitionStatus.Running, "Completed");
-        var occupant = Occupant(destination, StructureResolutionIndeterminacyCause.SelectionVide, null, source!.Id.Value);
+        var occupant = Occupant(
+            destination,
+            StructureResolutionIndeterminacyCause.SelectionVide,
+            null,
+            source!.Id.Value);
         var loaded = ResolutionDefinitiveness.Evaluate(
             competition, source, Path("Group", destination.Id), occupant, destination, []);
         var subject = new ResolutionReleaseSubject(
@@ -391,76 +441,6 @@ public sealed class ResolutionDefinitivenessTests
         unloaded.Releasable.Should().BeFalse();
         unloaded.RefusalCode.Should().BeNull();
         unloaded.Definitive.Should().Be(loaded.Definitive);
-    }
-
-    /// <summary>
-    /// Expected definitiveness from the locked design, not a copy of <see cref="ResolutionDefinitiveness"/>.
-    /// The matrix assumes one active entry. A deleted source is an id absent from the competition.
-    /// A loaded source that is not passed in (StageNotLoaded while the phase is still listed) is not definitive.
-    /// </summary>
-    private static class DesignTable
-    {
-        private static readonly string[] Scopes = ["Group", "Overall", "AcrossGroups"];
-
-        private static readonly string[] Competitions = ["Running", "Suspended", "Completed"];
-
-        private static readonly HashSet<string> Definitive = Build();
-
-        private static HashSet<string> Build()
-        {
-            var rows = new HashSet<string>(StringComparer.Ordinal);
-
-            // Match not played, or a tie: definitive only once the source phase is completed.
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.MatchNonJoue), string.Empty, "Completed", Scopes, Competitions);
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.Egalite), string.Empty, "Completed", Scopes, Competitions);
-
-            // Standing tie and unmet condition: completed source. Overall also waits until the competition
-            // is neither running nor suspended, because a withdrawal can still change the ranking.
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.EgaliteClassement), string.Empty, "Completed", ["Group", "AcrossGroups"], Competitions);
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.EgaliteClassement), string.Empty, "Completed", ["Overall"], ["Completed"]);
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.ConditionNonRemplie), string.Empty, "Completed", ["Group", "AcrossGroups"], Competitions);
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.ConditionNonRemplie), string.Empty, "Completed", ["Overall"], ["Completed"]);
-
-            // Empty selection: completed source. Overall with zero active entries is the separate fallback fact.
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.SelectionVide), string.Empty, "Completed", Scopes, Competitions);
-
-            // Deleted phase (A3): the readable id is not in the competition.
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.SourceAbsente), nameof(ResolutionSourceAbsence.StageNotLoaded), "Deleted", Scopes, Competitions);
-
-            // Path or fixture gone: definitive only once the source phase is completed.
-            Add(rows, nameof(StructureResolutionIndeterminacyCause.SourceAbsente), nameof(ResolutionSourceAbsence.PathGone), "Completed", Scopes, Competitions);
-            return rows;
-        }
-
-        private static void Add(
-            HashSet<string> rows,
-            string cause,
-            string absence,
-            string status,
-            IEnumerable<string> scopes,
-            IEnumerable<string> competitions)
-        {
-            foreach (var key in Keys(cause, absence, status, scopes, competitions))
-            {
-                rows.Add(key);
-            }
-        }
-
-        public static bool IsDefinitive(
-            StructureResolutionIndeterminacyCause cause,
-            string absenceName,
-            string sourceStatus,
-            string scope,
-            CompetitionStatus competitionStatus) =>
-            Definitive.Contains($"{cause}|{absenceName}|{sourceStatus}|{scope}|{competitionStatus}");
-
-        private static IEnumerable<string> Keys(
-            string cause,
-            string absence,
-            string status,
-            IEnumerable<string> scopes,
-            IEnumerable<string> competitions) =>
-            from scope in scopes from competition in competitions select $"{cause}|{absence}|{status}|{scope}|{competition}";
     }
 
     private static bool JudgeStanding(
@@ -561,13 +541,13 @@ public sealed class ResolutionDefinitivenessTests
             absence,
             parsedSourceId);
 
-    private static (Competition Competition, Stage League, Stage Terminal, EntryId[] Entries, Match Match) QualifiedSlot(int position)
+    private static (Competition Competition, Stage League, Stage Terminal, EntryId[] Entries, Match Match)
+        QualifiedSlot(int position)
     {
         var competition = CreateCompetition.Execute($"Slot {Guid.NewGuid():N}", Clock);
         var entries = new[]
         {
-            AddEntry.Execute(competition, "Nord", Clock).Id,
-            AddEntry.Execute(competition, "Sud", Clock).Id
+            AddEntry.Execute(competition, "Nord", Clock).Id, AddEntry.Execute(competition, "Sud", Clock).Id
         };
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), Clock);
         league.AddMatchday(1, Clock);
@@ -603,7 +583,7 @@ public sealed class ResolutionDefinitivenessTests
         var home = AddEntry.Execute(competition, "Nord", Clock).Id;
         var away = AddEntry.Execute(competition, "Est", Clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Barrage"), SampleRegulations.Standard(), Clock);
-        source.AddRound("Tour", tie ?? new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), Clock);
+        source.AddRound("Tour", tie ?? new TieFormat(TieFormat.SingleLeg, false), Clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -628,7 +608,10 @@ public sealed class ResolutionDefinitivenessTests
         var destination = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), Clock);
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, Clock);
-        var path = new ProgressionPath("P1", ProgressionOutcome.Winner, new ProgressionDestination(destination.Id, "Jouer"));
+        var path = new ProgressionPath(
+            "P1",
+            ProgressionOutcome.Winner,
+            new ProgressionDestination(destination.Id, "Jouer"));
         source.ReplaceProgressionRules(new ProgressionRules([path]), Clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
@@ -731,11 +714,141 @@ public sealed class ResolutionDefinitivenessTests
     }
 
     private static Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries(Stage stage, Match? match = null) =>
-        new()
-        {
-            [stage.Id] = match is null ? [] : [Row(match)]
-        };
+        new() { [stage.Id] = match is null ? [] : [Row(match)] };
 
     private static MatchSummaryRow Row(Match match) =>
-        new(match.Id, match.StageId, match.Status, match.HomeEntryId, match.AwayEntryId, match.Result, match.HasObservedLive);
+        new(
+            match.Id,
+            match.StageId,
+            match.Status,
+            match.HomeEntryId,
+            match.AwayEntryId,
+            match.Result,
+            match.HasObservedLive);
+
+    /// <summary>
+    /// Expected definitiveness from the locked design, not a copy of <see cref="ResolutionDefinitiveness"/>.
+    /// The matrix assumes one active entry. A deleted source is an id absent from the competition.
+    /// A loaded source that is not passed in (StageNotLoaded while the phase is still listed) is not definitive.
+    /// </summary>
+    private static class DesignTable
+    {
+        private static readonly string[] Scopes = ["Group", "Overall", "AcrossGroups"];
+
+        private static readonly string[] Competitions = ["Running", "Suspended", "Completed"];
+
+        private static readonly HashSet<string> Definitive = Build();
+
+        private static HashSet<string> Build()
+        {
+            var rows = new HashSet<string>(StringComparer.Ordinal);
+
+            // Match not played, or a tie: definitive only once the source phase is completed.
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.MatchNonJoue),
+                string.Empty,
+                "Completed",
+                Scopes,
+                Competitions);
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.Egalite),
+                string.Empty,
+                "Completed",
+                Scopes,
+                Competitions);
+
+            // Standing tie and unmet condition: completed source. Overall also waits until the competition
+            // is neither running nor suspended, because a withdrawal can still change the ranking.
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.EgaliteClassement),
+                string.Empty,
+                "Completed",
+                ["Group", "AcrossGroups"],
+                Competitions);
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.EgaliteClassement),
+                string.Empty,
+                "Completed",
+                ["Overall"],
+                ["Completed"]);
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.ConditionNonRemplie),
+                string.Empty,
+                "Completed",
+                ["Group", "AcrossGroups"],
+                Competitions);
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.ConditionNonRemplie),
+                string.Empty,
+                "Completed",
+                ["Overall"],
+                ["Completed"]);
+
+            // Empty selection: completed source. Overall with zero active entries is the separate fallback fact.
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.SelectionVide),
+                string.Empty,
+                "Completed",
+                Scopes,
+                Competitions);
+
+            // Deleted phase (A3): the readable id is not in the competition.
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.SourceAbsente),
+                nameof(ResolutionSourceAbsence.StageNotLoaded),
+                "Deleted",
+                Scopes,
+                Competitions);
+
+            // Path or fixture gone: definitive only once the source phase is completed.
+            Add(
+                rows,
+                nameof(StructureResolutionIndeterminacyCause.SourceAbsente),
+                nameof(ResolutionSourceAbsence.PathGone),
+                "Completed",
+                Scopes,
+                Competitions);
+            return rows;
+        }
+
+        private static void Add(
+            HashSet<string> rows,
+            string cause,
+            string absence,
+            string status,
+            IEnumerable<string> scopes,
+            IEnumerable<string> competitions)
+        {
+            foreach (var key in Keys(cause, absence, status, scopes, competitions))
+            {
+                rows.Add(key);
+            }
+        }
+
+        public static bool IsDefinitive(
+            StructureResolutionIndeterminacyCause cause,
+            string absenceName,
+            string sourceStatus,
+            string scope,
+            CompetitionStatus competitionStatus) =>
+            Definitive.Contains($"{cause}|{absenceName}|{sourceStatus}|{scope}|{competitionStatus}");
+
+        private static IEnumerable<string> Keys(
+            string cause,
+            string absence,
+            string status,
+            IEnumerable<string> scopes,
+            IEnumerable<string> competitions) =>
+            from scope in scopes
+            from competition in competitions
+            select $"{cause}|{absence}|{status}|{scope}|{competition}";
+    }
 }

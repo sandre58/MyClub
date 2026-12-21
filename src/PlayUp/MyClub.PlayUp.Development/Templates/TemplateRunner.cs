@@ -23,17 +23,21 @@ public sealed class TemplateRunner(
     DatasetCatalog datasets,
     int workspaceSeed)
 {
-    private readonly IServiceScopeFactory _scopeFactory = scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
     private readonly TemplateCatalog _catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
-    private readonly IWorkspaceStore _workspaceStore = workspaceStore ?? throw new ArgumentNullException(nameof(workspaceStore));
     private readonly DatasetCatalog _datasets = datasets ?? throw new ArgumentNullException(nameof(datasets));
+
+    private readonly IServiceScopeFactory _scopeFactory =
+        scopeFactory ?? throw new ArgumentNullException(nameof(scopeFactory));
+
+    private readonly IWorkspaceStore _workspaceStore =
+        workspaceStore ?? throw new ArgumentNullException(nameof(workspaceStore));
 
     /// <summary>
     /// Runs templates in order (no reset). Fail-fast.
     /// </summary>
     /// <param name="specs">Template seed specs.</param>
     /// <param name="resetOnFailure">
-    /// When <see langword="true"/>, clears the workspace on failure. Only safe when the caller started
+    /// When <see langword="true" />, clears the workspace on failure. Only safe when the caller started
     /// from an empty workspace: otherwise a failing template would wipe data seeded earlier.
     /// </param>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -71,7 +75,7 @@ public sealed class TemplateRunner(
         CancellationToken cancellationToken = default)
     {
         await _workspaceStore.ResetAsync(cancellationToken).ConfigureAwait(false);
-        await RunAsync(specs, resetOnFailure: true, cancellationToken).ConfigureAwait(false);
+        await RunAsync(specs, true, cancellationToken).ConfigureAwait(false);
     }
 
     private Task ExecuteOneAsync(SeedSpec spec, CancellationToken cancellationToken)

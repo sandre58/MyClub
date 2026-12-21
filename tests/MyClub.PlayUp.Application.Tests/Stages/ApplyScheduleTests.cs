@@ -104,10 +104,7 @@ public sealed class ApplyScheduleTests
                 home: MatchParticipantRef.Known(EntryId.New()),
                 away: MatchParticipantRef.Known(EntryId.New()))
         };
-        var resources = new[]
-        {
-            new ResourceSchedulingContext(resource, [new TimeWindow(_t0, _t0.AddHours(8))])
-        };
+        var resources = new[] { new ResourceSchedulingContext(resource, [new TimeWindow(_t0, _t0.AddHours(8))]) };
 
         var result = GenerateSchedule.Execute(
             stage,
@@ -132,7 +129,7 @@ public sealed class ApplyScheduleTests
         var matchday = stage.AddMatchday(1, _clock);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         return (stage, matchId);
     }
 
@@ -144,8 +141,8 @@ public sealed class ApplyScheduleTests
         var f2 = stage.AddFixture(matchday.Id, _clock);
         var m1 = MatchId.New();
         var m2 = MatchId.New();
-        stage.AttachMatch(f1.Id, m1, legIndex: 1, _clock);
-        stage.AttachMatch(f2.Id, m2, legIndex: 1, _clock);
+        stage.AttachMatch(f1.Id, m1, 1, _clock);
+        stage.AttachMatch(f2.Id, m2, 1, _clock);
         return (stage, m1, m2);
     }
 }

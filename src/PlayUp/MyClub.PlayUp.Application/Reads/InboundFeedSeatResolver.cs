@@ -187,7 +187,7 @@ internal static class InboundFeedSeatResolver
 
         var qualification = resolution.Source.Qualification;
         return qualification?.SourceStageId.Equals(sourceStageId) == true
-            && qualification.PathOrder == path.Order;
+               && qualification.PathOrder == path.Order;
     }
 
     internal static bool SlotFeedMatchesProgression(
@@ -216,8 +216,8 @@ internal static class InboundFeedSeatResolver
 
         var progression = resolution.Source.Progression;
         return progression?.SourceStageId.Equals(sourceStageId) == true
-            && string.Equals(progression.SourcePairKey, path.SourcePairKey, StringComparison.Ordinal)
-            && progression.Outcome == path.Outcome;
+               && string.Equals(progression.SourcePairKey, path.SourcePairKey, StringComparison.Ordinal)
+               && progression.Outcome == path.Outcome;
     }
 
     private static bool IsPlacedForProgression(

@@ -7,7 +7,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Standings;
@@ -25,7 +24,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class SwissNextRoundPlanning
 {
     /// <summary>
-    /// Evaluates readiness for the next Swiss round on <paramref name="stage"/>.
+    /// Evaluates readiness for the next Swiss round on <paramref name="stage" />.
     /// </summary>
     public static SwissGenerateNextRoundEvaluation Evaluate(
         Competition competition,
@@ -39,11 +38,11 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPlan(competition, stage, existingMatches, participants).Pairing);
+            participants => TryBuildPlan(stage, existingMatches, participants).Pairing);
     }
 
     /// <summary>
-    /// Evaluates readiness for the next Swiss round on <paramref name="stage"/>.
+    /// Evaluates readiness for the next Swiss round on <paramref name="stage" />.
     /// </summary>
     public static SwissGenerateNextRoundEvaluation Evaluate(
         Competition competition,
@@ -57,7 +56,7 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPlan(competition, stage, existingMatches, participants).Pairing);
+            participants => TryBuildPlan(stage, existingMatches, participants).Pairing);
     }
 
     private static SwissGenerateNextRoundEvaluation EvaluateCore(
@@ -76,9 +75,9 @@ public static class SwissNextRoundPlanning
             return new SwissGenerateNextRoundEvaluation(
                 false,
                 [],
-                NextRoundIndex: 0,
-                GeneratedRoundCount: 0,
-                PlannedRoundCount: 0);
+                0,
+                0,
+                0);
         }
 
         var settings = stage.SwissSettings;
@@ -152,7 +151,7 @@ public static class SwissNextRoundPlanning
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(participants);
 
-        return TryBuildPlan(competition, stage, existingMatches, participants);
+        return TryBuildPlan(stage, existingMatches, participants);
     }
 
     /// <summary>
@@ -275,16 +274,15 @@ public static class SwissNextRoundPlanning
     }
 
     private static SwissNextRoundPlan TryBuildPlan(
-        Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
         IReadOnlyList<EntryId> participants)
     {
         var attached = IndexAttachedMatches(stage, existingMatches);
         var standingRules = stage.Regulation.StandingRules
-            ?? throw new ApplicationFailureException(
-                "Standing rules are required to generate a Swiss round.",
-                StandingErrorCodes.RulesRequired);
+                            ?? throw new ApplicationFailureException(
+                                "Standing rules are required to generate a Swiss round.",
+                                StandingErrorCodes.RulesRequired);
         var standing = CalculateStanding.Execute(
             participants,
             attached.Values,
@@ -308,16 +306,15 @@ public static class SwissNextRoundPlanning
     }
 
     private static SwissNextRoundPlan TryBuildPlan(
-        Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> existingMatches,
         IReadOnlyList<EntryId> participants)
     {
         var attached = IndexAttachedSummaryRows(stage, existingMatches);
         var standingRules = stage.Regulation.StandingRules
-            ?? throw new ApplicationFailureException(
-                "Standing rules are required to generate a Swiss round.",
-                StandingErrorCodes.RulesRequired);
+                            ?? throw new ApplicationFailureException(
+                                "Standing rules are required to generate a Swiss round.",
+                                StandingErrorCodes.RulesRequired);
         var standing = CalculateStanding.Execute(
             participants,
             attached.Values,

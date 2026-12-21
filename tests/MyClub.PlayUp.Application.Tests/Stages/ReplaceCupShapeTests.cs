@@ -8,8 +8,6 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
-using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -24,12 +22,12 @@ public sealed class ReplaceCupShapeTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var stage = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(8, 3, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(8, 3, false),
             _clock,
             []).Stage;
 
-        ReplaceCupShape.Execute(competition, stage, roundCount: 4, thirdPlaceEnabled: true, _clock, [stage]);
+        ReplaceCupShape.Execute(competition, stage, 4, true, _clock, [stage]);
 
         stage.CupShape!.RoundCount.Should().Be(4);
         stage.CupShape.ThirdPlaceEnabled.Should().BeTrue();

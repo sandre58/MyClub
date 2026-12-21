@@ -67,8 +67,8 @@ public sealed record ResolutionReleaseAffectedOccupant(
 /// </summary>
 /// <param name="Target">Slot, group, or population.</param>
 /// <param name="EntryId">Stored entry.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is a slot.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is a group.</param>
+/// <param name="SlotKey">Slot key when <paramref name="Target" /> is a slot.</param>
+/// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 public sealed record ResolutionReleaseTarget(
     StructureResolutionOccupantTarget Target,
     Guid EntryId,

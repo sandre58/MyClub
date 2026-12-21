@@ -116,17 +116,33 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Progression feed consumed", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ProgressionFeedImpactAmbiguous } application =>
                 (StatusCodes.Status409Conflict, "Progression feed impact ambiguous", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.ProgressionDownstreamProductionBlocked } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.ProgressionDownstreamProductionBlocked
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Progression downstream production blocked", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.ProgressionProductionParticipationAmbiguous } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.ProgressionProductionParticipationAmbiguous
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Progression production participation ambiguous", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.AppliedDrawSlotPlacementProtected } application =>
                 (StatusCodes.Status409Conflict, "Applied draw slot placement protected", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.AppliedDrawGroupPlacementProtected } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.AppliedDrawGroupPlacementProtected
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Applied draw group placement protected", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.GroupSeatReservedByInboundFeed } application =>
                 (StatusCodes.Status409Conflict, "Group seat reserved by inbound feed", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Manual group placement blocked by active draw", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.GroupMembershipConflict } application =>
                 (StatusCodes.Status409Conflict, "Group membership conflict", application.Code),
@@ -140,14 +156,26 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Swiss round preview stale", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundAlreadyGenerated } application =>
                 (StatusCodes.Status409Conflict, "Swiss round already generated", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Swiss round 1 requires case materialization", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Swiss round 1 removal blocked while running", application.Code),
             GroupPlacementRejectedException rejected => MapPlacementRejection(rejected),
             ApplicationFailureException { Code: ApplicationErrorCodes.DrawObsoleteForConsumption } application =>
                 (StatusCodes.Status409Conflict, "Draw obsolete for consumption", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Group places reserved by an inbound feed", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.DrawFixedPotConflict } application =>
                 (StatusCodes.Status409Conflict, "Fixed teams share a pot in one group", application.Code),
@@ -171,7 +199,11 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Partial draw does not have enough teams", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.DrawTooManyTeams } application =>
                 (StatusCodes.Status409Conflict, "Partial draw has too many teams", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Draw release blocked by attached matches", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.DrawReleaseRequiresCancelled } application =>
                 (StatusCodes.Status409Conflict, "Draw release requires a cancelled draw", application.Code),
@@ -207,9 +239,17 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Completed phase cannot release a place", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseDirectAssignment } application =>
                 (StatusCodes.Status409Conflict, "Direct assignment is not released", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseBlockedByPlayedMatch } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.ResolutionReleaseBlockedByPlayedMatch
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Played match blocks the release", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "Cancelled match blocks the release", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseNotDefinitive } application =>
                 (StatusCodes.Status409Conflict, "Place is no longer definitive", application.Code),
@@ -217,7 +257,11 @@ internal sealed partial class PlayUpExceptionHandler(ILogger<PlayUpExceptionHand
                 (StatusCodes.Status409Conflict, "Definitive release list changed", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseBlockedByMatches } application =>
                 (StatusCodes.Status409Conflict, "Generated matches block the release", application.Code),
-            ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseBlockedByMatchesRunning } application =>
+            ApplicationFailureException
+                    {
+                        Code: ApplicationErrorCodes.ResolutionReleaseBlockedByMatchesRunning
+                    }
+                    application =>
                 (StatusCodes.Status409Conflict, "In-progress phase blocks the release", application.Code),
             ApplicationFailureException { Code: ApplicationErrorCodes.ResolutionReleaseBlockedByDraw } application =>
                 (StatusCodes.Status409Conflict, "Draw blocks the release", application.Code),

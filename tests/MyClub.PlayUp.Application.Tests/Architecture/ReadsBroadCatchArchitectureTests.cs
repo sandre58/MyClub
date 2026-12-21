@@ -29,16 +29,7 @@ public sealed class ReadsBroadCatchArchitectureTests
         foreach (var file in Directory.EnumerateFiles(readsDirectory, "*.cs", SearchOption.AllDirectories))
         {
             var unit = CSharpSyntaxTree.ParseText(File.ReadAllText(file), path: file).GetCompilationUnitRoot();
-            foreach (var catchClause in unit.DescendantNodes().OfType<CatchClauseSyntax>())
-            {
-                var catchesEverything = catchClause.Declaration is null
-                                        || catchClause.Declaration.Type.ToString() is "Exception" or "System.Exception";
-                if (catchesEverything && catchClause.Filter is null)
-                {
-                    var line = catchClause.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
-                    violations.Add($"{Path.GetRelativePath(root, file)}:{line}");
-                }
-            }
+            violations.AddRange(from catchClause in unit.DescendantNodes().OfType<CatchClauseSyntax>() let catchesEverything = catchClause.Declaration is null || catchClause.Declaration.Type.ToString() is "Exception" or "System.Exception" where catchesEverything && catchClause.Filter is null select catchClause.GetLocation().GetLineSpan().StartLinePosition.Line + 1 into line select $"{Path.GetRelativePath(root, file)}:{line}");
         }
 
         violations.Should().BeEmpty(

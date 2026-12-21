@@ -270,28 +270,22 @@ public static class CompetitionFlowAnalyzer
                 continue;
             }
 
-            if (path.Source.Scope == RankingScope.AcrossGroups
-                && path.Source.AcrossGroupsPosition is { } position)
+            if (path.Source.Scope != RankingScope.AcrossGroups
+                || path.Source.AcrossGroupsPosition is not { } position)
             {
-                var maxCapacity = stage.Groups.Max(group => group.Capacity);
-                var requiredCount = QualificationGroupCapacityGuard.HighestSelectedRank(path.Selection);
-                var eligibleGroups = stage.Groups.Count(group => group.Capacity >= position);
-                if (position > maxCapacity || eligibleGroups < requiredCount)
-                {
-                    return true;
-                }
+                continue;
             }
-        }
 
-        foreach (var group in stage.Groups)
-        {
-            if (extractedVolumeByGroup.GetValueOrDefault(group.Id) > group.Capacity)
+            var maxCapacity = stage.Groups.Max(group => group.Capacity);
+            var requiredCount = QualificationGroupCapacityGuard.HighestSelectedRank(path.Selection);
+            var eligibleGroups = stage.Groups.Count(group => group.Capacity >= position);
+            if (position > maxCapacity || eligibleGroups < requiredCount)
             {
                 return true;
             }
         }
 
-        return false;
+        return stage.Groups.Any(group => extractedVolumeByGroup.GetValueOrDefault(group.Id) > group.Capacity);
     }
 
     /// <summary>
@@ -344,15 +338,9 @@ public static class CompetitionFlowAnalyzer
                 }
             }
 
-            foreach (var group in hits.GroupBy(hit => (hit.SourceId, hit.GroupId, hit.PairKey)))
-            {
-                if (group.Select(hit => hit.SlotKey).Distinct(StringComparer.Ordinal).Count() < 2)
-                {
-                    continue;
-                }
-
-                diagnostics.Add(new CompetitionFlowDiagnostic(SameSourcePair, stage.Id.Value, group.Key.PairKey));
-            }
+            diagnostics.AddRange(from @group in hits.GroupBy(hit => (hit.SourceId, hit.GroupId, hit.PairKey))
+                where @group.Select(hit => hit.SlotKey).Distinct(StringComparer.Ordinal).Count() >= 2
+                select new CompetitionFlowDiagnostic(SameSourcePair, stage.Id.Value, @group.Key.PairKey));
         }
     }
 
@@ -397,7 +385,9 @@ public static class CompetitionFlowAnalyzer
             }
 
             // ExpectedRanks for PlacementAwards are the authored ranks on this stage.
-            diagnostics.AddRange(from rank in authoredOnStage where !reachableOnStage.Contains(rank) select new CompetitionFlowDiagnostic(ExpectedRankUnreachable, stage.Id.Value));
+            diagnostics.AddRange(from rank in authoredOnStage
+                where !reachableOnStage.Contains(rank)
+                select new CompetitionFlowDiagnostic(ExpectedRankUnreachable, stage.Id.Value));
         }
 
         return diagnostics;
@@ -417,7 +407,11 @@ public static class CompetitionFlowAnalyzer
         var diagnostics = new List<CompetitionFlowDiagnostic>();
         foreach (var stage in stages)
         {
-            diagnostics.AddRange(from sourcePairKey in CollectNecessaryConfrontationKeys(stage) where IsAddressableConfrontation(stage, sourcePairKey) let tieFormat = ResolveEffectiveTieFormat(stage, sourcePairKey) where !tieFormat.CanAlwaysDecideDraw() select new CompetitionFlowDiagnostic(ConfrontationUndecidable, stage.Id.Value, sourcePairKey));
+            diagnostics.AddRange(from sourcePairKey in CollectNecessaryConfrontationKeys(stage)
+                where IsAddressableConfrontation(stage, sourcePairKey)
+                let tieFormat = ResolveEffectiveTieFormat(stage, sourcePairKey)
+                where !tieFormat.CanAlwaysDecideDraw()
+                select new CompetitionFlowDiagnostic(ConfrontationUndecidable, stage.Id.Value, sourcePairKey));
         }
 
         return diagnostics;
@@ -427,7 +421,7 @@ public static class CompetitionFlowAnalyzer
     /// Returns whether a projected structure-issue code is a construction GraphInvalid gate.
     /// </summary>
     /// <param name="issueCode">Structure issue / flow diagnostic code.</param>
-    /// <returns><see langword="true"/> when the code contributes to StructureGraphInvalid.</returns>
+    /// <returns><see langword="true" /> when the code contributes to StructureGraphInvalid.</returns>
     public static bool IsStructureGraphGateIssue(string issueCode) =>
         issueCode switch
         {
@@ -448,7 +442,7 @@ public static class CompetitionFlowAnalyzer
     /// Returns whether a diagnostic is a Prepare Gate fact (policy applied by Prepare, not Analyzer).
     /// </summary>
     /// <param name="issueCode">Flow diagnostic code.</param>
-    /// <returns><see langword="true"/> when Prepare must refuse Ready.</returns>
+    /// <returns><see langword="true" /> when Prepare must refuse Ready.</returns>
     public static bool IsPrepareGateIssue(string issueCode) =>
         issueCode switch
         {
@@ -518,7 +512,8 @@ public static class CompetitionFlowAnalyzer
         }
 
         var found = false;
-        foreach (var unused in adjacency[node].Where(next => VisitCycle(next, adjacency, visiting, visited, cycleStages)))
+        foreach (var unused in adjacency[node]
+                     .Where(next => VisitCycle(next, adjacency, visiting, visited, cycleStages)))
         {
             cycleStages.Add(node);
             found = true;
@@ -540,7 +535,11 @@ public static class CompetitionFlowAnalyzer
         }
 
         var baseline = entryStageId ?? stages[0].Id;
-        diagnostics.AddRange(from stage in stages where !stage.Id.Equals(baseline) where !HasInboundFeed(stage, stages) where stage.AffectationAuthoring.Count == 0 select new CompetitionFlowDiagnostic(NonRootUnfed, stage.Id.Value));
+        diagnostics.AddRange(from stage in stages
+            where !stage.Id.Equals(baseline)
+            where !HasInboundFeed(stage, stages)
+            where stage.AffectationAuthoring.Count == 0
+            select new CompetitionFlowDiagnostic(NonRootUnfed, stage.Id.Value));
     }
 
     private static void AppendRoutingNondeterminism(
@@ -571,7 +570,8 @@ public static class CompetitionFlowAnalyzer
 
                 // Same slot conflict is FEED taxonomy — exclude.
                 var allSameSlot = paths.All(path => path.Destination.TargetsSlot)
-                                  && paths.Select(path => $"{path.Destination.StageId.Value:N}:{path.Destination.SlotKey}")
+                                  && paths.Select(path =>
+                                          $"{path.Destination.StageId.Value:N}:{path.Destination.SlotKey}")
                                       .Distinct(StringComparer.Ordinal)
                                       .Count() == 1;
                 if (allSameSlot)

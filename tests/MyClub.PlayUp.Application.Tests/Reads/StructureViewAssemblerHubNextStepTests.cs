@@ -19,7 +19,8 @@ using Xunit;
 namespace MyClub.PlayUp.Application.Tests.Reads;
 
 /// <summary>
-/// Read-model integration: <see cref="StructureHubNextStepResolver"/> projected on <see cref="StructureViewDto.HubNextStep"/>.
+/// Read-model integration: <see cref="StructureHubNextStepResolver"/> projected on
+/// <see cref="StructureViewDto.HubNextStep"/>.
 /// </summary>
 public sealed class StructureViewAssemblerHubNextStepTests
 {
@@ -29,7 +30,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
     public void Assemble_projects_prepare_on_single_draft_phase()
     {
         var situation = TestCompetition.Create("Hub prepare", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"));
+            .WithStructure(StructureIntent.Championship("League"));
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
 
@@ -93,7 +94,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
     {
         var situation = TestCompetition.Create("Parity", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
@@ -110,7 +111,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
     {
         var situation = TestCompetition.Create("Not calm", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
@@ -125,7 +126,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
     {
         var situation = TestCompetition.Create("Closed", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
         situation.PrimaryStage!.Complete(_clock);

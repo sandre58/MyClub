@@ -11,7 +11,8 @@ using MyClub.PlayUp.Development.Runtime;
 namespace MyClub.PlayUp.Development.Templates;
 
 /// <summary>
-/// Inspired Groups capacity demo (8×4, 32 clubs) — approximates a classic CL group stage, not today's UEFA League Phase.
+/// Inspired Groups capacity demo (8×4, 32 clubs) — approximates a classic CL group stage, not today's UEFA League
+/// Phase.
 /// </summary>
 /// <remarks>
 /// Groups-only on purpose. Do not wire Swiss (≠ League Phase). Knockout / League Phase = other seeds.
@@ -45,7 +46,8 @@ public sealed class ChampionsLeagueTemplate : ICompetitionTemplate
     public async Task ExecuteAsync(ScenarioContext context, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
-        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, Recipe, cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateFromRecipeAsync(context, Recipe, cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.ScheduleKickoffsAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);

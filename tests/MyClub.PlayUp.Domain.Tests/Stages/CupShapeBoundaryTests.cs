@@ -22,7 +22,7 @@ public sealed class CupShapeBoundaryTests
         var shape = CupShape.Create(
             CupShape.MaxFirstRoundConfrontations,
             maxRounds,
-            thirdPlaceEnabled: false);
+            false);
 
         shape.FirstRoundConfrontations.Should().Be(128);
     }
@@ -30,7 +30,7 @@ public sealed class CupShapeBoundaryTests
     [Fact]
     public void Create_rejects_first_round_confrontations_above_max()
     {
-        var act = () => CupShape.Create(129, 1, thirdPlaceEnabled: false);
+        var act = () => CupShape.Create(129, 1, false);
 
         act.Should().Throw<DomainException>()
             .WithMessage("*128*");

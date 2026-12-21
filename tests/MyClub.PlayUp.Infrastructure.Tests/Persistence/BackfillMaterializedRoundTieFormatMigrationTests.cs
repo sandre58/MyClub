@@ -364,14 +364,14 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         readyMaterialized.Should().NotBeNull();
         running.Should().NotBeNull();
 
-        var readyNoMatchRound = readyNoMatch!.Rounds.Single(round => round.Id.Equals(readyNoMatchRoundId));
+        var readyNoMatchRound = readyNoMatch.Rounds.Single(round => round.Id.Equals(readyNoMatchRoundId));
         readyNoMatchRound.TieFormat.Should().BeNull();
         Stage.ResolveEffectiveTieFormat(readyNoMatchRound, readyNoMatch.Regulation)
             .Should()
             .BeEquivalentTo(decisiveDefault);
-        readyNoMatch!.Status.Should().Be(StageStatus.Ready);
+        readyNoMatch.Status.Should().Be(StageStatus.Ready);
         var materializeReadyNoMatch = () => MaterializeCupFromOccupiedSlots.Execute(
-            competition!,
+            competition,
             readyNoMatch,
             [],
             [],
@@ -382,11 +382,11 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         var prepareAgain = () => PrepareStage.Execute(readyNoMatch, [readyNoMatch], clock);
         prepareAgain.Should().Throw<DomainException>();
 
-        var readyMatRound = readyMaterialized!.Rounds.Single(round => round.Id.Equals(readyMaterializedRoundId));
+        var readyMatRound = readyMaterialized.Rounds.Single(round => round.Id.Equals(readyMaterializedRoundId));
         readyMatRound.TieFormat.Should().BeEquivalentTo(TieFormat.DefaultOneLeg);
         readyMaterialized.Status.Should().Be(StageStatus.Ready);
 
-        var runningRound = running!.Rounds.Single(round => round.Id.Equals(runningMaterializedRoundId));
+        var runningRound = running.Rounds.Single(round => round.Id.Equals(runningMaterializedRoundId));
         runningRound.TieFormat.Should().BeEquivalentTo(TieFormat.DefaultOneLeg);
         running.Status.Should().Be(StageStatus.Running);
         runningRound.Fixtures.Should().ContainSingle(fixture =>
@@ -405,7 +405,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         var reloaded = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
         reloaded.Should().NotBeNull();
 
-        var materialized = reloaded!.Rounds.Single(round => round.Id.Equals(materializedRoundId));
+        var materialized = reloaded.Rounds.Single(round => round.Id.Equals(materializedRoundId));
         var empty = reloaded.Rounds.Single(round => round.Id.Equals(emptyRoundId));
         var overriding = reloaded.Rounds.Single(round => round.Id.Equals(overrideRoundId));
 

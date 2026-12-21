@@ -5,11 +5,8 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Tests.Common;
-using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -26,7 +23,7 @@ public sealed class CupTreeStructureTests
     public void ConfigureStructure_cup_tree_materializes_shape(int firstRound, int roundCount, bool thirdPlace)
     {
         var expectedRounds = roundCount
-            + (thirdPlace && CupShape.ThirdPlaceIsAvailable(firstRound, roundCount) ? 1 : 0);
+                             + (thirdPlace && CupShape.ThirdPlaceIsAvailable(firstRound, roundCount) ? 1 : 0);
         var expectedPairs = CupTreeMaterializer
             .Plan(CupShape.Create(firstRound, roundCount, thirdPlace)).BracketPairs.Count;
         var expectedEntrySlots = firstRound * 2;
@@ -34,7 +31,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var intent = StructureIntent.CupTree(firstRound, roundCount, thirdPlace, "Arbre");
 
-        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, []).Stage;
 
         stage.HasCupShape.Should().BeTrue();
         stage.CupShape!.FirstRoundConfrontations.Should().Be(firstRound);
@@ -51,7 +48,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Mono", _clock);
         var intent = StructureIntent.Cup(8);
 
-        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, []).Stage;
 
         stage.HasCupShape.Should().BeFalse();
         stage.Rounds.Should().ContainSingle();
@@ -64,12 +61,13 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var born = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(4, 2, false),
             _clock,
             []);
 
-        var act = () => ConfigureStructure.Execute(competition, born.Stage, StructureIntent.Cup(8), _clock, [born.Stage]);
+        var act = () =>
+            ConfigureStructure.Execute(competition, born.Stage, StructureIntent.Cup(8), _clock, [born.Stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
@@ -81,8 +79,8 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var born = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(4, 2, false),
             _clock,
             []);
         var stage = born.Stage;
@@ -102,7 +100,7 @@ public sealed class CupTreeStructureTests
         var intent = StructureIntent.CupTree(
             CupShape.MaxFirstRoundConfrontations,
             maxRounds,
-            thirdPlaceEnabled: false);
+            false);
 
         intent.FirstRoundConfrontations.Should().Be(128);
     }
@@ -110,7 +108,7 @@ public sealed class CupTreeStructureTests
     [Fact]
     public void StructureIntent_CupTree_rejects_first_round_above_max()
     {
-        var act = () => StructureIntent.CupTree(129, 1, thirdPlaceEnabled: false);
+        var act = () => StructureIntent.CupTree(129, 1, false);
 
         var failure = act.Should().Throw<ApplicationFailureException>().Which;
         failure.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -125,9 +123,9 @@ public sealed class CupTreeStructureTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
         var competition = CreateCompetition.Execute("Tree", regulation, _clock);
-        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+        var intent = StructureIntent.CupTree(32, 1, false);
 
-        var act = () => ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []);
+        var act = () => ConfigureStructure.Execute(competition, null, intent, _clock, []);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
@@ -141,7 +139,7 @@ public sealed class CupTreeStructureTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
         var competition = CreateCompetition.Execute("Tree", regulation, _clock);
-        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+        var intent = StructureIntent.CupTree(32, 1, false);
 
         var act = () => AddCompetitionStage.Execute(competition, intent, _clock);
 
@@ -159,11 +157,11 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", regulation, _clock);
         var born = ConfigureStructure.Execute(
             competition,
-            primaryStage: null,
-            StructureIntent.CupTree(4, 1, thirdPlaceEnabled: false),
+            null,
+            StructureIntent.CupTree(4, 1, false),
             _clock,
             []);
-        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+        var intent = StructureIntent.CupTree(32, 1, false);
 
         var act = () => RebuildStageStructure.Execute(
             competition,
@@ -199,9 +197,9 @@ public sealed class CupTreeStructureTests
             SampleRegulations.Standard().MatchRules,
             SampleRegulations.Standard().StandingRules);
         var competition = CreateCompetition.Execute("Tree", regulation, _clock);
-        var intent = StructureIntent.CupTree(32, roundCount: 1, thirdPlaceEnabled: false);
+        var intent = StructureIntent.CupTree(32, 1, false);
 
-        var stage = ConfigureStructure.Execute(competition, primaryStage: null, intent, _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, []).Stage;
 
         stage.CupShape!.FirstRoundConfrontations.Should().Be(32);
     }
@@ -211,8 +209,8 @@ public sealed class CupTreeStructureTests
     {
         var act = () => StructureIntent.CupTree(
             32,
-            roundCount: 1,
-            thirdPlaceEnabled: false,
+            1,
+            false,
             competitionMaximumTeams: 32);
 
         act.Should().Throw<ApplicationFailureException>()

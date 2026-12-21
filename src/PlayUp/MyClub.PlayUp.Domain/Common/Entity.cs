@@ -9,7 +9,8 @@ using System.Diagnostics;
 namespace MyClub.PlayUp.Domain.Common;
 
 /// <summary>
-/// Base type for entities identified by a typed id. Equality is identity-based (same <typeparamref name="TId"/> and concrete type).
+/// Base type for entities identified by a typed id. Equality is identity-based (same <typeparamref name="TId" /> and
+/// concrete type).
 /// </summary>
 /// <typeparam name="TId">The typed identifier of the entity.</typeparam>
 [DebuggerDisplay("{GetType().Name} {Id}")]
@@ -32,11 +33,12 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>>
     public TId Id { get; }
 
     /// <inheritdoc />
-    public override bool Equals(object? obj) => obj is Entity<TId> other && Equals(other);
+    public bool Equals(Entity<TId>? other) =>
+        other is not null && (ReferenceEquals(this, other) ||
+                              (GetType() == other.GetType() && EqualityComparer<TId>.Default.Equals(Id, other.Id)));
 
     /// <inheritdoc />
-    public bool Equals(Entity<TId>? other) =>
-        other is not null && (ReferenceEquals(this, other) || (GetType() == other.GetType() && EqualityComparer<TId>.Default.Equals(Id, other.Id)));
+    public override bool Equals(object? obj) => obj is Entity<TId> other && Equals(other);
 
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(GetType(), Id);
@@ -46,7 +48,7 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>>
     /// </summary>
     /// <param name="left">The first entity to compare.</param>
     /// <param name="right">The second entity to compare.</param>
-    /// <returns><see langword="true"/> if both entities are equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if both entities are equal; otherwise, <see langword="false" />.</returns>
     public static bool operator ==(Entity<TId>? left, Entity<TId>? right) => Equals(left, right);
 
     /// <summary>
@@ -54,6 +56,6 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>>
     /// </summary>
     /// <param name="left">The first entity to compare.</param>
     /// <param name="right">The second entity to compare.</param>
-    /// <returns><see langword="true"/> if the entities are not equal; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if the entities are not equal; otherwise, <see langword="false" />.</returns>
     public static bool operator !=(Entity<TId>? left, Entity<TId>? right) => !Equals(left, right);
 }

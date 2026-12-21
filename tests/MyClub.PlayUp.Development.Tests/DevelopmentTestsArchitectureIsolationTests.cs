@@ -55,6 +55,7 @@ public sealed class DevelopmentTestsArchitectureIsolationTests
             dir = dir.Parent;
         }
 
-        throw new InvalidOperationException("Could not locate MyClub.PlayUp.Development.Tests.csproj from test output.");
+        throw new InvalidOperationException(
+            "Could not locate MyClub.PlayUp.Development.Tests.csproj from test output.");
     }
 }

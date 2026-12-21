@@ -25,7 +25,7 @@ internal static class StoredTieFormatReadScanner
         "src/PlayUp/MyClub.PlayUp.Domain/Rules/TieFormat/TieFormat.cs",
         "src/PlayUp/MyClub.PlayUp.Domain/Stages/Round.cs",
         "src/PlayUp/MyClub.PlayUp.Domain/Rules/StageRegulation.cs",
-        "src/PlayUp/MyClub.PlayUp.Infrastructure/Persistence/Configurations/RoundConfiguration.cs",
+        "src/PlayUp/MyClub.PlayUp.Infrastructure/Persistence/Configurations/RoundConfiguration.cs"
     ];
 
     private static readonly (string Type, string Method)[] AllowListedMembers =
@@ -39,17 +39,21 @@ internal static class StoredTieFormatReadScanner
         ("StructureViewAssembler", "StageNeedsTieFormatAction"),
         ("StructureViewAssembler", "BuildConfrontationSegments"),
         ("CupTreeReadSupport", "BuildConfrontationSegments"),
-        ("ApplyStageTieFormatEdits", "Execute"),
+        ("ApplyStageTieFormatEdits", "Execute")
+    ];
+
+    private static readonly string[] ProductRoots =
+    [
+        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Application"),
+        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Host"),
+        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Development"),
+        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Domain"),
+        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Infrastructure")
     ];
 
     public static IReadOnlyList<string> FindViolations(string source, string relativePath = "snippet.cs")
     {
-        if (ShouldSkipFile(relativePath))
-        {
-            return [];
-        }
-
-        if (AllowListedFileSuffixes.Any(suffix =>
+        if (ShouldSkipFile(relativePath) || AllowListedFileSuffixes.Any(suffix =>
                 relativePath.Equals(suffix, StringComparison.OrdinalIgnoreCase)))
         {
             return [];
@@ -61,8 +65,7 @@ internal static class StoredTieFormatReadScanner
 
         foreach (var node in EnumerateTieFormatPropertyReads(compilationUnit))
         {
-            if (node is MemberAccessExpressionSyntax memberAccess
-                && memberAccess.Expression is IdentifierNameSyntax { Identifier.Text: "TieFormat" })
+            if (node is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "TieFormat" } })
             {
                 continue;
             }
@@ -106,15 +109,6 @@ internal static class StoredTieFormatReadScanner
         return violations;
     }
 
-    private static readonly string[] ProductRoots =
-    [
-        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Application"),
-        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Host"),
-        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Development"),
-        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Domain"),
-        Path.Combine("src", "PlayUp", "MyClub.PlayUp.Infrastructure"),
-    ];
-
     private static IEnumerable<SyntaxNode> EnumerateTieFormatPropertyReads(SyntaxNode root)
     {
         foreach (var memberAccess in root.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
@@ -142,8 +136,7 @@ internal static class StoredTieFormatReadScanner
     {
         for (var current = node.Parent; current is not null; current = current.Parent)
         {
-            if (current is InvocationExpressionSyntax invocation
-                && invocation.Expression is IdentifierNameSyntax { Identifier.Text: "nameof" })
+            if (current is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "nameof" } })
             {
                 return true;
             }
@@ -163,15 +156,9 @@ internal static class StoredTieFormatReadScanner
         relative.Contains("/Migrations/", StringComparison.Ordinal)
         || relative.Contains("/Persistence/Converters/", StringComparison.Ordinal);
 
-    private static bool IsAllowListedMember(string? typeName, string? methodName)
-    {
-        if (typeName is null || methodName is null)
-        {
-            return false;
-        }
-
-        return AllowListedMembers.Any(pair =>
-            string.Equals(pair.Type, typeName, StringComparison.Ordinal)
-            && string.Equals(pair.Method, methodName, StringComparison.Ordinal));
-    }
+    private static bool IsAllowListedMember(string? typeName, string? methodName) =>
+        typeName is not null && methodName is not null
+            && AllowListedMembers.Any(pair =>
+                string.Equals(pair.Type, typeName, StringComparison.Ordinal)
+                && string.Equals(pair.Method, methodName, StringComparison.Ordinal));
 }

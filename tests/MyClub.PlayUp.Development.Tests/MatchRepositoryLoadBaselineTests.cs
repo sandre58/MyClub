@@ -71,10 +71,7 @@ public sealed class MatchRepositoryLoadBaselineTests(
 
         WriteBlock(
             "groups:running — GetByIdsForUpdate(all stage matches)",
-            new Dictionary<string, int>
-            {
-                ["GetByIdsForUpdate(N=12)"] = batchSql
-            });
+            new Dictionary<string, int> { ["GetByIdsForUpdate(N=12)"] = batchSql });
 
         batchSql.Should().BeGreaterThanOrEqualTo(
             5,

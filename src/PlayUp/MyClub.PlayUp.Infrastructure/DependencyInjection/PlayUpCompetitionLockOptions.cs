@@ -73,19 +73,13 @@ public sealed class PlayUpCompetitionLockOptions
                 $"PlayUp:CompetitionLockTimeout must be a time span or a positive integer of milliseconds. '{configurationValue}' is not valid.");
         }
 
-        if (timeout <= TimeSpan.Zero)
-        {
-            throw new InvalidOperationException(
-                "PlayUp:CompetitionLockTimeout must be strictly positive. PostgreSQL lock_timeout = 0 means no waiting.");
-        }
-
-        if (timeout > MaximumLockTimeout)
-        {
-            throw new InvalidOperationException(
-                $"PlayUp:CompetitionLockTimeout must not exceed {MaximumLockTimeout.TotalSeconds:0} seconds.");
-        }
-
-        return new PlayUpCompetitionLockOptions { LockTimeout = timeout };
+        return timeout <= TimeSpan.Zero
+            ? throw new InvalidOperationException(
+                "PlayUp:CompetitionLockTimeout must be strictly positive. PostgreSQL lock_timeout = 0 means no waiting.")
+            : timeout > MaximumLockTimeout
+                ? throw new InvalidOperationException(
+                    $"PlayUp:CompetitionLockTimeout must not exceed {MaximumLockTimeout.TotalSeconds:0} seconds.")
+                : new PlayUpCompetitionLockOptions { LockTimeout = timeout };
     }
 
     /// <summary>
@@ -113,6 +107,8 @@ public sealed class PlayUpCompetitionLockOptions
     internal string ToPostgresLockTimeoutLiteral()
     {
         var milliseconds = checked((long)LockTimeout.TotalMilliseconds);
-        return milliseconds <= 0 ? throw new InvalidOperationException("PlayUp competition lock timeout must be strictly positive.") : FormattableString.Invariant($"{milliseconds}ms");
+        return milliseconds <= 0
+            ? throw new InvalidOperationException("PlayUp competition lock timeout must be strictly positive.")
+            : FormattableString.Invariant($"{milliseconds}ms");
     }
 }

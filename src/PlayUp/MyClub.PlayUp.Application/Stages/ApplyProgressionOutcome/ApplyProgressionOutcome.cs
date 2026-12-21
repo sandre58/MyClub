@@ -20,22 +20,23 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Preflights destinations before any mutation (known orchestration failures → zero writes).
 /// Population targets call population resolution apply;
 /// Place targets dual-write population membership then slot resolution apply.
-    /// Persistence: caller loads source/destination Stages and <em>all stage matches needed for cup coherence</em>
-    /// (not only the finished fixture legs), invokes this use case, then calls <c>IUnitOfWork.SaveChangesAsync</c> once.
-    /// </remarks>
-    public static class ApplyProgressionOutcome
+/// Persistence: caller loads source/destination Stages and <em>all stage matches needed for cup coherence</em>
+/// (not only the finished fixture legs), invokes this use case, then calls <c>IUnitOfWork.SaveChangesAsync</c> once.
+/// </remarks>
+public static class ApplyProgressionOutcome
 {
     /// <summary>
     /// Applies progression for a fixture onto already-loaded competition stages.
     /// </summary>
     /// <param name="sourceStage">Stage that owns the finished fixture.</param>
     /// <param name="fixtureId">Fixture whose outcome drives progression.</param>
-    /// <param name="matches">All legs attached to <paramref name="fixtureId"/>.</param>
+    /// <param name="matches">All legs attached to <paramref name="fixtureId" />.</param>
     /// <param name="competitionStages">Full competition stage list.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="coherenceMatches">
-    /// Matches on the source stage (and cross-phase destinations when applicable) used for cup-pair coherence and deferred fill.
-    /// When omitted, defaults to <paramref name="matches"/> (fixture legs only).
+    /// Matches on the source stage (and cross-phase destinations when applicable) used for cup-pair coherence and deferred
+    /// fill.
+    /// When omitted, defaults to <paramref name="matches" /> (fixture legs only).
     /// </param>
     /// <returns>
     /// Applied progression instructions; empty only when the stage has no ProgressionRules.
@@ -91,14 +92,11 @@ namespace MyClub.PlayUp.Application.Stages;
 
         if (paths.Length == 0)
         {
-            if (canonicalSource.CupShape is not null)
-            {
-                return formInstructions;
-            }
-
-            throw new ApplicationFailureException(
-                $"Progression rules are configured but no path matches source pair key '{sourcePairKey}' for fixture '{fixtureId}'.",
-                ApplicationErrorCodes.ProgressionPathNotFound);
+            return canonicalSource.CupShape is not null
+                ? formInstructions
+                : throw new ApplicationFailureException(
+                    $"Progression rules are configured but no path matches source pair key '{sourcePairKey}' for fixture '{fixtureId}'.",
+                    ApplicationErrorCodes.ProgressionPathNotFound);
         }
 
         var pathInstructions = paths
@@ -110,16 +108,15 @@ namespace MyClub.PlayUp.Application.Stages;
         {
             var instruction = pathInstructions[i];
             var destination = ResolveCanonicalStage(instruction.StageId, competitionStages);
-            if (instruction.TargetsSlot && destination.FindSlot(instruction.SlotKey) is null)
+            switch (instruction.TargetsSlot)
             {
-                throw new ApplicationFailureException(
-                    $"Progression destination slot '{instruction.SlotKey}' was not found on stage '{destination.Id}'.",
-                    ApplicationErrorCodes.DanglingFeedTarget);
-            }
-
-            if (instruction.TargetsSlot)
-            {
-                CupPlaceableSlotDestinationGuard.EnsureSlotDestination(destination, instruction.SlotKey!);
+                case true when destination.FindSlot(instruction.SlotKey) is null:
+                    throw new ApplicationFailureException(
+                        $"Progression destination slot '{instruction.SlotKey}' was not found on stage '{destination.Id}'.",
+                        ApplicationErrorCodes.DanglingFeedTarget);
+                case true:
+                    CupPlaceableSlotDestinationGuard.EnsureSlotDestination(destination, instruction.SlotKey!);
+                    break;
             }
 
             if (instruction.TargetsGroup && destination.FindGroup(instruction.GroupId!.Value) is null)
@@ -229,17 +226,17 @@ namespace MyClub.PlayUp.Application.Stages;
     {
         var stage = competitionStages.FirstOrDefault(s => s.Id.Equals(stageId));
         return stage
-            ?? throw new ApplicationFailureException(
-                $"Stage '{stageId}' is not part of the competition stages list.",
-                ApplicationErrorCodes.StageNotInCompetition);
+               ?? throw new ApplicationFailureException(
+                   $"Stage '{stageId}' is not part of the competition stages list.",
+                   ApplicationErrorCodes.StageNotInCompetition);
     }
 
     private static TieFormat ResolveRoundTieFormat(Stage stage, FixtureId fixtureId)
     {
         var round = stage.Rounds.FirstOrDefault(r => r.Fixtures.Any(f => f.Id.Equals(fixtureId)))
-            ?? throw new ApplicationFailureException(
-                $"Fixture '{fixtureId}' is not hosted by a Round (Matchday fixtures cannot drive Progression).",
-                ApplicationErrorCodes.TieFormatRequired);
+                    ?? throw new ApplicationFailureException(
+                        $"Fixture '{fixtureId}' is not hosted by a Round (Matchday fixtures cannot drive Progression).",
+                        ApplicationErrorCodes.TieFormatRequired);
         return Stage.ResolveEffectiveTieFormat(round, stage.Regulation);
     }
 

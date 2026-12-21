@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class QualificationStandingFactory
 {
     /// <summary>
-    /// Assembles standings for the qualification paths of <paramref name="sourceStage"/>.
+    /// Assembles standings for the qualification paths of <paramref name="sourceStage" />.
     /// </summary>
     /// <param name="competition">Owning competition (active entries for overall).</param>
     /// <param name="sourceStage">Stage owning qualification rules.</param>
@@ -39,9 +39,9 @@ public static class QualificationStandingFactory
         var paths = sourceStage.Regulation.QualificationRules?.Paths ?? [];
         var penalties = CalculateStanding.ToStandingPenalties(sourceStage.Penalties);
         var rules = sourceStage.Regulation.StandingRules
-            ?? throw new ApplicationFailureException(
-                "Standing rules are required to calculate qualification standings.",
-                StandingErrorCodes.RulesRequired);
+                    ?? throw new ApplicationFailureException(
+                        "Standing rules are required to calculate qualification standings.",
+                        StandingErrorCodes.RulesRequired);
 
         var needsOverall = paths.Any(path =>
             path.Source.Scope != RankingScope.AcrossGroups && !isGroupScoped(path));
@@ -61,7 +61,8 @@ public static class QualificationStandingFactory
                 [
                     .. matches
                         .Where(match => match is { Status: MatchStatus.Finished, Result: not null })
-                        .SelectMany(match => StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId))
+                        .SelectMany(match =>
+                            StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId))
                         .Distinct()
                 ];
             }
@@ -103,9 +104,9 @@ public static class QualificationStandingFactory
         var paths = sourceStage.Regulation.QualificationRules?.Paths ?? [];
         var penalties = CalculateStanding.ToStandingPenalties(sourceStage.Penalties);
         var rules = sourceStage.Regulation.StandingRules
-            ?? throw new ApplicationFailureException(
-                "Standing rules are required to calculate qualification standings.",
-                StandingErrorCodes.RulesRequired);
+                    ?? throw new ApplicationFailureException(
+                        "Standing rules are required to calculate qualification standings.",
+                        StandingErrorCodes.RulesRequired);
 
         var needsOverall = paths.Any(path =>
             path.Source.Scope != RankingScope.AcrossGroups && !IsGroupScoped(path));
@@ -125,7 +126,8 @@ public static class QualificationStandingFactory
                 [
                     .. matches
                         .Where(match => match is { Status: MatchStatus.Finished, Result: not null })
-                        .SelectMany(match => StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId))
+                        .SelectMany(match =>
+                            StandingMatchAssembler.StandingParticipantIds(match.HomeEntryId, match.AwayEntryId))
                         .Distinct()
                 ];
             }

@@ -32,9 +32,9 @@ public sealed class SwissEntryRoundTests
     public void TeamCount_above_competition_maximum_is_entry_rules_invalid()
     {
         var stage = CreateSwiss();
-        var rules = new EntryRules(minimumTeams: 2, maximumTeams: 8);
+        var rules = new EntryRules(2, 8);
 
-        var act = () => stage.SetSwissSettings(new SwissSettings(3, teamCount: 9), rules);
+        var act = () => stage.SetSwissSettings(new SwissSettings(3, 9), rules);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
         stage.SwissSettings!.TeamCount.Should().BeNull();
@@ -46,7 +46,7 @@ public sealed class SwissEntryRoundTests
     {
         var stage = CreateSwiss();
 
-        stage.SetSwissSettings(new SwissSettings(3, teamCount: 8));
+        stage.SetSwissSettings(new SwissSettings(3, 8));
 
         stage.Slots.Select(slot => slot.SlotKey).Should().Equal("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8");
         stage.BracketPairs.Should().HaveCount(4);
@@ -64,7 +64,7 @@ public sealed class SwissEntryRoundTests
     {
         var stage = CreateSwiss();
 
-        stage.SetSwissSettings(new SwissSettings(3, teamCount: 5));
+        stage.SetSwissSettings(new SwissSettings(3, 5));
 
         stage.Slots.Select(slot => slot.SlotKey).Should().Equal("S1", "S2", "S3", "S4", "S5");
         stage.BracketPairs.Should().HaveCount(2);
@@ -78,7 +78,7 @@ public sealed class SwissEntryRoundTests
     {
         var stage = CreateSwiss();
 
-        stage.SetSwissSettings(new SwissSettings(1, teamCount: SwissEntryRound.MinimumTeamCount));
+        stage.SetSwissSettings(new SwissSettings(1, SwissEntryRound.MinimumTeamCount));
 
         stage.Slots.Select(slot => slot.SlotKey).Should().Equal("S1", "S2");
         stage.BracketPairs.Should().ContainSingle();
@@ -90,9 +90,9 @@ public sealed class SwissEntryRoundTests
     public void Changing_team_count_outside_rebuild_is_refused_and_changes_nothing()
     {
         var stage = CreateSwiss();
-        stage.SetSwissSettings(new SwissSettings(3, teamCount: 4));
+        stage.SetSwissSettings(new SwissSettings(3, 4));
 
-        var act = () => stage.SetSwissSettings(new SwissSettings(3, teamCount: 6));
+        var act = () => stage.SetSwissSettings(new SwissSettings(3, 6));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.SwissSettings!.TeamCount.Should().Be(4);
@@ -105,7 +105,7 @@ public sealed class SwissEntryRoundTests
     public void Round_count_stays_editable_in_draft_and_keeps_the_team_count()
     {
         var stage = CreateSwiss();
-        stage.SetSwissSettings(new SwissSettings(3, teamCount: 4));
+        stage.SetSwissSettings(new SwissSettings(3, 4));
 
         stage.SetSwissSettings(new SwissSettings(5));
 
@@ -123,13 +123,9 @@ public sealed class SwissEntryRoundTests
         var away = EntryId.New();
 
         stage.InstallSwissEntryRound(
-            teamCount: 2,
-            occupants: new Dictionary<string, EntryId>
-            {
-                ["S1"] = home,
-                ["S2"] = away,
-            },
-            fixtureLinks: null);
+            2,
+            new Dictionary<string, EntryId> { ["S1"] = home, ["S2"] = away },
+            null);
 
         stage.Status.Should().Be(StageStatus.Ready);
         stage.SwissSettings!.TeamCount.Should().Be(2);

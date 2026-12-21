@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Placement;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -26,18 +27,18 @@ public sealed class ResolvePlacementAwardsTests
     public void Execute_final_fixture_awards_ranks_1_and_2()
     {
         var (stage, _, winner, loser, match) = CreateAwardStage(
-            winnerRank: 1,
-            loserRank: 2,
-            homeGoals: 2,
-            awayGoals: 0);
+            1,
+            2,
+            2,
+            0);
 
         var results = ResolvePlacementAwards.Execute(
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] });
 
         results.Should().HaveCount(2);
-        results[0].Should().Be(new Domain.Placement.FinalPlacementInstruction(1, winner));
-        results[1].Should().Be(new Domain.Placement.FinalPlacementInstruction(2, loser));
+        results[0].Should().Be(new FinalPlacementInstruction(1, winner));
+        results[1].Should().Be(new FinalPlacementInstruction(2, loser));
     }
 
     [Fact]
@@ -63,7 +64,7 @@ public sealed class ResolvePlacementAwardsTests
         var finalMatch = Match.Create(competitionId, stage.Id, home, away, _clock);
         finalMatch.Start(_clock);
         finalMatch.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        stage.AttachMatch(final.Id, finalMatch.Id, legIndex: 1, _clock);
+        stage.AttachMatch(final.Id, finalMatch.Id, 1, _clock);
 
         // Bronze fixture has award rules but no finished match → ranks 3/4 absent.
         stage.ReplacePlacementAwardRules(
@@ -130,7 +131,7 @@ public sealed class ResolvePlacementAwardsTests
         var match = Match.Create(competitionId, stage.Id, home, away, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(homeGoals, awayGoals)), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [

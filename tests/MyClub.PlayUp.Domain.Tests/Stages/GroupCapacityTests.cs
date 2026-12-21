@@ -77,7 +77,7 @@ public sealed class GroupCapacityTests
     {
         var stage = HeterogeneousStage();
 
-        var act = () => stage.SetGroupCapacity(stage.Groups[0].Id, 1, pendingInboundFeeds: 0);
+        var act = () => stage.SetGroupCapacity(stage.Groups[0].Id, 1, 0);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
     }
@@ -91,7 +91,7 @@ public sealed class GroupCapacityTests
         stage.AssignEntryToGroup(group.Id, EntryId.New());
         stage.AssignEntryToGroup(group.Id, EntryId.New());
 
-        var act = () => stage.SetGroupCapacity(group.Id, 2, pendingInboundFeeds: 0);
+        var act = () => stage.SetGroupCapacity(group.Id, 2, 0);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupCapacityBelowAssignedEntries);
@@ -106,7 +106,7 @@ public sealed class GroupCapacityTests
         stage.AssignEntryToGroup(group.Id, EntryId.New());
         stage.AssignEntryToGroup(group.Id, EntryId.New());
 
-        var act = () => stage.SetGroupCapacity(group.Id, 3, pendingInboundFeeds: 2);
+        var act = () => stage.SetGroupCapacity(group.Id, 3, 2);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupCapacityBelowReservedSeats);
@@ -117,7 +117,7 @@ public sealed class GroupCapacityTests
     {
         var (stage, groupId, snapshots) = StageWithAttachedGroupMatch();
 
-        var act = () => stage.SetGroupCapacity(groupId, 5, pendingInboundFeeds: 0, snapshots);
+        var act = () => stage.SetGroupCapacity(groupId, 5, 0, snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.GroupCapacityLockedByGroupMatches);
@@ -131,7 +131,7 @@ public sealed class GroupCapacityTests
         var act = () => stage.SetGroupCapacity(
             stage.Groups[0].Id,
             5,
-            pendingInboundFeeds: 0,
+            0,
             appliedDrawExists: true);
 
         act.Should().Throw<DomainException>()
@@ -145,7 +145,7 @@ public sealed class GroupCapacityTests
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
 
-        stage.SetGroupCapacity(stage.Groups[1].Id, 5, pendingInboundFeeds: 0);
+        stage.SetGroupCapacity(stage.Groups[1].Id, 5, 0);
 
         stage.Status.Should().Be(StageStatus.Ready);
         stage.Groups[1].Capacity.Should().Be(5);
@@ -172,7 +172,7 @@ public sealed class GroupCapacityTests
         stage.AssignEntryToGroup(group.Id, away);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         return (stage, group.Id, [new MatchParticipantSnapshot(match.Id, home, away)]);
     }
 }

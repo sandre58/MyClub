@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -25,7 +26,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     [Fact]
     public void Full_groups_grid_with_draw_rules_does_not_require_a_draw_and_allows_production()
     {
-        var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
+        var (competition, stage) = GroupsWithDrawRules(true);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
         var view = StructureViewAssembler.Assemble(competition, [stage]);
@@ -42,7 +43,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     [Fact]
     public void Full_groups_grid_keeps_an_in_progress_draw_badge()
     {
-        var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
+        var (competition, stage) = GroupsWithDrawRules(true);
         CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
@@ -52,7 +53,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     [Fact]
     public void Incomplete_groups_grid_with_draw_rules_still_requires_a_draw()
     {
-        var (competition, stage) = GroupsWithDrawRules(placeEveryone: false);
+        var (competition, stage) = GroupsWithDrawRules(false);
 
         var view = StructureViewAssembler.Assemble(competition, [stage]);
         var hub = view.Stages.Single();
@@ -88,7 +89,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     [Fact]
     public void Full_groups_grid_reports_no_stale_resolution_and_a_null_badge_is_not_awaiting_a_draw()
     {
-        var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
+        var (competition, stage) = GroupsWithDrawRules(true);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
@@ -105,7 +106,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     [Fact]
     public void Full_groups_grid_with_only_a_cancelled_draw_still_does_not_require_a_draw()
     {
-        var (competition, stage) = GroupsWithDrawRules(placeEveryone: true);
+        var (competition, stage) = GroupsWithDrawRules(true);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         CancelDraw.Execute(stage, draw.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
@@ -118,7 +119,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             .NotContain(occupant => occupant.State == StructureResolutionFreshness.Perime);
     }
 
-    private (Domain.Competitions.Competition Competition, Stage Stage) GroupsWithDrawRules(bool placeEveryone)
+    private (Competition Competition, Stage Stage) GroupsWithDrawRules(bool placeEveryone)
     {
         var competition = CreateCompetition.Execute(placeEveryone ? "Full" : "Open", _clock);
         var ids = Enumerable.Range(0, 4)

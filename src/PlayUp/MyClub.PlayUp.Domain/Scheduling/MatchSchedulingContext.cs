@@ -19,10 +19,10 @@ public sealed class MatchSchedulingContext
     /// <param name="matchId">Match identity.</param>
     /// <param name="duration">Occupation duration.</param>
     /// <param name="allowedStartWindows">
-    /// Specific start windows; <see langword="null"/> = no extra restriction; empty = InvalidRequest.
+    /// Specific start windows; <see langword="null" /> = no extra restriction; empty = InvalidRequest.
     /// </param>
     /// <param name="allowedResourceIds">
-    /// Candidate resources; <see langword="null"/> = all resources in the request; empty = no candidate.
+    /// Candidate resources; <see langword="null" /> = all resources in the request; empty = no candidate.
     /// </param>
     /// <param name="imposedStart">Optional imposed start (singleton candidate).</param>
     /// <param name="home">Home participant knowledge.</param>
@@ -66,12 +66,12 @@ public sealed class MatchSchedulingContext
     public SchedulingDuration Duration { get; }
 
     /// <summary>
-    /// Gets allowed start windows, or <see langword="null"/> when unrestricted.
+    /// Gets allowed start windows, or <see langword="null" /> when unrestricted.
     /// </summary>
     public IReadOnlyList<TimeWindow>? AllowedStartWindows { get; }
 
     /// <summary>
-    /// Gets allowed resource candidates, or <see langword="null"/> when all request resources apply.
+    /// Gets allowed resource candidates, or <see langword="null" /> when all request resources apply.
     /// </summary>
     public IReadOnlyList<ResourceId>? AllowedResourceIds { get; }
 

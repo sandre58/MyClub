@@ -15,13 +15,10 @@ namespace MyClub.PlayUp.Development.Generators;
 /// </summary>
 public sealed class GeneratedPlayerNameLexicon
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    private static readonly Lazy<GeneratedPlayerNameLexicon> Shared = new(
-        static () => LoadFromAssembly(typeof(GeneratedPlayerNameLexicon).Assembly));
+    private static readonly Lazy<GeneratedPlayerNameLexicon> Shared = new(static () =>
+        LoadFromAssembly(typeof(GeneratedPlayerNameLexicon).Assembly));
 
     private GeneratedPlayerNameLexicon(IReadOnlyList<string> firstNames, IReadOnlyList<string> lastNames)
     {
@@ -48,15 +45,15 @@ public sealed class GeneratedPlayerNameLexicon
         ArgumentNullException.ThrowIfNull(assembly);
         const string marker = ".Generators.generated-player-names.json";
         var resourceName = assembly.GetManifestResourceNames()
-            .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException(
-                "Embedded resource 'generated-player-names.json' was not found.");
+                               .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
+                           ?? throw new InvalidOperationException(
+                               "Embedded resource 'generated-player-names.json' was not found.");
 
         using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
+                           ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
         using var reader = new StreamReader(stream);
         var document = JsonSerializer.Deserialize<PlayerNameDocument>(reader.ReadToEnd(), JsonOptions)
-            ?? throw new InvalidOperationException($"Invalid generator JSON '{resourceName}'.");
+                       ?? throw new InvalidOperationException($"Invalid generator JSON '{resourceName}'.");
 
         return document.FirstNames.Count == 0 || document.LastNames.Count == 0
             ? throw new InvalidOperationException(

@@ -15,9 +15,10 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 internal static class MatchRecordedSubstitutionsAccessor
 {
     private static readonly FieldInfo RecordedSubstitutionsField = typeof(Match).GetField(
-        "_recordedSubstitutions",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("Match._recordedSubstitutions backing field was not found.");
+                                                                       "_recordedSubstitutions",
+                                                                       BindingFlags.Instance | BindingFlags.NonPublic)
+                                                                   ?? throw new InvalidOperationException(
+                                                                       "Match._recordedSubstitutions backing field was not found.");
 
     internal static List<RecordedSubstitution> GetList(Match match)
     {

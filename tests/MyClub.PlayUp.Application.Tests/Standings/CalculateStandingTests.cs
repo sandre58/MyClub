@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
 using Xunit;
 
@@ -44,9 +45,9 @@ public sealed class CalculateStandingTests
     [Fact]
     public void ToStandingPenalties_maps_entity_fields_without_deduction_logic()
     {
-        var stage = Domain.Stages.Stage.Create(
+        var stage = Stage.Create(
             CompetitionId.New(),
-            new Domain.Stages.StageName("L"),
+            new StageName("L"),
             SampleRegulations.Standard(),
             _clock);
         var entry = EntryId.New();

@@ -176,15 +176,15 @@ public sealed class PathOccupantSelectorTests
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
         new(
         [
-            ..rows.Select(r => new StandingRow(
+            .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: r.Points))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                r.Points))
         ]);
 }

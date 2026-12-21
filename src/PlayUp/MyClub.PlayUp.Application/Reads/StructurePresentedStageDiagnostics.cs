@@ -26,7 +26,7 @@ public static class StructurePresentedStageDiagnostics
     private static readonly StringComparer CodeComparer = StringComparer.Ordinal;
 
     /// <summary>
-    /// Ordered distinct presented codes for a phase (empty when <paramref name="stage"/> is completed).
+    /// Ordered distinct presented codes for a phase (empty when <paramref name="stage" /> is completed).
     /// </summary>
     public static IReadOnlyList<string> CollectPresentedIssueCodes(
         StructureViewDto view,
@@ -234,7 +234,7 @@ public static class StructurePresentedStageDiagnostics
             if (!suppressForDraw
                 && !suppressForInbound
                 && (primaryDisabledReasonCode
-                        != StructureStageLifecycleAssembler.DisabledGroupsNotReady
+                    != StructureStageLifecycleAssembler.DisabledGroupsNotReady
                     || !DeferGroupsNotReadyForDraw(stage)))
             {
                 yield return primaryDisabledReasonCode;
@@ -326,24 +326,24 @@ public static class StructurePresentedStageDiagnostics
             return false;
         }
 
-        if (stage is { FormatKind: StructureFormatKind.Cup, CupShape.RoundCount: > 1, CupTreeRounds: not null })
+        if (stage is not { FormatKind: StructureFormatKind.Cup, CupShape.RoundCount: > 1, CupTreeRounds: not null })
         {
-            if (materialize.CommandCode != OverviewAssembler.ActionMaterializeFromOccupiedSlots)
-            {
-                return false;
-            }
-
-            var entryRound = stage.CupTreeRounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1);
-            return entryRound is not null
-                   && entryRound.MatchSlotCapacity > entryRound.MaterializedMatchSlotCount;
+            return (materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
+                    && stage.MatchProductionPresentation?.PrimaryGauge is { } primary
+                    && primary.Capacity > primary.Current)
+                   || ((materialize.EligibleCount != 0
+                        || materialize.MaterializedCount < materialize.DeterminedCount)
+                       && (materialize.EligibleCount > 0
+                           || materialize.DeterminedCount > materialize.MaterializedCount));
         }
 
-        return (materialize.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
-                && stage.MatchProductionPresentation?.PrimaryGauge is { } primary
-                && primary.Capacity > primary.Current)
-               || ((materialize.EligibleCount != 0
-                    || materialize.MaterializedCount < materialize.DeterminedCount)
-                   && (materialize.EligibleCount > 0
-                       || materialize.DeterminedCount > materialize.MaterializedCount));
+        if (materialize.CommandCode != OverviewAssembler.ActionMaterializeFromOccupiedSlots)
+        {
+            return false;
+        }
+
+        var entryRound = stage.CupTreeRounds.FirstOrDefault(round => round.CupTreeRoundNumber == 1);
+        return entryRound is not null
+               && entryRound.MatchSlotCapacity > entryRound.MaterializedMatchSlotCount;
     }
 }

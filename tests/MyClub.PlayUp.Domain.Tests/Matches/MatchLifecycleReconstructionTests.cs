@@ -20,10 +20,10 @@ public sealed class MatchLifecycleReconstructionTests
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 30, 14, 0, 0, TimeSpan.Zero));
     private readonly CompetitionId _competitionId = CompetitionId.New();
-    private readonly StageId _stageId = StageId.New();
     private readonly MemberId _dupont = MemberId.New();
     private readonly MemberId _martin = MemberId.New();
     private readonly MemberId _rossi = MemberId.New();
+    private readonly StageId _stageId = StageId.New();
 
     [Fact]
     public void L1_scheduled_live_set_running_score_finish()
@@ -229,7 +229,7 @@ public sealed class MatchLifecycleReconstructionTests
     {
         var match = CreateScheduled();
         match.Finish(new MatchResult(ResultType.Played, new Score(0, 0)), _clock);
-        match.AddDeclaredParticipation(_dupont, Side.Home, CompositionStatus.Starter, _clock, jerseyNumber: 9);
+        match.AddDeclaredParticipation(_dupont, Side.Home, CompositionStatus.Starter, _clock, 9);
 
         match.ChangeDeclaredParticipationCompositionStatus(_dupont, CompositionStatus.Bench, _clock);
         match.SetDeclaredParticipationJerseyNumber(_dupont, 10, _clock);
@@ -325,7 +325,7 @@ public sealed class MatchLifecycleReconstructionTests
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         match.AddDeclaredParticipation(_dupont, Side.Home, CompositionStatus.Starter, _clock);
         match.AddDeclaredParticipation(_martin, Side.Home, CompositionStatus.Bench, _clock);
-        match.RecordGoal(_dupont, Side.Home, _clock, assisterMemberId: _martin);
+        match.RecordGoal(_dupont, Side.Home, _clock, _martin);
 
         var act = () => match.RemoveDeclaredParticipation(_martin, _clock);
 

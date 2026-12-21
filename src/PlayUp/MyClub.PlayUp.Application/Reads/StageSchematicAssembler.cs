@@ -23,6 +23,7 @@ public static class StageSchematicAssembler
 
     /// <summary>Round name on the Swiss orphan case when the team count is odd.</summary>
     public const string SwissExemptRoundName = "Exempt";
+
     public const string FormKindGroupPlace = "GroupPlace";
     public const string FormKindRosterPlace = "RosterPlace";
 
@@ -58,7 +59,7 @@ public static class StageSchematicAssembler
     /// Null reads the configured expected occupancy. Ignored for other formats.
     /// </param>
     /// <param name="includeGroupSeatModes">
-    /// When <see langword="false"/>, Groups cases omit seat mode, clear, excess, and outside-composition.
+    /// When <see langword="false" />, Groups cases omit seat mode, clear, excess, and outside-composition.
     /// Occupancy counts use that path and must not evaluate placement guards.
     /// </param>
     /// <returns>The assembled schematic.</returns>
@@ -117,8 +118,8 @@ public static class StageSchematicAssembler
             format,
             [],
             [],
-            SwissRoundCount: stage.SwissSettings?.RoundCount,
-            CupRoundCount: format == StructureFormatKind.Cup ? stage.Rounds.Count : null);
+            stage.SwissSettings?.RoundCount,
+            format == StructureFormatKind.Cup ? stage.Rounds.Count : null);
 
     private static StageSchematicDto AssembleCup(
         Stage stage,
@@ -143,15 +144,15 @@ public static class StageSchematicAssembler
                 var feed = feedBySlot.GetValueOrDefault(slot.SlotKey);
                 var hasAddress = addressBySlot.TryGetValue(slot.SlotKey, out var address);
                 var occupantId = slot.EntryId
-                    ?? CupInboundSlotEntryResolver.TryResolve(
-                        stage,
-                        slot.SlotKey,
-                        competitionStages,
-                        matchSummariesByStage);
+                                 ?? CupInboundSlotEntryResolver.TryResolve(
+                                     stage,
+                                     slot.SlotKey,
+                                     competitionStages,
+                                     matchSummariesByStage);
                 return new SchematicCaseDto(
                     new SchematicFormPositionDto(
                         FormKindCupSlot,
-                        SlotKey: slot.SlotKey,
+                        slot.SlotKey,
                         FixtureId: hasAddress ? address.FixtureId : null,
                         Side: hasAddress ? address.Side : null,
                         RoundOrder: hasAddress ? address.RoundOrder : null,
@@ -205,7 +206,7 @@ public static class StageSchematicAssembler
                     return new SchematicCaseDto(
                         new SchematicFormPositionDto(
                             FormKindCupSlot,
-                            SlotKey: slot.SlotKey,
+                            slot.SlotKey,
                             RoundName: SwissExemptRoundName),
                         MapFeedOrigin(stage, exemptFeed, slot.SlotKey, competitionStages),
                         MapEntry(slot.EntryId, entries),
@@ -218,7 +219,7 @@ public static class StageSchematicAssembler
                 return new SchematicCaseDto(
                     new SchematicFormPositionDto(
                         FormKindCupSlot,
-                        SlotKey: slot.SlotKey,
+                        slot.SlotKey,
                         FixtureId: fixture?.Id.Value,
                         Side: address.Side,
                         RoundOrder: 0,
@@ -253,19 +254,12 @@ public static class StageSchematicAssembler
             StructureFormatKind.Swiss,
             cases,
             connections,
-            SwissRoundCount: stage.SwissSettings?.RoundCount,
+            stage.SwissSettings?.RoundCount,
             ExpectedFormParticipants: expected);
     }
 
     private static bool SwissCaseManuallyPlaceable(SlotFeedResolution? feed) =>
         feed?.ContributingKinds.Any(kind => kind is FeedKind.Qualification or FeedKind.Progression) != true;
-
-    private readonly record struct CupPlaceAddress(
-        int RoundOrder,
-        string RoundName,
-        int? PairOrdinal,
-        string Side,
-        Guid? FixtureId);
 
     private static void RememberCupAddress(
         Dictionary<string, CupPlaceAddress> addressBySlot,
@@ -336,11 +330,11 @@ public static class StageSchematicAssembler
                 RememberCupAddress(
                     addressBySlot,
                     pair.SlotAKey,
-                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", FixtureId: null));
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", null));
                 RememberCupAddress(
                     addressBySlot,
                     pair.SlotBKey,
-                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", FixtureId: null));
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", null));
             }
 
             return;
@@ -369,11 +363,11 @@ public static class StageSchematicAssembler
                 RememberCupAddress(
                     addressBySlot,
                     pair.SlotAKey,
-                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", FixtureId: null));
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "A", null));
                 RememberCupAddress(
                     addressBySlot,
                     pair.SlotBKey,
-                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", FixtureId: null));
+                    new CupPlaceAddress(roundOrder, roundName, pairOrdinal, "B", null));
             }
         }
     }
@@ -395,15 +389,15 @@ public static class StageSchematicAssembler
             var pairsByRoundOrdinal = orderedPairs
                 .GroupBy(pair => pair.IsThirdPlace ? CupShape.ThirdPlaceRoundNumber : pair.RoundNumber)
                 .OrderBy(group => group.Key == CupShape.ThirdPlaceRoundNumber ? int.MaxValue : group.Key)
-                .ToDictionary(group => group.Key, group => group.OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer).ToArray());
-            foreach (var group in pairsByRoundOrdinal)
+                .ToDictionary(group => group.Key,
+                    group => group.OrderBy(pair => pair.PairKey, BracketPairKeyComparer.Comparer).ToArray());
+            foreach (var (key, pairs) in pairsByRoundOrdinal)
             {
                 var round = stage.CupShape is not null
-                    ? CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, group.Key)
+                    ? CupBracketRoundMapping.ResolveRoundByCupTreeNumber(stage.Rounds, key)
                     : stage.Rounds.ElementAtOrDefault(0);
                 var roundOrder = round is null ? 0 : CupTreeReadSupport.RoundDisplayOrder(stage, round);
                 var roundName = round?.Name ?? stage.Rounds[0].Name;
-                var pairs = group.Value;
                 for (var i = 0; i < pairs.Length; i++)
                 {
                     var pair = pairs[i];
@@ -488,8 +482,8 @@ public static class StageSchematicAssembler
                         new SchematicConnectionDto(
                             fixture.Id.Value,
                             roundOrder,
-                            SlotAKey: null,
-                            SlotBKey: null,
+                            null,
+                            null,
                             fixtureIndex + 1));
                 }
             }
@@ -589,7 +583,7 @@ public static class StageSchematicAssembler
                             GroupName: group.Name,
                             Index: index,
                             Capacity: group.Capacity),
-                        FeedOrigin: feedOrigin,
+                        feedOrigin,
                         MapEntry(placed, entries),
                         MapAssignment(placed, entries),
                         seatMode,
@@ -694,16 +688,16 @@ public static class StageSchematicAssembler
 
         return new SchematicFeedOriginDto(
             FeedKind.Qualification,
-            SourceStageId: sourceStage.Id.Value,
-            SourceStageName: sourceStage.Name.Value,
-            PathOrder: path.Order,
-            SelectionMode: path.Selection.Mode,
-            SelectionValue: path.Selection.Value,
-            SelectionEndValue: path.Selection.EndValue,
-            RankingScope: path.Source.Scope,
-            GroupId: path.Source.GroupId?.Value,
-            GroupName: groupName,
-            AcrossGroupsPosition: path.Source.AcrossGroupsPosition,
+            sourceStage.Id.Value,
+            sourceStage.Name.Value,
+            path.Order,
+            path.Selection.Mode,
+            path.Selection.Value,
+            path.Selection.EndValue,
+            path.Source.Scope,
+            path.Source.GroupId?.Value,
+            groupName,
+            path.Source.AcrossGroupsPosition,
             DestinationGroupId: destinationGroupId);
     }
 
@@ -751,15 +745,15 @@ public static class StageSchematicAssembler
                 {
                     return new SchematicCaseDto(
                         new SchematicFormPositionDto(FormKindRosterPlace, Index: index),
-                        FeedOrigin: null,
-                        Entry: null,
-                        Assignment: null);
+                        null,
+                        null,
+                        null);
                 }
 
                 var (entryId, pendingOrigin) = bag[index - 1];
                 return new SchematicCaseDto(
                     new SchematicFormPositionDto(FormKindRosterPlace, Index: index),
-                    FeedOrigin: pendingOrigin,
+                    pendingOrigin,
                     MapEntry(entryId, entries),
                     MapAssignment(entryId, entries));
             })
@@ -773,7 +767,7 @@ public static class StageSchematicAssembler
             format,
             cases,
             [],
-            SwissRoundCount: stage.SwissSettings?.RoundCount,
+            stage.SwissSettings?.RoundCount,
             ExpectedFormParticipants: expected);
     }
 
@@ -805,10 +799,10 @@ public static class StageSchematicAssembler
             if (source.Regulation.QualificationRules is { } qualification)
             {
                 pending.AddRange(from path in qualification.Paths
-                                 where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
-                                 let fingerprint = FormPathResolutionKey.FromQualification(source.Id, path)
-                                 where !applied.Contains(fingerprint)
-                                 select MapQualificationPathOrigin(path, source, destinationGroupId: null));
+                    where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
+                    let fingerprint = FormPathResolutionKey.FromQualification(source.Id, path)
+                    where !applied.Contains(fingerprint)
+                    select MapQualificationPathOrigin(path, source, null));
             }
 
             if (source.Regulation.ProgressionRules is not { } progression)
@@ -817,10 +811,10 @@ public static class StageSchematicAssembler
             }
 
             pending.AddRange(from path in progression.Paths
-                             where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
-                             let fingerprint = FormPathResolutionKey.FromProgression(source.Id, path)
-                             where !applied.Contains(fingerprint)
-                             select MapProgressionPathOrigin(path, source, competitionStages, destinationGroupId: null));
+                where path.Destination.StageId.Equals(stage.Id) && path.Destination.TargetsForm
+                let fingerprint = FormPathResolutionKey.FromProgression(source.Id, path)
+                where !applied.Contains(fingerprint)
+                select MapProgressionPathOrigin(path, source, competitionStages, null));
         }
 
         var orderedPending =
@@ -900,7 +894,7 @@ public static class StageSchematicAssembler
         var cupFormFeed = TryResolveCupFormFeed(stage, slotKey);
         if (cupFormFeed is not null)
         {
-            return CupTreeReadSupport.MapCupFormFeedOrigin(stage, slotKey, cupFormFeed, competitionStages);
+            return CupTreeReadSupport.MapCupFormFeedOrigin(stage, slotKey, cupFormFeed);
         }
 
         if (resolution is null ||
@@ -940,12 +934,15 @@ public static class StageSchematicAssembler
         Guid? destinationGroupId)
     {
         var fixture = ResolveFixtureFromSourcePairKey(sourceStage, path.SourcePairKey);
+        var sourceFixtureNumber = fixture is null
+            ? null
+            : FindFixtureNumber(sourceStage.Id, fixture.Id, competitionStages);
         return new SchematicFeedOriginDto(
             FeedKind.Progression,
-            SourceStageId: sourceStage.Id.Value,
-            SourceStageName: sourceStage.Name.Value,
+            sourceStage.Id.Value,
+            sourceStage.Name.Value,
             SourcePairKey: path.SourcePairKey,
-            SourceFixtureNumber: fixture is null ? null : FindFixtureNumber(sourceStage.Id, fixture.Id, competitionStages),
+            SourceFixtureNumber: sourceFixtureNumber,
             Outcome: path.Outcome,
             DestinationGroupId: destinationGroupId);
     }
@@ -959,12 +956,15 @@ public static class StageSchematicAssembler
         var fixture = sourceStage is null
             ? null
             : ResolveFixtureFromSourcePairKey(sourceStage, progression.SourcePairKey);
+        var sourceFixtureNumber = fixture is null || sourceStage is null
+            ? null
+            : FindFixtureNumber(progression.SourceStageId, fixture.Id, competitionStages);
         return new SchematicFeedOriginDto(
             FeedKind.Progression,
-            SourceStageId: progression.SourceStageId.Value,
-            SourceStageName: FindStageName(progression.SourceStageId, competitionStages),
+            progression.SourceStageId.Value,
+            FindStageName(progression.SourceStageId, competitionStages),
             SourcePairKey: progression.SourcePairKey,
-            SourceFixtureNumber: fixture is null || sourceStage is null ? null : FindFixtureNumber(progression.SourceStageId, fixture.Id, competitionStages),
+            SourceFixtureNumber: sourceFixtureNumber,
             Outcome: progression.Outcome,
             SlotKey: slotKey);
     }
@@ -994,16 +994,16 @@ public static class StageSchematicAssembler
 
         return new SchematicFeedOriginDto(
             FeedKind.Qualification,
-            SourceStageId: qualification.SourceStageId.Value,
-            SourceStageName: sourceStage?.Name.Value,
-            PathOrder: qualification.PathOrder,
-            SelectionMode: path?.Selection.Mode,
-            SelectionValue: path?.Selection.Value,
-            SelectionEndValue: path?.Selection.EndValue,
-            RankingScope: path?.Source.Scope,
-            GroupId: path?.Source.GroupId?.Value,
-            GroupName: groupName,
-            AcrossGroupsPosition: path?.Source.AcrossGroupsPosition,
+            qualification.SourceStageId.Value,
+            sourceStage?.Name.Value,
+            qualification.PathOrder,
+            path?.Selection.Mode,
+            path?.Selection.Value,
+            path?.Selection.EndValue,
+            path?.Source.Scope,
+            path?.Source.GroupId?.Value,
+            groupName,
+            path?.Source.AcrossGroupsPosition,
             SlotKey: slotKey);
     }
 
@@ -1012,7 +1012,9 @@ public static class StageSchematicAssembler
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries) =>
         entryId is not { } id
             ? null
-            : !entries.TryGetValue(id, out var entry) ? new SchematicEntryRefDto(id.Value, null) : new SchematicEntryRefDto(id.Value, entry.DisplayName, entry.Status);
+            : !entries.TryGetValue(id, out var entry)
+                ? new SchematicEntryRefDto(id.Value, null)
+                : new SchematicEntryRefDto(id.Value, entry.DisplayName, entry.Status);
 
     private static SchematicParticipantRefDto? MapAssignment(
         EntryId? entryId,
@@ -1053,16 +1055,20 @@ public static class StageSchematicAssembler
     /// </summary>
     private static int? ResolveCupEntryPlaces(Stage stage) => CupEntryPlaces.Resolve(stage);
 
-    private static int? ResolveGroupsPlaces(Stage stage)
-    {
-        if (stage.Groups.Count == 0)
+    private static int? ResolveGroupsPlaces(Stage stage) =>
+        stage.Groups.Count switch
         {
-            return null;
-        }
-
-        return stage.Groups.Count == 0 ? null : stage.TotalGroupCapacity;
-    }
+            0 => null,
+            _ => stage.TotalGroupCapacity
+        };
 
     private static bool? CupPlaceableWire(Stage stage, string slotKey) =>
         stage.IsPlaceableSlot(slotKey) ? null : false;
+
+    private readonly record struct CupPlaceAddress(
+        int RoundOrder,
+        string RoundName,
+        int? PairOrdinal,
+        string Side,
+        Guid? FixtureId);
 }

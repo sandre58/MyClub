@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
@@ -17,7 +16,7 @@ public sealed partial class Stage
     /// Replaces qualification rules. Draft only (structure locked from Ready).
     /// Destinations target peer-stage population or Place — cannot target this stage.
     /// </summary>
-    /// <param name="qualificationRules">The new qualification rules, or <see langword="null"/>.</param>
+    /// <param name="qualificationRules">The new qualification rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplaceQualificationRules(QualificationRules? qualificationRules, IClock clock)
     {
@@ -28,9 +27,10 @@ public sealed partial class Stage
 
     /// <summary>
     /// Replaces qualification rules while the stage is <see cref="StageStatus.Draft"/> or
-    /// <see cref="StageStatus.Ready"/> (operational exit edit). Caller enforces production and downstream-consumer guards.
+    /// <see cref="StageStatus.Ready"/> (operational exit edit). Caller enforces production and downstream-consumer
+    /// guards.
     /// </summary>
-    /// <param name="qualificationRules">The new qualification rules, or <see langword="null"/>.</param>
+    /// <param name="qualificationRules">The new qualification rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplaceQualificationRulesOperationally(QualificationRules? qualificationRules, IClock clock)
     {
@@ -43,7 +43,7 @@ public sealed partial class Stage
     /// Replaces qualification rules on a non-completed stage after a qualification Apply.
     /// Caller proves the Apply and still enforces downstream-consumer and applied-draw guards.
     /// </summary>
-    /// <param name="qualificationRules">The new qualification rules, or <see langword="null"/>.</param>
+    /// <param name="qualificationRules">The new qualification rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplaceQualificationRulesAfterAppliedResolution(QualificationRules? qualificationRules, IClock clock)
     {
@@ -84,7 +84,7 @@ public sealed partial class Stage
     /// Local Place destinations must reference an existing slot and must not conflict with a direct assignment.
     /// Cross-stage Place is allowed when SlotKey exists on the destination stage form (validated at Prepare/Apply).
     /// </summary>
-    /// <param name="progressionRules">The new progression rules, or <see langword="null"/>.</param>
+    /// <param name="progressionRules">The new progression rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <param name="competitionStages">Sibling stages for cross-phase slot validation.</param>
     public void ReplaceProgressionRules(
@@ -99,9 +99,10 @@ public sealed partial class Stage
 
     /// <summary>
     /// Replaces progression rules while the stage is <see cref="StageStatus.Draft"/> or
-    /// <see cref="StageStatus.Ready"/> (operational exit edit). Caller enforces production and downstream-consumer guards.
+    /// <see cref="StageStatus.Ready"/> (operational exit edit). Caller enforces production and downstream-consumer
+    /// guards.
     /// </summary>
-    /// <param name="progressionRules">The new progression rules, or <see langword="null"/>.</param>
+    /// <param name="progressionRules">The new progression rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     /// <param name="competitionStages">Sibling stages for cross-phase slot validation.</param>
     public void ReplaceProgressionRulesOperationally(
@@ -137,12 +138,16 @@ public sealed partial class Stage
                 }
             }
 
-            ValidateCrossStageSlotDestinations(progressionRules, competitionStages);
+            validateCrossStageSlotDestinations(progressionRules, competitionStages);
         }
 
         SyncCrossPhaseProgressionRegistrations(progressionRules, competitionStages);
 
-        void ValidateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage> stages)
+        Regulation = Regulation.WithProgressionRules(progressionRules);
+        Raise(new StageRegulationReplaced(Id, clock));
+        return;
+
+        void validateCrossStageSlotDestinations(ProgressionRules rules, IReadOnlyList<Stage> stages)
         {
             foreach (var path in rules.Paths)
             {
@@ -168,8 +173,8 @@ public sealed partial class Stage
                         StageErrorCodes.SlotNotFound);
                 }
 
-                if (destinationStage.DirectAssignments.Any(
-                        a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
+                if (destinationStage.DirectAssignments.Any(a =>
+                        string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
                 {
                     throw new DomainException(
                         $"Slot '{slotKey}' already has a direct assignment.",
@@ -179,9 +184,6 @@ public sealed partial class Stage
                 destinationStage.EnsurePlaceableSlotTarget(slotKey);
             }
         }
-
-        Regulation = Regulation.WithProgressionRules(progressionRules);
-        Raise(new StageRegulationReplaced(Id, clock));
     }
 
     /// <summary>
@@ -189,7 +191,7 @@ public sealed partial class Stage
     /// Each path fixture must belong to this stage.
     /// Distinct from <see cref="ReplaceProgressionRules"/> — awards final ranks, does not feed slots.
     /// </summary>
-    /// <param name="placementAwardRules">The new placement award rules, or <see langword="null"/>.</param>
+    /// <param name="placementAwardRules">The new placement award rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplacePlacementAwardRules(PlacementAwardRules? placementAwardRules, IClock clock)
     {
@@ -201,7 +203,7 @@ public sealed partial class Stage
     /// <summary>
     /// Replaces placement award rules while the stage is Draft or Ready (operational attribution edit).
     /// </summary>
-    /// <param name="placementAwardRules">The new placement award rules, or <see langword="null"/>.</param>
+    /// <param name="placementAwardRules">The new placement award rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplacePlacementAwardRulesOperationally(PlacementAwardRules? placementAwardRules, IClock clock)
     {

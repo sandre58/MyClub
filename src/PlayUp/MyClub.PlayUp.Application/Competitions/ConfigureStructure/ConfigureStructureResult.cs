@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 /// <param name="Stage">Primary stage after structure mutation.</param>
 /// <param name="StageCreated">True when the stage was created in this call.</param>
 /// <param name="RebuildImpact">
-/// Cleared topology counts when an existing skeleton was rebuilt; otherwise <see langword="null"/>.
+/// Cleared topology counts when an existing skeleton was rebuilt; otherwise <see langword="null" />.
 /// </param>
 public sealed record ConfigureStructureResult(
     Stage Stage,

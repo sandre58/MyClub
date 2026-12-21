@@ -40,7 +40,8 @@ public sealed class GenerateScheduleTests
             [ResourceContext(r1), ResourceContext(r2)]);
 
         result.IsSuccess.Should().BeTrue();
-        result.Schedule!.Assignments.Should().Contain(a => a.MatchId.Equals(m1) && a.Start == _h0 && a.ResourceId.Equals(r1));
+        result.Schedule!.Assignments.Should()
+            .Contain(a => a.MatchId.Equals(m1) && a.Start == _h0 && a.ResourceId.Equals(r1));
         result.Schedule.Assignments.Should().Contain(a => a.MatchId.Equals(m2));
         stage.MatchPlacements.Should().BeEquivalentTo(placementsBefore);
     }
@@ -77,7 +78,7 @@ public sealed class GenerateScheduleTests
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
             "Europe/Paris",
-            [MatchContext(matchId, allowedStartWindows: [])],
+            [MatchContext(matchId, [])],
             [ResourceContext(resource)]);
 
         result.IsInvalidRequest.Should().BeTrue();
@@ -131,15 +132,18 @@ public sealed class GenerateScheduleTests
             matchId,
             new SchedulingDuration(90),
             allowedStartWindows,
-            allowedResourceIds: null,
-            imposedStart: null,
-            home: MatchParticipantRef.Known(EntryId.New()),
-            away: MatchParticipantRef.Known(EntryId.New()));
+            null,
+            null,
+            MatchParticipantRef.Known(EntryId.New()),
+            MatchParticipantRef.Known(EntryId.New()));
 
     private static ResourceSchedulingContext ResourceContext(ResourceId resourceId) =>
         new(
             resourceId,
-            [new TimeWindow(new DateTimeOffset(2026, 9, 1, 10, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 9, 1, 18, 0, 0, TimeSpan.Zero))]);
+            [
+                new TimeWindow(new DateTimeOffset(2026, 9, 1, 10, 0, 0, TimeSpan.Zero),
+                    new DateTimeOffset(2026, 9, 1, 18, 0, 0, TimeSpan.Zero))
+            ]);
 
     private (Stage Stage, MatchId MatchId) CreateStageWithOneMatch()
     {
@@ -147,7 +151,7 @@ public sealed class GenerateScheduleTests
         var matchday = stage.AddMatchday(1, _clock);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         return (stage, matchId);
     }
 
@@ -159,8 +163,8 @@ public sealed class GenerateScheduleTests
         var f2 = stage.AddFixture(matchday.Id, _clock);
         var m1 = MatchId.New();
         var m2 = MatchId.New();
-        stage.AttachMatch(f1.Id, m1, legIndex: 1, _clock);
-        stage.AttachMatch(f2.Id, m2, legIndex: 1, _clock);
+        stage.AttachMatch(f1.Id, m1, 1, _clock);
+        stage.AttachMatch(f2.Id, m2, 1, _clock);
         return (stage, m1, m2);
     }
 }

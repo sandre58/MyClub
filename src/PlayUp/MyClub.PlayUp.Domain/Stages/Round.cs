@@ -37,7 +37,7 @@ public sealed class Round : Entity<RoundId>
 
     /// <summary>
     /// Gets the stored tie format for confrontations in this round.
-    /// When <see langword="null"/>, consumers treat the round as <see cref="TieFormat.DefaultOneLeg"/>.
+    /// When <see langword="null" />, consumers treat the round as <see cref="TieFormat.DefaultOneLeg"/>.
     /// </summary>
     public TieFormat? TieFormat { get; private set; }
 
@@ -47,8 +47,9 @@ public sealed class Round : Entity<RoundId>
     public IReadOnlyList<Fixture> Fixtures => _fixtures.AsReadOnly();
 
     /// <summary>
-    /// Gets cup-tree position when this round belongs to a materialized tree: competitive 1..<see cref="CupShape.RoundCount"/>,
-    /// or <see cref="CupShape.ThirdPlaceRoundNumber"/> for the third-place round. Otherwise <see langword="null"/>.
+    /// Gets cup-tree position when this round belongs to a materialized tree: competitive 1..
+    /// <see cref="CupShape.RoundCount"/>,
+    /// or <see cref="CupShape.ThirdPlaceRoundNumber"/> for the third-place round. Otherwise <see langword="null" />.
     /// </summary>
     public int? CupTreeRoundNumber { get; private set; }
 

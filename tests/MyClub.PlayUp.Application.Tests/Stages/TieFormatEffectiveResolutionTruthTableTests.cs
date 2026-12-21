@@ -16,32 +16,29 @@ namespace MyClub.PlayUp.Application.Tests.Stages;
 
 public sealed class TieFormatEffectiveResolutionTruthTableTests
 {
+    private static readonly (TieFormat? RoundStored, TieFormat? StageDefault, TieFormat Expected)[] MatrixRows =
+    [
+        (null, null, TieFormat.DefaultOneLeg),
+        (null, new TieFormat(TieFormat.TwoLegs, true), new TieFormat(TieFormat.TwoLegs, true)),
+        (
+            new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
+            new TieFormat(TieFormat.TwoLegs, true),
+            new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule())),
+        (
+            null,
+            new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
+            new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()))
+    ];
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 27, 21, 0, 0, TimeSpan.Zero));
 
-    public static TheoryData<TieFormat?, TieFormat?, TieFormat> Matrix =>
-        new()
-        {
-            { null, null, TieFormat.DefaultOneLeg },
-            { null, new TieFormat(TieFormat.TwoLegs, true), new TieFormat(TieFormat.TwoLegs, true) },
-            {
-                new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
-                new TieFormat(TieFormat.TwoLegs, true),
-                new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule())
-            },
-            {
-                null,
-                new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
-                new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule())
-            },
-        };
+    public static TheoryData<int> MatrixRowIds => new(0, 1, 2, 3);
 
     [Theory]
-    [MemberData(nameof(Matrix))]
-    public void Effective_resolution_is_consistent_across_domain_and_application(
-        TieFormat? roundStored,
-        TieFormat? stageDefault,
-        TieFormat expected)
+    [MemberData(nameof(MatrixRowIds))]
+    public void Effective_resolution_is_consistent_across_domain_and_application(int matrixRowId)
     {
+        var (roundStored, stageDefault, expected) = MatrixRows[matrixRowId];
         var stage = CreateStage(stageDefault);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
@@ -64,7 +61,7 @@ public sealed class TieFormatEffectiveResolutionTruthTableTests
     {
         var regulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
-            standingRules: null,
+            null,
             defaultTie);
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), regulation, _clock);
         return stage;

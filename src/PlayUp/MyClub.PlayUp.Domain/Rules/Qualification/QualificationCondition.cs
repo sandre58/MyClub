@@ -32,7 +32,7 @@ public sealed record QualificationCondition
     public int MinimumPoints { get; }
 
     /// <summary>
-    /// Creates a condition requiring <see cref="StandingRow.Points"/> ≥ <paramref name="minimumPoints"/>.
+    /// Creates a condition requiring <see cref="StandingRow.Points"/> ≥ <paramref name="minimumPoints" />.
     /// </summary>
     /// <param name="minimumPoints">Inclusive threshold (≥ 0).</param>
     /// <returns>A points condition.</returns>
@@ -43,7 +43,7 @@ public sealed record QualificationCondition
     /// Evaluates this condition against a standing row.
     /// </summary>
     /// <param name="row">Selected standing row.</param>
-    /// <returns><see langword="true"/> when the row satisfies the condition.</returns>
+    /// <returns><see langword="true" /> when the row satisfies the condition.</returns>
     public bool IsSatisfiedBy(StandingRow row)
     {
         ArgumentNullException.ThrowIfNull(row);

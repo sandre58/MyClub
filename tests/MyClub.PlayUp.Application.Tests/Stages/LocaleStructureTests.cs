@@ -25,13 +25,18 @@ public sealed class LocaleStructureTests
     public void Rebuild_reports_impact_and_replaces_skeleton_same_kind()
     {
         var competition = CreateCompetition.Execute("Rebuild", _clock);
-        var first = ConfigureStructure.Execute(competition, primaryStage: null, StructureIntent.Championship(), _clock, []);
+        var first = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
         first.StageCreated.Should().BeTrue();
 
         // Pre-Materialize seed.
         first.Stage.Matchdays.Should().HaveCount(1);
 
-        var rebuilt = ConfigureStructure.Execute(competition, first.Stage, StructureIntent.Championship(stageName: "Saison"), _clock, [first.Stage]);
+        var rebuilt = ConfigureStructure.Execute(
+            competition,
+            first.Stage,
+            StructureIntent.Championship("Saison"),
+            _clock,
+            [first.Stage]);
 
         rebuilt.StageCreated.Should().BeFalse();
         rebuilt.RebuildImpact.Should().NotBeNull();
@@ -49,7 +54,7 @@ public sealed class LocaleStructureTests
         RenameStage.Execute(configured.Stage, "Saison");
         configured.Stage.Name.Value.Should().Be("Saison");
 
-        AddStageMatchday.Execute(configured.Stage, competition, number: null, _clock);
+        AddStageMatchday.Execute(configured.Stage, competition, null, _clock);
         configured.Stage.Matchdays.Should().HaveCount(2);
     }
 
@@ -79,7 +84,7 @@ public sealed class LocaleStructureTests
             _clock,
             []);
 
-        AddStageGroup.Execute(configured.Stage, competition, name: null, _clock);
+        AddStageGroup.Execute(configured.Stage, competition, null, _clock);
         configured.Stage.Groups.Should().HaveCount(3);
 
         ReplaceStageMatchGenerationFormat.Execute(

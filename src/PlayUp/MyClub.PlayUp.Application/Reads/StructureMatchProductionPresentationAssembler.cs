@@ -25,25 +25,6 @@ internal static class StructureMatchProductionPresentationAssembler
     internal const string MessageKindAttention = "attention";
     internal const string MessageKindDanger = "danger";
 
-    internal sealed record Input(
-        Competition Competition,
-        Stage Stage,
-        IReadOnlyList<Stage> CompetitionStages,
-        StructureFormatKind? FormatKind,
-        StructureMaterializeDto? Materialize,
-        StructureDematerializeDto? Dematerialize,
-        int AttachedMatchCount,
-        int? NumberOfLegs,
-        StructureTieFormatSummaryDto? DefaultTieFormat,
-        int? CompositionCapacity,
-        int CompositionBandResolvedCount,
-        PhaseRosterPresentationKind? PhaseRosterPresentation,
-        StructureStageLifecycleDto? Lifecycle,
-        bool HasDrawRules,
-        StructureDrawExecutionBadge? DrawExecutionBadge,
-        StructureInboundCompositionDto? InboundComposition,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage = null);
-
     internal static StructureMatchProductionPresentationDto? Assemble(Input input)
     {
         ArgumentNullException.ThrowIfNull(input);
@@ -126,8 +107,7 @@ internal static class StructureMatchProductionPresentationAssembler
         }
 
         if (input.Stage.CupShape is not null
-            && materialize is { CommandCode: OverviewAssembler.ActionMaterializeFromOccupiedSlots }
-            && materialize.EligibleCount > 0
+            && materialize is { CommandCode: OverviewAssembler.ActionMaterializeFromOccupiedSlots, EligibleCount: > 0 }
             && presentation == MaterializePresentationKind.Actionable
             && materialize.CommandEnabled)
         {
@@ -135,25 +115,7 @@ internal static class StructureMatchProductionPresentationAssembler
         }
 
         var frozenPartial = TryResolveFrozenPartial(presentation, materialize, primary);
-        StructureMatchProductionDematerializeActionDto dematerializeOnExploitation;
-        if (dematerializeAction is { Visible: true, Enabled: true })
-        {
-            dematerializeOnExploitation = dematerializeAction;
-        }
-        else if (dematerializeAction is
-        {
-            Visible: true,
-            Enabled: false,
-            DisabledReason: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning,
-        })
-        {
-            dematerializeOnExploitation = dematerializeAction;
-        }
-        else
-        {
-            dematerializeOnExploitation = dematerializeAction with { Visible = false };
-        }
-
+        var dematerializeOnExploitation = dematerializeAction is { Visible: true, Enabled: true } or { Visible: true, Enabled: false, DisabledReason: ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning } ? dematerializeAction : dematerializeAction with { Visible = false };
         return (
             false,
             frozenPartial,
@@ -165,7 +127,15 @@ internal static class StructureMatchProductionPresentationAssembler
         MaterializePresentationKind presentation,
         StructureMaterializeDto? materialize,
         StructureMatchProductionGaugeDto primary) =>
-        materialize is null || presentation != MaterializePresentationKind.Frozen || materialize.DisabledReason != StructureMaterializeDisabledReasons.StructureNotMutable || primary.Capacity <= 0 || primary.Current >= primary.Capacity ? null : new StructureMatchProductionFrozenPartialDto(primary.Current, primary.Capacity, StructureMatchProductionMessageCodes.FrozenPartial, MessageKindAttention);
+        materialize is null || presentation != MaterializePresentationKind.Frozen ||
+        materialize.DisabledReason != StructureMaterializeDisabledReasons.StructureNotMutable ||
+        primary.Capacity <= 0 || primary.Current >= primary.Capacity
+            ? null
+            : new StructureMatchProductionFrozenPartialDto(
+                primary.Current,
+                primary.Capacity,
+                StructureMatchProductionMessageCodes.FrozenPartial,
+                MessageKindAttention);
 
     private static bool ResolveProductionVisible(Input input, MaterializePresentationKind presentation)
     {
@@ -311,7 +281,9 @@ internal static class StructureMatchProductionPresentationAssembler
             && !IsAwaitingInboundFeedResolution(input, materialize))
         {
             var groupsBlockedKind =
-                StructurePlaceOccupancyIssues.DeferGroupsNotReadyForDraw(input.HasDrawRules, input.DrawExecutionBadge) ? MessageKindInfo : MessageKindAttention;
+                StructurePlaceOccupancyIssues.DeferGroupsNotReadyForDraw(input.HasDrawRules, input.DrawExecutionBadge)
+                    ? MessageKindInfo
+                    : MessageKindAttention;
             return (
                 StructureMatchProductionMessageCodes.MatchesBlockedByGroupsPools,
                 groupsBlockedKind);
@@ -373,27 +345,15 @@ internal static class StructureMatchProductionPresentationAssembler
         }
 
         materialize ??= input.Materialize;
-        if (StructurePlaceOccupancyIssues.IsSlotFeedAwaitingDraw(input.HasDrawRules, input.DrawExecutionBadge)
-            && UsesCupStyleEntryRoundSlotMaterialize(input))
-        {
-            return MessageKindInfo;
-        }
-
-        if (input is { Stage.Status: StageStatus.Ready }
-            && UsesCupStyleEntryRoundSlotMaterialize(input)
-            && materialize?.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots
-            && capacity > current)
-        {
-            return ResolveCupPartialMaterializationMessageKind(input, current);
-        }
-
-        return current == 0 ? MessageKindInfo : MessageKindAttention;
+        return StructurePlaceOccupancyIssues.IsSlotFeedAwaitingDraw(input.HasDrawRules, input.DrawExecutionBadge) && UsesCupStyleEntryRoundSlotMaterialize(input) ? MessageKindInfo : input is { Stage.Status: StageStatus.Ready } && UsesCupStyleEntryRoundSlotMaterialize(input) && materialize?.CommandCode == OverviewAssembler.ActionMaterializeFromOccupiedSlots && capacity > current ? ResolveCupPartialMaterializationMessageKind(input, current) : current == 0 ? MessageKindInfo : MessageKindAttention;
     }
 
     private static string ResolveCupPartialMaterializationMessageKind(Input input, int current) =>
         IsStartBlockedForMatchProductionSeverity(input.Lifecycle)
             ? MessageKindDanger
-            : current == 0 ? MessageKindInfo : MessageKindAttention;
+            : current == 0
+                ? MessageKindInfo
+                : MessageKindAttention;
 
     private static bool IsStartBlockedForMatchProductionSeverity(StructureStageLifecycleDto? lifecycle)
     {
@@ -515,7 +475,14 @@ internal static class StructureMatchProductionPresentationAssembler
 
     private static StructureMatchProductionGaugeDto? TryResolveCupFormResolvedTeamsPrerequisite(
         Input input) =>
-        CupEntryRoundResolvedTeamGauge.TryMeasure(input) is not { Resolved: var resolved, Capacity: var capacity } || resolved >= capacity ? null : new StructureMatchProductionGaugeDto(resolved, capacity, StructureMatchProductionMessageCodes.PrerequisiteComposition, MessageKindInfo);
+        CupEntryRoundResolvedTeamGauge.TryMeasure(input) is not { Resolved: var resolved, Capacity: var capacity } ||
+        resolved >= capacity
+            ? null
+            : new StructureMatchProductionGaugeDto(
+                resolved,
+                capacity,
+                StructureMatchProductionMessageCodes.PrerequisiteComposition,
+                MessageKindInfo);
 
     private static bool CupReadyEntryRoundMatchesFullyMaterialized(
         Input input,
@@ -589,27 +556,19 @@ internal static class StructureMatchProductionPresentationAssembler
         StructureFormatKind? formatKind,
         Stage stage,
         StructureMaterializeDto? materialize,
-        MaterializePresentationKind presentation)
-    {
-        if (formatKind != StructureFormatKind.Cup
-            || materialize is null
-            || presentation != MaterializePresentationKind.Terminal
-            || stage.CupShape is not null)
-        {
-            return null;
-        }
-
-        if (stage.Rounds.Count <= 1
-            || materialize.LabelVariant != StructureMaterializeAssembler.LabelVariantExhausted
-            || materialize.EligibleCount > 0)
-        {
-            return null;
-        }
-
-        return new StructureMatchProductionFollowUpDto(
-            StructureMatchProductionMessageCodes.FollowUpExhausted,
-            MessageKindInfo);
-    }
+        MaterializePresentationKind presentation) =>
+        formatKind != StructureFormatKind.Cup
+        || materialize is null
+        || presentation != MaterializePresentationKind.Terminal
+        || stage.CupShape is not null
+            ? null
+            : stage.Rounds.Count <= 1
+              || materialize.LabelVariant != StructureMaterializeAssembler.LabelVariantExhausted
+              || materialize.EligibleCount > 0
+                ? null
+                : new StructureMatchProductionFollowUpDto(
+                    StructureMatchProductionMessageCodes.FollowUpExhausted,
+                    MessageKindInfo);
 
     private static StructureMatchProductionMaterializeActionDto ResolveMaterializeAction(
         Input input,
@@ -660,15 +619,7 @@ internal static class StructureMatchProductionPresentationAssembler
     private static StructureMatchProductionDematerializeActionDto ResolveDematerializeAction(Input input)
     {
         var dematerialize = input.Dematerialize;
-        return !IsDematerializePresentationVisible(input) ? new StructureMatchProductionDematerializeActionDto(false, false, null, null) : dematerialize is null ? new StructureMatchProductionDematerializeActionDto(true, false, null, null) : new StructureMatchProductionDematerializeActionDto(true, dematerialize.Enabled, dematerialize.DisabledReason, dematerialize.Scope);
-    }
-
-    private enum MaterializePresentationKind
-    {
-        Actionable,
-        Terminal,
-        Frozen,
-        Blocked
+        return !IsDematerializePresentationVisible(input) ? new StructureMatchProductionDematerializeActionDto(false, false, null, null) : dematerialize is null ? new StructureMatchProductionDematerializeActionDto(true, false, null, null) : new StructureMatchProductionDematerializeActionDto( true, dematerialize.Enabled, dematerialize.DisabledReason, dematerialize.Scope);
     }
 
     private static MaterializePresentationKind ClassifyMaterializePresentation(
@@ -690,7 +641,8 @@ internal static class StructureMatchProductionPresentationAssembler
         var materialized = materialize.MaterializedCount;
         return target > 0 && materialized >= target
             ? MaterializePresentationKind.Terminal
-            : target > 0 && materialized < target && !IsMaterializeStructureMutable(materialize.CommandCode, competition, stage)
+            : target > 0 && materialized < target &&
+              !IsMaterializeStructureMutable(materialize.CommandCode, competition, stage)
                 ? MaterializePresentationKind.Frozen
                 : MaterializePresentationKind.Blocked;
     }
@@ -708,7 +660,9 @@ internal static class StructureMatchProductionPresentationAssembler
         Input input,
         StructureMaterializeDto materialize,
         int legs) =>
-        materialize.Confrontations.Count > 0 ? materialize.Confrontations.Count : ResolveProspectiveConfrontationCapacity(input, materialize, legs);
+        materialize.Confrontations.Count > 0
+            ? materialize.Confrontations.Count
+            : ResolveProspectiveConfrontationCapacity(input, materialize, legs);
 
     private static int ResolveProspectiveConfrontationCapacity(
         Input input,
@@ -733,4 +687,31 @@ internal static class StructureMatchProductionPresentationAssembler
             ? StructureMaterializeAssembler.IsEntryRoundSlotMaterializeCommandEnabled(competition, stage)
             : competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready
               && stage.Status is StageStatus.Draft or StageStatus.Ready;
+
+    internal sealed record Input(
+        Competition Competition,
+        Stage Stage,
+        IReadOnlyList<Stage> CompetitionStages,
+        StructureFormatKind? FormatKind,
+        StructureMaterializeDto? Materialize,
+        StructureDematerializeDto? Dematerialize,
+        int AttachedMatchCount,
+        int? NumberOfLegs,
+        StructureTieFormatSummaryDto? DefaultTieFormat,
+        int? CompositionCapacity,
+        int CompositionBandResolvedCount,
+        PhaseRosterPresentationKind? PhaseRosterPresentation,
+        StructureStageLifecycleDto? Lifecycle,
+        bool HasDrawRules,
+        StructureDrawExecutionBadge? DrawExecutionBadge,
+        StructureInboundCompositionDto? InboundComposition,
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage = null);
+
+    private enum MaterializePresentationKind
+    {
+        Actionable,
+        Terminal,
+        Frozen,
+        Blocked
+    }
 }

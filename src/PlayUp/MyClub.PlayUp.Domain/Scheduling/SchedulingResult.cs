@@ -49,7 +49,7 @@ public sealed class SchedulingResult
     public bool IsSuccess => Outcome == SchedulingOutcome.Success;
 
     /// <summary>
-    /// Gets the schedule when <see cref="IsSuccess"/>; otherwise <see langword="null"/>.
+    /// Gets the schedule when <see cref="IsSuccess"/>; otherwise <see langword="null" />.
     /// </summary>
     public Schedule? Schedule { get; }
 

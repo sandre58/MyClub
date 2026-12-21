@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
@@ -16,7 +15,6 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
-using MyClub.PlayUp.Domain.Stages.Events;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
 
@@ -66,7 +64,8 @@ internal static class CupTreeLot3TestScaffold
         }
     }
 
-    public static MaterializeCupFromOccupiedSlotsResult Track(List<Match> matches, MaterializeCupFromOccupiedSlotsResult result)
+    public static MaterializeCupFromOccupiedSlotsResult Track(List<Match> matches,
+        MaterializeCupFromOccupiedSlotsResult result)
     {
         matches.AddRange(result.CreatedMatches);
         return result;
@@ -88,11 +87,14 @@ internal static class CupTreeLot3TestScaffold
                         match.HasObservedLive))
                 ]);
 
-    public static Match MatchForFixture(Stage stage, IReadOnlyList<Match> matches, Fixture fixture) =>
-        matches
+    public static Match MatchForFixture(Stage stage, IReadOnlyList<Match> matches, Fixture fixture)
+    {
+        _ = stage;
+        return matches
             .Where(match => fixture.Attachments.Any(attachment => attachment.MatchId.Equals(match.Id)))
             .OrderBy(match => fixture.Attachments.First(a => a.MatchId.Equals(match.Id)).LegIndex)
             .First();
+    }
 
     public static (Fixture Fixture, Match PrimaryMatch) PlayAndApplyIntraPhase(
         Competition competition,
@@ -125,10 +127,12 @@ internal static class CupTreeLot3TestScaffold
         else
         {
             var fixture = stage.FindFixtureByBracketPairKey(pairKey)!;
-            legMatches = matches
-                .Where(match => fixture.Attachments.Any(attachment => attachment.MatchId.Equals(match.Id)))
-                .OrderBy(match => fixture.Attachments.First(a => a.MatchId.Equals(match.Id)).LegIndex)
-                .ToArray();
+            legMatches =
+            [
+                .. matches
+                    .Where(match => fixture.Attachments.Any(attachment => attachment.MatchId.Equals(match.Id)))
+                    .OrderBy(match => fixture.Attachments.First(a => a.MatchId.Equals(match.Id)).LegIndex)
+            ];
         }
 
         var primary = legMatches[0];
@@ -218,6 +222,7 @@ internal static class CupTreeLot3TestScaffold
         IClock clock,
         params string[] destinationSlotKeys)
     {
+        _ = competition;
         var terminalRoundNumber = cup.CupShape!.RoundCount;
         var terminalRound = cup.Rounds.Single(round => round.CupTreeRoundNumber == terminalRoundNumber);
         var terminalPairCount = cup.BracketPairs
@@ -229,18 +234,18 @@ internal static class CupTreeLot3TestScaffold
 
         var slotKeys = destinationSlotKeys.Length > 0
             ? destinationSlotKeys
-            : peer.Slots.Take(terminalPairCount).Select(slot => slot.SlotKey).ToArray();
+            : [.. peer.Slots.Take(terminalPairCount).Select(slot => slot.SlotKey)];
 
         ReplaceStageProgressionRules.Execute(
             cup,
             [
                 new ProgressionIntentSpec(
-                    IntentId: null,
-                    Order: 1,
-                    RoundId: terminalRound.Id,
-                    Outcome: ProgressionOutcome.Winner,
-                    DestinationStageId: peer.Id,
-                    DestinationSlotKeys: slotKeys)
+                    null,
+                    1,
+                    terminalRound.Id,
+                    ProgressionOutcome.Winner,
+                    peer.Id,
+                    slotKeys)
             ],
             clock,
             [cup, peer]);
@@ -257,12 +262,10 @@ internal static class CupTreeLot3TestScaffold
     {
         filter ??= assessment =>
             assessment.SourcePathId.StartsWith("C|", StringComparison.Ordinal)
-            && assessment.SlotKey is not null
-            && assessment.SlotKey.StartsWith('T', StringComparison.Ordinal);
+            && assessment.SlotKey?.StartsWith('T', StringComparison.Ordinal) == true;
         return ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches))
             .First(assessment =>
-                assessment.State == StructureResolutionFreshness.Perime
-                && assessment.SlotKey is not null
+                assessment is { State: StructureResolutionFreshness.Perime, SlotKey: not null }
                 && filter(assessment));
     }
 
@@ -270,7 +273,7 @@ internal static class CupTreeLot3TestScaffold
         new(
             StructureResolutionOccupantTarget.Slot,
             assessment.EntryId,
-            assessment.SlotKey!,
+            assessment.SlotKey,
             null);
 
     public static void MaterializeEntireEntryRound(
@@ -278,8 +281,7 @@ internal static class CupTreeLot3TestScaffold
         Stage stage,
         IClock clock,
         List<Match> matches,
-        IReadOnlyList<Stage> competitionStages)
-    {
+        IReadOnlyList<Stage> competitionStages) =>
         Track(
             matches,
             MaterializeCupFromOccupiedSlots.Execute(
@@ -290,7 +292,6 @@ internal static class CupTreeLot3TestScaffold
                 clock,
                 competitionStages,
                 planEntireRound: true));
-    }
 
     public static void PlayAllBracketPairsThroughRound(
         Competition competition,

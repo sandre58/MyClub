@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
@@ -37,17 +36,14 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
 
         using var client = factory.CreateClient();
         var body = new ApplyStageTieFormatEditsRequest(
-            ReplaceDefault: true,
-            Default: new ReplaceStageDefaultTieFormatRequest(
-                Clear: false,
-                NumberOfLegs: 2,
-                HasAwayGoalsRule: true),
-            RoundEdits:
+            true,
+            new ReplaceStageDefaultTieFormatRequest(
+                false,
+                2,
+                true),
             [
                 new ApplyStageTieFormatRoundEditRequest(
-                    RoundId: roundId.Value,
-                    Clear: false,
-                    NumberOfLegs: 1,
+                    roundId.Value,
                     HasExtraTimeRule: true)
             ]);
 
@@ -59,7 +55,7 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var stage = await stages.GetByIdForUpdateAsync(stageId);
         stage.Should().NotBeNull();
-        stage!.Regulation.TieFormat!.NumberOfLegs.Should().Be(TieFormat.TwoLegs);
+        stage.Regulation.TieFormat!.NumberOfLegs.Should().Be(TieFormat.TwoLegs);
         stage.Rounds[0].TieFormat!.NumberOfLegs.Should().Be(TieFormat.SingleLeg);
     }
 
@@ -69,9 +65,9 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var body = new ApplyStageTieFormatEditsRequest(
-            ReplaceDefault: false,
-            Default: null,
-            RoundEdits: []);
+            false,
+            null,
+            []);
 
         using var response = await client.PutAsJsonAsync(
             TieFormatEditsUri(StageId.New()),
@@ -91,9 +87,9 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
 
         using var client = factory.CreateClient();
         var body = new ApplyStageTieFormatEditsRequest(
-            ReplaceDefault: true,
-            Default: null,
-            RoundEdits: []);
+            true,
+            null,
+            []);
 
         using var response = await client.PutAsJsonAsync(TieFormatEditsUri(stageId), body, HostJson.Options);
 
@@ -110,9 +106,9 @@ public sealed class ApplyStageTieFormatEditsEndpointTests(HostPostgresFixture fi
 
         using var client = factory.CreateClient();
         var body = new ApplyStageTieFormatEditsRequest(
-            ReplaceDefault: true,
-            Default: new ReplaceStageDefaultTieFormatRequest(Clear: false, NumberOfLegs: 1),
-            RoundEdits: []);
+            true,
+            new ReplaceStageDefaultTieFormatRequest(),
+            []);
 
         using var response = await client.PutAsJsonAsync(TieFormatEditsUri(stageId), body, HostJson.Options);
 

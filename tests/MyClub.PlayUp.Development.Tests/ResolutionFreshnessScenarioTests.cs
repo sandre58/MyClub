@@ -20,10 +20,12 @@ namespace MyClub.PlayUp.Development.Tests;
 public sealed class ResolutionFreshnessScenarioTests(DevelopmentPostgresFixture fixture)
 {
     [Fact]
-    public async Task Cup_qf_sf_resolution_occupants_stay_currentAsync() => await AssertSeededResolutionIsCurrentAsync("cup-qf-sf");
+    public async Task Cup_qf_sf_resolution_occupants_stay_currentAsync() =>
+        await AssertSeededResolutionIsCurrentAsync("cup-qf-sf");
 
     [Fact]
-    public async Task Groups_to_ko_mid_resolution_occupants_stay_currentAsync() => await AssertSeededResolutionIsCurrentAsync("groups-to-ko-mid");
+    public async Task Groups_to_ko_mid_resolution_occupants_stay_currentAsync() =>
+        await AssertSeededResolutionIsCurrentAsync("groups-to-ko-mid");
 
     private async Task AssertSeededResolutionIsCurrentAsync(string seed)
     {

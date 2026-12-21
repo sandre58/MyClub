@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class AddStageMatchday
 {
     /// <summary>
-    /// Adds a matchday with the next available 1-based number when <paramref name="number"/> is null.
+    /// Adds a matchday with the next available 1-based number when <paramref name="number" /> is null.
     /// </summary>
     public static Matchday Execute(Stage stage, Competition competition, int? number, IClock clock)
     {

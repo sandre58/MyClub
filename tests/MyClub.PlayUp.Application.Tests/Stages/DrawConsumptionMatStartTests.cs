@@ -118,10 +118,7 @@ public sealed class DrawConsumptionMatStartTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [stage],
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [stage.Id] = summaries
-            });
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = summaries });
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Enabled.Should().BeFalse();

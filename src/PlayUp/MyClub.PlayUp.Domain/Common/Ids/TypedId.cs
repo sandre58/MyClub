@@ -17,7 +17,7 @@ internal static class TypedId
     /// <param name="value">The identifier value.</param>
     /// <param name="name">The typed id type name used in the error message.</param>
     /// <returns>The validated value.</returns>
-    /// <exception cref="DomainException">Thrown when <paramref name="value"/> is empty.</exception>
+    /// <exception cref="DomainException">Thrown when <paramref name="value" /> is empty.</exception>
     public static Guid EnsureNotEmpty(Guid value, string name) =>
         value == Guid.Empty
             ? throw new DomainException($"{name} cannot be empty.")

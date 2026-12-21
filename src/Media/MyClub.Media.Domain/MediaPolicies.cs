@@ -22,7 +22,7 @@ public static class MediaPolicies
     public const int MaxOriginalNameLength = 255;
 
     /// <summary>
-    /// Validates that <paramref name="byteSize"/> is within allowed bounds.
+    /// Validates that <paramref name="byteSize" /> is within allowed bounds.
     /// </summary>
     /// <param name="byteSize">Payload size in bytes.</param>
     public static void EnsureByteSizeAllowed(long byteSize)
@@ -37,8 +37,6 @@ public static class MediaPolicies
                 throw new DomainException(
                     $"Media payload exceeds the maximum of {MaxByteSize} bytes.",
                     MediaErrorCodes.PayloadTooLarge);
-            default:
-                break;
         }
     }
 
@@ -46,7 +44,7 @@ public static class MediaPolicies
     /// Sanitizes an optional original file name for metadata storage.
     /// </summary>
     /// <param name="originalName">Caller-supplied file name.</param>
-    /// <returns>A safe file name, or <see langword="null"/>.</returns>
+    /// <returns>A safe file name, or <see langword="null" />.</returns>
     public static string? SanitizeOriginalName(string? originalName)
     {
         if (string.IsNullOrWhiteSpace(originalName))

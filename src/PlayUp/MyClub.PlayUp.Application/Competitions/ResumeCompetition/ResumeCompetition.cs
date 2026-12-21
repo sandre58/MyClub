@@ -20,7 +20,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class ResumeCompetition
 {
     /// <summary>
-    /// Resumes <paramref name="competition"/> when Domain allows it.
+    /// Resumes <paramref name="competition" /> when Domain allows it.
     /// </summary>
     /// <param name="competition">Target competition.</param>
     /// <param name="clock">Clock for domain events.</param>

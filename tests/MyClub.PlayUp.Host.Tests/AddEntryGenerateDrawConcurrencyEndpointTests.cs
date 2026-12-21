@@ -45,7 +45,7 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
                     () => client.PostAsJsonAsync(
                         AddEntryUri(seed.CompetitionId),
                         new AddEntryRequest(ExtraEntryDisplayName)),
-                    () => client.PostAsync(GenerateUri(seed.StageId, seed.DrawId), content: null));
+                    () => client.PostAsync(GenerateUri(seed.StageId, seed.DrawId), null));
 
             using (addResponse)
             using (generateResponse)
@@ -85,7 +85,7 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
                 await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
                     fixture.ConnectionString,
                     seed.CompetitionId,
-                    () => client.PostAsync(GenerateUri(seed.StageId, seed.DrawId), content: null),
+                    () => client.PostAsync(GenerateUri(seed.StageId, seed.DrawId), null),
                     () => client.PostAsJsonAsync(
                         AddEntryUri(seed.CompetitionId),
                         new AddEntryRequest(ExtraEntryDisplayName)));
@@ -122,7 +122,10 @@ public sealed class AddEntryGenerateDrawConcurrencyEndpointTests(HostPostgresFix
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var competition = Competition.Create(new CompetitionName("REST-6 add-generate"), SampleRegulations.Standard(), _clock);
+        var competition = Competition.Create(
+            new CompetitionName("REST-6 add-generate"),
+            SampleRegulations.Standard(),
+            _clock);
         competitions.Add(competition);
 
         var entryA = EntryId.New();

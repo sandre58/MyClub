@@ -41,7 +41,7 @@ public static class CupTreeRoundNames
             5 => "32es de finale",
             6 => "64es de finale",
             > NamedDistanceMax => $"Tour {cupTreeRoundNumber}",
-            _ => $"Tour {cupTreeRoundNumber}",
+            _ => $"Tour {cupTreeRoundNumber}"
         };
     }
 }

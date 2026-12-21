@@ -48,29 +48,13 @@ public sealed record QualificationDestination
         Form = form;
     }
 
-    /// <summary>Creates a population-only destination (no form feed).</summary>
-    public static QualificationDestination ForPopulation(StageId stageId) =>
-        new(stageId, slotKey: null, groupId: null, form: false);
-
-    /// <summary>Creates a form Placement destination (Championship / Swiss — WhoFeeds at Form grain).</summary>
-    public static QualificationDestination ForForm(StageId stageId) =>
-        new(stageId, slotKey: null, groupId: null, form: true);
-
-    /// <summary>Creates a slot Placement destination (Cup).</summary>
-    public static QualificationDestination ForSlot(StageId stageId, string slotKey) =>
-        new(stageId, slotKey, groupId: null, form: false);
-
-    /// <summary>Creates a group Placement destination (Groups A1).</summary>
-    public static QualificationDestination ForGroup(StageId stageId, GroupId groupId) =>
-        new(stageId, slotKey: null, groupId, form: false);
-
     /// <summary>Gets the destination stage identity.</summary>
     public StageId StageId { get; }
 
-    /// <summary>Gets the Cup slot key when <see cref="TargetsSlot"/>; otherwise <see langword="null"/>.</summary>
+    /// <summary>Gets the Cup slot key when <see cref="TargetsSlot"/>; otherwise <see langword="null" />.</summary>
     public string? SlotKey { get; }
 
-    /// <summary>Gets the Groups poule when <see cref="TargetsGroup"/>; otherwise <see langword="null"/>.</summary>
+    /// <summary>Gets the Groups poule when <see cref="TargetsGroup"/>; otherwise <see langword="null" />.</summary>
     public GroupId? GroupId { get; }
 
     /// <summary>
@@ -89,6 +73,22 @@ public sealed record QualificationDestination
 
     /// <summary>Gets a value indicating whether this destination targets a Groups poule.</summary>
     public bool TargetsGroup => GroupId is not null;
+
+    /// <summary>Creates a population-only destination (no form feed).</summary>
+    public static QualificationDestination ForPopulation(StageId stageId) =>
+        new(stageId);
+
+    /// <summary>Creates a form Placement destination (Championship / Swiss — WhoFeeds at Form grain).</summary>
+    public static QualificationDestination ForForm(StageId stageId) =>
+        new(stageId, null, null, true);
+
+    /// <summary>Creates a slot Placement destination (Cup).</summary>
+    public static QualificationDestination ForSlot(StageId stageId, string slotKey) =>
+        new(stageId, slotKey);
+
+    /// <summary>Creates a group Placement destination (Groups A1).</summary>
+    public static QualificationDestination ForGroup(StageId stageId, GroupId groupId) =>
+        new(stageId, null, groupId);
 
     /// <summary>Returns a copy of this destination.</summary>
     public QualificationDestination Copy() =>

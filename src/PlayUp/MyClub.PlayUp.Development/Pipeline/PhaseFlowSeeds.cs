@@ -8,7 +8,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -21,7 +20,8 @@ internal static class PhaseFlowSeeds
     /// <summary>
     /// Groups [4, 4, 5] (13 teams) fully played → Qual (Top2 + 2 best thirds) pending on an 8-team Cup.
     /// </summary>
-    public static async Task BuildGroupsHeterogeneousToKoAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildGroupsHeterogeneousToKoAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await CompetitionSeed.CreateAsync(context, "Groupes hétérogènes → KO 8", cancellationToken)
             .ConfigureAwait(false);
@@ -54,7 +54,7 @@ internal static class PhaseFlowSeeds
                 context,
                 "Groupes → QF (mi-parcours)",
                 (seed, quarter) => seed.QualifyGroupsToPopulationAsync(quarter, 1, 2, cancellationToken),
-                drawPlaces: true,
+                true,
                 cancellationToken)
             .ConfigureAwait(false);
         await seed.FocusStage(quarter).DrawPlacesAsync(cancellationToken).ConfigureAwait(false);
@@ -68,7 +68,7 @@ internal static class PhaseFlowSeeds
                 context,
                 "Qual Auto Place → QF",
                 (seed, quarter) => seed.QualifyGroupsToPlacesAsync(quarter, 1, 2, cancellationToken),
-                drawPlaces: false,
+                false,
                 cancellationToken)
             .ConfigureAwait(false);
         await CompleteGroupsAsync(seed, cancellationToken).ConfigureAwait(false);
@@ -78,13 +78,14 @@ internal static class PhaseFlowSeeds
     /// Groups 2×4 finished → winners auto placed (side A), runners-up to the population, then a
     /// Slot Draw fills the remaining places. QF stays Draft.
     /// </summary>
-    public static async Task BuildQualHybridAutoDrawMidAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildQualHybridAutoDrawMidAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var (seed, quarter) = await GroupsToQuarterFinalsAsync(
                 context,
                 "Qual hybride Auto + Tirage",
                 (seed, quarter) => seed.QualifyGroupsHybridAsync(quarter, cancellationToken),
-                drawPlaces: true,
+                true,
                 cancellationToken)
             .ConfigureAwait(false);
         await seed.FocusStage(quarter).DrawPlacesAsync(cancellationToken).ConfigureAwait(false);
@@ -115,14 +116,16 @@ internal static class PhaseFlowSeeds
     }
 
     /// <summary>Qual → form graph; championship Ready with its two direct entries only (qualified pending).</summary>
-    public static async Task BuildQualFormChampReadyPartialAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildQualFormChampReadyPartialAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var (seed, champ) = await QualFormGraphAsync(context, cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(champ).PrepareStageWithoutMatchesAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Groups finished and qualification applied; championship complete (4) and Ready, no matches.</summary>
-    public static async Task BuildQualFormChampReadyFullAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildQualFormChampReadyFullAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var (seed, champ) = await QualFormGraphAsync(context, cancellationToken).ConfigureAwait(false);
         await FinishGroupsStageOnlyAsync(seed, cancellationToken).ConfigureAwait(false);
@@ -160,7 +163,8 @@ internal static class PhaseFlowSeeds
             .ConfigureAwait(false);
         await seed.AddTeamsAsync(6, cancellationToken).ConfigureAwait(false);
         await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
-        await seed.ConfigureAsync(StructureIntent.Groups(2, 2, "Phase de groupes"), cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups(2, 2, "Phase de groupes"), cancellationToken)
+            .ConfigureAwait(false);
         var groups = seed.PrimaryStageId!.Value;
         await seed.AssignEntriesAsync(..4, cancellationToken).ConfigureAwait(false);
         var champ = await seed.AddStageAsync(StructureIntent.Championship("Championnat"), cancellationToken)
@@ -171,7 +175,7 @@ internal static class PhaseFlowSeeds
     }
 
     /// <summary>
-    /// 8 teams in groups 2×4 + QF knockout stage (single leg, penalties) wired by <paramref name="qualify"/>;
+    /// 8 teams in groups 2×4 + QF knockout stage (single leg, penalties) wired by <paramref name="qualify" />;
     /// groups played to the end and qualification applied. Focus: groups.
     /// </summary>
     private static async Task<(CompetitionSeed Seed, StageId Quarter)> GroupsToQuarterFinalsAsync(
@@ -184,7 +188,8 @@ internal static class PhaseFlowSeeds
         var seed = await CompetitionSeed.CreateAsync(context, name, cancellationToken).ConfigureAwait(false);
         await seed.AddTeamsAsync(8, cancellationToken).ConfigureAwait(false);
         await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
-        await seed.ConfigureAsync(StructureIntent.Groups(2, 4, "Phase de groupes"), cancellationToken).ConfigureAwait(false);
+        await seed.ConfigureAsync(StructureIntent.Groups(2, 4, "Phase de groupes"), cancellationToken)
+            .ConfigureAwait(false);
         var groups = seed.PrimaryStageId!.Value;
         var quarter = await seed.AddStageAsync(StructureIntent.Cup(4, "Quarts de finale"), cancellationToken)
             .ConfigureAwait(false);

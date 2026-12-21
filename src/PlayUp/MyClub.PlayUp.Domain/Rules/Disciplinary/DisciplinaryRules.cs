@@ -17,11 +17,6 @@ public sealed record DisciplinaryRules
     private readonly DisciplinaryType[] _allowedTypes;
 
     /// <summary>
-    /// Gets rules with no allowed types — no disciplinary events may be authorized by Application.
-    /// </summary>
-    public static DisciplinaryRules None { get; } = new([]);
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="DisciplinaryRules"/> class.
     /// </summary>
     /// <param name="allowedTypes">Allowed catalogue values (empty = none allowed; duplicates rejected; unknown enum rejected).</param>
@@ -47,18 +42,24 @@ public sealed record DisciplinaryRules
     }
 
     /// <summary>
+    /// Gets rules with no allowed types — no disciplinary events may be authorized by Application.
+    /// </summary>
+    public static DisciplinaryRules None { get; } = new([]);
+
+    /// <summary>
     /// Gets the allowed disciplinary types (sorted; may be empty).
     /// </summary>
     public IReadOnlyList<DisciplinaryType> AllowedTypes => _allowedTypes;
+
+    /// <inheritdoc />
+    public bool Equals(DisciplinaryRules? other) =>
+        other is not null && _allowedTypes.SequenceEqual(other._allowedTypes);
 
     /// <summary>
     /// Returns whether the given type is authorized by these rules.
     /// </summary>
     public bool Allows(DisciplinaryType type) =>
         Enum.IsDefined(type) && _allowedTypes.Contains(type);
-
-    /// <inheritdoc />
-    public bool Equals(DisciplinaryRules? other) => other is not null && _allowedTypes.SequenceEqual(other._allowedTypes);
 
     /// <inheritdoc />
     public override int GetHashCode() =>

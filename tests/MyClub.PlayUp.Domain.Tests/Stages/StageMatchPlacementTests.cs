@@ -87,8 +87,7 @@ public sealed class StageMatchPlacementTests
         var resourceId = ResourceId.New();
         var placements = new[]
         {
-            new MatchPlacement(matchId, _t0, resourceId),
-            new MatchPlacement(matchId, _t1, resourceId)
+            new MatchPlacement(matchId, _t0, resourceId), new MatchPlacement(matchId, _t1, resourceId)
         };
 
         var act = () => stage.ApplyMatchPlacements(placements, [matchId]);
@@ -265,7 +264,7 @@ public sealed class StageMatchPlacementTests
         var fixture = stage.AddFixture(matchday.Id, _clock);
         fixtureId = fixture.Id;
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         return (stage, matchId);
     }
 
@@ -277,8 +276,8 @@ public sealed class StageMatchPlacementTests
         var f2 = stage.AddFixture(matchday.Id, _clock);
         var m1 = MatchId.New();
         var m2 = MatchId.New();
-        stage.AttachMatch(f1.Id, m1, legIndex: 1, _clock);
-        stage.AttachMatch(f2.Id, m2, legIndex: 1, _clock);
+        stage.AttachMatch(f1.Id, m1, 1, _clock);
+        stage.AttachMatch(f2.Id, m2, 1, _clock);
         return (stage, m1, m2);
     }
 }

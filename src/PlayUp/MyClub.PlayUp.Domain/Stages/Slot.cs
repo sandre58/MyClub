@@ -22,10 +22,8 @@ public sealed class Slot : Entity<string>
     public const int SlotKeyMaxLength = 100;
 
     internal Slot(string slotKey)
-        : base(NormalizeKey(slotKey))
-    {
+        : base(NormalizeKey(slotKey)) =>
         EntryUniquenessGroup = CupTreeSlotOccupancyRound.NonCupTreeGroup;
-    }
 
     /// <summary>
     /// Gets the entry-uniqueness bucket: cup-tree competitive round number, or <see cref="CupTreeSlotOccupancyRound.NonCupTreeGroup"/>.

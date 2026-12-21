@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Application.Matches;
 public static class CorrectMatchResult
 {
     /// <summary>
-    /// Corrects <paramref name="match"/> result via <see cref="Match.CorrectMatchResult"/>.
+    /// Corrects <paramref name="match" /> result via <see cref="Match.CorrectMatchResult"/>.
     /// </summary>
     public static void Execute(Match match, MatchResult result, IClock clock)
     {

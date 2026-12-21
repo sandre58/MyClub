@@ -44,13 +44,13 @@ public sealed class DefaultsBindingTests
             new CompetitionName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var regulation = StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false);
+        var regulation = StageRegulation.MaterializeFrom(competition.Regulation, false);
 
         var stage = Stage.Create(
             competition.Id,
             new StageName("Finale"),
             regulation,
-            DefaultsBinding.AllBound(isClassifyingPhase: false),
+            DefaultsBinding.AllBound(false),
             _clock);
 
         stage.DefaultsBinding.IsBound(HeritableRegulationPart.MatchDuration).Should().BeTrue();

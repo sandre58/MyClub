@@ -292,7 +292,7 @@ public sealed class DrawReleaseBriefCompletionTests
 
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(_competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var release = Evaluate(stage, d1, [match]).Release;
         release.ReleasableCount.Should().BeGreaterThan(0);

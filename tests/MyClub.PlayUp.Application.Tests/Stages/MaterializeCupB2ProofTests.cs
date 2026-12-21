@@ -30,7 +30,7 @@ public sealed class MaterializeCupB2ProofTests
     {
         var competition = CreateCompetition.Execute("B2-N1", _clock);
         var stage = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF-A");
         stage.AddSlot("SF-B");
         competition.AddStage(stage.Id, _clock);
@@ -118,9 +118,9 @@ public sealed class MaterializeCupB2ProofTests
     {
         var competition = CreateCompetition.Execute("B2-N4-reject", _clock);
         var source = Stage.Create(competition.Id, new StageName("Pool"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var cup = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        cup.AddRound("R", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddRound("R", new TieFormat(TieFormat.SingleLeg, false), _clock);
         cup.AddSlot("S1");
         cup.AddSlot("S2");
         cup.SeedEntryRoundBracketPairs();
@@ -160,7 +160,7 @@ public sealed class MaterializeCupB2ProofTests
         var competition = CreateCompetition.Execute("B2-N4-accept", _clock);
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         var cup = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        cup.AddRound("R", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddRound("R", new TieFormat(TieFormat.SingleLeg, false), _clock);
         cup.AddSlot("S1");
         cup.AddSlot("S2");
         cup.SeedEntryRoundBracketPairs();
@@ -227,7 +227,7 @@ public sealed class MaterializeCupB2ProofTests
         var sf = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
         var home = competition.AddEntry(TeamId.New(), "H", _clock).Id;
         var away = competition.AddEntry(TeamId.New(), "A", _clock).Id;
-        var qfRound = qf.AddRound("R", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var qfRound = qf.AddRound("R", new TieFormat(TieFormat.SingleLeg, false), _clock);
         qf.AddSlot("A");
         qf.AddSlot("B");
         qf.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -235,10 +235,10 @@ public sealed class MaterializeCupB2ProofTests
         qf.ApplyResolvedEntry("B", away, _clock);
         var fixture = qf.AddFixture(qfRound.Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, qf.Id, home, away, _clock);
-        qf.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        qf.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        sf.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        sf.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         sf.AddSlot("S1");
         sf.AddSlot("S2");
         sf.SeedEntryRoundBracketPairs();
@@ -260,7 +260,8 @@ public sealed class MaterializeCupB2ProofTests
             .CreatedMatches.Should().ContainSingle();
     }
 
-    private (Competition Competition, Stage Source, Stage Destination, Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries)
+    private (Competition Competition, Stage Source, Stage Destination,
+        Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> Summaries)
         BuildProjectedSemiFinalPair()
     {
         var competition = CreateCompetition.Execute("B2-proj", _clock);
@@ -269,7 +270,7 @@ public sealed class MaterializeCupB2ProofTests
         var fillerA = competition.AddEntry(TeamId.New(), "Filler A", _clock);
         var fillerB = competition.AddEntry(TeamId.New(), "Filler B", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
         source.AddSlot("KO-C");
@@ -280,7 +281,7 @@ public sealed class MaterializeCupB2ProofTests
             new BracketPair("P2", "KO-C", "KO-D")
         ]);
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("S1");
         destination.AddSlot("S2");
         destination.AddSlot("S3");
@@ -299,7 +300,7 @@ public sealed class MaterializeCupB2ProofTests
         var matchP1 = Match.Create(competition.Id, source.Id, menton.Id, fillerA.Id, _clock);
         matchP1.Start(_clock);
         matchP1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        source.AttachMatch(fixtureP1.Id, matchP1.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixtureP1.Id, matchP1.Id, 1, _clock);
 
         var fixtureP2 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-C", "KO-D", "P2");
         source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock);
@@ -307,13 +308,19 @@ public sealed class MaterializeCupB2ProofTests
         var matchP2 = Match.Create(competition.Id, source.Id, hyeres.Id, fillerB.Id, _clock);
         matchP2.Start(_clock);
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        source.AttachMatch(fixtureP2.Id, matchP2.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixtureP2.Id, matchP2.Id, 1, _clock);
 
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
-                new ProgressionPath("P2", ProgressionOutcome.Winner, ProgressionDestination.ForSlot(destination.Id, "S1")),
-                new ProgressionPath("P1", ProgressionOutcome.Winner, ProgressionDestination.ForSlot(destination.Id, "S2"))
+                new ProgressionPath(
+                    "P2",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForSlot(destination.Id, "S1")),
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    ProgressionDestination.ForSlot(destination.Id, "S2"))
             ]),
             _clock,
             [source, destination]);
@@ -323,8 +330,20 @@ public sealed class MaterializeCupB2ProofTests
         {
             [source.Id] =
             [
-                new MatchSummaryRow(matchP1.Id, matchP1.StageId, matchP1.Status, matchP1.HomeEntryId, matchP1.AwayEntryId, matchP1.Result),
-                new MatchSummaryRow(matchP2.Id, matchP2.StageId, matchP2.Status, matchP2.HomeEntryId, matchP2.AwayEntryId, matchP2.Result)
+                new MatchSummaryRow(
+                    matchP1.Id,
+                    matchP1.StageId,
+                    matchP1.Status,
+                    matchP1.HomeEntryId,
+                    matchP1.AwayEntryId,
+                    matchP1.Result),
+                new MatchSummaryRow(
+                    matchP2.Id,
+                    matchP2.StageId,
+                    matchP2.Status,
+                    matchP2.HomeEntryId,
+                    matchP2.AwayEntryId,
+                    matchP2.Result)
             ]
         };
 

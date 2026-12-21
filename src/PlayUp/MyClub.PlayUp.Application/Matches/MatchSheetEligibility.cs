@@ -43,9 +43,10 @@ internal static class MatchSheetEligibility
                 ApplicationErrorCodes.ParticipationNotEligible);
         }
 
-        var member = entry.DeclaredMembers.FirstOrDefault(declared => declared.Id.Equals(memberId)) ?? throw new ApplicationFailureException(
-                $"Member '{memberId}' is not declared on entry '{entryId}'.",
-                ApplicationErrorCodes.ParticipationNotEligible);
+        var member = entry.DeclaredMembers.FirstOrDefault(declared => declared.Id.Equals(memberId)) ??
+                     throw new ApplicationFailureException(
+                         $"Member '{memberId}' is not declared on entry '{entryId}'.",
+                         ApplicationErrorCodes.ParticipationNotEligible);
         if (member.Role != DeclaredMemberRole.Player)
         {
             throw new ApplicationFailureException(

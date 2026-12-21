@@ -231,17 +231,17 @@ public static class QualificationPathExpander
         {
             kind = QualificationIntentSourceKind.AcrossGroups;
             across = path.Source.AcrossGroupsPosition
-                ?? throw new DomainException(
-                    "Across-groups path requires AcrossGroupsPosition.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                     ?? throw new DomainException(
+                         "Across-groups path requires AcrossGroupsPosition.",
+                         RulesErrorCodes.QualificationRulesInvalid);
         }
         else if (scope == RankingScope.Group || path.Source.GroupId is not null)
         {
             kind = QualificationIntentSourceKind.SingleGroup;
             groupId = path.Source.GroupId
-                ?? throw new DomainException(
-                    "Group path requires GroupId.",
-                    RulesErrorCodes.QualificationRulesInvalid);
+                      ?? throw new DomainException(
+                          "Group path requires GroupId.",
+                          RulesErrorCodes.QualificationRulesInvalid);
         }
         else
         {
@@ -267,7 +267,7 @@ public static class QualificationPathExpander
             path.Condition,
             slotKeys,
             destGroupIds,
-            destinationForm: path.Destination.TargetsForm);
+            path.Destination.TargetsForm);
     }
 
     private static QualificationSource ToSource(QualificationSourceOccurrence occurrence) =>

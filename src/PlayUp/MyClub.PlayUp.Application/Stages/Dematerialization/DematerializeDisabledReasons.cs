@@ -4,8 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application;
-
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>

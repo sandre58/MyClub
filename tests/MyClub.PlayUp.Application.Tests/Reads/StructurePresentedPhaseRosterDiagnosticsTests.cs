@@ -68,18 +68,14 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
 
         var standingA = ManualStanding([(eA1, 1, 6), (eA2, 2, 3)]);
         var standingB = ManualStanding([(eB1, 1, 6), (eB2, 2, 3)]);
-        var standings = new Dictionary<GroupId, Standing>
-        {
-            [groupA.Id] = standingA,
-            [groupB.Id] = standingB
-        };
+        var standings = new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB };
 
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             champ.Id,
             destinationForm: true);
         groups.ReplaceQualificationRules(
@@ -104,13 +100,13 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
             .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: r.Points))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                r.Points))
         ]);
 
     private (Competition Competition, Stage Champ, List<Stage> Stages) BuildQualFormChampReadyPartial()
@@ -119,7 +115,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         _ = groups.AddGroup("A", _clock);

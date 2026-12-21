@@ -13,19 +13,13 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages.ProgressionImpact;
 
 /// <summary>
-/// Whether a touched progression path already satisfied its destination. Evaluated by <see cref="StructureProgressionImpactGate"/>.
+/// Whether a touched progression path already satisfied its destination. Evaluated by
+/// <see cref="StructureProgressionImpactGate"/>.
 /// </summary>
 internal static class ProgressionPathConsumptionWitness
 {
-    internal enum Verdict
-    {
-        NotConsumed,
-        ConsumedLoss,
-        ConsumedAmbiguous
-    }
-
     /// <summary>
-    /// Evaluates one touched <paramref name="pathBefore"/> against proposed <paramref name="afterRules"/>.
+    /// Evaluates one touched <paramref name="pathBefore" /> against proposed <paramref name="afterRules" />.
     /// </summary>
     internal static Verdict EvaluateTouchedPath(
         ProgressionPath pathBefore,
@@ -95,7 +89,9 @@ internal static class ProgressionPathConsumptionWitness
     private static Verdict Max(Verdict a, Verdict b) =>
         (Verdict)Math.Max((int)a, (int)b);
 
-    private static ProgressionPath? FindPathBySourceKey(ProgressionRules? afterRules, ProgressionPath pathBefore) => afterRules?.Paths.FirstOrDefault(candidate => candidate.SourcePairKey == pathBefore.SourcePairKey && candidate.Outcome == pathBefore.Outcome);
+    private static ProgressionPath? FindPathBySourceKey(ProgressionRules? afterRules, ProgressionPath pathBefore) =>
+        afterRules?.Paths.FirstOrDefault(candidate =>
+            candidate.SourcePairKey == pathBefore.SourcePairKey && candidate.Outcome == pathBefore.Outcome);
 
     private static bool TryResolveExpectedEntryFromReplay(
         ProgressionPath path,
@@ -126,12 +122,20 @@ internal static class ProgressionPathConsumptionWitness
                                                              sourceStageId,
                                                              path,
                                                              entry.EntryId)
-                                                         == DestinationSatisfaction.Kind.Satisfied) || (path.Destination.TargetsSlot
-              && destinationStage.FindSlot(path.Destination.SlotKey)?.EntryId is { } slotEntry
-              && DestinationSatisfaction.EvaluateProgression(
-                  destinationStage,
-                  sourceStageId,
-                  path,
-                  slotEntry)
-              == DestinationSatisfaction.Kind.Satisfied);
+                                                         == DestinationSatisfaction.Kind.Satisfied) ||
+        (path.Destination.TargetsSlot
+         && destinationStage.FindSlot(path.Destination.SlotKey)?.EntryId is { } slotEntry
+         && DestinationSatisfaction.EvaluateProgression(
+             destinationStage,
+             sourceStageId,
+             path,
+             slotEntry)
+         == DestinationSatisfaction.Kind.Satisfied);
+
+    internal enum Verdict
+    {
+        NotConsumed,
+        ConsumedLoss,
+        ConsumedAmbiguous
+    }
 }

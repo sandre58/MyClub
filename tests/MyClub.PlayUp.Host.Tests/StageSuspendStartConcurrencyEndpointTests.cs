@@ -54,7 +54,7 @@ public sealed class StageSuspendStartConcurrencyEndpointTests(HostPostgresFixtur
 
                 startResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
                 suspendResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(suspendResponse))
+                (await HostProblemDetails.ReadCodeAsync(suspendResponse))
                     .Should().Be(ApplicationErrorCodes.RevertToReadyBlocked);
 
                 using var scope = factory.Services.CreateScope();

@@ -19,7 +19,7 @@ public sealed class CupBracketRoundMappingTests
     [Fact]
     public void ResolveRoundOwningPair_uses_persisted_cup_tree_round_number_not_fixture_order()
     {
-        var shape = CupShape.Create(4, 2, thirdPlaceEnabled: false);
+        var shape = CupShape.Create(4, 2, false);
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         stage.MaterializeCupTree(shape, _clock, [stage]);
 

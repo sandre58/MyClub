@@ -26,7 +26,7 @@ public sealed class PrepareQualFeedPendingMaterializeBlocksTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         source.AddGroup("A", _clock);

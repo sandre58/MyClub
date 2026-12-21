@@ -21,7 +21,8 @@ internal readonly record struct ResolutionPerimeSlotAttentionKey(
 
 internal static class ResolutionPerimeSlotAttention
 {
-    internal static HashSet<ResolutionPerimeSlotAttentionKey> Build(IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> occupantsByStage)
+    internal static HashSet<ResolutionPerimeSlotAttentionKey> Build(
+        IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> occupantsByStage)
     {
         ArgumentNullException.ThrowIfNull(occupantsByStage);
 
@@ -55,12 +56,11 @@ internal static class ResolutionPerimeSlotAttention
         StageId sourceStageId)
     {
         var pathId = ResolutionPathIdentifier.ForQualification(sourceStageId, path);
-        if (!path.Destination.TargetsSlot || string.IsNullOrEmpty(path.Destination.SlotKey))
-        {
-            return false;
-        }
-
-        return perimeSlots.Any(key => key.DestinationStageId == destination.Id.Value && string.Equals(key.SlotKey, path.Destination.SlotKey, StringComparison.Ordinal) && string.Equals(key.SourcePathId, pathId, StringComparison.Ordinal));
+        return path.Destination.TargetsSlot && !string.IsNullOrEmpty(path.Destination.SlotKey)
+            && perimeSlots.Any(key =>
+                key.DestinationStageId == destination.Id.Value &&
+                string.Equals(key.SlotKey, path.Destination.SlotKey, StringComparison.Ordinal) &&
+                string.Equals(key.SourcePathId, pathId, StringComparison.Ordinal));
     }
 
     internal static string EntryDisplayName(Competition competition, EntryId entryId)

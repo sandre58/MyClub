@@ -55,7 +55,7 @@ public sealed class CompleteCompetitionStartMatchConcurrencyEndpointTests(HostPo
 
                 completeResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
                 startResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
-                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(startResponse))
+                (await HostProblemDetails.ReadCodeAsync(startResponse))
                     .Should().Be(ApplicationErrorCodes.MatchOperationNotAllowed);
 
                 using var scope = factory.Services.CreateScope();

@@ -23,7 +23,10 @@ public sealed record EntryRules
     /// Initializes a new instance of the <see cref="EntryRules"/> class.
     /// </summary>
     /// <param name="minimumTeams">Minimum number of teams (≥ 1).</param>
-    /// <param name="maximumTeams">Maximum number of teams (≥ <paramref name="minimumTeams"/>, ≤ <see cref="MaxMaximumTeams"/>).</param>
+    /// <param name="maximumTeams">
+    /// Maximum number of teams (≥ <paramref name="minimumTeams" />, ≤
+    /// <see cref="MaxMaximumTeams"/>).
+    /// </param>
     public EntryRules(int minimumTeams, int maximumTeams)
     {
         if (minimumTeams < 1)

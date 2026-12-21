@@ -34,7 +34,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
         var seed = await SeedR2QuarterToSemiAsync(factory);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync(ApplyUri(seed.SourceStageId, seed.FixtureId), content: null);
+        using var response = await client.PostAsync(ApplyUri(seed.SourceStageId, seed.FixtureId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -54,7 +54,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
         var seed = await SeedR2QuarterToSemiSlotDestinationAsync(factory);
 
         using var client = factory.CreateClient();
-        using var response = await client.PostAsync(ApplyUri(seed.SourceStageId, seed.FixtureId), content: null);
+        using var response = await client.PostAsync(ApplyUri(seed.SourceStageId, seed.FixtureId), null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
@@ -81,7 +81,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
             ApplyUri(StageId.New(), FixtureId.New()),
-            content: null);
+            null);
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -98,7 +98,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         using var response = await client.PostAsync(
             ApplyUri(seed.SourceStageId, FixtureId.New()),
-            content: null);
+            null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
@@ -140,7 +140,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
         quarter.ReplaceBracketPairs([new BracketPair("P1", "QF1-A", "QF1-B")]);
         var addFixture = quarter.AddFixture(quarter.Rounds[0].Id, _clock, "QF1-A", "QF1-B", "P1");
         var match = Match.Create(situation.Competition.Id, quarter.Id, home, away, _clock);
-        quarter.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
+        quarter.AttachMatch(addFixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         situation.TrackMatch(match);
@@ -175,7 +175,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
         quarter.ReplaceBracketPairs([new BracketPair("P1", "QF1-A", "QF1-B")]);
         var addFixture = quarter.AddFixture(quarter.Rounds[0].Id, _clock, "QF1-A", "QF1-B", "P1");
         var match = Match.Create(situation.Competition.Id, quarter.Id, home, away, _clock);
-        quarter.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
+        quarter.AttachMatch(addFixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         situation.TrackMatch(match);
@@ -186,7 +186,7 @@ public sealed class ApplyProgressionOutcomeEndpointTests(HostPostgresFixture fix
                 "P1",
                 ProgressionOutcome.Winner,
                 semi.Id,
-                DestinationSlotKey: "SF1-A"));
+                "SF1-A"));
 
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
 

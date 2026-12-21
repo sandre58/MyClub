@@ -33,7 +33,7 @@ internal static class EntryDisplayNames
     }
 
     /// <summary>
-    /// Resolves a display name, or <see langword="null"/> when the entry is unknown.
+    /// Resolves a display name, or <see langword="null" /> when the entry is unknown.
     /// </summary>
     public static string? Resolve(IReadOnlyDictionary<EntryId, string> names, EntryId entryId) =>
         names.GetValueOrDefault(entryId);
@@ -50,31 +50,28 @@ internal static class EntryDisplayNames
     public static EntrySideDto ToSide(
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         EntryId? entryId,
-        string? sourceSlotKey = null)
-    {
-        if (entryId is not { } id)
-        {
-            return new EntrySideDto(null, null, SourceSlotKey: sourceSlotKey);
-        }
-
-        return entries.TryGetValue(id, out var entry)
-            ? new EntrySideDto(
-                entry.Id.Value,
-                entry.DisplayName,
-                entry.ShortName?.Value,
-                entry.LogoMediaId?.Value,
-                entry.PrimaryColor?.Value,
-                entry.SecondaryColor?.Value,
-                sourceSlotKey)
-            : new EntrySideDto(id.Value, null, SourceSlotKey: sourceSlotKey);
-    }
+        string? sourceSlotKey = null) =>
+        entryId is not { } id
+            ? new EntrySideDto(null, null, SourceSlotKey: sourceSlotKey)
+            : entries.TryGetValue(id, out var entry)
+                ? new EntrySideDto(
+                    entry.Id.Value,
+                    entry.DisplayName,
+                    entry.ShortName?.Value,
+                    entry.LogoMediaId?.Value,
+                    entry.PrimaryColor?.Value,
+                    entry.SecondaryColor?.Value,
+                    sourceSlotKey)
+                : new EntrySideDto(id.Value, null, SourceSlotKey: sourceSlotKey);
 
     /// <summary>
-    /// Resolves a declared member display name from a competition entry, or <see langword="null"/> when unknown.
+    /// Resolves a declared member display name from a competition entry, or <see langword="null" /> when unknown.
     /// </summary>
     public static string? ResolveMemberDisplayName(
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         EntryId entryId,
         MemberId memberId) =>
-        !entries.TryGetValue(entryId, out var entry) ? null : entry.DeclaredMembers.FirstOrDefault(member => member.Id.Equals(memberId))?.DisplayName;
+        !entries.TryGetValue(entryId, out var entry)
+            ? null
+            : entry.DeclaredMembers.FirstOrDefault(member => member.Id.Equals(memberId))?.DisplayName;
 }

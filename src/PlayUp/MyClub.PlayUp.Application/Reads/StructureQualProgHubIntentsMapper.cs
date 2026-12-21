@@ -19,14 +19,18 @@ internal static class StructureQualProgHubIntentsMapper
     internal static IReadOnlyList<StructureQualificationIntentDto>? MapQualificationIntents(
         Stage stage,
         QualificationRules? rules) =>
-        rules is null || rules.Paths.Count == 0 ? null : rules.Intents.Count > 0 ? [.. rules.Intents.Select(intent => MapQualificationIntent(stage, intent))] : [.. rules.Paths.Select(path => MapLegacyQualificationPath(stage, path))];
+        rules is null || rules.Paths.Count == 0 ? null :
+        rules.Intents.Count > 0 ? [.. rules.Intents.Select(intent => MapQualificationIntent(stage, intent))] :
+        [.. rules.Paths.Select(path => MapLegacyQualificationPath(stage, path))];
 
     internal static IReadOnlyList<StructureProgressionIntentDto>? MapProgressionIntents(
         Stage stage,
         ProgressionRules? rules) =>
         rules is null || rules.Paths.Count == 0
             ? null
-            : rules.Intents.Count > 0 ? MapPersistedProgressionIntents(stage, rules) : MapLegacyProgressionPaths(stage, rules);
+            : rules.Intents.Count > 0
+                ? MapPersistedProgressionIntents(stage, rules)
+                : MapLegacyProgressionPaths(stage, rules);
 
     private static StructureQualificationIntentDto MapQualificationIntent(
         Stage stage,
@@ -128,6 +132,9 @@ internal static class StructureQualProgHubIntentsMapper
                     : stage.Rounds
                         .FirstOrDefault(r => r.Id.Equals(intent.RoundId))
                         ?.Fixtures.Count ?? 0;
+                var destinationGroupIds = intent.DestinationGroupIds.Count == 0
+                    ? null
+                    : intent.DestinationGroupIds.Select(g => g.Value).ToArray();
                 return new StructureProgressionIntentDto(
                     intent.Id.Value,
                     intent.Order,
@@ -137,7 +144,7 @@ internal static class StructureQualProgHubIntentsMapper
                     intent.DestinationStageId.Value,
                     intent.DestinationSlotKeys,
                     count,
-                    intent.DestinationGroupIds.Count == 0 ? null : intent.DestinationGroupIds.Select(g => g.Value).ToArray(),
+                    destinationGroupIds,
                     intent.DestinationForm);
             })
         ];

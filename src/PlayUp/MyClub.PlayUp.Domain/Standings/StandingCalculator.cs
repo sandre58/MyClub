@@ -85,7 +85,7 @@ public static class StandingCalculator
             var row = ordered[i];
             result[i] = new StandingRow(
                 row.EntryId,
-                position: i + 1,
+                i + 1,
                 row.Played,
                 row.Wins,
                 row.Draws,
@@ -134,8 +134,6 @@ public static class StandingCalculator
                 return;
             case true when filter is MatchFilter.All or MatchFilter.Home:
                 ApplySide(stats[match.HomeEntryId], match.HomeGoals, match.AwayGoals, points);
-                break;
-            default:
                 break;
         }
 

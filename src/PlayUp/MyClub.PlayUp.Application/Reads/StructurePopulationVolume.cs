@@ -50,7 +50,8 @@ public static class StructurePopulationVolume
         {
             if (source.Regulation.QualificationRules is { } qualification)
             {
-                n += qualification.Paths.Where(path => path.Destination.StageId.Equals(destinationStageId)).Sum(QualificationPathVolume);
+                n += qualification.Paths.Where(path => path.Destination.StageId.Equals(destinationStageId))
+                    .Sum(QualificationPathVolume);
             }
 
             if (source.Regulation.ProgressionRules is { } progression)
@@ -72,22 +73,21 @@ public static class StructurePopulationVolume
         destination.AffectationAuthoring.Count + InboundConfiguredVolume(stages, destination.Id);
 
     /// <summary>
-    /// Structural places capacity of a stage when known; otherwise <see langword="null"/>.
+    /// Structural places capacity of a stage when known; otherwise <see langword="null" />.
     /// </summary>
     /// <param name="stage">Stage.</param>
-    /// <returns>Capacity or <see langword="null"/> when unbound.</returns>
+    /// <returns>Capacity or <see langword="null" /> when unbound.</returns>
     public static int? ResolvePlacesCapacity(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        if (stage.IsSwiss)
-        {
-            return stage.SwissSettings?.TeamCount;
-        }
-
-        return stage.Slots.Count > 0
-            ? stage.PlaceableSlotCount
-            : stage.Groups.Count > 0 ? stage.TotalGroupCapacity : null;
+        return stage.IsSwiss
+            ? stage.SwissSettings?.TeamCount
+            : stage.Slots.Count > 0
+                ? stage.PlaceableSlotCount
+                : stage.Groups.Count > 0
+                    ? stage.TotalGroupCapacity
+                    : null;
     }
 
     /// <summary>
@@ -99,7 +99,9 @@ public static class StructurePopulationVolume
     {
         ArgumentNullException.ThrowIfNull(source);
 
-        return source.Regulation.QualificationRules is not { } qualification ? 0 : qualification.Paths.Sum(QualificationPathVolume);
+        return source.Regulation.QualificationRules is not { } qualification
+            ? 0
+            : qualification.Paths.Sum(QualificationPathVolume);
     }
 
     /// <summary>
@@ -159,11 +161,12 @@ public static class StructurePopulationVolume
         ArgumentNullException.ThrowIfNull(destination);
 
         return destination.AffectationEntryCount
-            + InboundConfiguredVolume(view, destination.StageId);
+               + InboundConfiguredVolume(view, destination.StageId);
     }
 
     /// <summary>
-    /// Places N for presentation (SPA <c>resolvePlacesN</c>) — prefers hub <see cref="StructureStageHubSummaryDto.CompositionCapacity"/>.
+    /// Places N for presentation (SPA <c>resolvePlacesN</c>) — prefers hub
+    /// <see cref="StructureStageHubSummaryDto.CompositionCapacity"/>.
     /// </summary>
     public static int? ResolvePlacesN(StructureStageHubSummaryDto hub)
     {

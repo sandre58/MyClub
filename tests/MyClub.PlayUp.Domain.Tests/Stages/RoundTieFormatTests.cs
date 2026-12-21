@@ -23,7 +23,7 @@ public sealed class RoundTieFormatTests
     public void AddRound_without_stage_default_has_null_tie_format()
     {
         // Arrange
-        var stage = CreateCupStage(tieFormatDefault: null);
+        var stage = CreateCupStage(null);
 
         // Act
         var round = stage.AddRound("Final", _clock);

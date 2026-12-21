@@ -23,12 +23,13 @@ public sealed record QualificationSource
     /// Initializes a new instance of the <see cref="QualificationSource"/> class.
     /// </summary>
     /// <param name="scope">
-    /// Ranking scope; when <see langword="null"/> and <paramref name="groupId"/> is null, overall stage ranking is implied.
+    /// Ranking scope; when <see langword="null" /> and <paramref name="groupId" /> is null, overall stage ranking is
+    /// implied.
     /// </param>
-    /// <param name="groupId">Group identity when selecting from a specific group; otherwise <see langword="null"/>.</param>
+    /// <param name="groupId">Group identity when selecting from a specific group; otherwise <see langword="null" />.</param>
     /// <param name="acrossGroupsPosition">
-    /// 1-based position extracted from each group when <paramref name="scope"/> is
-    /// <see cref="RankingScope.AcrossGroups"/>; otherwise <see langword="null"/>.
+    /// 1-based position extracted from each group when <paramref name="scope" /> is
+    /// <see cref="RankingScope.AcrossGroups"/>; otherwise <see langword="null" />.
     /// </param>
     public QualificationSource(
         RankingScope? scope = null,
@@ -71,18 +72,18 @@ public sealed record QualificationSource
     }
 
     /// <summary>
-    /// Gets the ranking scope when explicit; otherwise <see langword="null"/> (overall stage ranking implied).
+    /// Gets the ranking scope when explicit; otherwise <see langword="null" /> (overall stage ranking implied).
     /// </summary>
     public RankingScope? Scope { get; }
 
     /// <summary>
-    /// Gets the group identity when selecting from a group; otherwise <see langword="null"/>.
+    /// Gets the group identity when selecting from a group; otherwise <see langword="null" />.
     /// </summary>
     public GroupId? GroupId { get; }
 
     /// <summary>
     /// Gets the 1-based group position used to build an across-groups candidate universe;
-    /// otherwise <see langword="null"/>.
+    /// otherwise <see langword="null" />.
     /// </summary>
     public int? AcrossGroupsPosition { get; }
 
@@ -106,5 +107,5 @@ public sealed record QualificationSource
     /// <param name="position">1-based standing position extracted from each group (≥ 1).</param>
     /// <returns>An across-groups qualification source.</returns>
     public static QualificationSource AcrossGroups(int position) =>
-        new(RankingScope.AcrossGroups, groupId: null, acrossGroupsPosition: position);
+        new(RankingScope.AcrossGroups, null, position);
 }

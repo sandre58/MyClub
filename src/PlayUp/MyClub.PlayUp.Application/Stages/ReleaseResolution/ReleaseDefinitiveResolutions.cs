@@ -163,7 +163,11 @@ public static class ReleaseDefinitiveResolutions
             var verdict = Judge(competition, liveStages, liveMatches, live);
             if (!verdict.Definitive)
             {
-                exclusions.Add(Exclusion(competition, liveStages, live, ApplicationErrorCodes.ResolutionReleaseNotDefinitive));
+                exclusions.Add(Exclusion(
+                    competition,
+                    liveStages,
+                    live,
+                    ApplicationErrorCodes.ResolutionReleaseNotDefinitive));
                 excluded.Add(place);
                 continue;
             }
@@ -224,26 +228,12 @@ public static class ReleaseDefinitiveResolutions
         Competition competition,
         ResolutionOccupantAssessment occupant,
         StageId? sourceId,
-        StageId? destinationId)
-    {
-        if (occupant.Kind is not (ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression))
-        {
-            return false;
-        }
-
-        if (destinationId is { } destination && occupant.StageId != destination.Value)
-        {
-            return false;
-        }
-
-        if (sourceId is { } source)
-        {
-            return occupant.ParsedSourceStageId == source.Value;
-        }
-
-        return occupant.ParsedSourceStageId is { } parsed
-            && competition.StageIds.All(id => id.Value != parsed);
-    }
+        StageId? destinationId) =>
+        occupant.Kind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression && ((destinationId is not { } destination || occupant.StageId == destination.Value)
+            && (sourceId is { } source
+                ? occupant.ParsedSourceStageId == source.Value
+                : occupant.ParsedSourceStageId is { } parsed
+                  && competition.StageIds.All(id => id.Value != parsed)));
 
     private static bool AlreadyReleased(
         IReadOnlyList<DefinitiveResolutionReleaseRow> releases,
@@ -283,7 +273,10 @@ public static class ReleaseDefinitiveResolutions
     private static QualificationPath? FindQualificationPath(Stage source, string sourcePathId)
     {
         var paths = source.Regulation.QualificationRules?.Paths;
-        return paths?.FirstOrDefault(path => string.Equals(ResolutionPathIdentifier.ForQualification(source.Id, path), sourcePathId, StringComparison.Ordinal));
+        return paths?.FirstOrDefault(path => string.Equals(
+            ResolutionPathIdentifier.ForQualification(source.Id, path),
+            sourcePathId,
+            StringComparison.Ordinal));
     }
 
     private static List<ResolutionOccupantAssessment> Inspect(
@@ -432,28 +425,21 @@ public static class ReleaseDefinitiveResolutions
         IReadOnlyList<Stage> stages,
         Guid stageId,
         string? slotKey,
-        Guid? groupId)
-    {
-        if (!string.IsNullOrEmpty(slotKey))
-        {
-            return slotKey;
-        }
-
-        if (groupId is not { } id)
-        {
-            return null;
-        }
-
-        return stages
-            .FirstOrDefault(stage => stage.Id.Value == stageId)?
-            .Groups.FirstOrDefault(group => group.Id.Value == id)?
-            .Name;
-    }
+        Guid? groupId) =>
+        !string.IsNullOrEmpty(slotKey)
+            ? slotKey
+            : groupId is not { } id
+                ? null
+                : stages
+                    .FirstOrDefault(stage => stage.Id.Value == stageId)?
+                    .Groups.FirstOrDefault(group => group.Id.Value == id)?
+                    .Name;
 
     private static string CodeOf(Exception exception) =>
         exception switch
         {
-            ApplicationFailureException application when !string.IsNullOrWhiteSpace(application.Code) => application.Code,
+            ApplicationFailureException application when !string.IsNullOrWhiteSpace(application.Code) => application
+                .Code,
             DomainException domain when !string.IsNullOrWhiteSpace(domain.Code) => domain.Code,
             _ => ApplicationErrorCodes.ResolutionReleaseNotReleasable
         };

@@ -74,7 +74,7 @@ public sealed class RecordedFactsUseCaseTests
     public void RecordDisciplinaryEvent_adds_fact_when_type_allowed()
     {
         var (match, competition, dupont, _) = CreateLiveMatchWithHomeSheet(
-            disciplinaryRules: new DisciplinaryRules([DisciplinaryType.Yellow, DisciplinaryType.Red]));
+            new DisciplinaryRules([DisciplinaryType.Yellow, DisciplinaryType.Red]));
 
         var evt = RecordDisciplinaryEvent.Execute(match, competition, dupont, DisciplinaryType.Yellow, _clock);
 
@@ -86,7 +86,7 @@ public sealed class RecordedFactsUseCaseTests
     public void RecordDisciplinaryEvent_rejects_type_not_in_allowed_types()
     {
         var (match, competition, dupont, _) = CreateLiveMatchWithHomeSheet(
-            disciplinaryRules: new DisciplinaryRules([DisciplinaryType.Yellow, DisciplinaryType.Red]));
+            new DisciplinaryRules([DisciplinaryType.Yellow, DisciplinaryType.Red]));
 
         var act = () => RecordDisciplinaryEvent.Execute(match, competition, dupont, DisciplinaryType.White, _clock);
 
@@ -109,7 +109,7 @@ public sealed class RecordedFactsUseCaseTests
     public void CorrectRecordedDisciplinaryEvent_rejects_disallowed_new_type()
     {
         var (match, competition, dupont, _) = CreateLiveMatchWithHomeSheet(
-            disciplinaryRules: new DisciplinaryRules([DisciplinaryType.Yellow]));
+            new DisciplinaryRules([DisciplinaryType.Yellow]));
         var evt = RecordDisciplinaryEvent.Execute(match, competition, dupont, DisciplinaryType.Yellow, _clock);
 
         var act = () => CorrectRecordedDisciplinaryEvent.Execute(
@@ -123,7 +123,7 @@ public sealed class RecordedFactsUseCaseTests
     public void RemoveRecordedDisciplinaryEvent_removes_fact()
     {
         var (match, competition, dupont, _) = CreateLiveMatchWithHomeSheet(
-            disciplinaryRules: new DisciplinaryRules([DisciplinaryType.Yellow]));
+            new DisciplinaryRules([DisciplinaryType.Yellow]));
         var evt = RecordDisciplinaryEvent.Execute(match, competition, dupont, DisciplinaryType.Yellow, _clock);
 
         RemoveRecordedDisciplinaryEvent.Execute(match, evt.Id, _clock);

@@ -111,7 +111,7 @@ public sealed class PrepareStageTests
         var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
         downstream.AddRound("SF", _clock);
         downstream.AddSlot("SF1-A");
-        var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
+        var round = stage.AddRound("QuarterFinal", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -154,7 +154,7 @@ public sealed class PrepareStageTests
         downstream.AddSlot("SF1-A");
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("QuarterFinal", tie, _clock);
         stage.AddFixture(round.Id, _clock);
@@ -193,7 +193,7 @@ public sealed class PrepareStageTests
             _clock);
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             extraTimeRule: new ExtraTimeRule(),
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("Final", tie, _clock);
@@ -209,8 +209,8 @@ public sealed class PrepareStageTests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, rank: 2)
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
             ]),
             _clock);
 
@@ -227,7 +227,7 @@ public sealed class PrepareStageTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
+        var round = stage.AddRound("QuarterFinal", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -261,7 +261,7 @@ public sealed class PrepareStageTests
             "QuarterFinal",
             new TieFormat(
                 TieFormat.SingleLeg,
-                aggregateScoring: false,
+                false,
                 penaltyShootoutRule: new PenaltyShootoutRule()),
             _clock);
         stage.AddFixture(round.Id, _clock);
@@ -296,7 +296,7 @@ public sealed class PrepareStageTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("QuarterFinal", tieFormat: null, _clock);
+        var round = stage.AddRound("QuarterFinal", null, _clock);
         stage.AddFixture(round.Id, _clock);
 
         PrepareStage.Execute(stage, [stage], _clock);
@@ -313,7 +313,7 @@ public sealed class PrepareStageTests
         var semi = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
         var round = source.AddRound(
             "QuarterFinal",
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
+            new TieFormat(TieFormat.SingleLeg, false),
             _clock);
         source.AddFixture(round.Id, _clock);
         source.AddSlot("KO-A");
@@ -423,7 +423,7 @@ public sealed class PrepareStageTests
 
         var round = final.AddRound(
             "Final",
-            new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
+            new TieFormat(TieFormat.SingleLeg, false),
             _clock);
         final.AddFixture(round.Id, _clock);
         final.AddSlot("KO-A");
@@ -490,7 +490,7 @@ public sealed class PrepareStageTests
             "QuarterFinal",
             new TieFormat(
                 TieFormat.SingleLeg,
-                aggregateScoring: false,
+                false,
                 penaltyShootoutRule: new PenaltyShootoutRule()),
             _clock);
         source.AddFixture(round.Id, _clock);

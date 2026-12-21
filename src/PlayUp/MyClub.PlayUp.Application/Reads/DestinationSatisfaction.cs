@@ -16,15 +16,8 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 internal static class DestinationSatisfaction
 {
-    internal enum Kind
-    {
-        Satisfied,
-        Pending,
-        Conflict
-    }
-
     /// <summary>
-    /// Evaluates whether <paramref name="expectedEntry"/> has been materialised for the destination kind.
+    /// Evaluates whether <paramref name="expectedEntry" /> has been materialised for the destination kind.
     /// </summary>
     internal static Kind Evaluate(
         Stage destination,
@@ -42,7 +35,9 @@ internal static class DestinationSatisfaction
                 ? EvaluateForm(destination, expectedEntry, formPathFingerprint)
                 : targetsGroup
                     ? EvaluateGroup(destination, expectedEntry, groupId)
-                    : targetsSlot ? EvaluateSlot(destination, expectedEntry, slotKey) : Kind.Pending;
+                    : targetsSlot
+                        ? EvaluateSlot(destination, expectedEntry, slotKey)
+                        : Kind.Pending;
 
     internal static Kind EvaluateQualification(
         Stage destination,
@@ -108,7 +103,9 @@ internal static class DestinationSatisfaction
         var group = destination.FindGroup(groupId.Value);
         return group is null || !InComposition(destination, expectedEntry)
             ? Kind.Pending
-            : group.EntryIds.Contains(expectedEntry) ? Kind.Satisfied : Kind.Pending;
+            : group.EntryIds.Contains(expectedEntry)
+                ? Kind.Satisfied
+                : Kind.Pending;
     }
 
     private static Kind EvaluateSlot(Stage destination, EntryId expectedEntry, string? slotKey)
@@ -124,4 +121,11 @@ internal static class DestinationSatisfaction
 
     private static bool InComposition(Stage destination, EntryId entryId) =>
         destination.CompositionEntries.Any(entry => entry.EntryId.Equals(entryId));
+
+    internal enum Kind
+    {
+        Satisfied,
+        Pending,
+        Conflict
+    }
 }

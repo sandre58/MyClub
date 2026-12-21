@@ -17,13 +17,13 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="Status">Match lifecycle status.</param>
 /// <param name="Home">Home side.</param>
 /// <param name="Away">Away side.</param>
-/// <param name="Result">Full result when finished; otherwise <see langword="null"/>.</param>
+/// <param name="Result">Full result when finished; otherwise <see langword="null" />.</param>
 /// <param name="FixtureId">Owning fixture when attached.</param>
 /// <param name="LegIndex">Leg index when attached.</param>
 /// <param name="ScheduledAt">Optional calendar start from Stage placement.</param>
 /// <param name="ResourceId">Optional scheduling resource from Stage placement.</param>
 /// <param name="HasObservedLive">Whether MyClub opened Live for this match.</param>
-/// <param name="RunningScore">Observed Live score when present; otherwise <see langword="null"/>.</param>
+/// <param name="RunningScore">Observed Live score when present; otherwise <see langword="null" />.</param>
 /// <param name="DeclaredParticipations">Declared composition sheet lines.</param>
 /// <param name="RecordedGoals">Nominative goal attributions.</param>
 /// <param name="RecordedSubstitutions">Ordered substitution facts.</param>

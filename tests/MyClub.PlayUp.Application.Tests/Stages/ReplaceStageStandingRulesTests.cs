@@ -83,7 +83,7 @@ public sealed class ReplaceStageStandingRulesTests
     private (Competition Competition, Stage Stage) CreateReadyChampionship()
     {
         var competition = CreateCompetition.Execute("League-Standing-Ready", _clock);
-        var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship(stageName: "Championship"), _clock);
+        var stage = AddCompetitionStage.Execute(competition, StructureIntent.Championship("Championship"), _clock);
         stage.Prepare(_clock);
         return (competition, stage);
     }

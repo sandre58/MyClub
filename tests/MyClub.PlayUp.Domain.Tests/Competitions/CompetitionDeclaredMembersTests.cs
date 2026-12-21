@@ -64,7 +64,8 @@ public sealed class CompetitionDeclaredMembersTests
         competition.ContainsTeam(teamId).Should().BeTrue();
 
         var mutateWithdrawn = () => competition.AddDeclaredMember(entry.Id, "Other", DeclaredMemberRole.Player, _clock);
-        mutateWithdrawn.Should().Throw<DomainException>().Which.Code.Should().Be(CompetitionErrorCodes.InvalidTransition);
+        mutateWithdrawn.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(CompetitionErrorCodes.InvalidTransition);
 
         var reentry = () => competition.AddEntry(teamId, "Team A return", _clock);
         reentry.Should().Throw<DomainException>();

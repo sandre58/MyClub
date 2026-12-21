@@ -9,7 +9,6 @@ using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -31,15 +30,19 @@ internal static class QaSeeds
     /// first one materialized, Ready (C2), drawn and fully materialized, Ready (C3). Competitions with
     /// a Ready phase stay Draft so the QA protocol can prepare them.
     /// </summary>
-    public static async Task BuildStructureMaterializeAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildStructureMaterializeAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var g1 = await GroupsTwoByThreeAsync(context, "RECETTE G1 — Groups 0/6 actionable", cancellationToken).ConfigureAwait(false);
+        var g1 = await GroupsTwoByThreeAsync(context, "RECETTE G1 — Groups 0/6 actionable", cancellationToken)
+            .ConfigureAwait(false);
         await g1.PrepareStageWithoutMatchesAsync(cancellationToken).ConfigureAwait(false);
 
-        var g3 = await GroupsTwoByThreeAsync(context, "RECETTE G3 — Groups 6/6 terminal", cancellationToken).ConfigureAwait(false);
+        var g3 = await GroupsTwoByThreeAsync(context, "RECETTE G3 — Groups 6/6 terminal", cancellationToken)
+            .ConfigureAwait(false);
         await g3.PrepareStageAsync(cancellationToken).ConfigureAwait(false);
 
-        var c1 = await CupEightAsync(context, "RECETTE C1 — Cup 0/1 actionable", cancellationToken).ConfigureAwait(false);
+        var c1 = await CupEightAsync(context, "RECETTE C1 — Cup 0/1 actionable", cancellationToken)
+            .ConfigureAwait(false);
         await c1.PlaceOnPairsAsync(1, cancellationToken).ConfigureAwait(false);
 
         var c2 = await CupEightAsync(context, "RECETTE C2 — Cup 1/2 partial", cancellationToken).ConfigureAwait(false);
@@ -51,7 +54,8 @@ internal static class QaSeeds
         await c3.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
         await c3.PrepareStageAsync(cancellationToken).ConfigureAwait(false);
 
-        var r3 = await GroupsTwoByThreeAsync(context, "RECETTE R3 — Running 6/6 terminal", cancellationToken).ConfigureAwait(false);
+        var r3 = await GroupsTwoByThreeAsync(context, "RECETTE R3 — Running 6/6 terminal", cancellationToken)
+            .ConfigureAwait(false);
         await r3.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await r3.StartAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -64,19 +68,27 @@ internal static class QaSeeds
     /// </summary>
     public static async Task BuildCtrlO3MatAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var s1 = await GroupsHalfPlayedAsync(context, "CTRL-O3-MAT S1 — Groups suspendu (comp+phase)", cancellationToken)
+        var s1 = await GroupsHalfPlayedAsync(
+                context,
+                "CTRL-O3-MAT S1 — Groups suspendu (comp+phase)",
+                cancellationToken)
             .ConfigureAwait(false);
         await s1.SuspendAsync(cancellationToken).ConfigureAwait(false);
 
-        var s2 = await GroupsHalfPlayedAsync(context, "CTRL-O3-MAT S2 — Groups phase suspendue (comp Running)", cancellationToken)
+        var s2 = await GroupsHalfPlayedAsync(
+                context,
+                "CTRL-O3-MAT S2 — Groups phase suspendue (comp Running)",
+                cancellationToken)
             .ConfigureAwait(false);
         await s2.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
 
-        var s3 = await PhaseFlowSeeds.QualFormChampRunningAsync(context, "CTRL-O3-MAT S3 — Championnat suspendu", cancellationToken)
+        var s3 = await PhaseFlowSeeds
+            .QualFormChampRunningAsync(context, "CTRL-O3-MAT S3 — Championnat suspendu", cancellationToken)
             .ConfigureAwait(false);
         await s3.SuspendStageAsync(cancellationToken).ConfigureAwait(false);
 
-        var s4 = await CompetitionSeed.CreateSwissDraftAsync(context, "CTRL-O3-MAT S4 — Swiss suspendu", 8, 3, "Swiss", cancellationToken)
+        var s4 = await CompetitionSeed
+            .CreateSwissDraftAsync(context, "CTRL-O3-MAT S4 — Swiss suspendu", 8, 3, "Swiss", cancellationToken)
             .ConfigureAwait(false);
         await s4.StartSwissFromCasesAsync(cancellationToken).ConfigureAwait(false);
         await s4.SuspendAsync(cancellationToken).ConfigureAwait(false);
@@ -85,7 +97,10 @@ internal static class QaSeeds
             .ConfigureAwait(false);
         await PrepareWithoutMatchesAsync(s5, cancellationToken).ConfigureAwait(false);
 
-        var s6 = await CupEightAsync(context, "CTRL-O3-MAT S6 — Cup Ready places partielles (comp Ready)", cancellationToken)
+        var s6 = await CupEightAsync(
+                context,
+                "CTRL-O3-MAT S6 — Cup Ready places partielles (comp Ready)",
+                cancellationToken)
             .ConfigureAwait(false);
         await s6.PlaceOnPairsAsync(1, cancellationToken).ConfigureAwait(false);
         await PrepareWithoutMatchesAsync(s6, cancellationToken).ConfigureAwait(false);
@@ -101,7 +116,10 @@ internal static class QaSeeds
         await s7.AffectEntriesAsync(..5, cancellationToken).ConfigureAwait(false);
         await PrepareWithoutMatchesAsync(s7, cancellationToken).ConfigureAwait(false);
 
-        var s8 = await CupEightAsync(context, "CTRL-O3-MAT S8 — Cup suspendu entrée complète (comp Running)", cancellationToken)
+        var s8 = await CupEightAsync(
+                context,
+                "CTRL-O3-MAT S8 — Cup suspendu entrée complète (comp Running)",
+                cancellationToken)
             .ConfigureAwait(false);
         await s8.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
         await s8.PrepareAsync(cancellationToken).ConfigureAwait(false);
@@ -118,11 +136,16 @@ internal static class QaSeeds
     /// </summary>
     public static async Task BuildResolutionVisualAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var ruleSlot = await LeagueWinnerToTerminalAsync(context, ResolutionVisualRecetteNames.QualRuleSlot, cancellationToken)
+        var ruleSlot =
+            await LeagueWinnerToTerminalAsync(context, ResolutionVisualRecetteNames.QualRuleSlot, cancellationToken)
+                .ConfigureAwait(false);
+        await ruleSlot.Seed.QualifyOverallToPlacesAsync(ruleSlot.Terminal, 2, 2, cancellationToken)
             .ConfigureAwait(false);
-        await ruleSlot.Seed.QualifyOverallToPlacesAsync(ruleSlot.Terminal, 2, 2, cancellationToken).ConfigureAwait(false);
 
-        var score = await LeagueWinnerToTerminalAsync(context, ResolutionVisualRecetteNames.UpstreamScoreSlot, cancellationToken)
+        var score = await LeagueWinnerToTerminalAsync(
+                context,
+                ResolutionVisualRecetteNames.UpstreamScoreSlot,
+                cancellationToken)
             .ConfigureAwait(false);
         var winner = await score.Seed.PlaceOccupantAsync(score.Terminal, 0, cancellationToken).ConfigureAwait(false);
         await score.Seed.ReverseResultOfAsync(winner, cancellationToken).ConfigureAwait(false);
@@ -132,7 +155,12 @@ internal static class QaSeeds
         await RuleReplacedOnPopulationAsync(context, cancellationToken).ConfigureAwait(false);
         await RuleReplacedOnGroupAsync(context, cancellationToken).ConfigureAwait(false);
 
-        var withdrawn = await DraftAsync(context, ResolutionVisualRecetteNames.WithdrawnOccupant, 4, StructureIntent.Championship("Championnat"), cancellationToken)
+        var withdrawn = await DraftAsync(
+                context,
+                ResolutionVisualRecetteNames.WithdrawnOccupant,
+                4,
+                StructureIntent.Championship("Championnat"),
+                cancellationToken)
             .ConfigureAwait(false);
         await withdrawn.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
         await withdrawn.PrepareAsync(cancellationToken).ConfigureAwait(false);
@@ -146,11 +174,17 @@ internal static class QaSeeds
     /// "Tableau", rank 5 to "Classement" and rank 2 (with a points threshold) to "Condition"; the winners
     /// of "Tableau" and "Nul" go on to "Aval" and "A départager". Then the product story makes each
     /// occupant stale or indeterminate: the "Poules" leader loses two wins (stale "Tableau", "Aval" stale
-    /// upstream, runner-up under the "Condition" threshold), "Nul"'s played tie is corrected to a draw, and the last team withdraws (empty rank 5).
+    /// upstream, runner-up under the "Condition" threshold), "Nul"'s played tie is corrected to a draw, and the last team
+    /// withdraws (empty rank 5).
     /// </summary>
     public static async Task BuildFreshnessActionsAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, FreshnessActionsRecetteNames.Competition, 5, StructureIntent.Championship("Poules"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                FreshnessActionsRecetteNames.Competition,
+                5,
+                StructureIntent.Championship("Poules"),
+                cancellationToken)
             .ConfigureAwait(false);
         var poules = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
@@ -159,17 +193,22 @@ internal static class QaSeeds
         {
             // "Aval" keeps two places no rule feeds, for the manual placement e2e spec.
             var size = name is "A départager" ? 2 : 4;
-            stages[name] = await seed.AddStageAsync(StructureIntent.Cup(size, name), cancellationToken).ConfigureAwait(false);
+            stages[name] = await seed.AddStageAsync(StructureIntent.Cup(size, name), cancellationToken)
+                .ConfigureAwait(false);
             await seed.FocusStage(stages[name]).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         }
 
         await seed.FocusStage(poules).QualifyOverallRanksAsync(
-                [(1, stages["Tableau"], null), (5, stages["Classement"], null), (2, stages["Condition"], FreshnessConditionPoints)],
+                [
+                    (1, stages["Tableau"], null), (5, stages["Classement"], null),
+                    (2, stages["Condition"], FreshnessConditionPoints)
+                ],
                 cancellationToken)
             .ConfigureAwait(false);
         foreach (var (source, destination) in new[] { ("Tableau", "Aval"), ("Nul", "A départager") })
         {
-            await seed.FocusStage(stages[source]).SendWinnersToAsync(stages[destination], cancellationToken).ConfigureAwait(false);
+            await seed.FocusStage(stages[source]).SendWinnersToAsync(stages[destination], cancellationToken)
+                .ConfigureAwait(false);
         }
 
         // A championship gets its matches only before the competition starts: play it first.
@@ -218,10 +257,12 @@ internal static class QaSeeds
     /// </summary>
     public static async Task BuildCascadeReplaceAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var simple = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Simple, cancellationToken).ConfigureAwait(false);
+        var simple = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Simple, cancellationToken)
+            .ConfigureAwait(false);
         await ReverseFinalistResultAsync(simple, cancellationToken).ConfigureAwait(false);
 
-        var played = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Played, cancellationToken).ConfigureAwait(false);
+        var played = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Played, cancellationToken)
+            .ConfigureAwait(false);
         await played.Seed.FocusStage(played.Final).StartStageAsync(cancellationToken).ConfigureAwait(false);
         await played.Seed.PlayWithHomeGoalAsync(cancellationToken).ConfigureAwait(false);
         await ReverseFinalistResultAsync(played, cancellationToken).ConfigureAwait(false);
@@ -229,13 +270,19 @@ internal static class QaSeeds
         var transitive = await TransitiveAsync(context, cancellationToken).ConfigureAwait(false);
         await ReverseFinalistResultAsync(transitive, cancellationToken).ConfigureAwait(false);
 
-        var completed = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Completed, cancellationToken).ConfigureAwait(false);
+        var completed = await GroupWinnerToFinalAsync(context, CascadeReplaceRecetteNames.Completed, cancellationToken)
+            .ConfigureAwait(false);
         await completed.Seed.FocusStage(completed.Final).StartStageAsync(cancellationToken).ConfigureAwait(false);
         await completed.Seed.PlayAsync(1, cancellationToken).ConfigureAwait(false);
         await completed.Seed.CompleteStageAsync(cancellationToken).ConfigureAwait(false);
         await ReverseFinalistResultAsync(completed, cancellationToken).ConfigureAwait(false);
 
-        var direct = await DraftAsync(context, CascadeReplaceRecetteNames.Direct, 4, StructureIntent.Cup(2, "Finale"), cancellationToken)
+        var direct = await DraftAsync(
+                context,
+                CascadeReplaceRecetteNames.Direct,
+                4,
+                StructureIntent.Cup(2, "Finale"),
+                cancellationToken)
             .ConfigureAwait(false);
         await direct.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await direct.PlaceOnPairsAsync(1, cancellationToken).ConfigureAwait(false);
@@ -250,26 +297,39 @@ internal static class QaSeeds
     /// applied). Plus running "Poules" (two groups of two, one match played 1–0) whose winners feed a planned
     /// "Demi-finale" match that stays out of the group standing.
     /// </summary>
-    public static async Task BuildDeferredParticipantsAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildDeferredParticipantsAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.Planned, 2, cancellationToken)
             .ConfigureAwait(false);
 
-        var oneSide = await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.OneSide, 1, cancellationToken)
-            .ConfigureAwait(false);
+        var oneSide =
+            await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.OneSide, 1, cancellationToken)
+                .ConfigureAwait(false);
         await oneSide.Seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
         await oneSide.Seed.QualifyOverallToPlacesAsync(oneSide.Semi, 1, 2, cancellationToken).ConfigureAwait(false);
 
-        var both = await PouleToPlannedSemiAsync(context, DeferredParticipantsRecetteNames.BothSides, 2, cancellationToken)
+        var both = await PouleToPlannedSemiAsync(
+                context,
+                DeferredParticipantsRecetteNames.BothSides,
+                2,
+                cancellationToken)
             .ConfigureAwait(false);
         await both.Seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
 
-        var pool = await DraftAsync(context, DeferredParticipantsRecetteNames.PoolStanding, 4, StructureIntent.Groups(2, 2, "Poules"), cancellationToken)
+        var pool = await DraftAsync(
+                context,
+                DeferredParticipantsRecetteNames.PoolStanding,
+                4,
+                StructureIntent.Groups(2, 2, "Poules"),
+                cancellationToken)
             .ConfigureAwait(false);
         var poolStage = pool.PrimaryStageId!.Value;
         await pool.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var poolSemi = await pool.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken).ConfigureAwait(false);
-        await pool.FocusStage(poolStage).QualifyGroupsToPlacesAsync(poolSemi, 1, 1, cancellationToken).ConfigureAwait(false);
+        var poolSemi = await pool.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken)
+            .ConfigureAwait(false);
+        await pool.FocusStage(poolStage).QualifyGroupsToPlacesAsync(poolSemi, 1, 1, cancellationToken)
+            .ConfigureAwait(false);
         await PlanSemiThenStartAsync(pool, poolStage, poolSemi, cancellationToken).ConfigureAwait(false);
         await pool.PlayScoreAsync(1, 0, cancellationToken).ConfigureAwait(false);
     }
@@ -279,10 +339,13 @@ internal static class QaSeeds
     /// running two-team "League" with its match won 2–0 at home, whose winner is auto placed on the first
     /// place of a "Terminal" final. Occupants start current; the QA protocol makes them stale.
     /// </summary>
-    public static async Task BuildResolutionFreshnessQualSlotAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildResolutionFreshnessQualSlotAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Qual slot fraîcheur", cancellationToken).ConfigureAwait(false);
-        await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Score upstream fraîcheur", cancellationToken).ConfigureAwait(false);
+        await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Qual slot fraîcheur", cancellationToken)
+            .ConfigureAwait(false);
+        await LeagueWinnerToTerminalAsync(context, "RECETTE T3 — Score upstream fraîcheur", cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -302,7 +365,8 @@ internal static class QaSeeds
         await seed.PlaceInGroupAsync(1, 2.., cancellationToken).ConfigureAwait(false);
         var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(final).AffectEntriesAsync(2..3, cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(groups).QualifyGroupWinnerToFirstPlaceAsync(final, 0, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupWinnerToFirstPlaceAsync(final, 0, cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
         await PlayHomeWinsAndApplyAsync(seed, 2, cancellationToken).ConfigureAwait(false);
@@ -316,13 +380,20 @@ internal static class QaSeeds
         ScenarioContext context,
         CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, CascadeReplaceRecetteNames.Transitive, 8, StructureIntent.Groups(4, 2, "Poules"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                CascadeReplaceRecetteNames.Transitive,
+                8,
+                StructureIntent.Groups(4, 2, "Poules"),
+                cancellationToken)
             .ConfigureAwait(false);
         var poules = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var milieu = await seed.AddStageAsync(StructureIntent.Groups(2, 2, "Milieu"), cancellationToken).ConfigureAwait(false);
+        var milieu = await seed.AddStageAsync(StructureIntent.Groups(2, 2, "Milieu"), cancellationToken)
+            .ConfigureAwait(false);
         var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(poules).QualifyGroupWinnersToGroupsAsync(milieu, [0, 0, 1, 1], cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(poules).QualifyGroupWinnersToGroupsAsync(milieu, [0, 0, 1, 1], cancellationToken)
+            .ConfigureAwait(false);
         await seed.FocusStage(milieu).QualifyGroupsToPlacesAsync(final, 1, 1, cancellationToken).ConfigureAwait(false);
 
         // Groups phases get their matches only before the competition starts: play them first.
@@ -345,20 +416,32 @@ internal static class QaSeeds
         CancellationToken cancellationToken)
     {
         var finalist = await graph.Seed.PlaceOccupantAsync(graph.Final, 0, cancellationToken).ConfigureAwait(false);
-        await graph.Seed.FocusStage(graph.First).ReverseResultOfAsync(finalist, cancellationToken).ConfigureAwait(false);
+        await graph.Seed.FocusStage(graph.First).ReverseResultOfAsync(finalist, cancellationToken)
+            .ConfigureAwait(false);
     }
 
-    /// <summary>"Phase A" (groups 2×2) winner of A → "Phase B" (Cup 4, rest by hand) → winners → "Phase C"; then the result is reversed.</summary>
+    /// <summary>
+    /// "Phase A" (groups 2×2) winner of A → "Phase B" (Cup 4, rest by hand) → winners → "Phase C"; then the result is
+    /// reversed.
+    /// </summary>
     private static async Task AmontCascadeAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, ResolutionVisualRecetteNames.AmontPerimeCascade, 4, StructureIntent.Groups(2, 2, "Phase A"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                ResolutionVisualRecetteNames.AmontPerimeCascade,
+                4,
+                StructureIntent.Groups(2, 2, "Phase A"),
+                cancellationToken)
             .ConfigureAwait(false);
         var phaseA = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var phaseB = await seed.AddStageAsync(StructureIntent.Cup(4, "Phase B"), cancellationToken).ConfigureAwait(false);
+        var phaseB = await seed.AddStageAsync(StructureIntent.Cup(4, "Phase B"), cancellationToken)
+            .ConfigureAwait(false);
         await seed.FocusStage(phaseB).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
-        var phaseC = await seed.AddStageAsync(StructureIntent.Cup(2, "Phase C"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(phaseA).QualifyGroupWinnerToFirstPlaceAsync(phaseB, 0, cancellationToken).ConfigureAwait(false);
+        var phaseC = await seed.AddStageAsync(StructureIntent.Cup(2, "Phase C"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(phaseA).QualifyGroupWinnerToFirstPlaceAsync(phaseB, 0, cancellationToken)
+            .ConfigureAwait(false);
         await seed.FocusStage(phaseB).SendWinnersToAsync(phaseC, cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(phaseA).PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
@@ -379,12 +462,19 @@ internal static class QaSeeds
     /// <summary>Three-team "League" all played, rank 3 → "Terminal" first place, then that team withdraws.</summary>
     private static async Task IndeterminateAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, ResolutionVisualRecetteNames.IndeterminateQual, 3, StructureIntent.Championship("League"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                ResolutionVisualRecetteNames.IndeterminateQual,
+                3,
+                StructureIntent.Championship("League"),
+                cancellationToken)
             .ConfigureAwait(false);
         var league = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var terminal = await seed.AddStageAsync(StructureIntent.Cup(2, "Terminal"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(league).QualifyOverallToPlacesAsync(terminal, 3, 3, cancellationToken).ConfigureAwait(false);
+        var terminal = await seed.AddStageAsync(StructureIntent.Cup(2, "Terminal"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(league).QualifyOverallToPlacesAsync(terminal, 3, 3, cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
         await PlayHomeWinsAndApplyAsync(seed, 3, cancellationToken).ConfigureAwait(false);
@@ -393,14 +483,22 @@ internal static class QaSeeds
     }
 
     /// <summary>Four-team "League" ranks 1–2 → "Knockout" population, applied, then the rule moves to ranks 3–4.</summary>
-    private static async Task RuleReplacedOnPopulationAsync(ScenarioContext context, CancellationToken cancellationToken)
+    private static async Task RuleReplacedOnPopulationAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, ResolutionVisualRecetteNames.QualRulePopulation, 4, StructureIntent.Championship("League"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                ResolutionVisualRecetteNames.QualRulePopulation,
+                4,
+                StructureIntent.Championship("League"),
+                cancellationToken)
             .ConfigureAwait(false);
         var league = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var knockout = await seed.AddStageAsync(StructureIntent.Cup(4, "Knockout"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(league).QualifyOverallToPopulationAsync(knockout, 1, 2, cancellationToken).ConfigureAwait(false);
+        var knockout = await seed.AddStageAsync(StructureIntent.Cup(4, "Knockout"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(league).QualifyOverallToPopulationAsync(knockout, 1, 2, cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
         await PlayHomeWinsAndApplyAsync(seed, 6, cancellationToken).ConfigureAwait(false);
@@ -410,19 +508,29 @@ internal static class QaSeeds
     /// <summary>"Poules source" (2×2) winners → group A of "Poules destination", applied, then rerouted to group B.</summary>
     private static async Task RuleReplacedOnGroupAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, ResolutionVisualRecetteNames.QualRuleGroup, 4, StructureIntent.Groups(2, 2, "Poules source"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                ResolutionVisualRecetteNames.QualRuleGroup,
+                4,
+                StructureIntent.Groups(2, 2, "Poules source"),
+                cancellationToken)
             .ConfigureAwait(false);
         var source = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var destination = await seed.AddStageAsync(StructureIntent.Groups(2, 2, "Poules destination"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(source).QualifyGroupWinnersToGroupsAsync(destination, [0, 0], cancellationToken).ConfigureAwait(false);
+        var destination = await seed
+            .AddStageAsync(StructureIntent.Groups(2, 2, "Poules destination"), cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(source).QualifyGroupWinnersToGroupsAsync(destination, [0, 0], cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
         await PlayHomeWinsAndApplyAsync(seed, 2, cancellationToken).ConfigureAwait(false);
         await seed.QualifyGroupWinnersToGroupsAsync(destination, [1, 1], cancellationToken).ConfigureAwait(false);
     }
 
-    private static async Task PlayHomeWinsAndApplyAsync(CompetitionSeed seed, int matchCount, CancellationToken cancellationToken)
+    private static async Task PlayHomeWinsAndApplyAsync(
+        CompetitionSeed seed,
+        int matchCount,
+        CancellationToken cancellationToken)
     {
         for (var played = 0; played < matchCount; played++)
         {
@@ -432,7 +540,10 @@ internal static class QaSeeds
         await seed.ApplyQualificationAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Two-team "Poule" (ranks 1..<paramref name="qualified"/> → "Demi-finale"), semi planned, poule started and played 2–0.</summary>
+    /// <summary>
+    /// Two-team "Poule" (ranks 1..<paramref name="qualified" /> → "Demi-finale"), semi planned, poule started and
+    /// played 2–0.
+    /// </summary>
     private static async Task<(CompetitionSeed Seed, StageId Semi)> PouleToPlannedSemiAsync(
         ScenarioContext context,
         string name,
@@ -443,8 +554,10 @@ internal static class QaSeeds
             .ConfigureAwait(false);
         var poule = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var semi = await seed.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(poule).QualifyOverallToPlacesAsync(semi, 1, qualified, cancellationToken).ConfigureAwait(false);
+        var semi = await seed.AddStageAsync(StructureIntent.Cup(2, "Demi-finale"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(poule).QualifyOverallToPlacesAsync(semi, 1, qualified, cancellationToken)
+            .ConfigureAwait(false);
         await PlanSemiThenStartAsync(seed, poule, semi, cancellationToken).ConfigureAwait(false);
         await seed.PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
         return (seed, semi);
@@ -473,8 +586,10 @@ internal static class QaSeeds
             .ConfigureAwait(false);
         var league = seed.PrimaryStageId!.Value;
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
-        var terminal = await seed.AddStageAsync(StructureIntent.Cup(2, "Terminal"), cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(league).QualifyOverallToPlacesAsync(terminal, 1, 1, cancellationToken).ConfigureAwait(false);
+        var terminal = await seed.AddStageAsync(StructureIntent.Cup(2, "Terminal"), cancellationToken)
+            .ConfigureAwait(false);
+        await seed.FocusStage(league).QualifyOverallToPlacesAsync(terminal, 1, 1, cancellationToken)
+            .ConfigureAwait(false);
         await seed.PrepareAsync(cancellationToken).ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
         await seed.PlayScoreAsync(2, 0, cancellationToken).ConfigureAwait(false);
@@ -519,7 +634,8 @@ internal static class QaSeeds
         string name,
         CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, name, 8, StructureIntent.Cup(8, "Coupe"), cancellationToken).ConfigureAwait(false);
+        var seed = await DraftAsync(context, name, 8, StructureIntent.Cup(8, "Coupe"), cancellationToken)
+            .ConfigureAwait(false);
         await seed.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         return seed;
@@ -547,9 +663,11 @@ internal static class QaSeeds
     /// <param name="context">Scenario context.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the Draft graph is seeded.</returns>
-    public static async Task BuildInvariantsExecUndecidableAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildInvariantsExecUndecidableAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var seed = await CompetitionSeed.CreateAsync(context, "Invariants — ConfrontationUndecidable", cancellationToken)
+        var seed = await CompetitionSeed
+            .CreateAsync(context, "Invariants — ConfrontationUndecidable", cancellationToken)
             .ConfigureAwait(false);
         await seed.AddTeamsAsync(4, cancellationToken).ConfigureAwait(false);
         await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
@@ -571,7 +689,8 @@ internal static class QaSeeds
     /// <param name="context">Scenario context.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A task that completes when the Draft graph is seeded.</returns>
-    public static async Task BuildStructureGraphInvalidAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildStructureGraphInvalidAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await CompetitionSeed.CreateAsync(context, "Structure — graphe invalide", cancellationToken)
             .ConfigureAwait(false);
@@ -580,7 +699,8 @@ internal static class QaSeeds
         await seed.ConfigureAsync(StructureIntent.Groups(2, 4, "Poules"), cancellationToken).ConfigureAwait(false);
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
         var groups = seed.PrimaryStageId!.Value;
-        var barrages = await seed.AddStageAsync(StructureIntent.Cup(2, "Barrages"), cancellationToken).ConfigureAwait(false);
+        var barrages = await seed.AddStageAsync(StructureIntent.Cup(2, "Barrages"), cancellationToken)
+            .ConfigureAwait(false);
         var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
         var bronze = await seed.AddStageAsync(StructureIntent.Cup(2, "Match pour la 3e place"), cancellationToken)
             .ConfigureAwait(false);
@@ -589,7 +709,8 @@ internal static class QaSeeds
                 [(ProgressionOutcome.Winner, final), (ProgressionOutcome.Loser, bronze)],
                 cancellationToken)
             .ConfigureAwait(false);
-        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(barrages, 1, 1, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(barrages, 1, 1, cancellationToken)
+            .ConfigureAwait(false);
 
         var ghost = context.Ids.Stage("ghost-stage");
         await seed.ForgeStageAsync(
@@ -600,13 +721,14 @@ internal static class QaSeeds
                         .Append(
                             new QualificationIntent(
                                 context.Ids.Intent("qual-ghost-p2"),
-                                order: 2,
+                                2,
                                 QualificationIntentSourceKind.EachGroup,
-                                positionFrom: 2,
-                                positionTo: 2,
+                                2,
+                                2,
                                 ghost))
                         .ToArray();
-                    var groupOrder = stage.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).Select(group => group.Id).ToArray();
+                    var groupOrder = stage.Groups.OrderBy(group => group.Name, StringComparer.Ordinal)
+                        .Select(group => group.Id).ToArray();
                     stage.ReplaceQualificationRules(QualificationRules.FromIntents(intents, groupOrder), clock);
                 },
                 cancellationToken)

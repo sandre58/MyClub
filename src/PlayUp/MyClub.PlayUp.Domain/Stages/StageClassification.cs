@@ -20,7 +20,7 @@ public static class StageClassification
     /// Returns whether the stage topology is classifying (Championship / Groups / Swiss shape).
     /// </summary>
     /// <param name="stage">The stage.</param>
-    /// <returns><see langword="true"/> when the phase must have standing rules.</returns>
+    /// <returns><see langword="true" /> when the phase must have standing rules.</returns>
     public static bool IsClassifyingPhase(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
@@ -43,7 +43,7 @@ public static class StageClassification
     /// Returns whether the stage topology is non-classifying knockout (Cup: rounds, not Swiss).
     /// </summary>
     /// <param name="stage">The stage.</param>
-    /// <returns><see langword="true"/> when standing rules must be absent.</returns>
+    /// <returns><see langword="true" /> when standing rules must be absent.</returns>
     public static bool IsNonClassifyingPhase(Stage stage)
     {
         ArgumentNullException.ThrowIfNull(stage);

@@ -55,23 +55,23 @@ internal static class MatchConfrontationReadAssembler
         var legDtos = MapLegRows(snapshot.Legs, fixtureMatches);
         if (!TryResolveEntryPair(snapshot.Legs, out var entryA, out var entryB))
         {
-            return new MatchConfrontationDto(viewingAttachment.LegIndex, legDtos, Aggregate: null);
+            return new MatchConfrontationDto(viewingAttachment.LegIndex, legDtos, null);
         }
 
         var finishedLegs = snapshot.Legs
-            .Where(leg => leg.Status == MatchStatus.Finished && leg.Score is not null)
+            .Where(leg => leg is { Status: MatchStatus.Finished, Score: not null })
             .OrderBy(leg => leg.LegIndex)
             .ToArray();
 
         if (finishedLegs.Length == 0)
         {
-            return new MatchConfrontationDto(viewingAttachment.LegIndex, legDtos, Aggregate: null);
+            return new MatchConfrontationDto(viewingAttachment.LegIndex, legDtos, null);
         }
 
         var totals = TwoLegAggregatePlayTotals.Compute(entryA, entryB, snapshot.Legs);
         if (totals.FinishedLegsCounted == 0)
         {
-            return new MatchConfrontationDto(viewingAttachment.LegIndex, legDtos, Aggregate: null);
+            return new MatchConfrontationDto(viewingAttachment.LegIndex, legDtos, null);
         }
 
         var awayGoalsActive = tieFormat.AwayGoalsRule is not null;
@@ -89,11 +89,11 @@ internal static class MatchConfrontationReadAssembler
             }
 
             tie = new MatchConfrontationAggregateTieDto(
-                LevelAtAggregate: true,
-                AwayGoalsRuleActive: awayGoalsActive,
-                AwayGoalsFavorsEntryId: awayGoalsFavors,
-                DecisiveLegExtraTimePlayed: lastLeg.ExtraTimePlayed,
-                DecisiveLegShootout: MapShootout(lastLeg.PenaltyShootoutScore));
+                true,
+                awayGoalsActive,
+                awayGoalsFavors,
+                lastLeg.ExtraTimePlayed,
+                MapShootout(lastLeg.PenaltyShootoutScore));
         }
 
         var aggregate = new MatchConfrontationAggregateDto(
@@ -124,7 +124,7 @@ internal static class MatchConfrontationReadAssembler
                 {
                     byId.TryGetValue(leg.MatchId, out var match);
                     var result = match?.Result;
-                    MatchScoreDto? score = leg.Status == MatchStatus.Finished && leg.Score is { } playScore
+                    var score = leg is { Status: MatchStatus.Finished, Score: { } playScore }
                         ? new MatchScoreDto(playScore.HomeGoals, playScore.AwayGoals)
                         : null;
 

@@ -71,7 +71,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Just_after_apply_every_qualification_occupant_is_current_and_unchanged()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(3);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var before = Snapshot(terminal);
 
         var occupants = Evaluate(competition, [league, terminal], (league, matches));
@@ -88,7 +88,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Stale_qualification_on_direct_assignment_slot_is_not_cascade_replaceable()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
         terminal.AssignEntryToSlot("Champ", entries[0], [terminal]);
         var path = league.Regulation.QualificationRules!.Paths.Single();
@@ -115,7 +115,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Score_correction_marks_qualifier_stale_for_upstream_result()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
         var decisive = matches.Single();
         decisive.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 3)), _clock);
@@ -138,7 +138,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Qualification_rule_change_marks_occupant_stale_for_rule_without_moving_it()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
         league.ReplaceQualificationRules(
             new QualificationRules(
@@ -167,7 +167,7 @@ public sealed class ResolutionFreshnessDetectorTests
         SetScore(matches, entries[1], entries[2], 1, 0);
         SetScore(matches, entries[1], entries[3], 1, 0);
         SetScore(matches, entries[2], entries[3], 1, 0);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.FindSlot("Champ")!.EntryId.Should().Be(entries[0]);
 
         SetScore(matches, entries[2], entries[3], 0, 1);
@@ -185,7 +185,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Administrative_forfeit_that_flips_the_qualifier_is_stale()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var winner = entries[0];
         var match = matches.Single();
         var forfeited = ForfeitMatchResult.ForWithdrawnSide(
@@ -205,7 +205,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Withdrawing_the_qualified_team_marks_the_stored_occupant_stale()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(3);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         competition.Prepare(_clock);
         competition.Start(_clock);
         WithdrawEntry.Execute(competition, entries[0], [league, terminal], matches, _clock);
@@ -222,7 +222,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Missing_position_is_indeterminate_and_does_not_throw()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(3);
-        ApplyOverall(league, terminal, entries, matches, position: 3, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 3, "Champ");
         competition.Prepare(_clock);
         competition.Start(_clock);
 
@@ -241,7 +241,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Direct_assignment_stays_current_when_another_occupant_is_stale()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddSlot("Direct");
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
         terminal.AssignEntryToSlot("Direct", entries[1], [terminal]);
@@ -342,7 +342,7 @@ public sealed class ResolutionFreshnessDetectorTests
             groups.Regulation.StandingRules!);
 
         var cup = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
-        cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         cup.AddSlot("QF-A");
         cup.AddSlot("QF-B");
         cup.ReplaceBracketPairs([new BracketPair("P1", "QF-A", "QF-B")]);
@@ -363,7 +363,7 @@ public sealed class ResolutionFreshnessDetectorTests
             _clock);
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [group.Id] = standing },
             [groups, cup, ranking],
             _clock);
@@ -373,7 +373,7 @@ public sealed class ResolutionFreshnessDetectorTests
         cup.AssignEntryToSlot("QF-B", entries[2], [cup]);
         var fixture = cup.AddFixture(cup.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
         var cupMatch = Match.Create(competition.Id, cup.Id, qualifier, entries[2], _clock);
-        cup.AttachMatch(fixture.Id, cupMatch.Id, legIndex: 1, _clock);
+        cup.AttachMatch(fixture.Id, cupMatch.Id, 1, _clock);
         cupMatch.Start(_clock);
         cupMatch.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         cup.ReplaceProgressionRules(
@@ -423,10 +423,10 @@ public sealed class ResolutionFreshnessDetectorTests
         competition.AddStage(beta.Id, _clock);
         var alphaMatches = RoundRobin(alpha, entries);
         var betaMatches = RoundRobin(beta, entries);
-        ApplyOverall(alpha, beta, entries, alphaMatches, position: 1, slot: null);
-        ApplyOverall(beta, alpha, entries, betaMatches, position: 1, slot: null);
+        ApplyOverall(alpha, beta, entries, alphaMatches, 1, null);
+        ApplyOverall(beta, alpha, entries, betaMatches, 1, null);
         alpha.ReplaceQualificationRules(
-            new QualificationRules([OverallPath(2, beta.Id, slot: null)]),
+            new QualificationRules([OverallPath(2, beta.Id, null)]),
             _clock);
 
         var act = () => EvaluateByStage(
@@ -446,7 +446,7 @@ public sealed class ResolutionFreshnessDetectorTests
     [Fact]
     public void Unplayed_progression_match_is_indeterminate_with_the_match_to_play()
     {
-        var (competition, source, destination, match, occupant) = ProgressionFeed(finish: false);
+        var (competition, source, destination, match, occupant) = ProgressionFeed(false);
 
         var assessed = Evaluate(
             competition,
@@ -495,7 +495,7 @@ public sealed class ResolutionFreshnessDetectorTests
     [Fact]
     public void Level_progression_score_asks_to_break_the_tie()
     {
-        var (competition, source, destination, match, _) = ProgressionFeed(finish: true, draw: true);
+        var (competition, source, destination, match, _) = ProgressionFeed(true, true);
 
         Evaluate(competition, [source, destination], (source, [match]))
             .Should().Contain(occupant =>
@@ -510,7 +510,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var competition = CreateCompetition.Execute("Missing source", _clock);
         var entry = AddEntry.Execute(competition, "Seul", _clock);
         var destination = Stage.Create(competition.Id, new StageName("Dest"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, _clock);
         var missing = Guid.NewGuid().ToString("N");
@@ -535,7 +535,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Empty_qualification_selection_is_selection_vide()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        StampQualification(league, terminal, entries[0], position: 9, top: null, minimumPoints: null);
+        StampQualification(league, terminal, entries[0], 9, null, null);
 
         Evaluate(competition, [league, terminal], (league, matches))
             .Should().Contain(occupant =>
@@ -548,7 +548,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Skipped_qualification_condition_is_condition_non_remplie()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        StampQualification(league, terminal, entries[0], position: 1, top: null, minimumPoints: 100);
+        StampQualification(league, terminal, entries[0], 1, null, 100);
 
         Evaluate(competition, [league, terminal], (league, matches))
             .Should().Contain(occupant =>
@@ -560,7 +560,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Ambiguous_qualification_selection_is_egalite_classement()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(3);
-        StampQualification(league, terminal, entries[0], position: null, top: 2, minimumPoints: null);
+        StampQualification(league, terminal, entries[0], null, 2, null);
 
         Evaluate(competition, [league, terminal], (league, matches))
             .Should().Contain(occupant =>
@@ -574,7 +574,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var competition = CreateCompetition.Execute("No standing", _clock);
         var entry = AddEntry.Execute(competition, "Nord", _clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Tableau"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         competition.AddStage(source.Id, _clock);
         var terminal = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
         terminal.AddSlot("Champ");
@@ -626,7 +626,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void Completed_stage_with_a_stale_occupant_adds_no_attention_item()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        ApplyOverall(league, terminal, entries, matches, position: 1, "Champ");
+        ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         var match = matches.Single(item =>
             item.HomeEntryId.Equals(entries[0]) && item.AwayEntryId.Equals(entries[1]));
         match.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), _clock);
@@ -666,7 +666,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var home = AddEntry.Execute(competition, "Nord", _clock).Id;
         var away = AddEntry.Execute(competition, "Est", _clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Barrage"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.TwoLegs, true), _clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -678,13 +678,13 @@ public sealed class ResolutionFreshnessDetectorTests
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var firstLeg = Match.Create(competition.Id, source.Id, home, away, _clock);
         var returnLeg = Match.Create(competition.Id, source.Id, away, home, _clock);
-        source.AttachMatch(fixture.Id, returnLeg.Id, legIndex: 2, _clock);
-        source.AttachMatch(fixture.Id, firstLeg.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, returnLeg.Id, 2, _clock);
+        source.AttachMatch(fixture.Id, firstLeg.Id, 1, _clock);
         firstLeg.Start(_clock);
         firstLeg.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
         var destination = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, _clock);
         var path = new ProgressionPath(
@@ -715,7 +715,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var home = AddEntry.Execute(competition, "Nord", _clock).Id;
         var away = AddEntry.Execute(competition, "Est", _clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Barrage"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -741,7 +741,8 @@ public sealed class ResolutionFreshnessDetectorTests
         destination.AddResolvedPopulationEntry(home, _clock, provenance);
         destination.ApplyResolvedEntry("Jouer", home, _clock, provenance);
 
-        var assessed = Evaluate(competition, [source, destination], (source, [])).Single(item => item.SlotKey == "Jouer");
+        var assessed = Evaluate(competition, [source, destination], (source, []))
+            .Single(item => item.SlotKey == "Jouer");
 
         assessed.IndeterminacyCause.Should().Be(StructureResolutionIndeterminacyCause.MatchNonJoue);
     }
@@ -750,7 +751,7 @@ public sealed class ResolutionFreshnessDetectorTests
     public void A_place_is_not_releasable_when_match_summaries_were_not_loaded()
     {
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
-        StampQualification(league, terminal, entries[0], position: 9, top: null, minimumPoints: null);
+        StampQualification(league, terminal, entries[0], 9, null, null);
 
         var loaded = ResolutionFreshnessDetector.Evaluate(
             competition,
@@ -763,7 +764,7 @@ public sealed class ResolutionFreshnessDetectorTests
         loaded.SelectMany(pair => pair.Value).Should().Contain(occupant =>
             occupant.SlotKey == "Champ" && occupant.Releasable);
 
-        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], matchSummariesByStage: null)
+        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], null)
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant => occupant.SlotKey == "Champ" && !occupant.Releasable);
     }
@@ -805,7 +806,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var home = AddEntry.Execute(competition, "Nord", _clock).Id;
         var away = AddEntry.Execute(competition, "Est", _clock).Id;
         var source = Stage.Create(competition.Id, new StageName("Barrage"), SampleRegulations.Standard(), _clock);
-        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("Tour", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("A");
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -816,7 +817,7 @@ public sealed class ResolutionFreshnessDetectorTests
         source.AssignEntryToSlot("B", away, [source]);
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         if (finish)
         {
             match.Start(_clock);
@@ -824,7 +825,7 @@ public sealed class ResolutionFreshnessDetectorTests
         }
 
         var destination = Stage.Create(competition.Id, new StageName("Suite"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("Finale", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("Jouer");
         competition.AddStage(destination.Id, _clock);
         var path = new ProgressionPath(

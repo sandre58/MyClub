@@ -14,8 +14,8 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// </summary>
 public sealed record DrawResolution
 {
-    private readonly SlotDrawPlacement[] _slotResults;
     private readonly GroupDrawPlacement[] _groupResults;
+    private readonly SlotDrawPlacement[] _slotResults;
 
     private DrawResolution(
         DrawResolutionState state,
@@ -42,7 +42,7 @@ public sealed record DrawResolution
     public DrawResolutionState State { get; }
 
     /// <summary>
-    /// Gets the kind of a Resolved payload; otherwise <see langword="null"/>.
+    /// Gets the kind of a Resolved payload; otherwise <see langword="null" />.
     /// </summary>
     public DrawResolutionKind? ResolvedKind { get; }
 

@@ -18,10 +18,11 @@ public sealed record QualificationSelection
     /// </summary>
     /// <param name="mode">How participants are selected.</param>
     /// <param name="value">
-    /// Position, count, or range lower bound depending on <paramref name="mode"/> (≥ 1).
+    /// Position, count, or range lower bound depending on <paramref name="mode" /> (≥ 1).
     /// </param>
     /// <param name="endValue">
-    /// Inclusive upper bound when <paramref name="mode"/> is <see cref="SelectionMode.Range"/>; otherwise <see langword="null"/>.
+    /// Inclusive upper bound when <paramref name="mode" /> is <see cref="SelectionMode.Range"/>; otherwise
+    /// <see langword="null" />.
     /// </param>
     public QualificationSelection(SelectionMode mode, int value, int? endValue = null)
     {
@@ -78,7 +79,8 @@ public sealed record QualificationSelection
     public int Value { get; }
 
     /// <summary>
-    /// Gets the inclusive range upper bound when <see cref="Mode"/> is <see cref="SelectionMode.Range"/>; otherwise <see langword="null"/>.
+    /// Gets the inclusive range upper bound when <see cref="Mode"/> is <see cref="SelectionMode.Range"/>; otherwise
+    /// <see langword="null" />.
     /// </summary>
     public int? EndValue { get; }
 }

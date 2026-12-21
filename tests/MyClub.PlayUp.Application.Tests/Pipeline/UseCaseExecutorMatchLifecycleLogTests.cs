@@ -41,7 +41,7 @@ public sealed class UseCaseExecutorMatchLifecycleLogTests
     [Fact]
     public async Task StartMatchAsync_does_not_log_when_exclusive_write_fails_after_saveAsync()
     {
-        var (executor, match) = CreateExecutorForSuccessfulStart(simulateCommitFailure: true);
+        var (executor, match) = CreateExecutorForSuccessfulStart(true);
 
         var act = async () => await executor.StartMatchAsync(match.Id);
 
