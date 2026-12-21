@@ -96,7 +96,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsInvalidRequest.Should().BeTrue();
         result.Errors.Should().Contain(e =>
-            e.Code == SchedulingErrorCodes.InvalidRequest
+            e.Code == SchedulingErrorCodes.PrecedenceEndpointUnschedulable
             && e.Message.Contains("Fixed ∪ Targets", StringComparison.Ordinal));
     }
 
@@ -116,7 +116,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsInvalidRequest.Should().BeTrue();
         result.Errors.Should().Contain(e =>
-            e.Code == SchedulingErrorCodes.InvalidRequest
+            e.Code == SchedulingErrorCodes.PrecedenceEndpointUnschedulable
             && e.Message.Contains("Fixed ∪ Targets", StringComparison.Ordinal));
     }
 
@@ -136,7 +136,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsInvalidRequest.Should().BeTrue();
         result.Errors.Should().Contain(e =>
-            e.Code == SchedulingErrorCodes.InvalidRequest
+            e.Code == SchedulingErrorCodes.SameStartEndpointUnschedulable
             && e.Message.Contains("SameStart", StringComparison.Ordinal)
             && e.Message.Contains("Fixed ∪ Targets", StringComparison.Ordinal));
     }
@@ -157,7 +157,7 @@ public sealed class ScheduleGeneratorTests
 
         result.IsInvalidRequest.Should().BeTrue();
         result.Errors.Should().Contain(e =>
-            e.Code == SchedulingErrorCodes.InvalidRequest
+            e.Code == SchedulingErrorCodes.MinimumSeparationEndpointUnschedulable
             && e.Message.Contains("MinimumSeparation", StringComparison.Ordinal)
             && e.Message.Contains("Fixed ∪ Targets", StringComparison.Ordinal));
     }
@@ -196,7 +196,7 @@ public sealed class ScheduleGeneratorTests
         var result = ScheduleGenerator.Generate(request);
 
         result.IsInvalidRequest.Should().BeTrue();
-        result.Errors.Should().Contain(e => e.Code == SchedulingErrorCodes.InvalidRequest);
+        result.Errors.Should().Contain(e => e.Code == SchedulingErrorCodes.AllowedResourceUnknown);
     }
 
     [Fact]

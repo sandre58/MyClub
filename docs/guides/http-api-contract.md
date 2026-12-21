@@ -1272,10 +1272,40 @@ The upfront check runs with the full competition stage list (same as the stage r
 
 Proposes placements without saving them. **Clients should treat `outcome` as the canonical result** (`Success`, `NoSolution`, `InvalidRequest`, `SearchLimitReached`); it is serialized as a JSON string enum. The legacy `isSuccess` / `isNoSolution` / `isInvalidRequest` flags remain for existing callers; all three are `false` on `SearchLimitReached`. `assignments` is filled only on `Success`. `errors` is always present: it is filled only on `InvalidRequest`, and is `[]` otherwise.
 
-- `InvalidRequest` → the scheduling engine rejected the request as inconsistent (for example duplicate `resourceIds` or `targetMatchIds`). Each `errors` item is `{ code, message, subjects }`:
-  - `code` — stable machine-readable code (today always `Scheduling.InvalidRequest`).
+- `InvalidRequest` → the scheduling engine rejected the request as inconsistent. Each `errors` item is `{ code, message, subjects }`:
+  - `code` — stable machine-readable code, one per validation rule (table below). `Scheduling.InvalidRequest` is a reserved fallback and is no longer emitted. Clients that matched it must match the specific code instead.
   - `message` — English diagnostic text. Not contractual: do not parse it or show it as-is.
-  - `subjects` — match or resource ids (GUID strings) the error refers to; may be empty. Which kind depends on the error.
+  - `subjects` — GUID strings of the match or resource ids the error refers to, in the order given in the table. Empty when the error is about the whole request. The table states which kind of id each subject is.
+  - An invalid horizon (start after end) is rejected when the horizon is built, as `Scheduling.HorizonInvalid`, and never reaches this response.
+
+| Code | Meaning | Subjects |
+| :--- | :--- | :--- |
+| `Scheduling.DuplicateMatchContext` | Match contexts share a match id. | duplicated match ids |
+| `Scheduling.DuplicateResourceContext` | Resource contexts share a resource id. | duplicated resource ids |
+| `Scheduling.DuplicateTargetMatch` | `targetMatchIds` contains a duplicate. | duplicated match ids |
+| `Scheduling.MatchParticipantMissing` | A match has an expected participant that is missing. | `[matchId]` |
+| `Scheduling.AllowedStartWindowsEmpty` | A match declares an empty list of allowed start windows. | `[matchId]` |
+| `Scheduling.AllowedStartWindowsOverlap` | A match's allowed start windows overlap or are adjacent. | `[matchId]` |
+| `Scheduling.AllowedResourceUnknown` | A match allows a resource that is not in the request. | `[matchId, resourceId]` |
+| `Scheduling.ResourceAvailabilityOverlap` | A resource's availability windows overlap or are adjacent. | `[resourceId]` |
+| `Scheduling.TargetMatchUnknown` | A target match has no scheduling context. | `[matchId]` |
+| `Scheduling.ExistingAssignmentMatchUnknown` | An existing assignment refers to a match with no scheduling context. | `[matchId]` |
+| `Scheduling.ExistingAssignmentResourceUnknown` | An existing assignment refers to a resource not in the request. | `[resourceId]` |
+| `Scheduling.MatchContextUnused` | A match context is neither a target nor part of an assignment or constraint. | `[matchId]` |
+| `Scheduling.PrecedenceEndpointUnknown` | A precedence refers to a match with no scheduling context. Reported alone, without the unschedulable code. | `[predecessorId, successorId]` |
+| `Scheduling.PrecedenceEndpointUnschedulable` | A precedence endpoint is neither fixed nor a target. | `[predecessorId, successorId]` |
+| `Scheduling.PrecedenceCycle` | Precedences form a cycle. | the match ids of the cycle, in traversal order |
+| `Scheduling.SameStartEndpointUnknown` | A same-start constraint refers to a match with no scheduling context. Reported alone. | `[matchAId, matchBId]` |
+| `Scheduling.SameStartEndpointUnschedulable` | A same-start endpoint is neither fixed nor a target. | `[matchAId, matchBId]` |
+| `Scheduling.MinimumSeparationEndpointUnknown` | A minimum separation refers to a match with no scheduling context. Reported alone. | `[matchAId, matchBId]` |
+| `Scheduling.MinimumSeparationEndpointUnschedulable` | A minimum separation endpoint is neither fixed nor a target. | `[matchAId, matchBId]` |
+| `Scheduling.FixedOutsideHorizon` | A fixed assignment falls outside the horizon. | `[matchId]` |
+| `Scheduling.FixedOutsideAvailability` | A fixed assignment falls outside its resource's availability. | `[matchId]` |
+| `Scheduling.FixedSameStartConflict` | Fixed assignments force two same-start matches to different starts. | `[matchId]` |
+| `Scheduling.FixedOverlap` | Two fixed assignments overlap on the same resource. | `[matchAId, matchBId]`, the earlier-starting match first (ties: request order) |
+| `Scheduling.FixedMinimumGap` | Two fixed assignments on the same resource violate the minimum gap. | `[matchAId, matchBId]`, the earlier-starting match first (ties: request order) |
+| `Scheduling.FixedPrecedenceViolation` | Fixed assignments violate a precedence. | `[predecessorId, successorId]` |
+| `Scheduling.FixedSeparationViolation` | Fixed assignments violate a minimum separation. | `[matchAId, matchBId]`, ordered by ascending `Guid` value (the separation is normalised) |
 
 ```json
 {
@@ -1285,7 +1315,7 @@ Proposes placements without saving them. **Clients should treat `outcome` as the
   "assignments": [],
   "outcome": "InvalidRequest",
   "errors": [
-    { "code": "Scheduling.InvalidRequest", "message": "Resource contexts must have unique resource identities.", "subjects": [] }
+    { "code": "Scheduling.DuplicateResourceContext", "message": "Resource contexts must have unique resource identities.", "subjects": ["0193a1b2-0000-7000-8000-000000000001"] }
   ]
 }
 ```
