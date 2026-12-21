@@ -68,6 +68,10 @@ public sealed partial class Stage
                     "Qualification destination cannot target the source stage.",
                     RulesErrorCodes.QualificationRulesInvalid);
             }
+
+            QualificationGroupCapacityGuard.Ensure(
+                [.. _groups.Select(group => (group.Id, group.Capacity))],
+                qualificationRules);
         }
 
         Regulation = Regulation.WithQualificationRules(qualificationRules);

@@ -735,7 +735,7 @@ public sealed class RedoDrawTests
         inputs.Entries.Should().Contain(late);
         inputs.Entries.Should().NotContain(removed);
         inputs.PotMembership!.Pots.Should().Equal(
-            GroupDrawPots.Compute([.. inputs.Entries], 2));
+            GroupDrawPots.Compute([.. inputs.Entries], GroupDrawPots.CapacitiesOf(stage)));
     }
 
     private static void AssertBlocked(Action act, string code)

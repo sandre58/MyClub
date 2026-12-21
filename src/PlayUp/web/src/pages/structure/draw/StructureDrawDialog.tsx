@@ -85,6 +85,10 @@ import {
 } from './drawActions';
 import { scheduleStructureRefresh } from '../structureInvalidation';
 import { resolvePlacesN } from '../composition/structurePlaces';
+import {
+  resolveGroupCapacities,
+  sumGroupCapacities,
+} from '../composition/groupCapacities';
 import { functionalProblemPresentation } from '../../../shell/functionalProblemPresentation';
 import { GroupsSchematicView } from '../schematic/GroupsSchematicView';
 import { groupsSchematicFromDrawDraft } from '../schematic/groupsSchematic';
@@ -185,7 +189,6 @@ export function StructureDrawDialog({
   const drawList = draws ?? EMPTY_DRAWS;
   const poolCount = stage.compositionEntryCount ?? 0;
   const placesN = stage.compositionCapacity ?? resolvePlacesN(stage);
-  const placesPerGroup = stage.placesPerGroup ?? stage.numberOfPots ?? null;
 
   const [confirm, setConfirm] = useState<ConfirmKind | null>(null);
   const [confirmDrawId, setConfirmDrawId] = useState<string | null>(null);
@@ -300,14 +303,15 @@ export function StructureDrawDialog({
           t,
         )
       : [];
+  const hubGroupCapacities = resolveGroupCapacities(stage);
   const occupiedGroupPlaces = overviewGroups.reduce(
     (sum, group) => sum + group.entryIds.length,
     0,
   );
-  const groupSeatCapacity =
-    placesPerGroup != null && (stage.groupCount ?? 0) > 0
-      ? placesPerGroup * (stage.groupCount ?? 0)
-      : null;
+  const groupSeatCapacity = drawGroupSeatCapacity(
+    overviewGroups,
+    hubGroupCapacities,
+  );
   const groupsHaveAFreePlace =
     groupSeatCapacity != null &&
     occupiedGroupPlaces > 0 &&
@@ -1034,7 +1038,7 @@ export function StructureDrawDialog({
                 readOnly={false}
                 slots={slots}
                 groups={overviewGroups}
-                placesPerGroup={placesPerGroup}
+                hubGroupCapacities={hubGroupCapacities}
                 bracketPairs={bracketPairs}
               />
             </>
@@ -1151,7 +1155,7 @@ export function StructureDrawDialog({
                               releaseHold={releaseHoldForDraw(draw)}
                               slots={slots}
                               groups={overviewGroups}
-                              placesPerGroup={placesPerGroup}
+                              hubGroupCapacities={hubGroupCapacities}
                               bracketPairs={bracketPairs}
                             />
                           </div>
@@ -1418,7 +1422,7 @@ function CancelledDrawDetail({
   releaseHold,
   slots,
   groups,
-  placesPerGroup,
+  hubGroupCapacities,
   bracketPairs,
 }: {
   draw: StageDraw;
@@ -1428,7 +1432,7 @@ function CancelledDrawDetail({
   releaseHold: 'publishedDraw' | 'attachedMatches' | null;
   slots: StageSlot[];
   groups: StageGroupOverview[];
-  placesPerGroup: number | null;
+  hubGroupCapacities: number[] | null;
   bracketPairs: StageBracketPair[];
 }): ReactElement {
   const { t: tDraw } = useTranslation('draw');
@@ -1453,7 +1457,7 @@ function CancelledDrawDetail({
         omitResultAriaLabel={Boolean(activeDraw)}
         slots={slots}
         groups={groups}
-        placesPerGroup={placesPerGroup}
+        hubGroupCapacities={hubGroupCapacities}
         bracketPairs={bracketPairs}
       />
     </div>
@@ -1518,7 +1522,7 @@ function DrawExecutionView({
   omitResultAriaLabel = false,
   slots,
   groups,
-  placesPerGroup,
+  hubGroupCapacities,
   bracketPairs,
 }: {
   draw: StageDraw;
@@ -1526,7 +1530,7 @@ function DrawExecutionView({
   omitResultAriaLabel?: boolean;
   slots: StageSlot[];
   groups: StageGroupOverview[];
-  placesPerGroup: number | null;
+  hubGroupCapacities: number[] | null;
   bracketPairs: StageBracketPair[];
 }): ReactElement {
   const { t } = useTranslation('draw');
@@ -1542,13 +1546,16 @@ function DrawExecutionView({
     }
     return groupsSchematicFromDrawDraft({
       placements: draw.groupPlacements ?? [],
-      stageGroups: groups.map((group) => ({ id: group.id, name: group.name })),
-      placesPerGroup,
+      stageGroups: drawStageGroups(
+        groups,
+        hubGroupCapacities,
+        draw.groupPlacements,
+      ),
       unknownEntry: tCommon('unknownEntry'),
       unknownGroup: t('unknownGroup'),
       groupLabel: (name) => tStructure('place.group', { name }),
     });
-  }, [draw, groups, placesPerGroup, t, tCommon, tStructure]);
+  }, [draw, groups, hubGroupCapacities, t, tCommon, tStructure]);
 
   const cellLabels: CupDrawCellLabels = {
     unknownEntry: tCommon('unknownEntry'),
@@ -1639,4 +1646,58 @@ function DrawExecutionView({
       </div>
     </div>
   );
+}
+
+function declaredGroupCapacity(
+  group: StageGroupOverview,
+  index: number,
+  hubCapacities: readonly number[] | null,
+): number | undefined {
+  if (group.capacity != null && group.capacity > 0) {
+    return group.capacity;
+  }
+  const hub = hubCapacities?.[index];
+  return hub != null && hub > 0 ? hub : undefined;
+}
+
+function drawGroupSeatCapacity(
+  groups: readonly StageGroupOverview[],
+  hubCapacities: readonly number[] | null,
+): number | null {
+  if (groups.length > 0) {
+    return groups.reduce((sum, group, index) => {
+      const capacity = declaredGroupCapacity(group, index, hubCapacities);
+      return sum + (capacity ?? group.entryIds.length);
+    }, 0);
+  }
+  return sumGroupCapacities(hubCapacities);
+}
+
+function drawStageGroups(
+  groups: readonly StageGroupOverview[],
+  hubCapacities: readonly number[] | null,
+  placements: StageDraw['groupPlacements'],
+): { id: string; name: string; capacity?: number }[] {
+  if (groups.length > 0) {
+    return groups.map((group, index) => ({
+      id: group.id,
+      name: group.name,
+      capacity: declaredGroupCapacity(group, index, hubCapacities),
+    }));
+  }
+  const byId = new Map<string, string>();
+  for (const placement of placements ?? []) {
+    if (!byId.has(placement.groupId)) {
+      byId.set(placement.groupId, placement.groupDisplayName ?? '');
+    }
+  }
+  return [...byId.entries()]
+    .sort((left, right) =>
+      left[1].localeCompare(right[1], undefined, { sensitivity: 'base' }),
+    )
+    .map(([id, name], index) => ({
+      id,
+      name,
+      capacity: hubCapacities?.[index],
+    }));
 }

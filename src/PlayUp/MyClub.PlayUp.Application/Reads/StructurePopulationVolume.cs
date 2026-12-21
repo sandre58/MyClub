@@ -187,7 +187,7 @@ public static class StructurePopulationVolume
         }
 
         var groups = hub.GroupCount;
-        var perGroup = hub.PlacesPerGroup ?? hub.NumberOfPots;
+        var perGroup = hub.NumberOfPots;
         return groups > 0 && perGroup is >= 2 ? groups * perGroup.Value : null;
     }
 

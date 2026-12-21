@@ -741,6 +741,12 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             moved.StatusCode.Should().Be(HttpStatusCode.NoContent, refusal);
         }
 
+        using (var freed = await client.DeleteAsync(EntryUri(seed.StageId, target.Id, seed.Spare)))
+        {
+            var refusal = freed.IsSuccessStatusCode ? string.Empty : await freed.Content.ReadAsStringAsync();
+            freed.StatusCode.Should().Be(HttpStatusCode.NoContent, refusal);
+        }
+
         using (var placed = await client.PutAsync(EntryUri(seed.StageId, target.Id, seed.Pinned[0]), null))
         {
             var refusal = placed.IsSuccessStatusCode ? string.Empty : await placed.Content.ReadAsStringAsync();
@@ -793,24 +799,26 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
     private async Task<Seed> SeedWideGroupsAsync(PlayUpWebApplicationFactory factory)
     {
         var competition = CreateCompetition.Execute($"Wide-{Guid.NewGuid():N}", _clock);
-        var ids = Enumerable.Range(0, 4)
+        var ids = Enumerable.Range(0, 6)
             .Select(index => AddEntry.Execute(competition, $"W{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
             competition,
-            new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
+            new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         await SaveAsync(factory, competition, stage, null);
         var persisted = await ReloadAsync(factory, stage.Id);
         var pots = GroupDrawPots.TryRead(persisted)!;
         var pot1 = pots.Where(row => row.Value == 1).Select(row => row.Key).ToArray();
+        var pot2Spare = pots.First(row => row.Value == 2).Key;
         pot1.Should().HaveCount(2);
         await PlaceAsync(factory, persisted.Id, persisted.Groups[0].Id, pot1[0]);
         await PlaceAsync(factory, persisted.Id, persisted.Groups[1].Id, pot1[1]);
-        return new Seed(competition.Id, persisted.Id, persisted.Groups[0].Id, ids, pot1);
+        await PlaceAsync(factory, persisted.Id, persisted.Groups[1].Id, pot2Spare);
+        return new Seed(competition.Id, persisted.Id, persisted.Groups[0].Id, ids, pot1, pot2Spare);
     }
 
     private static async Task PlaceAsync(
@@ -916,5 +924,6 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         StageId StageId,
         GroupId GroupId,
         EntryId[] Entries,
-        EntryId[] Pinned);
+        EntryId[] Pinned,
+        EntryId Spare = default);
 }

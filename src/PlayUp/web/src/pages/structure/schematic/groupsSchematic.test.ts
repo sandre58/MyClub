@@ -60,7 +60,7 @@ describe('groupsSchematicFromStageSchematic', () => {
 });
 
 describe('groupsSchematicFromDrawDraft', () => {
-  it('pads each group to placesPerGroup with ghost seats', () => {
+  it('pads each group to its declared capacity with ghost seats', () => {
     const groups = groupsSchematicFromDrawDraft({
       placements: [
         {
@@ -76,8 +76,10 @@ describe('groupsSchematicFromDrawDraft', () => {
           displayName: 'Alpha',
         },
       ],
-      stageGroups: [],
-      placesPerGroup: 3,
+      stageGroups: [
+        { id: 'ga', name: 'A', capacity: 3 },
+        { id: 'gb', name: 'B', capacity: 5 },
+      ],
       unknownEntry: 'Inconnue',
       unknownGroup: 'Groupe',
       groupLabel: label,
@@ -87,6 +89,10 @@ describe('groupsSchematicFromDrawDraft', () => {
     expect(groups[0]).toMatchObject({
       capacity: 3,
       entries: [{ id: 'e1', displayName: 'Alpha' }],
+    });
+    expect(groups[1]).toMatchObject({
+      capacity: 5,
+      entries: [{ id: 'e2', displayName: 'Beta' }],
     });
     expect(groups[0]?.entries[0]?.seat).toBeUndefined();
   });
@@ -108,8 +114,7 @@ describe('groupsSchematicFromDrawDraft', () => {
           displayName: 'Beta',
         },
       ],
-      stageGroups: [],
-      placesPerGroup: 2,
+      stageGroups: [{ id: 'ga', name: 'A', capacity: 2 }],
       unknownEntry: 'Inconnue',
       unknownGroup: 'Groupe',
       groupLabel: label,

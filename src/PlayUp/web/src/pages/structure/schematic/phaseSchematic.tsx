@@ -112,7 +112,6 @@ export function PhaseSchematic({
   onGroupPlaceActivate,
   /** Server stage actions. Groups clicks require AssignEntryToGroup / ClearEntryFromGroup. */
   groupActions,
-  placesPerGroup,
   manualPlacementStages,
   swissCurrentRoundPairs: swissCurrentRoundPairsProjection,
 }: {
@@ -124,7 +123,6 @@ export function PhaseSchematic({
   onPlaceActivate?: (place: SchematicCase) => void;
   onGroupPlaceActivate?: (place: SchematicCase) => void;
   groupActions?: readonly string[];
-  placesPerGroup?: number | null;
   manualPlacementStages?: readonly ManualPlacementStage[];
   /**
    * Undefined: keep default Swiss grid (no round, matches loading/error).
@@ -143,7 +141,6 @@ export function PhaseSchematic({
         resolutionIndex={resolutionIndex}
         onActivate={onGroupPlaceActivate}
         groupActions={groupActions}
-        placesPerGroup={placesPerGroup}
       />
     );
   }
@@ -695,14 +692,12 @@ function GroupsSchematic({
   resolutionIndex,
   onActivate,
   groupActions = [],
-  placesPerGroup,
 }: {
   schematic: StageSchematic;
   t: DynamicTranslate;
   resolutionIndex?: StructureResolutionOccupantIndex | null;
   onActivate?: (place: SchematicCase) => void;
   groupActions?: readonly string[];
-  placesPerGroup?: number | null;
 }) {
   const { groups, casesByGroupId } = groupsSchematicFromStageSchematic(
     schematic,
@@ -713,25 +708,17 @@ function GroupsSchematic({
     <GroupsSchematicView
       groups={groups}
       ariaLabel={t('regulation:schematic.groups', { count: groups.length })}
-      seatSummary={
-        placesPerGroup == null
-          ? undefined
-          : (group) => {
-              const cases = casesByGroupId.get(group.id) ?? [];
-              const { occupied, capacity } = groupSeatCounter(
-                group,
-                cases,
-                placesPerGroup,
-              );
-              const excess = cases.some((place) => place.excess);
-              return t(
-                excess
-                  ? 'structure:groupPlacement.counterExcess'
-                  : 'structure:groupPlacement.counter',
-                { occupied, capacity },
-              );
-            }
-      }
+      seatSummary={(group) => {
+        const cases = casesByGroupId.get(group.id) ?? [];
+        const { occupied, capacity } = groupSeatCounter(group, cases);
+        const excess = cases.some((place) => place.excess);
+        return t(
+          excess
+            ? 'structure:groupPlacement.counterExcess'
+            : 'structure:groupPlacement.counter',
+          { occupied, capacity },
+        );
+      }}
       renderSeat={(group, seat) => {
         const place = casesByGroupId.get(group.id)?.[seat];
         if (!place) {

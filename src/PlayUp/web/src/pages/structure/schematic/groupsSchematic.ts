@@ -94,12 +94,11 @@ export function groupsSchematicFromStageSchematic(
 
 /**
  * Draw dialog adapter. Fed by the draft (or applied) group placements plus
- * the phase groups. Empty seats up to `placesPerGroup` render as ghosts.
+ * the phase groups. Empty seats up to each group's capacity render as ghosts.
  */
 export function groupsSchematicFromDrawDraft(input: {
   placements: readonly StageDrawGroupPlacement[];
-  stageGroups: readonly { id: string; name: string }[];
-  placesPerGroup: number | null | undefined;
+  stageGroups: readonly { id: string; name: string; capacity?: number }[];
   unknownEntry: string;
   unknownGroup: string;
   groupLabel: (name: string) => string;
@@ -118,11 +117,6 @@ export function groupsSchematicFromDrawDraft(input: {
     ...rows.map((row) => row.groupId),
   ]);
 
-  const perGroup =
-    input.placesPerGroup != null && input.placesPerGroup > 0
-      ? input.placesPerGroup
-      : null;
-
   return [...ids]
     .map((id) => {
       const row = rowById.get(id);
@@ -138,8 +132,12 @@ export function groupsSchematicFromDrawDraft(input: {
           origin: entry.origin ?? 'Draw',
         }),
       );
+      const declared =
+        stageGroup?.capacity != null && stageGroup.capacity > 0
+          ? stageGroup.capacity
+          : null;
       const capacity =
-        perGroup != null ? Math.max(perGroup, entries.length) : entries.length;
+        declared != null ? Math.max(declared, entries.length) : entries.length;
       return {
         id,
         name: input.groupLabel(rawName),

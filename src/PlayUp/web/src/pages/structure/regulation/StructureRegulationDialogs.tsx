@@ -20,6 +20,10 @@ import type {
   ReplaceStageDrawRulesRequest,
 } from '../../../types';
 import { scheduleStructureRefresh } from '../structureInvalidation';
+import {
+  maxGroupCapacity,
+  resolveGroupCapacities,
+} from '../composition/groupCapacities';
 import { patchDrawRulesActivatedOptimistic } from '../structureQueryCache';
 import {
   MatchRulesDialog,
@@ -63,9 +67,10 @@ export function DrawRulesDialog({
   const isActivate = intent === 'activate';
   const showPots = stage.formatKind === 'Groups';
   const defaultPots =
-    stage.placesPerGroup != null && stage.placesPerGroup >= 2
-      ? stage.placesPerGroup
-      : 2;
+    maxGroupCapacity(resolveGroupCapacities(stage)) ??
+    (stage.numberOfPots != null && stage.numberOfPots >= 2
+      ? stage.numberOfPots
+      : 2);
 
   const [usePots, setUsePots] = useState(false);
   const [numberOfPots, setNumberOfPots] = useState(defaultPots);

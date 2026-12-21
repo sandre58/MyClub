@@ -224,17 +224,21 @@ public sealed class AppliedGroupDrawScopeTests
     public void Redo_blocks_when_fixed_teams_share_a_pot_in_one_group()
     {
         var competition = CreateCompetition.Execute("Pot", _clock);
-        var ids = Enumerable.Range(0, 4)
+        var ids = Enumerable.Range(0, 6)
             .Select(index => AddEntry.Execute(competition, $"P{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        var pot1 = GroupDrawPots.TryRead(stage)!.Where(row => row.Value == 1).Select(row => row.Key).ToArray();
+        var pots = GroupDrawPots.TryRead(stage)!;
+        var pot1 = pots.Where(row => row.Value == 1).Select(row => row.Key).ToArray();
+        var pot2Spare = pots.First(row => row.Value == 2 && !row.Key.Equals(pot1[0]) && !row.Key.Equals(pot1[1])).Key;
         AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, pot1[0], [stage]);
         AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot1[1], [stage]);
+        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot2Spare, [stage]);
         var draw = PublishAndApply(stage, DrawInputsIntent.Default);
         ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, pot1[0]);
+        ClearEntryFromGroup.Execute(stage, competition, stage.Groups[1].Id, pot2Spare);
         AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot1[0], [stage]);
         var redo = () => RedoDraw.Execute(stage, draw.Id, _clock, [stage]);
         redo.Should().Throw<ApplicationFailureException>()
@@ -314,11 +318,11 @@ public sealed class AppliedGroupDrawScopeTests
     private AppliedFixture AppliedWorld()
     {
         var competition = CreateCompetition.Execute("Scope", _clock);
-        var ids = Enumerable.Range(0, 4)
+        var ids = Enumerable.Range(0, 6)
             .Select(index => AddEntry.Execute(competition, $"W{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var pot1 = pots.First(row => row.Value == 1).Key;

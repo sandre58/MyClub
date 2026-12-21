@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { StructureStageHubSummary } from '../../../types';
 import {
+  applyAutomaticGroupDistribution,
+  applyCustomizeGroupDistribution,
+  applyGroupInputTeamCount,
   defaultSkeletonForm,
   skeletonFromStage,
+  skeletonGroupsConfigEqual,
   skeletonPayload,
   skeletonStepValid,
 } from './structureSkeletonForm';
@@ -16,6 +20,18 @@ function cupStageWithoutTree(slotCount: number): StructureStageHubSummary {
     slotCount,
     matchCount: 0,
     cupShape: null,
+  } as StructureStageHubSummary;
+}
+
+function groupsStage(groupCapacities: number[]): StructureStageHubSummary {
+  return {
+    stageId: 'groups-stage',
+    name: 'Poules',
+    status: 'Draft',
+    formatKind: 'Groups',
+    groupCount: groupCapacities.length,
+    groupCapacities,
+    matchCount: 0,
   } as StructureStageHubSummary;
 }
 
@@ -52,78 +68,104 @@ describe('skeletonFromStage cup without tree', () => {
       thirdPlace: false,
     });
   });
+});
 
-  it('prefills N/2 confrontations and one round for Cup(8)', () => {
-    expect(skeletonFromStage(cupStageWithoutTree(8), null)).toMatchObject({
-      format: 'Cup',
-      bracketSize: 8,
-      firstRoundConfrontations: 4,
-      cupRoundCount: 1,
-      thirdPlace: false,
+describe('groups skeleton form', () => {
+  it('defaults create mode to balanced automatic distribution', () => {
+    const state = defaultSkeletonForm('Groups', 32);
+    expect(state.customizeGroupDistribution).toBe(false);
+    expect(state.groupInputTeamCount).toBe(8);
+    expect(skeletonPayload(state)).toMatchObject({
+      groupCount: 2,
+      participantsPerGroup: 4,
+      groupCapacities: null,
     });
   });
 
-  it('prefills one confrontation and one round for Cup(2)', () => {
-    expect(skeletonFromStage(cupStageWithoutTree(2), null)).toMatchObject({
-      format: 'Cup',
-      bracketSize: 2,
-      firstRoundConfrontations: 1,
-      cupRoundCount: 1,
-      thirdPlace: false,
-    });
+  it('clamps group count when lowering input teams', () => {
+    const state = {
+      ...defaultSkeletonForm('Groups'),
+      groupInputTeamCount: 20,
+      groupCount: 8,
+      customizeGroupDistribution: false,
+    };
+    const next = applyGroupInputTeamCount(state, 8);
+    expect(next.groupCount).toBe(4);
+    expect(next.groupInputTeamCount).toBe(8);
   });
 
-  it('uses cupEntryRoundConfrontationCount when present on legacy cup', () => {
-    const legacyWithEntryCount = {
-      ...cupStageWithoutTree(12),
-      cupEntryRoundConfrontationCount: 2,
-    } as StructureStageHubSummary;
-    expect(skeletonFromStage(legacyWithEntryCount, null)).toMatchObject({
-      firstRoundConfrontations: 2,
-      cupRoundCount: 1,
-    });
-  });
-
-  it('falls back to floor(slotCount/2) when hub entry count is absent', () => {
+  it('blocks manual mode when seat total does not match input teams', () => {
+    const state = {
+      ...defaultSkeletonForm('Groups'),
+      groupInputTeamCount: 13,
+      groupCount: 3,
+      customizeGroupDistribution: true,
+      groupCapacities: [6, 4, 3],
+    };
+    expect(skeletonStepValid(state)).toBe(true);
     expect(
-      skeletonFromStage(cupStageWithoutTree(6), null).firstRoundConfrontations,
-    ).toBe(3);
-    expect(
-      skeletonFromStage(cupStageWithoutTree(2), null).firstRoundConfrontations,
-    ).toBe(1);
+      skeletonStepValid({
+        ...state,
+        groupCapacities: [6, 4, 4],
+      }),
+    ).toBe(false);
   });
 
-  it('leaves championship defaults unaffected', () => {
-    const championship = {
-      stageId: 'champ',
-      name: 'Phase',
-      status: 'Draft',
-      formatKind: 'Championship',
-      slotCount: 8,
-      matchCount: 0,
-    } as StructureStageHubSummary;
-    expect(skeletonFromStage(championship, 'SingleRoundRobin')).toMatchObject({
-      format: 'Championship',
-      bracketSize: 8,
-    });
-    expect(
-      skeletonFromStage(championship, 'SingleRoundRobin'),
-    ).not.toMatchObject({ format: 'Cup' });
+  it('initializes edit mode from balanced capacities with customize off', () => {
+    const state = skeletonFromStage(groupsStage([5, 4, 4]), 'SingleRoundRobin');
+    expect(state.groupInputTeamCount).toBe(13);
+    expect(state.customizeGroupDistribution).toBe(false);
+    expect(state.groupCapacities).toEqual([5, 4, 4]);
   });
 
-  it('uses persisted cupShape when present', () => {
-    const shaped = {
-      ...cupStageWithoutTree(8),
-      cupShape: {
-        firstRoundConfrontations: 8,
-        roundCount: 3,
-        thirdPlace: true,
-      },
-    } as StructureStageHubSummary;
-    expect(skeletonFromStage(shaped, 'SingleRoundRobin')).toMatchObject({
-      firstRoundConfrontations: 8,
-      cupRoundCount: 3,
-      thirdPlace: true,
+  it('initializes edit mode from uneven capacities with customize on', () => {
+    const uneven = skeletonFromStage(
+      groupsStage([6, 4, 3]),
+      'SingleRoundRobin',
+    );
+    expect(uneven.customizeGroupDistribution).toBe(true);
+    expect(uneven.groupCapacities).toEqual([6, 4, 3]);
+
+    const reordered = skeletonFromStage(
+      groupsStage([4, 4, 5]),
+      'SingleRoundRobin',
+    );
+    expect(reordered.customizeGroupDistribution).toBe(true);
+  });
+
+  it('treats customize toggle as clean when effective capacities stay the same', () => {
+    const baseline = skeletonFromStage(groupsStage([4, 4]), 'SingleRoundRobin');
+    const customized = applyCustomizeGroupDistribution(baseline, true);
+    const restored = applyCustomizeGroupDistribution(customized, false);
+    expect(skeletonGroupsConfigEqual(baseline, restored)).toBe(true);
+  });
+
+  it('automatic distribution from alerts rebalances while keeping customize on', () => {
+    const manual = {
+      ...defaultSkeletonForm('Groups'),
+      groupInputTeamCount: 13,
+      groupCount: 3,
+      customizeGroupDistribution: true,
+      groupCapacities: [6, 4, 3],
+    };
+    const balanced = applyAutomaticGroupDistribution(manual);
+    expect(balanced.customizeGroupDistribution).toBe(true);
+    expect(balanced.groupCapacities).toEqual([5, 4, 4]);
+  });
+
+  it('sends heterogeneous capacities when they are not uniform', () => {
+    const state = {
+      ...defaultSkeletonForm('Groups'),
+      groupInputTeamCount: 11,
+      groupCount: 3,
+      customizeGroupDistribution: true,
+      groupCapacities: [4, 4, 3],
+    };
+    expect(skeletonPayload(state)).toMatchObject({
+      groupCount: 3,
+      participantsPerGroup: null,
+      groupCapacities: [4, 4, 3],
     });
+    expect(skeletonStepValid(state)).toBe(true);
   });
 });

@@ -1,4 +1,9 @@
 import type { StructureStageHubSummary } from '../../../types';
+import {
+  resolveGroupCapacities,
+  sumGroupCapacities,
+  uniformGroupCapacity,
+} from './groupCapacities';
 
 /**
  * Places N (target cardinality at T) — topology, hero, Entries rail.
@@ -40,8 +45,12 @@ export function resolvePlacesN(stage: StructureStageHubSummary): number | null {
   }
 
   if (kind === 'Groups' || (stage.groupCount ?? 0) > 0) {
+    const fromCapacities = sumGroupCapacities(resolveGroupCapacities(stage));
+    if (fromCapacities != null) {
+      return fromCapacities;
+    }
     const groups = stage.groupCount ?? 0;
-    const perGroup = stage.placesPerGroup ?? stage.numberOfPots;
+    const perGroup = stage.numberOfPots;
     if (groups > 0 && perGroup != null && perGroup >= 2) {
       return groups * perGroup;
     }
@@ -87,8 +96,8 @@ export function resolveCupEntryPlacesFallback(
 }
 
 /**
- * Structural places per group for Groups schematic / topology grid.
- * Never invents 1 when capacity is unknown.
+ * Shared places per group when every group has the same capacity.
+ * Heterogeneous stages return null — never invent a uniform size.
  */
 export function resolvePlacesPerGroup(
   stage: StructureStageHubSummary,
@@ -98,8 +107,13 @@ export function resolvePlacesPerGroup(
     return null;
   }
 
-  if (stage.placesPerGroup != null && stage.placesPerGroup >= 2) {
-    return stage.placesPerGroup;
+  const capacities = resolveGroupCapacities(stage);
+  const uniform = uniformGroupCapacity(capacities);
+  if (uniform != null) {
+    return uniform;
+  }
+  if (capacities != null) {
+    return null;
   }
 
   const places = resolvePlacesN(stage);

@@ -24,25 +24,58 @@ public sealed class GroupDrawPotsTests
     {
         var ids = Enumerable.Range(0, 8).Select(_ => EntryId.New()).ToArray();
 
-        var pots = GroupDrawPots.Compute(ids, 4);
+        var pots = GroupDrawPots.Compute(ids, [4, 4]);
 
         ids.Select(id => pots[id]).Should().Equal(1, 1, 2, 2, 3, 3, 4, 4);
     }
 
     [Fact]
-    public void Compute_rejects_a_count_that_is_not_divisible_with_the_draw_failure()
+    public void Compute_degressive_pots_for_four_four_three()
     {
-        var ids = Enumerable.Range(0, 8).Select(_ => EntryId.New()).ToArray();
+        var ids = Enumerable.Range(0, 11).Select(_ => EntryId.New()).ToArray();
 
-        var act = () => GroupDrawPots.Compute(ids, 3);
+        var pots = GroupDrawPots.Compute(ids, [4, 4, 3]);
 
-        var failure = act.Should().Throw<ApplicationFailureException>().Which;
-        failure.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);
-        failure.Message.Should().Be("Entry pool count (8) must be divisible by NumberOfPots (3).");
+        GroupDrawPots.PotSizes([4, 4, 3]).Should().Equal(3, 3, 3, 2);
+        ids.Select(id => pots[id]).Should().Equal(1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4);
     }
 
     [Fact]
-    public void TryRead_returns_null_without_draw_rules_pot_rules_composition_or_a_divisible_count()
+    public void Compute_degressive_pots_for_four_four_five()
+    {
+        var ids = Enumerable.Range(0, 13).Select(_ => EntryId.New()).ToArray();
+
+        var pots = GroupDrawPots.Compute(ids, [4, 4, 5]);
+
+        GroupDrawPots.PotSizes([4, 4, 5]).Should().Equal(3, 3, 3, 3, 1);
+        ids.Select(id => pots[id]).Should().Equal(1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5);
+    }
+
+    [Fact]
+    public void Compute_uniform_four_four_four_matches_equal_pots()
+    {
+        var ids = Enumerable.Range(0, 12).Select(_ => EntryId.New()).ToArray();
+
+        var pots = GroupDrawPots.Compute(ids, [4, 4, 4]);
+
+        GroupDrawPots.PotSizes([4, 4, 4]).Should().Equal(3, 3, 3, 3);
+        ids.Select(id => pots[id]).Should().Equal(1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4);
+    }
+
+    [Fact]
+    public void Compute_rejects_a_count_that_does_not_match_the_degressive_total()
+    {
+        var ids = Enumerable.Range(0, 8).Select(_ => EntryId.New()).ToArray();
+
+        var act = () => GroupDrawPots.Compute(ids, [4, 4, 3]);
+
+        var failure = act.Should().Throw<ApplicationFailureException>().Which;
+        failure.Code.Should().Be(ApplicationErrorCodes.DrawGenerationFailure);
+        failure.Message.Should().Be("Entry pool count (8) must equal the degressive pot total (11).");
+    }
+
+    [Fact]
+    public void TryRead_returns_null_without_draw_rules_pot_rules_composition_or_a_matching_shape()
     {
         var withoutRules = GroupsStage(8);
         GroupDrawPots.TryRead(withoutRules).Should().BeNull();
@@ -58,29 +91,29 @@ public sealed class GroupDrawPotsTests
             _clock);
         GroupDrawPots.TryRead(empty).Should().BeNull();
 
-        var indivisible = GroupsStage(8);
+        var mismatch = GroupsStage(8);
         ReplaceStageDrawRules.Execute(
-            indivisible,
+            mismatch,
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
-        GroupDrawPots.TryRead(indivisible).Should().BeNull();
+        GroupDrawPots.TryRead(mismatch).Should().BeNull();
     }
 
     [Fact]
     public void CreateDefault_group_pot_membership_matches_the_shared_function()
     {
-        var stage = GroupsStage(8);
+        var stage = GroupsStage(4);
         ReplaceStageDrawRules.Execute(
             stage,
-            new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
+            new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         var ids = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
 
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
 
         inputs.PotMembership.Should().NotBeNull();
-        inputs.PotMembership!.Pots.Should().BeEquivalentTo(GroupDrawPots.Compute(ids, 4));
-        ids.Select(id => inputs.PotMembership.Pots[id]).Should().Equal(1, 1, 2, 2, 3, 3, 4, 4);
+        inputs.PotMembership!.Pots.Should().BeEquivalentTo(GroupDrawPots.Compute(ids, [2, 2]));
+        ids.Select(id => inputs.PotMembership.Pots[id]).Should().Equal(1, 1, 2, 2);
     }
 
     [Fact]

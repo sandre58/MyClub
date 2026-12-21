@@ -11,7 +11,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Flat input contract for <see cref="DrawResolutionGenerator"/> (never the Draw aggregate).
-/// Slot: Required = feasibility. Group: pots + uniform capacity + FixedGroups; Required feasibility only (no soft).
+/// Slot: Required = feasibility. Group: pots + per-group capacities + FixedGroups; Required feasibility only (no soft).
 /// Incomplete maps / structural incoherence → Invalid regardless of enforcement.
 /// </summary>
 public sealed class DrawGenerationRequest
@@ -30,7 +30,9 @@ public sealed class DrawGenerationRequest
         IReadOnlyList<GroupId>? groupTargets = null,
         int? numberOfPots = null,
         PotMembership? potMembership = null,
-        IReadOnlyList<GroupDrawPlacement>? fixedGroups = null)
+        IReadOnlyList<GroupDrawPlacement>? fixedGroups = null,
+        IReadOnlyList<int>? groupCapacities = null,
+        IReadOnlyDictionary<GroupId, int>? reservedGroupSeats = null)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(constraints);
@@ -48,6 +50,8 @@ public sealed class DrawGenerationRequest
         NumberOfPots = numberOfPots;
         PotMembership = potMembership;
         FixedGroups = fixedGroups ?? [];
+        GroupCapacities = groupCapacities;
+        ReservedGroupSeats = reservedGroupSeats;
     }
 
     /// <summary>
@@ -105,4 +109,17 @@ public sealed class DrawGenerationRequest
     /// Gets fixed Group placements (Group kind).
     /// </summary>
     public IReadOnlyList<GroupDrawPlacement> FixedGroups { get; }
+
+    /// <summary>
+    /// Gets declared capacity of each <see cref="GroupTargets"/> entry, aligned by index.
+    /// When omitted, Group generation derives a uniform capacity from the entry pool.
+    /// </summary>
+    public IReadOnlyList<int>? GroupCapacities { get; }
+
+    /// <summary>
+    /// Gets seats reserved by unresolved inbound feeds, keyed by group.
+    /// Missing keys count as zero reserved seats. Pot eligibility and drawable seat checks
+    /// use declared capacity minus reserved seats per group.
+    /// </summary>
+    public IReadOnlyDictionary<GroupId, int>? ReservedGroupSeats { get; }
 }

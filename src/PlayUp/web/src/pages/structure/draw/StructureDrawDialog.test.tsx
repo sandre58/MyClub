@@ -113,6 +113,7 @@ function groupsStage(
     hasStandingRules: true,
     hasDrawRules: true,
     numberOfPots: 4,
+    groupCapacities: [4, 4],
     compositionEntryCount: 8,
     hasQualificationRules: false,
     qualificationPathCount: 0,
@@ -1432,6 +1433,49 @@ describe('StructureDrawDialog', () => {
     const cards = schematic.querySelectorAll('.regulation-schematic__card');
     expect(cards[0]).toHaveTextContent('Groupe A');
     expect(cards[0]).toHaveTextContent('Équipe 1');
+  });
+
+  it('pads heterogeneous [3, 5] groups to each declared capacity', async () => {
+    vi.mocked(fetchStageOverview).mockResolvedValue(
+      overview(
+        [
+          groupDraw({
+            groupPlacements: [
+              {
+                groupId: 'g-a',
+                groupDisplayName: 'A',
+                entryId: 'e1',
+                displayName: 'Équipe 1',
+              },
+              {
+                groupId: 'g-b',
+                groupDisplayName: 'B',
+                entryId: 'e2',
+                displayName: 'Équipe 2',
+              },
+            ],
+          }),
+        ],
+        {
+          groups: [
+            { id: 'g-a', name: 'A', entryIds: ['e1'], capacity: 3 },
+            { id: 'g-b', name: 'B', entryIds: ['e2'], capacity: 5 },
+          ],
+        },
+      ),
+    );
+
+    renderDialog(
+      groupsStage({
+        groupCount: 2,
+        groupCapacities: [3, 5],
+        hasHeterogeneousGroupCapacities: true,
+        compositionCapacity: 8,
+      }),
+    );
+
+    const schematic = await screen.findByLabelText('Résultat');
+    expect(within(schematic).getAllByText('Place libre')).toHaveLength(6);
   });
 
   it('renders Slot placements as dense A vs B from BracketPairs without match numbers', async () => {

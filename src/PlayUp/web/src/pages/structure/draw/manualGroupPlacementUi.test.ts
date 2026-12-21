@@ -277,12 +277,11 @@ describe('listGroupManualTargets', () => {
 });
 
 describe('canBatchAssignToGroup', () => {
-  it('requires AssignEntriesToGroup and placesPerGroup', () => {
+  it('requires AssignEntriesToGroup', () => {
     expect(
-      canBatchAssignToGroup(['AssignEntryToGroup', 'AssignEntriesToGroup'], 4),
+      canBatchAssignToGroup(['AssignEntryToGroup', 'AssignEntriesToGroup']),
     ).toBe(true);
-    expect(canBatchAssignToGroup(['AssignEntryToGroup'], 4)).toBe(false);
-    expect(canBatchAssignToGroup(['AssignEntriesToGroup'], null)).toBe(false);
+    expect(canBatchAssignToGroup(['AssignEntryToGroup'])).toBe(false);
   });
 });
 
@@ -492,7 +491,7 @@ describe('resolveGroupStatusSuffix', () => {
         entry: { entryId: `e${index}`, displayName: `T${index}` },
       }),
     );
-    expect(resolveGroupStatusSuffix(full, 'g-a', 4)).toBe('complete');
+    expect(resolveGroupStatusSuffix(full, 'g-a')).toBe('complete');
 
     const reserved = [
       ...full.slice(0, 3),
@@ -506,7 +505,7 @@ describe('resolveGroupStatusSuffix', () => {
         seatMode: 'Reserved',
       }),
     ];
-    expect(resolveGroupStatusSuffix(reserved, 'g-a', 4)).toBe('reserved');
+    expect(resolveGroupStatusSuffix(reserved, 'g-a')).toBe('reserved');
 
     const matchLocked = [
       ...full.slice(0, 3),
@@ -520,7 +519,7 @@ describe('resolveGroupStatusSuffix', () => {
         seatMode: 'MatchLocked',
       }),
     ];
-    expect(resolveGroupStatusSuffix(matchLocked, 'g-a', 4)).toBe('match');
+    expect(resolveGroupStatusSuffix(matchLocked, 'g-a')).toBe('match');
 
     const drawPending = [
       ...full.slice(0, 3),
@@ -534,7 +533,7 @@ describe('resolveGroupStatusSuffix', () => {
         seatMode: 'DrawPending',
       }),
     ];
-    expect(resolveGroupStatusSuffix(drawPending, 'g-a', 4)).toBe('draw');
+    expect(resolveGroupStatusSuffix(drawPending, 'g-a')).toBe('draw');
   });
 });
 
@@ -679,18 +678,14 @@ describe('listGroupSelectTargets', () => {
         },
       }),
     ];
-    const options = listGroupSelectTargets(
-      cases,
-      4,
-      (name) => `Groupe ${name}`,
-    );
+    const options = listGroupSelectTargets(cases, (name) => `Groupe ${name}`);
     expect(options.map((row) => row.groupId)).toEqual(['g-a', 'g-b']);
     expect(options[0]?.suffix).toBe('complete');
   });
 });
 
 describe('groupSeatCounter', () => {
-  it('counts every projected member against PlacesPerGroup', () => {
+  it('counts every projected member against the declared group capacity', () => {
     const cases = [
       place({
         formPosition: {
@@ -698,6 +693,7 @@ describe('groupSeatCounter', () => {
           groupId: 'g-a',
           groupName: 'A',
           index: 1,
+          capacity: 4,
         },
         entry: { entryId: 'e1', displayName: 'Alpha' },
       }),
@@ -707,6 +703,7 @@ describe('groupSeatCounter', () => {
           groupId: 'g-a',
           groupName: 'A',
           index: 2,
+          capacity: 4,
         },
         entry: { entryId: 'e2', displayName: 'Bravo' },
       }),
@@ -716,23 +713,34 @@ describe('groupSeatCounter', () => {
           groupId: 'g-a',
           groupName: 'A',
           index: 3,
+          capacity: 4,
         },
         entry: { entryId: 'e3', displayName: 'Charlie' },
       }),
-    ];
-    expect(groupSeatCounter({ id: 'g-a' }, cases, 4)).toEqual({
-      occupied: 3,
-      capacity: 4,
-    });
-
-    const excess = [
-      ...cases,
       place({
         formPosition: {
           kind: 'GroupPlace',
           groupId: 'g-a',
           groupName: 'A',
           index: 4,
+          capacity: 4,
+        },
+      }),
+    ];
+    expect(groupSeatCounter({ id: 'g-a' }, cases)).toEqual({
+      occupied: 3,
+      capacity: 4,
+    });
+
+    const excess = [
+      ...cases.slice(0, 3),
+      place({
+        formPosition: {
+          kind: 'GroupPlace',
+          groupId: 'g-a',
+          groupName: 'A',
+          index: 4,
+          capacity: 4,
         },
         entry: { entryId: 'e4', displayName: 'Delta' },
       }),
@@ -742,15 +750,51 @@ describe('groupSeatCounter', () => {
           groupId: 'g-a',
           groupName: 'A',
           index: 5,
+          capacity: 4,
         },
         entry: { entryId: 'e5', displayName: 'Echo' },
         excess: true,
         outsideComposition: true,
       }),
     ];
-    expect(groupSeatCounter({ id: 'g-a' }, excess, 4)).toEqual({
+    expect(groupSeatCounter({ id: 'g-a' }, excess)).toEqual({
       occupied: 5,
       capacity: 4,
+    });
+  });
+
+  it('uses each group capacity on a heterogeneous [3, 5] phase', () => {
+    const cases = [
+      ...[1, 2, 3].map((index) =>
+        place({
+          formPosition: {
+            kind: 'GroupPlace',
+            groupId: 'g-a',
+            groupName: 'A',
+            index,
+            capacity: 3,
+          },
+        }),
+      ),
+      ...[1, 2, 3, 4, 5].map((index) =>
+        place({
+          formPosition: {
+            kind: 'GroupPlace',
+            groupId: 'g-b',
+            groupName: 'B',
+            index,
+            capacity: 5,
+          },
+        }),
+      ),
+    ];
+    expect(groupSeatCounter({ id: 'g-a' }, cases)).toEqual({
+      occupied: 0,
+      capacity: 3,
+    });
+    expect(groupSeatCounter({ id: 'g-b' }, cases)).toEqual({
+      occupied: 0,
+      capacity: 5,
     });
   });
 });

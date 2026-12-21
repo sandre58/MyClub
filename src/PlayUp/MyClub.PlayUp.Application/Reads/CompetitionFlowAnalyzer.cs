@@ -258,7 +258,7 @@ public static class CompetitionFlowAnalyzer
                     continue;
                 }
 
-                var highestRank = HighestSelectedRank(path.Selection);
+                var highestRank = QualificationGroupCapacityGuard.HighestSelectedRank(path.Selection);
                 if (highestRank > group.Capacity)
                 {
                     return true;
@@ -273,9 +273,10 @@ public static class CompetitionFlowAnalyzer
             if (path.Source.Scope == RankingScope.AcrossGroups
                 && path.Source.AcrossGroupsPosition is { } position)
             {
-                var requiredCount = StructurePopulationVolume.QualificationPathVolume(path);
+                var maxCapacity = stage.Groups.Max(group => group.Capacity);
+                var requiredCount = QualificationGroupCapacityGuard.HighestSelectedRank(path.Selection);
                 var eligibleGroups = stage.Groups.Count(group => group.Capacity >= position);
-                if (eligibleGroups < requiredCount)
+                if (position > maxCapacity || eligibleGroups < requiredCount)
                 {
                     return true;
                 }
@@ -292,14 +293,6 @@ public static class CompetitionFlowAnalyzer
 
         return false;
     }
-
-    private static int HighestSelectedRank(QualificationSelection selection) =>
-        selection.Mode switch
-        {
-            SelectionMode.Range => selection.EndValue ?? selection.Value,
-            SelectionMode.Top or SelectionMode.Bottom => selection.Value,
-            _ => selection.Value
-        };
 
     /// <summary>
     /// Non-blocking warning when two ranks from the same group land on one Swiss pair.

@@ -36,7 +36,7 @@ function stage(
     progressionPathCount: 0,
     hasTieFormat: false,
     formatKind: 'Groups',
-    placesPerGroup: 4,
+    groupCapacities: [4, 4, 4, 4],
     compositionCapacity: 8,
     affectationEntryCount: 0,
     ...partial,
@@ -318,7 +318,6 @@ describe('structureReadinessSummary', () => {
       affectationEntryCount: 8,
       hasStandingRules: false,
       groupCount: 0,
-      placesPerGroup: undefined,
     });
     const cupData = view([cup]);
     expect(stageAmbientKinds(cupData, cupData.stages[0]!)).toEqual([]);

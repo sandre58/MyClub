@@ -279,8 +279,13 @@ export interface StructureStageHubSummary {
   compositionEntryPots?: { entryId: string; pot: number }[] | null;
   /** Target Places N at T (≠ composition set k). Null = E4 indeterminable. */
   compositionCapacity?: number | null;
-  /** Groups form fact: places per group (SoT for Places N); independent of Draw. */
-  placesPerGroup?: number | null;
+  /** Per-group declared capacities in group order. */
+  groupCapacities?: number[] | null;
+  /**
+   * True when group capacities differ. AcrossGroups then compares teams from groups
+   * that did not play the same number of matches.
+   */
+  hasHeterogeneousGroupCapacities?: boolean;
   /** Display names for runtime composition (Draw / Live). */
   compositionPreviewNames?: string[] | null;
   /** Runtime composition entries that are no longer Active (list chrome). */
@@ -599,6 +604,7 @@ export type AddCompetitionStageRequest = {
   name: string;
   groupCount?: number | null;
   participantsPerGroup?: number | null;
+  groupCapacities?: number[] | null;
   bracketSize?: number | null;
   firstRoundConfrontations?: number | null;
   roundCount?: number | null;
@@ -641,6 +647,7 @@ export type RebuildStageStructureRequest = {
   stageName?: string | null;
   groupCount?: number | null;
   participantsPerGroup?: number | null;
+  groupCapacities?: number[] | null;
   bracketSize?: number | null;
   firstRoundConfrontations?: number | null;
   roundCount?: number | null;
@@ -761,7 +768,7 @@ export interface StructureMaterialize {
   undeterminedCanonicalEntryPairCount?: number;
   /** Groups: entries assigned across pools; omitted or zero when not applicable. */
   groupsPlacementFilledCount?: number;
-  /** Groups: groupCount × placesPerGroup; omitted or zero when not applicable. */
+  /** Groups: sum of group capacities; omitted or zero when not applicable. */
   groupsPlacementCapacityCount?: number;
   /** Groups: confrontations if every pool were filled; omitted or zero when not applicable. */
   prospectiveConfrontationCount?: number;
@@ -911,6 +918,7 @@ export type ConfigureStructureRequest = {
   stageName?: string | null;
   groupCount?: number | null;
   participantsPerGroup?: number | null;
+  groupCapacities?: number[] | null;
   bracketSize?: number | null;
   firstRoundConfrontations?: number | null;
   roundCount?: number | null;

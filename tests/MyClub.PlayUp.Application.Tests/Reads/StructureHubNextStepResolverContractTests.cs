@@ -421,8 +421,8 @@ public sealed class StructureHubNextStepResolverContractTests
         PublishResolvedGroupDraw(stageA);
 
         var stageB = Stage.Create(competition.Id, new StageName("Groups B"), SampleRegulations.Standard(), _clock);
-        stageB.AddGroup("G1", _clock);
-        stageB.AddGroup("G2", _clock);
+        stageB.AddGroup("G1", 2, _clock);
+        stageB.AddGroup("G2", 2, _clock);
         stageB.AddMatchday(1, _clock);
         competition.AddStage(stageB.Id, _clock);
         ReplaceStageDrawRules.Execute(

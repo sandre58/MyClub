@@ -232,12 +232,12 @@ public static class StageErrorCodes
     public const string DrawGenerationInvalid = "Stage.DrawGenerationInvalid";
 
     /// <summary>
-    /// Gets the code when Group generation is refused because NumberOfPots is not the group capacity.
+    /// Gets the code when Group generation is refused because NumberOfPots is not the largest group capacity.
     /// </summary>
     public const string DrawPotCountNotEqualCapacity = "Stage.DrawPotCountNotEqualCapacity";
 
     /// <summary>
-    /// Gets the code when a pot does not contain one entry per group target.
+    /// Gets the code when a pot does not contain one entry per eligible group.
     /// </summary>
     public const string DrawPotSizeMismatch = "Stage.DrawPotSizeMismatch";
 

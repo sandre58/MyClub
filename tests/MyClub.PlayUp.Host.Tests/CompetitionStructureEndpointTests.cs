@@ -91,7 +91,7 @@ public sealed class CompetitionStructureEndpointTests(HostPostgresFixture fixtur
         groups!.Structure.Structure.GroupCount.Should().Be(2);
         groups.Structure.Structure.NumberOfPots.Should().BeNull();
         groups.Structure.Stages.Should().ContainSingle()
-            .Which.PlacesPerGroup.Should().Be(2);
+            .Which.GroupCapacities.Should().Equal(2, 2);
         groups.Structure.Readiness.ReadyForDraw.Should().BeFalse();
 
         var cupCompetitionId = await CreateCompetitionAsync(client, "Cup");

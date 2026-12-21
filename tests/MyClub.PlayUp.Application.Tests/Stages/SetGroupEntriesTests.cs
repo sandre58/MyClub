@@ -330,7 +330,7 @@ public sealed class SetGroupEntriesTests
     {
         var competition = CreateCompetition.Execute($"Set-res-{places}-{feeds}", _clock);
         var ids = Entries(competition, entryCount);
-        var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
+        var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 3), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, places), _clock);
         destination.ReplaceAffectationAuthoring(ids, _clock);
         var paths = new List<QualificationPath>();

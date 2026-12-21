@@ -15,9 +15,16 @@ function seat(
   groupName: string,
   index: number,
   partial: Partial<SchematicCase> = {},
+  capacity = 4,
 ): SchematicCase {
   return {
-    formPosition: { kind: 'GroupPlace', groupId, groupName, index },
+    formPosition: {
+      kind: 'GroupPlace',
+      groupId,
+      groupName,
+      index,
+      capacity,
+    },
     entry: null,
     assignment: null,
     seatMode: 'Editable',
@@ -74,7 +81,6 @@ describe('Groups schematic placement', () => {
           }),
           seat('g-b', 'B', 1),
         ])}
-        placesPerGroup={4}
         groupActions={actions}
         onGroupPlaceActivate={onGroupPlaceActivate}
         onPlaceActivate={onPlaceActivate}
@@ -133,7 +139,6 @@ describe('Groups schematic placement', () => {
             canClear: false,
           }),
         ])}
-        placesPerGroup={4}
         groupActions={actions}
         onGroupPlaceActivate={vi.fn()}
       />,
@@ -179,7 +184,6 @@ describe('Groups schematic placement', () => {
     render(
       <PhaseSchematic
         schematic={schematic([seat('g-b', 'B', 1)])}
-        placesPerGroup={4}
         groupActions={actions}
         onGroupPlaceActivate={vi.fn()}
       />,
@@ -207,7 +211,6 @@ describe('Groups schematic placement', () => {
             entry: { entryId: 'e1', displayName: 'Alpha' },
           }),
         ])}
-        placesPerGroup={4}
         groupActions={actions}
         onGroupPlaceActivate={vi.fn()}
       />,
@@ -228,7 +231,6 @@ describe('Groups schematic placement', () => {
         schematic={schematic([
           seat('g-a', 'A', 1, { seatMode: 'Editable', canClear: true }),
         ])}
-        placesPerGroup={4}
         groupActions={[]}
         onGroupPlaceActivate={vi.fn()}
       />,
@@ -236,6 +238,23 @@ describe('Groups schematic placement', () => {
     expect(
       screen.queryByRole('button', { name: /Cliquer pour/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it('renders per-group seat counts on a heterogeneous [3, 5] phase', () => {
+    const cases: SchematicCase[] = [
+      ...[1, 2, 3].map((index) => seat('g-a', 'A', index, {}, 3)),
+      ...[1, 2, 3, 4, 5].map((index) => seat('g-b', 'B', index, {}, 5)),
+    ];
+    render(
+      <PhaseSchematic
+        schematic={schematic(cases)}
+        groupActions={actions}
+        onGroupPlaceActivate={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('0/3')).toBeInTheDocument();
+    expect(screen.getByText('0/5')).toBeInTheDocument();
+    expect(screen.queryByText(/En trop/)).not.toBeInTheDocument();
   });
 
   it('keeps an empty Cup place clickable', async () => {

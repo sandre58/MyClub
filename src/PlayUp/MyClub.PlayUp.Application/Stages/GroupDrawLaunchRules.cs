@@ -15,12 +15,11 @@ namespace MyClub.PlayUp.Application.Stages;
 /// <remarks>
 /// <see cref="DrawInputsIntent.Default"/> fixes every current occupant. The first failing check wins:
 /// inbound seats, occupant outside the composition, two fixed entries of the same pot in one group,
-/// occupants above draw capacity, missing pots, then a shape the generator cannot draw.
+/// occupants above that group's capacity, missing pots, then a shape the generator cannot draw.
 /// An empty grid is allowed when pots and shape are valid. A full grid is not a refusal of this rule.
 /// <c>entriesBeingReleased</c> are treated as vacant, so a redo can test the grid it is about to free.
-/// Inbound seats must leave the same drawable count in every group, equal to <c>NumberOfPots</c> and to
-/// entries ÷ groups. When <c>NumberOfPots</c> equals the uniform group capacity, any unresolved feed refuses.
-/// Heterogeneous group capacities are refused until draw pots become degressive.
+/// Each group's drawable seats equal <c>group.Capacity</c> minus unresolved inbound feeds.
+/// A group may receive pots <c>1..group.Capacity</c>. When any inbound feed is unresolved, the draw refuses.
 /// </remarks>
 public static class GroupDrawLaunchRules
 {
@@ -43,15 +42,6 @@ public static class GroupDrawLaunchRules
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         var compositionSet = composition.ToHashSet();
         var numberOfPots = stage.Regulation.DrawRules?.PotRules?.NumberOfPots;
-        if (groups.Count > 0 && stage.UniformGroupCapacity is null)
-        {
-            return GroupDrawLaunchDecision.Deny(
-                ApplicationErrorCodes.DrawGroupShapeInvalid,
-                "The group shape cannot be drawn. Align the number of teams, groups, and pots before drawing.",
-                ["shape"]);
-        }
-
-        var placesPerGroup = stage.UniformGroupCapacity;
         var pendingByGroup = CountPending(stage, competitionStages, groups);
         var occupantsByGroup = groups.ToDictionary(
             group => group.Id, IReadOnlyList<EntryId> (group) =>
@@ -60,7 +50,7 @@ public static class GroupDrawLaunchRules
                     .Where(entryId => entriesBeingReleased?.Contains(entryId) != true)
             ]);
 
-        if (TryRefuseInbound(groups, placesPerGroup, numberOfPots, composition.Length, pendingByGroup) is { } inbound)
+        if (TryRefuseInbound(groups, pendingByGroup) is { } inbound)
         {
             return inbound;
         }
@@ -70,18 +60,14 @@ public static class GroupDrawLaunchRules
             return outside;
         }
 
-        var pots = TryComputePots(composition, numberOfPots);
-        var capacity = groups.Count > 0 && composition.Length % groups.Count == 0
-            ? composition.Length / groups.Count
-            : (int?)null;
+        var pots = TryComputePots(composition, groups, numberOfPots);
 
         if (pots is not null && TryRefusePotConflict(groups, occupantsByGroup, pots) is { } conflict)
         {
             return conflict;
         }
 
-        if (capacity is { } drawCapacity
-            && TryRefuseCapacity(groups, occupantsByGroup, drawCapacity) is { } overCapacity)
+        if (TryRefuseCapacity(groups, occupantsByGroup, pendingByGroup) is { } overCapacity)
         {
             return overCapacity;
         }
@@ -96,9 +82,7 @@ public static class GroupDrawLaunchRules
 
         if (pots is null
             || groups.Count < 1
-            || capacity is null
-            || numberOfPots != capacity
-            || !PotsMatchGroupCount(pots, numberOfPots.Value, groups.Count))
+            || !ShapeIsDrawable(groups, composition.Length, numberOfPots.Value, pots))
         {
             return GroupDrawLaunchDecision.Deny(
                 ApplicationErrorCodes.DrawGroupShapeInvalid,
@@ -150,9 +134,6 @@ public static class GroupDrawLaunchRules
 
     private static GroupDrawLaunchDecision? TryRefuseInbound(
         IReadOnlyList<Group> groups,
-        int? placesPerGroup,
-        int? numberOfPots,
-        int compositionCount,
         IReadOnlyDictionary<GroupId, int> pendingByGroup)
     {
         if (groups.Count == 0 || !pendingByGroup.Values.Any(count => count > 0))
@@ -160,19 +141,7 @@ public static class GroupDrawLaunchRules
             return null;
         }
 
-        if (placesPerGroup is not { } places)
-        {
-            return RefuseInbound(groups, pendingByGroup);
-        }
-
-        var drawable = groups.Select(group => places - pendingByGroup[group.Id]).ToArray();
-        var uniform = drawable.Distinct().Count() == 1;
-        var capacity = compositionCount % groups.Count == 0 ? compositionCount / groups.Count : (int?)null;
-        var holds = uniform
-            && numberOfPots is { } pots
-            && drawable[0] == pots
-            && capacity == pots;
-        return holds ? null : RefuseInbound(groups, pendingByGroup);
+        return RefuseInbound(groups, pendingByGroup);
     }
 
     private static GroupDrawLaunchDecision RefuseInbound(
@@ -223,6 +192,14 @@ public static class GroupDrawLaunchRules
                     continue;
                 }
 
+                if (pot > group.Capacity)
+                {
+                    return GroupDrawLaunchDecision.Deny(
+                        ApplicationErrorCodes.DrawFixedExceedsCapacity,
+                        "A group holds more teams than the draw can place. Remove teams before drawing.",
+                        [$"group:{group.Id.Value:D}:pot:{pot}:capacity:{group.Capacity}"]);
+                }
+
                 if (!seen.TryAdd(pot, entryId))
                 {
                     return GroupDrawLaunchDecision.Deny(
@@ -239,31 +216,63 @@ public static class GroupDrawLaunchRules
     private static GroupDrawLaunchDecision? TryRefuseCapacity(
         IReadOnlyList<Group> groups,
         Dictionary<GroupId, IReadOnlyList<EntryId>> occupantsByGroup,
-        int capacity) =>
-        (from @group in groups let count = occupantsByGroup[@group.Id].Count where count > capacity select GroupDrawLaunchDecision.Deny(ApplicationErrorCodes.DrawFixedExceedsCapacity, "A group holds more teams than the draw can place. Remove teams before drawing.", [$"group:{@group.Id.Value:D}:occupants:{count}:capacity:{capacity}"])).FirstOrDefault();
+        Dictionary<GroupId, int> pendingByGroup)
+    {
+        // TryRefuseInbound runs first, so reserved is zero on the normal launch path.
+        foreach (var group in groups)
+        {
+            var occupants = occupantsByGroup[group.Id].Count;
+            var reserved = pendingByGroup[group.Id];
+            if (occupants + reserved > group.Capacity)
+            {
+                return GroupDrawLaunchDecision.Deny(
+                    ApplicationErrorCodes.DrawFixedExceedsCapacity,
+                    "A group holds more teams than the draw can place. Remove teams before drawing.",
+                    [$"group:{group.Id.Value:D}:occupants:{occupants}:capacity:{group.Capacity}"]);
+            }
+        }
+
+        return null;
+    }
 
     private static IReadOnlyDictionary<EntryId, int>? TryComputePots(
         EntryId[] composition,
+        IReadOnlyList<Group> groups,
         int? numberOfPots)
     {
-        if (numberOfPots is not { } pots || composition.Length == 0 || composition.Length % pots != 0)
+        if (numberOfPots is not { } pots
+            || composition.Length == 0
+            || groups.Count == 0)
         {
             return null;
         }
 
-        return GroupDrawPots.Compute(composition, pots);
+        var capacities = groups.Select(group => group.Capacity).ToArray();
+        if (pots != capacities.Max() || composition.Length != capacities.Sum())
+        {
+            return null;
+        }
+
+        return GroupDrawPots.Compute(composition, capacities);
     }
 
-    private static bool PotsMatchGroupCount(
-        IReadOnlyDictionary<EntryId, int> pots,
+    private static bool ShapeIsDrawable(
+        IReadOnlyList<Group> groups,
+        int compositionCount,
         int numberOfPots,
-        int groupCount)
+        IReadOnlyDictionary<EntryId, int> pots)
     {
+        var capacities = groups.Select(group => group.Capacity).ToArray();
+        if (compositionCount != capacities.Sum() || numberOfPots != capacities.Max())
+        {
+            return false;
+        }
+
+        var expected = GroupDrawPots.PotSizes(capacities);
         for (var pot = 1; pot <= numberOfPots; pot++)
         {
             var size = pots.Values.Count(value => value == pot);
-
-            if (size != groupCount)
+            if (size != expected[pot - 1])
             {
                 return false;
             }
