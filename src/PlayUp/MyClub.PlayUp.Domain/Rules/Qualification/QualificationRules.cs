@@ -65,18 +65,33 @@ public sealed record QualificationRules
         ArgumentNullException.ThrowIfNull(intents);
         ArgumentNullException.ThrowIfNull(paths);
 
-        return intents.Count == 0
-            ? new QualificationRules(paths)
-            : paths.Count == 0
-                ? throw new DomainException("Persisted qualification intents require a path projection.",
-                    RulesErrorCodes.QualificationRulesInvalid)
-                : intents.Select(i => i.Order).Distinct().Count() != intents.Count
-                    ? throw new DomainException("Qualification intent orders must be unique.",
-                        RulesErrorCodes.QualificationRulesInvalid)
-                    : paths.Select(p => p.Order).Distinct().Count() != paths.Count
-                        ? throw new DomainException("Qualification path orders must be unique.",
-                            RulesErrorCodes.QualificationRulesInvalid)
-                        : new QualificationRules(intents, paths);
+        if (intents.Count == 0)
+        {
+            return new QualificationRules(paths);
+        }
+
+        if (paths.Count == 0)
+        {
+            throw new DomainException(
+                "Persisted qualification intents require a path projection.",
+                RulesErrorCodes.QualificationRulesInvalid);
+        }
+
+        if (intents.Select(i => i.Order).Distinct().Count() != intents.Count)
+        {
+            throw new DomainException(
+                "Qualification intent orders must be unique.",
+                RulesErrorCodes.QualificationRulesInvalid);
+        }
+
+        if (paths.Select(p => p.Order).Distinct().Count() != paths.Count)
+        {
+            throw new DomainException(
+                "Qualification path orders must be unique.",
+                RulesErrorCodes.QualificationRulesInvalid);
+        }
+
+        return new QualificationRules(intents, paths);
     }
 
     /// <summary>
