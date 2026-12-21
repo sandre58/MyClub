@@ -43,7 +43,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                     fixture.ConnectionString,
                     seed.CompetitionId,
                     () => PostAddSlotAsync(client, seed.StageId, ExtraSlotKey),
-                    () => client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), content: null));
+                    () => client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null));
 
             using (addResponse)
             using (applyResponse)
@@ -76,7 +76,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                 await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
                     fixture.ConnectionString,
                     seed.CompetitionId,
-                    () => client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), content: null),
+                    () => client.PostAsync(ApplyUri(seed.StageId, seed.DrawId), null),
                     () => PostAddSlotAsync(client, seed.StageId, ExtraSlotKey));
 
             using (applyResponse)
@@ -111,7 +111,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                     fixture.ConnectionString,
                     seed.CompetitionId,
                     () => PostAddSlotAsync(client, seed.StageId, ExtraSlotKey),
-                    () => PutRebuildCupAsync(client, seed.StageId, bracketSize: 4));
+                    () => PutRebuildCupAsync(client, seed.StageId, 4));
 
             using (addResponse)
             using (rebuildResponse)
@@ -145,7 +145,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                 await CompetitionOrderedWriterConcurrencySupport.RunOrderedCompetitionWritersAsync(
                     fixture.ConnectionString,
                     seed.CompetitionId,
-                    () => PutRebuildCupAsync(client, seed.StageId, bracketSize: 4),
+                    () => PutRebuildCupAsync(client, seed.StageId, 4),
                     () => PostAddSlotAsync(client, seed.StageId, ExtraSlotKey));
 
             using (rebuildResponse)
@@ -169,7 +169,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
     private static Task<HttpResponseMessage> PutRebuildCupAsync(HttpClient client, StageId stageId, int bracketSize) =>
         client.PutAsJsonAsync(
             $"/stages/{stageId.Value}/structure",
-            new RebuildStageStructureRequest(Format: "Cup", BracketSize: bracketSize));
+            new RebuildStageStructureRequest("Cup", BracketSize: bracketSize));
 
     private static Uri ApplyUri(StageId stageId, DrawId drawId) =>
         new($"/stages/{stageId.Value}/draws/{drawId.Value}/apply", UriKind.Relative);
@@ -181,7 +181,8 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
-        var competition = Competition.Create(new CompetitionName("Apply Draw Cup"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Apply Draw Cup"), SampleRegulations.Standard(), _clock);
         competitions.Add(competition);
 
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);

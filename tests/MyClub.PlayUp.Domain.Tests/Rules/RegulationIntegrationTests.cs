@@ -97,7 +97,10 @@ public sealed class RegulationIntegrationTests
         // Act
         var stage = Stage.Create(competition.Id, new StageName("Poules"), stageRegulation, _clock);
         competition.ReplaceRegulation(
-            new Regulation(new EntryRules(8, 32), competition.Regulation.MatchRules, competition.Regulation.StandingRules),
+            new Regulation(
+                new EntryRules(8, 32),
+                competition.Regulation.MatchRules,
+                competition.Regulation.StandingRules),
             _clock);
         stage.ReplaceDrawRules(new DrawRules(DrawMode.Random, new SeedingRules(2)), _clock);
 
@@ -121,7 +124,7 @@ public sealed class RegulationIntegrationTests
             new StageName("Cup"),
             new StageRegulation(
                 SampleRegulations.Standard().MatchRules,
-                standingRules: null,
+                null,
                 defaultTie),
             _clock);
 
@@ -143,7 +146,7 @@ public sealed class RegulationIntegrationTests
         // Arrange — Cup (non-classifying): structure locked; standing absent / not replaceable
         var cup = CreateRunningCupStage();
         var replaceRegulation = () => cup.ReplaceRegulation(
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), false),
             _clock);
         var replaceDraw = () => cup.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
         var replaceQual = () => cup.ReplaceQualificationRules(null, _clock);
@@ -158,13 +161,14 @@ public sealed class RegulationIntegrationTests
         replaceQual.Should().Throw<DomainException>();
         replaceDefaultTie.Should().Throw<DomainException>();
         replaceRoundTie.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
-        replaceStandingOnCup.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StandingRulesInvariant);
+        replaceStandingOnCup.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(StageErrorCodes.StandingRulesInvariant);
 
         // Arrange — Championship (classifying): standing remains mutable after Start
         var league = Stage.Create(
             CompetitionId.New(),
             new StageName("League"),
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard()),
             _clock);
         league.AddMatchday(1, _clock);
         league.Prepare(_clock);
@@ -188,7 +192,7 @@ public sealed class RegulationIntegrationTests
             new StageName("Cup"),
             new StageRegulation(
                 SampleRegulations.Standard().MatchRules,
-                standingRules: null,
+                null,
                 new TieFormat(2, true)),
             _clock);
         var round = stage.AddRound("QF", _clock);
@@ -209,7 +213,7 @@ public sealed class RegulationIntegrationTests
             new StageName("Cup"),
             new StageRegulation(
                 SampleRegulations.Standard().MatchRules,
-                standingRules: null,
+                null,
                 new TieFormat(2, true),
                 new DrawRules(DrawMode.Random)),
             _clock);

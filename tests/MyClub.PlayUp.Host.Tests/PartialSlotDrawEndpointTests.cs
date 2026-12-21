@@ -5,9 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
@@ -54,7 +52,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
 
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
         redo.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(redo)).Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
+        (await HostProblemDetails.ReadCodeAsync(redo)).Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
         (await ReloadAsync(factory, seed.StageId)).FindSlot("S1")!.EntryId.Should().Be(seed.Entries[0]);
 
         using var apply = await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), content: null);
@@ -79,7 +77,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
             new ConfigureDrawInputsRequest("Partial"));
 
         inputs.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(inputs)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
+        (await HostProblemDetails.ReadCodeAsync(inputs)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
         var stage = await ReloadAsync(factory, seed.StageId);
         stage.Slots.Select(slot => slot.EntryId).Should().Equal(seed.Entries[0], seed.Entries[1]);
     }
@@ -95,7 +93,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
             InputsUri(shortPool.StageId, shortDraw),
             new ConfigureDrawInputsRequest("Partial"));
         notEnough.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(notEnough)).Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
+        (await HostProblemDetails.ReadCodeAsync(notEnough)).Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
 
         var extra = await SeedCupAsync(factory, slots: 2, teams: 3, occupyFirst: 1);
         var extraDraw = await CreatePartialDrawAsync(client, extra.StageId);
@@ -103,7 +101,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
             InputsUri(extra.StageId, extraDraw),
             new ConfigureDrawInputsRequest("Partial"));
         tooMany.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
+        (await HostProblemDetails.ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
         (await ReloadAsync(factory, extra.StageId)).FindSlot("S2")!.EntryId.Should().BeNull();
     }
 
@@ -161,22 +159,6 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
             .GetByIdForUpdateAsync(stageId);
         return stage!;
     }
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        return problem is null ? null : GetCode(problem);
-    }
-
-    private static string? GetCode(ProblemDetails problem) =>
-        !problem.Extensions.TryGetValue("code", out var raw) || raw is null
-            ? null
-            : raw switch
-            {
-                string text => text,
-                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-                _ => raw.ToString()
-            };
 
     private static string InputsUri(StageId stageId, DrawId drawId) =>
         $"/stages/{stageId.Value}/draws/{drawId.Value}/inputs";

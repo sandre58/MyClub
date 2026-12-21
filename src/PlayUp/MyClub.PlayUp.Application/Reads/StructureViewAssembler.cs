@@ -20,12 +20,6 @@ namespace MyClub.PlayUp.Application.Reads;
 /// </summary>
 public static class StructureViewAssembler
 {
-    /// <summary>
-    /// Display-name order for entries and declared members (Teams: display name).
-    /// </summary>
-    private static readonly StringComparer DisplayNameComparer =
-        StringComparer.Create(CultureInfo.CurrentCulture, ignoreCase: true);
-
     /// <summary>Blocker: fewer Active entries than EntryRules.MinimumTeams.</summary>
     public const string BlockerInsufficientParticipants = "InsufficientParticipants";
 
@@ -213,6 +207,12 @@ public static class StructureViewAssembler
     public const string IssueAuthoredAwardUnreachable = CompetitionFlowAnalyzer.AuthoredAwardUnreachable;
 
     /// <summary>
+    /// Display-name order for entries and declared members (Teams: display name).
+    /// </summary>
+    private static readonly StringComparer DisplayNameComparer =
+        StringComparer.Create(CultureInfo.CurrentCulture, true);
+
+    /// <summary>
     /// Builds the Structure view.
     /// </summary>
     /// <param name="competition">Loaded competition.</param>
@@ -270,7 +270,7 @@ public static class StructureViewAssembler
             actions,
             readiness,
             stageHubs,
-            HubNextStep: null,
+            null,
             competition.ShortName?.Value,
             competition.LogoMediaId?.Value,
             competition.ScheduledStart,
@@ -322,10 +322,10 @@ public static class StructureViewAssembler
 
         var byId = stages.ToDictionary(stage => stage.Id);
         var resolutionByStage = precomputedResolution
-            ?? ResolutionFreshnessDetector.Evaluate(
-                competition,
-                stages,
-                matchSummariesByStage);
+                                ?? ResolutionFreshnessDetector.Evaluate(
+                                    competition,
+                                    stages,
+                                    matchSummariesByStage);
         var ordered = new List<StructureStageHubSummaryDto>(competition.StageIds.Count);
         foreach (var stageId in competition.StageIds)
         {
@@ -539,7 +539,7 @@ public static class StructureViewAssembler
                 inboundComposition,
                 matchSummariesByStage));
 
-        int? cupEntryRoundConfrontationCount = formatKind == StructureFormatKind.Cup && cupShape is null
+        var cupEntryRoundConfrontationCount = formatKind == StructureFormatKind.Cup && cupShape is null
             ? CupLegacyEntryRoundConfrontationCountRead.TryResolve(stage)
             : null;
 
@@ -556,45 +556,45 @@ public static class StructureViewAssembler
             stage.PlaceableSlotCount,
             match.Duration.NumberOfPeriods,
             match.Duration.DurationPerPeriod,
-            HasExtraTime: match.ExtraTimePolicy is not null,
-            ExtraTimeNumberOfPeriods: match.ExtraTimePolicy?.NumberOfPeriods,
-            ExtraTimeDurationPerPeriod: match.ExtraTimePolicy?.DurationPerPeriod,
-            HasPenaltyShootout: match.PenaltyShootoutPolicy is not null,
-            PenaltyInitialKicksPerTeam: match.PenaltyShootoutPolicy?.InitialKicksPerTeam,
-            HasStandingRules: standing is not null,
+            match.ExtraTimePolicy is not null,
+            match.ExtraTimePolicy?.NumberOfPeriods,
+            match.ExtraTimePolicy?.DurationPerPeriod,
+            match.PenaltyShootoutPolicy is not null,
+            match.PenaltyShootoutPolicy?.InitialKicksPerTeam,
+            standing is not null,
             standing?.Points.WinPoints,
             standing?.Points.DrawPoints,
             standing?.Points.LossPoints,
-            HasDrawRules: draw is not null,
-            DrawMode: draw?.Mode,
-            NumberOfPots: draw?.PotRules?.NumberOfPots,
-            HasQualificationRules: regulation.QualificationRules is not null,
-            QualificationPathCount: qualificationPathCount,
-            HasProgressionRules: regulation.ProgressionRules is not null,
-            ProgressionPathCount: progressionPathCount,
-            HasTieFormat: hasTie,
-            NumberOfLegs: numberOfLegs,
-            AggregateScoring: aggregateScoring,
-            DrawCreateLaunch: new StructureDrawCreateLaunchDto(true, null),
-            HasAwayGoalsRule: hasAwayGoalsRule,
-            HasTieExtraTime: hasTieExtraTime,
-            HasTiePenaltyShootout: hasTiePenaltyShootout,
-            RankingCriteria: standing?.RankingCriteria,
-            HasPlacementAwardRules: placement is not null,
-            PlacementAwardCount: placement?.Paths.Count ?? 0,
-            PlacementAwards: placementAwards,
-            FormatKind: formatKind,
-            SwissRoundCount: stage.SwissSettings?.RoundCount,
-            ForfeitWinnerGoals: match.AdministrativeResultPolicy.ForfeitWinnerGoals,
-            ForfeitLoserGoals: match.AdministrativeResultPolicy.ForfeitLoserGoals,
-            NumberOfSeeds: draw?.SeedingRules?.NumberOfSeeds,
-            DrawConstraints: drawConstraints,
-            DefaultsBinding: MapDefaultsBinding(stage),
-            ConfrontationSegments: confrontationSegments,
-            Actions: BuildStageActions(competition, stage, competitionStages),
-            QualificationIntents: qualificationIntents,
-            ProgressionIntents: progressionIntents,
-            StructureIssues: structureIssues,
+            draw is not null,
+            draw?.Mode,
+            draw?.PotRules?.NumberOfPots,
+            regulation.QualificationRules is not null,
+            qualificationPathCount,
+            regulation.ProgressionRules is not null,
+            progressionPathCount,
+            hasTie,
+            numberOfLegs,
+            aggregateScoring,
+            new StructureDrawCreateLaunchDto(true, null),
+            hasAwayGoalsRule,
+            hasTieExtraTime,
+            hasTiePenaltyShootout,
+            standing?.RankingCriteria,
+            placement is not null,
+            placement?.Paths.Count ?? 0,
+            placementAwards,
+            formatKind,
+            stage.SwissSettings?.RoundCount,
+            match.AdministrativeResultPolicy.ForfeitWinnerGoals,
+            match.AdministrativeResultPolicy.ForfeitLoserGoals,
+            draw?.SeedingRules?.NumberOfSeeds,
+            drawConstraints,
+            MapDefaultsBinding(stage),
+            confrontationSegments,
+            BuildStageActions(competition, stage, competitionStages),
+            qualificationIntents,
+            progressionIntents,
+            structureIssues,
             PhaseRosterPresentation: phaseRosterPresentation,
             StructureIssueSemantics: OrganizerProblemSemanticsResolver.CollectStructureIssueSemantics(
                 structureIssues),
@@ -611,7 +611,6 @@ public static class StructureViewAssembler
             AffectationIneligibleCount: affectation.IneligibleCount,
             IsRootComposition: isRootComposition,
             GroupCapacities: stage.Groups.Count == 0 ? null : [.. stage.Groups.Select(group => group.Capacity)],
-            HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null,
             DefaultTieFormat: MapDefaultTieFormat(regulation.TieFormat),
             DrawExecutionBadge: drawExecutionBadge,
             Materialize: materialize,
@@ -625,9 +624,10 @@ public static class StructureViewAssembler
             CompositionEntryPots: BuildCompositionEntryPots(stage, formatKind),
             CupShape: cupShape,
             CupTreeRounds: cupTreeRounds,
-            CupEntryRoundConfrontationCount: cupEntryRoundConfrontationCount);
+            CupEntryRoundConfrontationCount: cupEntryRoundConfrontationCount,
+            HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null);
 
-        SwissGenerateNextRoundReadinessDto? swissGenerate = formatKind == StructureFormatKind.Swiss
+        var swissGenerate = formatKind == StructureFormatKind.Swiss
             ? SwissNextRoundPreviewAssembler.ToReadinessDto(
                 SwissNextRoundPlanning.Evaluate(competition, stage, summaries, competitionStages))
             : null;
@@ -708,31 +708,25 @@ public static class StructureViewAssembler
 
         // Groups grid already full: the draw is not required. Cup and other formats keep ToLaunch.
         // An active non-cancelled draw still reports InProgress, ToApply, or Applied.
-        if (active is null && GroupsGridIsComplete(stage))
-        {
-            return null;
-        }
-
-        return active is null ? StructureDrawExecutionBadge.ToLaunch : active.Status == DrawStatus.Draft ? StructureDrawExecutionBadge.InProgress : active.Status == DrawStatus.Published ? DrawAppliedState.IsApplied(active, stage) ? StructureDrawExecutionBadge.Applied : StructureDrawExecutionBadge.ToApply : StructureDrawExecutionBadge.ToLaunch;
+        return active is null && GroupsGridIsComplete(stage)
+            ? null
+            : active is null
+                ? StructureDrawExecutionBadge.ToLaunch
+                : active.Status == DrawStatus.Draft
+                    ? StructureDrawExecutionBadge.InProgress
+                    : active.Status == DrawStatus.Published
+                        ? DrawAppliedState.IsApplied(active, stage)
+                            ? StructureDrawExecutionBadge.Applied
+                            : StructureDrawExecutionBadge.ToApply
+                        : StructureDrawExecutionBadge.ToLaunch;
     }
 
     /// <summary>
     /// Every group holds exactly <see cref="Group.Capacity"/> members that are still in the composition.
     /// </summary>
-    private static bool GroupsGridIsComplete(Stage stage)
-    {
-        if (StructureSkeleton.InferFormat(stage) != StructureFormatKind.Groups)
-        {
-            return false;
-        }
-
-        if (stage.Groups.Count == 0)
-        {
-            return false;
-        }
-
-        return !GroupsPlacementReadiness.BlocksProduction(stage);
-    }
+    private static bool GroupsGridIsComplete(Stage stage) =>
+        StructureSkeleton.InferFormat(stage) == StructureFormatKind.Groups
+            && (stage.Groups.Count != 0 && !GroupsPlacementReadiness.BlocksProduction(stage));
 
     private static StructureTieFormatSummaryDto? MapDefaultTieFormat(TieFormat? tie) =>
         tie is null
@@ -740,15 +734,9 @@ public static class StructureViewAssembler
             : new StructureTieFormatSummaryDto(
                 tie.NumberOfLegs,
                 tie.AggregateScoring,
-                HasAwayGoalsRule: tie.AwayGoalsRule is not null,
-                HasTieExtraTime: tie.ExtraTimeRule is not null,
-                HasTiePenaltyShootout: tie.PenaltyShootoutRule is not null);
-
-    private readonly record struct EntrySetProjection(
-        int Count,
-        IReadOnlyList<Guid> EntryIds,
-        IReadOnlyList<string> PreviewNames,
-        int IneligibleCount);
+                tie.AwayGoalsRule is not null,
+                tie.ExtraTimeRule is not null,
+                tie.PenaltyShootoutRule is not null);
 
     private static EntrySetProjection BuildEntrySetProjection(
         Competition competition,
@@ -785,18 +773,7 @@ public static class StructureViewAssembler
         }
 
         var pots = GroupDrawPots.TryRead(stage);
-        if (pots is null)
-        {
-            return null;
-        }
-
-        return
-        [
-            .. stage.CompositionEntries
-                .Select(entry => new StructureCompositionEntryPotDto(
-                    entry.EntryId.Value,
-                    pots[entry.EntryId]))
-        ];
+        return pots is null ? null : [.. stage.CompositionEntries.Select(entry => new StructureCompositionEntryPotDto(entry.EntryId.Value, pots[entry.EntryId]))];
     }
 
     /// <summary>
@@ -829,15 +806,7 @@ public static class StructureViewAssembler
     /// Groups Places N = sum of each group's <see cref="Group.Capacity"/> (form fact).
     /// Draw <c>NumberOfPots</c> is never used here — pots are draw-only.
     /// </summary>
-    private static int? ResolveGroupsPlaces(Stage stage)
-    {
-        if (stage.Groups.Count == 0)
-        {
-            return null;
-        }
-
-        return stage.TotalGroupCapacity;
-    }
+    private static int? ResolveGroupsPlaces(Stage stage) => stage.Groups.Count == 0 ? null : stage.TotalGroupCapacity;
 
     private static List<string> BuildStageActions(
         Competition competition,
@@ -870,10 +839,7 @@ public static class StructureViewAssembler
                 : BuildOperationalAuthoringActions(competition, stage, competitionStages, attachedMatches);
         }
 
-        var actions = new List<string>
-        {
-            ActionRenameStage, ActionReplaceMatchRules, ActionBindToCompetition
-        };
+        var actions = new List<string> { ActionRenameStage, ActionReplaceMatchRules, ActionBindToCompetition };
 
         if (StageClassification.IsClassifyingPhase(stage))
         {
@@ -948,8 +914,6 @@ public static class StructureViewAssembler
                 actions.Add(ActionReplaceSwissSettings);
                 actions.Add(ActionAssignEntryToSlot);
                 actions.Add(ActionClearSlotAssignment);
-                break;
-            default:
                 break;
         }
 
@@ -1073,7 +1037,8 @@ public static class StructureViewAssembler
         {
             foreach (var path in qualification.Paths)
             {
-                if (path.Destination.StageId.Equals(stage.Id) || !byId.TryGetValue(path.Destination.StageId, out var destination))
+                if (path.Destination.StageId.Equals(stage.Id) ||
+                    !byId.TryGetValue(path.Destination.StageId, out var destination))
                 {
                     issues.Add(IssueDanglingQualificationTarget);
                     continue;
@@ -1123,7 +1088,8 @@ public static class StructureViewAssembler
             {
                 if (path.Destination.TargetsPopulation || path.Destination.TargetsForm)
                 {
-                    if (path.Destination.StageId.Equals(stage.Id) || !byId.TryGetValue(path.Destination.StageId, out var formOrPopulationDestination))
+                    if (path.Destination.StageId.Equals(stage.Id) || !byId.TryGetValue(path.Destination.StageId,
+                            out var formOrPopulationDestination))
                     {
                         issues.Add(IssueDanglingProgressionTarget);
                         continue;
@@ -1220,7 +1186,7 @@ public static class StructureViewAssembler
                 round.Id.Value,
                 round.Name,
                 index,
-                InheritsDefaultTieFormat: round.TieFormat is null);
+                round.TieFormat is null);
             if (current is not null && SameTieSignature(current, tie))
             {
                 current = current with { Rounds = [.. current.Rounds, roundRef] };
@@ -1232,9 +1198,9 @@ public static class StructureViewAssembler
                 [roundRef],
                 tie.NumberOfLegs,
                 tie.AggregateScoring,
-                HasAwayGoalsRule: tie.AwayGoalsRule is not null,
-                HasTieExtraTime: tie.ExtraTimeRule is not null,
-                HasTiePenaltyShootout: tie.PenaltyShootoutRule is not null);
+                tie.AwayGoalsRule is not null,
+                tie.ExtraTimeRule is not null,
+                tie.PenaltyShootoutRule is not null);
             segments.Add(current);
         }
 
@@ -1244,9 +1210,9 @@ public static class StructureViewAssembler
     private static bool SameTieSignature(StructureConfrontationSegmentDto segment, TieFormat tie) =>
         segment.NumberOfLegs == tie.NumberOfLegs
         && segment.AggregateScoring == tie.AggregateScoring
-        && segment.HasAwayGoalsRule == (tie.AwayGoalsRule is not null)
-        && segment.HasTieExtraTime == (tie.ExtraTimeRule is not null)
-        && segment.HasTiePenaltyShootout == (tie.PenaltyShootoutRule is not null);
+        && segment.HasAwayGoalsRule == tie.AwayGoalsRule is not null
+        && segment.HasTieExtraTime == tie.ExtraTimeRule is not null
+        && segment.HasTiePenaltyShootout == tie.PenaltyShootoutRule is not null;
 
     private static StructureStageDefaultsBindingDto MapDefaultsBinding(Stage stage)
     {
@@ -1365,14 +1331,14 @@ public static class StructureViewAssembler
             regulation.StandingRules.Points.LossPoints,
             regulation.DisciplinaryRules.AllowedTypes,
             match.Duration.HalfTimeDuration,
-            HasExtraTime: extra is not null,
-            ExtraTimeDurationPerPeriod: extra?.DurationPerPeriod,
-            ExtraTimeNumberOfPeriods: extra?.NumberOfPeriods,
-            HasPenaltyShootout: match.PenaltyShootoutPolicy is not null,
-            PenaltyInitialKicksPerTeam: match.PenaltyShootoutPolicy?.InitialKicksPerTeam,
-            RankingCriteria: regulation.StandingRules.RankingCriteria,
-            ForfeitWinnerGoals: match.AdministrativeResultPolicy.ForfeitWinnerGoals,
-            ForfeitLoserGoals: match.AdministrativeResultPolicy.ForfeitLoserGoals);
+            extra is not null,
+            extra?.DurationPerPeriod,
+            extra?.NumberOfPeriods,
+            match.PenaltyShootoutPolicy is not null,
+            match.PenaltyShootoutPolicy?.InitialKicksPerTeam,
+            regulation.StandingRules.RankingCriteria,
+            match.AdministrativeResultPolicy.ForfeitWinnerGoals,
+            match.AdministrativeResultPolicy.ForfeitLoserGoals);
     }
 
     private static StructureFormatSummaryDto BuildFormatSummary(Stage? primary) =>
@@ -1647,4 +1613,10 @@ public static class StructureViewAssembler
         };
 
     private static bool IsPowerOfTwo(int value) => value > 0 && (value & (value - 1)) == 0;
+
+    private readonly record struct EntrySetProjection(
+        int Count,
+        IReadOnlyList<Guid> EntryIds,
+        IReadOnlyList<string> PreviewNames,
+        int IneligibleCount);
 }

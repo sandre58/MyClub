@@ -4,9 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages.Events;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -28,16 +26,16 @@ public sealed partial class Stage
         string? slotAKey = null,
         string? slotBKey = null,
         string? bracketPairKey = null) =>
-        AddFixtureOnRoundInternal(roundId, clock, slotAKey, slotBKey, bracketPairKey, forMatchProduction: false);
+        AddFixtureOnRoundInternal(roundId, clock, slotAKey, slotBKey, bracketPairKey, false);
 
-    /// <inheritdoc cref="AddFixture(RoundId, IClock, string?, string?, string?)"/>
+    /// <inheritdoc cref="AddFixture(RoundId, IClock, string?, string?, string?)" />
     public Fixture AddFixtureForMatchProduction(
         RoundId roundId,
         IClock clock,
         string? slotAKey = null,
         string? slotBKey = null,
         string? bracketPairKey = null) =>
-        AddFixtureOnRoundInternal(roundId, clock, slotAKey, slotBKey, bracketPairKey, forMatchProduction: true);
+        AddFixtureOnRoundInternal(roundId, clock, slotAKey, slotBKey, bracketPairKey, true);
 
     private Fixture AddFixtureOnRoundInternal(
         RoundId roundId,
@@ -83,16 +81,16 @@ public sealed partial class Stage
         string? slotAKey = null,
         string? slotBKey = null,
         string? bracketPairKey = null) =>
-        AddFixtureOnMatchdayInternal(matchdayId, clock, slotAKey, slotBKey, bracketPairKey, forMatchProduction: false);
+        AddFixtureOnMatchdayInternal(matchdayId, clock, slotAKey, slotBKey, bracketPairKey, false);
 
-    /// <inheritdoc cref="AddFixture(MatchdayId, IClock, string?, string?, string?)"/>
+    /// <inheritdoc cref="AddFixture(MatchdayId, IClock, string?, string?, string?)" />
     public Fixture AddFixtureForMatchProduction(
         MatchdayId matchdayId,
         IClock clock,
         string? slotAKey = null,
         string? slotBKey = null,
         string? bracketPairKey = null) =>
-        AddFixtureOnMatchdayInternal(matchdayId, clock, slotAKey, slotBKey, bracketPairKey, forMatchProduction: true);
+        AddFixtureOnMatchdayInternal(matchdayId, clock, slotAKey, slotBKey, bracketPairKey, true);
 
     private Fixture AddFixtureOnMatchdayInternal(
         MatchdayId matchdayId,
@@ -146,13 +144,13 @@ public sealed partial class Stage
     /// <param name="fixtureId">The fixture identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void RemoveFixture(FixtureId fixtureId, IClock clock) =>
-        RemoveFixtureInternal(fixtureId, clock, forMatchProduction: false);
+        RemoveFixtureInternal(fixtureId, clock, false);
 
     /// <summary>
     /// Removes a fixture while dematerializing matches (Ready or Draft).
     /// </summary>
     public void RemoveFixtureForMatchProduction(FixtureId fixtureId, IClock clock) =>
-        RemoveFixtureInternal(fixtureId, clock, forMatchProduction: true);
+        RemoveFixtureInternal(fixtureId, clock, true);
 
     private void RemoveFixtureInternal(FixtureId fixtureId, IClock clock, bool forMatchProduction)
     {
@@ -191,7 +189,7 @@ public sealed partial class Stage
     /// <param name="legIndex">1-based confrontation leg index.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void AttachMatch(FixtureId fixtureId, MatchId matchId, int legIndex, IClock clock) =>
-        AttachMatchInternal(fixtureId, matchId, legIndex, clock, forMatchProduction: false);
+        AttachMatchInternal(fixtureId, matchId, legIndex, clock, false);
 
     /// <summary>
     /// Attaches a match while materializing (Ready or Draft).
@@ -201,7 +199,7 @@ public sealed partial class Stage
         MatchId matchId,
         int legIndex,
         IClock clock) =>
-        AttachMatchInternal(fixtureId, matchId, legIndex, clock, forMatchProduction: true);
+        AttachMatchInternal(fixtureId, matchId, legIndex, clock, true);
 
     private void AttachMatchInternal(
         FixtureId fixtureId,
@@ -244,13 +242,13 @@ public sealed partial class Stage
     /// <param name="matchId">The match identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void DetachMatch(FixtureId fixtureId, MatchId matchId, IClock clock) =>
-        DetachMatchInternal(fixtureId, matchId, clock, forMatchProduction: false);
+        DetachMatchInternal(fixtureId, matchId, clock, false);
 
     /// <summary>
     /// Detaches a match while adjusting materialization (Ready or Draft).
     /// </summary>
     public void DetachMatchForMatchProduction(FixtureId fixtureId, MatchId matchId, IClock clock) =>
-        DetachMatchInternal(fixtureId, matchId, clock, forMatchProduction: true);
+        DetachMatchInternal(fixtureId, matchId, clock, true);
 
     private void DetachMatchInternal(
         FixtureId fixtureId,
@@ -283,9 +281,9 @@ public sealed partial class Stage
 
     /// <summary>
     /// Materializes calendar placements from a successful schedule resolution.
-    /// Prefights all invariants, then upserts <paramref name="targets"/> atomically.
-    /// Placements outside <paramref name="targets"/> (Fixed) are left unchanged;
-    /// if present in <paramref name="placements"/> they must match the current Stage state.
+    /// Prefights all invariants, then upserts <paramref name="targets" /> atomically.
+    /// Placements outside <paramref name="targets" /> (Fixed) are left unchanged;
+    /// if present in <paramref name="placements" /> they must match the current Stage state.
     /// Idempotent when the same target placements are reapplied.
     /// Does not re-run scheduling constraints (authority remains <c>ScheduleGenerator</c>).
     /// </summary>

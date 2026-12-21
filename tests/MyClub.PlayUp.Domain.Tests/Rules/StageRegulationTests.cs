@@ -20,7 +20,7 @@ public sealed class StageRegulationTests
         var competitionRegulation = SampleRegulations.Standard();
 
         // Act
-        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, isClassifyingPhase: true);
+        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation);
 
         // Assert
         stageRegulation.MatchRules.Should().Be(competitionRegulation.MatchRules);
@@ -34,7 +34,7 @@ public sealed class StageRegulationTests
         var competitionRegulation = SampleRegulations.Standard();
 
         // Act
-        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, isClassifyingPhase: true);
+        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation);
 
         // Assert
         ReferenceEquals(stageRegulation.MatchRules, competitionRegulation.MatchRules).Should().BeFalse();
@@ -48,7 +48,7 @@ public sealed class StageRegulationTests
     {
         var competitionRegulation = SampleRegulations.Standard();
 
-        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, isClassifyingPhase: false);
+        var stageRegulation = StageRegulation.MaterializeFrom(competitionRegulation, false);
 
         stageRegulation.StandingRules.Should().BeNull();
     }

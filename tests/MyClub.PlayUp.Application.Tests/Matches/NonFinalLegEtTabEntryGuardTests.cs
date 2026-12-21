@@ -25,7 +25,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         var stage = CreateRunningChampionshipStage();
         var match = Match.Create(stage.CompetitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
         match.Start(_clock);
-        var result = new MatchResult(ResultType.Played, new Score(1, 1), extraTimePlayed: true);
+        var result = new MatchResult(ResultType.Played, new Score(1, 1), true);
 
         var act = () => NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, match.Id, result);
 
@@ -37,7 +37,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
     {
         var (stage, first, _) = CreateTwoLegCup();
         first.Start(_clock);
-        var result = new MatchResult(ResultType.Played, new Score(1, 1), extraTimePlayed: true);
+        var result = new MatchResult(ResultType.Played, new Score(1, 1), true);
 
         var act = () => NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, first.Id, result);
 
@@ -66,7 +66,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
     {
         var (stage, _, second) = CreateTwoLegCup();
         second.Start(_clock);
-        var result = new MatchResult(ResultType.Played, new Score(0, 0), extraTimePlayed: true);
+        var result = new MatchResult(ResultType.Played, new Score(0, 0), true);
 
         var act = () => NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, second.Id, result);
 
@@ -81,8 +81,8 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         var result = new MatchResult(
             ResultType.Played,
             new Score(1, 1),
-            extraTimePlayed: true,
-            penaltyShootoutScore: new PenaltyShootoutScore(5, 4));
+            true,
+            new PenaltyShootoutScore(5, 4));
 
         var act = () => NonFinalLegEtTabEntryGuard.EnsureAllowed(stage, match.Id, result);
 
@@ -96,7 +96,7 @@ public sealed class NonFinalLegEtTabEntryGuardTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, true), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -105,8 +105,8 @@ public sealed class NonFinalLegEtTabEntryGuardTests
         var away = EntryId.New();
         var first = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
         var second = Match.Create(stage.CompetitionId, stage.Id, away, home, _clock);
-        stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
         return (stage, first, second);
     }
 
@@ -117,13 +117,13 @@ public sealed class NonFinalLegEtTabEntryGuardTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("Final", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var round = stage.AddRound("Final", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         var fixture = stage.AddFixture(round.Id, _clock, "A", "B", "P1");
         var match = Match.Create(stage.CompetitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         return (stage, match);
     }
 

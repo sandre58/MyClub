@@ -54,7 +54,22 @@ public static class StructureInboundCompositionAssembler
         {
             if (source.Regulation.QualificationRules is { } qualification)
             {
-                rules.AddRange(from path in qualification.Paths where path.Destination.StageId.Equals(destination.Id) let feedKey = $"q-{source.Id.Value}-{path.Order}" let volume = StructurePopulationVolume.QualificationPathVolume(path) select BuildRule(feedKey, source.Id.Value, volume, path, null, destination, source, entriesById, matchSummariesByStage, schematic, competitionStages));
+                rules.AddRange(from path in qualification.Paths
+                    where path.Destination.StageId.Equals(destination.Id)
+                    let feedKey = $"q-{source.Id.Value}-{path.Order}"
+                    let volume = StructurePopulationVolume.QualificationPathVolume(path)
+                    select BuildRule(
+                        feedKey,
+                        source.Id.Value,
+                        volume,
+                        path,
+                        null,
+                        destination,
+                        source,
+                        entriesById,
+                        matchSummariesByStage,
+                        schematic,
+                        competitionStages));
             }
 
             if (source.Regulation.ProgressionRules is not { } progression)
@@ -62,7 +77,21 @@ public static class StructureInboundCompositionAssembler
                 continue;
             }
 
-            rules.AddRange(from path in progression.Paths where path.Destination.StageId.Equals(destination.Id) let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}" select BuildRule(feedKey, source.Id.Value, 1, null, path, destination, source, entriesById, matchSummariesByStage, schematic, competitionStages));
+            rules.AddRange(from path in progression.Paths
+                where path.Destination.StageId.Equals(destination.Id)
+                let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}"
+                select BuildRule(
+                    feedKey,
+                    source.Id.Value,
+                    1,
+                    null,
+                    path,
+                    destination,
+                    source,
+                    entriesById,
+                    matchSummariesByStage,
+                    schematic,
+                    competitionStages));
         }
 
         rules.Sort(static (a, b) => string.CompareOrdinal(a.FeedKey, b.FeedKey));
@@ -238,7 +267,9 @@ public static class StructureInboundCompositionAssembler
     private static EntryId? EntryIdFromCase(SchematicCaseDto place) =>
         place.Assignment is not null
             ? new EntryId(place.Assignment.EntryId)
-            : place.Entry is not null ? new EntryId(place.Entry.EntryId) : null;
+            : place.Entry is not null
+                ? new EntryId(place.Entry.EntryId)
+                : null;
 }
 
 /// <summary>Inbound Qual/Prog composition projection for the Structure hub.</summary>

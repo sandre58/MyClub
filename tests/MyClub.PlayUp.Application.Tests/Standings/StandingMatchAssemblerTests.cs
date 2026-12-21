@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
+using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Standings;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
@@ -30,7 +31,7 @@ public sealed class StandingMatchAssemblerTests
             new MatchResult(
                 ResultType.Played,
                 new Score(2, 2),
-                extraTimePlayed: true,
+                true,
                 new PenaltyShootoutScore(4, 3)),
             _clock);
 
@@ -56,7 +57,7 @@ public sealed class StandingMatchAssemblerTests
         played.Start(_clock);
         played.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
 
-        var deferred = new Abstractions.MatchSummaryRow(
+        var deferred = new MatchSummaryRow(
             MatchId.New(),
             StageId.New(),
             MatchStatus.Finished,
@@ -68,7 +69,7 @@ public sealed class StandingMatchAssemblerTests
         var fromMatches = StandingMatchAssembler.Assemble([played]);
         var fromRows = StandingMatchAssembler.Assemble(
         [
-            new Abstractions.MatchSummaryRow(
+            new MatchSummaryRow(
                 played.Id,
                 played.StageId,
                 played.Status,

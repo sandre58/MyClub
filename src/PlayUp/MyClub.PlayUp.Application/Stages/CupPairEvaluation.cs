@@ -59,8 +59,8 @@ internal static class CupPairEvaluation
         var persistedA = slotA?.EntryId;
         var persistedB = slotB?.EntryId;
         var determinedForMaterialize = persistedA is not { } home
-                                     || persistedB is not { } away
-                                     || !home.Equals(away);
+                                       || persistedB is not { } away
+                                       || !home.Equals(away);
 
         var materialized = CupBracketPairMaterialization.IsConfrontationMaterialized(
             input.Stage,
@@ -138,12 +138,6 @@ internal static class CupPairEvaluation
     private static string PreferError(string? current, string candidate) =>
         current is null ? candidate : candidate == ApplicationErrorCodes.MaterializationOccupantConflict || current == ApplicationErrorCodes.MaterializationOccupantConflict ? ApplicationErrorCodes.MaterializationOccupantConflict : candidate == ApplicationErrorCodes.ProgressionNotAppliedForMaterialization && current == ApplicationErrorCodes.MaterializationFailure ? ApplicationErrorCodes.ProgressionNotAppliedForMaterialization : current;
 
-    private readonly record struct SlotSideEvaluation(
-        CupOccupationChannel Channel,
-        bool Eligible,
-        CupPairBlockReason? BlockReason,
-        string? ErrorCode);
-
     private static SlotSideEvaluation EvaluateSlotSide(
         CupPairEvaluationInput input,
         SlotFeedSnapshot snapshot,
@@ -172,20 +166,21 @@ internal static class CupPairEvaluation
         }
 
         var occupant = input.Stage.FindSlot(slotKey)?.EntryId;
-        if (occupant is null && IsSlotFedByCupForm(input.Stage, slotKey))
-        {
-            return new SlotSideEvaluation(CupOccupationChannel.Missing, true, null, null);
-        }
-
-        return channel switch
-        {
-            CupOccupationChannel.Missing => EvaluateMissingChannel(occupant),
-            CupOccupationChannel.Direct => EvaluateDirectChannel(resolution, occupant),
-            CupOccupationChannel.Draw => EvaluateDrawChannel(input.Stage, resolution, slotKey, occupant),
-            CupOccupationChannel.Progression => EvaluateProgressionChannel(input, resolution, occupant),
-            CupOccupationChannel.Qualification => EvaluateQualificationChannel(input, resolution, occupant),
-            _ => new SlotSideEvaluation(channel, false, CupPairBlockReason.FeedInvalid, ApplicationErrorCodes.SlotFeedsInvalid)
-        };
+        return occupant is null && IsSlotFedByCupForm(input.Stage, slotKey)
+            ? new SlotSideEvaluation(CupOccupationChannel.Missing, true, null, null)
+            : channel switch
+            {
+                CupOccupationChannel.Missing => EvaluateMissingChannel(occupant),
+                CupOccupationChannel.Direct => EvaluateDirectChannel(resolution, occupant),
+                CupOccupationChannel.Draw => EvaluateDrawChannel(input.Stage, resolution, slotKey, occupant),
+                CupOccupationChannel.Progression => EvaluateProgressionChannel(input, resolution, occupant),
+                CupOccupationChannel.Qualification => EvaluateQualificationChannel(input, resolution, occupant),
+                _ => new SlotSideEvaluation(
+                    channel,
+                    false,
+                    CupPairBlockReason.FeedInvalid,
+                    ApplicationErrorCodes.SlotFeedsInvalid)
+            };
     }
 
     private static SlotSideEvaluation EvaluateMissingChannel(EntryId? occupant)
@@ -203,7 +198,11 @@ internal static class CupPairEvaluation
 
         var expected = resolution.Source!.Direct!.ConfiguredEntryId;
         return !occupant.Value.Equals(expected)
-            ? new SlotSideEvaluation(CupOccupationChannel.Direct, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict)
+            ? new SlotSideEvaluation(
+                CupOccupationChannel.Direct,
+                false,
+                CupPairBlockReason.OccupantConflict,
+                ApplicationErrorCodes.MaterializationOccupantConflict)
             : new SlotSideEvaluation(CupOccupationChannel.Direct, true, null, null);
     }
 
@@ -221,9 +220,17 @@ internal static class CupPairEvaluation
         var drawId = resolution.Source!.Draw!.DrawId;
         var placement = TryGetDrawPlacementEntry(stage, drawId, slotKey);
         return placement is null
-            ? new SlotSideEvaluation(CupOccupationChannel.Draw, false, CupPairBlockReason.ResolutionAmbiguous, ApplicationErrorCodes.InboundResolutionAmbiguous)
+            ? new SlotSideEvaluation(
+                CupOccupationChannel.Draw,
+                false,
+                CupPairBlockReason.ResolutionAmbiguous,
+                ApplicationErrorCodes.InboundResolutionAmbiguous)
             : !occupant.Value.Equals(placement.Value)
-                ? new SlotSideEvaluation(CupOccupationChannel.Draw, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict)
+                ? new SlotSideEvaluation(
+                    CupOccupationChannel.Draw,
+                    false,
+                    CupPairBlockReason.OccupantConflict,
+                    ApplicationErrorCodes.MaterializationOccupantConflict)
                 : new SlotSideEvaluation(CupOccupationChannel.Draw, true, null, null);
     }
 
@@ -264,7 +271,7 @@ internal static class CupPairEvaluation
             sourceStage!.Id,
             path!,
             replay.Value);
-        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation(CupOccupationChannel.Progression, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation(CupOccupationChannel.Progression, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Progression, true, null, null);
+        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation( CupOccupationChannel.Progression, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation( CupOccupationChannel.Progression, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Progression, true, null, null);
     }
 
     private static SlotSideEvaluation EvaluateQualificationChannel(
@@ -305,7 +312,7 @@ internal static class CupPairEvaluation
             sourceStage!.Id,
             path!,
             replay.Value);
-        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation(CupOccupationChannel.Qualification, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation(CupOccupationChannel.Qualification, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Qualification, true, null, null);
+        return satisfaction != DestinationSatisfaction.Kind.Satisfied ? new SlotSideEvaluation( CupOccupationChannel.Qualification, false, CupPairBlockReason.DestinationNotSatisfied, ApplicationErrorCodes.InboundDestinationNotSatisfied) : !occupant.Value.Equals(replay.Value) ? new SlotSideEvaluation( CupOccupationChannel.Qualification, false, CupPairBlockReason.OccupantConflict, ApplicationErrorCodes.MaterializationOccupantConflict) : new SlotSideEvaluation(CupOccupationChannel.Qualification, true, null, null);
     }
 
     private static bool TryResolveProgressionPath(
@@ -409,6 +416,12 @@ internal static class CupPairEvaluation
             },
             _ => CupOccupationChannel.InvalidFeed
         };
+
+    private readonly record struct SlotSideEvaluation(
+        CupOccupationChannel Channel,
+        bool Eligible,
+        CupPairBlockReason? BlockReason,
+        string? ErrorCode);
 }
 
 internal readonly record struct CupPairEvaluationInput(

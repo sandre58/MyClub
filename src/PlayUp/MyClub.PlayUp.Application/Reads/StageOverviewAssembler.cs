@@ -8,7 +8,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Reads;
@@ -154,8 +153,8 @@ public static class StageOverviewAssembler
                 resolution.State,
                 slotPlacements,
                 groupPlacements,
-                IsApplied: false,
-                IsObsoleteForConsumption: DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage),
+                false,
+                DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage),
                 actions,
                 draw.InputsIntent,
                 display.Metrics,

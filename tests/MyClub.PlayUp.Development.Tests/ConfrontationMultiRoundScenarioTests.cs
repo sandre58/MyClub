@@ -11,9 +11,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;
@@ -34,7 +32,7 @@ public sealed class ConfrontationMultiRoundScenarioTests(DevelopmentPostgresFixt
         var summary = (await competitions.ListAsync()).Single(c => c.Name.Value == "Démo Confrontation multi-tours");
         var competition = await competitions.GetByIdReadOnlyAsync(summary.Id);
         competition.Should().NotBeNull();
-        competition!.Status.Should().Be(CompetitionStatus.Draft);
+        competition.Status.Should().Be(CompetitionStatus.Draft);
 
         var loaded = await stages.GetByIdsReadOnlyAsync(
             [.. competition.StageIds],

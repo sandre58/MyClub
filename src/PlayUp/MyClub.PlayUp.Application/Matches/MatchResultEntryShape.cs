@@ -19,7 +19,8 @@ public sealed record MatchResultEntryShape(
     PenaltyShootoutScore? Shootout)
 {
     /// <summary>
-    /// Gets a value indicating whether this entry may require confrontation tie eligibility (unequal play score and shootout).
+    /// Gets a value indicating whether this entry may require confrontation tie eligibility (unequal play score and
+    /// shootout).
     /// </summary>
     public bool RequiresConfrontationTieEligibility =>
         Shootout is not null && Score.HomeGoals != Score.AwayGoals;

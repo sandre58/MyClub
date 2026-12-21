@@ -12,7 +12,8 @@ namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Application use case: revert Running or Suspended stage to Ready (pause exploitation).
-/// Sportive engagement preflight lives here (category B policy); Domain <see cref="Stage.RevertToReady"/> does not re-check match facts.
+/// Sportive engagement preflight lives here (category B policy); Domain <see cref="Stage.RevertToReady"/> does not
+/// re-check match facts.
 /// </summary>
 public static class RevertToReady
 {

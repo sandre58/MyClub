@@ -30,7 +30,7 @@ public sealed class StageSwissDematerializationTests
         var matchday = stage.AddSwissRoundMatchday(_clock);
         var fixture = stage.AddSwissRoundFixture(matchday.Id, _clock);
         var match = Match.Create(competitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        stage.AttachSwissRoundMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachSwissRoundMatch(fixture.Id, match.Id, 1, _clock);
         stage.RecordSwissBye(matchday.Number, EntryId.New());
         stage.ClearDomainEvents();
 

@@ -64,7 +64,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     public async Task SuspendCompetitionAsync_when_missing_throws_after_entering_exclusive_writeAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork) = CreateExecutor(competition: null, missingId);
+        var (executor, unitOfWork) = CreateExecutor(null, missingId);
 
         var act = () => executor.SuspendCompetitionAsync(missingId);
 
@@ -83,7 +83,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     public async Task ResumeCompetitionAsync_when_missing_throws_after_entering_exclusive_writeAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork) = CreateExecutor(competition: null, missingId);
+        var (executor, unitOfWork) = CreateExecutor(null, missingId);
 
         var act = () => executor.ResumeCompetitionAsync(missingId);
 
@@ -102,7 +102,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     public async Task CompleteCompetitionAsync_when_missing_throws_after_entering_exclusive_writeAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork) = CreateExecutor(competition: null, missingId);
+        var (executor, unitOfWork) = CreateExecutor(null, missingId);
 
         var act = () => executor.CompleteCompetitionAsync(missingId, CompletionMode.Administrative);
 
@@ -121,7 +121,7 @@ public sealed class UseCaseExecutorRest6LifecycleTests
     public async Task ArchiveCompetitionAsync_when_missing_throws_after_entering_exclusive_writeAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork) = CreateExecutor(competition: null, missingId);
+        var (executor, unitOfWork) = CreateExecutor(null, missingId);
 
         var act = () => executor.ArchiveCompetitionAsync(missingId);
 

@@ -36,8 +36,7 @@ public sealed class RemoveCompetitionStageTests
                 new ProgressionPathSpec(
                     pair.PairKey,
                     ProgressionOutcome.Winner,
-                    sf.Id,
-                    DestinationSlotKey: null)
+                    sf.Id)
             ],
             _clock,
             [qf]);
@@ -61,9 +60,9 @@ public sealed class RemoveCompetitionStageTests
             groups,
             [
                 new QualificationPathSpec(
-                    Order: 1,
+                    1,
                     SelectionMode.Position,
-                    SelectionValue: 1,
+                    1,
                     knockout.Id.Value,
                     RankingScope.Overall)
             ],

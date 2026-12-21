@@ -12,7 +12,6 @@ using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Development.Tests.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -59,7 +58,7 @@ public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture f
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         var (_, view) = await executor.ConfigureStructureAsync(
             competitionId,
-            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false));
+            StructureIntent.CupTree(4, 2, false));
         var stageId = new StageId(view.Stages.Single().StageId);
         unitOfWork.ClearTrackedChanges();
         for (var index = 0; index < 8; index++)
@@ -86,11 +85,12 @@ public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture f
         unitOfWork.ClearTrackedChanges();
         await executor.PrepareStageAsync(stageId);
         unitOfWork.ClearTrackedChanges();
-        await executor.MaterializeCupFromOccupiedSlotsAsync(stageId, pairKeys: null, planEntireRound: true);
+        await executor.MaterializeCupFromOccupiedSlotsAsync(stageId, null, true);
         unitOfWork.ClearTrackedChanges();
         stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var fixture = stage.FindFixtureByBracketPairKey("P1")!;
-        var match = (await matches.ListByStageForUpdateAsync(stageId)).Single(candidate => fixture.MatchIds.Contains(candidate.Id));
+        var match = (await matches.ListByStageForUpdateAsync(stageId)).Single(candidate =>
+            fixture.MatchIds.Contains(candidate.Id));
         match.Start(clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), clock);
         await unitOfWork.SaveChangesAsync();

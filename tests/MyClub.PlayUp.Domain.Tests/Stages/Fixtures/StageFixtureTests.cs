@@ -68,7 +68,8 @@ public sealed class StageFixtureTests
 
         stage.HasFixture(fixture.Id).Should().BeFalse();
         round.Fixtures.Should().BeEmpty();
-        var removed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageFixtureRemoved>().Subject;
+        var removed = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageFixtureRemoved>()
+            .Subject;
         removed.FixtureId.Should().Be(fixture.Id);
     }
 
@@ -90,12 +91,13 @@ public sealed class StageFixtureTests
         var matchId = MatchId.New();
         stage.ClearDomainEvents();
 
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
 
         fixture.MatchIds.Should().Equal(matchId);
         fixture.Attachments.Should().ContainSingle().Which.LegIndex.Should().Be(1);
         stage.HasMatch(matchId).Should().BeTrue();
-        var attached = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageMatchAttached>().Subject;
+        var attached = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageMatchAttached>()
+            .Subject;
         attached.StageId.Should().Be(stage.Id);
         attached.FixtureId.Should().Be(fixture.Id);
         attached.MatchId.Should().Be(matchId);
@@ -109,10 +111,10 @@ public sealed class StageFixtureTests
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         stage.ClearDomainEvents();
 
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
 
         stage.Status.Should().Be(StageStatus.Draft);
         fixture.MatchIds.Should().Equal(matchId);
@@ -124,9 +126,9 @@ public sealed class StageFixtureTests
     {
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
-        stage.AttachMatch(fixture.Id, MatchId.New(), legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, MatchId.New(), 1, _clock);
 
-        var act = () => stage.AttachMatch(fixture.Id, MatchId.New(), legIndex: 1, _clock);
+        var act = () => stage.AttachMatch(fixture.Id, MatchId.New(), 1, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
     }
@@ -138,9 +140,9 @@ public sealed class StageFixtureTests
         var first = stage.AddFixture(round.Id, _clock);
         var second = stage.AddFixture(round.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(first.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(first.Id, matchId, 1, _clock);
 
-        var act = () => stage.AttachMatch(second.Id, matchId, legIndex: 1, _clock);
+        var act = () => stage.AttachMatch(second.Id, matchId, 1, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MatchAlreadyAttached);
     }
@@ -151,14 +153,15 @@ public sealed class StageFixtureTests
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         stage.ClearDomainEvents();
 
         stage.DetachMatch(fixture.Id, matchId, _clock);
 
         fixture.MatchIds.Should().BeEmpty();
         stage.HasMatch(matchId).Should().BeFalse();
-        var detached = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageMatchDetached>().Subject;
+        var detached = stage.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<StageMatchDetached>()
+            .Subject;
         detached.MatchId.Should().Be(matchId);
     }
 
@@ -180,9 +183,9 @@ public sealed class StageFixtureTests
         var a = stage.AddFixture(matchday.Id, _clock);
         var b = stage.AddFixture(matchday.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(a.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(a.Id, matchId, 1, _clock);
 
-        var act = () => stage.AttachMatch(b.Id, matchId, legIndex: 1, _clock);
+        var act = () => stage.AttachMatch(b.Id, matchId, 1, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MatchAlreadyAttached);
     }
@@ -219,7 +222,7 @@ public sealed class StageFixtureTests
         var fixture = stage.AddFixture(round.Id, _clock);
         stage.Prepare(_clock);
 
-        var act = () => stage.AttachMatch(fixture.Id, MatchId.New(), legIndex: 1, _clock);
+        var act = () => stage.AttachMatch(fixture.Id, MatchId.New(), 1, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -235,7 +238,7 @@ public sealed class StageFixtureTests
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         stage.Prepare(_clock);
         if (locked is not StageStatus.Ready)
         {
@@ -261,7 +264,7 @@ public sealed class StageFixtureTests
             .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         ((Action)(() => stage.RemoveFixture(fixture.Id, _clock))).Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
-        ((Action)(() => stage.AttachMatch(fixture.Id, MatchId.New(), legIndex: 2, _clock))).Should().Throw<DomainException>()
+        ((Action)(() => stage.AttachMatch(fixture.Id, MatchId.New(), 2, _clock))).Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         ((Action)(() => stage.DetachMatch(fixture.Id, matchId, _clock))).Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
@@ -275,8 +278,8 @@ public sealed class StageFixtureTests
         var first = MatchId.New();
         var second = MatchId.New();
 
-        stage.AttachMatch(fixture.Id, first, legIndex: 1, _clock);
-        stage.AttachMatch(fixture.Id, second, legIndex: 2, _clock);
+        stage.AttachMatch(fixture.Id, first, 1, _clock);
+        stage.AttachMatch(fixture.Id, second, 2, _clock);
 
         fixture.MatchIds.Should().Equal(first, second);
         fixture.Attachments.Select(a => a.LegIndex).Should().Equal(1, 2);
@@ -288,7 +291,7 @@ public sealed class StageFixtureTests
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         var matchId = MatchId.New();
-        stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         stage.ClearDomainEvents();
 
         stage.RemoveFixture(fixture.Id, _clock);
@@ -314,7 +317,7 @@ public sealed class StageFixtureTests
         var stage = CreateCupWithRound(out _);
         var unknown = FixtureId.New();
 
-        ((Action)(() => stage.AttachMatch(unknown, MatchId.New(), legIndex: 1, _clock))).Should().Throw<DomainException>()
+        ((Action)(() => stage.AttachMatch(unknown, MatchId.New(), 1, _clock))).Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.FixtureNotFound);
         ((Action)(() => stage.DetachMatch(unknown, MatchId.New(), _clock))).Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.FixtureNotFound);

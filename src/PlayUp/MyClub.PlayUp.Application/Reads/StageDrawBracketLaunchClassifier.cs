@@ -28,7 +28,11 @@ public static class StageDrawBracketLaunchClassifier
 
         return stage.Regulation.DrawRules is null
             ? null
-            : stage.Slots.Count > 0 ? ClassifySlots(stage, competitionStages) : stage.Groups.Count > 0 ? ClassifyGroups(stage) : null;
+            : stage.Slots.Count > 0
+                ? ClassifySlots(stage, competitionStages)
+                : stage.Groups.Count > 0
+                    ? ClassifyGroups(stage)
+                    : null;
     }
 
     /// <summary>
@@ -76,8 +80,8 @@ public static class StageDrawBracketLaunchClassifier
         for (var index = 0; index < placeableKeys.Count; index++)
         {
             var slot = stage.FindSlot(placeableKeys[index])
-                           ?? throw new InvalidOperationException(
-                               $"Placeable slot '{placeableKeys[index]}' was not found on stage.");
+                       ?? throw new InvalidOperationException(
+                           $"Placeable slot '{placeableKeys[index]}' was not found on stage.");
             if (slotKeysTreatedAsVacant?.Contains(slot.SlotKey) == true)
             {
                 // Treated as vacant ahead of feed resolution: a slot the caller is about to free
@@ -137,8 +141,8 @@ public static class StageDrawBracketLaunchClassifier
         return BuildFacts(
             entryPlaceCount,
             occupiedByEntry,
-            reservedByStructuralFeed: 0,
-            feedInvalid: 0,
+            0,
+            0,
             vacant);
     }
 
@@ -150,6 +154,15 @@ public static class StageDrawBracketLaunchClassifier
         int vacant)
     {
         var blocking = occupiedByEntry + reservedByStructuralFeed + feedInvalid;
-        return blocking + vacant != entryPlaceCount ? throw new InvalidOperationException("Bracket launch facts must partition entry places (blocking + vacant = entryPlaceCount).") : new StageDrawBracketLaunchFactsDto(entryPlaceCount, occupiedByEntry, reservedByStructuralFeed, feedInvalid, blocking, vacant);
+        return blocking + vacant != entryPlaceCount
+            ? throw new InvalidOperationException(
+                "Bracket launch facts must partition entry places (blocking + vacant = entryPlaceCount).")
+            : new StageDrawBracketLaunchFactsDto(
+                entryPlaceCount,
+                occupiedByEntry,
+                reservedByStructuralFeed,
+                feedInvalid,
+                blocking,
+                vacant);
     }
 }

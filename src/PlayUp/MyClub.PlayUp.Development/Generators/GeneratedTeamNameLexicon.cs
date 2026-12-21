@@ -15,10 +15,7 @@ namespace MyClub.PlayUp.Development.Generators;
 /// </summary>
 public sealed class GeneratedTeamNameLexicon
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNameCaseInsensitive = true
-    };
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     private GeneratedTeamNameLexicon(
         IReadOnlyList<string> prefixes,
@@ -49,17 +46,20 @@ public sealed class GeneratedTeamNameLexicon
         ArgumentNullException.ThrowIfNull(assembly);
         const string marker = ".Generators.generated-team-names.json";
         var resourceName = assembly.GetManifestResourceNames()
-            .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
-            ?? throw new InvalidOperationException(
-                "Embedded resource 'generated-team-names.json' was not found.");
+                               .FirstOrDefault(name => name.EndsWith(marker, StringComparison.OrdinalIgnoreCase))
+                           ?? throw new InvalidOperationException(
+                               "Embedded resource 'generated-team-names.json' was not found.");
 
         using var stream = assembly.GetManifestResourceStream(resourceName)
-            ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
+                           ?? throw new InvalidOperationException($"Missing embedded resource '{resourceName}'.");
         using var reader = new StreamReader(stream);
         var document = JsonSerializer.Deserialize<GeneratedTeamNameDocument>(reader.ReadToEnd(), JsonOptions)
-            ?? throw new InvalidOperationException($"Invalid generator JSON '{resourceName}'.");
+                       ?? throw new InvalidOperationException($"Invalid generator JSON '{resourceName}'.");
 
-        return document.Prefixes.Count == 0 || document.Places.Count == 0 || document.Palette.Count == 0 ? throw new InvalidOperationException("generated-team-names.json must define non-empty prefixes, places, and palette.") : new GeneratedTeamNameLexicon(document.Prefixes, document.Places, document.Palette);
+        return document.Prefixes.Count == 0 || document.Places.Count == 0 || document.Palette.Count == 0
+            ? throw new InvalidOperationException(
+                "generated-team-names.json must define non-empty prefixes, places, and palette.")
+            : new GeneratedTeamNameLexicon(document.Prefixes, document.Places, document.Palette);
     }
 
     private sealed class GeneratedTeamNameDocument

@@ -371,7 +371,7 @@ public sealed class ApplyDrawTests
 
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, entryA, entryB, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var draw = PublishGroupDraw(stage, entryA, groupA.Id);
 
@@ -397,7 +397,7 @@ public sealed class ApplyDrawTests
 
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, entryA, entryB, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var draw = PublishGroupDraw(stage, entryC, group.Id);
 
@@ -541,7 +541,7 @@ public sealed class ApplyDrawTests
         stage.AssignEntryToGroup(groupB.Id, other);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, entry, other, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock, [match]);
@@ -627,7 +627,7 @@ public sealed class ApplyDrawTests
     public void Execute_applies_entry_round_draw_when_team_already_occupies_round_two_slot()
     {
         var stage = Stage.Create(_competitionId, new StageName("Tree"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlaceEnabled: false), _clock, [stage]);
+        stage.MaterializeCupTree(CupShape.Create(4, 3, false), _clock, [stage]);
         var entries = Enumerable.Range(0, 8).Select(_ => EntryId.New()).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
         stage.ApplyResolvedEntry("T2-S1", entries[0], _clock);

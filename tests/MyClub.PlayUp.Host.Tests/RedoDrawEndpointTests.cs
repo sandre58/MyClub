@@ -6,7 +6,6 @@
 
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -99,7 +98,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem!).Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
+        HostProblemDetails.ReadExtension(problem, "code").Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
 
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
@@ -121,7 +120,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem!).Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
+        HostProblemDetails.ReadExtension(problem, "code").Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
 
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
@@ -181,7 +180,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var response = await client.PostAsync(RedoUri(seed.StageId, seed.DrawId), content: null);
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
+        (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
 
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
@@ -260,7 +259,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 
         using var apply = await client.PostAsync(ApplyUri(seed.StageId, newDrawId), content: null);
         apply.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(apply)).Should().Be(ApplicationErrorCodes.DrawApplyFailure);
+        (await HostProblemDetails.ReadCodeAsync(apply)).Should().Be(ApplicationErrorCodes.DrawApplyFailure);
 
         var after = await ReloadAsync(factory, seed.StageId);
         after.FindSlot("S2")!.EntryId.Should().BeNull();
@@ -300,21 +299,11 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        GetCode(problem!).Should().Be(ApplicationErrorCodes.StageNotFound);
+        HostProblemDetails.ReadExtension(problem, "code").Should().Be(ApplicationErrorCodes.StageNotFound);
     }
 
     private static Uri RedoUri(StageId stageId, DrawId drawId) =>
         new($"/stages/{stageId.Value}/draws/{drawId.Value}/redo", UriKind.Relative);
-
-    private static string? GetCode(ProblemDetails problem) =>
-        !problem.Extensions.TryGetValue("code", out var raw) || raw is null
-            ? null
-            : raw switch
-            {
-                string text => text,
-                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-                _ => raw.ToString()
-            };
 
     private async Task<SlotDrawSeed> SeedAppliedSlotDrawAsync(
         PlayUpWebApplicationFactory factory,
@@ -463,12 +452,6 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         return (await scope.ServiceProvider.GetRequiredService<IStageRepository>()
             .GetByIdForUpdateAsync(stageId))!;
-    }
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        return problem is null ? null : GetCode(problem);
     }
 
     private static string InputsUri(StageId stageId, DrawId drawId) =>

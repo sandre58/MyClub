@@ -11,15 +11,6 @@ namespace MyClub.PlayUp.Application.Stages.ProgressionImpact;
 /// </summary>
 internal static class ProgressionImpactWitnessComposition
 {
-    internal enum CombinedBlockReason
-    {
-        None,
-        FeedConsumed,
-        FeedConsumedAmbiguous,
-        DownstreamProduction,
-        DownstreamProductionAmbiguous
-    }
-
     internal static CombinedBlockReason Combine(
         ProgressionPathConsumptionWitness.Verdict wc1,
         ProgressionPathProductionParticipationWitness.Verdict wc2) =>
@@ -36,4 +27,13 @@ internal static class ProgressionImpactWitnessComposition
                 _ => CombinedBlockReason.None
             }
         };
+
+    internal enum CombinedBlockReason
+    {
+        None,
+        FeedConsumed,
+        FeedConsumedAmbiguous,
+        DownstreamProduction,
+        DownstreamProductionAmbiguous
+    }
 }

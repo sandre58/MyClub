@@ -18,11 +18,11 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
 {
     /// <inheritdoc />
     public Task<Competition?> GetByIdForUpdateAsync(CompetitionId id, CancellationToken cancellationToken = default) =>
-        LoadByIdAsync(id, trackChanges: true, cancellationToken);
+        LoadByIdAsync(id, true, cancellationToken);
 
     /// <inheritdoc />
     public Task<Competition?> GetByIdReadOnlyAsync(CompetitionId id, CancellationToken cancellationToken = default) =>
-        LoadByIdAsync(id, trackChanges: false, cancellationToken);
+        LoadByIdAsync(id, false, cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Competition>> ListAsync(CancellationToken cancellationToken = default)

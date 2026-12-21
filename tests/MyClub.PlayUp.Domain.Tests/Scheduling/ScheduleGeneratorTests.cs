@@ -279,7 +279,7 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var imposed = H0.AddMinutes(45);
         var request = Request(
-            [Match(matchId, durationMinutes: 60, imposedStart: imposed)],
+            [Match(matchId, imposedStart: imposed)],
             [Resource(resource)],
             [matchId],
             horizon: HorizonMinutes(180),
@@ -298,7 +298,7 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var h1 = H0.AddMinutes(120);
         var request = Request(
-            [Match(matchId, durationMinutes: 60, imposedStart: h1)],
+            [Match(matchId, imposedStart: h1)],
             [Resource(resource, availabilityMinutes: 180)],
             [matchId],
             horizon: new Horizon(H0, h1));
@@ -314,7 +314,7 @@ public sealed class ScheduleGeneratorTests
         var matchId = MatchId.New();
         var resource = ResourceId.New();
         var request = Request(
-            [Match(matchId, durationMinutes: 60, imposedStart: H0)],
+            [Match(matchId, imposedStart: H0)],
             [Resource(resource, availabilityMinutes: 60)],
             [matchId],
             horizon: new Horizon(H0, H0.AddMinutes(60)));
@@ -332,7 +332,7 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var late = H0.AddMinutes(90);
         var request = Request(
-            [Match(matchId, durationMinutes: 60)],
+            [Match(matchId)],
             [new ResourceSchedulingContext(resource, [Window(late, 60)])],
             [matchId],
             horizon: HorizonMinutes(180),
@@ -374,7 +374,7 @@ public sealed class ScheduleGeneratorTests
             [Resource(r1), Resource(r2)],
             [targetId],
             existing,
-            horizon: HorizonMinutes(60));
+            HorizonMinutes(60));
 
         var result = ScheduleGenerator.Generate(request);
 
@@ -396,8 +396,8 @@ public sealed class ScheduleGeneratorTests
             [Resource(resource)],
             [targetId],
             existing,
-            horizon: HorizonMinutes(180),
-            granularity: Granularity(60));
+            HorizonMinutes(180),
+            Granularity(60));
 
         var result = ScheduleGenerator.Generate(request);
 
@@ -434,8 +434,8 @@ public sealed class ScheduleGeneratorTests
         var resource = ResourceId.New();
         var request = Request(
             [
-                Match(a, durationMinutes: 60, allowedResourceIds: [resource]),
-                Match(b, durationMinutes: 60, allowedResourceIds: [resource])
+                Match(a, allowedResourceIds: [resource]),
+                Match(b, allowedResourceIds: [resource])
             ],
             [Resource(resource, availabilityMinutes: 120)],
             [a, b],
@@ -565,7 +565,7 @@ public sealed class ScheduleGeneratorTests
     }
 
     [Fact]
-    public void Participant_same_entry_without_constraint_allows_overlap()
+    public void Participant_same_entry_never_overlaps_on_distinct_resources()
     {
         var entry = EntryId.New();
         var a = MatchId.New();
@@ -574,19 +574,164 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, home: MatchParticipantRef.Known(entry)),
-                Match(b, home: MatchParticipantRef.Known(entry))
+                Match(a, allowedResourceIds: [r1], home: MatchParticipantRef.Known(entry)),
+                Match(b, allowedResourceIds: [r2], home: MatchParticipantRef.Known(entry))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
-            horizon: HorizonMinutes(60));
+            horizon: HorizonMinutes(120));
 
         var result = ScheduleGenerator.Generate(request);
 
         result.IsSuccess.Should().BeTrue();
         result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
         result.Schedule.TryGet(b, out var bb).Should().BeTrue();
-        aa.Start.Should().Be(bb.Start);
+        (aa.Start.AddMinutes(60) <= bb.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_same_entry_without_room_to_separate_has_no_solution()
+    {
+        var entry = EntryId.New();
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var request = Request(
+            [
+                Match(a, home: MatchParticipantRef.Known(entry)),
+                Match(b, away: MatchParticipantRef.Known(entry))
+            ],
+            [Resource(ResourceId.New()), Resource(ResourceId.New())],
+            [a, b],
+            horizon: HorizonMinutes(60));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsNoSolution.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_same_entry_respects_minimum_gap_on_distinct_resources()
+    {
+        var entry = EntryId.New();
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(a, allowedResourceIds: [r1], home: MatchParticipantRef.Known(entry)),
+                Match(b, allowedResourceIds: [r2], away: MatchParticipantRef.Known(entry))
+            ],
+            [Resource(r1), Resource(r2)],
+            [a, b],
+            horizon: HorizonMinutes(240),
+            gap: new MinimumGapBetweenMatches(30));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
+        result.Schedule.TryGet(b, out var bb).Should().BeTrue();
+        var earlier = aa.Start <= bb.Start ? aa : bb;
+        var later = aa.Start <= bb.Start ? bb : aa;
+        later.Start.Should().BeOnOrAfter(earlier.Start.AddMinutes(90));
+    }
+
+    [Fact]
+    public void Participant_same_entry_as_fixed_match_is_separated_from_it()
+    {
+        var entry = EntryId.New();
+        var fixedMatch = MatchId.New();
+        var target = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(fixedMatch, home: MatchParticipantRef.Known(entry)),
+                Match(target, allowedResourceIds: [r2], away: MatchParticipantRef.Known(entry))
+            ],
+            [Resource(r1), Resource(r2)],
+            [target],
+            existing: ScheduleOf(Assignment(fixedMatch, r1, H0)));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Schedule!.TryGet(target, out var assigned).Should().BeTrue();
+        assigned.Start.Should().BeOnOrAfter(H0.AddMinutes(60));
+    }
+
+    [Fact]
+    public void Participant_same_entry_overlapping_fixed_matches_are_tolerated()
+    {
+        var entry = EntryId.New();
+        var fixedA = MatchId.New();
+        var fixedB = MatchId.New();
+        var target = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(fixedA, home: MatchParticipantRef.Known(entry)),
+                Match(fixedB, away: MatchParticipantRef.Known(entry)),
+                Match(target)
+            ],
+            [Resource(r1), Resource(r2)],
+            [target],
+            existing: ScheduleOf(Assignment(fixedA, r1, H0), Assignment(fixedB, r2, H0)));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_same_entries_in_interchangeable_targets_are_separated()
+    {
+        var home = EntryId.New();
+        var away = EntryId.New();
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var c = MatchId.New();
+        var r1 = ResourceId.New();
+        var r2 = ResourceId.New();
+        var request = Request(
+            [
+                Match(a, home: MatchParticipantRef.Known(home), away: MatchParticipantRef.Known(away)),
+                Match(b, home: MatchParticipantRef.Known(away), away: MatchParticipantRef.Known(home)),
+                Match(c, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.Known(EntryId.New()))
+            ],
+            [Resource(r1), Resource(r2)],
+            [a, b, c],
+            horizon: HorizonMinutes(120));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Schedule!.TryGet(a, out var aa).Should().BeTrue();
+        result.Schedule.TryGet(b, out var bb).Should().BeTrue();
+        (aa.Start.AddMinutes(60) <= bb.Start || bb.Start.AddMinutes(60) <= aa.Start).Should().BeTrue();
+    }
+
+    [Fact]
+    public void Participant_different_or_unknown_entries_may_overlap()
+    {
+        var a = MatchId.New();
+        var b = MatchId.New();
+        var c = MatchId.New();
+        var request = Request(
+            [
+                Match(a, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.UnknownStructural()),
+                Match(b, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.UnknownStructural()),
+                Match(c)
+            ],
+            [Resource(ResourceId.New()), Resource(ResourceId.New()), Resource(ResourceId.New())],
+            [a, b, c],
+            horizon: HorizonMinutes(60));
+
+        var result = ScheduleGenerator.Generate(request);
+
+        result.IsSuccess.Should().BeTrue();
     }
 
     [Fact]
@@ -693,8 +838,8 @@ public sealed class ScheduleGeneratorTests
             [Resource(r1, availabilityMinutes: 120), Resource(r2, availabilityMinutes: 120)],
             [a, b],
             existing,
-            horizon: HorizonMinutes(120),
-            granularity: Granularity(60),
+            HorizonMinutes(120),
+            Granularity(60),
             sameStarts: [new SameStart(a, b)]);
 
         var result = ScheduleGenerator.Generate(request);
@@ -717,8 +862,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, durationMinutes: 60, imposedStart: H0),
-                Match(b, durationMinutes: 60, imposedStart: H0.AddMinutes(75))
+                Match(a, imposedStart: H0),
+                Match(b, imposedStart: H0.AddMinutes(75))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -744,8 +889,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, durationMinutes: 60, imposedStart: H0),
-                Match(b, durationMinutes: 60, imposedStart: H0.AddMinutes(74))
+                Match(a, imposedStart: H0),
+                Match(b, imposedStart: H0.AddMinutes(74))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -774,7 +919,7 @@ public sealed class ScheduleGeneratorTests
             [Resource(r1), Resource(r2), Resource(r3)],
             [target],
             existing,
-            horizon: HorizonMinutes(60));
+            HorizonMinutes(60));
 
         var result = ScheduleGenerator.Generate(request);
 

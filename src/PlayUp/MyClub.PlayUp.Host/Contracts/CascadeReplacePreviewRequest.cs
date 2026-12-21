@@ -13,8 +13,14 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is <see cref="StructureResolutionOccupantTarget.Slot"/>.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is <see cref="StructureResolutionOccupantTarget.Group"/>.</param>
+/// <param name="SlotKey">
+/// Slot key when <paramref name="Target" /> is <see cref="StructureResolutionOccupantTarget.Slot"/>
+/// .
+/// </param>
+/// <param name="GroupId">
+/// Group id when <paramref name="Target" /> is
+/// <see cref="StructureResolutionOccupantTarget.Group"/>.
+/// </param>
 public sealed record CascadeReplacePreviewRequest(
     StructureResolutionOccupantTarget Target,
     Guid EntryId,
@@ -26,8 +32,8 @@ public sealed record CascadeReplacePreviewRequest(
 /// </summary>
 /// <param name="Target">Occupant surface.</param>
 /// <param name="EntryId">Stored entry.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is a slot.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is a group.</param>
+/// <param name="SlotKey">Slot key when <paramref name="Target" /> is a slot.</param>
+/// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 /// <param name="VersionToken">Token returned by the preview.</param>
 public sealed record CascadeReplaceConfirmRequest(
     StructureResolutionOccupantTarget Target,
@@ -54,8 +60,8 @@ public sealed record CascadeReplaceResponse(
 /// <param name="StageId">Stage that owns the match.</param>
 /// <param name="HomeEntryId">Home entry before the cascade.</param>
 /// <param name="AwayEntryId">Away entry before the cascade.</param>
-/// <param name="HomeName">Display name of <paramref name="HomeEntryId"/>, or null when missing.</param>
-/// <param name="AwayName">Display name of <paramref name="AwayEntryId"/>, or null when missing.</param>
+/// <param name="HomeName">Display name of <paramref name="HomeEntryId" />, or null when missing.</param>
+/// <param name="AwayName">Display name of <paramref name="AwayEntryId" />, or null when missing.</param>
 /// <param name="StageName">Name of the stage that owns the match, or null when missing.</param>
 /// <param name="LegIndex">Leg of a multi-leg tie, or null for a single leg or an unknown attachment.</param>
 public sealed record CascadePlayedMatchDto(

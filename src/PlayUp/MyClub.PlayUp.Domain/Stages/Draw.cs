@@ -154,7 +154,13 @@ public sealed class Draw : Entity<DrawId>
     /// <summary>
     /// Builds slot assignment instructions from a published Slot draw (no Stage mutation).
     /// </summary>
-    public IReadOnlyList<SlotAssignmentInstruction> ToSlotAssignmentInstructions(StageId stageId) => Status != DrawStatus.Published || Kind != DrawResolutionKind.Slot || Resolution.State != DrawResolutionState.Resolved ? throw new DomainException("Slot assignment instructions require a published Slot draw with a resolved result.", StageErrorCodes.DrawInvalidTransition) : [.. Resolution.SlotResults.Select(r => new SlotAssignmentInstruction(stageId, r.SlotKey, r.EntryId))];
+    public IReadOnlyList<SlotAssignmentInstruction> ToSlotAssignmentInstructions(StageId stageId) =>
+        Status != DrawStatus.Published || Kind != DrawResolutionKind.Slot ||
+        Resolution.State != DrawResolutionState.Resolved
+            ? throw new DomainException(
+                "Slot assignment instructions require a published Slot draw with a resolved result.",
+                StageErrorCodes.DrawInvalidTransition)
+            : [.. Resolution.SlotResults.Select(r => new SlotAssignmentInstruction(stageId, r.SlotKey, r.EntryId))];
 
     private void EnsureDraftMutable()
     {

@@ -8,7 +8,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Development.Pipeline;
 
@@ -26,16 +25,20 @@ internal static class DraftSeeds
     }
 
     /// <summary>Cup 16 with 10 of 16 entries in the composition, no draw rules.</summary>
-    public static async Task BuildCupCompositionPartialAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildCupCompositionPartialAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var seed = await CupSixteenAsync(context, "Coupe — composition partielle", cancellationToken).ConfigureAwait(false);
+        var seed = await CupSixteenAsync(context, "Coupe — composition partielle", cancellationToken)
+            .ConfigureAwait(false);
         await seed.AffectEntriesAsync(..10, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Cup 16 with the full composition and Random draw rules: draw pending.</summary>
-    public static async Task BuildCupCompositionCompleteAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildCupCompositionCompleteAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var seed = await CupSixteenAsync(context, "Coupe — composition complète", cancellationToken).ConfigureAwait(false);
+        var seed = await CupSixteenAsync(context, "Coupe — composition complète", cancellationToken)
+            .ConfigureAwait(false);
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await seed.UseRandomDrawRulesAsync(cancellationToken).ConfigureAwait(false);
     }
@@ -44,7 +47,8 @@ internal static class DraftSeeds
     /// Groups 3×[6,4,3] (13 teams): full composition, empty groups, six degressive pots.
     /// Association labels in entry names hint shared pools for manual QA.
     /// </summary>
-    public static async Task BuildGroupsHeterogeneousDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildGroupsHeterogeneousDraftAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await CompetitionSeed.CreateAsync(context, "Groupes hétérogènes — pré-tirage", cancellationToken)
             .ConfigureAwait(false);
@@ -75,12 +79,15 @@ internal static class DraftSeeds
     /// groups, and a Ready stage with matches on a full heterogeneous grid (3 and 4).
     /// Materialize requires every group to hold exactly its declared capacity.
     /// </summary>
-    public static async Task BuildGroupsManualPlacementAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildGroupsManualPlacementAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var manual = await GroupsTwoByFourAsync(context, "Placement groupes — manuel", cancellationToken).ConfigureAwait(false);
+        var manual = await GroupsTwoByFourAsync(context, "Placement groupes — manuel", cancellationToken)
+            .ConfigureAwait(false);
         await manual.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
 
-        var draw = await GroupsTwoByFourAsync(context, "Placement groupes — tirage", cancellationToken).ConfigureAwait(false);
+        var draw = await GroupsTwoByFourAsync(context, "Placement groupes — tirage", cancellationToken)
+            .ConfigureAwait(false);
         await draw.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await draw.UsePotDrawRulesAsync(4, cancellationToken).ConfigureAwait(false);
 
@@ -101,7 +108,8 @@ internal static class DraftSeeds
     /// Championship 8 with its composition assigned, stays Draft (healthy Structure edit surface). The product
     /// materializes matches only on a Ready stage and refuses to revert a stage with matches to Draft.
     /// </summary>
-    public static async Task BuildChampionshipStructureDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildChampionshipStructureDraftAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await DraftAsync(
                 context,
@@ -116,7 +124,8 @@ internal static class DraftSeeds
     /// <summary>Groups 2×4 (composition only) → QF: top 2 of each group auto placed on the QF places.</summary>
     public static async Task BuildFluxQualifDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await GroupsTwoByFourAsync(context, "Flux — Qualification Draft", cancellationToken).ConfigureAwait(false);
+        var seed = await GroupsTwoByFourAsync(context, "Flux — Qualification Draft", cancellationToken)
+            .ConfigureAwait(false);
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         var quarter = await seed.AddStageAsync(StructureIntent.Cup(4, "Quarts de finale"), cancellationToken)
             .ConfigureAwait(false);
@@ -132,7 +141,12 @@ internal static class DraftSeeds
     /// <summary>Cup 4 (composition only) → semi-final winners into the two groups of a downstream stage.</summary>
     public static async Task BuildFluxProgGroupDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await DraftAsync(context, "Flux — Prog Groupe", 4, StructureIntent.Cup(4, "Demi-finales"), cancellationToken)
+        var seed = await DraftAsync(
+                context,
+                "Flux — Prog Groupe",
+                4,
+                StructureIntent.Cup(4, "Demi-finales"),
+                cancellationToken)
             .ConfigureAwait(false);
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await seed.UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
@@ -142,7 +156,8 @@ internal static class DraftSeeds
     }
 
     /// <summary>Semi-finals (composition only) → winners to the final, losers to the bronze match; places 1–4 awarded.</summary>
-    public static async Task BuildFluxProgPlacementDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildFluxProgPlacementDraftAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await DraftAsync(
                 context,
@@ -157,9 +172,11 @@ internal static class DraftSeeds
     }
 
     /// <summary>Groups 2×4 (composition only) and a QF stage with no exit or attribution yet.</summary>
-    public static async Task BuildFluxEmptyRelationsDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildFluxEmptyRelationsDraftAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
-        var seed = await GroupsTwoByFourAsync(context, "Flux — Relations vides Draft", cancellationToken).ConfigureAwait(false);
+        var seed = await GroupsTwoByFourAsync(context, "Flux — Relations vides Draft", cancellationToken)
+            .ConfigureAwait(false);
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
         await seed.AddStageAsync(StructureIntent.Cup(4, "Quarts de finale"), cancellationToken).ConfigureAwait(false);
     }
@@ -170,16 +187,18 @@ internal static class DraftSeeds
     /// </summary>
     public static async Task BuildFluxFullGraphDraftAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await GroupsTwoByFourAsync(context, "Flux — Graphe complet Draft", cancellationToken).ConfigureAwait(false);
+        var seed = await GroupsTwoByFourAsync(context, "Flux — Graphe complet Draft", cancellationToken)
+            .ConfigureAwait(false);
         var groups = seed.PrimaryStageId!.Value;
         await seed.AffectEntriesAsync(.., cancellationToken).ConfigureAwait(false);
-        var semi = await seed.AddStageAsync(StructureIntent.Cup(4, "Demi-finales"), cancellationToken).ConfigureAwait(false);
+        var semi = await seed.AddStageAsync(StructureIntent.Cup(4, "Demi-finales"), cancellationToken)
+            .ConfigureAwait(false);
         await seed.FocusStage(semi).UseSingleLegAsync(cancellationToken).ConfigureAwait(false);
         await seed.FocusStage(groups).QualifyGroupsToPlacesAsync(semi, 1, 2, cancellationToken).ConfigureAwait(false);
         await AddFinalsAsync(seed, semi, cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Final and bronze stages fed by <paramref name="semi"/> (winners / losers), places 1–4 awarded.</summary>
+    /// <summary>Final and bronze stages fed by <paramref name="semi" /> (winners / losers), places 1–4 awarded.</summary>
     private static async Task AddFinalsAsync(CompetitionSeed seed, StageId semi, CancellationToken cancellationToken)
     {
         var final = await seed.AddStageAsync(StructureIntent.Cup(2, "Finale"), cancellationToken).ConfigureAwait(false);
@@ -194,10 +213,16 @@ internal static class DraftSeeds
         await seed.AwardPlacesAsync(3, 4, cancellationToken).ConfigureAwait(false);
     }
 
-    private static Task<CompetitionSeed> CupSixteenAsync(ScenarioContext context, string name, CancellationToken cancellationToken) =>
+    private static Task<CompetitionSeed> CupSixteenAsync(
+        ScenarioContext context,
+        string name,
+        CancellationToken cancellationToken) =>
         DraftAsync(context, name, 16, StructureIntent.Cup(16, "Tour à élimination"), cancellationToken);
 
-    private static Task<CompetitionSeed> GroupsTwoByFourAsync(ScenarioContext context, string name, CancellationToken cancellationToken) =>
+    private static Task<CompetitionSeed> GroupsTwoByFourAsync(
+        ScenarioContext context,
+        string name,
+        CancellationToken cancellationToken) =>
         DraftAsync(context, name, 8, StructureIntent.Groups(2, 4, "Phase de groupes"), cancellationToken);
 
     private static string[] HeterogeneousDraftTeamNames() =>

@@ -29,12 +29,17 @@ public sealed partial class UseCaseExecutor
             draw.Resolution.State,
             draw.Resolution.State == DrawResolutionState.NoSolution);
 
-    private static ScheduleProposalDto ToScheduleProposal(SchedulingResult result) =>
-        new(
+    private static ScheduleProposalDto ToScheduleProposal(SchedulingResult result)
+    {
+        var assignments = result.Schedule?.Assignments
+            .Select(a => new ScheduleAssignmentDto(a.MatchId.Value, a.Start, a.ResourceId.Value)).ToArray() ?? [];
+        return new ScheduleProposalDto(
             result.IsSuccess,
             result.IsNoSolution,
             result.IsInvalidRequest,
-            result.Schedule?.Assignments.Select(a => new ScheduleAssignmentDto(a.MatchId.Value, a.Start, a.ResourceId.Value)).ToArray() ?? []);
+            assignments,
+            result.Outcome);
+    }
 
     private static MatchId[] ResolveScheduleTargets(
         Stage stage,
@@ -308,9 +313,10 @@ public sealed partial class UseCaseExecutor
         return [.. matchesByStage.Values.SelectMany(stageMatches => stageMatches)];
     }
 
-    private async Task<(List<Stage> Stages, IReadOnlyList<Match> Matches)> LoadCompetitionStagesAndMatchesForUpdateAsync(
-        Competition competition,
-        CancellationToken cancellationToken)
+    private async Task<(List<Stage> Stages, IReadOnlyList<Match> Matches)>
+        LoadCompetitionStagesAndMatchesForUpdateAsync(
+            Competition competition,
+            CancellationToken cancellationToken)
     {
         if (competition.StageIds.Count == 0)
         {
@@ -437,8 +443,9 @@ public sealed partial class UseCaseExecutor
             competition,
             spec.StageCapabilities,
             cancellationToken).ConfigureAwait(false);
-        var matchesByStage = await LoadMatchesByStageReadOnlyAsync(competitionStages, spec.MatchProfile, cancellationToken)
-            .ConfigureAwait(false);
+        var matchesByStage =
+            await LoadMatchesByStageReadOnlyAsync(competitionStages, spec.MatchProfile, cancellationToken)
+                .ConfigureAwait(false);
         return new CompetitionReadBundle(competition, competitionStages, matchesByStage);
     }
 
@@ -493,18 +500,15 @@ public sealed partial class UseCaseExecutor
             .Select(stage => stage.Id)
             .ToArray();
 
-        if (destinationStageIds.Length == 0)
-        {
-            return [];
-        }
-
-        return new Dictionary<StageId, IReadOnlyList<Match>>(
-            await matches.ListByStageIdsForUpdateAsync(destinationStageIds, cancellationToken)
-                .ConfigureAwait(false));
+        return destinationStageIds.Length == 0
+            ? []
+            : new Dictionary<StageId, IReadOnlyList<Match>>(
+                await matches.ListByStageIdsForUpdateAsync(destinationStageIds, cancellationToken)
+                    .ConfigureAwait(false));
     }
 
     /// <summary>
-    /// Resolves the match competition id, then runs <paramref name="write"/> under the competition lock.
+    /// Resolves the match competition id, then runs <paramref name="write" /> under the competition lock.
     /// The delegate loads match, stage, and competition aggregates it mutates.
     /// </summary>
     private async Task ExecuteOnMatchCompetitionAsync(
@@ -521,7 +525,7 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Reads the competition id, then runs <paramref name="write"/> under the competition lock.
+    /// Reads the competition id, then runs <paramref name="write" /> under the competition lock.
     /// The delegate loads the aggregates it mutates.
     /// </summary>
     private async Task ExecuteOnStageCompetitionAsync(
@@ -538,7 +542,7 @@ public sealed partial class UseCaseExecutor
     }
 
     /// <summary>
-    /// Runs <paramref name="write"/> under the competition lock. The delegate loads what it mutates.
+    /// Runs <paramref name="write" /> under the competition lock. The delegate loads what it mutates.
     /// </summary>
     private Task ExecuteOnCompetitionAsync(
         CompetitionId competitionId,

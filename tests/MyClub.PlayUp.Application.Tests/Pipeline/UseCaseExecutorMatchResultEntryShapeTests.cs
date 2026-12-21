@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -22,6 +23,7 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 28, 18, 0, 0, TimeSpan.Zero));
 
     [Fact]
+    [SuppressMessage("Roslynator", "RCS1021:Convert lambda expression body to expression body", Justification = "Test")]
     public async Task FinishMatchFromEntryAsync_faults_task_when_result_type_unknownAsync()
     {
         var executor = CreateStrictExecutor();
@@ -34,11 +36,12 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
 
         synchronousException.Should().BeNull();
         task!.IsFaulted.Should().BeTrue();
-        Func<Task> awaitFaulted = async () => await task!.ConfigureAwait(false);
+        var awaitFaulted = async () => await task!.ConfigureAwait(false);
         (await awaitFaulted.Should().ThrowAsync<DomainException>())
             .Which.Code.Should().Be(MatchErrorCodes.InvalidResult);
     }
 
+    [SuppressMessage("Roslynator", "RCS1021:Convert lambda expression body to expression body", Justification = "Test")]
     [Fact]
     public async Task CorrectMatchResultFromEntryAsync_faults_task_when_shootout_partialAsync()
     {
@@ -52,7 +55,7 @@ public sealed class UseCaseExecutorMatchResultEntryShapeTests
 
         synchronousException.Should().BeNull();
         task!.IsFaulted.Should().BeTrue();
-        Func<Task> awaitFaulted = async () => await task!.ConfigureAwait(false);
+        var awaitFaulted = async () => await task!.ConfigureAwait(false);
         (await awaitFaulted.Should().ThrowAsync<DomainException>())
             .Which.Code.Should().Be(MatchErrorCodes.InvalidResult);
     }

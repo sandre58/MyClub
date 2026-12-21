@@ -16,14 +16,6 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 public sealed class DrawResolutionJsonConverter : ValueConverter<DrawResolution, string>
 {
     /// <summary>
-    /// Gets a structural comparer (Domain record equality is reference-based for array backings).
-    /// </summary>
-    public static ValueComparer<DrawResolution> Comparer { get; } = new(
-        static (left, right) => StructuralEquals(left, right),
-        static resolution => StructuralHash(resolution),
-        static resolution => resolution.Copy());
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="DrawResolutionJsonConverter"/> class.
     /// </summary>
     public DrawResolutionJsonConverter()
@@ -33,12 +25,20 @@ public sealed class DrawResolutionJsonConverter : ValueConverter<DrawResolution,
     {
     }
 
+    /// <summary>
+    /// Gets a structural comparer (Domain record equality is reference-based for array backings).
+    /// </summary>
+    public static ValueComparer<DrawResolution> Comparer { get; } = new(
+        static (left, right) => StructuralEquals(left, right),
+        static resolution => StructuralHash(resolution),
+        static resolution => resolution.Copy());
+
     private static bool StructuralEquals(DrawResolution? left, DrawResolution? right) =>
         ReferenceEquals(left, right)
-            || (left is not null && right is not null && left.State == right.State
-                                                          && left.ResolvedKind == right.ResolvedKind
-                                                          && left.SlotResults.SequenceEqual(right.SlotResults)
-                                                          && left.GroupResults.SequenceEqual(right.GroupResults));
+        || (left is not null && right is not null && left.State == right.State
+            && left.ResolvedKind == right.ResolvedKind
+            && left.SlotResults.SequenceEqual(right.SlotResults)
+            && left.GroupResults.SequenceEqual(right.GroupResults));
 
     private static int StructuralHash(DrawResolution resolution)
     {

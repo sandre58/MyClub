@@ -10,7 +10,7 @@ namespace MyClub.PlayUp.Application.Reads;
 /// Per-phase lifecycle projection for Structure N2 (Prepare / Start / Complete band).
 /// </summary>
 /// <param name="Transition">Primary lifecycle command for the current stage status.</param>
-/// <param name="MatchProgress">Match closure stats when the phase is in play; otherwise <see langword="null"/>.</param>
+/// <param name="MatchProgress">Match closure stats when the phase is in play; otherwise <see langword="null" />.</param>
 /// <param name="RevertTransition">Optional secondary command (Ready → Draft, Running → Suspend, Suspended → Resume).</param>
 /// <param name="CancelStartTransition">Running → Ready when no match has started; omitted when unavailable.</param>
 /// <param name="CupExploitationEntryIntegrity">Running / Suspended cup entry gaps (read signal only).</param>
@@ -24,9 +24,15 @@ public sealed record StructureStageLifecycleDto(
 /// <summary>
 /// Projected lifecycle transition (Overview action codes + CompleteStage).
 /// </summary>
-/// <param name="Code"><c>PrepareStage</c>, <c>StartStage</c>, <c>CompleteStage</c>, revert codes, or <see langword="null"/>.</param>
-/// <param name="Enabled">When <see langword="true"/>, Host accepts the command for this phase.</param>
-/// <param name="DisabledReasonCode">Stable machine code when <paramref name="Code"/> is set and <paramref name="Enabled"/> is false.</param>
+/// <param name="Code">
+/// <c>PrepareStage</c>, <c>StartStage</c>, <c>CompleteStage</c>, revert codes, or
+/// <see langword="null" />.
+/// </param>
+/// <param name="Enabled">When <see langword="true" />, Host accepts the command for this phase.</param>
+/// <param name="DisabledReasonCode">
+/// Stable machine code when <paramref name="Code" /> is set and
+/// <paramref name="Enabled" /> is false.
+/// </param>
 /// <param name="Remediation">Optional deep-link for the first corrective step.</param>
 /// <param name="Problem">Optional organizer-problem semantics (canon, level, blocked actions).</param>
 public sealed record StructureStageLifecycleTransitionDto(

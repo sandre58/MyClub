@@ -31,7 +31,7 @@ public sealed class SchematicSpaGoldenFixtureTests
     [Fact]
     public void Assembled_8_4_draft_matches_host_fixture_feed_wires_and_connections()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, thirdPlace: true);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
         var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
 
         schematic.CupShape.Should().NotBeNull();
@@ -69,14 +69,11 @@ public sealed class SchematicSpaGoldenFixtureTests
 
     private static List<string> NormalizeFeedWires(JsonElement array)
     {
-        var rows = new List<string>();
-        foreach (var wire in array.EnumerateArray())
-        {
-            var source = wire.GetProperty("sourcePairKey").GetString();
-            var target = wire.GetProperty("targetSlotKey").GetString();
-            var outcome = wire.GetProperty("outcome").GetString();
-            rows.Add($"{source}|{target}|{outcome}");
-        }
+        var rows = (from wire in array.EnumerateArray()
+                    let source = wire.GetProperty("sourcePairKey").GetString()
+                    let target = wire.GetProperty("targetSlotKey").GetString()
+                    let outcome = wire.GetProperty("outcome").GetString()
+                    select $"{source}|{target}|{outcome}").ToList();
 
         rows.Sort(StringComparer.Ordinal);
         return rows;

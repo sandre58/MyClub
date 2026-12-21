@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class CupMaterializationScope
 {
     /// <summary>
-    /// Collects fixtures and matches currently attached via rounds on <paramref name="stage"/>.
+    /// Collects fixtures and matches currently attached via rounds on <paramref name="stage" />.
     /// </summary>
     public static CupMaterializationSnapshot Collect(Stage stage, IReadOnlyList<Match> stageMatches)
     {

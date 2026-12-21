@@ -16,6 +16,20 @@ public readonly record struct SeedSpec(string Id, SeedProgress? Progress)
     /// <summary>Default progress when omitted on progressive seeds.</summary>
     public const SeedProgress DefaultProgress = SeedProgress.Running;
 
+    /// <summary>
+    /// Historical shorthand only. Do not silently retarget
+    /// <c>knockout-qf</c> to <c>cup-qf-sf</c> (multi-stage demo is a separate scenario id).
+    /// </summary>
+    private static readonly Dictionary<string, SeedSpec> Aliases =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["group-stage-mid"] = new SeedSpec("groups", SeedProgress.Running),
+
+            // Historical: single-round cup:running — NOT QF→SF (use cup-qf-sf).
+            ["knockout-qf"] = new SeedSpec("cup", SeedProgress.Running),
+            ["finished"] = new SeedSpec("groups", SeedProgress.Finished)
+        };
+
     /// <summary>Gets the progress to apply for progressive seeds.</summary>
     public SeedProgress EffectiveProgress => Progress ?? DefaultProgress;
 
@@ -37,7 +51,7 @@ public readonly record struct SeedSpec(string Id, SeedProgress? Progress)
         var separator = token.LastIndexOf(':', StringComparison.Ordinal);
         if (separator <= 0)
         {
-            return new SeedSpec(token, Progress: null);
+            return new SeedSpec(token, null);
         }
 
         var id = token[..separator].Trim();
@@ -84,18 +98,4 @@ public readonly record struct SeedSpec(string Id, SeedProgress? Progress)
                 return false;
         }
     }
-
-    /// <summary>
-    /// Historical shorthand only. Do not silently retarget
-    /// <c>knockout-qf</c> to <c>cup-qf-sf</c> (multi-stage demo is a separate scenario id).
-    /// </summary>
-    private static readonly Dictionary<string, SeedSpec> Aliases =
-        new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["group-stage-mid"] = new SeedSpec("groups", SeedProgress.Running),
-
-            // Historical: single-round cup:running — NOT QF→SF (use cup-qf-sf).
-            ["knockout-qf"] = new SeedSpec("cup", SeedProgress.Running),
-            ["finished"] = new SeedSpec("groups", SeedProgress.Finished)
-        };
 }

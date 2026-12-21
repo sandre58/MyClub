@@ -58,7 +58,7 @@ internal static class DrawActionEvaluator
         ArgumentNullException.ThrowIfNull(draw);
         return new DrawActionsAssessment(
             EvaluateCancel(context.Stage, draw),
-            EvaluateRelease(context, draw, treatAsCancelled: false),
+            EvaluateRelease(context, draw, false),
             EvaluateApply(context, draw),
             EvaluatePublishAndApply(context, draw),
             EvaluateRedo(context, draw));
@@ -83,7 +83,11 @@ internal static class DrawActionEvaluator
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(stage);
 
-        var cancelledWithReleasable = (from draw in stage.Draws where draw.Status == DrawStatus.Cancelled let release = EvaluateRelease(context, draw, treatAsCancelled: false) where release.ReleasableCount >= 1 select (draw, release)).ToList();
+        var cancelledWithReleasable = (from draw in stage.Draws
+            where draw.Status == DrawStatus.Cancelled
+            let release = EvaluateRelease(context, draw, false)
+            where release.ReleasableCount >= 1
+            select (draw, release)).ToList();
 
         if (cancelledWithReleasable.Count == 0)
         {
@@ -94,22 +98,14 @@ internal static class DrawActionEvaluator
         return last.release.State == StageDrawActionState.Blocked && cancelledWithReleasable.Take(cancelledWithReleasable.Count - 1).Any(entry => entry.release.State == StageDrawActionState.Available) ? null : last.draw.Id.Value;
     }
 
-    private static DrawActionAssessment EvaluateCancel(Stage stage, Draw draw)
-    {
-        if (draw.Status == DrawStatus.Cancelled)
-        {
-            return DrawActionAssessment.Hidden;
-        }
-
-        if (stage.Status is not (StageStatus.Draft or StageStatus.Ready))
-        {
-            return DrawActionAssessment.Block(StageErrorCodes.StructureLocked);
-        }
-
-        return draw.Status is DrawStatus.Draft or DrawStatus.Published
-            ? DrawActionAssessment.Available
-            : DrawActionAssessment.Block(StageErrorCodes.DrawInvalidTransition);
-    }
+    private static DrawActionAssessment EvaluateCancel(Stage stage, Draw draw) =>
+        draw.Status == DrawStatus.Cancelled
+            ? DrawActionAssessment.Hidden
+            : stage.Status is not (StageStatus.Draft or StageStatus.Ready)
+                ? DrawActionAssessment.Block(StageErrorCodes.StructureLocked)
+                : draw.Status is DrawStatus.Draft or DrawStatus.Published
+                    ? DrawActionAssessment.Available
+                    : DrawActionAssessment.Block(StageErrorCodes.DrawInvalidTransition);
 
     private static DrawReleaseAssessment EvaluateRelease(
         DrawActionContext context,
@@ -119,14 +115,11 @@ internal static class DrawActionEvaluator
         var count = CountReleasable(context, draw);
         var drawnTargets = DrawReleaseReleasability.CountDrawnTargets(draw);
         var block = TryReleaseBlock(context, draw, treatAsCancelled);
-        if (block is not null)
-        {
-            return new DrawReleaseAssessment(StageDrawActionState.Blocked, block, count, drawnTargets);
-        }
-
-        return count == 0
-            ? new DrawReleaseAssessment(StageDrawActionState.Hidden, null, 0, drawnTargets)
-            : new DrawReleaseAssessment(StageDrawActionState.Available, null, count, drawnTargets);
+        return block is not null
+            ? new DrawReleaseAssessment(StageDrawActionState.Blocked, block, count, drawnTargets)
+            : count == 0
+                ? new DrawReleaseAssessment(StageDrawActionState.Hidden, null, 0, drawnTargets)
+                : new DrawReleaseAssessment(StageDrawActionState.Available, null, count, drawnTargets);
     }
 
     private static string? TryReleaseBlock(DrawActionContext context, Draw draw, bool treatAsCancelled)
@@ -141,24 +134,19 @@ internal static class DrawActionEvaluator
             return ApplicationErrorCodes.DrawReleaseRequiresCancelled;
         }
 
-        if (draw.Resolution.State != DrawResolutionState.Resolved || PublishedAppliedBlocksRelease(context.Stage, draw, ignoreSelf: treatAsCancelled))
+        if (draw.Resolution.State != DrawResolutionState.Resolved ||
+            PublishedAppliedBlocksRelease(context.Stage, draw, treatAsCancelled))
         {
             return ApplicationErrorCodes.DrawReleaseFailure;
         }
 
-        if (context.Stage.Status is not (StageStatus.Draft or StageStatus.Ready))
-        {
-            return StageErrorCodes.StructureLocked;
-        }
-
-        if (draw.Kind == DrawResolutionKind.Group
-            && context.Stage.Status == StageStatus.Ready
-            && context.HasAttachedMatches)
-        {
-            return ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches;
-        }
-
-        return CoherenceBlock(context, draw);
+        return context.Stage.Status is not (StageStatus.Draft or StageStatus.Ready)
+            ? StageErrorCodes.StructureLocked
+            : draw.Kind == DrawResolutionKind.Group
+              && context.Stage.Status == StageStatus.Ready
+              && context.HasAttachedMatches
+                ? ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches
+                : CoherenceBlock(context, draw);
     }
 
     private static DrawActionAssessment EvaluateApply(DrawActionContext context, Draw draw)
@@ -187,19 +175,9 @@ internal static class DrawActionEvaluator
             return ApplicationErrorCodes.DrawApplyFailure;
         }
 
-        if (StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) is { } denial)
-        {
-            return denial;
-        }
-
-        if (PlacementBlock(context.Stage, draw) is { } placement)
-        {
-            return placement;
-        }
-
-        return DrawConsumptionConformance.IsObsoleteForConsumption(draw, context.Stage)
+        return StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) ?? (PlacementBlock(context.Stage, draw) ?? (DrawConsumptionConformance.IsObsoleteForConsumption(draw, context.Stage)
             ? ApplicationErrorCodes.DrawObsoleteForConsumption
-            : null;
+            : null));
     }
 
     private static DrawActionAssessment EvaluatePublishAndApply(DrawActionContext context, Draw draw)
@@ -216,19 +194,13 @@ internal static class DrawActionEvaluator
             return DrawActionAssessment.Block(StageErrorCodes.DrawInvalidTransition);
         }
 
-        if (StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) is { } denial)
-        {
-            return DrawActionAssessment.Block(denial);
-        }
-
-        if (PlacementBlock(context.Stage, draw) is { } placement)
-        {
-            return DrawActionAssessment.Block(placement);
-        }
-
-        return DrawConsumptionConformance.ResolutionEntriesDiverge(draw, context.Stage)
-            ? DrawActionAssessment.Block(ApplicationErrorCodes.DrawObsoleteForConsumption)
-            : DrawActionAssessment.Available;
+        return StructureOperationalExitEditGuard.DenialCode(context.Stage, context.HasAttachedMatches) is { } denial
+            ? DrawActionAssessment.Block(denial)
+            : PlacementBlock(context.Stage, draw) is { } placement
+                ? DrawActionAssessment.Block(placement)
+                : DrawConsumptionConformance.ResolutionEntriesDiverge(draw, context.Stage)
+                    ? DrawActionAssessment.Block(ApplicationErrorCodes.DrawObsoleteForConsumption)
+                    : DrawActionAssessment.Available;
     }
 
     private static DrawActionAssessment EvaluateRedo(DrawActionContext context, Draw draw)
@@ -238,7 +210,7 @@ internal static class DrawActionEvaluator
             return DrawActionAssessment.Hidden;
         }
 
-        var release = EvaluateRelease(context, draw, treatAsCancelled: true);
+        var release = EvaluateRelease(context, draw, true);
         if (release.State == StageDrawActionState.Blocked)
         {
             return DrawActionAssessment.Block(release.BlockCode!);
@@ -292,12 +264,17 @@ internal static class DrawActionEvaluator
     private static string? PlacementBlock(Stage stage, Draw draw)
     {
         var pool = draw.Inputs!.Entries;
-        if (draw.Kind == DrawResolutionKind.Slot)
+        if (draw.Kind != DrawResolutionKind.Slot)
+        {
+            return draw.Kind != DrawResolutionKind.Group ? null : draw.Resolution.GroupResults.Any(placement => stage.FindGroup(placement.GroupId) is null || !pool.Contains(placement.EntryId)) ? ApplicationErrorCodes.DrawApplyFailure : null;
+        }
+
         {
             foreach (var placement in draw.Resolution.SlotResults)
             {
                 var slot = stage.FindSlot(placement.SlotKey);
-                if (slot is null || !pool.Contains(placement.EntryId) || IsDirectAssignment(stage, placement.SlotKey) || (slot.EntryId is { } current && !current.Equals(placement.EntryId)))
+                if (slot is null || !pool.Contains(placement.EntryId) || IsDirectAssignment(stage, placement.SlotKey) ||
+                    (slot.EntryId is { } current && !current.Equals(placement.EntryId)))
                 {
                     return ApplicationErrorCodes.DrawApplyFailure;
                 }
@@ -305,13 +282,6 @@ internal static class DrawActionEvaluator
 
             return null;
         }
-
-        if (draw.Kind != DrawResolutionKind.Group)
-        {
-            return null;
-        }
-
-        return draw.Resolution.GroupResults.Any(placement => stage.FindGroup(placement.GroupId) is null || !pool.Contains(placement.EntryId)) ? ApplicationErrorCodes.DrawApplyFailure : null;
     }
 
     private static string? CoherenceBlock(DrawActionContext context, Draw draw)

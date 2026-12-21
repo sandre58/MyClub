@@ -52,11 +52,7 @@ public sealed class RegulationDemoConfrontationOrderTests(DevelopmentPostgresFix
             .AsNoTracking()
             .Where(round => EF.Property<StageId>(round, "stage_id") == stageId)
             .OrderBy(round => EF.Property<int>(round, "SortOrder"))
-            .Select(round => new
-            {
-                round.Name,
-                SortOrder = EF.Property<int>(round, "SortOrder")
-            })
+            .Select(round => new { round.Name, SortOrder = EF.Property<int>(round, "SortOrder") })
             .ToListAsync();
 
         // Persisted SortOrder round-trips the aggregate order (the product cup tree stores the final first).

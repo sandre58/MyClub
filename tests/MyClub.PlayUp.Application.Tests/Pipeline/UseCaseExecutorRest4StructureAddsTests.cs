@@ -34,7 +34,10 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-    private static void SetupCompetitionId(Mock<IStageRepository> stages, StageId stageId, CompetitionId? competitionId) =>
+    private static void SetupCompetitionId(
+        Mock<IStageRepository> stages,
+        StageId stageId,
+        CompetitionId? competitionId) =>
         stages
             .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(stageId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competitionId);
@@ -46,11 +49,12 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
         competitions
-            .Setup(repository => repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
-        var round = await executor.AddStageRoundAsync(scenario.Stage.Id, "R2", numberOfLegs: null, aggregateScoring: null);
+        var round = await executor.AddStageRoundAsync(scenario.Stage.Id, "R2", null, null);
 
         round.Name.Should().Be("R2");
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -90,7 +94,8 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
         competitions
-            .Setup(repository => repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
@@ -107,7 +112,8 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
         competitions
-            .Setup(repository => repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
@@ -125,7 +131,8 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
         var (stages, matches, competitions, unitOfWork) = CreateRepositories(scenario);
         SetupStageEnvelope(stages, unitOfWork, scenario);
         competitions
-            .Setup(repository => repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.GetByIdForUpdateAsync(scenario.Competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scenario.Competition);
 
         var executor = CreateExecutor(stages, matches, competitions, unitOfWork);
@@ -458,7 +465,8 @@ public sealed class UseCaseExecutorRest4StructureAddsTests
     private StageScenario CreateDraftChampionship()
     {
         var competition = CreateCompetition.Execute("Champ add", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, [])
+            .Stage;
         return new StageScenario(competition, stage);
     }
 

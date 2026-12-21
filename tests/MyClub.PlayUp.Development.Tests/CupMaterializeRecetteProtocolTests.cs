@@ -188,7 +188,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var stage = CreateSemiStage(competition);
         competition.AddStage(stage.Id, _clock);
         stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules([new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)]),
+            new PlacementAwardRules([new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
         stage.ApplyResolvedEntry("SF2-A", EntryId.New(), _clock);
@@ -247,12 +247,12 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var stage = Stage.Create(
             competition.Id,
             new StageName("Finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("F", tie, _clock);
         stage.AddFixture(round.Id, _clock);
@@ -260,7 +260,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
         stage.ReplacePlacementAwardRules(
-            new PlacementAwardRules([new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1)]),
+            new PlacementAwardRules([new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)]),
             _clock);
         stage.ClearBracketPairs();
         var a = EntryId.New();
@@ -275,11 +275,34 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
     }
 
+    private static StructureStageHubSummaryDto AssembleHub(
+        Competition competition,
+        IReadOnlyList<Stage> stages,
+        IReadOnlyList<Match> matches)
+    {
+        var stage = stages[0];
+        var rows = matches
+            .Select(match => new MatchSummaryRow(
+                match.Id,
+                match.StageId,
+                match.Status,
+                match.HomeEntryId,
+                match.AwayEntryId,
+                match.Result,
+                match.HasObservedLive))
+            .ToArray();
+        var view = StructureViewAssembler.Assemble(
+            competition,
+            stages,
+            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
+        return view.Stages.Single(s => s.StageId == stage.Id.Value);
+    }
+
     private Stage CreateSemiStage(Competition competition)
     {
-        var regulation = StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true);
+        var regulation = StageRegulation.MaterializeFrom(competition.Regulation);
         var stage = Stage.Create(competition.Id, new StageName("SF"), regulation, _clock);
-        stage.AddRound("Semi-Finals", tieFormat: null, _clock);
+        stage.AddRound("Semi-Finals", null, _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.AddSlot("SF2-A");
@@ -331,6 +354,12 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         public StructureStageHubSummaryDto Hub { get; } = hub;
         public IReadOnlyList<Match> Matches { get; } = matches;
 
+        public ValueTask DisposeAsync()
+        {
+            scope.Dispose();
+            return ValueTask.CompletedTask;
+        }
+
         public void Deconstruct(
             out Competition competition,
             out Stage stage,
@@ -345,37 +374,5 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
 
         public async Task<IReadOnlyList<Match>> ReloadMatchesAsync() =>
             await matchRepository.ListByStageForUpdateAsync(_stageId);
-
-        public ValueTask DisposeAsync()
-        {
-            scope.Dispose();
-            return ValueTask.CompletedTask;
-        }
-    }
-
-    private static StructureStageHubSummaryDto AssembleHub(
-        Competition competition,
-        IReadOnlyList<Stage> stages,
-        IReadOnlyList<Match> matches)
-    {
-        var stage = stages[0];
-        var rows = matches
-            .Select(match => new MatchSummaryRow(
-                match.Id,
-                match.StageId,
-                match.Status,
-                match.HomeEntryId,
-                match.AwayEntryId,
-                match.Result,
-                match.HasObservedLive))
-            .ToArray();
-        var view = StructureViewAssembler.Assemble(
-            competition,
-            stages,
-            matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
-            {
-                [stage.Id] = rows
-            });
-        return view.Stages.Single(s => s.StageId == stage.Id.Value);
     }
 }

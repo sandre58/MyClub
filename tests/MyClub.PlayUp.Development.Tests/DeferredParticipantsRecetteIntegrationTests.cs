@@ -31,7 +31,11 @@ public sealed class DeferredParticipantsRecetteIntegrationTests(DevelopmentPostg
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
         var list = await competitions.ListAsync();
-        list.Select(item => item.Name.Value).Should().BeEquivalentTo(DeferredParticipantsRecetteNames.Planned, DeferredParticipantsRecetteNames.OneSide, DeferredParticipantsRecetteNames.BothSides, DeferredParticipantsRecetteNames.PoolStanding);
+        list.Select(item => item.Name.Value).Should().BeEquivalentTo(
+            DeferredParticipantsRecetteNames.Planned,
+            DeferredParticipantsRecetteNames.OneSide,
+            DeferredParticipantsRecetteNames.BothSides,
+            DeferredParticipantsRecetteNames.PoolStanding);
 
         var planned = await cupMatchAsync(list, DeferredParticipantsRecetteNames.Planned);
         planned.HomeEntryId.Should().BeNull();

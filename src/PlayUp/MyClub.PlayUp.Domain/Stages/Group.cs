@@ -76,12 +76,12 @@ public sealed class Group : Entity<GroupId>
     internal bool Remove(EntryId entryId) => _entryIds.Remove(entryId);
 
     /// <summary>
-    /// Writes <paramref name="next"/> at the index of <paramref name="current"/>.
+    /// Writes <paramref name="next" /> at the index of <paramref name="current" />.
     /// The seat and its sort order stay. Same member is a no-op.
     /// </summary>
     /// <param name="current">Member that leaves the seat.</param>
     /// <param name="next">Member that takes the seat.</param>
-    /// <returns><see langword="false"/> when <paramref name="current"/> is absent or equals <paramref name="next"/>.</returns>
+    /// <returns><see langword="false" /> when <paramref name="current" /> is absent or equals <paramref name="next" />.</returns>
     internal bool Replace(EntryId current, EntryId next)
     {
         var index = _entryIds.IndexOf(current);

@@ -10,7 +10,8 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Reads;
 
 /// <summary>
-/// Groups pool placement vs production / Start (shared by materialize read and <see cref="Stages.StageStartReadinessGuard"/>).
+/// Groups pool placement vs production / Start (shared by materialize read and
+/// <see cref="Stages.StageStartReadinessGuard"/>).
 /// </summary>
 internal static class GroupsPlacementReadiness
 {

@@ -25,7 +25,8 @@ public sealed record MatchParticipantRef
     public MatchParticipantKind Kind { get; }
 
     /// <summary>
-    /// Gets the entry identity when <see cref="Kind"/> is <see cref="MatchParticipantKind.Known"/>; otherwise <see langword="null"/>.
+    /// Gets the entry identity when <see cref="Kind"/> is <see cref="MatchParticipantKind.Known"/>; otherwise
+    /// <see langword="null" />.
     /// </summary>
     public EntryId? EntryId { get; }
 

@@ -15,14 +15,14 @@ namespace MyClub.PlayUp.Domain.Tests.Matches;
 
 public sealed class MatchRecordedGoalsTests
 {
+    private readonly EntryId _away = EntryId.New();
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 8, 30, 12, 0, 0, TimeSpan.Zero));
     private readonly CompetitionId _competitionId = CompetitionId.New();
-    private readonly StageId _stageId = StageId.New();
-    private readonly EntryId _home = EntryId.New();
-    private readonly EntryId _away = EntryId.New();
     private readonly MemberId _dupont = MemberId.New();
+    private readonly EntryId _home = EntryId.New();
     private readonly MemberId _martin = MemberId.New();
     private readonly MemberId _rossi = MemberId.New();
+    private readonly StageId _stageId = StageId.New();
 
     [Fact]
     public void Case1_record_goal_does_not_change_running_score()
@@ -72,7 +72,7 @@ public sealed class MatchRecordedGoalsTests
     {
         var match = CreateLiveMatchWithSheet();
 
-        var act = () => match.RecordGoal(_dupont, Side.Away, _clock, assisterMemberId: _martin);
+        var act = () => match.RecordGoal(_dupont, Side.Away, _clock, _martin);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.AssisterNotAllowedOnOwnGoal);
         match.RecordedGoals.Should().BeEmpty();
@@ -83,7 +83,7 @@ public sealed class MatchRecordedGoalsTests
     {
         var match = CreateLiveMatchWithSheet();
 
-        var goal = match.RecordGoal(_dupont, Side.Home, _clock, assisterMemberId: _martin);
+        var goal = match.RecordGoal(_dupont, Side.Home, _clock, _martin);
 
         goal.AssisterMemberId.Should().Be(_martin);
         match.IsOwnGoal(goal).Should().BeFalse();
@@ -229,7 +229,7 @@ public sealed class MatchRecordedGoalsTests
         var match = CreateLiveMatchWithSheet();
         var outsider = MemberId.New();
 
-        var act = () => match.RecordGoal(_dupont, Side.Home, _clock, assisterMemberId: outsider);
+        var act = () => match.RecordGoal(_dupont, Side.Home, _clock, outsider);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.ParticipationNotFound);
     }
@@ -239,7 +239,7 @@ public sealed class MatchRecordedGoalsTests
     {
         var match = CreateLiveMatchWithSheet();
 
-        var act = () => match.RecordGoal(_dupont, Side.Home, _clock, assisterMemberId: _dupont);
+        var act = () => match.RecordGoal(_dupont, Side.Home, _clock, _dupont);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.AssisterSameAsScorer);
     }
@@ -262,10 +262,10 @@ public sealed class MatchRecordedGoalsTests
     public void Correct_noop_does_not_raise_event()
     {
         var match = CreateLiveMatchWithSheet();
-        var goal = match.RecordGoal(_dupont, Side.Home, _clock, assisterMemberId: _martin);
+        var goal = match.RecordGoal(_dupont, Side.Home, _clock, _martin);
         match.ClearDomainEvents();
 
-        match.CorrectRecordedGoal(goal.Id, _dupont, Side.Home, _clock, assisterMemberId: _martin);
+        match.CorrectRecordedGoal(goal.Id, _dupont, Side.Home, _clock, _martin);
 
         match.DomainEvents.Should().BeEmpty();
     }

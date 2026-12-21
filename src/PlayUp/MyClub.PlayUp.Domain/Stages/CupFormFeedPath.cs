@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -52,7 +51,7 @@ public static class CupFormFeedPath
             return false;
         }
 
-        if (!Enum.TryParse(segments[3], ignoreCase: false, out ProgressionOutcome outcome)
+        if (!Enum.TryParse(segments[3], false, out ProgressionOutcome outcome)
             || outcome is not (ProgressionOutcome.Winner or ProgressionOutcome.Loser))
         {
             return false;

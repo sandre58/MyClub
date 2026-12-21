@@ -70,7 +70,7 @@ public sealed class ConsultationAssemblerTests
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("SF1-A");
         competition.AddStage(stage.Id, _clock);
 
@@ -110,7 +110,7 @@ public sealed class ConsultationAssemblerTests
         var m1 = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         m1.Start(_clock);
         m1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        stage.AttachMatch(f1.Id, m1.Id, legIndex: 1, _clock);
+        stage.AttachMatch(f1.Id, m1.Id, 1, _clock);
 
         var view = ConsultationAssembler.Assemble(
             competition,
@@ -186,7 +186,8 @@ public sealed class ConsultationAssemblerTests
         ctx.Matches[0].Status.Should().Be(matchStatusBefore);
     }
 
-    private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches) CreateFinishedChampionship()
+    private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches)
+        CreateFinishedChampionship()
     {
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         var e1 = competition.AddEntry(TeamId.New(), "A", _clock);
@@ -208,7 +209,7 @@ public sealed class ConsultationAssemblerTests
                 var match = Match.Create(competition.Id, stage.Id, entries[i], entries[j], _clock);
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-                stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
                 matches.Add(match);
             }
         }

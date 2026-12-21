@@ -64,8 +64,8 @@ public static class SwissCaseRoundOne
         return MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
-            pairKeys: null,
-            existingMatches: [],
+            null,
+            [],
             clock,
             competitionStages,
             planEntireRound: true).CreatedMatches;

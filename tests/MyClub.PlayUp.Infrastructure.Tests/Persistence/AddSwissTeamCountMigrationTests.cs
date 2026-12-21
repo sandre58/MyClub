@@ -26,9 +26,9 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
 {
     private const string PreviousMigration = "20261130181000_SlotsPerRoundEntryUnique";
     private const string TargetMigration = "20261215083852_AddSwissTeamCount";
+    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero));
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
-    private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.Zero));
 
     public async Task InitializeAsync() => await _container.StartAsync().ConfigureAwait(false);
 
@@ -40,7 +40,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
         await using var provider = BuildProvider();
         using var scope = provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-        var migrator = context.Database.GetService<IMigrator>()!;
+        var migrator = context.Database.GetService<IMigrator>();
 
         await migrator.MigrateAsync(PreviousMigration).ConfigureAwait(false);
         var before = await StageColumnsAsync(context).ConfigureAwait(false);
@@ -66,7 +66,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
         using (var scope = provider.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-            var migrator = context.Database.GetService<IMigrator>()!;
+            var migrator = context.Database.GetService<IMigrator>();
             await migrator.MigrateAsync(TargetMigration).ConfigureAwait(false);
             await context.Database.MigrateAsync().ConfigureAwait(false);
 
@@ -103,28 +103,30 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             groupStageId = groups.Id.Value;
             swissStageId = swiss.Id.Value;
             cupDrawId = Guid.CreateVersion7();
-            await InsertDrawAsync(context, cupDrawId, cupStageId, kind: 0).ConfigureAwait(false);
+            await InsertDrawAsync(context, cupDrawId, cupStageId, 0).ConfigureAwait(false);
 
             await migrator.MigrateAsync(PreviousMigration).ConfigureAwait(false);
-            await InsertDrawAsync(context, Guid.CreateVersion7(), swissStageId, kind: 2).ConfigureAwait(false);
+            await InsertDrawAsync(context, Guid.CreateVersion7(), swissStageId, 2).ConfigureAwait(false);
             columnsBefore = await StageColumnsAsync(context).ConfigureAwait(false);
         }
 
         using (var scope = provider.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-            var migrator = context.Database.GetService<IMigrator>()!;
+            var migrator = context.Database.GetService<IMigrator>();
             await migrator.MigrateAsync(TargetMigration).ConfigureAwait(false);
             await context.Database.MigrateAsync().ConfigureAwait(false);
 
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE kind = 2")).Should().Be(0);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE kind = 0")).Should().Be(1);
+            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE kind = 2")).Should()
+                .Be(0);
+            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE kind = 0")).Should()
+                .Be(1);
 
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var swiss = await stages.GetByIdForUpdateAsync(new StageId(swissStageId)).ConfigureAwait(false);
             swiss.Should().NotBeNull();
-            var matchday = swiss!.AddMatchday(1, _clock);
+            var matchday = swiss.AddMatchday(1, _clock);
             var fixture = swiss.AddFixture(matchday.Id, _clock);
             var competition = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
             var loadedCompetition = await competition.GetByIdForUpdateAsync(swiss.CompetitionId).ConfigureAwait(false);
@@ -139,8 +141,9 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             swiss.SwissSettings!.TeamCount.Should().Be(2);
             var swissDrawId = Guid.CreateVersion7();
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
-            await InsertDrawAsync(context, swissDrawId, swissStageId, kind: 0).ConfigureAwait(false);
-            (await CountAsync(context, $"SELECT swiss_team_count::bigint AS \"Value\" FROM stages WHERE id = {swissStageId}")).Should().Be(2);
+            await InsertDrawAsync(context, swissDrawId, swissStageId, 0).ConfigureAwait(false);
+            (await CountAsync(context,
+                $"SELECT swiss_team_count::bigint AS \"Value\" FROM stages WHERE id = {swissStageId}")).Should().Be(2);
         }
 
         using (var scope = provider.CreateScope())
@@ -158,40 +161,51 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
         using (var scope = provider.CreateScope())
         {
             var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-            var migrator = context.Database.GetService<IMigrator>()!;
+            var migrator = context.Database.GetService<IMigrator>();
             await migrator.MigrateAsync(PreviousMigration).ConfigureAwait(false);
 
             (await StageColumnsAsync(context).ConfigureAwait(false)).Should().Equal(columnsBefore);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM slots WHERE stage_id = {swissStageId}")).Should().Be(0);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM stage_bracket_pairs WHERE stage_id = {swissStageId}")).Should().Be(0);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM stage_direct_assignments WHERE stage_id = {swissStageId}")).Should().Be(0);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE stage_id = {swissStageId}")).Should().Be(0);
+            (await CountAsync(context,
+                $"SELECT count(*)::bigint AS \"Value\" FROM slots WHERE stage_id = {swissStageId}")).Should().Be(0);
+            (await CountAsync(context,
+                    $"SELECT count(*)::bigint AS \"Value\" FROM stage_bracket_pairs WHERE stage_id = {swissStageId}"))
+                .Should().Be(0);
+            (await CountAsync(context,
+                    $"SELECT count(*)::bigint AS \"Value\" FROM stage_direct_assignments WHERE stage_id = {swissStageId}"))
+                .Should().Be(0);
+            (await CountAsync(context,
+                $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE stage_id = {swissStageId}")).Should().Be(0);
             (await CountAsync(
                 context,
                 $"""
-                SELECT count(*)::bigint AS "Value" FROM fixtures
-                WHERE matchday_id IN (SELECT id FROM matchdays WHERE stage_id = {swissStageId})
-                  AND bracket_pair_key IS NOT NULL
-                """)).Should().Be(0);
+                 SELECT count(*)::bigint AS "Value" FROM fixtures
+                 WHERE matchday_id IN (SELECT id FROM matchdays WHERE stage_id = {swissStageId})
+                   AND bracket_pair_key IS NOT NULL
+                 """)).Should().Be(0);
 
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM slots WHERE stage_id = {cupStageId}")).Should().Be(2);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM stage_bracket_pairs WHERE stage_id = {cupStageId}")).Should().Be(1);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE id = {cupDrawId}")).Should().Be(1);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM groups WHERE stage_id = {groupStageId}")).Should().Be(1);
+            (await CountAsync(context,
+                $"SELECT count(*)::bigint AS \"Value\" FROM slots WHERE stage_id = {cupStageId}")).Should().Be(2);
+            (await CountAsync(context,
+                    $"SELECT count(*)::bigint AS \"Value\" FROM stage_bracket_pairs WHERE stage_id = {cupStageId}"))
+                .Should().Be(1);
+            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM draws WHERE id = {cupDrawId}"))
+                .Should().Be(1);
+            (await CountAsync(context,
+                $"SELECT count(*)::bigint AS \"Value\" FROM groups WHERE stage_id = {groupStageId}")).Should().Be(1);
 
             (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM stages")).Should().Be(3);
-            (await CountAsync(context, $"SELECT count(*)::bigint AS \"Value\" FROM stages WHERE swiss_round_count IS NOT NULL")).Should().Be(1);
+            (await CountAsync(context,
+                    $"SELECT count(*)::bigint AS \"Value\" FROM stages WHERE swiss_round_count IS NOT NULL")).Should()
+                .Be(1);
         }
     }
 
-    private static async Task InsertDrawAsync(PlayUpDbContext context, Guid drawId, Guid stageId, int kind)
-    {
+    private static async Task InsertDrawAsync(PlayUpDbContext context, Guid drawId, Guid stageId, int kind) =>
         await context.Database.ExecuteSqlRawAsync(
             "INSERT INTO draws (id, stage_id, kind, status, resolution, sort_order, inputs_intent) VALUES ({0}, {1}, {2}, 0, '{{}}'::jsonb, 0, 0)",
             drawId,
             stageId,
             kind).ConfigureAwait(false);
-    }
 
     private static Task<long> CountAsync(PlayUpDbContext context, FormattableString sql) =>
         context.Database.SqlQuery<long>(sql).SingleAsync();
@@ -199,16 +213,16 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
     private static Task<List<string>> StageColumnsAsync(PlayUpDbContext context) =>
         context.Database.SqlQuery<string>(
             $"""
-            SELECT column_name::text AS "Value"
-            FROM information_schema.columns
-            WHERE table_schema = 'public' AND table_name = 'stages'
-            ORDER BY column_name
-            """).ToListAsync();
+             SELECT column_name::text AS "Value"
+             FROM information_schema.columns
+             WHERE table_schema = 'public' AND table_name = 'stages'
+             ORDER BY column_name
+             """).ToListAsync();
 
     private ServiceProvider BuildProvider()
     {
         var services = new ServiceCollection();
         services.AddPlayUpInfrastructure(_container.GetConnectionString());
-        return services.BuildServiceProvider(validateScopes: true);
+        return services.BuildServiceProvider(true);
     }
 }

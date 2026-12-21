@@ -16,13 +16,13 @@ namespace MyClub.PlayUp.Domain.Tests.Placement;
 public sealed class PlacementAwardApplierTests
 {
     private const string SourcePairKey = "P1";
-    private readonly EntryId _winner = EntryId.New();
     private readonly EntryId _loser = EntryId.New();
+    private readonly EntryId _winner = EntryId.New();
 
     [Fact]
     public void Apply_winner_maps_winner_entry_and_rank()
     {
-        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, rank: 3);
+        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, 3);
         var outcome = new FixtureOutcome(_winner, _loser);
 
         var result = PlacementAwardApplier.Apply(path, SourcePairKey, outcome);
@@ -34,7 +34,7 @@ public sealed class PlacementAwardApplierTests
     [Fact]
     public void Apply_loser_maps_loser_entry_and_rank()
     {
-        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Loser, rank: 4);
+        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Loser, 4);
         var outcome = new FixtureOutcome(_winner, _loser);
 
         var result = PlacementAwardApplier.Apply(path, SourcePairKey, outcome);
@@ -46,7 +46,7 @@ public sealed class PlacementAwardApplierTests
     [Fact]
     public void Apply_rejects_source_pair_key_mismatch()
     {
-        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, rank: 1);
+        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, 1);
         var outcome = new FixtureOutcome(_winner, _loser);
 
         var act = () => PlacementAwardApplier.Apply(path, "P2", outcome);
@@ -61,9 +61,9 @@ public sealed class PlacementAwardApplierTests
         const string otherKey = "P2";
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Loser, rank: 4),
-            new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, rank: 3),
-            new PlacementAwardPath(otherKey, ProgressionOutcome.Winner, rank: 1)
+            new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Loser, 4),
+            new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, 3),
+            new PlacementAwardPath(otherKey, ProgressionOutcome.Winner, 1)
         ]);
         var outcome = new FixtureOutcome(_winner, _loser);
 
@@ -79,7 +79,7 @@ public sealed class PlacementAwardApplierTests
     {
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath("P2", ProgressionOutcome.Winner, rank: 1)
+            new PlacementAwardPath("P2", ProgressionOutcome.Winner, 1)
         ]);
         var outcome = new FixtureOutcome(_winner, _loser);
 
@@ -89,7 +89,7 @@ public sealed class PlacementAwardApplierTests
     [Fact]
     public void Apply_is_deterministic_for_same_inputs()
     {
-        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, rank: 1);
+        var path = new PlacementAwardPath(SourcePairKey, ProgressionOutcome.Winner, 1);
         var outcome = new FixtureOutcome(_winner, _loser);
 
         var first = PlacementAwardApplier.Apply(path, SourcePairKey, outcome);

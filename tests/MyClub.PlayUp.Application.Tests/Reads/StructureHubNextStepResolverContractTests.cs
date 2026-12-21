@@ -29,7 +29,7 @@ public sealed class StructureHubNextStepResolverContractTests
     public void S1_single_draft_prepare_enabled()
     {
         var situation = TestCompetition.Create("S1", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"));
+            .WithStructure(StructureIntent.Championship("League"));
 
         var step = Resolve(situation);
 
@@ -50,7 +50,7 @@ public sealed class StructureHubNextStepResolverContractTests
     public void S3_suspended_resume_enabled()
     {
         var situation = TestCompetition.Create("S3", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
         situation.PrimaryStage!.Suspend(situation.Clock);
@@ -108,7 +108,7 @@ public sealed class StructureHubNextStepResolverContractTests
     {
         var situation = TestCompetition.Create("S6", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
 
         var step = Resolve(situation);
@@ -121,7 +121,7 @@ public sealed class StructureHubNextStepResolverContractTests
     public void S7_complete_when_no_higher_priority_construction_on_running_stage()
     {
         var situation = TestCompetition.Create("S7", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
 
@@ -135,7 +135,7 @@ public sealed class StructureHubNextStepResolverContractTests
     public void S9_calm_structure_resolver_null_when_phase_completed_and_no_other_work()
     {
         var situation = TestCompetition.Create("S9", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
         situation.PrimaryStage!.Complete(situation.Clock);
@@ -147,23 +147,18 @@ public sealed class StructureHubNextStepResolverContractTests
     public void S13_never_emits_schedule_or_swiss_hub_step_codes()
     {
         var situation = TestCompetition.Create("S13", _clock)
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         foreach (var hint in new[]
                  {
-                     StructureViewAssembler.NextStepBuildSchedule,
-                     StructureViewAssembler.NextStepRunSwissRounds
+                     StructureViewAssembler.NextStepBuildSchedule, StructureViewAssembler.NextStepRunSwissRounds
                  })
         {
             var hinted = view with
             {
-                Readiness = view.Readiness with
-                {
-                    ReadyForNextSlice = true,
-                    NextConstructionStepHint = hint
-                }
+                Readiness = view.Readiness with { ReadyForNextSlice = true, NextConstructionStepHint = hint }
             };
 
             var step = StructureHubNextStepResolver.Decide(
@@ -179,7 +174,7 @@ public sealed class StructureHubNextStepResolverContractTests
     {
         var situation = TestCompetition.Create("S11", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
         situation.PrimaryStage!.Complete(_clock);
@@ -210,7 +205,7 @@ public sealed class StructureHubNextStepResolverContractTests
     {
         var situation = TestCompetition.Create("C1", _clock)
             .WithTeams("A", "B", "C", "D")
-            .WithStructure(StructureIntent.Championship(stageName: "League"))
+            .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
 
         Resolve(situation)!.Code.Should().Be(OverviewAssembler.ActionMaterializeMatches);
@@ -352,7 +347,8 @@ public sealed class StructureHubNextStepResolverContractTests
         hubStep?.Code.Should().NotBe(StructureViewAssembler.NextStepRunDraw);
     }
 
-    private static StructureHubNextStepDto? Resolve(TestCompetition situation) => Decide(situation.Competition, situation.Stages);
+    private static StructureHubNextStepDto? Resolve(TestCompetition situation) =>
+        Decide(situation.Competition, situation.Stages);
 
     private static StructureHubNextStepDto? Decide(Competition competition, IReadOnlyList<Stage> stages)
     {
@@ -438,7 +434,8 @@ public sealed class StructureHubNextStepResolverContractTests
 
     private (Competition Competition, List<Stage> Stages) CreateReadyMaterializeAndRunningCompletePhases()
     {
-        var competition = Competition.Create(new CompetitionName("Mat vs complete"), SampleRegulations.Standard(), _clock);
+        var competition =
+            Competition.Create(new CompetitionName("Mat vs complete"), SampleRegulations.Standard(), _clock);
         foreach (var label in new[] { "A", "B", "C", "D" })
         {
             AddEntry.Execute(competition, label, _clock);

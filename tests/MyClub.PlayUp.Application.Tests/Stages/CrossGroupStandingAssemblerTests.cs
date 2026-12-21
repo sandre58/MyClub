@@ -28,7 +28,7 @@ public sealed class CrossGroupStandingAssemblerTests
         var derived = CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 3,
+            3,
             matches,
             stage.Regulation.StandingRules.OrThrow());
 
@@ -63,8 +63,8 @@ public sealed class CrossGroupStandingAssemblerTests
         var derived = CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 3,
-            matches: [],
+            3,
+            [],
             stage.Regulation.StandingRules.OrThrow());
 
         derived.Rows.Should().ContainSingle();
@@ -90,8 +90,8 @@ public sealed class CrossGroupStandingAssemblerTests
         var act = () => CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 1,
-            matches: [],
+            1,
+            [],
             stage.Regulation.StandingRules.OrThrow());
 
         act.Should().Throw<ApplicationFailureException>()
@@ -107,16 +107,13 @@ public sealed class CrossGroupStandingAssemblerTests
         var a1 = EntryId.New();
         Assign(stage, groupA.Id, [a1]);
 
-        var standings = new Dictionary<GroupId, Standing>
-        {
-            [groupA.Id] = ManualStanding([(a1, 1)])
-        };
+        var standings = new Dictionary<GroupId, Standing> { [groupA.Id] = ManualStanding([(a1, 1)]) };
 
         var act = () => CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 3,
-            matches: [],
+            3,
+            [],
             stage.Regulation.StandingRules.OrThrow());
 
         act.Should().Throw<ApplicationFailureException>()
@@ -134,8 +131,8 @@ public sealed class CrossGroupStandingAssemblerTests
         var act = () => CrossGroupStandingAssembler.Build(
             stage.Groups,
             new Dictionary<GroupId, Standing>(),
-            position: 3,
-            matches: [],
+            3,
+            [],
             stage.Regulation.StandingRules.OrThrow());
 
         act.Should().Throw<ApplicationFailureException>()
@@ -150,7 +147,7 @@ public sealed class CrossGroupStandingAssemblerTests
         var derived = CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 3,
+            3,
             matches,
             stage.Regulation.StandingRules.OrThrow());
 
@@ -172,7 +169,7 @@ public sealed class CrossGroupStandingAssemblerTests
         var without = CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 3,
+            3,
             matches,
             stage.Regulation.StandingRules.OrThrow());
         var leader = without.EntryAt(1)!.Value;
@@ -183,7 +180,7 @@ public sealed class CrossGroupStandingAssemblerTests
         var withPenalty = CrossGroupStandingAssembler.Build(
             stage.Groups,
             standings,
-            position: 3,
+            3,
             matches,
             stage.Regulation.StandingRules.OrThrow(),
             CalculateStanding.ToStandingPenalties(stage.Penalties));
@@ -195,16 +192,16 @@ public sealed class CrossGroupStandingAssemblerTests
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position)> rows) =>
         new(
         [
-            ..rows.Select(r => new StandingRow(
+            .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: 0))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0))
         ]);
 
     private static void Assign(Stage stage, GroupId groupId, EntryId[] entries)
@@ -242,11 +239,7 @@ public sealed class CrossGroupStandingAssemblerTests
             entriesB, matches, stage.Regulation.StandingRules.OrThrow());
 
         var thirds = new[] { standingA.EntryAt(3)!.Value, standingB.EntryAt(3)!.Value };
-        var standings = new Dictionary<GroupId, Standing>
-        {
-            [groupA.Id] = standingA,
-            [groupB.Id] = standingB
-        };
+        var standings = new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB };
 
         return (stage, [groupA, groupB], thirds, standings, matches);
     }

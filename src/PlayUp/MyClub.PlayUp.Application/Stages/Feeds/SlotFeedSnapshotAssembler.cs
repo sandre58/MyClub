@@ -15,7 +15,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class SlotFeedSnapshotAssembler
 {
     /// <summary>
-    /// Assembles inbound and local configuration feeds for <paramref name="target"/>.
+    /// Assembles inbound and local configuration feeds for <paramref name="target" />.
     /// </summary>
     /// <param name="target">Destination stage whose slots are resolved.</param>
     /// <param name="competitionStages">All stages of the competition (already loaded).</param>
@@ -23,7 +23,7 @@ public static class SlotFeedSnapshotAssembler
     public static SlotFeedSnapshot Assemble(
         Stage target,
         IReadOnlyList<Stage> competitionStages) =>
-        BuildSnapshot(target, competitionStages, excludePublishedDrawId: null);
+        BuildSnapshot(target, competitionStages, null);
 
     /// <summary>
     /// Feed snapshot for partial redo: aligned placements of the applied draw are treated as released,
@@ -142,7 +142,8 @@ public static class SlotFeedSnapshotAssembler
                 continue;
             }
 
-            targets.AddRange(draw.Resolution.SlotResults.Select(placement => new DrawFeedSource(placement.SlotKey, draw.Id)));
+            targets.AddRange(
+                draw.Resolution.SlotResults.Select(placement => new DrawFeedSource(placement.SlotKey, draw.Id)));
         }
 
         return [.. targets];

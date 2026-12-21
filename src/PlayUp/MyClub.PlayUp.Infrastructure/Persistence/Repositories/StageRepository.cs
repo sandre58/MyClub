@@ -19,7 +19,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
 {
     /// <inheritdoc />
     public Task<Stage?> GetByIdForUpdateAsync(StageId id, CancellationToken cancellationToken = default) =>
-        LoadByIdAsync(id, StageLoadProfile.Full, trackChanges: true, cancellationToken);
+        LoadByIdAsync(id, StageLoadProfile.Full, true, cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Stage>> GetByIdsForUpdateAsync(
@@ -86,7 +86,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
         StageId id,
         StageLoadProfile profile,
         CancellationToken cancellationToken = default) =>
-        LoadByIdAsync(id, profile, trackChanges: false, cancellationToken);
+        LoadByIdAsync(id, profile, false, cancellationToken);
 
     /// <inheritdoc />
     public async Task<CompetitionId?> GetCompetitionIdReadOnlyAsync(

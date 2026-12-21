@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
@@ -26,7 +25,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
     /// <summary>
     /// Same cup predicate as <c>StructureSkeleton.InferFormat</c> (without referencing internal API).
     /// </summary>
-    private static bool IsCupPhase(Stage stage) => !stage.IsSwiss && stage.Rounds.Count > 0;
+    private static bool IsCupPhase(Stage stage) => stage is { IsSwiss: false, Rounds.Count: > 0 };
 
     private static IReadOnlyList<BracketPair> EntryRoundPairs(Stage stage)
     {
@@ -34,7 +33,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         {
             return
             [
-                .. stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
+                .. stage.BracketPairs.Where(pair => pair is { RoundNumber: 1, IsThirdPlace: false })
             ];
         }
 
@@ -70,8 +69,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
     {
         var bracketFixtures = stage.Rounds
             .SelectMany(round => round.Fixtures)
-            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey))
-            .Where(fixture => EntryRoundPairs(stage).Any(pair => pair.PairKey == fixture.BracketPairKey));
+            .Where(fixture => !string.IsNullOrEmpty(fixture.BracketPairKey) && EntryRoundPairs(stage).Any(pair => pair.PairKey == fixture.BracketPairKey));
         var collected = bracketFixtures.ToArray();
         if (collected.Length > 0)
         {
@@ -130,11 +128,11 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
             var emptySlots = CountEmptyEntrySlots(stage);
             emptySlots.Should().Be(
                 0,
-                because: $"scenario '{scenarioId}' cup stage '{stage.Name.Value}' ({stage.Status}) must not run with empty entry slots");
+                $"scenario '{scenarioId}' cup stage '{stage.Name.Value}' ({stage.Status}) must not run with empty entry slots");
             matchesByStage.TryGetValue(stage.Id, out var stageMatches);
             stageMatches ??= [];
             EntryRoundMatchesMissingParticipants(stage, stageMatches).Should().BeEmpty(
-                because: $"scenario '{scenarioId}' cup stage '{stage.Name.Value}' must materialize entry matches with both teams");
+                $"scenario '{scenarioId}' cup stage '{stage.Name.Value}' must materialize entry matches with both teams");
         }
     }
 
@@ -195,10 +193,7 @@ public sealed class CupSeedEntryIntegrityIntegrationFactsTests(DevelopmentPostgr
         EntryRoundMatchesMissingParticipants(runningCup, stageMatches).Should().BeEmpty();
     }
 
-    private async Task SeedAsync(string scenarioId)
-    {
-        await fixture.ResetAndRunAsync([SeedSpec.Parse(scenarioId)]);
-    }
+    private async Task SeedAsync(string scenarioId) => await fixture.ResetAndRunAsync([SeedSpec.Parse(scenarioId)]);
 
     private async Task<(Stage Stage, IReadOnlyList<Match> Matches)> LoadCupStageAsync(string competitionNamePrefix)
     {

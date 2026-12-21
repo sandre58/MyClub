@@ -53,7 +53,10 @@ public static class DematerializationCapability
     internal static bool BlocksLiveMatch(DematerializationMatchGate match) =>
         match.Status is MatchStatus.Live;
 
-    internal static string? TryOrphanReason(Stage stage, IReadOnlyList<DematerializationMatchGate> stageMatchGates) => stageMatchGates.Any(gate => !stage.HasMatch(gate.Id)) ? DematerializeDisabledReasons.MaterializationStateInconsistent : null;
+    internal static string? TryOrphanReason(Stage stage, IReadOnlyList<DematerializationMatchGate> stageMatchGates) =>
+        stageMatchGates.Any(gate => !stage.HasMatch(gate.Id))
+            ? DematerializeDisabledReasons.MaterializationStateInconsistent
+            : null;
 
     internal static string? TryMatchLifecycleReason(IReadOnlyList<DematerializationMatchGate> scopeGates) =>
         scopeGates.Any(BlocksDematerialization)
@@ -76,7 +79,9 @@ public static class DematerializationCapability
         }
 
         var numbers = stage.Matchdays.Select(matchday => matchday.Number).Order().ToArray();
-        return numbers.Where((t, index) => t != index + 1).Any() ? DematerializeDisabledReasons.MaterializationStateInconsistent : null;
+        return numbers.Where((t, index) => t != index + 1).Any()
+            ? DematerializeDisabledReasons.MaterializationStateInconsistent
+            : null;
     }
 
     internal static string? TryFullPhaseLifecycleReason(
@@ -143,7 +148,9 @@ public static class DematerializationCapability
         }
 
         var played = TryMatchLifecycleReason(scope.Gates);
-        return played is not null ? DematerializationCapabilityResult.Disabled(ScopeFullPhase, played) : DematerializationCapabilityResult.CreateEnabled(ScopeFullPhase);
+        return played is not null
+            ? DematerializationCapabilityResult.Disabled(ScopeFullPhase, played)
+            : DematerializationCapabilityResult.CreateEnabled(ScopeFullPhase);
     }
 
     private static DematerializationCapabilityResult EvaluateSwiss(
@@ -168,8 +175,7 @@ public static class DematerializationCapability
             return DematerializationCapabilityResult.Disabled(ScopeLastSwissRound, lifecycle);
         }
 
-        if (stage.Status == StageStatus.Running
-            && stage.Matchdays.Count > 0
+        if (stage is { Status: StageStatus.Running, Matchdays.Count: > 0 }
             && stage.Matchdays.Max(matchday => matchday.Number) == 1)
         {
             return DematerializationCapabilityResult.Disabled(
@@ -197,7 +203,9 @@ public static class DematerializationCapability
         }
 
         var played = TryMatchLifecycleReason(swissScope.Gates);
-        return played is not null ? DematerializationCapabilityResult.Disabled(ScopeLastSwissRound, played) : DematerializationCapabilityResult.CreateEnabled(ScopeLastSwissRound);
+        return played is not null
+            ? DematerializationCapabilityResult.Disabled(ScopeLastSwissRound, played)
+            : DematerializationCapabilityResult.CreateEnabled(ScopeLastSwissRound);
     }
 
     private static FullPhaseCapabilityScope CollectFullPhaseScope(
@@ -265,7 +273,9 @@ public static class DematerializationCapability
         }
 
         var hasBye = stage.SwissByeHistory.Any(bye => bye.RoundIndex == lastMatchday.Number);
-        return gates.Count == 0 && !hasBye && lastMatchday.Fixtures.Count == 0 ? null : new SwissLastRoundCapabilityScope(gates);
+        return gates.Count == 0 && !hasBye && lastMatchday.Fixtures.Count == 0
+            ? null
+            : new SwissLastRoundCapabilityScope(gates);
     }
 
     private sealed record FullPhaseCapabilityScope(
@@ -286,11 +296,11 @@ public sealed record DematerializationCapabilityResult(
     string? Scope)
 {
     public static DematerializationCapabilityResult NotExposed { get; } =
-        new(IsExposed: false, Enabled: false, DisabledReason: null, Scope: null);
+        new(false, false, null, null);
 
     public static DematerializationCapabilityResult CreateEnabled(string scope) =>
-        new(IsExposed: true, Enabled: true, DisabledReason: null, Scope: scope);
+        new(true, true, null, scope);
 
     public static DematerializationCapabilityResult Disabled(string scope, string reason) =>
-        new(IsExposed: true, Enabled: false, DisabledReason: reason, Scope: scope);
+        new(true, false, reason, scope);
 }

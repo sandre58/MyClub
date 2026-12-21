@@ -76,9 +76,9 @@ try
     builder.Services.AddExceptionHandler<PlayUpExceptionHandler>();
     builder.Services.AddHealthChecks()
         .AddCheck<PlayUpDatabaseHealthCheck>(
-            name: "playup-database",
-            failureStatus: HealthStatus.Unhealthy,
-            tags: ["ready"]);
+            "playup-database",
+            HealthStatus.Unhealthy,
+            ["ready"]);
 
     var app = builder.Build();
 
@@ -101,10 +101,7 @@ try
     app.MapHealthChecks("/health");
     app.MapHealthChecks(
         "/health/ready",
-        new HealthCheckOptions
-        {
-            Predicate = static registration => registration.Tags.Contains("ready")
-        });
+        new HealthCheckOptions { Predicate = static registration => registration.Tags.Contains("ready") });
 
     app.MapMediaEndpoints();
     app.MapCompetitionEndpoints();

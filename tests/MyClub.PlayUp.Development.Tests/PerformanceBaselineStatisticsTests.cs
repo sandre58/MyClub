@@ -30,15 +30,9 @@ public sealed class PerformanceBaselineStatisticsTests
     {
         var samples = new[]
         {
-            TimeSpan.FromMilliseconds(120),
-            TimeSpan.FromMilliseconds(80),
-            TimeSpan.FromMilliseconds(95),
-            TimeSpan.FromMilliseconds(110),
-            TimeSpan.FromMilliseconds(90),
-            TimeSpan.FromMilliseconds(105),
-            TimeSpan.FromMilliseconds(85),
-            TimeSpan.FromMilliseconds(115),
-            TimeSpan.FromMilliseconds(100)
+            TimeSpan.FromMilliseconds(120), TimeSpan.FromMilliseconds(80), TimeSpan.FromMilliseconds(95),
+            TimeSpan.FromMilliseconds(110), TimeSpan.FromMilliseconds(90), TimeSpan.FromMilliseconds(105),
+            TimeSpan.FromMilliseconds(85), TimeSpan.FromMilliseconds(115), TimeSpan.FromMilliseconds(100)
         };
 
         PerformanceBaselineStatistics.Median(samples).Should().Be(TimeSpan.FromMilliseconds(100));
@@ -49,15 +43,9 @@ public sealed class PerformanceBaselineStatisticsTests
     {
         var samples = new[]
         {
-            TimeSpan.FromMilliseconds(90),
-            TimeSpan.FromMilliseconds(92),
-            TimeSpan.FromMilliseconds(91),
-            TimeSpan.FromMilliseconds(93),
-            TimeSpan.FromMilliseconds(94),
-            TimeSpan.FromMilliseconds(95),
-            TimeSpan.FromMilliseconds(96),
-            TimeSpan.FromMilliseconds(97),
-            TimeSpan.FromMilliseconds(400)
+            TimeSpan.FromMilliseconds(90), TimeSpan.FromMilliseconds(92), TimeSpan.FromMilliseconds(91),
+            TimeSpan.FromMilliseconds(93), TimeSpan.FromMilliseconds(94), TimeSpan.FromMilliseconds(95),
+            TimeSpan.FromMilliseconds(96), TimeSpan.FromMilliseconds(97), TimeSpan.FromMilliseconds(400)
         };
 
         PerformanceBaselineStatistics.Median(samples).Should().Be(TimeSpan.FromMilliseconds(94));

@@ -16,7 +16,7 @@ namespace MyClub.PlayUp.Application.Stages;
 internal static class SwissLastRoundMaterializationScope
 {
     /// <summary>
-    /// Collects the last round when present; otherwise <see langword="null"/>.
+    /// Collects the last round when present; otherwise <see langword="null" />.
     /// </summary>
     public static SwissLastRoundScope? TryCollectLastRound(Stage stage, IReadOnlyList<Match> stageMatches)
     {

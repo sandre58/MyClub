@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
@@ -30,33 +29,21 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
         var cup = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(4, 3, false),
             _clock,
             []).Stage;
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         groups.ReplaceAffectationAuthoring(entries, _clock);
-
-        var act = () => ReplaceStageQualificationRules.Execute(
-            groups,
-            [
-                new QualificationIntentSpec(
-                    Guid.NewGuid(),
-                    1,
-                    QualificationIntentSourceKind.Overall,
-                    1,
-                    1,
-                    cup.Id.Value,
-                    DestinationSlotKeys: ["NO-SUCH-SLOT"])
-            ],
-            _clock,
-            [groups, cup],
-            []);
 
         var exception = Record.Exception(act);
         if (exception is DomainException domain)
         {
             domain.Code.Should().NotBe(StageErrorCodes.CupBeyondEntryRoundSlot);
         }
+
+        return;
+
+        void act() => ReplaceStageQualificationRules.Execute(groups, [new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, cup.Id.Value, DestinationSlotKeys: ["NO-SUCH-SLOT"])], _clock, [groups, cup], []);
     }
 
     [Fact]
@@ -84,7 +71,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
     [Fact]
     public void ApplyQualification_rejects_third_place_slot_on_multi_round_tree_with_PF()
     {
-        var (groups, cup, standing) = GroupsOverallStanding(thirdPlace: true);
+        var (groups, cup, standing) = GroupsOverallStanding(true);
 
         groups.ReplaceQualificationRules(
             new QualificationRules(
@@ -130,7 +117,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
         var destination = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: true),
+            StructureIntent.CupTree(4, 3, true),
             _clock,
             []).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
@@ -159,7 +146,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
         var destination = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(4, 3, false),
             _clock,
             []).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
@@ -167,9 +154,14 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
         var fixture = source.BracketPairs.Count > 0
             ? source.FindFixtureByBracketPairKey(source.BracketPairs[0].PairKey)
             : null;
-        fixture ??= source.AddFixture(source.Rounds[0].Id, _clock, source.Slots[0].SlotKey, source.Slots[1].SlotKey, "P1");
+        fixture ??= source.AddFixture(
+            source.Rounds[0].Id,
+            _clock,
+            source.Slots[0].SlotKey,
+            source.Slots[1].SlotKey,
+            "P1");
         var match = Match.Create(source.CompetitionId, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         source.ReplaceRegulation(
@@ -200,13 +192,13 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             .. entries.Select((entryId, index) => new StandingRow(
                 entryId,
                 index + 1,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: (entries.Length - index) * 3))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                (entries.Length - index) * 3))
         ]);
 
     private (Stage Groups, Stage Cup, Standing Standing) GroupsOverallStanding(bool thirdPlace = false)
@@ -216,7 +208,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
         var cup = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: thirdPlace),
+            StructureIntent.CupTree(4, 3, thirdPlace),
             _clock,
             []).Stage;
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
@@ -231,7 +223,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
         var destination = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(4, 3, false),
             _clock,
             []).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);

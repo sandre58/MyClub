@@ -18,7 +18,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class ReplaceStageDefaultTieFormat
 {
     /// <summary>
-    /// Replaces the stage default tie format (<see langword="null"/> clears).
+    /// Replaces the stage default tie format (<see langword="null" /> clears).
     /// </summary>
     public static void Execute(
         Stage stage,

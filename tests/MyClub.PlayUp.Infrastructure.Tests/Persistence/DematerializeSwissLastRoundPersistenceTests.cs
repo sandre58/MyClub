@@ -81,19 +81,18 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             stages.Add(stage);
             await unitOfWork.SaveChangesAsync();
 
-            var round1 = round1Matches;
-            foreach (var match in round1)
+            foreach (var match in round1Matches)
             {
                 match.Start(_clock);
                 match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
                 matches.Add(match);
             }
 
-            keptMatchId = round1[0].Id;
+            keptMatchId = round1Matches[0].Id;
             var round2 = GenerateNextRound.Execute(
                 competition,
                 stage,
-                round1,
+                round1Matches,
                 _clock,
                 [stage]);
             foreach (var match in round2.CreatedMatches)

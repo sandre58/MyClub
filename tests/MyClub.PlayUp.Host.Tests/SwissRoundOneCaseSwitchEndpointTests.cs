@@ -4,9 +4,8 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using System.Diagnostics.CodeAnalysis;
 using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,14 +31,15 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
 
-        var even = await CreateSwissAsync(client, "Even", teamCount: 8, roundCount: 3, entryCount: 8);
+        var even = await CreateSwissAsync(client, "Even", 8, 3, 8);
         var evenSchematic = await ReadSchematicAsync(client, even.StageId);
         evenSchematic.Cases.Should().HaveCount(8);
-        evenSchematic.Cases.Should().OnlyContain(item => item.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot);
+        evenSchematic.Cases.Should()
+            .OnlyContain(item => item.FormPosition.Kind == StageSchematicAssembler.FormKindCupSlot);
         evenSchematic.Connections.Select(connection => connection.PairKey).Should().Equal("P1", "P2", "P3", "P4");
         evenSchematic.Cases.Should().AllSatisfy(item => item.FormPosition.Side.Should().NotBeNull());
 
-        var odd = await CreateSwissAsync(client, "Odd", teamCount: 5, roundCount: 3, entryCount: 5);
+        var odd = await CreateSwissAsync(client, "Odd", 5, 3, 5);
         var oddSchematic = await ReadSchematicAsync(client, odd.StageId);
         oddSchematic.Cases.Should().HaveCount(5);
         oddSchematic.Connections.Select(connection => connection.PairKey).Should().Equal("P1", "P2");
@@ -58,7 +58,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
             $"/competitions/{competitionId}/structure",
             new ConfigureStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 1));
         tooSmall.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(tooSmall)).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        (await HostProblemDetails.ReadCodeAsync(tooSmall)).Should().Be(RulesErrorCodes.EntryRulesInvalid);
 
         var above = await CreateCompetitionAsync(client, "Above");
         await AddEntriesAsync(client, above, 2);
@@ -66,7 +66,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
             $"/competitions/{above}/structure",
             new ConfigureStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 257));
         tooLarge.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(tooLarge)).Should().Be(RulesErrorCodes.EntryRulesInvalid);
+        (await HostProblemDetails.ReadCodeAsync(tooLarge)).Should().Be(RulesErrorCodes.EntryRulesInvalid);
     }
 
     [IntegrationFact]
@@ -74,12 +74,12 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "Rebuild", teamCount: 8, roundCount: 3, entryCount: 8);
+        var seed = await CreateSwissAsync(client, "Rebuild", 8, 3, 8);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(seed.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], expected: null)).StatusCode
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], null)).StatusCode
             .Should().Be(HttpStatusCode.NoContent);
 
         using var rebuild = await client.PutAsJsonAsync(
@@ -106,14 +106,14 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "Locked", teamCount: 4, roundCount: 3, entryCount: 4);
+        var seed = await CreateSwissAsync(client, "Locked", 4, 3, 4);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
 
         using var settings = await client.PutAsJsonAsync(
             SwissSettingsUri(seed.StageId),
-            new ReplaceStageSwissSettingsRequest(3, TeamCount: 6));
+            new ReplaceStageSwissSettingsRequest(3, 6));
         settings.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(settings)).Should().Be(StageErrorCodes.StructureLocked);
+        (await HostProblemDetails.ReadCodeAsync(settings)).Should().Be(StageErrorCodes.StructureLocked);
         (await ReloadAsync(factory, seed.StageId)).SwissSettings!.TeamCount.Should().Be(4);
 
         (await client.PutAsJsonAsync(
@@ -126,15 +126,15 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
             $"/stages/{seed.StageId}/structure",
             new RebuildStageStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 4));
         ready.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(ready)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(ready)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
-        (await client.PostAsync($"/competitions/{seed.CompetitionId}/prepare", content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{seed.CompetitionId}/start", content: null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/competitions/{seed.CompetitionId}/prepare", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/competitions/{seed.CompetitionId}/start", null)).EnsureSuccessStatusCode();
         using var running = await client.PutAsJsonAsync(
             $"/stages/{seed.StageId}/structure",
             new RebuildStageStructureRequest("Swiss", SwissRoundCount: 2, SwissTeamCount: 4));
         running.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(running)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(running)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
     [IntegrationFact]
@@ -142,35 +142,35 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "Place", teamCount: 4, roundCount: 2, entryCount: 4);
-        await AffectAsync(client, seed.StageId, seed.EntryIds.Take(3).ToArray());
+        var seed = await CreateSwissAsync(client, "Place", 4, 2, 4);
+        await AffectAsync(client, seed.StageId, [.. seed.EntryIds.Take(3)]);
 
-        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], expected: null)).StatusCode
+        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], null)).StatusCode
             .Should().Be(HttpStatusCode.NoContent);
-        using var stale = await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[1], expected: null);
+        using var stale = await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[1], null);
         stale.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(stale)).Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
+        (await HostProblemDetails.ReadCodeAsync(stale)).Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
 
-        using var outsider = await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[3], expected: null);
+        using var outsider = await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[3], null);
         outsider.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(outsider)).Should().Be(StageErrorCodes.EntryNotInPopulation);
+        (await HostProblemDetails.ReadCodeAsync(outsider)).Should().Be(StageErrorCodes.EntryNotInPopulation);
 
         await AffectAsync(client, seed.StageId, seed.EntryIds);
-        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[0], expected: null)).StatusCode
+        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[0], null)).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
-        using var duplicate = await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[0], expected: null);
-        (await ReadCodeAsync(duplicate)).Should().Be(StageErrorCodes.DuplicateEntry);
+        using var duplicate = await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[0], null);
+        (await HostProblemDetails.ReadCodeAsync(duplicate)).Should().Be(StageErrorCodes.DuplicateEntry);
 
-        using var missing = await AssignAsync(client, seed.StageId, "S99", seed.EntryIds[1], expected: null);
+        using var missing = await AssignAsync(client, seed.StageId, "S99", seed.EntryIds[1], null);
         missing.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(missing)).Should().Be(StageErrorCodes.SlotNotFound);
+        (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(StageErrorCodes.SlotNotFound);
 
         using var deleteStale = await client.DeleteAsync(AssignmentUri(seed.StageId, "S1", Guid.CreateVersion7()));
         deleteStale.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(deleteStale)).Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
+        (await HostProblemDetails.ReadCodeAsync(deleteStale)).Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
         using var deleteUnknown = await client.DeleteAsync(AssignmentUri(seed.StageId, "S99", seed.EntryIds[0]));
         deleteUnknown.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(deleteUnknown)).Should().Be(StageErrorCodes.SlotNotFound);
+        (await HostProblemDetails.ReadCodeAsync(deleteUnknown)).Should().Be(StageErrorCodes.SlotNotFound);
         using var deleted = await client.DeleteAsync(AssignmentUri(seed.StageId, "S1", seed.EntryIds[0]));
         deleted.StatusCode.Should().Be(HttpStatusCode.NoContent);
         (await ReloadAsync(factory, seed.StageId)).FindSlot("S1")!.EntryId.Should().BeNull();
@@ -181,7 +181,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var drawn = await CreateSwissAsync(client, "Drawn", teamCount: 4, roundCount: 2, entryCount: 4);
+        var drawn = await CreateSwissAsync(client, "Drawn", 4, 2, 4);
         await AffectAsync(client, drawn.StageId, drawn.EntryIds);
         await DrawFillAsync(client, drawn.StageId);
         var drawnStage = await ReloadAsync(factory, drawn.StageId);
@@ -190,30 +190,30 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         var other = drawn.EntryIds.First(id => id != occupant);
         using var protectedPut = await AssignAsync(client, drawn.StageId, "S1", other, occupant);
         protectedPut.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(protectedPut)).Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
+        (await HostProblemDetails.ReadCodeAsync(protectedPut)).Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
         using var protectedDelete = await client.DeleteAsync(AssignmentUri(drawn.StageId, "S1", occupant));
         protectedDelete.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(protectedDelete)).Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
+        (await HostProblemDetails.ReadCodeAsync(protectedDelete)).Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
 
-        var placed = await CreateSwissAsync(client, "Played", teamCount: 4, roundCount: 2, entryCount: 5);
+        var placed = await CreateSwissAsync(client, "Played", 4, 2, 5);
         await AffectAsync(client, placed.StageId, placed.EntryIds);
-        await PlaceAllAsync(client, placed.StageId, placed.EntryIds.Take(4).ToArray());
+        await PlaceAllAsync(client, placed.StageId, [.. placed.EntryIds.Take(4)]);
         (await HostStageHttpHelpers.PostPrepareAsync(client, placed.StageId)).EnsureSuccessStatusCode();
         (await MaterializeAsync(client, placed.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         using var conflict = await AssignAsync(client, placed.StageId, "S1", placed.EntryIds[4], placed.EntryIds[0]);
         conflict.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(conflict)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(conflict)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
         using var conflictDelete = await client.DeleteAsync(AssignmentUri(placed.StageId, "S1", placed.EntryIds[0]));
         conflictDelete.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(conflictDelete)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(conflictDelete)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
         (await HostStageHttpHelpers.PostStartAsync(client, placed.StageId)).EnsureSuccessStatusCode();
         using var runningPut = await AssignAsync(client, placed.StageId, "S2", placed.EntryIds[4], placed.EntryIds[1]);
         runningPut.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(runningPut)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(runningPut)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
         using var runningDelete = await client.DeleteAsync(AssignmentUri(placed.StageId, "S2", placed.EntryIds[1]));
         runningDelete.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(runningDelete)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(runningDelete)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
     [IntegrationFact]
@@ -234,8 +234,8 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await AffectAsync(client, stageId, entries);
         (await client.PutAsJsonAsync(
             DrawRulesUri(stageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        (await AssignAsync(client, stageId, "S1", entries[0], expected: null)).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        (await AssignAsync(client, stageId, "S1", entries[0], null)).EnsureSuccessStatusCode();
         await CreateAndApplyPartialAsync(client, stageId);
         var schematic = await ReadSchematicAsync(client, stageId);
         schematic.Cases.Should().HaveCount(4);
@@ -248,16 +248,16 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "Rules", teamCount: 4, roundCount: 2, entryCount: 4);
+        var seed = await CreateSwissAsync(client, "Rules", 4, 2, 4);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
 
         using var missing = await client.PostAsJsonAsync(DrawsUri(seed.StageId), new CreateDrawRequest("Slot"));
         missing.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.DrawRulesRequired);
+        (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.DrawRulesRequired);
 
         (await client.PutAsJsonAsync(
             DrawRulesUri(seed.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
         var stage = await ReloadAsync(factory, seed.StageId);
         stage.Regulation.DrawRules!.Mode.Should().Be(DrawMode.Random);
         stage.Regulation.DrawRules.PotRules.Should().BeNull();
@@ -265,18 +265,18 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await client.PostAsJsonAsync(DrawsUri(seed.StageId), new CreateDrawRequest("Slot"))).EnsureSuccessStatusCode();
         using var second = await client.PostAsJsonAsync(DrawsUri(seed.StageId), new CreateDrawRequest("Slot"));
         second.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(second)).Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);
+        (await HostProblemDetails.ReadCodeAsync(second)).Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);
 
         var running = await CreatePlacedReadyAsync(client, "RunningDraw", 4);
         (await MaterializeAsync(client, running.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostStartAsync(client, running.StageId)).EnsureSuccessStatusCode();
         (await client.PutAsJsonAsync(
-            DrawRulesUri(running.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).StatusCode
+                DrawRulesUri(running.StageId),
+                new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).StatusCode
             .Should().Be(HttpStatusCode.Conflict);
         using var runningDraw = await client.PostAsJsonAsync(DrawsUri(running.StageId), new CreateDrawRequest("Slot"));
         runningDraw.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(runningDraw)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(runningDraw)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
     [IntegrationFact]
@@ -284,12 +284,12 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var even = await CreateSwissAsync(client, "Draw8", teamCount: 8, roundCount: 2, entryCount: 8);
+        var even = await CreateSwissAsync(client, "Draw8", 8, 2, 8);
         await AffectAsync(client, even.StageId, even.EntryIds);
         await DrawFillAsync(client, even.StageId);
         (await ReloadAsync(factory, even.StageId)).Slots.Should().AllSatisfy(slot => slot.EntryId.Should().NotBeNull());
 
-        var odd = await CreateSwissAsync(client, "Draw5", teamCount: 5, roundCount: 2, entryCount: 5);
+        var odd = await CreateSwissAsync(client, "Draw5", 5, 2, 5);
         await AffectAsync(client, odd.StageId, odd.EntryIds);
         await DrawFillAsync(client, odd.StageId);
         (await ReloadAsync(factory, odd.StageId)).FindSlot("S5")!.EntryId.Should().NotBeNull();
@@ -300,46 +300,46 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "Partial", teamCount: 4, roundCount: 2, entryCount: 4);
+        var seed = await CreateSwissAsync(client, "Partial", 4, 2, 4);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(seed.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], expected: null)).EnsureSuccessStatusCode();
-        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[1], expected: null)).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[1], null)).EnsureSuccessStatusCode();
         await CreateAndApplyPartialAsync(client, seed.StageId);
         var filled = await ReloadAsync(factory, seed.StageId);
         filled.FindSlot("S1")!.EntryId.Should().Be(new EntryId(seed.EntryIds[0]));
         filled.FindSlot("S2")!.EntryId.Should().Be(new EntryId(seed.EntryIds[1]));
         filled.Slots.Should().AllSatisfy(slot => slot.EntryId.Should().NotBeNull());
 
-        var full = await CreateSwissAsync(client, "NoFree", teamCount: 2, roundCount: 2, entryCount: 2);
+        var full = await CreateSwissAsync(client, "NoFree", 2, 2, 2);
         await AffectAsync(client, full.StageId, full.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(full.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
         await PlaceAllAsync(client, full.StageId, full.EntryIds);
         using var noFree = await PartialInputsAsync(client, full.StageId);
         noFree.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(noFree)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
+        (await HostProblemDetails.ReadCodeAsync(noFree)).Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
 
-        var shortPool = await CreateSwissAsync(client, "Short", teamCount: 4, roundCount: 2, entryCount: 2);
+        var shortPool = await CreateSwissAsync(client, "Short", 4, 2, 2);
         await AffectAsync(client, shortPool.StageId, shortPool.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(shortPool.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
         using var notEnough = await PartialInputsAsync(client, shortPool.StageId);
         notEnough.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(notEnough)).Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
+        (await HostProblemDetails.ReadCodeAsync(notEnough)).Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
 
-        var extra = await CreateSwissAsync(client, "Extra", teamCount: 2, roundCount: 2, entryCount: 3);
+        var extra = await CreateSwissAsync(client, "Extra", 2, 2, 3);
         await AffectAsync(client, extra.StageId, extra.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(extra.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
         using var tooMany = await PartialInputsAsync(client, extra.StageId);
         tooMany.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
+        (await HostProblemDetails.ReadCodeAsync(tooMany)).Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
     }
 
     [IntegrationFact]
@@ -347,38 +347,39 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "Cycle", teamCount: 4, roundCount: 2, entryCount: 4);
+        var seed = await CreateSwissAsync(client, "Cycle", 4, 2, 4);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(seed.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        var drawId = await CreateDrawAsync(client, seed.StageId, intent: null);
-        (await client.PostAsync(InputsUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(GenerateUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(GenerateUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        var drawId = await CreateDrawAsync(client, seed.StageId, null);
+        (await client.PostAsync(InputsUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
         var afterRerun = await ReloadAsync(factory, seed.StageId);
         afterRerun.Draws.Should().ContainSingle().Which.Id.Value.Should().Be(drawId);
         afterRerun.Draws.Single().Status.Should().Be(DrawStatus.Draft);
 
-        (await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
         (await ReloadAsync(factory, seed.StageId)).Slots
             .Should().OnlyContain(slot => slot.ResolutionProvenanceKind == ResolutionProvenanceKind.Tirage);
 
-        using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
+        using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), null);
         redo.EnsureSuccessStatusCode();
         var afterRedo = await ReloadAsync(factory, seed.StageId);
         afterRedo.Draws.Should().Contain(draw => draw.Status == DrawStatus.Cancelled);
         afterRedo.Draws.Should().Contain(draw => draw.Status == DrawStatus.Draft);
 
-        var again = await CreateSwissAsync(client, "Cancel", teamCount: 4, roundCount: 2, entryCount: 4);
+        var again = await CreateSwissAsync(client, "Cancel", 4, 2, 4);
         await AffectAsync(client, again.StageId, again.EntryIds);
         await DrawFillAsync(client, again.StageId);
         var appliedId = (await ReloadAsync(factory, again.StageId)).Draws.Single().Id.Value;
-        (await client.PostAsync($"/stages/{again.StageId}/draws/{appliedId}/cancel", content: null)).EnsureSuccessStatusCode();
-        (await ReloadAsync(factory, again.StageId)).Slots.Should().AllSatisfy(slot => slot.EntryId.Should().NotBeNull());
+        (await client.PostAsync($"/stages/{again.StageId}/draws/{appliedId}/cancel", null)).EnsureSuccessStatusCode();
+        (await ReloadAsync(factory, again.StageId)).Slots.Should()
+            .AllSatisfy(slot => slot.EntryId.Should().NotBeNull());
         using var release = await client.PostAsync(
             $"/stages/{again.StageId}/draws/{appliedId}/release-aligned-placements",
-            content: null);
+            null);
         release.EnsureSuccessStatusCode();
         var released = await release.Content.ReadFromJsonAsync<ReleaseDrawAlignedPlacementsDto>(HostJson.Options);
         released!.ReleasedCount.Should().BeGreaterThan(0);
@@ -390,38 +391,38 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var published = await CreateSwissAsync(client, "Obsolete", teamCount: 4, roundCount: 2, entryCount: 4);
+        var published = await CreateSwissAsync(client, "Obsolete", 4, 2, 4);
         await AffectAsync(client, published.StageId, published.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(published.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        var drawId = await CreateDrawAsync(client, published.StageId, intent: null);
-        (await client.PostAsync(InputsUri(published.StageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(GenerateUri(published.StageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/stages/{published.StageId}/draws/{drawId}/publish", content: null)).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        var drawId = await CreateDrawAsync(client, published.StageId, null);
+        (await client.PostAsync(InputsUri(published.StageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(published.StageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/stages/{published.StageId}/draws/{drawId}/publish", null)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostPrepareAsync(client, published.StageId)).EnsureSuccessStatusCode();
         (await client.PutAsJsonAsync(
             AffectationUri(published.StageId),
-            new EntryIdsRequest(published.EntryIds.Take(3).ToArray()))).EnsureSuccessStatusCode();
+            new EntryIdsRequest([.. published.EntryIds.Take(3)]))).EnsureSuccessStatusCode();
         using var materialize = await MaterializeAsync(client, published.StageId, planEntireRound: true);
         materialize.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(materialize)).Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
+        (await HostProblemDetails.ReadCodeAsync(materialize)).Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
 
-        var draft = await CreateSwissAsync(client, "DraftDraw", teamCount: 4, roundCount: 2, entryCount: 4);
+        var draft = await CreateSwissAsync(client, "DraftDraw", 4, 2, 4);
         await AffectAsync(client, draft.StageId, draft.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(draft.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        var draftId = await CreateDrawAsync(client, draft.StageId, intent: null);
-        (await client.PostAsync(InputsUri(draft.StageId, draftId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(GenerateUri(draft.StageId, draftId), content: null)).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        var draftId = await CreateDrawAsync(client, draft.StageId, null);
+        (await client.PostAsync(InputsUri(draft.StageId, draftId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(draft.StageId, draftId), null)).EnsureSuccessStatusCode();
         await PlaceAllAsync(client, draft.StageId, draft.EntryIds);
         (await HostStageHttpHelpers.PostPrepareAsync(client, draft.StageId)).EnsureSuccessStatusCode();
         (await client.PutAsJsonAsync(
             AffectationUri(draft.StageId),
-            new EntryIdsRequest(draft.EntryIds.Take(3).ToArray()))).EnsureSuccessStatusCode();
+            new EntryIdsRequest([.. draft.EntryIds.Take(3)]))).EnsureSuccessStatusCode();
         using var draftMaterialize = await MaterializeAsync(client, draft.StageId, planEntireRound: true);
-        (await ReadCodeAsync(draftMaterialize)).Should().NotBe(ApplicationErrorCodes.DrawObsoleteForConsumption);
+        (await HostProblemDetails.ReadCodeAsync(draftMaterialize)).Should().NotBe(ApplicationErrorCodes.DrawObsoleteForConsumption);
     }
 
     [IntegrationFact]
@@ -435,9 +436,9 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
             MaterializeUri(seed.StageId),
             new MaterializeCupFromOccupiedSlotsRequest());
         missing.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.CupRoundPlanSelectionRequired);
+        (await HostProblemDetails.ReadCodeAsync(missing)).Should().Be(ApplicationErrorCodes.CupRoundPlanSelectionRequired);
 
-        using var onePair = await MaterializeAsync(client, seed.StageId, pairKeys: ["P1"]);
+        using var onePair = await MaterializeAsync(client, seed.StageId, ["P1"]);
         onePair.EnsureSuccessStatusCode();
         var first = await onePair.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options);
         first!.CreatedCount.Should().Be(1);
@@ -445,7 +446,8 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
 
         using var rest = await MaterializeAsync(client, seed.StageId, planEntireRound: true);
         rest.EnsureSuccessStatusCode();
-        (await rest.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options))!.CreatedCount.Should().Be(1);
+        (await rest.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options))!.CreatedCount.Should()
+            .Be(1);
 
         using var replay = await MaterializeAsync(client, seed.StageId, planEntireRound: true);
         replay.EnsureSuccessStatusCode();
@@ -456,7 +458,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         var stage = await ReloadAsync(factory, seed.StageId);
         var pairFixture = stage.FindFixtureByBracketPairKey("P1");
         pairFixture.Should().NotBeNull();
-        pairFixture!.SlotAKey.Should().Be("S1");
+        pairFixture.SlotAKey.Should().Be("S1");
         var homeMatchId = pairFixture.MatchIds.Single();
         var matches = await ListMatchesAsync(factory, seed.StageId);
         matches.Should().HaveCount(2);
@@ -471,20 +473,20 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         oddStage.SwissByeHistory.Single().EntryId.Should().Be(oddStage.FindSlot("S5")!.EntryId);
         oddStage.FindFixtureByBracketPairKey("P1")!.SlotAKey.Should().Be("S1");
 
-        var empty = await CreateSwissAsync(client, "EmptyCase", teamCount: 4, roundCount: 2, entryCount: 4);
+        var empty = await CreateSwissAsync(client, "EmptyCase", 4, 2, 4);
         await AffectAsync(client, empty.StageId, empty.EntryIds);
-        (await AssignAsync(client, empty.StageId, "S1", empty.EntryIds[0], expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, empty.StageId, "S1", empty.EntryIds[0], null)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostPrepareAsync(client, empty.StageId)).EnsureSuccessStatusCode();
-        using var refused = await MaterializeAsync(client, empty.StageId, pairKeys: ["P1"]);
+        using var refused = await MaterializeAsync(client, empty.StageId, ["P1"]);
         refused.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.SwissPairIncomplete);
+        (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.SwissPairIncomplete);
 
-        var draft = await CreateSwissAsync(client, "DraftMat", teamCount: 4, roundCount: 2, entryCount: 4);
+        var draft = await CreateSwissAsync(client, "DraftMat", 4, 2, 4);
         await AffectAsync(client, draft.StageId, draft.EntryIds);
         await PlaceAllAsync(client, draft.StageId, draft.EntryIds);
         using var notReady = await MaterializeAsync(client, draft.StageId, planEntireRound: true);
         notReady.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(notReady)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
+        (await HostProblemDetails.ReadCodeAsync(notReady)).Should().Be(ApplicationErrorCodes.StructureNotMutable);
     }
 
     [IntegrationFact]
@@ -492,19 +494,21 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "PartialFill", teamCount: 4, roundCount: 2, entryCount: 4);
+        var seed = await CreateSwissAsync(client, "PartialFill", 4, 2, 4);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
-        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], expected: null)).EnsureSuccessStatusCode();
-        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[1], expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S1", seed.EntryIds[0], null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S2", seed.EntryIds[1], null)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostPrepareAsync(client, seed.StageId)).EnsureSuccessStatusCode();
-        (await MaterializeAsync(client, seed.StageId, pairKeys: ["P1"])).EnsureSuccessStatusCode();
+        (await MaterializeAsync(client, seed.StageId, ["P1"])).EnsureSuccessStatusCode();
 
-        (await AssignAsync(client, seed.StageId, "S3", seed.EntryIds[2], expected: null)).EnsureSuccessStatusCode();
-        (await AssignAsync(client, seed.StageId, "S4", seed.EntryIds[3], expected: null)).EnsureSuccessStatusCode();
-        using var rest = await MaterializeAsync(client, seed.StageId, pairKeys: ["P2"]);
+        (await AssignAsync(client, seed.StageId, "S3", seed.EntryIds[2], null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S4", seed.EntryIds[3], null)).EnsureSuccessStatusCode();
+        using var rest = await MaterializeAsync(client, seed.StageId, ["P2"]);
         rest.EnsureSuccessStatusCode();
-        (await rest.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options))!.CreatedCount.Should().Be(1);
-        (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await rest.Content.ReadFromJsonAsync<MaterializeMatchesResponse>(HostJson.Options))!.CreatedCount.Should()
+            .Be(1);
+        (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).StatusCode.Should()
+            .Be(HttpStatusCode.NoContent);
     }
 
     [IntegrationFact]
@@ -512,11 +516,11 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "ByeLast", teamCount: 5, roundCount: 2, entryCount: 5);
+        var seed = await CreateSwissAsync(client, "ByeLast", 5, 2, 5);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         for (var index = 0; index < 4; index++)
         {
-            (await AssignAsync(client, seed.StageId, $"S{index + 1}", seed.EntryIds[index], expected: null))
+            (await AssignAsync(client, seed.StageId, $"S{index + 1}", seed.EntryIds[index], null))
                 .EnsureSuccessStatusCode();
         }
 
@@ -524,10 +528,11 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await MaterializeAsync(client, seed.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         (await ReloadAsync(factory, seed.StageId)).SwissByeHistory.Should().BeEmpty();
 
-        (await AssignAsync(client, seed.StageId, "S5", seed.EntryIds[4], expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S5", seed.EntryIds[4], null)).EnsureSuccessStatusCode();
         var stage = await ReloadAsync(factory, seed.StageId);
         stage.SwissByeHistory.Should().ContainSingle().Which.EntryId.Value.Should().Be(seed.EntryIds[4]);
-        (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).StatusCode.Should()
+            .Be(HttpStatusCode.NoContent);
     }
 
     [IntegrationFact]
@@ -535,19 +540,19 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var empty = await CreateSwissAsync(client, "StartEmpty", teamCount: 4, roundCount: 2, entryCount: 4);
+        var empty = await CreateSwissAsync(client, "StartEmpty", 4, 2, 4);
         await AffectAsync(client, empty.StageId, empty.EntryIds);
         (await HostStageHttpHelpers.PostPrepareAsync(client, empty.StageId)).EnsureSuccessStatusCode();
         using var blocked = await HostStageHttpHelpers.PostStartAsync(client, empty.StageId);
         blocked.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         var blockedProblem = await ReadProblemAsync(blocked);
-        GetCode(blockedProblem).Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
+        HostProblemDetails.ReadExtension(blockedProblem, "code").Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
         blockedProblem.Detail.Should().Contain("S1");
 
         var unmaterialized = await CreatePlacedReadyAsync(client, "StartOpen", 4);
         using var open = await HostStageHttpHelpers.PostStartAsync(client, unmaterialized.StageId);
         open.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await ReadCodeAsync(open)).Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
+        (await HostProblemDetails.ReadCodeAsync(open)).Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
 
         (await MaterializeAsync(client, unmaterialized.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostStartAsync(client, unmaterialized.StageId)).StatusCode
@@ -562,14 +567,18 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         var seed = await CreatePlacedReadyAsync(client, "Contract", 4);
         var french = await File.ReadAllTextAsync(RepoFile("src/PlayUp/web/src/i18n/locales/fr/errors.json"));
         var english = await File.ReadAllTextAsync(RepoFile("src/PlayUp/web/src/i18n/locales/en/errors.json"));
-        french.Should().Contain("Placez les équipes dans les cases de la phase, puis créez les matchs du tour 1 (création des matchs depuis les cases).");
-        english.Should().Contain("Place the teams in the phase cases, then create the round 1 matches (create the matches from the cases).");
+        french.Should()
+            .Contain(
+                "Placez les équipes dans les cases de la phase, puis créez les matchs du tour 1 (création des matchs depuis les cases).");
+        english.Should()
+            .Contain(
+                "Place the teams in the phase cases, then create the round 1 matches (create the matches from the cases).");
         french.Should().Contain("Annuler le démarrage");
 
-        using var generate = await client.PostAsync(GenerateUri(seed.StageId), content: null);
+        using var generate = await client.PostAsync(GenerateUri(seed.StageId), null);
         generate.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var generateProblem = await ReadProblemAsync(generate);
-        GetCode(generateProblem).Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
+        HostProblemDetails.ReadExtension(generateProblem, "code").Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
         generateProblem.Detail.Should().Contain("materialize-from-slots");
 
         using var preview = await client.GetAsync($"/stages/{seed.StageId}/swiss/next-round-preview");
@@ -583,7 +592,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         (await MaterializeAsync(client, seed.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         (await HostStageHttpHelpers.PostStartAsync(client, seed.StageId)).EnsureSuccessStatusCode();
         await FinishRoundOneAsync(factory, seed.StageId);
-        using var roundTwo = await client.PostAsync(GenerateUri(seed.StageId), content: null);
+        using var roundTwo = await client.PostAsync(GenerateUri(seed.StageId), null);
         roundTwo.StatusCode.Should().Be(HttpStatusCode.OK);
         var generated = await roundTwo.Content.ReadFromJsonAsync<GenerateNextRoundResponse>(HostJson.Options);
         generated!.RoundIndex.Should().Be(2);
@@ -607,7 +616,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         var originalBye = before.SwissByeHistory.Single().EntryId.Value;
         var moved = before.FindSlot("S1")!.EntryId!.Value.Value;
 
-        using var removed = await client.PostAsync($"/stages/{odd.StageId}/matches/dematerialize", content: null);
+        using var removed = await client.PostAsync($"/stages/{odd.StageId}/matches/dematerialize", null);
         removed.EnsureSuccessStatusCode();
         var removal = await removed.Content.ReadFromJsonAsync<DematerializePhaseResponse>(HostJson.Options);
         removal!.RemovedRoundNumber.Should().Be(1);
@@ -618,18 +627,18 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
 
         (await client.DeleteAsync(AssignmentUri(odd.StageId, "S5", originalBye))).EnsureSuccessStatusCode();
         (await client.DeleteAsync(AssignmentUri(odd.StageId, "S1", moved))).EnsureSuccessStatusCode();
-        (await AssignAsync(client, odd.StageId, "S5", moved, expected: null)).EnsureSuccessStatusCode();
-        (await AssignAsync(client, odd.StageId, "S1", originalBye, expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, odd.StageId, "S5", moved, null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, odd.StageId, "S1", originalBye, null)).EnsureSuccessStatusCode();
         (await MaterializeAsync(client, odd.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
         var rewritten = await ReloadAsync(factory, odd.StageId);
         rewritten.SwissByeHistory.Should().ContainSingle().Which.EntryId.Value.Should().Be(moved);
         rewritten.Matchdays.Should().ContainSingle();
 
         (await HostStageHttpHelpers.PostStartAsync(client, odd.StageId)).EnsureSuccessStatusCode();
-        using var running = await client.PostAsync($"/stages/{odd.StageId}/matches/dematerialize", content: null);
+        using var running = await client.PostAsync($"/stages/{odd.StageId}/matches/dematerialize", null);
         running.StatusCode.Should().Be(HttpStatusCode.Conflict);
         var runningProblem = await ReadProblemAsync(running);
-        GetCode(runningProblem).Should().Be(ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
+        HostProblemDetails.ReadExtension(runningProblem, "code").Should().Be(ApplicationErrorCodes.SwissRoundOneRemovalBlockedRunning);
         runningProblem.Detail.Should().Contain("Cancel the start");
         (await ReloadAsync(factory, odd.StageId)).Matchdays.Should().NotBeEmpty();
     }
@@ -641,12 +650,13 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var swiss = await CreatePlacedReadyAsync(client, "ForfeitSwiss", 4);
         (await MaterializeAsync(client, swiss.StageId, planEntireRound: true)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{swiss.CompetitionId}/prepare", content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{swiss.CompetitionId}/start", content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{swiss.CompetitionId}/entries/{swiss.EntryIds[0]}/withdraw", content: null))
+        (await client.PostAsync($"/competitions/{swiss.CompetitionId}/prepare", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/competitions/{swiss.CompetitionId}/start", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/competitions/{swiss.CompetitionId}/entries/{swiss.EntryIds[0]}/withdraw", null))
             .EnsureSuccessStatusCode();
         (await ReloadAsync(factory, swiss.StageId)).FindSlot("S1")!.EntryId!.Value.Value.Should().Be(swiss.EntryIds[0]);
-        (await HostStageHttpHelpers.PostStartAsync(client, swiss.StageId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await HostStageHttpHelpers.PostStartAsync(client, swiss.StageId)).StatusCode.Should()
+            .Be(HttpStatusCode.NoContent);
 
         var competitionId = await CreateCompetitionAsync(client, "ForfeitCup");
         var entries = await AddEntriesAsync(client, competitionId, 2);
@@ -660,9 +670,9 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await PlaceAllAsync(client, stageId, entries);
         (await HostStageHttpHelpers.PostPrepareAsync(client, stageId)).EnsureSuccessStatusCode();
         (await MaterializeAsync(client, stageId, planEntireRound: true)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{competitionId}/prepare", content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{competitionId}/start", content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync($"/competitions/{competitionId}/entries/{entries[0]}/withdraw", content: null))
+        (await client.PostAsync($"/competitions/{competitionId}/prepare", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/competitions/{competitionId}/start", null)).EnsureSuccessStatusCode();
+        (await client.PostAsync($"/competitions/{competitionId}/entries/{entries[0]}/withdraw", null))
             .EnsureSuccessStatusCode();
         (await ReloadAsync(factory, stageId)).FindSlot("S1")!.EntryId!.Value.Value.Should().Be(entries[0]);
         (await HostStageHttpHelpers.PostStartAsync(client, stageId)).StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -680,16 +690,16 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
 
         using var deletePlaced = await client.PostAsync(
             $"/competitions/{seed.CompetitionId}/entries/{seed.EntryIds[0]}/delete",
-            content: null);
+            null);
         deletePlaced.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(deletePlaced)).Should().Be(StageErrorCodes.StructureLocked);
+        (await HostProblemDetails.ReadCodeAsync(deletePlaced)).Should().Be(StageErrorCodes.StructureLocked);
         (await ReloadAsync(factory, seed.StageId)).FindSlot("S1")!.EntryId.Should().NotBeNull();
 
         using var deleteBye = await client.PostAsync(
             $"/competitions/{seed.CompetitionId}/entries/{bye}/delete",
-            content: null);
+            null);
         deleteBye.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(deleteBye)).Should().Be(StageErrorCodes.StructureLocked);
+        (await HostProblemDetails.ReadCodeAsync(deleteBye)).Should().Be(StageErrorCodes.StructureLocked);
         var after = await ReloadAsync(factory, seed.StageId);
         after.SwissByeHistory.Should().ContainSingle().Which.EntryId.Value.Should().Be(bye);
         after.FindSlot("S7")!.EntryId!.Value.Value.Should().Be(bye);
@@ -701,25 +711,25 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "DrawHub", teamCount: 8, roundCount: 3, entryCount: 8);
+        var seed = await CreateSwissAsync(client, "DrawHub", 8, 3, 8);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         (await client.PutAsJsonAsync(
             DrawRulesUri(seed.StageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
 
         var hub = HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId);
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
         hub.DrawCreateLaunch.BlockReasonCode.Should().BeNull();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
 
-        var drawId = await CreateDrawAsync(client, seed.StageId, intent: null);
-        (await client.PostAsync(InputsUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+        var drawId = await CreateDrawAsync(client, seed.StageId, null);
+        (await client.PostAsync(InputsUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
 
         var afterInputs = await GetStageOverviewAsync(client, seed.StageId);
         afterInputs.Draws.Single(draw => draw.Id == drawId).Actions!.Cancel.State
             .Should().Be(StageDrawActionState.Available);
 
-        (await client.PostAsync(GenerateUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
 
         var afterGenerate = await GetStageOverviewAsync(client, seed.StageId);
         var activeDraw = afterGenerate.Draws.Single(draw => draw.Id == drawId);
@@ -727,11 +737,11 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         activeDraw.Actions.Cancel.State.Should().Be(StageDrawActionState.Available);
         activeDraw.Actions.Apply.State.Should().Be(StageDrawActionState.Blocked);
 
-        using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
+        using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), null);
         redo.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(redo)).Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
+        (await HostProblemDetails.ReadCodeAsync(redo)).Should().Be(ApplicationErrorCodes.DrawRedoRequiresApplied);
 
-        (await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), content: null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
 
         HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId).DrawExecutionBadge.Should()
             .Be(StructureDrawExecutionBadge.Applied);
@@ -746,7 +756,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "PlacementHub", teamCount: 5, roundCount: 3, entryCount: 5);
+        var seed = await CreateSwissAsync(client, "PlacementHub", 5, 3, 5);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         (await HostStageHttpHelpers.PostPrepareAsync(client, seed.StageId)).EnsureSuccessStatusCode();
 
@@ -755,7 +765,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         hub.Actions.Should().Contain(StructureViewAssembler.ActionClearSlotAssignment);
         hub.SlotCount.Should().Be(5);
 
-        (await AssignAsync(client, seed.StageId, "S5", seed.EntryIds[4], expected: null)).EnsureSuccessStatusCode();
+        (await AssignAsync(client, seed.StageId, "S5", seed.EntryIds[4], null)).EnsureSuccessStatusCode();
         (await ReloadAsync(factory, seed.StageId)).FindSlot("S5")!.EntryId.Should().NotBeNull();
     }
 
@@ -782,7 +792,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var seed = await CreateSwissAsync(client, "OccupancyHub", teamCount: 8, roundCount: 3, entryCount: 8);
+        var seed = await CreateSwissAsync(client, "OccupancyHub", 8, 3, 8);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
 
         HubFor(await GetStructureAsync(client, seed.CompetitionId), seed.StageId).SchematicOccupiedPlaceCount
@@ -819,7 +829,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         after.BracketPairs.Should().HaveCount(4);
         after.Slots.Select(slot => slot.EntryId!.Value.Value).Should().NotContain(
             (await extra.Content.ReadFromJsonAsync<StructureViewDto>(HostJson.Options))!
-                .Participants.Entries.Single(entry => entry.DisplayName == "Ninth").EntryId);
+            .Participants.Entries.Single(entry => entry.DisplayName == "Ninth").EntryId);
     }
 
     private static async Task<SwissSeed> CreateSwissAsync(
@@ -842,7 +852,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
 
     private static async Task<SwissSeed> CreatePlacedReadyAsync(HttpClient client, string name, int teamCount)
     {
-        var seed = await CreateSwissAsync(client, name, teamCount, roundCount: 3, entryCount: teamCount);
+        var seed = await CreateSwissAsync(client, name, teamCount, 3, teamCount);
         await AffectAsync(client, seed.StageId, seed.EntryIds);
         await PlaceAllAsync(client, seed.StageId, seed.EntryIds);
         (await HostStageHttpHelpers.PostPrepareAsync(client, seed.StageId)).EnsureSuccessStatusCode();
@@ -853,7 +863,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         for (var index = 0; index < entries.Length; index++)
         {
-            (await AssignAsync(client, stageId, $"S{index + 1}", entries[index], expected: null)).EnsureSuccessStatusCode();
+            (await AssignAsync(client, stageId, $"S{index + 1}", entries[index], null)).EnsureSuccessStatusCode();
         }
     }
 
@@ -861,11 +871,11 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     {
         (await client.PutAsJsonAsync(
             DrawRulesUri(stageId),
-            new ReplaceStageDrawRulesRequest(Clear: false, Mode: DrawMode.Random))).EnsureSuccessStatusCode();
-        var drawId = await CreateDrawAsync(client, stageId, intent: null);
-        (await client.PostAsync(InputsUri(stageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(GenerateUri(stageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(PublishAndApplyUri(stageId, drawId), content: null)).EnsureSuccessStatusCode();
+            new ReplaceStageDrawRulesRequest(false, DrawMode.Random))).EnsureSuccessStatusCode();
+        var drawId = await CreateDrawAsync(client, stageId, null);
+        (await client.PostAsync(InputsUri(stageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(stageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(PublishAndApplyUri(stageId, drawId), null)).EnsureSuccessStatusCode();
     }
 
     private static async Task CreateAndApplyPartialAsync(HttpClient client, Guid stageId)
@@ -873,8 +883,8 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         var drawId = await CreateDrawAsync(client, stageId, "Partial");
         (await client.PostAsJsonAsync(InputsUri(stageId, drawId), new ConfigureDrawInputsRequest("Partial")))
             .EnsureSuccessStatusCode();
-        (await client.PostAsync(GenerateUri(stageId, drawId), content: null)).EnsureSuccessStatusCode();
-        (await client.PostAsync(PublishAndApplyUri(stageId, drawId), content: null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(GenerateUri(stageId, drawId), null)).EnsureSuccessStatusCode();
+        (await client.PostAsync(PublishAndApplyUri(stageId, drawId), null)).EnsureSuccessStatusCode();
     }
 
     private static async Task<HttpResponseMessage> PartialInputsAsync(HttpClient client, Guid stageId)
@@ -907,10 +917,8 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
             MaterializeUri(stageId),
             new MaterializeCupFromOccupiedSlotsRequest(pairKeys, planEntireRound));
 
-    private static async Task AffectAsync(HttpClient client, Guid stageId, Guid[] entries)
-    {
+    private static async Task AffectAsync(HttpClient client, Guid stageId, Guid[] entries) =>
         (await client.PutAsJsonAsync(AffectationUri(stageId), new EntryIdsRequest(entries))).EnsureSuccessStatusCode();
-    }
 
     private static async Task<Guid> CreateCompetitionAsync(HttpClient client, string prefix)
     {
@@ -991,19 +999,6 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     private static async Task<ProblemDetails> ReadProblemAsync(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options))!;
 
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response) =>
-        GetCode(await ReadProblemAsync(response));
-
-    private static string? GetCode(ProblemDetails problem) =>
-        !problem.Extensions.TryGetValue("code", out var raw) || raw is null
-            ? null
-            : raw switch
-            {
-                string text => text,
-                JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
-                _ => raw.ToString()
-            };
-
     private static string RepoFile(string relative)
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -1059,5 +1054,6 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
     private static Uri SwissSettingsUri(Guid stageId) =>
         new($"/stages/{stageId}/swiss-settings", UriKind.Relative);
 
+    [SuppressMessage("ReSharper", "NotAccessedPositionalProperty.Local", Justification = "Endpoint seed bundle.")]
     private sealed record SwissSeed(Guid CompetitionId, Guid StageId, Guid[] EntryIds);
 }

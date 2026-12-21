@@ -71,7 +71,9 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
         builder.Property(stage => stage.CupShape)
             .HasColumnName("cup_shape")
             .HasConversion(
-                shape => shape == null ? null : $"{shape.FirstRoundConfrontations}:{shape.RoundCount}:{shape.ThirdPlaceEnabled}",
+                shape => shape == null
+                    ? null
+                    : $"{shape.FirstRoundConfrontations}:{shape.RoundCount}:{shape.ThirdPlaceEnabled}",
                 value => ParseCupShape(value))
             .HasMaxLength(32)
             .IsRequired(false)
@@ -246,15 +248,7 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
         }
 
         var parts = value.Split(':');
-        if (parts.Length != 3
-            || !int.TryParse(parts[0], out var firstRound)
-            || !int.TryParse(parts[1], out var roundCount)
-            || !bool.TryParse(parts[2], out var thirdPlace))
-        {
-            return null;
-        }
-
-        return new CupShape(firstRound, roundCount, thirdPlace);
+        return parts.Length != 3 || !int.TryParse(parts[0], out var firstRound) || !int.TryParse(parts[1], out var roundCount) || !bool.TryParse(parts[2], out var thirdPlace) ? null : new CupShape(firstRound, roundCount, thirdPlace);
     }
 
     private static BracketPairSlotFeed? ParseBracketPairSlotFeed(string? value)
@@ -265,14 +259,7 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
         }
 
         var parts = value.Split('|');
-        if (parts.Length != 2
-            || !int.TryParse(parts[1], out var outcomeValue)
-            || !Enum.IsDefined(typeof(ProgressionOutcome), outcomeValue))
-        {
-            return null;
-        }
-
-        return BracketPairSlotFeed.FromConfrontation(parts[0], (ProgressionOutcome)outcomeValue);
+        return parts.Length != 2 || !int.TryParse(parts[1], out var outcomeValue) || !Enum.IsDefined(typeof(ProgressionOutcome), outcomeValue) ? null : BracketPairSlotFeed.FromConfrontation(parts[0], (ProgressionOutcome)outcomeValue);
     }
 
     private static void ConfigureDirectAssignments(OwnedNavigationBuilder<Stage, DirectAssignment> assignments)

@@ -22,9 +22,10 @@ internal static class RegulationSeeds
     /// </summary>
     public static async Task BuildRegulationDemoAsync(ScenarioContext context, CancellationToken cancellationToken)
     {
-        var seed = await CompetitionSeed.CreateAsync(context, "Démo Règlement", cancellationToken).ConfigureAwait(false);
+        var seed = await CompetitionSeed.CreateAsync(context, "Démo Règlement", cancellationToken)
+            .ConfigureAwait(false);
         await seed.ReplaceRegulationAsync(
-                regulation => new Regulation(new EntryRules(minimumTeams: 8, maximumTeams: 16), regulation.MatchRules, regulation.StandingRules),
+                regulation => new Regulation(new EntryRules(8, 16), regulation.MatchRules, regulation.StandingRules),
                 cancellationToken)
             .ConfigureAwait(false);
         await seed.AddTeamsAsync(16, cancellationToken).ConfigureAwait(false);
@@ -33,7 +34,7 @@ internal static class RegulationSeeds
         var groups = seed.PrimaryStageId!.Value;
         await seed.ReplaceStandingRulesAsync(
                 new StandingRules(
-                    new PointsPolicy(winPoints: 3, drawPoints: 1, lossPoints: 0),
+                    new PointsPolicy(3, 1, 0),
                     [
                         RankingCriterion.Points,
                         RankingCriterion.Wins,
@@ -46,18 +47,20 @@ internal static class RegulationSeeds
         await seed.UsePotDrawRulesAsync(4, cancellationToken).ConfigureAwait(false);
         await seed.AssignAllEntriesAsync(cancellationToken).ConfigureAwait(false);
 
-        var knockout = await seed.AddStageAsync(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false, "Phase finale"), cancellationToken)
+        var knockout = await seed.AddStageAsync(StructureIntent.CupTree(4, 3, false, "Phase finale"), cancellationToken)
             .ConfigureAwait(false);
         var twoLegs = RichTwoLegs();
         await seed.FocusStage(knockout)
             .UseTieFormatsAsync(twoLegs, [twoLegs, twoLegs, SingleLegDecided()], cancellationToken)
             .ConfigureAwait(false);
         await seed.AwardPlacesAsync(1, 2, cancellationToken).ConfigureAwait(false);
-        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(knockout, 1, 2, cancellationToken).ConfigureAwait(false);
+        await seed.FocusStage(groups).QualifyGroupsToPopulationAsync(knockout, 1, 2, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <summary>Single final, rich two-leg format everywhere (homogeneous tokens), places 1–2 awarded.</summary>
-    public static async Task BuildRegulationTieHomogeneousAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildRegulationTieHomogeneousAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await CompetitionSeed.CreateAsync(context, "Démo Confrontation homogène", cancellationToken)
             .ConfigureAwait(false);
@@ -73,19 +76,20 @@ internal static class RegulationSeeds
     /// Cup tree QF → SF → F, a distinct format per round and a default matching none of them; full
     /// composition, no draw rules; plus an empty downstream knockout phase to author exits.
     /// </summary>
-    public static async Task BuildConfrontationMultiRoundAsync(ScenarioContext context, CancellationToken cancellationToken)
+    public static async Task BuildConfrontationMultiRoundAsync(ScenarioContext context,
+        CancellationToken cancellationToken)
     {
         var seed = await CompetitionSeed.CreateAsync(context, "Démo Confrontation multi-tours", cancellationToken)
             .ConfigureAwait(false);
         await seed.AddTeamsAsync(8, cancellationToken).ConfigureAwait(false);
         await seed.AddRostersAsync(cancellationToken).ConfigureAwait(false);
-        await seed.ConfigureAsync(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false, "Tableau"), cancellationToken)
+        await seed.ConfigureAsync(StructureIntent.CupTree(4, 3, false, "Tableau"), cancellationToken)
             .ConfigureAwait(false);
         await seed.UseTieFormatsAsync(
-                new TieFormat(TieFormat.TwoLegs, aggregateScoring: true, awayGoalsRule: new AwayGoalsRule()),
+                new TieFormat(TieFormat.TwoLegs, true, new AwayGoalsRule()),
                 [
-                    new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-                    new TieFormat(TieFormat.TwoLegs, aggregateScoring: true, awayGoalsRule: new AwayGoalsRule(), extraTimeRule: new ExtraTimeRule()),
+                    new TieFormat(TieFormat.SingleLeg, false),
+                    new TieFormat(TieFormat.TwoLegs, true, new AwayGoalsRule(), new ExtraTimeRule()),
                     SingleLegDecided()
                 ],
                 cancellationToken)
@@ -97,15 +101,15 @@ internal static class RegulationSeeds
     private static TieFormat RichTwoLegs() =>
         new(
             TieFormat.TwoLegs,
-            aggregateScoring: true,
-            awayGoalsRule: new AwayGoalsRule(),
-            extraTimeRule: new ExtraTimeRule(),
-            penaltyShootoutRule: new PenaltyShootoutRule());
+            true,
+            new AwayGoalsRule(),
+            new ExtraTimeRule(),
+            new PenaltyShootoutRule());
 
     private static TieFormat SingleLegDecided() =>
         new(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             extraTimeRule: new ExtraTimeRule(),
             penaltyShootoutRule: new PenaltyShootoutRule());
 }

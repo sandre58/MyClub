@@ -5,17 +5,14 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -94,7 +91,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
-        var (competitionId, stageId) = await CreatePersistedTreeAsync(
+        var (_, stageId) = await CreatePersistedTreeAsync(
             factory,
             StructureIntent.CupTree(8, 4, thirdPlaceEnabled: true),
             16);
@@ -127,7 +124,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
             .Select(round => round.GetProperty("cupTreeRoundNumber").GetInt32())
             .OrderBy(value => value == 0 ? int.MaxValue : value)
             .ToArray();
-        roundNumbers.Should().Equal([1, 2, 3, 0]);
+        roundNumbers.Should().Equal(1, 2, 3, 0);
     }
 
     [IntegrationFact]
@@ -327,7 +324,7 @@ public sealed class CupTreeLot4ReadEndpointTests(HostPostgresFixture fixture)
         var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var entries = competition.Entries.Take(teamCount).ToArray();
-        stage.ReplaceAffectationAuthoring(entries.Select(entry => entry.Id).ToArray(), clock);
+        stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
         for (var i = 0; i < teamCount; i++)
         {
             stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock);

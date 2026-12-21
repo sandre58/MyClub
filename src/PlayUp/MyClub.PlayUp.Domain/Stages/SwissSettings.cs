@@ -36,8 +36,7 @@ public sealed record SwissSettings
                 StageErrorCodes.SwissSettingsInvalid);
         }
 
-        if (teamCount is { } count
-            && (count < SwissEntryRound.MinimumTeamCount || count > EntryRules.MaxMaximumTeams))
+        if (teamCount is < SwissEntryRound.MinimumTeamCount or > EntryRules.MaxMaximumTeams)
         {
             throw new DomainException(
                 $"Swiss team count must be between {SwissEntryRound.MinimumTeamCount} and {EntryRules.MaxMaximumTeams}.",

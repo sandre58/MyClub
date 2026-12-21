@@ -13,7 +13,7 @@ namespace MyClub.PlayUp.Domain.Common;
 public interface IRandomSource
 {
     /// <summary>
-    /// Returns a random integer in [<paramref name="minInclusive"/>, <paramref name="maxExclusive"/>).
+    /// Returns a random integer in [<paramref name="minInclusive" />, <paramref name="maxExclusive" />).
     /// </summary>
     /// <param name="minInclusive">Inclusive lower bound.</param>
     /// <param name="maxExclusive">Exclusive upper bound.</param>
@@ -27,7 +27,7 @@ public interface IRandomSource
     double NextDouble();
 
     /// <summary>
-    /// Fills <paramref name="buffer"/> with random bytes.
+    /// Fills <paramref name="buffer" /> with random bytes.
     /// </summary>
     /// <param name="buffer">Buffer to fill.</param>
     void NextBytes(byte[] buffer);

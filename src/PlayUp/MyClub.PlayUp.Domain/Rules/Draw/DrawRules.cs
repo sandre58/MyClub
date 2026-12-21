@@ -22,8 +22,8 @@ public sealed record DrawRules
     /// Initializes a new instance of the <see cref="DrawRules"/> class.
     /// </summary>
     /// <param name="mode">How pairings are generated.</param>
-    /// <param name="seedingRules">Seeding parameters when used; <see langword="null"/> when unused.</param>
-    /// <param name="potRules">Pot organization when used; <see langword="null"/> when unused.</param>
+    /// <param name="seedingRules">Seeding parameters when used; <see langword="null" /> when unused.</param>
+    /// <param name="potRules">Pot organization when used; <see langword="null" /> when unused.</param>
     /// <param name="constraints">Draw constraints (may be empty).</param>
     public DrawRules(
         DrawMode mode,
@@ -50,12 +50,12 @@ public sealed record DrawRules
     public DrawMode Mode { get; }
 
     /// <summary>
-    /// Gets seeding rules when present; otherwise <see langword="null"/>.
+    /// Gets seeding rules when present; otherwise <see langword="null" />.
     /// </summary>
     public SeedingRules? SeedingRules { get; }
 
     /// <summary>
-    /// Gets pot rules when present; otherwise <see langword="null"/>.
+    /// Gets pot rules when present; otherwise <see langword="null" />.
     /// </summary>
     public PotRules? PotRules { get; }
 
@@ -63,6 +63,14 @@ public sealed record DrawRules
     /// Gets the draw constraints.
     /// </summary>
     public IReadOnlyList<DrawConstraint> Constraints => _constraints;
+
+    /// <inheritdoc />
+    public bool Equals(DrawRules? other) =>
+        other is not null
+        && Mode == other.Mode
+        && Equals(SeedingRules, other.SeedingRules)
+        && Equals(PotRules, other.PotRules)
+        && _constraints.SequenceEqual(other._constraints);
 
     /// <summary>
     /// Returns an independent copy (new nested value-object instances).
@@ -74,14 +82,6 @@ public sealed record DrawRules
             SeedingRules is null ? null : new SeedingRules(SeedingRules.NumberOfSeeds),
             PotRules is null ? null : new PotRules(PotRules.NumberOfPots),
             [.. _constraints.Select(c => c.Copy())]);
-
-    /// <inheritdoc />
-    public bool Equals(DrawRules? other) =>
-        other is not null
-        && Mode == other.Mode
-        && Equals(SeedingRules, other.SeedingRules)
-        && Equals(PotRules, other.PotRules)
-        && _constraints.SequenceEqual(other._constraints);
 
     /// <inheritdoc />
     public override int GetHashCode()

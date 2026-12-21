@@ -30,7 +30,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_is_allowed_on_a_full_group_and_keeps_the_index()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 3);
+        var (competition, stage, ids) = Groups(2, 3);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[0]);
         stage.AssignEntryToGroup(group.Id, ids[1]);
@@ -43,7 +43,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_is_allowed_for_an_excess_member()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 4);
+        var (competition, stage, ids) = Groups(4, 4);
         var group = stage.Groups[0];
         stage.SetPlacesPerGroup(3);
         stage.AssignEntryToGroup(group.Id, ids[0]);
@@ -59,7 +59,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_ignores_a_reserved_inbound_seat()
     {
-        var (competition, stage, source, ids) = ReservedGroup(places: 2, entryCount: 2);
+        var (competition, stage, source, ids) = ReservedGroup(2, 2);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[0]);
 
@@ -80,7 +80,7 @@ public sealed class GroupReplaceBatchTests
     {
         var competition = CreateCompetition.Execute("Outside", _clock);
         var ids = Entries(competition, 4);
-        var stage = Skeleton(competition, places: 4);
+        var stage = Skeleton(competition, 4);
         stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[3]);
 
@@ -92,7 +92,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_same_team_has_no_effect()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 1);
+        var (competition, stage, ids) = Groups(2, 1);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
 
         ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[0]);
@@ -103,7 +103,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_refuses_a_running_stage()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 2);
+        var (competition, stage, ids) = Groups(2, 2);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -117,7 +117,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_refuses_while_a_group_draw_is_not_applied()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 4);
+        var (competition, stage, ids) = Groups(2, 4);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         var draft = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
@@ -180,7 +180,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_refuses_qualification_provenance_on_the_occupant_and_on_the_replacement()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 3);
+        var (competition, stage, ids) = Groups(2, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[1]);
         var provenance = new ResolutionProvenance(ResolutionProvenanceKind.Qualification, "Q|path", "fp");
@@ -196,7 +196,7 @@ public sealed class GroupReplaceBatchTests
             .Which.Code.Should().Be(StageErrorCodes.GroupPlacementResolutionLocked);
         stage.Groups[0].EntryIds.Should().Equal(ids[0]);
 
-        var (otherCompetition, otherStage, otherIds) = Groups(places: 2, entryCount: 3);
+        var (otherCompetition, otherStage, otherIds) = Groups(2, 3);
         otherStage.AssignEntryToGroup(otherStage.Groups[0].Id, otherIds[0]);
         otherStage.AssignEntryToGroup(otherStage.Groups[1].Id, otherIds[1]);
         otherStage.WriteGroupResolutionProvenance(otherStage.Groups[1].Id, otherIds[1], provenance);
@@ -214,7 +214,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_refuses_when_any_group_on_the_phase_has_a_match()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 4);
+        var (competition, stage, ids) = Groups(2, 4);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[3]);
@@ -238,7 +238,7 @@ public sealed class GroupReplaceBatchTests
         var competition = CreateCompetition.Execute("Refuse", _clock);
         var ids = Entries(competition, 3);
         var outsider = AddEntry.Execute(competition, "Out", _clock).Id;
-        var stage = Skeleton(competition, places: 2);
+        var stage = Skeleton(competition, 2);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[1]);
@@ -265,7 +265,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_refuses_when_the_occupant_is_already_gone()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 2);
+        var (competition, stage, ids) = Groups(2, 2);
 
         var act = () => ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
 
@@ -275,7 +275,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_replay_is_a_success_when_the_replacement_is_already_seated()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 3);
+        var (competition, stage, ids) = Groups(2, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
 
@@ -287,7 +287,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_replay_is_refused_on_a_running_stage()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 3);
+        var (competition, stage, ids) = Groups(2, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
         stage.Prepare(_clock);
@@ -302,7 +302,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Replace_replay_is_refused_while_a_group_draw_is_not_applied()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 4);
+        var (competition, stage, ids) = Groups(2, 4);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         ReplaceEntryInGroup.Execute(stage, competition, stage.Groups[0].Id, ids[0], ids[1]);
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
@@ -329,7 +329,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_appends_in_body_order_and_ignores_an_entry_already_in_the_group()
     {
-        var (competition, stage, ids) = Groups(places: 4, entryCount: 3);
+        var (competition, stage, ids) = Groups(4, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
 
         AssignEntriesToGroup.Execute(
@@ -345,7 +345,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_refuses_without_mutation_when_the_list_exceeds_free_places()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 3);
+        var (competition, stage, ids) = Groups(2, 3);
 
         var act = () => AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
         var error = act.Should().Throw<GroupPlacementRejectedException>().Which;
@@ -357,7 +357,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_refuses_without_mutation_when_a_seat_is_reserved_for_a_feed()
     {
-        var (competition, stage, source, ids) = ReservedGroup(places: 4, entryCount: 4);
+        var (competition, stage, source, ids) = ReservedGroup(4, 4);
 
         var act = () => AssignEntriesToGroup.Execute(
             stage,
@@ -374,7 +374,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_of_the_unreserved_places_is_accepted()
     {
-        var (competition, stage, source, ids) = ReservedGroup(places: 4, entryCount: 3);
+        var (competition, stage, source, ids) = ReservedGroup(4, 3);
 
         AssignEntriesToGroup.Execute(
             stage,
@@ -389,7 +389,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_uses_the_declared_group_capacity()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 1);
+        var (competition, stage, ids) = Groups(2, 1);
 
         AssignEntriesToGroup.Execute(stage, competition, stage.Groups[0].Id, ids, [stage]);
 
@@ -400,7 +400,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_refuses_zero_places_and_a_running_stage_before_that_check()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 1);
+        var (competition, stage, ids) = Groups(2, 1);
         var setter = () => stage.SetPlacesPerGroup(0);
         setter.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.InvalidConfiguration);
 
@@ -414,7 +414,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Batch_unknown_group_names_no_entry()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 2);
+        var (competition, stage, ids) = Groups(2, 2);
 
         var act = () => AssignEntriesToGroup.Execute(stage, competition, GroupId.New(), ids, [stage]);
         var error = act.Should().Throw<DomainException>().Which;
@@ -426,7 +426,7 @@ public sealed class GroupReplaceBatchTests
     [Fact]
     public void Can_clear_matches_a_replace_of_a_valid_replacement()
     {
-        var (competition, stage, ids) = Groups(places: 2, entryCount: 3);
+        var (competition, stage, ids) = Groups(2, 3);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         var open = Seat(stage, competition, stage.Groups[0].Id, 1, [stage]);
         open.CanClear.Should().BeTrue();
@@ -445,7 +445,8 @@ public sealed class GroupReplaceBatchTests
             ids[0],
             ids[2],
             [match]);
-        refused.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupClearLockedByStageMatches);
+        refused.Should().Throw<DomainException>().Which.Code.Should()
+            .Be(StageErrorCodes.GroupClearLockedByStageMatches);
     }
 
     private static SchematicCaseDto Seat(
@@ -528,7 +529,7 @@ public sealed class GroupReplaceBatchTests
         var matchday = stage.Matchdays.Count == 0 ? stage.AddMatchday(1, _clock) : stage.Matchdays[0];
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
         return match;
     }

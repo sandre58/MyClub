@@ -137,7 +137,7 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     /// Finds the entry for a team, if any (Active or Withdrawn — both occupy a place).
     /// </summary>
     /// <param name="teamId">The team identity.</param>
-    /// <returns>The entry, or <see langword="null"/>.</returns>
+    /// <returns>The entry, or <see langword="null" />.</returns>
     public CompetitionEntry? FindEntry(TeamId teamId) =>
         _entries.FirstOrDefault(e => e.TeamId.Equals(teamId));
 
@@ -145,14 +145,14 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     /// Determines whether a team already has an entry in this competition (including forfait).
     /// </summary>
     /// <param name="teamId">The team identity.</param>
-    /// <returns><see langword="true"/> if an entry exists; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if an entry exists; otherwise, <see langword="false" />.</returns>
     public bool ContainsTeam(TeamId teamId) => FindEntry(teamId) is not null;
 
     /// <summary>
     /// Determines whether a stage is referenced by this competition.
     /// </summary>
     /// <param name="stageId">The stage identity.</param>
-    /// <returns><see langword="true"/> if the stage is referenced; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if the stage is referenced; otherwise, <see langword="false" />.</returns>
     public bool HasStage(StageId stageId) => _stageIds.Contains(stageId);
 
     /// <summary>
@@ -173,8 +173,8 @@ public sealed class Competition : AggregateRoot<CompetitionId>
     /// <summary>
     /// Updates competition presentation metadata (short name and logo). Null clears a field.
     /// </summary>
-    /// <param name="shortName">The short name, or <see langword="null"/> to clear.</param>
-    /// <param name="logoMediaId">The logo Media reference, or <see langword="null"/> to clear.</param>
+    /// <param name="shortName">The short name, or <see langword="null" /> to clear.</param>
+    /// <param name="logoMediaId">The logo Media reference, or <see langword="null" /> to clear.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void UpdatePresentation(ShortName? shortName, LogoMediaId? logoMediaId, IClock clock)
     {
@@ -188,10 +188,11 @@ public sealed class Competition : AggregateRoot<CompetitionId>
 
     /// <summary>
     /// Sets or clears declared competition schedule dates.
-    /// When both are set, <paramref name="scheduledStart"/> must be less than or equal to <paramref name="scheduledEnd"/>.
+    /// When both are set, <paramref name="scheduledStart" /> must be less than or equal to
+    /// <paramref name="scheduledEnd" />.
     /// </summary>
-    /// <param name="scheduledStart">Declared start, or <see langword="null"/>.</param>
-    /// <param name="scheduledEnd">Declared end, or <see langword="null"/>.</param>
+    /// <param name="scheduledStart">Declared start, or <see langword="null" />.</param>
+    /// <param name="scheduledEnd">Declared end, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void SetSchedule(DateTimeOffset? scheduledStart, DateTimeOffset? scheduledEnd, IClock clock)
     {

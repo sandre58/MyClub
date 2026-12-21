@@ -32,7 +32,7 @@ public sealed class DeclaredParticipationUseCaseTests
             Side.Home,
             CompositionStatus.Starter,
             _clock,
-            jerseyNumber: 9);
+            9);
 
         participation.CompositionStatus.Should().Be(CompositionStatus.Starter);
         participation.JerseyNumber.Should().Be(9);
@@ -60,7 +60,12 @@ public sealed class DeclaredParticipationUseCaseTests
     public void AddDeclaredParticipation_rejects_staff_on_sheet()
     {
         var (match, competition, _) = CreateScheduledMatchWithHomePlayer();
-        var coach = AddDeclaredMember.Execute(competition, match.HomeEntryId!.Value, "Coach", DeclaredMemberRole.Staff, _clock);
+        var coach = AddDeclaredMember.Execute(
+            competition,
+            match.HomeEntryId!.Value,
+            "Coach",
+            DeclaredMemberRole.Staff,
+            _clock);
 
         var act = () => AddDeclaredParticipation.Execute(
             match,

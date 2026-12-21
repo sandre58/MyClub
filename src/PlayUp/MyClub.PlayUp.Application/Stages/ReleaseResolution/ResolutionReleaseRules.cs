@@ -18,9 +18,9 @@ namespace MyClub.PlayUp.Application.Stages.ReleaseResolution;
 /// <param name="EntryId">Stored entry.</param>
 /// <param name="Kind">Provenance kind.</param>
 /// <param name="State">Freshness.</param>
-/// <param name="Indeterminacy">Cause when <paramref name="State"/> is indeterminate.</param>
-/// <param name="SlotKey">Slot key when <paramref name="Target"/> is a slot.</param>
-/// <param name="GroupId">Group id when <paramref name="Target"/> is a group.</param>
+/// <param name="Indeterminacy">Cause when <paramref name="State" /> is indeterminate.</param>
+/// <param name="SlotKey">Slot key when <paramref name="Target" /> is a slot.</param>
+/// <param name="GroupId">Group id when <paramref name="Target" /> is a group.</param>
 public readonly record struct ResolutionReleaseSubject(
     StructureResolutionOccupantTarget Target,
     Guid EntryId,
@@ -55,7 +55,7 @@ public static class ResolutionReleaseRules
     /// </summary>
     /// <param name="stage">Phase that stores the occupant.</param>
     /// <param name="subject">Occupant under consideration.</param>
-    /// <param name="matches">Matches of <paramref name="stage"/>.</param>
+    /// <param name="matches">Matches of <paramref name="stage" />.</param>
     /// <returns>The first refusal code, or null.</returns>
     public static string? Refusal(
         Stage stage,
@@ -68,12 +68,9 @@ public static class ResolutionReleaseRules
         if (subject.Kind is not (
             ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression))
         {
-            if (subject.Kind == ResolutionProvenanceKind.Directe || HoldsDirectAssignment(stage, subject))
-            {
-                return ApplicationErrorCodes.ResolutionReleaseDirectAssignment;
-            }
-
-            return ApplicationErrorCodes.ResolutionReleaseNotReleasable;
+            return subject.Kind == ResolutionProvenanceKind.Directe || HoldsDirectAssignment(stage, subject)
+                ? ApplicationErrorCodes.ResolutionReleaseDirectAssignment
+                : ApplicationErrorCodes.ResolutionReleaseNotReleasable;
         }
 
         if (subject.State != StructureResolutionFreshness.Indetermine)
@@ -111,20 +108,7 @@ public static class ResolutionReleaseRules
 
         // Groups and populations keep the attached-match codes from the single release.
         // A cancelled sheet on those places is still an attached match, not a bracket detachment.
-        if (!IsBracketSlot(stage, subject) && AttachedMatchInvolves(stage, matches, subject.EntryId))
-        {
-            return stage.Status is StageStatus.Running or StageStatus.Suspended
-                ? ApplicationErrorCodes.ResolutionReleaseBlockedByMatchesRunning
-                : ApplicationErrorCodes.ResolutionReleaseBlockedByMatches;
-        }
-
-        if (matches.Any(match => Involves(match, subject.EntryId)
-                                 && match.Status == MatchStatus.Cancelled))
-        {
-            return ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch;
-        }
-
-        return DrawBlocks(stage, entryId) ? ApplicationErrorCodes.ResolutionReleaseBlockedByDraw : null;
+        return !IsBracketSlot(stage, subject) && AttachedMatchInvolves(stage, matches, subject.EntryId) ? stage.Status is StageStatus.Running or StageStatus.Suspended ? ApplicationErrorCodes.ResolutionReleaseBlockedByMatchesRunning : ApplicationErrorCodes.ResolutionReleaseBlockedByMatches : matches.Any(match => Involves(match, subject.EntryId) && match.Status == MatchStatus.Cancelled) ? ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch : DrawBlocks(stage, entryId) ? ApplicationErrorCodes.ResolutionReleaseBlockedByDraw : null;
     }
 
     private static bool HoldsDirectAssignment(Stage stage, ResolutionReleaseSubject subject) =>

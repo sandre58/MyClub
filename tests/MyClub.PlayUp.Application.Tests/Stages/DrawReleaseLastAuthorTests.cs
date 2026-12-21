@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -34,7 +35,7 @@ public sealed class DrawReleaseLastAuthorTests
         var stage = CreateStage(kind);
         var first = CreatePublishApplyCancel(kind, stage, "S1", "S2", "S3");
         ReleaseDrawAlignedPlacements.Execute(stage, first.Id, _clock);
-        CreatePublishApply(kind, stage, "S1", "S2", "S3", sameAs: first);
+        CreatePublishApply(kind, stage, "S1", "S2", "S3", first);
 
         var release = Evaluate(stage, first).Release;
         release.ReleasableCount.Should().Be(0);
@@ -132,8 +133,8 @@ public sealed class DrawReleaseLastAuthorTests
 
         stage.AssignEntryToGroup(groupB.Id, other);
         var fixture = stage.AddFixture(stage.Matchdays[0].Id, _clock);
-        var match = Domain.Matches.Match.Create(_competitionId, stage.Id, e2, other, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        var match = Match.Create(_competitionId, stage.Id, e2, other, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var context = DrawActionEvaluator.ForCommand(stage, [match]);
         DrawActionEvaluator.Evaluate(context, d1).Release.ReleasableCount.Should().Be(1);
@@ -184,7 +185,7 @@ public sealed class DrawReleaseLastAuthorTests
         string s2,
         string s3)
     {
-        var draw = CreatePublishApply(kind, stage, s1, s2, s3, sameAs: null);
+        var draw = CreatePublishApply(kind, stage, s1, s2, s3, null);
         stage.CancelDraw(draw.Id, _clock);
         return draw;
     }
@@ -207,7 +208,7 @@ public sealed class DrawReleaseLastAuthorTests
             }
 
             var entries = sameAs?.Resolution.SlotResults.Select(p => p.EntryId).ToArray()
-                ?? [EntryId.New(), EntryId.New(), EntryId.New()];
+                          ?? [EntryId.New(), EntryId.New(), EntryId.New()];
             if (sameAs is null)
             {
                 stage.ReplaceAffectationAuthoring(entries, _clock);
@@ -215,8 +216,7 @@ public sealed class DrawReleaseLastAuthorTests
 
             var placements = new[]
             {
-                new SlotDrawPlacement(entries[0], s1),
-                new SlotDrawPlacement(entries[1], s2),
+                new SlotDrawPlacement(entries[0], s1), new SlotDrawPlacement(entries[1], s2),
                 new SlotDrawPlacement(entries[2], s3)
             };
             var draw = ResolveSlotDraw(stage, placements);

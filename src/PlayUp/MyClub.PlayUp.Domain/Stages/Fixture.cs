@@ -40,17 +40,17 @@ public sealed class Fixture : Entity<FixtureId>
     public IReadOnlyList<MatchId> MatchIds => [.. _attachments.Select(a => a.MatchId)];
 
     /// <summary>
-    /// Gets bracket position A when set; otherwise <see langword="null"/>.
+    /// Gets bracket position A when set; otherwise <see langword="null" />.
     /// </summary>
     public string? SlotAKey { get; private set; }
 
     /// <summary>
-    /// Gets bracket position B when set; otherwise <see langword="null"/>.
+    /// Gets bracket position B when set; otherwise <see langword="null" />.
     /// </summary>
     public string? SlotBKey { get; private set; }
 
     /// <summary>
-    /// Gets the structural <see cref="BracketPair"/> key when set; otherwise <see langword="null"/>.
+    /// Gets the structural <see cref="BracketPair"/> key when set; otherwise <see langword="null" />.
     /// </summary>
     public string? BracketPairKey { get; private set; }
 
@@ -58,7 +58,7 @@ public sealed class Fixture : Entity<FixtureId>
 
     /// <summary>
     /// Attaches a match identity with an explicit leg index.
-    /// Returns <see langword="false"/> when the same match is already attached (no-op).
+    /// Returns <see langword="false" /> when the same match is already attached (no-op).
     /// </summary>
     internal bool AttachMatch(MatchId matchId, int legIndex)
     {
@@ -79,7 +79,7 @@ public sealed class Fixture : Entity<FixtureId>
     }
 
     /// <summary>
-    /// Detaches a match identity. Returns <see langword="false"/> when not present.
+    /// Detaches a match identity. Returns <see langword="false" /> when not present.
     /// </summary>
     internal bool DetachMatch(MatchId matchId)
     {
@@ -114,5 +114,6 @@ public sealed class Fixture : Entity<FixtureId>
             ? null
             : BracketPair.NormalizePairKey(bracketPairKey);
 
-    private static string? NormalizeOptionalSlotKey(string? slotKey) => slotKey is null ? null : Slot.NormalizeKey(slotKey);
+    private static string? NormalizeOptionalSlotKey(string? slotKey) =>
+        slotKey is null ? null : Slot.NormalizeKey(slotKey);
 }

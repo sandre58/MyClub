@@ -60,9 +60,9 @@ public static class CompetitionRecipeValidator
         }
 
         var groups = recipe.GroupCount
-            ?? throw new InvalidOperationException("Groups recipe requires GroupCount.");
+                     ?? throw new InvalidOperationException("Groups recipe requires GroupCount.");
         var perGroup = recipe.PlacesPerGroup
-            ?? throw new InvalidOperationException("Groups recipe requires PlacesPerGroup.");
+                       ?? throw new InvalidOperationException("Groups recipe requires PlacesPerGroup.");
 
         return groups * perGroup != recipe.TeamCount
             ? throw new InvalidOperationException(
@@ -87,7 +87,7 @@ public static class CompetitionRecipeValidator
         }
 
         var rounds = recipe.SwissRoundCount
-            ?? throw new InvalidOperationException("Swiss recipe requires SwissRoundCount.");
+                     ?? throw new InvalidOperationException("Swiss recipe requires SwissRoundCount.");
         return rounds < 1
             ? throw new InvalidOperationException("Swiss recipe requires SwissRoundCount >= 1.")
             : StructureIntent.Swiss(rounds, recipe.TeamCount, recipe.StageName);

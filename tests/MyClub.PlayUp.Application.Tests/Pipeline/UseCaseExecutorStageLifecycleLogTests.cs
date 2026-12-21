@@ -39,7 +39,7 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
     [InlineData(StageCompletedEventId, "Complete")]
     public async Task Stage_lifecycle_logs_after_exclusive_write_completesAsync(int eventId, string operation)
     {
-        var (executor, stageId) = CreateExecutorForSuccessfulLifecycle(operation, simulateCommitFailure: false);
+        var (executor, stageId) = CreateExecutorForSuccessfulLifecycle(operation, false);
 
         await InvokeLifecycleAsync(executor, stageId, operation);
 
@@ -52,7 +52,7 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
     [InlineData("Complete")]
     public async Task Stage_lifecycle_does_not_log_when_exclusive_write_fails_after_saveAsync(string operation)
     {
-        var (executor, stageId) = CreateExecutorForSuccessfulLifecycle(operation, simulateCommitFailure: true);
+        var (executor, stageId) = CreateExecutorForSuccessfulLifecycle(operation, true);
 
         var act = async () => await InvokeLifecycleAsync(executor, stageId, operation);
 

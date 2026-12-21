@@ -30,7 +30,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
     {
         var (competition, stage, first, _) = CreateTwoLegCup();
         first.Start(_clock);
-        var result = new MatchResult(ResultType.Played, new Score(1, 1), extraTimePlayed: true);
+        var result = new MatchResult(ResultType.Played, new Score(1, 1), true);
         var executor = CreateExecutor(competition, stage, first);
 
         var act = async () => await executor.FinishMatchAsync(first.Id, result);
@@ -45,7 +45,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
     {
         var (competition, stage, _, second) = CreateTwoLegCup();
         second.Start(_clock);
-        var result = new MatchResult(ResultType.Played, new Score(0, 0), extraTimePlayed: true);
+        var result = new MatchResult(ResultType.Played, new Score(0, 0), true);
         var executor = CreateExecutor(competition, stage, second);
 
         await executor.FinishMatchAsync(second.Id, result);
@@ -82,8 +82,8 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: true,
-                penaltyShootoutScore: new PenaltyShootoutScore(4, 3)),
+                true,
+                new PenaltyShootoutScore(4, 3)),
             _clock);
         var cleaned = new MatchResult(ResultType.Played, new Score(1, 1));
         var executor = CreateExecutor(competition, stage, first);
@@ -106,9 +106,12 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
             .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(match.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition.Id);
         unitOfWork
-            .Setup(uow => uow.ExecuteExclusiveAsync(competition.Id, It.IsAny<Func<CancellationToken, Task>>(), It.IsAny<CancellationToken>()))
-            .Returns<CompetitionId, Func<CancellationToken, Task>, CancellationToken>(
-                (_, write, token) => write(token));
+            .Setup(uow => uow.ExecuteExclusiveAsync(
+                competition.Id,
+                It.IsAny<Func<CancellationToken, Task>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns<CompetitionId, Func<CancellationToken, Task>,
+                CancellationToken>((_, write, token) => write(token));
         matchRepo
             .Setup(repository => repository.GetByIdForUpdateAsync(match.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(match);
@@ -139,7 +142,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         var competition = Competition.Create(new CompetitionName("Cup ET/TAB"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         competition.AddStage(stage.Id, _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, true), _clock);
         stage.AddSlot("A");
         stage.AddSlot("B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
@@ -152,8 +155,8 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         stage.AssignEntryToSlot("B", away, [stage]);
         var first = DomainMatch.Create(competition.Id, stage.Id, home, away, _clock);
         var second = DomainMatch.Create(competition.Id, stage.Id, away, home, _clock);
-        stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
         stage.Prepare(_clock);
         StartStage.ExecuteForLoadedMatches(stage, _clock, [first, second]);
         competition.Prepare(_clock);

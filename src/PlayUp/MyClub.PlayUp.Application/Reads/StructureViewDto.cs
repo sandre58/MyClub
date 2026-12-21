@@ -24,7 +24,10 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <param name="Actions">Available structure action codes.</param>
 /// <param name="Readiness">Application readiness diagnostic.</param>
 /// <param name="Stages">Per-stage topology + regulation tokens (Regulation hub).</param>
-/// <param name="HubNextStep">At most one hub-level structural next step; null when calm, ambiguous, or closed (not success).</param>
+/// <param name="HubNextStep">
+/// At most one hub-level structural next step; null when calm, ambiguous, or closed (not
+/// success).
+/// </param>
 /// <param name="ShortName">Optional abbreviated name.</param>
 /// <param name="LogoMediaId">Optional Media Guid for the logo.</param>
 /// <param name="ScheduledStart">Optional declared start.</param>
@@ -149,14 +152,23 @@ public sealed record StructureReadinessBlockerDto(string Code, Guid? StageId);
 /// <summary>Application readiness diagnostic (not persisted, not Domain).</summary>
 /// <param name="ReadyForNextSlice">True when structure is sufficient for the next construction step.</param>
 /// <param name="ReadyForDraw">True when a Draw path is identifiable.</param>
-/// <param name="ReadyForMaterialization">True when Championship/Groups structure can run MaterializeMatches (not an uncovered-pair opportunity). Overview CTA uses uncovered determined pairs.</param>
+/// <param name="ReadyForMaterialization">
+/// True when Championship/Groups structure can run MaterializeMatches (not an
+/// uncovered-pair opportunity). Overview CTA uses uncovered determined pairs.
+/// </param>
 /// <param name="ReadyForSchedule">True when attached Matches exist for scheduling.</param>
 /// <param name="ReadyForMatchOperation">True when match operations can start (Matches attached; schedule optional).</param>
 /// <param name="ReadyForSchedulePath">Structure hint: championship schedule path identifiable from structure.</param>
 /// <param name="AttachedMatchCount">Matches attached to the primary stage.</param>
 /// <param name="Blockers">Legacy unique codes for .Contains consumers (derived from <see cref="BlockerDetails"/>).</param>
-/// <param name="NextConstructionStepHint">When <see cref="ReadyForNextSlice"/> is true, SPA title for the hub ready band (i18n key segment).</param>
-/// <param name="BlockerDetails">Canonical list; duplicate codes allowed with different <see cref="StructureReadinessBlockerDto.StageId"/>.</param>
+/// <param name="NextConstructionStepHint">
+/// When <see cref="ReadyForNextSlice"/> is true, SPA title for the hub ready band
+/// (i18n key segment).
+/// </param>
+/// <param name="BlockerDetails">
+/// Canonical list; duplicate codes allowed with different
+/// <see cref="StructureReadinessBlockerDto.StageId"/>.
+/// </param>
 public sealed record StructureReadinessDto(
     bool ReadyForNextSlice,
     bool ReadyForDraw,
@@ -208,7 +220,8 @@ public sealed record StructureReadinessDto(
 /// <param name="NumberOfLegs">TieFormat legs when present (default one-leg if none).</param>
 /// <param name="AggregateScoring">TieFormat aggregate scoring when multi-leg.</param>
 /// <param name="DrawCreateLaunch">
-/// Whether a new draw execution may be launched on this phase. <see cref="StructureDrawCreateLaunchDto.BlockReasonCode"/>
+/// Whether a new draw execution may be launched on this phase.
+/// <see cref="StructureDrawCreateLaunchDto.BlockReasonCode"/>
 /// is set when <see cref="StructureDrawCreateLaunchDto.Allowed"/> is false.
 /// </param>
 /// <param name="HasAwayGoalsRule">Away-goals rule on the effective TieFormat.</param>
@@ -227,10 +240,13 @@ public sealed record StructureReadinessDto(
 /// <param name="DefaultsBinding">Provenance of heritable Match/Standing parts (DefaultsBinding).</param>
 /// <param name="ConfrontationSegments">
 /// Consecutive Round runs sharing the same effective TieFormat when HasTieFormat and the stage has rounds;
-/// otherwise <see langword="null"/>.
+/// otherwise <see langword="null" />.
 /// </param>
 /// <param name="Actions">Per-phase Structure mutation action codes (server-gated).</param>
-/// <param name="QualificationIntents">Authoring projection of qualification intents (legacy path rules synthesized on read).</param>
+/// <param name="QualificationIntents">
+/// Authoring projection of qualification intents (legacy path rules synthesized on
+/// read).
+/// </param>
 /// <param name="ProgressionIntents">Authoring projection of progression intents (legacy path rules synthesized on read).</param>
 /// <param name="StructureIssues">Machine-readable graph validity codes for this phase (Draft-persistable).</param>
 /// <param name="PresentedIssueCodes">
@@ -260,9 +276,15 @@ public sealed record StructureReadinessDto(
 /// <param name="DefaultTieFormat">Stage regulation TieFormat (AddRound copy source); null when unset.</param>
 /// <param name="DrawExecutionBadge">Topology execution badge when DrawRules engaged; null otherwise.</param>
 /// <param name="Materialize">Workspace materialize capability (null when the format has no Materialize command).</param>
-/// <param name="Dematerialize">Workspace dematerialize capability (null when nothing is materialized or the format is unsupported).</param>
+/// <param name="Dematerialize">
+/// Workspace dematerialize capability (null when nothing is materialized or the format is
+/// unsupported).
+/// </param>
 /// <param name="Lifecycle">Phase lifecycle band (Prepare / Start / Complete transition + checklist / match progress).</param>
-/// <param name="InboundComposition">Inbound Qual/Prog resolution for the Composition Qualifiés band; null when root composition.</param>
+/// <param name="InboundComposition">
+/// Inbound Qual/Prog resolution for the Composition Qualifiés band; null when root
+/// composition.
+/// </param>
 /// <param name="CompositionBandResolvedCount">Composition band — resolved seat count (inbound or roster size).</param>
 /// <param name="SchematicOccupiedPlaceCount">
 /// Structural schematic occupancy vs <see cref="CompositionCapacity"/> (strip / diagnostics); not hero.
@@ -422,19 +444,6 @@ public sealed record StructureCompositionEntryPotDto(Guid EntryId, int Pot);
 /// </summary>
 public sealed record StructureDrawCreateLaunchDto
 {
-    /// <summary>Gets a value indicating whether the launch gate admits a new draw.</summary>
-    public bool Allowed { get; }
-
-    /// <summary>Gets the stable block reason code when launch is not allowed; otherwise null.</summary>
-    public string? BlockReasonCode { get; }
-
-    /// <summary>
-    /// Gets machine detail for a Groups refusal (groups, pots, teams). Null when launch is allowed
-    /// or the refusal has no detail. Omitted from JSON when null. The SPA reads it when it sends Default.
-    /// </summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<string>? BlockDetail { get; }
-
     public StructureDrawCreateLaunchDto(
         bool allowed,
         string? blockReasonCode,
@@ -467,6 +476,19 @@ public sealed record StructureDrawCreateLaunchDto
         BlockReasonCode = blockReasonCode;
         BlockDetail = blockDetail is { Count: > 0 } ? blockDetail : null;
     }
+
+    /// <summary>Gets a value indicating whether the launch gate admits a new draw.</summary>
+    public bool Allowed { get; }
+
+    /// <summary>Gets the stable block reason code when launch is not allowed; otherwise null.</summary>
+    public string? BlockReasonCode { get; }
+
+    /// <summary>
+    /// Gets machine detail for a Groups refusal (groups, pots, teams). Null when launch is allowed
+    /// or the refusal has no detail. Omitted from JSON when null. The SPA reads it when it sends Default.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<string>? BlockDetail { get; }
 }
 
 /// <summary>
@@ -538,12 +560,21 @@ public sealed record StructureMatchProductionDematerializeActionDto(
 /// <param name="Confrontations">Exhaustive rows (empty for Championship phase grain).</param>
 /// <param name="DisabledReason">When command is disabled and not terminal — minimal causal code for UI copy.</param>
 /// <param name="CanonicalEntryPairCount">Canonical Cup entry-round pair count; zero when not applicable.</param>
-/// <param name="UndeterminedCanonicalEntryPairCount">Canonical pairs with at least one placement slot empty (aligned with operational « Paires » gauge); zero when not applicable.</param>
+/// <param name="UndeterminedCanonicalEntryPairCount">
+/// Canonical pairs with at least one placement slot empty (aligned with
+/// operational « Paires » gauge); zero when not applicable.
+/// </param>
 /// <param name="GroupsPlacementFilledCount">Groups: entries assigned across pools; zero when not applicable.</param>
 /// <param name="GroupsPlacementCapacityCount">Groups: sum of group capacities; zero when not applicable.</param>
-/// <param name="ProspectiveConfrontationCount">Groups: round-robin pairs if every pool were filled to its declared capacity; zero when not applicable.</param>
+/// <param name="ProspectiveConfrontationCount">
+/// Groups: round-robin pairs if every pool were filled to its declared
+/// capacity; zero when not applicable.
+/// </param>
 /// <param name="CreatableRoundRemainingMatchSlots">Cup: match slots remaining on the creatable round (legs included).</param>
-/// <param name="CreatableRoundCupTreeRoundNumber">Cup: domain cup-tree round number for the creatable round; null when not applicable.</param>
+/// <param name="CreatableRoundCupTreeRoundNumber">
+/// Cup: domain cup-tree round number for the creatable round; null when not
+/// applicable.
+/// </param>
 public sealed record StructureMaterializeDto(
     string CommandCode,
     string LabelVariant,
@@ -636,7 +667,7 @@ public sealed record StructureProgressionIntentDto(
 /// <param name="RoundId">Round identity.</param>
 /// <param name="Name">Round display name.</param>
 /// <param name="SortOrder">Stage round order (0-based), for stable multi-segment display.</param>
-/// <param name="InheritsDefaultTieFormat"><see langword="true"/> when no round TieFormat is stored.</param>
+/// <param name="InheritsDefaultTieFormat"><see langword="true" /> when no round TieFormat is stored.</param>
 public sealed record StructureConfrontationRoundRefDto(
     Guid RoundId,
     string Name,
@@ -661,12 +692,12 @@ public sealed record StructureConfrontationSegmentDto(
     bool HasTiePenaltyShootout);
 
 /// <summary>Whether a heritable part still follows Competition defaults.</summary>
-/// <param name="IsBound"><see langword="true"/> when the part is bound to Competition.</param>
+/// <param name="IsBound"><see langword="true" /> when the part is bound to Competition.</param>
 public sealed record StructureHeritablePartBindingDto(bool IsBound);
 
 /// <summary>
 /// Stage DefaultsBinding projection for hub lecture / impact preview (never value equality).
-/// Standing parts are <see langword="null"/> when the phase does not classify.
+/// Standing parts are <see langword="null" /> when the phase does not classify.
 /// </summary>
 public sealed record StructureStageDefaultsBindingDto(
     StructureHeritablePartBindingDto MatchDuration,

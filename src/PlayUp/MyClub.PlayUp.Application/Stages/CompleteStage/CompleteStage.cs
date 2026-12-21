@@ -26,7 +26,7 @@ public static class CompleteStage
     public const string ReasonOpenMatches = "OpenMatches";
 
     /// <summary>
-    /// Completes <paramref name="stage"/> when all <paramref name="stageMatches"/> are finished or cancelled.
+    /// Completes <paramref name="stage" /> when all <paramref name="stageMatches" /> are finished or cancelled.
     /// </summary>
     /// <param name="stage">Stage aggregate.</param>
     /// <param name="stageMatches">Matches attached to the stage (may be empty).</param>

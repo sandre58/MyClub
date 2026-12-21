@@ -21,7 +21,7 @@ namespace MyClub.PlayUp.Application.Stages;
 public static class StartStage
 {
     /// <summary>
-    /// Starts <paramref name="stage"/>.
+    /// Starts <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage aggregate.</param>
     /// <param name="clock">Clock for domain events.</param>
@@ -39,11 +39,11 @@ public static class StartStage
     }
 
     /// <summary>
-    /// Starts <paramref name="stage"/> using loaded match aggregates for participant snapshots.
+    /// Starts <paramref name="stage" /> using loaded match aggregates for participant snapshots.
     /// </summary>
     /// <param name="stage">Stage aggregate.</param>
     /// <param name="clock">Clock for domain events.</param>
-    /// <param name="stageMatches">Matches attached to <paramref name="stage"/> (may be empty).</param>
+    /// <param name="stageMatches">Matches attached to <paramref name="stage" /> (may be empty).</param>
     public static void ExecuteForLoadedMatches(Stage stage, IClock clock, IEnumerable<Match> stageMatches)
     {
         ArgumentNullException.ThrowIfNull(stageMatches);

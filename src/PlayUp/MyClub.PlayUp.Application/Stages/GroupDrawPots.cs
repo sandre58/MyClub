@@ -16,7 +16,8 @@ public static class GroupDrawPots
 {
     /// <summary>
     /// Sequential degressive pots for an ordered entry list.
-    /// Pot count is <c>max(groupCapacities)</c>; pot <c>p</c> receives one entry per group whose capacity is at least <c>p</c>.
+    /// Pot count is <c>max(groupCapacities)</c>; pot <c>p</c> receives one entry per group whose capacity is at least
+    /// <c>p</c>.
     /// Pot numbers start at 1.
     /// </summary>
     /// <param name="entries">Composition order. The same order <see cref="DrawInputsFactory"/> passes for a Group draw.</param>
@@ -81,15 +82,9 @@ public static class GroupDrawPots
         }
 
         var capacities = CapacitiesOf(stage);
-        if (numberOfPots.Value != capacities.Max()
-            || stage.CompositionEntries.Count != capacities.Sum())
-        {
-            return null;
-        }
-
-        return Compute(
-            [.. stage.CompositionEntries.Select(entry => entry.EntryId)],
-            capacities);
+        return numberOfPots.Value != capacities.Max() || stage.CompositionEntries.Count != capacities.Sum()
+            ? null
+            : Compute([.. stage.CompositionEntries.Select(entry => entry.EntryId)], capacities);
     }
 
     /// <summary>

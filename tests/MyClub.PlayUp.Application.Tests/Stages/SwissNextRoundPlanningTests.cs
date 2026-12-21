@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -27,7 +26,7 @@ public sealed class SwissNextRoundPlanningTests
     [Fact]
     public void Preview_matches_generation_for_even_participants()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage) = CreateReadySwiss(4, 3);
         var blocked = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
         blocked.Ready.Should().BeFalse();
         blocked.Pairs.Should().BeEmpty();
@@ -73,7 +72,7 @@ public sealed class SwissNextRoundPlanningTests
     [Fact]
     public void Preview_does_not_mutate_stage()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 2);
+        var (competition, stage) = CreateReadySwiss(4, 2);
         var matchdays = stage.Matchdays.Count;
         _ = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
 
@@ -84,7 +83,7 @@ public sealed class SwissNextRoundPlanningTests
     [Fact]
     public void Evaluate_ready_after_round_one_omits_awaiting_results_blocker()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage) = CreateReadySwiss(4, 3);
         SwissCaseRoundOne.PlaceComposition(stage, [stage]);
         var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -118,7 +117,7 @@ public sealed class SwissNextRoundPlanningTests
     [Fact]
     public void Evaluate_reports_phase_roster_incomplete()
     {
-        var (competition, stage) = CreateSwissStage(participantCount: 4, roundCount: 2, fillComposition: false);
+        var (competition, stage) = CreateSwissStage(4, 2, false);
         var evaluation = SwissNextRoundPlanning.Evaluate(
             competition,
             stage,
@@ -138,13 +137,13 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage, matches) = expectedCode switch
         {
-            var code when code == SwissGenerateNextRoundBlockers.StageNotRunning =>
+            SwissGenerateNextRoundBlockers.StageNotRunning =>
                 CreateSwissStageNotRunning(),
-            var code when code == SwissGenerateNextRoundBlockers.AwaitingRoundResults =>
+            SwissGenerateNextRoundBlockers.AwaitingRoundResults =>
                 CreateSwissAwaitingResults(),
-            var code when code == SwissGenerateNextRoundBlockers.RoundsComplete =>
+            SwissGenerateNextRoundBlockers.RoundsComplete =>
                 CreateSwissAllRoundsGenerated(),
-            var code when code == SwissGenerateNextRoundBlockers.InsufficientParticipants =>
+            SwissGenerateNextRoundBlockers.InsufficientParticipants =>
                 CreateSwissSingleParticipant(),
             _ => throw new InvalidOperationException()
         };
@@ -213,7 +212,7 @@ public sealed class SwissNextRoundPlanningTests
     [Fact]
     public void Preview_first_round_has_no_standings()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage) = CreateReadySwiss(4, 3);
         var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
 
         preview.Ready.Should().BeFalse();
@@ -268,8 +267,8 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         var ordered = round1.OrderBy(m => m.HomeEntryId!.Value.Value).ToArray();
-        FinishWithResult(ordered[0], homeGoals: 1, awayGoals: 0);
-        FinishWithResult(ordered[1], homeGoals: 1, awayGoals: 0);
+        FinishWithResult(ordered[0], 1, 0);
+        FinishWithResult(ordered[1], 1, 0);
 
         var preview = SwissNextRoundPreviewAssembler.AssemblePreview(
             competition,
@@ -332,19 +331,20 @@ public sealed class SwissNextRoundPlanningTests
 
     private static void AssertPairingsMatch(SwissNextRoundPreviewDto preview, GenerateNextRoundResult created)
     {
-        string Format(Guid home, Guid away) => $"{home:D}:{away:D}";
         var previewPairs = preview.Pairs
-            .Select(pair => Format(pair.HomeEntryId, pair.AwayEntryId))
+            .Select(pair => format(pair.HomeEntryId, pair.AwayEntryId))
             .ToArray();
         var createdPairs = created.CreatedMatches
-            .Select(match => Format(match.HomeEntryId!.Value.Value, match.AwayEntryId!.Value.Value))
+            .Select(match => format(match.HomeEntryId!.Value.Value, match.AwayEntryId!.Value.Value))
             .ToArray();
         previewPairs.Should().Equal(createdPairs);
+        return;
+        string format(Guid home, Guid away) => $"{home:D}:{away:D}";
     }
 
     private (Competition Competition, Stage Stage) CreateReadySwiss(int participantCount, int roundCount)
     {
-        var (competition, stage) = CreateSwissStage(participantCount, roundCount, fillComposition: true);
+        var (competition, stage) = CreateSwissStage(participantCount, roundCount, true);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         return (competition, stage);
@@ -354,7 +354,7 @@ public sealed class SwissNextRoundPlanningTests
         int participantCount,
         int roundCount)
     {
-        var (competition, stage) = CreateSwissStage(participantCount, roundCount, fillComposition: true);
+        var (competition, stage) = CreateSwissStage(participantCount, roundCount, true);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage]);
@@ -388,7 +388,7 @@ public sealed class SwissNextRoundPlanningTests
 
     private (Competition Competition, Stage Stage, IReadOnlyList<Match> Matches) CreateSwissStageNotRunning()
     {
-        var (competition, stage) = CreateSwissStage(4, 2, fillComposition: true);
+        var (competition, stage) = CreateSwissStage(4, 2, true);
         return (competition, stage, []);
     }
 

@@ -4,17 +4,15 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Diagnostics;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages.Events;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
 public sealed partial class Stage
 {
     /// <summary>
-    /// Clears progression paths on peer stages that target <paramref name="slotKey"/> on this stage.
+    /// Clears progression paths on peer stages that target <paramref name="slotKey" /> on this stage.
     /// </summary>
     internal void ClearInboundProgressionSlotTargets(
         string slotKey,
@@ -55,7 +53,7 @@ public sealed partial class Stage
     /// Finds a bracket pair by persistent key.
     /// </summary>
     /// <param name="pairKey">The pair key (e.g. P1).</param>
-    /// <returns>The pair when found; otherwise <see langword="null"/>.</returns>
+    /// <returns>The pair when found; otherwise <see langword="null" />.</returns>
     public BracketPair? FindBracketPair(string pairKey)
     {
         var key = BracketPair.NormalizePairKey(pairKey);

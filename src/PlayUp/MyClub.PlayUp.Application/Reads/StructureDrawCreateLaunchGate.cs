@@ -37,6 +37,25 @@ public static class StructureDrawCreateLaunchGate
     internal const string BlockBadgeNotToLaunch = "BadgeNotToLaunch";
 
     /// <summary>
+    /// Gets the Groups gate reason and the server code a command returns for the same cause.
+    /// The gate follows <see cref="DrawInputsIntent.Default"/>: the shared launch rule only.
+    /// A legal occupied grid is allowed. Create with <see cref="DrawInputsIntent.Rerun"/> still
+    /// refuses that grid with <see cref="ApplicationErrorCodes.DrawLaunchGridNotVacant"/>.
+    /// </summary>
+    internal static IReadOnlyList<(string GateCode, string ServerCode)> GroupReasonParity { get; } =
+    [
+        (BlockMissingPots, ApplicationErrorCodes.DrawPotsMissing),
+        (BlockGroupShapeInvalid, ApplicationErrorCodes.DrawGroupShapeInvalid),
+        (ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed,
+            ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed),
+        (ApplicationErrorCodes.DrawFixedPotConflict, ApplicationErrorCodes.DrawFixedPotConflict),
+        (ApplicationErrorCodes.DrawFixedOutsideComposition, ApplicationErrorCodes.DrawFixedOutsideComposition),
+        (ApplicationErrorCodes.DrawFixedExceedsCapacity, ApplicationErrorCodes.DrawFixedExceedsCapacity),
+        (BlockActiveDrawPresent, StageErrorCodes.NonCancelledDrawAlreadyExists),
+        (BlockDrawObsoleteForConsumption, ApplicationErrorCodes.DrawObsoleteForConsumption)
+    ];
+
+    /// <summary>
     /// Evaluates whether a new draw may be launched on this phase snapshot.
     /// </summary>
     public static StructureDrawCreateLaunchDto Evaluate(
@@ -132,24 +151,6 @@ public static class StructureDrawCreateLaunchGate
                 : Allow();
     }
 
-    /// <summary>
-    /// Gets the Groups gate reason and the server code a command returns for the same cause.
-    /// The gate follows <see cref="DrawInputsIntent.Default"/>: the shared launch rule only.
-    /// A legal occupied grid is allowed. Create with <see cref="DrawInputsIntent.Rerun"/> still
-    /// refuses that grid with <see cref="ApplicationErrorCodes.DrawLaunchGridNotVacant"/>.
-    /// </summary>
-    internal static IReadOnlyList<(string GateCode, string ServerCode)> GroupReasonParity { get; } =
-    [
-        (BlockMissingPots, ApplicationErrorCodes.DrawPotsMissing),
-        (BlockGroupShapeInvalid, ApplicationErrorCodes.DrawGroupShapeInvalid),
-        (ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed, ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed),
-        (ApplicationErrorCodes.DrawFixedPotConflict, ApplicationErrorCodes.DrawFixedPotConflict),
-        (ApplicationErrorCodes.DrawFixedOutsideComposition, ApplicationErrorCodes.DrawFixedOutsideComposition),
-        (ApplicationErrorCodes.DrawFixedExceedsCapacity, ApplicationErrorCodes.DrawFixedExceedsCapacity),
-        (BlockActiveDrawPresent, StageErrorCodes.NonCancelledDrawAlreadyExists),
-        (BlockDrawObsoleteForConsumption, ApplicationErrorCodes.DrawObsoleteForConsumption)
-    ];
-
     private static string MapGroupRuleCode(string code) =>
         code switch
         {
@@ -158,14 +159,15 @@ public static class StructureDrawCreateLaunchGate
             _ => code
         };
 
-    private static bool BlocksUpstreamCompositionPool(StructureStageHubSummaryDto hub) => !hub.IsRootComposition && (hub.CompositionEntryCount <= 0 || (hub.InboundComposition is { ConfiguredVolume: > 0 } inbound
-        && inbound.ResolvedCount < inbound.ConfiguredVolume));
+    private static bool BlocksUpstreamCompositionPool(StructureStageHubSummaryDto hub) => !hub.IsRootComposition &&
+        (hub.CompositionEntryCount <= 0 || (hub.InboundComposition is { ConfiguredVolume: > 0 } inbound
+                                            && inbound.ResolvedCount < inbound.ConfiguredVolume));
 
     private static bool TryAllowOperationalDrawEdit(Stage stage)
     {
         try
         {
-            StructureOperationalExitEditGuard.Ensure(stage, upstreamMatches: null, "Draw");
+            StructureOperationalExitEditGuard.Ensure(stage, null, "Draw");
             return true;
         }
         catch (ApplicationFailureException)

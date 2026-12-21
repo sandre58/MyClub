@@ -14,10 +14,13 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 /// </summary>
 internal static class MatchRecordedDisciplinaryEventsAccessor
 {
-    private static readonly FieldInfo RecordedDisciplinaryEventsField = typeof(Match).GetField(
-        "_recordedDisciplinaryEvents",
-        BindingFlags.Instance | BindingFlags.NonPublic)
-        ?? throw new InvalidOperationException("Match._recordedDisciplinaryEvents backing field was not found.");
+    private const BindingFlags RecordedDisciplinaryEventsBinding =
+        BindingFlags.Instance | BindingFlags.NonPublic;
+
+    private static readonly FieldInfo RecordedDisciplinaryEventsField =
+        typeof(Match).GetField("_recordedDisciplinaryEvents", RecordedDisciplinaryEventsBinding)
+        ?? throw new InvalidOperationException(
+            "Match._recordedDisciplinaryEvents backing field was not found.");
 
     internal static List<RecordedDisciplinaryEvent> GetList(Match match)
     {

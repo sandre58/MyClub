@@ -14,7 +14,8 @@ namespace MyClub.PlayUp.Application.Reads;
 /// <remarks>
 /// <see cref="NextActionCode"/> is mapped to organizer copy in the SPA i18n layer.
 /// <see cref="AttentionCount"/> is a derived Needs Attention count — not persisted.
-/// <see cref="CanCompleteNormally"/> / <see cref="CompletionBlockers"/> are derived CompletionAnalyzer facts — not persisted.
+/// <see cref="CanCompleteNormally"/> / <see cref="CompletionBlockers"/> are derived CompletionAnalyzer facts — not
+/// persisted.
 /// </remarks>
 /// <param name="Id">Competition identity.</param>
 /// <param name="Name">Display name.</param>

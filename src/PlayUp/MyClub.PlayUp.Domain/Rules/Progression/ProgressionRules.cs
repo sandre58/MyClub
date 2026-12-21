@@ -74,6 +74,10 @@ public sealed record ProgressionRules
     /// <summary>Gets atomic paths for Apply.</summary>
     public IReadOnlyList<ProgressionPath> Paths => _paths;
 
+    /// <inheritdoc />
+    public bool Equals(ProgressionRules? other) =>
+        other is not null && _paths.SequenceEqual(other._paths);
+
     /// <summary>Returns an independent copy.</summary>
     public ProgressionRules Copy() =>
         _intents.Length > 0
@@ -81,10 +85,6 @@ public sealed record ProgressionRules
                 [.. _intents.Select(i => i.Copy())],
                 [.. _paths.Select(p => p.Copy())])
             : new ProgressionRules([.. _paths.Select(p => p.Copy())]);
-
-    /// <inheritdoc />
-    public bool Equals(ProgressionRules? other) =>
-        other is not null && _paths.SequenceEqual(other._paths);
 
     /// <inheritdoc />
     public override int GetHashCode() =>

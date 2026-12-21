@@ -185,10 +185,10 @@ public static class ReleaseResolution
         }
 
         foreach (var witness in stage.FormPathResolutions
-            .Where(resolution =>
-                resolution.EntryId.Equals(entryId)
-                && WitnessesReleasedPath(resolution.PathFingerprint, origin.SourcePathId))
-            .ToArray())
+                     .Where(resolution =>
+                         resolution.EntryId.Equals(entryId)
+                         && WitnessesReleasedPath(resolution.PathFingerprint, origin.SourcePathId))
+                     .ToArray())
         {
             stage.RemoveFormPathResolution(witness.PathFingerprint);
         }
@@ -354,32 +354,15 @@ public static class ReleaseResolution
     private static string? StageName(IReadOnlyList<Stage> stages, Guid stageId) =>
         stages.FirstOrDefault(stage => stage.Id.Value == stageId)?.Name.Value;
 
-    private static string? PlaceLabel(IReadOnlyList<Stage> stages, ResolutionOccupantAssessment occupant)
-    {
-        if (!string.IsNullOrEmpty(occupant.SlotKey))
-        {
-            return occupant.SlotKey;
-        }
-
-        if (occupant.GroupId is not { } groupId)
-        {
-            return null;
-        }
-
-        return stages
-            .FirstOrDefault(stage => stage.Id.Value == occupant.StageId)?
-            .Groups.FirstOrDefault(group => group.Id.Value == groupId)?
-            .Name;
-    }
-
-    /// <summary>One applied release. The requested place is first; a population row follows only when the team leaves the composition.</summary>
-    /// <param name="Releases">The requested place first. A second row is added only when the team leaves the composition.</param>
-    /// <param name="Detached">Unplayed bracket matches whose side becomes to be determined.</param>
-    /// <param name="PopulationRemoved">True when this release removed the team from the phase composition.</param>
-    internal sealed record AppliedRelease(
-        IReadOnlyList<ResolutionReleaseRow> Releases,
-        IReadOnlyList<ResolutionReleaseDetachedMatch> Detached,
-        bool PopulationRemoved);
+    private static string? PlaceLabel(IReadOnlyList<Stage> stages, ResolutionOccupantAssessment occupant) =>
+        !string.IsNullOrEmpty(occupant.SlotKey)
+            ? occupant.SlotKey
+            : occupant.GroupId is not { } groupId
+                ? null
+                : stages
+                    .FirstOrDefault(stage => stage.Id.Value == occupant.StageId)?
+                    .Groups.FirstOrDefault(group => group.Id.Value == groupId)?
+                    .Name;
 
     private static bool SamePlace(ResolutionOccupantAssessment left, ResolutionOccupantAssessment right) =>
         left.StageId == right.StageId
@@ -437,4 +420,16 @@ public static class ReleaseResolution
 
     private static ApplicationFailureException Fail(string message, string code) =>
         new(message, code);
+
+    /// <summary>
+    /// One applied release. The requested place is first; a population row follows only when the team leaves the
+    /// composition.
+    /// </summary>
+    /// <param name="Releases">The requested place first. A second row is added only when the team leaves the composition.</param>
+    /// <param name="Detached">Unplayed bracket matches whose side becomes to be determined.</param>
+    /// <param name="PopulationRemoved">True when this release removed the team from the phase composition.</param>
+    internal sealed record AppliedRelease(
+        IReadOnlyList<ResolutionReleaseRow> Releases,
+        IReadOnlyList<ResolutionReleaseDetachedMatch> Detached,
+        bool PopulationRemoved);
 }

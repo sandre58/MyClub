@@ -26,8 +26,8 @@ public sealed class PlacementAwardRulesTests
         const string sourcePairKey = "P1";
         var paths = new[]
         {
-            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Winner, rank: 3),
-            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Loser, rank: 4)
+            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Winner, 3),
+            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Loser, 4)
         };
 
         var rules = new PlacementAwardRules(paths);
@@ -50,8 +50,8 @@ public sealed class PlacementAwardRulesTests
     {
         var paths = new[]
         {
-            new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1),
-            new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)
+            new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1),
+            new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
         };
 
         var act = () => new PlacementAwardRules(paths);
@@ -65,8 +65,8 @@ public sealed class PlacementAwardRulesTests
         const string sourcePairKey = "P1";
         var paths = new[]
         {
-            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Winner, rank: 1),
-            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Winner, rank: 2)
+            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Winner, 1),
+            new PlacementAwardPath(sourcePairKey, ProgressionOutcome.Winner, 2)
         };
 
         var act = () => new PlacementAwardRules(paths);
@@ -77,7 +77,7 @@ public sealed class PlacementAwardRulesTests
     [Fact]
     public void Path_rejects_rank_below_one()
     {
-        var act = () => new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 0);
+        var act = () => new PlacementAwardPath("P1", ProgressionOutcome.Winner, 0);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.PlacementAwardRulesInvalid);
     }
@@ -87,7 +87,7 @@ public sealed class PlacementAwardRulesTests
     {
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)
+            new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
         ]);
 
         var copy = rules.Copy();
@@ -101,8 +101,8 @@ public sealed class PlacementAwardRulesTests
     {
         var awards = new PlacementAwardRules(
         [
-            new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1),
-            new PlacementAwardPath("P1", ProgressionOutcome.Loser, rank: 2)
+            new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1),
+            new PlacementAwardPath("P1", ProgressionOutcome.Loser, 2)
         ]);
         var baseReg = StageRegulation.MaterializeFrom(SampleRegulations.Standard());
 
@@ -132,8 +132,8 @@ public sealed class PlacementAwardRulesTests
 
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Winner, rank: 1),
-            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Loser, rank: 2)
+            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Winner, 1),
+            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Loser, 2)
         ]);
 
         var act = () => stage.ReplacePlacementAwardRules(rules, _clock);
@@ -150,7 +150,7 @@ public sealed class PlacementAwardRulesTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("Tour principal", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("Tour principal", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.AddSlot("S3");
@@ -162,8 +162,8 @@ public sealed class PlacementAwardRulesTests
         var pairKey = stage.BracketPairs[0].PairKey;
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath(pairKey, ProgressionOutcome.Winner, rank: 1),
-            new PlacementAwardPath(pairKey, ProgressionOutcome.Loser, rank: 2)
+            new PlacementAwardPath(pairKey, ProgressionOutcome.Winner, 1),
+            new PlacementAwardPath(pairKey, ProgressionOutcome.Loser, 2)
         ]);
 
         stage.ReplacePlacementAwardRules(rules, _clock);
@@ -185,7 +185,7 @@ public sealed class PlacementAwardRulesTests
 
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)
+            new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
         ]);
 
         var act = () => stage.ReplacePlacementAwardRules(rules, _clock);
@@ -209,8 +209,8 @@ public sealed class PlacementAwardRulesTests
 
         var rules = new PlacementAwardRules(
         [
-            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Winner, rank: 3),
-            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Loser, rank: 4)
+            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Winner, 3),
+            new PlacementAwardPath(PathKey(fixture), ProgressionOutcome.Loser, 4)
         ]);
 
         stage.ReplacePlacementAwardRules(rules, _clock);

@@ -18,7 +18,10 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 internal sealed class QualificationIntentJsonConverter : JsonConverter<QualificationIntent>
 {
     /// <inheritdoc />
-    public override QualificationIntent Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override QualificationIntent Read(
+        ref Utf8JsonReader reader,
+        Type typeToConvert,
+        JsonSerializerOptions options)
     {
         using var document = JsonDocument.ParseValue(ref reader);
         var root = document.RootElement;

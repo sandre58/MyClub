@@ -67,7 +67,16 @@ public sealed record QualificationRules
 
         return intents.Count == 0
             ? new QualificationRules(paths)
-            : paths.Count == 0 ? throw new DomainException("Persisted qualification intents require a path projection.", RulesErrorCodes.QualificationRulesInvalid) : intents.Select(i => i.Order).Distinct().Count() != intents.Count ? throw new DomainException("Qualification intent orders must be unique.", RulesErrorCodes.QualificationRulesInvalid) : paths.Select(p => p.Order).Distinct().Count() != paths.Count ? throw new DomainException("Qualification path orders must be unique.", RulesErrorCodes.QualificationRulesInvalid) : new QualificationRules(intents, paths);
+            : paths.Count == 0
+                ? throw new DomainException("Persisted qualification intents require a path projection.",
+                    RulesErrorCodes.QualificationRulesInvalid)
+                : intents.Select(i => i.Order).Distinct().Count() != intents.Count
+                    ? throw new DomainException("Qualification intent orders must be unique.",
+                        RulesErrorCodes.QualificationRulesInvalid)
+                    : paths.Select(p => p.Order).Distinct().Count() != paths.Count
+                        ? throw new DomainException("Qualification path orders must be unique.",
+                            RulesErrorCodes.QualificationRulesInvalid)
+                        : new QualificationRules(intents, paths);
     }
 
     /// <summary>
@@ -95,6 +104,10 @@ public sealed record QualificationRules
     /// </summary>
     public IReadOnlyList<QualificationPath> Paths => _paths;
 
+    /// <inheritdoc />
+    public bool Equals(QualificationRules? other) =>
+        other is not null && _paths.SequenceEqual(other._paths);
+
     /// <summary>
     /// Returns an independent copy.
     /// </summary>
@@ -104,10 +117,6 @@ public sealed record QualificationRules
                 [.. _intents.Select(i => i.Copy())],
                 [.. _paths.Select(p => p.Copy())])
             : new QualificationRules([.. _paths.Select(p => p.Copy())]);
-
-    /// <inheritdoc />
-    public bool Equals(QualificationRules? other) =>
-        other is not null && _paths.SequenceEqual(other._paths);
 
     /// <inheritdoc />
     public override int GetHashCode() =>

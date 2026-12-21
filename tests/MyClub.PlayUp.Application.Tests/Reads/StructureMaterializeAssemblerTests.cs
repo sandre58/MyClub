@@ -48,7 +48,7 @@ public sealed class StructureMaterializeAssemblerTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(source.Id, _clock);
         _ = source.AddGroup("A", _clock);
@@ -114,7 +114,7 @@ public sealed class StructureMaterializeAssemblerTests
         var situation = TestCompetition.Create("Champ", _clock)
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
-        var stage = situation.PreparePrimaryStageForMaterialization();
+        situation.PreparePrimaryStageForMaterialization();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages.Should().ContainSingle().Subject.Materialize;
@@ -139,7 +139,7 @@ public sealed class StructureMaterializeAssemblerTests
         var ids = situation.Competition.Entries.Select(entry => entry.Id).OrderBy(id => id.Value).ToArray();
         var fixture = stage.AddFixture(stage.Matchdays[0].Id, _clock);
         var match = Match.Create(situation.Competition.Id, stage.Id, ids[0], ids[1], _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         situation.PreparePrimaryStageForMaterialization();
 
         var view = StructureViewAssembler.Assemble(
@@ -266,14 +266,14 @@ public sealed class StructureMaterializeAssemblerTests
     {
         var competition = CreateCompetition.Execute("Cup SF placement", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        var round = source.AddRound("QF", tieFormat: null, _clock);
+        var round = source.AddRound("QF", null, _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
 
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        var destinationRound = destination.AddRound("SF", tieFormat: null, _clock);
+        var destinationRound = destination.AddRound("SF", null, _clock);
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
@@ -297,10 +297,10 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             destination,
             [source, destination],
-            [],
-            inboundComposition: null)!;
+            [])!;
 
-        materialize.CanonicalEntryPairCount.Should().Be(1, "shared entry-round pair selection uses bracket round-1 pairs without CupShape");
+        materialize.CanonicalEntryPairCount.Should().Be(1,
+            "shared entry-round pair selection uses bracket round-1 pairs without CupShape");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
             .Should()
@@ -339,7 +339,7 @@ public sealed class StructureMaterializeAssemblerTests
     {
         var competition = CreateCompetition.Execute("Cup natural order", _clock);
         var stage = Stage.Create(competition.Id, new StageName("KO"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var pairs = new List<BracketPair>();
         for (var i = 1; i <= 11; i++)
         {
@@ -355,8 +355,7 @@ public sealed class StructureMaterializeAssemblerTests
             competition,
             stage,
             [stage],
-            [],
-            inboundComposition: null)!;
+            [])!;
 
         materialize.Confrontations.Select(row => row.Key)
             .Should()
@@ -401,11 +400,11 @@ public sealed class StructureMaterializeAssemblerTests
         var configured = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(8, 4, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(8, 4, false),
             _clock,
             []);
         var stage = configured.Stage;
-        var entryCount = 16;
+        const int entryCount = 16;
         var entries = new List<EntryId>(entryCount);
         for (var i = 0; i < entryCount; i++)
         {
@@ -464,7 +463,7 @@ public sealed class StructureMaterializeAssemblerTests
             .BuildRoundRobinRounds([.. stage.Groups[0].EntryIds], stage.MatchGenerationFormat)[0][0];
         var fixture = stage.AddFixture(stage.Matchdays[0].Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
@@ -511,7 +510,7 @@ public sealed class StructureMaterializeAssemblerTests
         var situation = TestCompetition.Create("Champ", _clock)
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
-        var stage = situation.PreparePrimaryStageForMaterialization();
+        situation.PreparePrimaryStageForMaterialization();
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
         var materialize = view.Stages[0].Materialize!;
@@ -529,7 +528,7 @@ public sealed class StructureMaterializeAssemblerTests
         var fillerA = competition.AddEntry(TeamId.New(), "Filler A", _clock);
         var fillerB = competition.AddEntry(TeamId.New(), "Filler B", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
         source.AddSlot("KO-C");
@@ -542,7 +541,7 @@ public sealed class StructureMaterializeAssemblerTests
         competition.AddStage(source.Id, _clock);
 
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("S1");
         destination.AddSlot("S2");
         destination.AddSlot("S3");
@@ -560,7 +559,7 @@ public sealed class StructureMaterializeAssemblerTests
         var matchP1 = Match.Create(competition.Id, source.Id, menton.Id, fillerA.Id, _clock);
         matchP1.Start(_clock);
         matchP1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        source.AttachMatch(fixtureP1.Id, matchP1.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixtureP1.Id, matchP1.Id, 1, _clock);
 
         var fixtureP2 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-C", "KO-D", "P2");
         source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock);
@@ -568,7 +567,7 @@ public sealed class StructureMaterializeAssemblerTests
         var matchP2 = Match.Create(competition.Id, source.Id, hyeres.Id, fillerB.Id, _clock);
         matchP2.Start(_clock);
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        source.AttachMatch(fixtureP2.Id, matchP2.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixtureP2.Id, matchP2.Id, 1, _clock);
 
         source.ReplaceProgressionRules(
             new ProgressionRules(
@@ -614,7 +613,7 @@ public sealed class StructureMaterializeAssemblerTests
         var fillerA = competition.AddEntry(TeamId.New(), "Filler A", _clock);
         var fillerB = competition.AddEntry(TeamId.New(), "Filler B", _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
         source.AddSlot("KO-C");
@@ -627,7 +626,7 @@ public sealed class StructureMaterializeAssemblerTests
         competition.AddStage(source.Id, _clock);
 
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("S1");
         destination.AddSlot("S2");
         destination.AddSlot("S3");
@@ -645,7 +644,7 @@ public sealed class StructureMaterializeAssemblerTests
         var matchP1 = Match.Create(competition.Id, source.Id, menton.Id, fillerA.Id, _clock);
         matchP1.Start(_clock);
         matchP1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
-        source.AttachMatch(fixtureP1.Id, matchP1.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixtureP1.Id, matchP1.Id, 1, _clock);
 
         var fixtureP2 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-C", "KO-D", "P2");
         source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock);
@@ -653,7 +652,7 @@ public sealed class StructureMaterializeAssemblerTests
         var matchP2 = Match.Create(competition.Id, source.Id, hyeres.Id, fillerB.Id, _clock);
         matchP2.Start(_clock);
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
-        source.AttachMatch(fixtureP2.Id, matchP2.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixtureP2.Id, matchP2.Id, 1, _clock);
 
         source.ReplaceProgressionRules(
             new ProgressionRules(

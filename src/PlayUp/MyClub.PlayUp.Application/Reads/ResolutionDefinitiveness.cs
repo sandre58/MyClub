@@ -22,15 +22,18 @@ public static class ResolutionDefinitiveness
     /// Judges one occupant.
     /// </summary>
     /// <param name="competition">Owning competition: status, stage ids, and entries.</param>
-    /// <param name="source">Source phase when it was loaded; otherwise <see langword="null"/>.</param>
+    /// <param name="source">Source phase when it was loaded; otherwise <see langword="null" />.</param>
     /// <param name="qualificationPath">
     /// Qualification path that produced the occupant, when the cause depends on ranking scope.
-    /// Progression places pass <see langword="null"/>.
+    /// Progression places pass <see langword="null" />.
     /// </param>
     /// <param name="occupant">Evaluated occupant, including the source-absence detail.</param>
-    /// <param name="destination">Phase that stores the occupant. Required to judge <see cref="ResolutionDefinitivenessVerdict.Releasable"/>.</param>
+    /// <param name="destination">
+    /// Phase that stores the occupant. Required to judge
+    /// <see cref="ResolutionDefinitivenessVerdict.Releasable"/>.
+    /// </param>
     /// <param name="destinationMatches">
-    /// Matches of <paramref name="destination"/>. <see langword="null"/> means they were not loaded,
+    /// Matches of <paramref name="destination" />. <see langword="null" /> means they were not loaded,
     /// and the place is not releasable.
     /// </param>
     /// <returns>Definitiveness and the shared release judgment.</returns>
@@ -108,20 +111,9 @@ public static class ResolutionDefinitiveness
     private static bool OverallUsesFallbackParticipants(Competition competition, QualificationPath? path) =>
         IsOverall(path) && competition.Entries.All(entry => entry.Status != EntryStatus.Active);
 
-    private static bool IsOverall(QualificationPath? path)
-    {
-        if (path is null)
-        {
-            return false;
-        }
-
-        if (path.Source.GroupId is not null || path.Source.Scope == RankingScope.Group)
-        {
-            return false;
-        }
-
-        return path.Source.Scope is not RankingScope.AcrossGroups;
-    }
+    private static bool IsOverall(QualificationPath? path) =>
+        path is not null
+            && (path.Source.GroupId is null && path.Source.Scope != RankingScope.Group && path.Source.Scope is not RankingScope.AcrossGroups);
 
     private static bool SourceAbsenceIsDefinitive(
         Competition competition,

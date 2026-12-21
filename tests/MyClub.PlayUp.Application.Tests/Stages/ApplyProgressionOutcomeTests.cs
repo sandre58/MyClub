@@ -23,7 +23,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_self_stage_winner_sets_home_entry()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 1, withLoserPath: false);
+        var ctx = CreateSelfStageContext(2, 1, false);
 
         var results = ApplyProgressionOutcome.Execute(
             ctx.Source,
@@ -46,7 +46,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
         var home = EntryId.New();
         var away = EntryId.New();
-        var (fixtureId, match) = AttachFinishedMatch(source, home, away, homeGoals: 1, awayGoals: 0);
+        var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -79,7 +79,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
         var home = EntryId.New();
         var away = EntryId.New();
-        var (fixtureId, match) = AttachFinishedMatch(source, home, away, homeGoals: 1, awayGoals: 0);
+        var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -107,7 +107,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_winner_and_loser_paths_resolve_both_destinations()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 3, awayGoals: 1, withLoserPath: true);
+        var ctx = CreateSelfStageContext(3, 1, true);
 
         var results = ApplyProgressionOutcome.Execute(
             ctx.Source,
@@ -156,7 +156,7 @@ public sealed class ApplyProgressionOutcomeTests
             SampleRegulations.Standard(),
             _clock);
         var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A");
-        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.TwoLegs, true), _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
@@ -165,10 +165,10 @@ public sealed class ApplyProgressionOutcomeTests
         var away = EntryId.New();
         var first = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
         var second = Match.Create(stage.CompetitionId, stage.Id, away, home, _clock);
-        stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
-        Finish(first, homeGoals: 1, awayGoals: 0);
-        Finish(second, homeGoals: 0, awayGoals: 2);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
+        Finish(first, 1, 0);
+        Finish(second, 0, 2);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -202,8 +202,8 @@ public sealed class ApplyProgressionOutcomeTests
         var away = EntryId.New();
         var first = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
         var second = Match.Create(stage.CompetitionId, stage.Id, away, home, _clock);
-        stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -213,8 +213,8 @@ public sealed class ApplyProgressionOutcomeTests
             ]),
             _clock,
             [stage, downstream]);
-        Finish(first, homeGoals: 2, awayGoals: 1);
-        Finish(second, homeGoals: 0, awayGoals: 1);
+        Finish(first, 2, 1);
+        Finish(second, 0, 1);
 
         var act = () => ApplyProgressionOutcome.Execute(
             stage,
@@ -231,7 +231,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_rejects_match_not_bound_to_fixture()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 1, withLoserPath: false);
+        var ctx = CreateSelfStageContext(2, 1, false);
         var other = Match.Create(ctx.Source.CompetitionId, ctx.Source.Id, EntryId.New(), EntryId.New(), _clock);
         Finish(other, 1, 0);
 
@@ -250,7 +250,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_tied_match_score_does_not_mutate()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 2, withLoserPath: true);
+        var ctx = CreateSelfStageContext(2, 2, true);
 
         var act = () => ApplyProgressionOutcome.Execute(
             ctx.Source,
@@ -285,13 +285,13 @@ public sealed class ApplyProgressionOutcomeTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
         var match = Match.Create(source.CompetitionId, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: false,
+                false,
                 new PenaltyShootoutScore(5, 4)),
             _clock);
         source.ReplaceProgressionRules(
@@ -319,13 +319,13 @@ public sealed class ApplyProgressionOutcomeTests
         var away = EntryId.New();
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(
             new MatchResult(
                 ResultType.Played,
                 new Score(2, 2),
-                extraTimePlayed: true,
+                true,
                 new PenaltyShootoutScore(4, 3)),
             _clock);
 
@@ -348,7 +348,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var home = EntryId.New();
         var away = EntryId.New();
-        var (fixtureId, match) = AttachFinishedMatch(source, home, away, homeGoals: 1, awayGoals: 0);
+        var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -380,7 +380,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateDownstreamKnockout(competitionId, "SF", "SF1-A", "SF1-B");
         var home = EntryId.New();
         var away = EntryId.New();
-        var (fixtureId, match) = AttachFinishedMatch(source, home, away, homeGoals: 1, awayGoals: 0);
+        var (fixtureId, match) = AttachFinishedMatch(source, home, away, 1, 0);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -418,7 +418,7 @@ public sealed class ApplyProgressionOutcomeTests
         var away = EntryId.New();
         var fixture = AddBoundFixture(stage);
         var match = Match.Create(competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -443,7 +443,7 @@ public sealed class ApplyProgressionOutcomeTests
         var missingDestinationId = StageId.New();
         var home = EntryId.New();
         var away = EntryId.New();
-        var (fixtureId, match) = AttachFinishedMatch(source, home, away, 2, 0);
+        AttachFinishedMatch(source, home, away, 2, 0);
         var act = () => source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -492,7 +492,7 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var match = Match.Create(stage.CompetitionId, StageId.New(), home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, 2, 1);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
@@ -521,7 +521,7 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var match = Match.Create(CompetitionId.New(), stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, 2, 1);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
@@ -608,7 +608,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_idempotent_second_call_is_noop_for_events()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 1, withLoserPath: false);
+        var ctx = CreateSelfStageContext(2, 1, false);
         ApplyProgressionOutcome.Execute(ctx.Source, ctx.FixtureId, [ctx.Match], [ctx.Source, ctx.Downstream], _clock);
         ctx.Downstream.ClearDomainEvents();
 
@@ -621,7 +621,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_when_slot_occupied_by_different_entry_rejects_without_mutation()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 2, awayGoals: 1, withLoserPath: false);
+        var ctx = CreateSelfStageContext(2, 1, false);
         var previous = EntryId.New();
         ctx.Downstream.ApplyResolvedEntry("SF1-A", previous, _clock);
         ctx.Downstream.ClearDomainEvents();
@@ -646,7 +646,7 @@ public sealed class ApplyProgressionOutcomeTests
         var stage = CreateKnockoutStage(competitionId, "QF", ["SF1-A"]);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var match = Match.Create(competitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var results = ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage], _clock);
 
@@ -658,7 +658,7 @@ public sealed class ApplyProgressionOutcomeTests
     [Fact]
     public void Execute_rejects_source_stage_not_in_competition_list()
     {
-        var ctx = CreateSelfStageContext(homeGoals: 1, awayGoals: 0, withLoserPath: false);
+        var ctx = CreateSelfStageContext(1, 0, false);
         var other = CreateKnockoutStage(CompetitionId.New(), "Other", ["X"]);
 
         var act = () => ApplyProgressionOutcome.Execute(
@@ -682,13 +682,13 @@ public sealed class ApplyProgressionOutcomeTests
             SampleRegulations.Standard(),
             _clock);
         var downstream = CreateDownstreamKnockout(competitionId, "SF", "SF1-A");
-        stage.AddRound("R1", tieFormat: null, _clock);
+        stage.AddRound("R1", null, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var home = EntryId.New();
         var away = EntryId.New();
-        var (fixtureId, match) = AttachFinishedMatch(stage, home, away, homeGoals: 1, awayGoals: 0);
+        var (fixtureId, match) = AttachFinishedMatch(stage, home, away, 1, 0);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -724,8 +724,8 @@ public sealed class ApplyProgressionOutcomeTests
         var home = EntryId.New();
         var away = EntryId.New();
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
-        Finish(match, homeGoals: 1, awayGoals: 0);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
+        Finish(match, 1, 0);
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -771,7 +771,7 @@ public sealed class ApplyProgressionOutcomeTests
         var away = EntryId.New();
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
         var snapshot = FixtureConfrontationSnapshotAssembler.Assemble(fixture, [match]);
 
@@ -797,7 +797,7 @@ public sealed class ApplyProgressionOutcomeTests
         var competitionId = CompetitionId.New();
         var source = Stage.Create(competitionId, new StageName("Knockout"), SampleRegulations.Standard(), _clock);
         var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         downstream.AddRound("SF", _clock);
         source.AddSlot("KO-A");
         source.AddSlot("KO-B");
@@ -846,7 +846,7 @@ public sealed class ApplyProgressionOutcomeTests
     private Stage CreateKnockoutStage(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         foreach (var key in slotKeys)
         {
             stage.AddSlot(key);
@@ -899,7 +899,7 @@ public sealed class ApplyProgressionOutcomeTests
     {
         var fixture = AddBoundFixture(stage);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         Finish(match, homeGoals, awayGoals);
         return (fixture.Id, match);
     }

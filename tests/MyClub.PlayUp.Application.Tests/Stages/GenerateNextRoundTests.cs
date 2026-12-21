@@ -25,7 +25,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_round1_while_ready_requires_case_materialization()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage) = CreateReadySwiss(4, 3);
 
         var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
 
@@ -38,7 +38,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_round1_while_running_requires_case_materialization()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage) = CreateReadySwiss(4, 3);
 
         var start = () => stage.Start(_clock, []);
         start.Should().Throw<DomainException>()
@@ -53,7 +53,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_round2_after_finished_round1_is_progressive()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
         FinishAll(round1);
 
         var allMatches = round1.ToList();
@@ -74,7 +74,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_rejects_when_previous_round_not_finished()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
         var act = () => GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -84,7 +84,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_odd_participants_records_bye_without_fixture()
     {
-        var (competition, stage) = CreateReadySwiss(participantCount: 3, roundCount: 2);
+        var (competition, stage) = CreateReadySwiss(3, 2);
         SwissCaseRoundOne.PlaceComposition(stage, [stage]);
 
         var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
@@ -93,7 +93,8 @@ public sealed class GenerateNextRoundTests
         stage.SwissByeHistory.Should().ContainSingle()
             .Which.RoundIndex.Should().Be(1);
         stage.Matchdays[0].Fixtures.Should().ContainSingle();
-        stage.Slots.Should().Contain(slot => slot.SlotKey == "S3" && slot.EntryId.Equals(stage.SwissByeHistory[0].EntryId));
+        stage.Slots.Should()
+            .Contain(slot => slot.SlotKey == "S3" && slot.EntryId.Equals(stage.SwissByeHistory[0].EntryId));
     }
 
     [Fact]
@@ -134,7 +135,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Execute_rejects_when_all_rounds_already_generated()
     {
-        var (competition, stage, first) = CreateRunningWithRoundOne(participantCount: 2, roundCount: 1);
+        var (competition, stage, first) = CreateRunningWithRoundOne(2, 1);
         FinishAll(first);
 
         var act = () => GenerateNextRound.Execute(competition, stage, first, _clock, [stage]);
@@ -146,7 +147,7 @@ public sealed class GenerateNextRoundTests
     [Fact]
     public void Domain_AddMatchday_blocked_while_running_but_swiss_progressive_apis_used_by_uc()
     {
-        var (competition, stage, round1) = CreateRunningWithRoundOne(participantCount: 4, roundCount: 3);
+        var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
         FinishAll(round1);
         GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
         var blocked = () => stage.AddMatchday(3, _clock);

@@ -29,7 +29,7 @@ public sealed class QualificationSourceTests
         var act = () => new QualificationSource(
             RankingScope.AcrossGroups,
             GroupId.New(),
-            acrossGroupsPosition: 3);
+            3);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }
@@ -58,7 +58,7 @@ public sealed class QualificationSourceTests
         var act = () => new QualificationSource(
             RankingScope.Group,
             GroupId.New(),
-            acrossGroupsPosition: 3);
+            3);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }
@@ -68,8 +68,8 @@ public sealed class QualificationSourceTests
     {
         var act = () => new QualificationSource(
             RankingScope.Overall,
-            groupId: null,
-            acrossGroupsPosition: 3);
+            null,
+            3);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.QualificationRulesInvalid);
     }

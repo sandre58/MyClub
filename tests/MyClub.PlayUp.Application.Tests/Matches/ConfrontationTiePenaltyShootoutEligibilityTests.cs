@@ -25,7 +25,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_creates_flagged_result_on_final_leg_when_aggregate_still_levelAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, second) = CreateTwoLegCup(true);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         second.Start(_clock);
@@ -33,8 +33,8 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
         var shape = Shape(
             ResultType.Played,
             new Score(1, 0),
-            extraTime: false,
-            shootout: new PenaltyShootoutScore(5, 4));
+            false,
+            new PenaltyShootoutScore(5, 4));
 
         var matches = RepoReturning(first);
         var result = await ConfrontationTiePenaltyShootoutEligibility.BuildFlaggedResultAsync(
@@ -51,7 +51,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_equal_play_score_on_shapeAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, second) = CreateTwoLegCup(true);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         second.Start(_clock);
@@ -71,7 +71,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_on_first_legAsync()
     {
-        var (stage, first, _) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, _) = CreateTwoLegCup(true);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         var shape = Shape(ResultType.Played, new Score(1, 0), false, new PenaltyShootoutScore(5, 4));
@@ -90,7 +90,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_when_first_leg_not_finishedAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, second) = CreateTwoLegCup(true);
         first.Start(_clock);
         second.Start(_clock);
         var shape = Shape(ResultType.Played, new Score(1, 0), false, new PenaltyShootoutScore(5, 4));
@@ -109,7 +109,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_when_away_goals_break_aggregateAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true, awayGoals: true);
+        var (stage, first, second) = CreateTwoLegCup(true, true);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         second.Start(_clock);
@@ -129,7 +129,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_when_penalty_shootout_rule_absentAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: false);
+        var (stage, first, second) = CreateTwoLegCup(false);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         second.Start(_clock);
@@ -147,9 +147,9 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     }
 
     [Fact]
-    public async Task BuildFlaggedResult_rejects_on_single_leg_cup_async()
+    public async Task BuildFlaggedResult_rejects_on_single_leg_cup_Async()
     {
-        var (stage, match) = CreateSingleLegCup(withShootout: true);
+        var (stage, match) = CreateSingleLegCup(true);
         match.Start(_clock);
         var shape = Shape(ResultType.Played, new Score(1, 0), false, new PenaltyShootoutScore(5, 4));
 
@@ -186,11 +186,11 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_when_shootout_absentAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, second) = CreateTwoLegCup(true);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         second.Start(_clock);
-        var shape = Shape(ResultType.Played, new Score(1, 0), false, shootout: null);
+        var shape = Shape(ResultType.Played, new Score(1, 0), false, null);
 
         var act = async () => await ConfrontationTiePenaltyShootoutEligibility.BuildFlaggedResultAsync(
             stage,
@@ -206,7 +206,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_when_fixture_has_single_attachmentAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, second) = CreateTwoLegCup(true);
         var fixtureId = stage.FindFixtureIdContainingMatch(first.Id)!.Value;
         stage.DetachMatch(fixtureId, second.Id, _clock);
         first.Start(_clock);
@@ -227,7 +227,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
     [Fact]
     public async Task BuildFlaggedResult_rejects_for_forfeit_with_shootout_countsAsync()
     {
-        var (stage, first, second) = CreateTwoLegCup(withShootout: true);
+        var (stage, first, second) = CreateTwoLegCup(true);
         first.Start(_clock);
         first.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         second.Start(_clock);
@@ -270,8 +270,8 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
             _clock);
         var tieFormat = new TieFormat(
             TieFormat.TwoLegs,
-            aggregateScoring: true,
-            awayGoalsRule: awayGoals ? new AwayGoalsRule() : null,
+            true,
+            awayGoals ? new AwayGoalsRule() : null,
             penaltyShootoutRule: withShootout ? new PenaltyShootoutRule() : null);
         stage.AddRound("R1", tieFormat, _clock);
         stage.AddSlot("A");
@@ -282,8 +282,8 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
         var away = EntryId.New();
         var first = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
         var second = Match.Create(stage.CompetitionId, stage.Id, away, home, _clock);
-        stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, _clock);
-        stage.AttachMatch(fixture.Id, second.Id, legIndex: 2, _clock);
+        stage.AttachMatch(fixture.Id, first.Id, 1, _clock);
+        stage.AttachMatch(fixture.Id, second.Id, 2, _clock);
         return (stage, first, second);
     }
 
@@ -296,7 +296,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
             _clock);
         var tieFormat = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: withShootout ? new PenaltyShootoutRule() : null);
         var round = stage.AddRound("Final", tieFormat, _clock);
         stage.AddSlot("A");
@@ -304,7 +304,7 @@ public sealed class ConfrontationTiePenaltyShootoutEligibilityTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         var fixture = stage.AddFixture(round.Id, _clock, "A", "B", "P1");
         var match = Match.Create(stage.CompetitionId, stage.Id, EntryId.New(), EntryId.New(), _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         return (stage, match);
     }
 

@@ -20,17 +20,6 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </remarks>
 internal static class GroupPendingFeeds
 {
-    /// <summary>One unresolved ForGroup path into <see cref="GroupId"/>.</summary>
-    /// <param name="GroupId">The destination group.</param>
-    /// <param name="Source">The stage that owns the path.</param>
-    /// <param name="Qualification">The qualification path when this feed is a qualification.</param>
-    /// <param name="Progression">The progression path when this feed is a progression.</param>
-    internal readonly record struct UnresolvedFeed(
-        GroupId GroupId,
-        Stage Source,
-        QualificationPath? Qualification,
-        ProgressionPath? Progression);
-
     internal static IReadOnlyList<UnresolvedFeed> List(
         Stage target,
         IReadOnlyList<Stage> competitionStages)
@@ -51,7 +40,7 @@ internal static class GroupPendingFeeds
                         continue;
                     }
 
-                    feeds.Add(new UnresolvedFeed(groupId, source, path, Progression: null));
+                    feeds.Add(new UnresolvedFeed(groupId, source, path, null));
                 }
             }
 
@@ -69,7 +58,7 @@ internal static class GroupPendingFeeds
                     continue;
                 }
 
-                feeds.Add(new UnresolvedFeed(groupId, source, Qualification: null, path));
+                feeds.Add(new UnresolvedFeed(groupId, source, null, path));
             }
         }
 
@@ -114,15 +103,22 @@ internal static class GroupPendingFeeds
         string pathKey)
     {
         var group = target.FindGroup(groupId);
-        if (group is null)
-        {
-            return false;
-        }
-
-        return target.GroupResolutionProvenances.Any(row =>
-            row.GroupId.Equals(groupId)
-            && row.ProvenanceKind == kind
-            && string.Equals(row.SourcePathId, pathKey, StringComparison.Ordinal)
-            && group.EntryIds.Contains(row.EntryId));
+        return group is not null
+            && target.GroupResolutionProvenances.Any(row =>
+                row.GroupId.Equals(groupId)
+                && row.ProvenanceKind == kind
+                && string.Equals(row.SourcePathId, pathKey, StringComparison.Ordinal)
+                && group.EntryIds.Contains(row.EntryId));
     }
+
+    /// <summary>One unresolved ForGroup path into <see cref="GroupId"/>.</summary>
+    /// <param name="GroupId">The destination group.</param>
+    /// <param name="Source">The stage that owns the path.</param>
+    /// <param name="Qualification">The qualification path when this feed is a qualification.</param>
+    /// <param name="Progression">The progression path when this feed is a progression.</param>
+    internal readonly record struct UnresolvedFeed(
+        GroupId GroupId,
+        Stage Source,
+        QualificationPath? Qualification,
+        ProgressionPath? Progression);
 }

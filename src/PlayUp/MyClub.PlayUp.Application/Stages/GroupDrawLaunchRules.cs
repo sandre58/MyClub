@@ -93,7 +93,8 @@ public static class GroupDrawLaunchRules
         var fixedGroups = new List<GroupDrawPlacement>();
         foreach (var group in groups)
         {
-            fixedGroups.AddRange(occupantsByGroup[group.Id].Select(entryId => new GroupDrawPlacement(entryId, group.Id)));
+            fixedGroups.AddRange(
+                occupantsByGroup[group.Id].Select(entryId => new GroupDrawPlacement(entryId, group.Id)));
         }
 
         return GroupDrawLaunchDecision.Allow(fixedGroups, pots);
@@ -108,7 +109,7 @@ public static class GroupDrawLaunchRules
     {
         ArgumentNullException.ThrowIfNull(draw);
         var fixedIds = draw.Inputs?.FixedGroups.Select(placement => placement.EntryId).ToHashSet()
-            ?? [];
+                       ?? [];
         var drawn = new HashSet<EntryId>();
         foreach (var placement in draw.Resolution.GroupResults)
         {
@@ -134,15 +135,10 @@ public static class GroupDrawLaunchRules
 
     private static GroupDrawLaunchDecision? TryRefuseInbound(
         IReadOnlyList<Group> groups,
-        IReadOnlyDictionary<GroupId, int> pendingByGroup)
-    {
-        if (groups.Count == 0 || !pendingByGroup.Values.Any(count => count > 0))
-        {
-            return null;
-        }
-
-        return RefuseInbound(groups, pendingByGroup);
-    }
+        IReadOnlyDictionary<GroupId, int> pendingByGroup) =>
+        groups.Count == 0 || !pendingByGroup.Values.Any(count => count > 0)
+            ? null
+            : RefuseInbound(groups, pendingByGroup);
 
     private static GroupDrawLaunchDecision RefuseInbound(
         IReadOnlyList<Group> groups,
@@ -166,7 +162,9 @@ public static class GroupDrawLaunchRules
         var reasons = new List<string>();
         foreach (var group in groups)
         {
-            reasons.AddRange(from entryId in occupantsByGroup[@group.Id] where !composition.Contains(entryId) select $"group:{@group.Id.Value:D}:entry:{entryId.Value:D}");
+            reasons.AddRange(from entryId in occupantsByGroup[@group.Id]
+                where !composition.Contains(entryId)
+                select $"group:{@group.Id.Value:D}:entry:{entryId.Value:D}");
         }
 
         return reasons.Count == 0
@@ -216,24 +214,7 @@ public static class GroupDrawLaunchRules
     private static GroupDrawLaunchDecision? TryRefuseCapacity(
         IReadOnlyList<Group> groups,
         Dictionary<GroupId, IReadOnlyList<EntryId>> occupantsByGroup,
-        Dictionary<GroupId, int> pendingByGroup)
-    {
-        // TryRefuseInbound runs first, so reserved is zero on the normal launch path.
-        foreach (var group in groups)
-        {
-            var occupants = occupantsByGroup[group.Id].Count;
-            var reserved = pendingByGroup[group.Id];
-            if (occupants + reserved > group.Capacity)
-            {
-                return GroupDrawLaunchDecision.Deny(
-                    ApplicationErrorCodes.DrawFixedExceedsCapacity,
-                    "A group holds more teams than the draw can place. Remove teams before drawing.",
-                    [$"group:{group.Id.Value:D}:occupants:{occupants}:capacity:{group.Capacity}"]);
-            }
-        }
-
-        return null;
-    }
+        Dictionary<GroupId, int> pendingByGroup) => (from @group in groups let occupants = occupantsByGroup[@group.Id].Count let reserved = pendingByGroup[@group.Id] where occupants + reserved > @group.Capacity select GroupDrawLaunchDecision.Deny(ApplicationErrorCodes.DrawFixedExceedsCapacity, "A group holds more teams than the draw can place. Remove teams before drawing.", [$"group:{@group.Id.Value:D}:occupants:{occupants}:capacity:{@group.Capacity}"])).FirstOrDefault();
 
     private static IReadOnlyDictionary<EntryId, int>? TryComputePots(
         EntryId[] composition,
@@ -248,12 +229,9 @@ public static class GroupDrawLaunchRules
         }
 
         var capacities = groups.Select(group => group.Capacity).ToArray();
-        if (pots != capacities.Max() || composition.Length != capacities.Sum())
-        {
-            return null;
-        }
-
-        return GroupDrawPots.Compute(composition, capacities);
+        return pots != capacities.Max() || composition.Length != capacities.Sum()
+            ? null
+            : GroupDrawPots.Compute(composition, capacities);
     }
 
     private static bool ShapeIsDrawable(

@@ -24,27 +24,24 @@ public static class StructureIntentCupResolver
         bool? thirdPlace,
         int? competitionMaximumTeams = null)
     {
-        if (firstRoundConfrontations is not null)
+        if (firstRoundConfrontations is null)
         {
-            var confrontations = firstRoundConfrontations.Value;
-            var maxRounds = CupShape.ComputeMaxCompetitiveRoundCount(confrontations);
-            var competitiveRounds = roundCount ?? maxRounds;
-            var third = thirdPlace ?? false;
-            return StructureIntent.CupTree(
-                confrontations,
-                competitiveRounds,
-                third,
-                stageName,
-                competitionMaximumTeams);
+            return bracketSize is null
+                ? throw new ApplicationFailureException(
+                    "Cup format requires BracketSize (power of two, 2–64) or firstRoundConfrontations.",
+                    ApplicationErrorCodes.InvalidStructureIntent)
+                : StructureIntent.Cup(bracketSize.Value, stageName, competitionMaximumTeams);
         }
 
-        if (bracketSize is null)
-        {
-            throw new ApplicationFailureException(
-                "Cup format requires BracketSize (power of two, 2–64) or firstRoundConfrontations.",
-                ApplicationErrorCodes.InvalidStructureIntent);
-        }
-
-        return StructureIntent.Cup(bracketSize.Value, stageName, competitionMaximumTeams);
+        var confrontations = firstRoundConfrontations.Value;
+        var maxRounds = CupShape.ComputeMaxCompetitiveRoundCount(confrontations);
+        var competitiveRounds = roundCount ?? maxRounds;
+        var third = thirdPlace ?? false;
+        return StructureIntent.CupTree(
+            confrontations,
+            competitiveRounds,
+            third,
+            stageName,
+            competitionMaximumTeams);
     }
 }

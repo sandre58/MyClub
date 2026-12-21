@@ -196,7 +196,7 @@ public sealed class SwissRoundOneRepriseTests
                 hub.SlotCount,
                 hub.SwissGenerateNextRound,
                 preview.Ready,
-                preview.BlockerCodes.ToArray(),
+                [.. preview.BlockerCodes],
                 preview.Pairs.Count,
                 preview.PreviewFingerprint,
                 StageStartReadinessGuard.TryGetDisabledReasonCode(stage, built.Competition, summaries, stages),
@@ -228,12 +228,11 @@ public sealed class SwissRoundOneRepriseTests
 
         var datasets = new[]
         {
-            readyEmpty, readyEven, readyOdd, runningUnplayed, runningLater, suspended, withdrawn, exceeded, nonRoot, completed,
+            readyEmpty, readyEven, readyOdd, runningUnplayed, runningLater, suspended, withdrawn, exceeded, nonRoot, completed
         };
 
-        var first = SwissRoundOneReprise.Apply(datasets.Append(calculableNonRoot).Select(Check.Pack).ToArray());
+        var first = SwissRoundOneReprise.Apply([.. datasets.Append(calculableNonRoot).Select(Check.Pack)]);
         var after = datasets.ToDictionary(item => item.Stage.Id, Check.Snapshot);
-
         Check.AssertReadyWithoutRoundOne(readyEmpty.Stage);
         Check.AssertEvenRoundOne(readyEven);
         Check.AssertOddRoundOne(readyOdd);
@@ -253,7 +252,7 @@ public sealed class SwissRoundOneRepriseTests
         Check.AssertCalculableNonRoot(calculableNonRoot);
 
         var stateAfterFirst = datasets.Append(calculableNonRoot).Select(Check.Fingerprint).ToArray();
-        var second = SwissRoundOneReprise.Apply(datasets.Append(calculableNonRoot).Select(Check.Pack).ToArray());
+        var second = SwissRoundOneReprise.Apply([.. datasets.Append(calculableNonRoot).Select(Check.Pack)]);
         datasets.Append(calculableNonRoot).Select(Check.Fingerprint).Should().Equal(stateAfterFirst);
         var afterSecond = datasets.ToDictionary(item => item.Stage.Id, Check.Snapshot);
         foreach (var pair in after)
@@ -304,12 +303,10 @@ public sealed class SwissRoundOneRepriseTests
         built.Stage.Start(_clock, []);
         built.Competition.Start(_clock);
         var matches = first.ToList();
-        if (generateLaterRound)
-        {
-            var second = CreateHistoricalRound(built.Competition, built.Stage, matches);
-            FinishAll(second);
-            matches.AddRange(second);
-        }
+        if (!generateLaterRound) return built with { Matches = matches };
+        var second = CreateHistoricalRound(built.Competition, built.Stage, matches);
+        FinishAll(second);
+        matches.AddRange(second);
 
         return built with { Matches = matches };
     }
@@ -356,7 +353,7 @@ public sealed class SwissRoundOneRepriseTests
                     1,
                     new QualificationSource(),
                     new QualificationSelection(SelectionMode.Position, 1),
-                    QualificationDestination.ForPopulation(built.Stage.Id)),
+                    QualificationDestination.ForPopulation(built.Stage.Id))
             ])),
             _clock);
         return built with { Stages = [source, built.Stage] };
@@ -374,7 +371,7 @@ public sealed class SwissRoundOneRepriseTests
                     1,
                     new QualificationSource(),
                     new QualificationSelection(SelectionMode.Range, 1, 4),
-                    QualificationDestination.ForPopulation(built.Stage.Id)),
+                    QualificationDestination.ForPopulation(built.Stage.Id))
             ])),
             _clock);
         return built with { Stages = [source, built.Stage] };
@@ -399,11 +396,9 @@ public sealed class SwissRoundOneRepriseTests
         var composition = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         stage.Prepare(_clock);
         competition.Prepare(_clock);
-        if (start)
-        {
-            stage.Start(_clock, []);
-            competition.Start(_clock);
-        }
+        if (!start) return new Built(competition, stage, [stage], [], composition);
+        stage.Start(_clock, []);
+        competition.Start(_clock);
 
         return new Built(competition, stage, [stage], [], composition);
     }
@@ -430,7 +425,7 @@ public sealed class SwissRoundOneRepriseTests
             stage.RecordSwissBye(matchday.Number, bye);
         }
 
-        return created.ToArray();
+        return [.. created];
     }
 
     private void FinishAll(IReadOnlyList<Match> matches)

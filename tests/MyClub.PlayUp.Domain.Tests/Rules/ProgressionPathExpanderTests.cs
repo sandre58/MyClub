@@ -25,7 +25,7 @@ public sealed class ProgressionPathExpanderTests
         var peer = StageId.New();
         var intent = new ProgressionIntent(
             IntentId.New(),
-            order: 1,
+            1,
             round.Id,
             ProgressionOutcome.Winner,
             peer);
@@ -57,7 +57,8 @@ public sealed class ProgressionPathExpanderTests
         paths.Should().HaveCount(2);
         paths[0].Destination.SlotKey.Should().Be("SF1-A");
         paths[1].Destination.SlotKey.Should().Be("SF1-B");
-        paths.Select(p => p.SourcePairKey).Should().Equal(stage.BracketPairs.OrderBy(bp => bp.PairKey, StringComparer.Ordinal).Select(bp => bp.PairKey));
+        paths.Select(p => p.SourcePairKey).Should().Equal(stage.BracketPairs
+            .OrderBy(bp => bp.PairKey, StringComparer.Ordinal).Select(bp => bp.PairKey));
     }
 
     [Fact]
@@ -102,7 +103,7 @@ public sealed class ProgressionPathExpanderTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        var shape = CupShape.Create(4, 2, thirdPlaceEnabled: false);
+        var shape = CupShape.Create(4, 2, false);
         stage.MaterializeCupTree(shape, _clock, [stage]);
         var terminalRound = CupBracketRoundMapping.ChampionshipTerminalRound(
             stage.Rounds,
@@ -111,7 +112,7 @@ public sealed class ProgressionPathExpanderTests
         var peer = StageId.New();
         var intent = new ProgressionIntent(
             IntentId.New(),
-            order: 1,
+            1,
             terminalRound.Id,
             ProgressionOutcome.Winner,
             peer);
@@ -178,7 +179,7 @@ public sealed class ProgressionPathExpanderTests
             new StageName("QF"),
             SampleRegulations.Standard(),
             _clock);
-        var round = stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        var round = stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         var pairs = new List<BracketPair>(fixtureCount);
         for (var i = 0; i < fixtureCount; i++)
         {

@@ -36,8 +36,8 @@ public sealed class B1M2VerticalSliceTests
         var home2 = EntryId.New();
         var away2 = EntryId.New();
 
-        var (fixture1, match1) = AttachFinishedMatch(phaseA, home, away, homeGoals: 2, awayGoals: 0);
-        var (fixture2, match2) = AttachFinishedMatch(phaseA, home2, away2, homeGoals: 1, awayGoals: 0);
+        var (fixture1, match1) = AttachFinishedMatch(phaseA, home, away, 2, 0);
+        var (fixture2, match2) = AttachFinishedMatch(phaseA, home2, away2, 1, 0);
 
         phaseA.ReplaceProgressionRules(
             new ProgressionRules(
@@ -93,7 +93,7 @@ public sealed class B1M2VerticalSliceTests
     private Stage CreateKnockout(CompetitionId competitionId, string name, string[] slotKeys)
     {
         var stage = Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
-        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         foreach (var key in slotKeys)
         {
             stage.AddSlot(key);
@@ -123,7 +123,7 @@ public sealed class B1M2VerticalSliceTests
                    ?? throw new InvalidOperationException("No free BracketPair for fixture.");
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(stage.CompetitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(homeGoals, awayGoals)), _clock);
         return (fixture.Id, match);

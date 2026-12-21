@@ -27,7 +27,7 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     [Fact]
     public void ReplaceAffectationAuthoring_allows_shrink_when_group_draw_published_not_applied()
     {
-        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(applied: false);
+        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(false);
         stage.Status.Should().Be(StageStatus.Draft);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeFalse();
 
@@ -45,7 +45,7 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     [Fact]
     public void ReplaceAffectationAuthoring_allows_replace_with_same_entries_when_group_draw_applied()
     {
-        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(applied: true);
+        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
         PrepareStage.Execute(stage, [stage], _clock);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeTrue();
 
@@ -63,7 +63,7 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     [Fact]
     public void ReplaceAffectationAuthoring_allows_change_when_draw_cancelled()
     {
-        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(applied: true);
+        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
         stage.CancelDraw(drawId, _clock);
         stage.GetDraw(drawId).Status.Should().Be(DrawStatus.Cancelled);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeFalse();
@@ -83,7 +83,7 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     [Fact]
     public void ReplaceAffectationAuthoring_refuses_shrink_when_group_draw_applied()
     {
-        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(applied: true);
+        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
         PrepareStage.Execute(stage, [stage], _clock);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeTrue();
 
@@ -103,7 +103,7 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     [Fact]
     public void ReplaceAffectationAuthoring_refuses_swap_with_same_count_when_group_draw_applied()
     {
-        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(applied: true);
+        var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
         var replacement = AddEntry.Execute(competition, "Replacement", _clock).Id;
         PrepareStage.Execute(stage, [stage], _clock);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeTrue();

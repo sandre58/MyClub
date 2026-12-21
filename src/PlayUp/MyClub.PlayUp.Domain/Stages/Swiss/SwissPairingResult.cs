@@ -38,7 +38,7 @@ public sealed class SwissPairingResult
     public IReadOnlyList<SwissPairing> Pairings => _pairings;
 
     /// <summary>
-    /// Gets the bye recipient when N is odd and success; otherwise <see langword="null"/>.
+    /// Gets the bye recipient when N is odd and success; otherwise <see langword="null" />.
     /// </summary>
     public EntryId? ByeEntryId { get; }
 
@@ -46,7 +46,7 @@ public sealed class SwissPairingResult
     /// Creates a successful pairing outcome.
     /// </summary>
     /// <param name="pairings">Complete set of pairings.</param>
-    /// <param name="byeEntryId">Bye recipient when N odd; otherwise <see langword="null"/>.</param>
+    /// <param name="byeEntryId">Bye recipient when N odd; otherwise <see langword="null" />.</param>
     /// <returns>A success result.</returns>
     public static SwissPairingResult Success(IReadOnlyList<SwissPairing> pairings, EntryId? byeEntryId = null)
     {

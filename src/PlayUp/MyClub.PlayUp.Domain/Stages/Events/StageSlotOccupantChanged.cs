@@ -18,8 +18,8 @@ public sealed record StageSlotOccupantChanged : DomainEvent
     /// </summary>
     /// <param name="stageId">The stage identity.</param>
     /// <param name="slotKey">The target slot key whose occupant changed.</param>
-    /// <param name="previousEntryId">The previous occupant of the target slot, or <see langword="null"/> if vacant.</param>
-    /// <param name="entryId">The new occupant of the target slot, or <see langword="null"/> if cleared.</param>
+    /// <param name="previousEntryId">The previous occupant of the target slot, or <see langword="null" /> if vacant.</param>
+    /// <param name="entryId">The new occupant of the target slot, or <see langword="null" /> if cleared.</param>
     /// <param name="clock">The clock providing the occurrence timestamp.</param>
     public StageSlotOccupantChanged(
         StageId stageId,
@@ -46,12 +46,12 @@ public sealed record StageSlotOccupantChanged : DomainEvent
     public string SlotKey { get; }
 
     /// <summary>
-    /// Gets the previous occupant of the target slot, or <see langword="null"/> if it was vacant.
+    /// Gets the previous occupant of the target slot, or <see langword="null" /> if it was vacant.
     /// </summary>
     public EntryId? PreviousEntryId { get; }
 
     /// <summary>
-    /// Gets the new occupant of the target slot, or <see langword="null"/> if cleared.
+    /// Gets the new occupant of the target slot, or <see langword="null" /> if cleared.
     /// </summary>
     public EntryId? EntryId { get; }
 }

@@ -18,9 +18,9 @@ namespace MyClub.PlayUp.Domain.Matches;
 public sealed class Match : AggregateRoot<MatchId>
 {
     private readonly List<DeclaredParticipation> _declaredParticipations = [];
+    private readonly List<RecordedDisciplinaryEvent> _recordedDisciplinaryEvents = [];
     private readonly List<RecordedGoal> _recordedGoals = [];
     private readonly List<RecordedSubstitution> _recordedSubstitutions = [];
-    private readonly List<RecordedDisciplinaryEvent> _recordedDisciplinaryEvents = [];
 
     private Match(
         MatchId id,
@@ -63,24 +63,17 @@ public sealed class Match : AggregateRoot<MatchId>
     public bool ParticipantsResolved => HomeEntryId is not null && AwayEntryId is not null;
 
     /// <summary>
-    /// Gets whether a known side names <paramref name="entryId"/>. An unknown side does not.
-    /// </summary>
-    public bool Involves(EntryId entryId) =>
-        (HomeEntryId is { } home && home.Equals(entryId))
-        || (AwayEntryId is { } away && away.Equals(entryId));
-
-    /// <summary>
     /// Gets the match lifecycle status.
     /// </summary>
     public MatchStatus Status { get; private set; }
 
     /// <summary>
-    /// Gets the match result when finished; otherwise <see langword="null"/>.
+    /// Gets the match result when finished; otherwise <see langword="null" />.
     /// </summary>
     public MatchResult? Result { get; private set; }
 
     /// <summary>
-    /// Gets the observed Live running score when MyClub opened Live; otherwise <see langword="null"/>.
+    /// Gets the observed Live running score when MyClub opened Live; otherwise <see langword="null" />.
     /// </summary>
     /// <remarks>
     /// Null means no Live was opened in Domain — not that the match was never played.
@@ -119,6 +112,18 @@ public sealed class Match : AggregateRoot<MatchId>
     /// </summary>
     public IReadOnlyList<RecordedDisciplinaryEvent> RecordedDisciplinaryEvents =>
         _recordedDisciplinaryEvents.AsReadOnly();
+
+    private bool CanMutateRecordedGoalsFreely =>
+        Status is MatchStatus.Scheduled or MatchStatus.Postponed or MatchStatus.Live
+        || (Status == MatchStatus.Finished && !HasObservedLive);
+
+    private bool CanMutateSubstitutionsFreely =>
+        Status == MatchStatus.Live
+        || (Status == MatchStatus.Finished && !HasObservedLive);
+
+    private bool CanMutateDisciplinaryEventsFreely =>
+        Status is MatchStatus.Scheduled or MatchStatus.Postponed or MatchStatus.Live
+        || (Status == MatchStatus.Finished && !HasObservedLive);
 
     /// <summary>
     /// Creates a new match in Scheduled status.
@@ -174,6 +179,13 @@ public sealed class Match : AggregateRoot<MatchId>
             clock));
         return match;
     }
+
+    /// <summary>
+    /// Gets whether a known side names <paramref name="entryId" />. An unknown side does not.
+    /// </summary>
+    public bool Involves(EntryId entryId) =>
+        (HomeEntryId is { } home && home.Equals(entryId))
+        || (AwayEntryId is { } away && away.Equals(entryId));
 
     /// <summary>
     /// Fills a side that is still unknown. The same entry is a no-op. A different entry is refused.
@@ -494,7 +506,8 @@ public sealed class Match : AggregateRoot<MatchId>
     /// Adds a declared participation to the match composition.
     /// </summary>
     /// <remarks>
-    /// Eligibility (member declared as Player on the side's entry, etc.) is an Application orchestration rule — not verified here.
+    /// Eligibility (member declared as Player on the side's entry, etc.) is an Application orchestration rule — not
+    /// verified here.
     /// </remarks>
     public DeclaredParticipation AddDeclaredParticipation(
         MemberId memberId,
@@ -513,7 +526,7 @@ public sealed class Match : AggregateRoot<MatchId>
                 MatchErrorCodes.DuplicateParticipation);
         }
 
-        EnsureJerseyAvailable(side, jerseyNumber, excludingMemberId: null);
+        EnsureJerseyAvailable(side, jerseyNumber, null);
 
         var participation = new DeclaredParticipation(memberId, side, compositionStatus, jerseyNumber);
         _declaredParticipations.Add(participation);
@@ -586,7 +599,7 @@ public sealed class Match : AggregateRoot<MatchId>
         EnsureCompositionMutable();
 
         var participation = GetDeclaredParticipation(memberId);
-        EnsureJerseyAvailable(participation.Side, jerseyNumber, excludingMemberId: memberId);
+        EnsureJerseyAvailable(participation.Side, jerseyNumber, memberId);
         participation.SetJerseyNumber(jerseyNumber);
         Raise(new MatchDeclaredParticipationJerseyNumberChanged(Id, memberId, jerseyNumber, clock));
     }
@@ -900,10 +913,6 @@ public sealed class Match : AggregateRoot<MatchId>
         }
     }
 
-    private bool CanMutateRecordedGoalsFreely =>
-        Status is MatchStatus.Scheduled or MatchStatus.Postponed or MatchStatus.Live
-        || (Status == MatchStatus.Finished && !HasObservedLive);
-
     private void EnsureRecordedGoalCreateOrRemoveAllowed()
     {
         if (!CanMutateRecordedGoalsFreely)
@@ -933,10 +942,6 @@ public sealed class Match : AggregateRoot<MatchId>
         ?? throw new DomainException(
             $"Recorded goal '{goalId}' was not found on match '{Id}'.",
             MatchErrorCodes.RecordedGoalNotFound);
-
-    private bool CanMutateSubstitutionsFreely =>
-        Status == MatchStatus.Live
-        || (Status == MatchStatus.Finished && !HasObservedLive);
 
     private void EnsureSubstitutionCreateOrRemoveAllowed()
     {
@@ -995,13 +1000,10 @@ public sealed class Match : AggregateRoot<MatchId>
     /// </summary>
     private void EnsureSubstitutionSequenceValid(IReadOnlyList<RecordedSubstitution> sequence)
     {
-        var onFieldBySide = new Dictionary<Side, HashSet<MemberId>>
-        {
-            [Side.Home] = [],
-            [Side.Away] = []
-        };
+        var onFieldBySide = new Dictionary<Side, HashSet<MemberId>> { [Side.Home] = [], [Side.Away] = [] };
 
-        foreach (var participation in _declaredParticipations.Where(participation => participation.CompositionStatus == CompositionStatus.Starter))
+        foreach (var participation in _declaredParticipations.Where(participation =>
+                     participation.CompositionStatus == CompositionStatus.Starter))
         {
             onFieldBySide[participation.Side].Add(participation.Id);
         }
@@ -1085,10 +1087,6 @@ public sealed class Match : AggregateRoot<MatchId>
             throw new DomainException(message, MatchErrorCodes.InvalidTransition);
         }
     }
-
-    private bool CanMutateDisciplinaryEventsFreely =>
-        Status is MatchStatus.Scheduled or MatchStatus.Postponed or MatchStatus.Live
-        || (Status == MatchStatus.Finished && !HasObservedLive);
 
     private void EnsureDisciplinaryEventCreateOrRemoveAllowed()
     {

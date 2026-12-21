@@ -25,13 +25,13 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
         var competitionId = CompetitionId.New();
         var regulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
-            standingRules: null,
+            null,
             new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()));
         var stage = Stage.Create(competitionId, new StageName("Cup"), regulation, _clock);
         var downstream = Stage.Create(competitionId, new StageName("SemiFinal"), regulation, _clock);
         downstream.AddRound("SF", _clock);
         downstream.AddSlot("SF1-A");
-        var round = stage.AddRound("R1", tieFormat: null, _clock);
+        var round = stage.AddRound("R1", null, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
         const string pairKey = "P1";
@@ -40,13 +40,13 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
         var away = EntryId.New();
         var fixture = stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", pairKey);
         var match = Match.Create(competitionId, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: false,
+                false,
                 new PenaltyShootoutScore(5, 4)),
             _clock);
         stage.ReplaceProgressionRules(

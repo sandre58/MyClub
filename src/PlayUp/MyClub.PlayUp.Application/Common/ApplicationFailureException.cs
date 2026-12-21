@@ -29,7 +29,7 @@ public sealed class ApplicationFailureException : Exception
     /// </summary>
     /// <param name="message">Error message.</param>
     /// <param name="code">Stable machine-readable code.</param>
-    /// <param name="innerException">The PostgreSQL failure mapped to <paramref name="code"/>.</param>
+    /// <param name="innerException">The PostgreSQL failure mapped to <paramref name="code" />.</param>
     public ApplicationFailureException(string message, string code, Exception innerException)
         : base(message, innerException)
     {

@@ -16,7 +16,8 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 /// </summary>
 /// <remarks>
 /// Options are independent from <see cref="RegulationJson.Options"/> so Stage-only converters
-/// (<see cref="DrawConstraint"/>, <see cref="QualificationCondition"/>, typed ids) do not affect Competition regulation.
+/// (<see cref="DrawConstraint"/>, <see cref="QualificationCondition"/>, typed ids) do not affect Competition
+/// regulation.
 /// </remarks>
 internal static class StageRegulationJson
 {
@@ -30,10 +31,7 @@ internal static class StageRegulationJson
 
     private static JsonSerializerOptions CreateOptions()
     {
-        var options = new JsonSerializerOptions
-        {
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-        };
+        var options = new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
         options.Converters.Add(new DrawConstraintJsonConverter());
         options.Converters.Add(new QualificationConditionJsonConverter());
         options.Converters.Add(new QualificationIntentJsonConverter());
@@ -42,11 +40,16 @@ internal static class StageRegulationJson
         options.Converters.Add(new PlacementAwardPathJsonConverter());
         options.Converters.Add(new QualificationRulesJsonConverter());
         options.Converters.Add(new ProgressionRulesJsonConverter());
-        options.Converters.Add(new GuidTypedIdJsonConverter<FixtureId>(static value => new FixtureId(value), static id => id.Value));
-        options.Converters.Add(new GuidTypedIdJsonConverter<StageId>(static value => new StageId(value), static id => id.Value));
-        options.Converters.Add(new GuidTypedIdJsonConverter<GroupId>(static value => new GroupId(value), static id => id.Value));
-        options.Converters.Add(new GuidTypedIdJsonConverter<IntentId>(static value => new IntentId(value), static id => id.Value));
-        options.Converters.Add(new GuidTypedIdJsonConverter<RoundId>(static value => new RoundId(value), static id => id.Value));
+        options.Converters.Add(
+            new GuidTypedIdJsonConverter<FixtureId>(static value => new FixtureId(value), static id => id.Value));
+        options.Converters.Add(
+            new GuidTypedIdJsonConverter<StageId>(static value => new StageId(value), static id => id.Value));
+        options.Converters.Add(
+            new GuidTypedIdJsonConverter<GroupId>(static value => new GroupId(value), static id => id.Value));
+        options.Converters.Add(
+            new GuidTypedIdJsonConverter<IntentId>(static value => new IntentId(value), static id => id.Value));
+        options.Converters.Add(
+            new GuidTypedIdJsonConverter<RoundId>(static value => new RoundId(value), static id => id.Value));
         return options;
     }
 }

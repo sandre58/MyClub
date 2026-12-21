@@ -17,21 +17,27 @@ namespace MyClub.PlayUp.Domain.Stages;
 [DebuggerDisplay("{Name} ({Status})")]
 public sealed partial class Stage : AggregateRoot<StageId>
 {
-    private readonly List<Group> _groups = [];
-    private readonly List<Round> _rounds = [];
-    private readonly List<Matchday> _matchdays = [];
-    private readonly List<Slot> _slots = [];
-    private readonly List<BracketPair> _bracketPairs = [];
-    private readonly List<DirectAssignment> _directAssignments = [];
+    private static readonly IReadOnlyDictionary<RoundId, TieFormat?> EmptyRoundTieEdits =
+        new Dictionary<RoundId, TieFormat?>();
+
     private readonly List<CompositionEntry> _affectationAuthoring = [];
+    private readonly List<BracketPair> _bracketPairs = [];
     private readonly List<CompositionEntry> _compositionEntries = [];
+    private readonly List<DirectAssignment> _directAssignments = [];
+    private readonly List<Draw> _draws = [];
     private readonly List<FormPathResolution> _formPathResolutions = [];
     private readonly List<GroupResolutionProvenance> _groupResolutionProvenances = [];
-    private readonly List<Draw> _draws = [];
-    private readonly List<Penalty> _penalties = [];
+    private readonly List<Group> _groups = [];
+
+    private readonly Dictionary<string, HashSet<StageId>> _inboundProgressionSourceStageIds =
+        new(StringComparer.Ordinal);
+
     private readonly List<MatchPlacement> _matchPlacements = [];
+    private readonly List<Matchday> _matchdays = [];
+    private readonly List<Penalty> _penalties = [];
+    private readonly List<Round> _rounds = [];
+    private readonly List<Slot> _slots = [];
     private readonly List<SwissBye> _swissByeHistory = [];
-    private readonly Dictionary<string, HashSet<StageId>> _inboundProgressionSourceStageIds = new(StringComparer.Ordinal);
 
     private Stage(
         StageId id,
@@ -77,16 +83,20 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Gets how Championship / Groups matches are generated for this stage.
     /// </summary>
-    /// <remarks>Cup and Swiss materialization ignore this value. Default is <see cref="MatchGenerationFormat.SingleRoundRobin"/>.</remarks>
+    /// <remarks>
+    /// Cup and Swiss materialization ignore this value. Default is
+    /// <see cref="MatchGenerationFormat.SingleRoundRobin"/>.
+    /// </remarks>
     public MatchGenerationFormat MatchGenerationFormat { get; private set; }
 
     /// <summary>
-    /// Gets Swiss Kind settings when this stage is Swiss; otherwise <see langword="null"/>.
+    /// Gets Swiss Kind settings when this stage is Swiss; otherwise <see langword="null" />.
     /// </summary>
     public SwissSettings? SwissSettings { get; private set; }
 
     /// <summary>
-    /// Gets the persisted multi-round cup tree definition when this cup phase was born as a tree; otherwise <see langword="null"/>.
+    /// Gets the persisted multi-round cup tree definition when this cup phase was born as a tree; otherwise
+    /// <see langword="null" />.
     /// </summary>
     public CupShape? CupShape { get; private set; }
 
@@ -97,7 +107,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
     /// <summary>
     /// Gets the shared group capacity when every group has the same <see cref="Group.Capacity"/>;
-    /// otherwise <see langword="null"/> (no groups, or heterogeneous capacities).
+    /// otherwise <see langword="null" /> (no groups, or heterogeneous capacities).
     /// </summary>
     public int? UniformGroupCapacity
     {
@@ -198,6 +208,22 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private bool HasStructure => _groups.Count > 0 || _rounds.Count > 0 || _matchdays.Count > 0;
 
     /// <summary>
+    /// Gets a value indicating whether this stage is a persisted multi-round cup tree.
+    /// </summary>
+    public bool IsMultiRoundCupTree => CupShape is { RoundCount: > 1 };
+
+    /// <summary>
+    /// Gets slot keys that accept draw, manual, or cross-phase placement (entry round only on multi-round trees).
+    /// </summary>
+    public IReadOnlyList<string> PlaceableSlotKeys =>
+        !IsMultiRoundCupTree ? [.. Slots.Select(slot => slot.SlotKey)] : [..Slots.Where(slot => IsCupEntryRoundSlot(slot.SlotKey)).Select(slot => slot.SlotKey)];
+
+    /// <summary>
+    /// Gets the structural place count exposed for hubs and draw metrics (entry round on multi-round trees).
+    /// </summary>
+    public int PlaceableSlotCount => !IsMultiRoundCupTree ? Slots.Count : CupShape!.EntrySlotCount;
+
+    /// <summary>
     /// Creates a new stage in Draft status with a regulation materialized from the competition.
     /// </summary>
     /// <param name="competitionId">The owning competition identity.</param>
@@ -277,7 +303,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
         Create(competitionId, name, regulation, defaultsBinding, StageId.New(), clock);
 
     /// <summary>
-    /// Creates a new stage in Draft status with an explicit identity and an independent copy of the given stage regulation.
+    /// Creates a new stage in Draft status with an explicit identity and an independent copy of the given stage
+    /// regulation.
     /// </summary>
     public static Stage Create(
         CompetitionId competitionId,
@@ -321,7 +348,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
         TieFormat.ResolveEffective(round.TieFormat, regulation.TieFormat);
 
     /// <summary>
-    /// Resolves the effective TieFormat when no round is available (stage default, else <see cref="TieFormat.DefaultOneLeg"/>).
+    /// Resolves the effective TieFormat when no round is available (stage default, else
+    /// <see cref="TieFormat.DefaultOneLeg"/>).
     /// </summary>
     public static TieFormat ResolveEffectiveDefault(StageRegulation regulation) =>
         TieFormat.ResolveEffective(null, regulation.TieFormat);
@@ -586,15 +614,15 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// The Application layer refuses Ready stages with attached matches via
     /// <c>Application.TieFormatFrozenByMatches</c>.
     /// </summary>
-    /// <param name="tieFormat">The new default tie format, or <see langword="null"/>.</param>
+    /// <param name="tieFormat">The new default tie format, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
     public void ReplaceDefaultTieFormat(TieFormat? tieFormat, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureTieFormatMutationAllowed(
-            replaceDefault: true,
-            defaultTieFormat: tieFormat,
-            roundEdits: EmptyRoundTieEdits);
+            true,
+            tieFormat,
+            EmptyRoundTieEdits);
         Regulation = Regulation.WithTieFormat(tieFormat);
         Raise(new StageRegulationReplaced(Id, clock));
     }
@@ -610,25 +638,21 @@ public sealed partial class Stage : AggregateRoot<StageId>
     {
         ArgumentNullException.ThrowIfNull(roundEdits);
 
-        if (Status is StageStatus.Draft)
+        switch (Status)
         {
-            EnsureStructureMutable();
-            return;
-        }
-
-        if (Status is StageStatus.Ready)
-        {
-            if (AllEffectiveTieFormatsUnchanged(replaceDefault, defaultTieFormat, roundEdits))
-            {
+            case StageStatus.Draft:
+                EnsureStructureMutable();
                 return;
-            }
-
-            throw new DomainException(
-                $"Structure cannot be modified when status is '{Status}'.",
-                StageErrorCodes.StructureLocked);
+            case StageStatus.Ready when AllEffectiveTieFormatsUnchanged(replaceDefault, defaultTieFormat, roundEdits):
+                return;
+            case StageStatus.Ready:
+                throw new DomainException(
+                    $"Structure cannot be modified when status is '{Status}'.",
+                    StageErrorCodes.StructureLocked);
+            default:
+                EnsureStructureMutable();
+                break;
         }
-
-        EnsureStructureMutable();
     }
 
     /// <summary>
@@ -650,14 +674,14 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Determines whether a round is present.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
-    /// <returns><see langword="true"/> if present; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if present; otherwise, <see langword="false" />.</returns>
     public bool HasRound(RoundId roundId) => _rounds.Any(r => r.Id.Equals(roundId));
 
     /// <summary>
     /// Determines whether a matchday is present.
     /// </summary>
     /// <param name="matchdayId">The matchday identity.</param>
-    /// <returns><see langword="true"/> if present; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if present; otherwise, <see langword="false" />.</returns>
     public bool HasMatchday(MatchdayId matchdayId) => _matchdays.Any(m => m.Id.Equals(matchdayId));
 
     /// <summary>
@@ -673,7 +697,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Finds a fixture by identity, if any.
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
-    /// <returns>The fixture, or <see langword="null"/>.</returns>
+    /// <returns>The fixture, or <see langword="null" />.</returns>
     public Fixture? FindFixture(FixtureId fixtureId) =>
         _rounds.Select(r => r.FindFixture(fixtureId)).FirstOrDefault(f => f is not null)
         ?? _matchdays.Select(m => m.FindFixture(fixtureId)).FirstOrDefault(f => f is not null);
@@ -682,7 +706,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Finds a fixture bound to the given structural <see cref="BracketPair"/> key, if any.
     /// </summary>
     /// <param name="pairKey">The persistent pair key (e.g. P1).</param>
-    /// <returns>The fixture, or <see langword="null"/>.</returns>
+    /// <returns>The fixture, or <see langword="null" />.</returns>
     public Fixture? FindFixtureByBracketPairKey(string pairKey)
     {
         var key = BracketPair.NormalizePairKey(pairKey);
@@ -693,10 +717,10 @@ public sealed partial class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Finds the fixture that currently attaches <paramref name="matchId"/>, if any.
+    /// Finds the fixture that currently attaches <paramref name="matchId" />, if any.
     /// </summary>
     /// <param name="matchId">The match identity.</param>
-    /// <returns>The fixture identity, or <see langword="null"/>.</returns>
+    /// <returns>The fixture identity, or <see langword="null" />.</returns>
     public FixtureId? FindFixtureIdContainingMatch(MatchId matchId)
     {
         foreach (var fixture in EnumerateFixtures())
@@ -714,14 +738,14 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Determines whether a fixture is present.
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
-    /// <returns><see langword="true"/> if present; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if present; otherwise, <see langword="false" />.</returns>
     public bool HasFixture(FixtureId fixtureId) => FindFixture(fixtureId) is not null;
 
     /// <summary>
     /// Determines whether a match identity is attached to any fixture in this stage.
     /// </summary>
     /// <param name="matchId">The match identity.</param>
-    /// <returns><see langword="true"/> if attached; otherwise, <see langword="false"/>.</returns>
+    /// <returns><see langword="true" /> if attached; otherwise, <see langword="false" />.</returns>
     public bool HasMatch(MatchId matchId) =>
         _rounds.SelectMany(r => r.Fixtures).Any(f => f.Contains(matchId))
         || _matchdays.SelectMany(m => m.Fixtures).Any(f => f.Contains(matchId));
@@ -775,9 +799,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
         EnsureMatchGenerationFormatApplicable();
         MatchGenerationFormat = format;
     }
-
-    private static readonly IReadOnlyDictionary<RoundId, TieFormat?> EmptyRoundTieEdits =
-        new Dictionary<RoundId, TieFormat?>();
 
     /// <summary>
     /// Prepares the stage for its current abstraction level (Draft to Ready).
@@ -1144,8 +1165,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private bool HasQualificationOrProgressionGroupPlacement(EntryId entryId) =>
         _groupResolutionProvenances.Any(row =>
             row.EntryId.Equals(entryId)
-            && (row.ProvenanceKind is ResolutionProvenanceKind.Qualification
-                or ResolutionProvenanceKind.Progression)
+            && row.ProvenanceKind is ResolutionProvenanceKind.Qualification
+                or ResolutionProvenanceKind.Progression
             && _groups.Any(group => group.Id.Equals(row.GroupId) && group.Contains(entryId)));
 
     private void RemoveGroupResolutionProvenanceIfPresent(GroupId groupId, EntryId entryId) =>
@@ -1369,7 +1390,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
         if (CupShape is not null)
         {
             var pair = FindBracketPair(path.SourcePairKey);
-            if (pair is not null && !pair.IsThirdPlace && pair.RoundNumber != CupShape.RoundCount)
+            if (pair?.IsThirdPlace == false && pair.RoundNumber != CupShape.RoundCount)
             {
                 throw new DomainException(
                     "Progression Winner path must use a source on the championship-path terminal round.",
@@ -1415,50 +1436,15 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
 
         var structural = FindBracketPair(sourcePairKey);
-        if (structural is null || _rounds.Count == 0)
-        {
-            return null;
-        }
-
-        if (CupShape is not null)
-        {
-            return ResolveRoundForCupConfrontation(structural);
-        }
-
-        return _rounds[0];
+        return structural is null || _rounds.Count == 0
+            ? null
+            : CupShape is not null
+                ? ResolveRoundForCupConfrontation(structural)
+                : _rounds[0];
     }
 
     /// <summary>
-    /// Gets a value indicating whether this stage is a persisted multi-round cup tree.
-    /// </summary>
-    public bool IsMultiRoundCupTree => CupShape is { RoundCount: > 1 };
-
-    /// <summary>
-    /// Gets slot keys that accept draw, manual, or cross-phase placement (entry round only on multi-round trees).
-    /// </summary>
-    public IReadOnlyList<string> PlaceableSlotKeys
-    {
-        get
-        {
-            if (!IsMultiRoundCupTree)
-            {
-                return [.. Slots.Select(slot => slot.SlotKey)];
-            }
-
-            return Slots
-                .Where(slot => IsCupEntryRoundSlot(slot.SlotKey))
-                .Select(slot => slot.SlotKey)
-                .ToArray();
-        }
-    }
-
-    /// <summary>
-    /// Gets the structural place count exposed for hubs and draw metrics (entry round on multi-round trees).
-    /// </summary>
-    public int PlaceableSlotCount => !IsMultiRoundCupTree ? Slots.Count : CupShape!.EntrySlotCount;
-
-    /// <summary>
-    /// Returns whether <paramref name="slotKey"/> can receive draw, manual, or cross-phase placement.
+    /// Returns whether <paramref name="slotKey" /> can receive draw, manual, or cross-phase placement.
     /// </summary>
     public bool IsPlaceableSlot(string slotKey)
     {
@@ -1467,11 +1453,13 @@ public sealed partial class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Returns whether <paramref name="slotKey"/> belongs to the cup entry round (assignable / drawable).
+    /// Returns whether <paramref name="slotKey" /> belongs to the cup entry round (assignable / drawable).
     /// </summary>
     public bool IsCupEntryRoundSlot(string slotKey) =>
-        CupShape is not null
-        && CupShape.IsEntryRoundSlotKey(Slot.NormalizeKey(slotKey), CupShape.EntrySlotCount);
+        CupShape is { } shape
+        && CupShape.IsEntryRoundSlotKey(
+            Slot.NormalizeKey(slotKey),
+            shape.EntrySlotCount);
 
     /// <summary>
     /// Resolves the effective TieFormat for a confrontation key on this stage.
@@ -1492,39 +1480,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     private Round? FindRoundForProgressionSource(string sourcePairKey) =>
         FindRoundForConfrontationKey(sourcePairKey);
-
-    /// <summary>
-    /// Validates Place destination on this form-owning stage.
-    /// </summary>
-    private void EnsureLocalPathDestination(string slotKey)
-    {
-        if (FindSlot(slotKey) is null)
-        {
-            throw new DomainException(
-                $"Slot '{slotKey}' was not found.",
-                StageErrorCodes.SlotNotFound);
-        }
-
-        if (_directAssignments.Any(a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
-        {
-            throw new DomainException(
-                $"Slot '{slotKey}' already has a direct assignment feed.",
-                StageErrorCodes.SlotFeedConflict);
-        }
-    }
-
-    /// <summary>
-    /// Validates Groups Place destination on this form-owning stage.
-    /// </summary>
-    private void EnsureLocalGroupDestination(GroupId groupId)
-    {
-        if (FindGroup(groupId) is null)
-        {
-            throw new DomainException(
-                $"Group '{groupId}' was not found.",
-                StageErrorCodes.GroupNotFound);
-        }
-    }
 
     /// <summary>
     /// Validates local slot/fixture/direct/progression/qualification consistency for Prepare.
@@ -1679,7 +1634,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Whether <paramref name="entryId"/> already occupies another placeable slot in the same uniqueness group.
+    /// Whether <paramref name="entryId" /> already occupies another placeable slot in the same uniqueness group.
     /// </summary>
     internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, string targetSlotKey)
     {
@@ -1851,13 +1806,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
             requiredSources.Add(sourceId);
         }
 
-        foreach (var sourceId in requiredSources)
+        if (requiredSources.Any(sourceId => !competitionStages.Any(stage => stage.Id.Equals(sourceId))))
         {
-            if (competitionStages.Any(stage => stage.Id.Equals(sourceId)))
-            {
-                continue;
-            }
-
             throw new DomainException(
                 "Competition stage context is incomplete.",
                 StageErrorCodes.InvalidConfiguration);

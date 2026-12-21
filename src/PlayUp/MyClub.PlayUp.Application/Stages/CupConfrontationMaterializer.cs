@@ -38,7 +38,7 @@ internal static class CupConfrontationMaterializer
         Stage.ResolveEffectiveTieFormat(round, stage.Regulation).NumberOfLegs;
 
     /// <summary>
-    /// Creates and attaches Leg 1 (and Leg 2 when <paramref name="expectedLegs"/> is 2).
+    /// Creates and attaches Leg 1 (and Leg 2 when <paramref name="expectedLegs" /> is 2).
     /// </summary>
     public static IReadOnlyList<Match> AttachLegs(
         Stage stage,
@@ -50,12 +50,12 @@ internal static class CupConfrontationMaterializer
     {
         var created = new List<Match>(expectedLegs);
         var leg1 = Match.Create(stage.CompetitionId, stage.Id, home, away, clock);
-        stage.AttachMatchForMatchProduction(fixtureId, leg1.Id, legIndex: 1, clock);
+        stage.AttachMatchForMatchProduction(fixtureId, leg1.Id, 1, clock);
         created.Add(leg1);
 
         if (expectedLegs != TieFormat.TwoLegs) return created;
         var leg2 = Match.Create(stage.CompetitionId, stage.Id, away, home, clock);
-        stage.AttachMatchForMatchProduction(fixtureId, leg2.Id, legIndex: 2, clock);
+        stage.AttachMatchForMatchProduction(fixtureId, leg2.Id, 2, clock);
         created.Add(leg2);
 
         return created;
@@ -78,7 +78,7 @@ internal static class CupConfrontationMaterializer
             return false;
         }
 
-        var leg1 = FindAttachedMatch(fixture, knownById, legIndex: 1, home, away);
+        var leg1 = FindAttachedMatch(fixture, knownById, 1, home, away);
         if (leg1 is null)
         {
             return false;
@@ -90,7 +90,7 @@ internal static class CupConfrontationMaterializer
             return true;
         }
 
-        var leg2 = FindAttachedMatch(fixture, knownById, legIndex: 2, away, home);
+        var leg2 = FindAttachedMatch(fixture, knownById, 2, away, home);
         if (leg2 is null)
         {
             return false;

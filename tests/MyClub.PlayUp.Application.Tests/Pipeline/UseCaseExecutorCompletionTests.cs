@@ -61,7 +61,7 @@ public sealed class UseCaseExecutorCompletionTests
         competition.Prepare(_clock);
         competition.Start(_clock);
         competition.Complete(CompletionMode.Administrative, _clock);
-        var (executor, unitOfWork) = CreateExecutor(competition, stage, matches: []);
+        var (executor, unitOfWork) = CreateExecutor(competition, stage, []);
 
         await executor.ArchiveCompetitionAsync(competition.Id);
 
@@ -178,10 +178,7 @@ public sealed class UseCaseExecutorCompletionTests
                 .Setup(repository => repository.ListByStageIdsForUpdateAsync(
                     It.Is<IReadOnlyList<StageId>>(ids => ids.Contains(stage.Id)),
                     It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>>
-                {
-                    [stage.Id] = matches
-                });
+                .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [stage.Id] = matches });
             matchRepo
                 .Setup(repository => repository.ListAttentionSlicesByStageIdsReadOnlyAsync(
                     It.Is<IReadOnlyList<StageId>>(ids => ids.Contains(stage.Id)),
@@ -194,10 +191,7 @@ public sealed class UseCaseExecutorCompletionTests
                 .Setup(repository => repository.ListByStageIdsReadOnlyAsync(
                     It.Is<IReadOnlyList<StageId>>(ids => ids.Contains(stage.Id)),
                     It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>>
-                {
-                    [stage.Id] = matches
-                });
+                .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [stage.Id] = matches });
         }
         else
         {

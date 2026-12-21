@@ -25,16 +25,17 @@ public sealed class SeedLogoImporter(MediaService media)
         "Assets",
         "seed-logos");
 
-    private readonly MediaService _media = media ?? throw new ArgumentNullException(nameof(media));
     private readonly ConcurrentDictionary<string, LogoMediaId> _cache =
         new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly MediaService _media = media ?? throw new ArgumentNullException(nameof(media));
 
     /// <summary>
     /// Returns an existing Media id for the asset path, or creates one from the on-disk PNG.
     /// </summary>
     /// <param name="logoAsset">Relative asset path (e.g. <c>ligue-1/psg.png</c>), or null.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Typed logo Media id, or null when <paramref name="logoAsset"/> is null/empty.</returns>
+    /// <returns>Typed logo Media id, or null when <paramref name="logoAsset" /> is null/empty.</returns>
     public async Task<LogoMediaId?> GetOrImportAsync(
         string? logoAsset,
         CancellationToken cancellationToken = default)

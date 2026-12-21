@@ -10,11 +10,13 @@ using Moq;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Pipeline;
+using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
+using Match = MyClub.PlayUp.Domain.Matches.Match;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
 
@@ -31,7 +33,7 @@ public sealed class UseCaseExecutorRest7PresentationTests
         var competition = CreateCompetition.Execute("Presentation", _clock);
         var (executor, unitOfWork) = CreateExecutor(competition);
 
-        _ = await executor.UpdateCompetitionPresentationAsync(competition.Id, shortName: "PU", logoMediaId: null);
+        _ = await executor.UpdateCompetitionPresentationAsync(competition.Id, "PU", null);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         unitOfWork.Verify(
@@ -43,15 +45,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task UpdateCompetitionPresentationAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        UpdateCompetitionPresentationAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.UpdateCompetitionPresentationAsync(missingId, "PU", null);
+        Task<StructureViewDto> act() => executor.UpdateCompetitionPresentationAsync(missingId, "PU", null);
     }
 
     [Fact]
@@ -73,15 +76,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task SetCompetitionScheduleAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        SetCompetitionScheduleAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.SetCompetitionScheduleAsync(missingId, null, null);
+        Task<StructureViewDto> act() => executor.SetCompetitionScheduleAsync(missingId, null, null);
     }
 
     [Fact]
@@ -94,10 +98,10 @@ public sealed class UseCaseExecutorRest7PresentationTests
         _ = await executor.UpdateEntryPresentationAsync(
             competition.Id,
             entry.Id,
-            shortName: "A",
-            logoMediaId: null,
-            primaryColor: null,
-            secondaryColor: null);
+            "A",
+            null,
+            null,
+            null);
 
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         unitOfWork.Verify(
@@ -109,15 +113,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task UpdateEntryPresentationAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        UpdateEntryPresentationAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.UpdateEntryPresentationAsync(
+        Task<StructureViewDto> act() => executor.UpdateEntryPresentationAsync(
             missingId,
             EntryId.New(),
             "A",
@@ -148,12 +153,12 @@ public sealed class UseCaseExecutorRest7PresentationTests
     public async Task RenameEntryAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.RenameEntryAsync(missingId, EntryId.New(), "Alpha");
+        Task<StructureViewDto> act() => executor.RenameEntryAsync(missingId, EntryId.New(), "Alpha");
     }
 
     [Fact]
@@ -176,15 +181,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task RemoveDeclaredMembersAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        RemoveDeclaredMembersAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.RemoveDeclaredMembersAsync(missingId, EntryId.New(), [MemberId.New()]);
+        Task<StructureViewDto> act() => executor.RemoveDeclaredMembersAsync(missingId, EntryId.New(), [MemberId.New()]);
     }
 
     [Fact]
@@ -206,15 +212,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task AddDeclaredMemberAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        AddDeclaredMemberAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.AddDeclaredMemberAsync(
+        Task<StructureViewDto> act() => executor.AddDeclaredMemberAsync(
             missingId,
             EntryId.New(),
             "Dupont",
@@ -231,7 +238,10 @@ public sealed class UseCaseExecutorRest7PresentationTests
         _ = await executor.AddDeclaredMembersAsync(
             competition.Id,
             entry.Id,
-            [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player), new DeclaredMemberSpec("Coach", DeclaredMemberRole.Staff)]);
+            [
+                new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player),
+                new DeclaredMemberSpec("Coach", DeclaredMemberRole.Staff)
+            ]);
 
         competition.GetEntry(entry.Id).DeclaredMembers.Should().HaveCount(2);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -244,15 +254,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task AddDeclaredMembersAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        AddDeclaredMembersAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.AddDeclaredMembersAsync(
+        Task<StructureViewDto> act() => executor.AddDeclaredMembersAsync(
             missingId,
             EntryId.New(),
             [new DeclaredMemberSpec("Dupont", DeclaredMemberRole.Player)]);
@@ -278,15 +289,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task RemoveDeclaredMemberAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        RemoveDeclaredMemberAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.RemoveDeclaredMemberAsync(missingId, EntryId.New(), MemberId.New());
+        Task<StructureViewDto> act() => executor.RemoveDeclaredMemberAsync(missingId, EntryId.New(), MemberId.New());
     }
 
     [Fact]
@@ -309,15 +321,17 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task RenameDeclaredMemberAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        RenameDeclaredMemberAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.RenameDeclaredMemberAsync(missingId, EntryId.New(), MemberId.New(), "Martin");
+        Task<StructureViewDto> act() =>
+            executor.RenameDeclaredMemberAsync(missingId, EntryId.New(), MemberId.New(), "Martin");
     }
 
     [Fact]
@@ -325,7 +339,7 @@ public sealed class UseCaseExecutorRest7PresentationTests
     {
         var competition = CreateCompetition.Execute("Regulation", _clock);
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("L"), _clock, []).Stage;
-        var (executor, unitOfWork, _, _) = CreateConfiguredExecutor(competition, [stage], competitionId: null);
+        var (executor, unitOfWork, _, _) = CreateConfiguredExecutor(competition, [stage], null);
 
         _ = await executor.ReplaceRegulationAsync(competition.Id, regulation => regulation);
 
@@ -339,15 +353,16 @@ public sealed class UseCaseExecutorRest7PresentationTests
     }
 
     [Fact]
-    public async Task ReplaceRegulationAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
+    public async Task
+        ReplaceRegulationAsync_when_missing_throws_after_entering_exclusive_write_without_structure_viewAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, _) = CreateConfiguredExecutor(null, null, missingId);
 
-        await AssertMissingCompetitionAsync((Func<Task<Application.Reads.StructureViewDto>>)act, missingId, unitOfWork, matches);
+        await AssertMissingCompetitionAsync((Func<Task<StructureViewDto>>)act, missingId, unitOfWork, matches);
         return;
 
-        Task<Application.Reads.StructureViewDto> act() => executor.ReplaceRegulationAsync(missingId, regulation => regulation);
+        Task<StructureViewDto> act() => executor.ReplaceRegulationAsync(missingId, regulation => regulation);
     }
 
     [Fact]
@@ -372,7 +387,7 @@ public sealed class UseCaseExecutorRest7PresentationTests
     public async Task BackfillResolutionProvenanceAsync_when_missing_throws_after_entering_exclusive_writeAsync()
     {
         var missingId = CompetitionId.New();
-        var (executor, unitOfWork, matches, stages) = CreateConfiguredExecutor(competition: null, extraStages: null, competitionId: missingId);
+        var (executor, unitOfWork, matches, stages) = CreateConfiguredExecutor(null, null, missingId);
 
         var act = () => executor.BackfillResolutionProvenanceAsync(missingId);
 
@@ -448,9 +463,9 @@ public sealed class UseCaseExecutorRest7PresentationTests
         Mock<IUnitOfWork> UnitOfWork,
         Mock<IMatchRepository> Matches,
         Mock<IStageRepository> Stages) CreateConfiguredExecutor(
-        Competition? competition,
-        IReadOnlyList<Stage>? extraStages,
-        CompetitionId? competitionId)
+            Competition? competition,
+            IReadOnlyList<Stage>? extraStages,
+            CompetitionId? competitionId)
     {
         var resolvedId = competition?.Id ?? competitionId ?? CompetitionId.New();
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
@@ -479,8 +494,8 @@ public sealed class UseCaseExecutorRest7PresentationTests
                     It.IsAny<IReadOnlyList<StageId>>(),
                     It.IsAny<CancellationToken>()))
                 .ReturnsAsync(loadedStages);
-            IReadOnlyDictionary<StageId, IReadOnlyList<Domain.Matches.Match>> emptyMatches =
-                new Dictionary<StageId, IReadOnlyList<Domain.Matches.Match>>();
+            IReadOnlyDictionary<StageId, IReadOnlyList<Match>> emptyMatches =
+                new Dictionary<StageId, IReadOnlyList<Match>>();
             matches
                 .Setup(repository => repository.ListByStageIdsForUpdateAsync(
                     It.IsAny<IReadOnlyList<StageId>>(),
@@ -509,7 +524,7 @@ public sealed class UseCaseExecutorRest7PresentationTests
 
     private (UseCaseExecutor Executor, Mock<IUnitOfWork> UnitOfWork) CreateExecutor(Competition competition)
     {
-        var created = CreateConfiguredExecutor(competition, extraStages: null, competitionId: null);
+        var created = CreateConfiguredExecutor(competition, null, null);
         return (created.Executor, created.UnitOfWork);
     }
 }

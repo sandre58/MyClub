@@ -156,7 +156,7 @@ public sealed class ManualGroupPlacementTests
         var matchday = stage.Matchdays.Count == 0 ? stage.AddMatchday(1, _clock) : stage.Matchdays[0];
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(competition.Id, stage.Id, ids[0], ids[1], _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
 
         var intoBusyGroup = () => AssignEntryToGroup.Execute(
@@ -258,7 +258,7 @@ public sealed class ManualGroupPlacementTests
             : producing.Matchdays[0];
         var producingFixture = producing.AddFixture(producingDay.Id, _clock);
         var produced = Match.Create(producingCompetition.Id, producing.Id, producingIds[0], producingIds[1], _clock);
-        producing.AttachMatch(producingFixture.Id, produced.Id, legIndex: 1, _clock);
+        producing.AttachMatch(producingFixture.Id, produced.Id, 1, _clock);
         producing.Prepare(_clock);
         var readyWithMatches = StructureViewAssembler.Assemble(producingCompetition, [producing]).Stages.Single();
         readyWithMatches.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToGroup);
@@ -274,7 +274,8 @@ public sealed class ManualGroupPlacementTests
         running.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntriesToGroup);
 
         var championship = CreateCompetition.Execute("Champ", _clock);
-        var champStage = ConfigureStructure.Execute(championship, null, StructureIntent.Championship(), _clock, []).Stage;
+        var champStage = ConfigureStructure.Execute(championship, null, StructureIntent.Championship(), _clock, [])
+            .Stage;
         var champ = StructureViewAssembler.Assemble(championship, [champStage]).Stages.Single();
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionAssignEntryToGroup);
         champ.Actions.Should().NotContain(StructureViewAssembler.ActionClearEntryFromGroup);

@@ -51,7 +51,7 @@ public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixtu
 
                 cancelResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
                 ((int)generateResponse.StatusCode).Should().BeInRange(400, 499);
-                (await CompetitionOrderedWriterConcurrencySupport.ReadCodeAsync(generateResponse))
+                (await HostProblemDetails.ReadCodeAsync(generateResponse))
                     .Should()
                     .Be(ApplicationErrorCodes.DrawGenerationFailure);
 

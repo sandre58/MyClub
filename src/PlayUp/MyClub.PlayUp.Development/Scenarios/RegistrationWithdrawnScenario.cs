@@ -43,12 +43,12 @@ public sealed class RegistrationWithdrawnScenario : IScenario
         var seed = await CompetitionSeed.CreateReadyAsync(
                 context,
                 CompetitionName,
-                teamCount: 8,
+                8,
                 StructureIntent.Championship("Championnat"),
                 cancellationToken)
             .ConfigureAwait(false);
         await seed.StartAsync(cancellationToken).ConfigureAwait(false);
         await seed.PlayPercentAsync(50, cancellationToken).ConfigureAwait(false);
-        await seed.WithdrawEntryAsync(registrationIndex: 0, cancellationToken).ConfigureAwait(false);
+        await seed.WithdrawEntryAsync(0, cancellationToken).ConfigureAwait(false);
     }
 }

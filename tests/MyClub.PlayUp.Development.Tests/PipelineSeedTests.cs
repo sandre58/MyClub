@@ -43,11 +43,7 @@ public sealed class PipelineSeedTests
     /// <returns>The ids, ordinal order.</returns>
     public static TheoryData<string> SeedIds()
     {
-        var data = new TheoryData<string>();
-        foreach (var id in Seeds().Keys.Order(StringComparer.Ordinal))
-        {
-            data.Add(id);
-        }
+        TheoryData<string> data = [.. Seeds().Keys.Order(StringComparer.Ordinal)];
 
         return data;
     }
@@ -145,7 +141,6 @@ public sealed class PipelineSeedTests
         semiMatches.Count(match => match.Status == MatchStatus.Finished).Should().Be(1);
     }
 
-    /// <remarks>Same table as <c>SwissDevScenariosIntegrationTests</c> (Postgres), run on the in-memory store.</remarks>
     [Theory]
     [InlineData("swiss-draft-empty", CompetitionStatus.Draft, StageStatus.Draft, 8, 0, 0)]
     [InlineData("swiss-ready-odd-7", CompetitionStatus.Ready, StageStatus.Ready, 7, 0, 0)]
@@ -186,16 +181,16 @@ public sealed class PipelineSeedTests
         stage.Slots.Should().HaveCount(expectedSlots);
         stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(expectedFilledSlots);
         store.Matches.Should().HaveCount(expectedMatches);
-        if (scenarioId == "swiss-running-r1-complete")
+        switch (scenarioId)
         {
-            store.Matches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
-        }
-
-        if (scenarioId == "swiss-suspended")
-        {
-            stage.Matchdays.Should().HaveCount(2);
-            store.Matches.Should().Contain(match => match.Status == MatchStatus.Finished)
-                .And.Contain(match => match.Status == MatchStatus.Scheduled);
+            case "swiss-running-r1-complete":
+                store.Matches.Should().OnlyContain(match => match.Status == MatchStatus.Finished);
+                break;
+            case "swiss-suspended":
+                stage.Matchdays.Should().HaveCount(2);
+                store.Matches.Should().Contain(match => match.Status == MatchStatus.Finished)
+                    .And.Contain(match => match.Status == MatchStatus.Scheduled);
+                break;
         }
     }
 
@@ -581,51 +576,51 @@ public sealed class PipelineSeedTests
         store.Competitions.Select(c => c.Name.Value[..10]).Should().Equal(
             "RECETTE G1", "RECETTE G3", "RECETTE C1", "RECETTE C2", "RECETTE C3", "RECETTE R3");
 
-        var g1 = Single("RECETTE G1");
+        var g1 = single("RECETTE G1");
         g1.Stage.Status.Should().Be(StageStatus.Ready);
         g1.Competition.Status.Should().Be(CompetitionStatus.Draft);
         g1.Matches.Should().BeEmpty();
 
-        var g3 = Single("RECETTE G3");
+        var g3 = single("RECETTE G3");
         g3.Stage.Status.Should().Be(StageStatus.Ready);
         g3.Matches.Should().HaveCount(6);
 
-        var c1 = Single("RECETTE C1");
+        var c1 = single("RECETTE C1");
         c1.Stage.Status.Should().Be(StageStatus.Draft);
         c1.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(2);
         c1.Matches.Should().BeEmpty();
 
-        var c2 = Single("RECETTE C2");
+        var c2 = single("RECETTE C2");
         c2.Stage.Status.Should().Be(StageStatus.Ready);
         c2.Competition.Status.Should().Be(CompetitionStatus.Draft);
         c2.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        var c2Hub = Hub(c2);
+        var c2Hub = hub(c2);
         c2Hub.Materialize!.MaterializedCount.Should().Be(1);
         c2Hub.Materialize.DeterminedCount.Should().Be(2);
         c2Hub.Materialize.EligibleCount.Should().Be(3);
 
-        var c3 = Single("RECETTE C3");
+        var c3 = single("RECETTE C3");
         c3.Stage.Status.Should().Be(StageStatus.Ready);
         c3.Stage.Draws.Should().NotBeEmpty();
         c3.Matches.Should().HaveCount(4);
-        var c3Hub = Hub(c3);
+        var c3Hub = hub(c3);
         c3Hub.Materialize!.MaterializedCount.Should().Be(c3Hub.Materialize.DeterminedCount);
         c3Hub.Materialize.CommandEnabled.Should().BeFalse();
 
-        var r3 = Single("RECETTE R3");
+        var r3 = single("RECETTE R3");
         r3.Competition.Status.Should().Be(CompetitionStatus.Running);
         r3.Stage.Status.Should().Be(StageStatus.Running);
         r3.Matches.Should().HaveCount(6);
         return;
 
-        (Competition Competition, Stage Stage, Match[] Matches) Single(string prefix)
+        (Competition Competition, Stage Stage, Match[] Matches) single(string prefix)
         {
             var competition = store.Competitions.Single(c => c.Name.Value.StartsWith(prefix, StringComparison.Ordinal));
             var stage = store.AllStages.Single(s => s.Id == competition.StageIds.Single());
             return (competition, stage, [.. store.Matches.Where(match => match.StageId == stage.Id)]);
         }
 
-        static StructureStageHubSummaryDto Hub((Competition Competition, Stage Stage, Match[] Matches) seeded) =>
+        static StructureStageHubSummaryDto hub((Competition Competition, Stage Stage, Match[] Matches) seeded) =>
             StructureViewAssembler.Assemble(
                     seeded.Competition,
                     [seeded.Stage],
@@ -653,29 +648,29 @@ public sealed class PipelineSeedTests
 
         store.Competitions.Should().HaveCount(8).And.OnlyContain(c => c.Name.Value.Contains("CTRL-O3-MAT", StringComparison.Ordinal));
 
-        var s1 = Primary("S1");
+        var s1 = primary("S1");
         s1.Competition.Status.Should().Be(CompetitionStatus.Suspended);
         s1.Stage.Status.Should().Be(StageStatus.Suspended);
         s1.Matches.Should().HaveCount(6);
         s1.Matches.Count(match => match.Status == MatchStatus.Finished).Should().Be(3);
 
-        var s2 = Primary("S2");
+        var s2 = primary("S2");
         s2.Competition.Status.Should().Be(CompetitionStatus.Running);
         s2.Stage.Status.Should().Be(StageStatus.Suspended);
 
-        var s3 = Competition("S3");
+        var s3 = findCompetition("S3");
         s3.Status.Should().Be(CompetitionStatus.Running);
         var champ = store.AllStages.Single(stage => stage.Id == s3.StageIds[1]);
         champ.Status.Should().Be(StageStatus.Suspended);
         store.Matches.Count(match => match.StageId == champ.Id).Should().Be(6);
 
-        var s4 = Primary("S4");
+        var s4 = primary("S4");
         s4.Stage.Status.Should().Be(StageStatus.Suspended);
         s4.Matches.Should().HaveCount(4);
 
         foreach (var (key, composition, placed) in new[] { ("S5", 8, 0), ("S6", 8, 2), ("S7", 5, 0) })
         {
-            var cup = Primary(key);
+            var cup = primary(key);
             cup.Competition.Status.Should().Be(CompetitionStatus.Ready, key);
             cup.Stage.Status.Should().Be(StageStatus.Ready, key);
             cup.Stage.CompositionEntries.Should().HaveCount(composition, key);
@@ -683,21 +678,24 @@ public sealed class PipelineSeedTests
             cup.Matches.Should().BeEmpty(key);
         }
 
-        var s8 = Primary("S8");
+        var s8 = primary("S8");
         s8.Competition.Status.Should().Be(CompetitionStatus.Running);
         s8.Stage.Status.Should().Be(StageStatus.Suspended);
         s8.Stage.Slots.Count(slot => slot.EntryId is not null).Should().Be(8);
         s8.Matches.Should().HaveCount(4).And.OnlyContain(match => match.ParticipantsResolved);
         return;
 
-        Competition Competition(string key) =>
+        Competition findCompetition(string key) =>
             store.Competitions.Single(c => c.Name.Value.StartsWith($"CTRL-O3-MAT {key} ", StringComparison.Ordinal));
 
-        (Competition Competition, Stage Stage, Match[] Matches) Primary(string key)
+        (Competition Competition, Stage Stage, Match[] Matches) primary(string key)
         {
-            var competition = Competition(key);
-            var stage = store.AllStages.Single(s => s.Id == competition.StageIds[0]);
-            return (competition, stage, [.. store.Matches.Where(match => match.StageId == stage.Id)]);
+            var found = findCompetition(key);
+            var stage = store.AllStages.Single(s => s.Id == found.StageIds[0]);
+            return (
+                found,
+                stage,
+                [.. store.Matches.Where(match => match.StageId == stage.Id)]);
         }
     }
 
@@ -861,27 +859,29 @@ public sealed class PipelineSeedTests
             DeferredParticipantsRecetteNames.OneSide,
             DeferredParticipantsRecetteNames.BothSides,
             DeferredParticipantsRecetteNames.PoolStanding);
-        Match SemiOf(string name)
+
+        var planned = semiOf(DeferredParticipantsRecetteNames.Planned);
+        planned.HomeEntryId.Should().BeNull();
+        planned.AwayEntryId.Should().BeNull();
+        var oneSide = semiOf(DeferredParticipantsRecetteNames.OneSide);
+        oneSide.ParticipantsResolved.Should().BeFalse();
+        new[] { oneSide.HomeEntryId, oneSide.AwayEntryId }.Count(id => id is not null).Should().Be(1);
+        var both = semiOf(DeferredParticipantsRecetteNames.BothSides);
+        both.HomeEntryId.Should().NotBeNull();
+        both.AwayEntryId.Should().NotBeNull().And.NotBe(both.HomeEntryId);
+        var poolSemi = semiOf(DeferredParticipantsRecetteNames.PoolStanding);
+        poolSemi.ParticipantsResolved.Should().BeFalse();
+        poolSemi.Status.Should().Be(MatchStatus.Scheduled);
+        store.Matches.Count(m => m.Status == MatchStatus.Finished).Should().Be(4);
+        return;
+
+        Match semiOf(string name)
         {
             var (competition, _, semi) = TwoStages(store, store.Competitions.Single(c => c.Name.Value == name));
             competition.Status.Should().Be(CompetitionStatus.Running);
             semi.Name.Value.Should().Be("Demi-finale");
             return store.Matches.Should().ContainSingle(m => m.StageId == semi.Id).Subject;
         }
-
-        var planned = SemiOf(DeferredParticipantsRecetteNames.Planned);
-        planned.HomeEntryId.Should().BeNull();
-        planned.AwayEntryId.Should().BeNull();
-        var oneSide = SemiOf(DeferredParticipantsRecetteNames.OneSide);
-        oneSide.ParticipantsResolved.Should().BeFalse();
-        new[] { oneSide.HomeEntryId, oneSide.AwayEntryId }.Count(id => id is not null).Should().Be(1);
-        var both = SemiOf(DeferredParticipantsRecetteNames.BothSides);
-        both.HomeEntryId.Should().NotBeNull();
-        both.AwayEntryId.Should().NotBeNull().And.NotBe(both.HomeEntryId);
-        var poolSemi = SemiOf(DeferredParticipantsRecetteNames.PoolStanding);
-        poolSemi.ParticipantsResolved.Should().BeFalse();
-        poolSemi.Status.Should().Be(MatchStatus.Scheduled);
-        store.Matches.Count(m => m.Status == MatchStatus.Finished).Should().Be(4);
     }
 
     [Fact]
@@ -983,10 +983,6 @@ public sealed class PipelineSeedTests
         hub.PresentedIssueCodes.Should().NotContain(CompetitionFlowAnalyzer.PopulationShortfall);
     }
 
-    /// <remarks>
-    /// Materialization orders entries by id, so fixtures are only stable because the seed issues
-    /// entry ids through <see cref="Pipeline.DeterministicIdentityGenerator"/>.
-    /// </remarks>
     [Fact]
     public async Task Pipeline_seed_is_deterministic_on_ids_fixtures_and_resultsAsync()
     {
@@ -994,13 +990,14 @@ public sealed class PipelineSeedTests
         var (second, _) = await RunAsync(new ChampionshipScenario(), SeedProgress.Running);
 
         first.Competitions.Single().Id.Should().Be(second.Competitions.Single().Id);
-        EntryIds(first).Should().Equal(EntryIds(second));
-        Fixtures(first).Should().Equal(Fixtures(second));
+        entryIds(first).Should().Equal(entryIds(second));
+        fixtures(first).Should().Equal(fixtures(second));
+        return;
 
-        static IEnumerable<Guid> EntryIds(InMemoryPlayUpStore store) =>
+        static IEnumerable<Guid> entryIds(InMemoryPlayUpStore store) =>
             store.Competitions.Single().Entries.Select(entry => entry.Id.Value);
 
-        static IEnumerable<string> Fixtures(InMemoryPlayUpStore store)
+        static IEnumerable<string> fixtures(InMemoryPlayUpStore store)
         {
             var names = store.Competitions.Single().Entries.ToDictionary(entry => entry.Id, entry => entry.DisplayName);
             return store.Matches
@@ -1038,27 +1035,31 @@ public sealed class PipelineSeedTests
         var (insertionOrder, insertionUseCases) = await RunSeedAsync(id, reverseListOrder: false);
         var (reversedOrder, reversedUseCases) = await RunSeedAsync(id, reverseListOrder: true);
 
-        (await FingerprintAsync(reversedOrder, reversedUseCases)).Should().Equal(await FingerprintAsync(insertionOrder, insertionUseCases));
+        (await fingerprintAsync(reversedOrder, reversedUseCases)).Should().Equal(await fingerprintAsync(insertionOrder, insertionUseCases));
+        return;
 
-        static async Task<IReadOnlyList<string>> FingerprintAsync(InMemoryPlayUpStore store, UseCaseExecutor useCases)
+        static async Task<IReadOnlyList<string>> fingerprintAsync(InMemoryPlayUpStore store, UseCaseExecutor useCases)
         {
             var lines = new List<string>();
             foreach (var competition in store.Competitions.OrderBy(competition => competition.Name.Value, StringComparer.Ordinal))
             {
                 var names = competition.Entries.ToDictionary(entry => entry.Id, entry => entry.DisplayName);
-                string Name(EntryId? entryId) => entryId is { } value ? names.GetValueOrDefault(value, "?") : "-";
                 var view = await useCases.GetStructureViewAsync(competition.Id);
                 foreach (var stage in store.AllStages.Where(stage => stage.CompetitionId == competition.Id))
                 {
                     var prefix = $"{competition.Name.Value}/{stage.Name.Value}";
-                    lines.Add($"{prefix} {stage.Status} " + string.Join(",", stage.Slots.Select(slot => $"{slot.SlotKey}={Name(slot.EntryId)}")));
+                    lines.Add($"{prefix} {stage.Status} " + string.Join(",", stage.Slots.Select(slot => $"{slot.SlotKey}={name(slot.EntryId)}")));
                     lines.AddRange(store.Matches.Where(match => match.StageId == stage.Id)
-                        .Select(match => $"{prefix} {Name(match.HomeEntryId)}-{Name(match.AwayEntryId)}:{match.Status}:{match.Result}"));
+                        .Select(match => $"{prefix} {name(match.HomeEntryId)}-{name(match.AwayEntryId)}:{match.Status}:{match.Result}"));
                     lines.AddRange((view.Stages.Single(row => row.StageId == stage.Id.Value).ResolutionOccupants ?? [])
                         .Select(occupant =>
-                            $"{prefix} {occupant.Target}:{occupant.SlotKey}:{Name(new EntryId(occupant.EntryId))}:{occupant.State}"
+                            $"{prefix} {occupant.Target}:{occupant.SlotKey}:{name(new EntryId(occupant.EntryId))}:{occupant.State}"
                             + $":{occupant.StalenessCause}{occupant.IndeterminacyCause}:{occupant.Releasable}"));
                 }
+
+                continue;
+
+                string name(EntryId? entryId) => entryId is { } value ? names.GetValueOrDefault(value, "?") : "-";
             }
 
             return [.. lines.Order(StringComparer.Ordinal)];

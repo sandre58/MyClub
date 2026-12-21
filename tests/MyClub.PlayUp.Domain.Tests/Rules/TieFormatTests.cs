@@ -19,7 +19,7 @@ public sealed class TieFormatTests
         // Arrange & Act
         var format = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             extraTimeRule: new ExtraTimeRule(),
             penaltyShootoutRule: new PenaltyShootoutRule());
 
@@ -37,8 +37,8 @@ public sealed class TieFormatTests
         // Arrange & Act
         var format = new TieFormat(
             TieFormat.TwoLegs,
-            aggregateScoring: true,
-            awayGoalsRule: new AwayGoalsRule());
+            true,
+            new AwayGoalsRule());
 
         // Assert
         format.NumberOfLegs.Should().Be(2);
@@ -63,7 +63,7 @@ public sealed class TieFormatTests
     public void Constructor_rejects_invalid_leg_count(int legs)
     {
         // Arrange & Act
-        var act = () => new TieFormat(legs, aggregateScoring: false);
+        var act = () => new TieFormat(legs, false);
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.TieFormatInvalid);
@@ -73,7 +73,7 @@ public sealed class TieFormatTests
     public void Constructor_rejects_aggregate_scoring_on_single_leg()
     {
         // Arrange & Act
-        var act = () => new TieFormat(TieFormat.SingleLeg, aggregateScoring: true);
+        var act = () => new TieFormat(TieFormat.SingleLeg, true);
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.TieFormatInvalid);
@@ -82,7 +82,7 @@ public sealed class TieFormatTests
     [Fact]
     public void Constructor_rejects_two_legs_without_aggregate_scoring()
     {
-        var act = () => new TieFormat(TieFormat.TwoLegs, aggregateScoring: false);
+        var act = () => new TieFormat(TieFormat.TwoLegs, false);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.TieFormatInvalid);
     }
@@ -93,8 +93,8 @@ public sealed class TieFormatTests
         // Arrange & Act
         var act = () => new TieFormat(
             TieFormat.TwoLegs,
-            aggregateScoring: false,
-            awayGoalsRule: new AwayGoalsRule());
+            false,
+            new AwayGoalsRule());
 
         // Assert
         act.Should().Throw<DomainException>().Which.Code.Should().Be(RulesErrorCodes.TieFormatInvalid);
@@ -126,14 +126,14 @@ public sealed class TieFormatTests
     [Fact]
     public void OrDefaultOneLeg_preserves_explicit_format()
     {
-        var twoLegs = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var twoLegs = new TieFormat(TieFormat.TwoLegs, true);
         TieFormat.OrDefaultOneLeg(twoLegs).Should().BeSameAs(twoLegs);
     }
 
     [Fact]
     public void ResolveEffective_inherits_stage_default_then_default_one_leg()
     {
-        var stageDefault = new TieFormat(TieFormat.TwoLegs, aggregateScoring: true);
+        var stageDefault = new TieFormat(TieFormat.TwoLegs, true);
         TieFormat.ResolveEffective(null, stageDefault).Should().Be(stageDefault);
         TieFormat.ResolveEffective(null, null).Should().Be(TieFormat.DefaultOneLeg);
     }

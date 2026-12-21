@@ -9,7 +9,6 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
-using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -61,7 +60,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     [Fact]
     public void Generate_and_redo_draw_target_only_entry_round_on_four_two_one_tree()
     {
-        var (competition, stage) = CupTreeWithTeams(8);
+        var (_, stage) = CupTreeWithTeams(8);
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
@@ -73,7 +72,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             draw.Id,
             _clock,
             [stage],
-            slotTargets: stage.PlaceableSlotKeys);
+            stage.PlaceableSlotKeys);
         generated.IsResolved.Should().BeTrue();
         generated.Resolution!.SlotResults.Should().HaveCount(8);
         generated.Resolution.SlotResults.Select(placement => placement.SlotKey)
@@ -90,11 +89,11 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     [Fact]
     public void Flow_analyzer_ignores_unfed_T2_and_PF_for_slot_feed_missing_and_capacity()
     {
-        var (competition, stage) = CupTreeWithTeams(8);
+        var (_, stage) = CupTreeWithTeams(8);
         var feedDiagnostics = CompetitionFlowAnalyzer.AnalyzeExecution([stage]);
         feedDiagnostics.Should().NotContain(d => d.Code == CompetitionFlowAnalyzer.SlotFeedMissing);
 
-        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([stage], activeEntryCount: 8);
+        var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity([stage], 8);
         capacity.Should().NotContain(d => d.Code == CompetitionFlowAnalyzer.PopulationShortfall);
     }
 
@@ -103,11 +102,11 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     {
         var situation = TestCompetition.Create("Counters", _clock)
             .WithTeams(8)
-            .WithStructure(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: false));
+            .WithStructure(StructureIntent.CupTree(4, 3, false));
         var stage = situation.RequirePrimaryStage();
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(
-            situation.Competition.Entries.Select(entry => entry.Id).ToArray(),
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
@@ -123,7 +122,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     [Fact]
     public void Occupants_on_T2_and_PF_are_signaled_not_placeable_and_ignored_by_draw_compose()
     {
-        var (competition, stage) = CupTreeWithTeams(8, thirdPlace: true);
+        var (competition, stage) = CupTreeWithTeams(8, true);
         var entries = stage.CompositionEntries.Select(row => row.EntryId).ToArray();
         stage.ApplyResolvedEntry("T2-S1", entries[0], _clock);
         stage.ApplyResolvedEntry("PF-S1", entries[1], _clock);
@@ -155,11 +154,11 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     {
         var situation = TestCompetition.Create("4-2-1", _clock)
             .WithTeams(teamCount)
-            .WithStructure(StructureIntent.CupTree(4, 3, thirdPlaceEnabled: thirdPlace));
+            .WithStructure(StructureIntent.CupTree(4, 3, thirdPlace));
         var stage = situation.RequirePrimaryStage();
         ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(
-            situation.Competition.Entries.Select(entry => entry.Id).ToArray(),
+            [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         return (situation.Competition, stage);
     }

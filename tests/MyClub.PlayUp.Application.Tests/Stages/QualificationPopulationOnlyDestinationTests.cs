@@ -38,7 +38,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
 
         var applied = ApplyQualification.Execute(
             source,
-            overallStanding: null,
+            null,
             standings,
             [source, champ],
             _clock);
@@ -70,7 +70,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
 
         var applied = ApplyQualification.Execute(
             source,
-            overallStanding: null,
+            null,
             standings,
             [source, swiss],
             _clock);
@@ -92,13 +92,13 @@ public sealed class QualificationPopulationOnlyDestinationTests
             .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: r.Points))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                r.Points))
         ]);
 
     private (Stage Source, Group GroupA, Group GroupB, EntryId[] Tops, Dictionary<GroupId, Standing> Standings)
@@ -124,11 +124,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
             groupA,
             groupB,
             [eA1, eB1],
-            new Dictionary<GroupId, Standing>
-            {
-                [groupA.Id] = standingA,
-                [groupB.Id] = standingB
-            });
+            new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB });
     }
 
     private void ReplaceEachGroupTop1Population(
@@ -139,10 +135,10 @@ public sealed class QualificationPopulationOnlyDestinationTests
     {
         var intent = new QualificationIntent(
             IntentId.New(),
-            order: 1,
+            1,
             QualificationIntentSourceKind.EachGroup,
-            positionFrom: 1,
-            positionTo: 1,
+            1,
+            1,
             destinationStageId);
         source.ReplaceQualificationRules(
             QualificationRules.FromIntents([intent], [groupA, groupB]),

@@ -21,17 +21,8 @@ internal static class SlotCupRedoPath
     public static bool UsesPartialVoieP(Draw draw)
     {
         ArgumentNullException.ThrowIfNull(draw);
-        if (draw.Kind != DrawResolutionKind.Slot)
-        {
-            return false;
-        }
-
-        if (draw.InputsIntent == DrawInputsIntent.Partial)
-        {
-            return true;
-        }
-
-        return draw.Inputs is not { FixedSlots.Count: > 0 };
+        return draw.Kind == DrawResolutionKind.Slot
+            && (draw.InputsIntent == DrawInputsIntent.Partial || draw.Inputs is not { FixedSlots.Count: > 0 });
     }
 
     /// <summary>
@@ -41,8 +32,8 @@ internal static class SlotCupRedoPath
     {
         ArgumentNullException.ThrowIfNull(draw);
         return draw.Kind == DrawResolutionKind.Slot
-            && draw.InputsIntent != DrawInputsIntent.Partial
-            && draw.Inputs is { FixedSlots.Count: > 0 };
+               && draw.InputsIntent != DrawInputsIntent.Partial
+               && draw.Inputs is { FixedSlots.Count: > 0 };
     }
 
     /// <summary>

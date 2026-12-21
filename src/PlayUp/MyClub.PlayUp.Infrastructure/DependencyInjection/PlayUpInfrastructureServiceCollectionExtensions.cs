@@ -27,7 +27,8 @@ public static class PlayUpInfrastructureServiceCollectionExtensions
     public const int DefaultNpgsqlCommandTimeoutSeconds = 30;
 
     /// <summary>
-    /// Adds the Play'Up DbContext (PostgreSQL), ordered-collection interceptors, repositories, unit of work, and system clock.
+    /// Adds the Play'Up DbContext (PostgreSQL), ordered-collection interceptors, repositories, unit of work, and system
+    /// clock.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="connectionString">The PostgreSQL connection string.</param>

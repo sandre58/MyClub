@@ -16,14 +16,6 @@ namespace MyClub.PlayUp.Infrastructure.Persistence.Converters;
 public sealed class StageRegulationJsonConverter : ValueConverter<StageRegulation, string>
 {
     /// <summary>
-    /// Gets the comparer that uses Domain equality and <see cref="StageRegulation.Copy"/> for snapshots.
-    /// </summary>
-    public static ValueComparer<StageRegulation> Comparer { get; } = new(
-        static (left, right) => left == right,
-        static regulation => regulation.GetHashCode(),
-        static regulation => regulation.Copy());
-
-    /// <summary>
     /// Initializes a new instance of the <see cref="StageRegulationJsonConverter"/> class.
     /// </summary>
     public StageRegulationJsonConverter()
@@ -32,4 +24,12 @@ public sealed class StageRegulationJsonConverter : ValueConverter<StageRegulatio
             static json => StageRegulationJson.Deserialize(json))
     {
     }
+
+    /// <summary>
+    /// Gets the comparer that uses Domain equality and <see cref="StageRegulation.Copy"/> for snapshots.
+    /// </summary>
+    public static ValueComparer<StageRegulation> Comparer { get; } = new(
+        static (left, right) => left == right,
+        static regulation => regulation.GetHashCode(),
+        static regulation => regulation.Copy());
 }

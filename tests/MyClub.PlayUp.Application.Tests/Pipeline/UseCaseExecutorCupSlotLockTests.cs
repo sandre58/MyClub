@@ -34,7 +34,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var harness = new Harness(competition, stage);
         harness.ArmExclusive();
 
-        await harness.Executor.AssignEntryToSlotAsync(stage.Id, "S1", entryId, expectedEntryId: null);
+        await harness.Executor.AssignEntryToSlotAsync(stage.Id, "S1", entryId, null);
 
         harness.EnteredLock.Should().BeTrue();
         stage.FindSlot("S1")!.EntryId.Should().Be(entryId);
@@ -102,7 +102,8 @@ public sealed class UseCaseExecutorCupSlotLockTests
                 It.IsAny<CancellationToken>()),
             Times.Once);
         harness.UnitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
-        harness.Matches.Verify(repository => repository.Add(It.IsAny<DomainMatch>()), Times.Exactly(result.CreatedMatches.Count));
+        harness.Matches.Verify(repository => repository.Add(It.IsAny<DomainMatch>()),
+            Times.Exactly(result.CreatedMatches.Count));
     }
 
     [Fact]
@@ -121,8 +122,8 @@ public sealed class UseCaseExecutorCupSlotLockTests
 
         var result = await harness.Executor.MaterializeCupFromOccupiedSlotsAsync(
             stage.Id,
-            pairKeys: null,
-            planEntireRound: true);
+            null,
+            true);
 
         harness.EnteredLock.Should().BeTrue();
         result.CreatedMatches.Should().NotBeEmpty();
@@ -245,7 +246,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var materialize = async () => await groupsHarness.Executor.MaterializeMatchesAsync(groups.Id);
         var dematerialize = async () => await groupsHarness.Executor.DematerializePhaseAsync(groups.Id);
         var cupMaterialize = async () =>
-            await cupHarness.Executor.MaterializeCupFromOccupiedSlotsAsync(cup.Id, null, planEntireRound: true);
+            await cupHarness.Executor.MaterializeCupFromOccupiedSlotsAsync(cup.Id, null, true);
 
         (await materialize.Should().ThrowAsync<ApplicationFailureException>()).Which.Code
             .Should().NotBe(ApplicationErrorCodes.CompetitionClosed);

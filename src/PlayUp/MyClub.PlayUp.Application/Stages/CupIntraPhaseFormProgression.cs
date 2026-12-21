@@ -6,7 +6,6 @@
 
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Progression;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -73,7 +72,7 @@ internal static class CupIntraPhaseFormProgression
                 new ProgressionInstruction(
                     sourceStage.Id,
                     target.EntryId,
-                    slotKey: target.SlotKey));
+                    target.SlotKey));
         }
 
         return instructions;
@@ -87,16 +86,24 @@ internal static class CupIntraPhaseFormProgression
         var targets = new List<FeedTarget>();
         foreach (var pair in sourceStage.BracketPairs)
         {
-            TryCollectFeedTarget(sourceStage, pair, normalizedSourcePairKey, outcome, pair.SlotAKey, pair.SlotAFeed, targets);
-            TryCollectFeedTarget(sourceStage, pair, normalizedSourcePairKey, outcome, pair.SlotBKey, pair.SlotBFeed, targets);
+            TryCollectFeedTarget(
+                normalizedSourcePairKey,
+                outcome,
+                pair.SlotAKey,
+                pair.SlotAFeed,
+                targets);
+            TryCollectFeedTarget(
+                normalizedSourcePairKey,
+                outcome,
+                pair.SlotBKey,
+                pair.SlotBFeed,
+                targets);
         }
 
         return targets;
     }
 
     private static void TryCollectFeedTarget(
-        Stage sourceStage,
-        BracketPair pair,
         string normalizedSourcePairKey,
         FixtureOutcome outcome,
         string slotKey,

@@ -9,7 +9,6 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
@@ -284,7 +283,8 @@ public static class CascadeReplace
             return;
         }
 
-        var replay = members.FirstOrDefault(member => member.ReplayEntryId is not null && member.ReplayFingerprint is not null);
+        var replay = members.FirstOrDefault(member =>
+            member.ReplayEntryId is not null && member.ReplayFingerprint is not null);
         if (replay?.ReplayEntryId is not { } replayId || replay.ReplayFingerprint is not { } fingerprint)
         {
             if (node.IsOrigin)
@@ -442,17 +442,11 @@ public static class CascadeReplace
         && (target.Target != StructureResolutionOccupantTarget.Group
             || assessment.GroupId == target.GroupId);
 
-    private static bool ShareCupFormSourcePair(ResolutionNode left, ResolutionNode right)
-    {
-        if (!CupFormFeedPath.TryParse(left.SourcePathId, out var leftPath)
-            || !CupFormFeedPath.TryParse(right.SourcePathId, out var rightPath))
-        {
-            return false;
-        }
-
-        return leftPath.SourceStageId == rightPath.SourceStageId
-            && string.Equals(leftPath.SourcePairKey, rightPath.SourcePairKey, StringComparison.Ordinal);
-    }
+    private static bool ShareCupFormSourcePair(ResolutionNode left, ResolutionNode right) =>
+        CupFormFeedPath.TryParse(left.SourcePathId, out var leftPath)
+        && CupFormFeedPath.TryParse(right.SourcePathId, out var rightPath)
+            && leftPath.SourceStageId == rightPath.SourceStageId
+              && string.Equals(leftPath.SourcePairKey, rightPath.SourcePairKey, StringComparison.Ordinal);
 
     private static Dictionary<ResolutionNode, List<ResolutionNode>> Edges(
         IReadOnlyList<Stage> stages,
@@ -528,13 +522,13 @@ public static class CascadeReplace
         }
 
         isEdge = string.Equals(
-                upstreamPath.DestinationSlotKey,
-                confrontation.SlotAKey,
-                StringComparison.Ordinal)
-            || string.Equals(
-                upstreamPath.DestinationSlotKey,
-                confrontation.SlotBKey,
-                StringComparison.Ordinal);
+                     upstreamPath.DestinationSlotKey,
+                     confrontation.SlotAKey,
+                     StringComparison.Ordinal)
+                 || string.Equals(
+                     upstreamPath.DestinationSlotKey,
+                     confrontation.SlotBKey,
+                     StringComparison.Ordinal);
         return true;
     }
 
@@ -665,7 +659,10 @@ public static class CascadeReplace
         public Guid EntryId => Members[0].EntryId;
 
         public HashSet<Guid> DependsOnStageIds { get; } =
-            [.. members.Where(member => member.DependsOnStageId is not null).Select(member => member.DependsOnStageId!.Value)];
+        [
+            .. members.Where(member => member.DependsOnStageId is not null)
+                .Select(member => member.DependsOnStageId!.Value)
+        ];
 
         public HashSet<Guid> DependsOnEntryIds { get; } =
             [.. members.SelectMany(member => member.DependsOnEntryIds)];

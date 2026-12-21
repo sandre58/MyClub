@@ -20,7 +20,7 @@ namespace MyClub.PlayUp.Application.Matches;
 public static class FinishMatch
 {
     /// <summary>
-    /// Finishes <paramref name="match"/> with <paramref name="result"/>.
+    /// Finishes <paramref name="match" /> with <paramref name="result" />.
     /// </summary>
     /// <param name="match">Match aggregate.</param>
     /// <param name="result">Domain match result.</param>

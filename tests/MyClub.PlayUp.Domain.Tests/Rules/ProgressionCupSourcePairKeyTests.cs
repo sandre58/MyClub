@@ -28,7 +28,7 @@ public sealed class ProgressionCupSourcePairKeyTests
         var peer = StageId.New();
         var intent = new ProgressionIntent(
             IntentId.New(),
-            order: 1,
+            1,
             stage.Rounds[0].Id,
             ProgressionOutcome.Winner,
             peer);
@@ -64,7 +64,7 @@ public sealed class ProgressionCupSourcePairKeyTests
             new StageName("Cup"),
             SampleRegulations.Standard(),
             _clock);
-        stage.AddRound("Tour principal", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("Tour principal", new TieFormat(TieFormat.SingleLeg, false), _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.AddSlot("S3");

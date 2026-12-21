@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Reads;
 internal static class StructureDematerializeAssembler
 {
     /// <summary>
-    /// Builds the dematerialize facet, or <see langword="null"/> when not exposed for this stage.
+    /// Builds the dematerialize facet, or <see langword="null" /> when not exposed for this stage.
     /// </summary>
     public static StructureDematerializeDto? Assemble(
         Competition competition,
@@ -30,6 +30,8 @@ internal static class StructureDematerializeAssembler
 
         var gates = matchSummaries.Select(DematerializationMatchGate.FromSummary).ToArray();
         var capability = DematerializationCapability.Evaluate(competition, stage, gates);
-        return !capability.IsExposed || capability.Scope is null ? null : new StructureDematerializeDto(capability.Enabled, capability.DisabledReason, capability.Scope);
+        return !capability.IsExposed || capability.Scope is null
+            ? null
+            : new StructureDematerializeDto(capability.Enabled, capability.DisabledReason, capability.Scope);
     }
 }

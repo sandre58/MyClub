@@ -14,10 +14,10 @@ namespace MyClub.PlayUp.Host.Endpoints;
 internal static class RulesReplaceBodyGuard
 {
     /// <summary>
-    /// Accepts either <paramref name="clear"/> with no items, or a non-empty list without <paramref name="clear"/>.
+    /// Accepts either <paramref name="clear" /> with no items, or a non-empty list without <paramref name="clear" />.
     /// </summary>
     /// <param name="clear">Whether the body asks to clear rules.</param>
-    /// <param name="count">Item count of the list, or <see langword="null"/> when the list is absent.</param>
+    /// <param name="count">Item count of the list, or <see langword="null" /> when the list is absent.</param>
     internal static void EnsureListOrClear(bool clear, int? count)
     {
         var hasNonEmptyList = count is > 0;

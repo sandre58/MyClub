@@ -39,8 +39,8 @@ public interface IMediaStorage
     /// <param name="storageKey">Internal storage key.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>
-    /// <see langword="true"/> when a file was deleted;
-    /// <see langword="false"/> when the key was already missing.
+    /// <see langword="true" /> when a file was deleted;
+    /// <see langword="false" /> when the key was already missing.
     /// </returns>
     Task<bool> DeleteAsync(string storageKey, CancellationToken cancellationToken = default);
 }

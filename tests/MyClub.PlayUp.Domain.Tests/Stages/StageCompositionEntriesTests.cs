@@ -189,7 +189,7 @@ public sealed class StageCompositionEntriesTests
         stage.AssignEntryToGroup(group.Id, leaving);
         var fixture = stage.AddFixture(matchday.Id, _clock);
         var match = Match.Create(_competitionId, stage.Id, staying, leaving, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         var snapshots = new[] { new MatchParticipantSnapshot(match.Id, staying, leaving) };
 
         var act = () => stage.ReplaceAffectationAuthoring([staying], _clock, snapshots);

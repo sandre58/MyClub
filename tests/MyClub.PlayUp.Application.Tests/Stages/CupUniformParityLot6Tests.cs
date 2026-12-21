@@ -13,7 +13,6 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -33,7 +32,7 @@ public sealed class CupUniformParityLot6Tests
     [InlineData("multi-tree")]
     public void Creatable_round_and_gauge_remain_available_before_entry_materialization(string form)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 8);
+        var (competition, stage) = CreateCupForm(form, 8);
         SeedEntrySlots(competition, stage, 8);
         stage.Prepare(_clock);
 
@@ -51,7 +50,7 @@ public sealed class CupUniformParityLot6Tests
         var gauges = new[] { "legacy", "mono-tree", "multi-tree" }
             .Select(form =>
             {
-                var (competition, stage) = CreateCupForm(form, teamCount: 8);
+                var (competition, stage) = CreateCupForm(form, 8);
                 SeedEntrySlots(competition, stage, 8);
                 stage.Prepare(_clock);
                 var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
@@ -72,7 +71,7 @@ public sealed class CupUniformParityLot6Tests
     [InlineData("multi-tree")]
     public void Partial_entry_placement_before_start_shares_start_disabled_reason(string form)
     {
-        var (competition, stage) = CreateCupForm(form, teamCount: 4);
+        var (competition, stage) = CreateCupForm(form, 4);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
         var pairs = CupEntryRoundStartRules.ResolveEntryRoundPairs(stage);
@@ -92,7 +91,8 @@ public sealed class CupUniformParityLot6Tests
     /// <summary>
     /// Entry slots are filled and entry-round materialization is complete, but one pair no longer has
     /// two distinct occupants. Domain placement APIs refuse assigning one <see cref="EntryId"/> to both
-    /// slots; reflection simulates the corrupt occupancy so <see cref="StageStartReadinessGuard.IsInitialRoundPlayable"/> is reached.
+    /// slots; reflection simulates the corrupt occupancy so <see cref="StageStartReadinessGuard.IsInitialRoundPlayable"/>
+    /// is reached.
     /// </summary>
     [Theory]
     [InlineData("legacy")]
@@ -160,7 +160,7 @@ public sealed class CupUniformParityLot6Tests
 
         var collapsePair = pairs[1];
         var collapsedEntryId = stage.FindSlot(collapsePair.SlotAKey)!.EntryId
-                                ?? throw new InvalidOperationException("Expected slot A to be filled.");
+                               ?? throw new InvalidOperationException("Expected slot A to be filled.");
         var collapsedSlotB = stage.FindSlot(collapsePair.SlotBKey)!;
         typeof(Slot).GetMethod(
                 "SetEntry",
@@ -176,7 +176,7 @@ public sealed class CupUniformParityLot6Tests
         {
             "legacy" => CreateLegacyCup(teamCount),
             "mono-tree" => CreateMonoTreeCup(teamCount),
-            _ => CreateMultiTreeCup(teamCount),
+            _ => CreateMultiTreeCup(teamCount)
         };
 
     private (Competition Competition, Stage Stage) CreateLegacyCup(int teamCount)
@@ -198,7 +198,7 @@ public sealed class CupUniformParityLot6Tests
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(teamCount / 2, roundCount: 1, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(teamCount / 2, 1, false),
             _clock,
             []).Stage;
         return (competition, stage);
@@ -215,7 +215,7 @@ public sealed class CupUniformParityLot6Tests
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, roundCount: 3, thirdPlaceEnabled: true),
+            StructureIntent.CupTree(4, 3, true),
             _clock,
             []).Stage;
         return (competition, stage);

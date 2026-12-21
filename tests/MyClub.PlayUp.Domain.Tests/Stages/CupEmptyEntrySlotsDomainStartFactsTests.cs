@@ -6,7 +6,6 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Tests.Common;
 using Xunit;
@@ -28,7 +27,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     private static IEnumerable<string> EntryRoundSlotKeys(Stage stage)
     {
         var pairs = stage.CupShape is not null
-            ? stage.BracketPairs.Where(pair => pair.RoundNumber == 1 && !pair.IsThirdPlace)
+            ? stage.BracketPairs.Where(pair => pair is { RoundNumber: 1, IsThirdPlace: false })
             : stage.BracketPairs;
         foreach (var pair in pairs)
         {
@@ -40,7 +39,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     [Fact]
     public void Domain_Start_mono_round_cup_without_slotted_fixtures_rejects_all_empty_entry_slots()
     {
-        var stage = CreateMonoRoundCupWithoutSlottedFixtures(bracketSize: 8);
+        var stage = CreateMonoRoundCupWithoutSlottedFixtures(8);
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
 
         stage.Prepare(_clock);
@@ -53,7 +52,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     [Fact]
     public void Domain_Start_mono_round_cup_rejects_when_only_one_entry_pair_is_filled()
     {
-        var stage = CreateMonoRoundCupWithoutSlottedFixtures(bracketSize: 8);
+        var stage = CreateMonoRoundCupWithoutSlottedFixtures(8);
         var pair = stage.BracketPairs[0];
         var entryA = EntryId.New();
         var entryB = EntryId.New();
@@ -71,7 +70,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     [Fact]
     public void Domain_Start_cup_tree_without_slotted_fixtures_rejects_all_empty_entry_slots()
     {
-        var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 1);
+        var stage = CreateCupTree(4, 1);
         stage.HasCupShape.Should().BeTrue();
         HasSlottedFixtures(stage).Should().BeFalse();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
@@ -86,7 +85,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     [Fact]
     public void Domain_Start_cup_tree_multi_round_without_slotted_fixtures_rejects_all_empty_entry_slots()
     {
-        var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 2);
+        var stage = CreateCupTree(4, 2);
         stage.CupShape!.RoundCount.Should().Be(2);
         HasSlottedFixtures(stage).Should().BeFalse();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
@@ -101,7 +100,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     [Fact]
     public void Domain_Start_cup_tree_with_slotted_entry_fixtures_rejects_all_empty_entry_slots()
     {
-        var stage = CreateCupTree(firstRoundConfrontations: 4, roundCount: 1);
+        var stage = CreateCupTree(4, 1);
         AddEntryRoundSlottedFixtures(stage);
         HasSlottedFixtures(stage).Should().BeTrue();
         EntryRoundSlotKeys(stage).Should().OnlyContain(key => stage.FindSlot(key)!.EntryId == null);
@@ -130,7 +129,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     private Stage CreateCupTree(int firstRoundConfrontations, int roundCount)
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Arbre"), SampleRegulations.Standard(), _clock);
-        var shape = CupShape.Create(firstRoundConfrontations, roundCount, thirdPlaceEnabled: false);
+        var shape = CupShape.Create(firstRoundConfrontations, roundCount, false);
         stage.MaterializeCupTree(shape, _clock, [stage]);
         return stage;
     }
@@ -138,7 +137,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     private void AddEntryRoundSlottedFixtures(Stage stage)
     {
         var entryRound = stage.Rounds.Single(round => round.CupTreeRoundNumber == 1);
-        foreach (var pair in stage.BracketPairs.Where(item => item.RoundNumber == 1 && !item.IsThirdPlace))
+        foreach (var pair in stage.BracketPairs.Where(item => item is { RoundNumber: 1, IsThirdPlace: false }))
         {
             _ = stage.AddFixture(entryRound.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         }

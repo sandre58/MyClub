@@ -151,27 +151,35 @@ public static class ReplaceStageQualificationRules
         var hasSlot = !string.IsNullOrWhiteSpace(slotKey);
         var hasGroup = destinationGroupId is not null;
         var modes = (destinationForm ? 1 : 0) + (hasSlot ? 1 : 0) + (hasGroup ? 1 : 0);
-        return modes > 1 ? throw new ApplicationFailureException("Qualification path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? QualificationDestination.ForForm(stageId) : hasGroup ? QualificationDestination.ForGroup(stageId, new GroupId(destinationGroupId!.Value)) : hasSlot ? QualificationDestination.ForSlot(stageId, slotKey!) : QualificationDestination.ForPopulation(stageId);
+        return modes > 1 ? throw new ApplicationFailureException( "Qualification path destination must be exactly one of: population, form, slot, or group.", ApplicationErrorCodes.InvalidStructureIntent) : destinationForm ? QualificationDestination.ForForm(stageId) : hasGroup ? QualificationDestination.ForGroup(stageId, new GroupId(destinationGroupId!.Value)) : hasSlot ? QualificationDestination.ForSlot(stageId, slotKey!) : QualificationDestination.ForPopulation(stageId);
     }
 
-    private static QualificationIntent ToDomainIntent(QualificationIntentSpec spec) =>
-        !Enum.IsDefined(spec.SourceKind)
-            ? throw new ApplicationFailureException(
+    private static QualificationIntent ToDomainIntent(QualificationIntentSpec spec)
+    {
+        if (!Enum.IsDefined(spec.SourceKind))
+        {
+            throw new ApplicationFailureException(
                 $"Unknown qualification intent source kind '{spec.SourceKind}'.",
-                ApplicationErrorCodes.InvalidStructureIntent)
-            : new QualificationIntent(
-                new IntentId(spec.IntentId),
-                spec.Order,
-                spec.SourceKind,
-                spec.PositionFrom,
-                spec.PositionTo,
-                new StageId(spec.DestinationStageId),
-                spec.GroupId is { } g ? new GroupId(g) : null,
-                spec.AcrossGroupsPosition,
-                spec.MinimumPoints is { } pts ? QualificationCondition.PointsAtLeast(pts) : null,
-                spec.DestinationSlotKeys is { Count: > 0 } ? spec.DestinationSlotKeys : null,
-                spec.DestinationGroupIds is { Count: > 0 } ? spec.DestinationGroupIds.Select(id => new GroupId(id)).ToArray() : null,
-                spec.DestinationForm);
+                ApplicationErrorCodes.InvalidStructureIntent);
+        }
+
+        var destinationGroupIds = spec.DestinationGroupIds is { Count: > 0 }
+            ? spec.DestinationGroupIds.Select(id => new GroupId(id)).ToArray()
+            : null;
+        return new QualificationIntent(
+            new IntentId(spec.IntentId),
+            spec.Order,
+            spec.SourceKind,
+            spec.PositionFrom,
+            spec.PositionTo,
+            new StageId(spec.DestinationStageId),
+            spec.GroupId is { } g ? new GroupId(g) : null,
+            spec.AcrossGroupsPosition,
+            spec.MinimumPoints is { } pts ? QualificationCondition.PointsAtLeast(pts) : null,
+            spec.DestinationSlotKeys is { Count: > 0 } ? spec.DestinationSlotKeys : null,
+            destinationGroupIds,
+            spec.DestinationForm);
+    }
 }
 
 /// <summary>

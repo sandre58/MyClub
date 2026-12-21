@@ -24,8 +24,8 @@ public sealed class TwoLegAggregateStillLevelTests
     private static TieFormat TwoLeg(bool awayGoals = false) =>
         new(
             TieFormat.TwoLegs,
-            aggregateScoring: true,
-            awayGoalsRule: awayGoals ? new AwayGoalsRule() : null);
+            true,
+            awayGoals ? new AwayGoalsRule() : null);
 
     [Fact]
     public void AfterPlayScores_aggregate_leader_is_not_still_level()
@@ -46,8 +46,8 @@ public sealed class TwoLegAggregateStillLevelTests
             Leg(1, _entryA, _entryB, new Score(1, 0)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
 
-        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(awayGoals: false), _entryA, _entryB, legs).Should().BeTrue();
-        TwoLegAggregateStillLevel.Evaluate(TwoLeg(awayGoals: false), _entryA, _entryB, legs)
+        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(), _entryA, _entryB, legs).Should().BeTrue();
+        TwoLegAggregateStillLevel.Evaluate(TwoLeg(), _entryA, _entryB, legs)
             .Should().Be(TwoLegAggregatePlayDecision.StillLevel);
     }
 
@@ -58,8 +58,8 @@ public sealed class TwoLegAggregateStillLevelTests
             Leg(1, _entryA, _entryB, new Score(2, 1)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
 
-        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(awayGoals: true), _entryA, _entryB, legs).Should().BeFalse();
-        TwoLegAggregateStillLevel.Evaluate(TwoLeg(awayGoals: true), _entryA, _entryB, legs)
+        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(true), _entryA, _entryB, legs).Should().BeFalse();
+        TwoLegAggregateStillLevel.Evaluate(TwoLeg(true), _entryA, _entryB, legs)
             .Should().Be(TwoLegAggregatePlayDecision.EntryBWins);
     }
 
@@ -70,13 +70,13 @@ public sealed class TwoLegAggregateStillLevelTests
             Leg(1, _entryA, _entryB, new Score(2, 1)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
 
-        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(awayGoals: false), _entryA, _entryB, legs).Should().BeTrue();
+        TwoLegAggregateStillLevel.AfterPlayScores(TwoLeg(), _entryA, _entryB, legs).Should().BeTrue();
     }
 
     [Fact]
     public void Parity_still_level_mirror_scores_match_resolver_undecided()
     {
-        var tieFormat = TwoLeg(awayGoals: false);
+        var tieFormat = TwoLeg();
         var legs = Legs(
             Leg(1, _entryA, _entryB, new Score(1, 0)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
@@ -92,7 +92,7 @@ public sealed class TwoLegAggregateStillLevelTests
     [Fact]
     public void Parity_entry_a_wins_when_aggregate_not_level()
     {
-        var tieFormat = TwoLeg(awayGoals: false);
+        var tieFormat = TwoLeg();
         var legs = Legs(
             Leg(1, _entryA, _entryB, new Score(2, 0)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
@@ -107,7 +107,7 @@ public sealed class TwoLegAggregateStillLevelTests
     [Fact]
     public void Parity_entry_b_wins_when_away_goals_break_tied_aggregate()
     {
-        var tieFormat = TwoLeg(awayGoals: true);
+        var tieFormat = TwoLeg(true);
         var legs = Legs(
             Leg(1, _entryA, _entryB, new Score(2, 1)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
@@ -122,7 +122,7 @@ public sealed class TwoLegAggregateStillLevelTests
     [Fact]
     public void Parity_entry_b_wins_on_mirror_scores_when_aggregate_favors_b()
     {
-        var tieFormat = TwoLeg(awayGoals: true);
+        var tieFormat = TwoLeg(true);
         var legs = Legs(
             Leg(1, _entryA, _entryB, new Score(0, 1)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
@@ -137,7 +137,7 @@ public sealed class TwoLegAggregateStillLevelTests
     [Fact]
     public void Parity_still_level_when_unequal_leg_scores_leave_aggregate_tied_without_away_goals()
     {
-        var tieFormat = TwoLeg(awayGoals: false);
+        var tieFormat = TwoLeg();
         var legs = Legs(
             Leg(1, _entryA, _entryB, new Score(2, 1)),
             Leg(2, _entryB, _entryA, new Score(1, 0)));
@@ -155,7 +155,7 @@ public sealed class TwoLegAggregateStillLevelTests
         EntryId home,
         EntryId away,
         Score score) =>
-        new(index, MatchId.New(), home, away, MatchStatus.Finished, score, extraTimePlayed: false);
+        new(index, MatchId.New(), home, away, MatchStatus.Finished, score, false);
 
     private static FixtureLegSnapshot[] Legs(params FixtureLegSnapshot[] legs) => legs;
 }

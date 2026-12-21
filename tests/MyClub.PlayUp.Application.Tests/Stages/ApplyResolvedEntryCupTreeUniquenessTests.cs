@@ -8,7 +8,6 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
@@ -25,7 +24,7 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
         var stage = ConfigureStructure.Execute(
             competition,
             null,
-            StructureIntent.CupTree(4, 2, thirdPlaceEnabled: false),
+            StructureIntent.CupTree(4, 2, false),
             _clock,
             []).Stage;
         var entries = Enumerable.Range(0, 4)

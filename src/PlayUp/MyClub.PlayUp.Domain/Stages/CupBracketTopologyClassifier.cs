@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 public static class CupBracketTopologyClassifier
 {
     /// <summary>
-    /// Classifies <paramref name="stage"/> for canonical mono-round Cup bracket maintenance.
+    /// Classifies <paramref name="stage" /> for canonical mono-round Cup bracket maintenance.
     /// </summary>
     public static CupBracketTopologyKind Classify(Stage stage)
     {
@@ -51,13 +51,7 @@ public static class CupBracketTopologyClassifier
         ArgumentNullException.ThrowIfNull(stage);
         if (stage.IsSwiss)
         {
-            if (Classify(stage) is not (CupBracketTopologyKind.CanonicalComplete
-                or CupBracketTopologyKind.CanonicalIncomplete))
-            {
-                return [];
-            }
-
-            return BuildSwissPairs(stage.SwissSettings!.TeamCount!.Value);
+            return Classify(stage) is not (CupBracketTopologyKind.CanonicalComplete or CupBracketTopologyKind.CanonicalIncomplete) ? [] : (IReadOnlyList<BracketPair>)BuildSwissPairs(stage.SwissSettings!.TeamCount!.Value);
         }
 
         if (Classify(stage) is not (
@@ -156,14 +150,11 @@ public static class CupBracketTopologyClassifier
         }
 
         var expected = BuildSwissPairs(teamCount.Value);
-        if (!ExistingPairsAlignWithExpected(stage, expected))
-        {
-            return CupBracketTopologyKind.ExplicitTopology;
-        }
-
-        return stage.BracketPairs.Count == expected.Length
-            ? CupBracketTopologyKind.CanonicalComplete
-            : CupBracketTopologyKind.CanonicalIncomplete;
+        return !ExistingPairsAlignWithExpected(stage, expected)
+            ? CupBracketTopologyKind.ExplicitTopology
+            : stage.BracketPairs.Count == expected.Length
+                ? CupBracketTopologyKind.CanonicalComplete
+                : CupBracketTopologyKind.CanonicalIncomplete;
     }
 
     private static BracketPair[] BuildSwissPairs(int teamCount)

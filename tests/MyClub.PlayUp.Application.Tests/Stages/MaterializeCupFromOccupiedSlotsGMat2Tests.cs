@@ -28,8 +28,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
     public void Execute_refuses_targeted_FINAL_when_placement_unreachable_R_Mat_M2_plus()
     {
         var (competition, stage) = CreateFedCupFinal(
-            [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1)],
-            bracketIntact: false);
+            [new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1)],
+            false);
         stage.Prepare(_clock);
         var fixtureCountBefore = stage.Rounds.Sum(r => r.Fixtures.Count);
 
@@ -54,7 +54,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)
+                new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
@@ -83,7 +83,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath("P1", ProgressionOutcome.Winner, rank: 1)
+                new PlacementAwardPath("P1", ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         stage.ReplaceBracketPairs([new BracketPair("P2", "SF2-A", "SF2-B")]);
@@ -108,10 +108,10 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
     {
         var (competition, stage) = CreateFedCupFinal(
             [
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, rank: 1),
-                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, rank: 2)
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Winner, 1),
+                new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
             ],
-            bracketIntact: true);
+            true);
         PrepareStage.Execute(stage, [stage], _clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
@@ -137,7 +137,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var downstream = Stage.Create(competition.Id, new StageName("SemiFinal"), SampleRegulations.Standard(), _clock);
         downstream.AddRound("SF", _clock);
         downstream.AddSlot("SF1-A");
-        var round = stage.AddRound("QF", tieFormat: null, _clock);
+        var round = stage.AddRound("QF", null, _clock);
         stage.AddFixture(round.Id, _clock);
         stage.AddSlot("KO-A");
         stage.AddSlot("KO-B");
@@ -179,12 +179,12 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Finale"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
         var tie = new TieFormat(
             TieFormat.SingleLeg,
-            aggregateScoring: false,
+            false,
             penaltyShootoutRule: new PenaltyShootoutRule());
         var round = stage.AddRound("F", tie, _clock);
         stage.AddFixture(round.Id, _clock);
@@ -208,7 +208,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
     private Stage CreateSemiStage(CompetitionId competitionId)
     {
         var stage = Stage.Create(competitionId, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        stage.AddRound("Semi-Finals", tieFormat: null, _clock);
+        stage.AddRound("Semi-Finals", null, _clock);
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
         stage.AddSlot("SF2-A");

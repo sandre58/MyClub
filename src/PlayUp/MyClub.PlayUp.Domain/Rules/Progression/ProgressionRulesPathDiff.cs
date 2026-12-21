@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Domain.Rules;
 public static class ProgressionRulesPathDiff
 {
     /// <summary>
-    /// Compares progression path sets. <paramref name="afterRules"/> null means clear (all before paths removed).
+    /// Compares progression path sets. <paramref name="afterRules" /> null means clear (all before paths removed).
     /// </summary>
     public static ProgressionRulesPathDiffResult Compare(
         ProgressionRules? beforeRules,

@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -119,7 +118,6 @@ public static class GenerateNextRound
                     existingRound,
                     participants,
                     existingMatches,
-                    nextRound,
                     previewFingerprint,
                     expected,
                     pairingPreview))
@@ -136,18 +134,11 @@ public static class GenerateNextRound
         }
         else if (existingRound is not null)
         {
-            if (TryReturnAlreadyCompleteRoundWithoutFingerprint(
-                    stage,
-                    existingRound,
-                    participants,
-                    existingMatches))
-            {
-                return BuildAlreadyCompleteResult(stage, existingRound, participants.Count, existingMatches);
-            }
-
-            throw new ApplicationFailureException(
-                "Swiss round already generated; reload the preview before retrying.",
-                ApplicationErrorCodes.SwissRoundAlreadyGenerated);
+            return TryReturnAlreadyCompleteRoundWithoutFingerprint(stage, existingRound, participants, existingMatches)
+                ? BuildAlreadyCompleteResult(stage, existingRound, participants.Count, existingMatches)
+                : throw new ApplicationFailureException(
+                    "Swiss round already generated; reload the preview before retrying.",
+                    ApplicationErrorCodes.SwissRoundAlreadyGenerated);
         }
 
         if (nextRound > 1)
@@ -178,7 +169,7 @@ public static class GenerateNextRound
                 pair.HomeEntryId,
                 pair.AwayEntryId,
                 clock);
-            stage.AttachSwissRoundMatch(fixture.Id, match.Id, legIndex: 1, clock);
+            stage.AttachSwissRoundMatch(fixture.Id, match.Id, 1, clock);
             created.Add(match);
         }
 
@@ -187,7 +178,7 @@ public static class GenerateNextRound
             stage.RecordSwissBye(matchday.Number, bye);
         }
 
-        return new GenerateNextRoundResult(matchday.Number, created, pairingPreview.ByeEntryId, AlreadyComplete: false);
+        return new GenerateNextRoundResult(matchday.Number, created, pairingPreview.ByeEntryId, false);
     }
 
     private static void EnsureSwissOperationAllowed(Competition competition, Stage stage, int nextRound)
@@ -205,19 +196,12 @@ public static class GenerateNextRound
         Matchday? existingRound,
         IReadOnlyList<EntryId> participants,
         IReadOnlyList<Match> existingMatches,
-        int nextRound,
         string previewFingerprint,
         string expectedFingerprint,
-        SwissPairingResult pairingPreview)
-    {
-        if (existingRound is null || pairingPreview.IsNoSolution)
-        {
-            return false;
-        }
-
-        return string.Equals(previewFingerprint, expectedFingerprint, StringComparison.Ordinal)
-               && IsRoundComplete(stage, existingRound, participants.Count, existingMatches);
-    }
+        SwissPairingResult pairingPreview) =>
+        existingRound is not null && !pairingPreview.IsNoSolution
+            && string.Equals(previewFingerprint, expectedFingerprint, StringComparison.Ordinal)
+              && IsRoundComplete(stage, existingRound, participants.Count, existingMatches);
 
     private static bool TryReturnAlreadyCompleteRoundWithoutFingerprint(
         Stage stage,
@@ -239,10 +223,10 @@ public static class GenerateNextRound
                 ApplicationErrorCodes.SwissRoundGenerationFailure);
         }
 
-        EntryId? byeEntryId = stage.SwissByeHistory.FirstOrDefault(bye => bye.RoundIndex == matchday.Number) is { } bye
+        EntryId? byeEntryId = stage.SwissByeHistory.FirstOrDefault(swissBye => swissBye.RoundIndex == matchday.Number) is { } bye
             ? bye.EntryId
             : null;
-        return new GenerateNextRoundResult(matchday.Number, [], byeEntryId, AlreadyComplete: true);
+        return new GenerateNextRoundResult(matchday.Number, [], byeEntryId, true);
     }
 
     private static bool IsRoundComplete(
@@ -274,9 +258,9 @@ public static class GenerateNextRound
         }
 
         var matchday = stage.Matchdays.FirstOrDefault(candidate => candidate.Number == previousRound)
-            ?? throw new ApplicationFailureException(
-                $"Swiss previous round {previousRound} is missing.",
-                ApplicationErrorCodes.SwissRoundGenerationFailure);
+                       ?? throw new ApplicationFailureException(
+                           $"Swiss previous round {previousRound} is missing.",
+                           ApplicationErrorCodes.SwissRoundGenerationFailure);
 
         var attached = IndexAttachedMatches(stage, existingMatches);
         foreach (var fixture in matchday.Fixtures)

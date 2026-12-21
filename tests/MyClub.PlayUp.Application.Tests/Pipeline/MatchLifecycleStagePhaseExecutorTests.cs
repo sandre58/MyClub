@@ -184,8 +184,6 @@ public sealed class MatchLifecycleStagePhaseExecutorTests
             case StageStatus.Completed:
                 stage.Complete(_clock);
                 break;
-            default:
-                break;
         }
     }
 

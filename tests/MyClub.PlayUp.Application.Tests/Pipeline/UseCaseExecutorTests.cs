@@ -327,7 +327,7 @@ public sealed class UseCaseExecutorTests
             "R1",
             new TieFormat(
                 TieFormat.SingleLeg,
-                aggregateScoring: false,
+                false,
                 penaltyShootoutRule: new PenaltyShootoutRule()),
             _clock);
         quarter.AddSlot("QF1-A");
@@ -349,7 +349,7 @@ public sealed class UseCaseExecutorTests
         quarter.PublishDraw(draw.Id, _clock);
 
         var semi = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        semi.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        semi.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         semi.AddSlot("SF1-A");
 
         competition.AddStage(quarter.Id, _clock);
@@ -374,7 +374,8 @@ public sealed class UseCaseExecutorTests
             .ReturnsAsync(quarter);
         stages
             .Setup(repository => repository.GetByIdsForUpdateAsync(
-                It.Is<IReadOnlyList<StageId>>(ids => ids.Count == 2 && ids.Contains(quarter.Id) && ids.Contains(semi.Id)),
+                It.Is<IReadOnlyList<StageId>>(ids =>
+                    ids.Count == 2 && ids.Contains(quarter.Id) && ids.Contains(semi.Id)),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([quarter, semi]);
         competitions
@@ -394,7 +395,8 @@ public sealed class UseCaseExecutorTests
             Times.Once);
         stages.Verify(
             repository => repository.GetByIdsForUpdateAsync(
-                It.Is<IReadOnlyList<StageId>>(ids => ids.Count == 2 && ids.Contains(quarter.Id) && ids.Contains(semi.Id)),
+                It.Is<IReadOnlyList<StageId>>(ids =>
+                    ids.Count == 2 && ids.Contains(quarter.Id) && ids.Contains(semi.Id)),
                 It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -436,12 +438,10 @@ public sealed class UseCaseExecutorTests
             .Setup(repository => repository.ListByStageIdsForUpdateAsync(
                 It.Is<IReadOnlyList<StageId>>(ids => ids.Count == 1 && ids[0].Equals(scenario.Destination.Id)),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>>
-            {
-                [scenario.Destination.Id] = []
-            });
+            .ReturnsAsync(new Dictionary<StageId, IReadOnlyList<DomainMatch>> { [scenario.Destination.Id] = [] });
         matchRepo
-            .Setup(repository => repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
+            .Setup(repository =>
+                repository.ListByStageForUpdateAsync(scenario.Source.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync([scenario.Match]);
         unitOfWork
             .Setup(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()))
@@ -1070,7 +1070,7 @@ public sealed class UseCaseExecutorTests
     [Fact]
     public async Task GenerateNextRoundAsync_loads_generates_and_saves_onceAsync()
     {
-        var (competition, stage, roundOne) = CreateRunningSwiss(participantCount: 4, roundCount: 3);
+        var (competition, stage, roundOne) = CreateRunningSwiss(4, 3);
         foreach (var match in roundOne)
         {
             match.Start(_clock);
@@ -1089,7 +1089,7 @@ public sealed class UseCaseExecutorTests
         SetupCompetitionLookup(competitions, competition);
         matchRepo
             .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(roundOne.ToList());
+            .ReturnsAsync([.. roundOne]);
         matchRepo
             .Setup(repository => repository.Add(It.IsAny<DomainMatch>()))
             .Callback<DomainMatch>(_ => { });
@@ -1182,7 +1182,7 @@ public sealed class UseCaseExecutorTests
         stage.AddMatchday(1, _clock);
         var fixture = stage.AddFixture(stage.Matchdays[0].Id, _clock);
         var match = DomainMatch.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         competition.AddStage(stage.Id, _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -1262,7 +1262,10 @@ public sealed class UseCaseExecutorTests
                 It.IsAny<CancellationToken>()))
             .Returns((CompetitionId _, Func<CancellationToken, Task> write, CancellationToken token) => write(token));
 
-    private static void SetupCompetitionId(Mock<IStageRepository> stages, StageId stageId, CompetitionId? competitionId) =>
+    private static void SetupCompetitionId(
+        Mock<IStageRepository> stages,
+        StageId stageId,
+        CompetitionId? competitionId) =>
         stages
             .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(stageId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competitionId);
@@ -1310,7 +1313,16 @@ public sealed class UseCaseExecutorTests
         Mock<IMatchRepository> matches,
         Mock<ICompetitionRepository> competitions,
         Mock<IUnitOfWork> unitOfWork) =>
-        new(stages.Object, matches.Object, competitions.Object, unitOfWork.Object, _clock, AlwaysExistingMedia.Instance, VersionSevenIdentityGenerator.Instance, new SystemRandomSource(), NullLogger<UseCaseExecutor>.Instance);
+        new(
+            stages.Object,
+            matches.Object,
+            competitions.Object,
+            unitOfWork.Object,
+            _clock,
+            AlwaysExistingMedia.Instance,
+            VersionSevenIdentityGenerator.Instance,
+            new SystemRandomSource(),
+            NullLogger<UseCaseExecutor>.Instance);
 
     private Competition CreateOpenCompetition() => CreateCompetitionAt(CompetitionStatus.Draft);
 
@@ -1434,12 +1446,12 @@ public sealed class UseCaseExecutorTests
     {
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var source = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
-        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        source.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         source.AddSlot("QF1-A");
         source.AddSlot("QF1-B");
 
         var destination = Stage.Create(competition.Id, new StageName("SF"), SampleRegulations.Standard(), _clock);
-        destination.AddRound("R1", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        destination.AddRound("R1", new TieFormat(TieFormat.SingleLeg, false), _clock);
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
 
@@ -1451,7 +1463,7 @@ public sealed class UseCaseExecutorTests
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF1-A", "QF1-B", "P1");
         var match = DomainMatch.Create(competition.Id, source.Id, home, away, _clock);
-        source.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        source.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         match.Finish(new DomainMatchResult(ResultType.Played, new DomainScore(2, 0)), _clock);
 

@@ -5,9 +5,7 @@
 // -----------------------------------------------------------------------
 
 using System.Net;
-using System.Text.Json;
 using FluentAssertions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
@@ -48,7 +46,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
             new RecordGoalRequest(seed.ScorerMemberId.Value, Side.Home));
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CompetitionLockTimeout);
+        (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CompetitionLockTimeout);
         response.Headers.RetryAfter.Should().BeNull();
         (await CountRecordedGoalsAsync(factory, seed.MatchId)).Should().Be(0);
     }
@@ -76,13 +74,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
                 []));
 
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CompetitionLockTimeout);
-    }
-
-    private static async Task<string?> ReadCodeAsync(HttpResponseMessage response)
-    {
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
-        return problem is null || !problem.Extensions.TryGetValue("code", out var raw) || raw is null ? null : raw switch { string text => text, JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(), _ => raw.ToString() };
+        (await HostProblemDetails.ReadCodeAsync(response)).Should().Be(ApplicationErrorCodes.CompetitionLockTimeout);
     }
 
     private static Uri RecordedGoalsUri(MatchId matchId) =>

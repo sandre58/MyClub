@@ -35,10 +35,10 @@ public readonly record struct LogoMediaId
     public Guid Value { get; }
 
     /// <summary>
-    /// Creates a logo media reference, or <see langword="null"/> when the input is null.
+    /// Creates a logo media reference, or <see langword="null" /> when the input is null.
     /// </summary>
     /// <param name="value">Optional Guid from the wire or persistence.</param>
-    /// <returns>The typed id, or <see langword="null"/>.</returns>
+    /// <returns>The typed id, or <see langword="null" />.</returns>
     public static LogoMediaId? Create(Guid? value) =>
         value is null ? null : new LogoMediaId(value.Value);
 

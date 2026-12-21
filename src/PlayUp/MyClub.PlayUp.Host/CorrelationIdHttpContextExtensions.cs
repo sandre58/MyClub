@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Host;
 internal static class CorrelationIdHttpContextExtensions
 {
     /// <summary>
-    /// Gets the correlation id for <paramref name="httpContext"/> (middleware value or a fresh id).
+    /// Gets the correlation id for <paramref name="httpContext" /> (middleware value or a fresh id).
     /// </summary>
     /// <param name="httpContext">Current HTTP context.</param>
     /// <returns>The correlation id string.</returns>

@@ -1268,6 +1268,14 @@ The upfront check runs with the full competition stage list (same as the stage r
 | Draw | Applied (Published and consumed) Slot or Group draw. Not applied (Hidden on the read projection) → `Application.DrawRedoRequiresApplied` (409) |
 | Stage | Draft or Ready. Running, Suspended, and Completed → `Stage.StructureLocked` (409) |
 
+### `POST /stages/{stageId}/schedule/generate` → `ScheduleProposalDto`
+
+Proposes placements without saving them. **Clients should treat `outcome` as the canonical result** (`Success`, `NoSolution`, `InvalidRequest`, `SearchLimitReached`); it is serialized as a JSON string enum. The legacy `isSuccess` / `isNoSolution` / `isInvalidRequest` flags remain for existing callers; all three are `false` on `SearchLimitReached`. `assignments` is filled only on `Success`.
+
+- `SearchLimitReached` → the search stopped at its step budget before finding or ruling out a schedule. Nothing is known about feasibility; narrow the targets, horizon or resources and retry.
+- Inputs above `ScheduleGenerationLimits` → **400** `Application.ScheduleGenerationLimitExceeded`, with `reasons`: granularity below 5 minutes, match duration outside 1–1440 minutes, horizon over 366 days, or more than 2,000,000 candidate placements (targets × resources × start slots).
+- A client that disconnects cancels the search; ASP.NET Core records **499**.
+
 ## Error contract (`ProblemDetails`)
 
 | HTTP | When |
@@ -1328,7 +1336,7 @@ ProblemDetails extensions:
 
 ### Other Application codes (400 by default)
 
-Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
+Including (non-exhaustive; see `ApplicationErrorCodes`): `DanglingFeedTarget`, `StageNotInCompetition`, `SlotFeedsInvalid`, `FixtureInvalid`, `TieFormatRequired`, qualification standing codes, `DrawApplyFailure`, `DrawKindNotSupported`, `DrawGenerationFailure`, `DrawReleaseFailure`, `ScheduleGenerationFailure`, `ScheduleGenerationLimitExceeded`, `ScheduleApplyFailure`, `EntryCapacityExceeded`, `InvalidStructureIntent`, `CupBracketNotPowerOfTwo`, `StructureNotMutable`, `MaterializationFailure`, `SwissRoundGenerationFailure`, `InvalidCompletionMode`.
 
 Overview from-slots readiness is projected only when an opportunity exists (occupied uncovered slots). It does **not** leave a standing regulation blocker `InsufficientOccupiedSlots` when slots are still empty during early Cup construction.
 

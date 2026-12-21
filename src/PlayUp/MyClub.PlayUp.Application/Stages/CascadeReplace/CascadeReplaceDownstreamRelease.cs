@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Domain.Common;
@@ -21,7 +20,7 @@ namespace MyClub.PlayUp.Application.Stages.CascadeReplace;
 internal static class CascadeReplaceDownstreamRelease
 {
     /// <summary>
-    /// Clears unconfirmed progression slots on <paramref name="stageIds"/> when freshness is indeterminate.
+    /// Clears unconfirmed progression slots on <paramref name="stageIds" /> when freshness is indeterminate.
     /// Detaches scheduled bracket sides the same way as a manual release.
     /// </summary>
     internal static void ReleaseIndeterminateSlots(
@@ -63,7 +62,7 @@ internal static class CascadeReplaceDownstreamRelease
 
             var stage = stages.First(candidate => candidate.Id.Value == assessment.StageId);
             if (!IsIntraPhaseTreePath(assessment.SourcePathId, stage.Id.Value)
-                && !TryReadInterPhaseProgression(assessment.SourcePathId, out _))
+                && !TryReadInterPhaseProgression(assessment.SourcePathId))
             {
                 continue;
             }
@@ -81,16 +80,15 @@ internal static class CascadeReplaceDownstreamRelease
         CupFormFeedPath.TryParse(sourcePathId, out var parsed)
         && parsed.SourceStageId == stageId;
 
-    private static bool TryReadInterPhaseProgression(string sourcePathId, out Guid sourceStageId)
+    private static bool TryReadInterPhaseProgression(string sourcePathId)
     {
-        sourceStageId = Guid.Empty;
         if (sourcePathId.Length < 3 || sourcePathId[0] != 'P' || sourcePathId[1] != '|')
         {
             return false;
         }
 
         var separator = sourcePathId.IndexOf('|', 2, StringComparison.Ordinal);
-        return separator >= 0 && Guid.TryParseExact(sourcePathId[2..separator], "N", out sourceStageId);
+        return separator >= 0 && Guid.TryParseExact(sourcePathId[2..separator], "N", out _);
     }
 
     private static bool TryEnsureReleasableOrCascadeCupTreeIndeterminate(

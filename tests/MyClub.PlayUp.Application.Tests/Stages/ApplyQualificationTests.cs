@@ -171,7 +171,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA },
             [groups, terminal],
             _clock);
@@ -205,7 +205,7 @@ public sealed class ApplyQualificationTests
 
         var act = () => ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA },
             [groups, terminal],
             _clock);
@@ -251,12 +251,8 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
-            new Dictionary<GroupId, Standing>
-            {
-                [groupA.Id] = standingA,
-                [groupB.Id] = standingB
-            },
+            null,
+            new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
             [groups, terminal],
             _clock);
 
@@ -327,7 +323,7 @@ public sealed class ApplyQualificationTests
 
         var results = ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing>
             {
                 [groupA.Id] = standingA,
@@ -375,7 +371,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA },
             [groups, terminal],
             _clock);
@@ -407,7 +403,7 @@ public sealed class ApplyQualificationTests
 
         var act = () => ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing>(),
             [groups, terminal],
             _clock);
@@ -436,7 +432,7 @@ public sealed class ApplyQualificationTests
 
         var act = () => ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [unknownGroupId] = standing },
             [groups, terminal],
             _clock);
@@ -458,7 +454,7 @@ public sealed class ApplyQualificationTests
 
         var act = () => ApplyQualification.Execute(
             league,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing>(),
             [league, terminal],
             _clock);
@@ -479,7 +475,11 @@ public sealed class ApplyQualificationTests
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
         var all = CalculateStanding.Execute([a, b], [match], stage.Regulation.StandingRules.OrThrow());
-        var home = CalculateStanding.Execute([a, b], [match], stage.Regulation.StandingRules.OrThrow(), MatchFilter.Home);
+        var home = CalculateStanding.Execute(
+            [a, b],
+            [match],
+            stage.Regulation.StandingRules.OrThrow(),
+            MatchFilter.Home);
 
         all.Find(a)!.Played.Should().Be(1);
         all.Find(b)!.Played.Should().Be(1);
@@ -568,7 +568,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void CDM_like_8_thirds_positions_1_to_4()
     {
-        var scenario = BuildGroupsScenario(groupCount: 8, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(8, 4, true);
         var slotKeys = Enumerable.Range(1, 4).Select(i => $"R16-{i}").ToArray();
         var terminal = CreateSlotStage(scenario.CompetitionId, "R16", slotKeys);
         scenario.GroupsStage.ReplaceQualificationRules(
@@ -577,7 +577,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -607,7 +607,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Euro_like_6_thirds_positions_1_to_4()
     {
-        var scenario = BuildGroupsScenario(groupCount: 6, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(6, 4, true);
         var slotKeys = Enumerable.Range(1, 4).Select(i => $"R16-{i}").ToArray();
         var terminal = CreateSlotStage(scenario.CompetitionId, "R16", slotKeys);
         scenario.GroupsStage.ReplaceQualificationRules(
@@ -616,7 +616,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -640,7 +640,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Eight_thirds_positions_1_to_2()
     {
-        var scenario = BuildGroupsScenario(groupCount: 8, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(8, 4, true);
         var slotKeys = new[] { "Best1", "Best2" };
         var terminal = CreateSlotStage(scenario.CompetitionId, "KO", slotKeys);
         scenario.GroupsStage.ReplaceQualificationRules(
@@ -649,7 +649,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -670,7 +670,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Anti_overall_top4_differs_from_across_groups_thirds()
     {
-        var scenario = BuildGroupsScenario(groupCount: 4, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(4, 4, true);
         var allEntries = scenario.GroupStandings.Values
             .SelectMany(s => s.Rows.Select(r => r.EntryId))
             .Distinct()
@@ -712,7 +712,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Derived_standing_tie_falls_back_deterministically()
     {
-        var scenario = BuildGroupsScenario(groupCount: 3, teamsPerGroup: 4, strengthSpread: false);
+        var scenario = BuildGroupsScenario(3, 4, false);
         var derived = CrossGroupStandingAssembler.Build(
             scenario.GroupsStage.Groups,
             scenario.GroupStandings,
@@ -734,7 +734,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Derived_standing_h2h_absent_does_not_break()
     {
-        var scenario = BuildGroupsScenario(groupCount: 4, teamsPerGroup: 4, strengthSpread: false);
+        var scenario = BuildGroupsScenario(4, 4, false);
         var slotKeys = new[] { "T1", "T2" };
         var terminal = CreateSlotStage(scenario.CompetitionId, "KO", slotKeys);
         scenario.GroupsStage.ReplaceQualificationRules(
@@ -743,7 +743,7 @@ public sealed class ApplyQualificationTests
 
         var act = () => ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -793,7 +793,7 @@ public sealed class ApplyQualificationTests
         var derived = CrossGroupStandingAssembler.Build(
             groups.Groups,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
-            position: 1,
+            1,
             matches,
             groups.Regulation.StandingRules.OrThrow());
 
@@ -808,7 +808,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
             matches,
             [groups, terminal],
@@ -821,7 +821,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Coexistence_group_paths_and_across_groups()
     {
-        var scenario = BuildGroupsScenario(groupCount: 2, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(2, 4, true);
         var groupA = scenario.GroupsStage.Groups[0];
         var groupB = scenario.GroupsStage.Groups[1];
         var terminal = CreateSlotStage(scenario.CompetitionId, "KO", ["A1", "B1", "BestThird"]);
@@ -836,7 +836,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -849,15 +849,17 @@ public sealed class ApplyQualificationTests
             scenario.Matches,
             scenario.GroupsStage.Regulation.StandingRules.OrThrow());
 
-        terminal.CompositionEntries.Select(e => e.EntryId).Should().Contain(scenario.GroupStandings[groupA.Id].EntryAt(1)!.Value);
-        terminal.CompositionEntries.Select(e => e.EntryId).Should().Contain(scenario.GroupStandings[groupB.Id].EntryAt(1)!.Value);
+        terminal.CompositionEntries.Select(e => e.EntryId).Should()
+            .Contain(scenario.GroupStandings[groupA.Id].EntryAt(1)!.Value);
+        terminal.CompositionEntries.Select(e => e.EntryId).Should()
+            .Contain(scenario.GroupStandings[groupB.Id].EntryAt(1)!.Value);
         terminal.CompositionEntries.Select(e => e.EntryId).Should().Contain(derived.EntryAt(1)!.Value);
     }
 
     [Fact]
     public void AcrossGroups_requires_matches()
     {
-        var scenario = BuildGroupsScenario(groupCount: 2, teamsPerGroup: 4, strengthSpread: false);
+        var scenario = BuildGroupsScenario(2, 4, false);
         var terminal = CreateSlotStage(scenario.CompetitionId, "KO", ["T1"]);
         scenario.GroupsStage.ReplaceQualificationRules(
             new QualificationRules([AcrossGroupsPath(1, 3, 1, terminal.Id)]),
@@ -865,7 +867,7 @@ public sealed class ApplyQualificationTests
 
         var act = () => ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             [scenario.GroupsStage, terminal],
             _clock);
@@ -987,7 +989,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA },
             [groups, terminal],
             _clock);
@@ -998,7 +1000,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Conditional_position_on_across_groups_standing()
     {
-        var scenario = BuildGroupsScenario(groupCount: 3, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(3, 4, true);
         var terminal = CreateSlotStage(scenario.CompetitionId, "KO", ["BestThird"]);
         var derived = CrossGroupStandingAssembler.Build(
             scenario.GroupsStage.Groups,
@@ -1021,7 +1023,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -1044,7 +1046,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -1056,7 +1058,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void AcrossGroups_derived_then_Best_1_fills_population()
     {
-        var scenario = BuildGroupsScenario(groupCount: 3, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(3, 4, true);
         var terminal = CreateSlotStage(scenario.CompetitionId, "KO", ["BestThird"]);
         scenario.GroupsStage.ReplaceQualificationRules(
             new QualificationRules(
@@ -1071,7 +1073,7 @@ public sealed class ApplyQualificationTests
 
         ApplyQualification.Execute(
             scenario.GroupsStage,
-            overallStanding: null,
+            null,
             scenario.GroupStandings,
             scenario.Matches,
             [scenario.GroupsStage, terminal],
@@ -1090,7 +1092,7 @@ public sealed class ApplyQualificationTests
     [Fact]
     public void Anti_overall_Best_is_not_across_groups_thirds()
     {
-        var scenario = BuildGroupsScenario(groupCount: 4, teamsPerGroup: 4, strengthSpread: true);
+        var scenario = BuildGroupsScenario(4, 4, true);
         var allEntries = scenario.GroupStandings.Values
             .SelectMany(s => s.Rows.Select(r => r.EntryId))
             .Distinct()
@@ -1169,16 +1171,16 @@ public sealed class ApplyQualificationTests
     private static Standing ManualStanding(IReadOnlyList<(EntryId EntryId, int Position, int Points)> rows) =>
         new(
         [
-            ..rows.Select(r => new StandingRow(
+            .. rows.Select(r => new StandingRow(
                 r.EntryId,
                 r.Position,
-                played: 0,
-                wins: 0,
-                draws: 0,
-                losses: 0,
-                goalsFor: 0,
-                goalsAgainst: 0,
-                points: r.Points))
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                r.Points))
         ]);
 
     private static QualificationPath GroupPath(
@@ -1208,10 +1210,13 @@ public sealed class ApplyQualificationTests
         int acrossGroupsPosition,
         StageId stageId,
         IReadOnlyList<string> slotKeys) =>
-        [
-            ..slotKeys.Select((_, index) =>
-                AcrossGroupsPath(index + 1, acrossGroupsPosition, index + 1, stageId))
-        ];
+    [
+        .. slotKeys.Select((_, index) =>
+            AcrossGroupsPath(index + 1, acrossGroupsPosition, index + 1, stageId))
+    ];
+
+    private static EntryId[] CreateEntries(int count) =>
+        [.. Enumerable.Range(0, count).Select(_ => EntryId.New())];
 
     private GroupsScenario BuildGroupsScenario(int groupCount, int teamsPerGroup, bool strengthSpread)
     {
@@ -1229,22 +1234,13 @@ public sealed class ApplyQualificationTests
                 groupsStage.AssignEntryToGroup(group.Id, entry);
             }
 
-            matches.AddRange(BuildRoundRobin(groupsStage, entries, goalOffset: strengthSpread ? g : 0));
+            matches.AddRange(BuildRoundRobin(groupsStage, entries, strengthSpread ? g : 0));
             groupStandings[group.Id] = CalculateStanding.Execute(
                 entries, matches, groupsStage.Regulation.StandingRules.OrThrow());
         }
 
         return new GroupsScenario(competitionId, groupsStage, groupStandings, matches);
     }
-
-    private sealed record GroupsScenario(
-        CompetitionId CompetitionId,
-        Stage GroupsStage,
-        Dictionary<GroupId, Standing> GroupStandings,
-        List<Match> Matches);
-
-    private static EntryId[] CreateEntries(int count) =>
-        [.. Enumerable.Range(0, count).Select(_ => EntryId.New())];
 
     private Stage CreateLeagueStage(CompetitionId competitionId, string name) =>
         Stage.Create(competitionId, new StageName(name), SampleRegulations.Standard(), _clock);
@@ -1312,4 +1308,10 @@ public sealed class ApplyQualificationTests
         terminal.CompositionEntries.Select(e => e.EntryId).Should().Equal(champ);
         terminal.FindSlot("Champ")!.EntryId.Should().Be(champ);
     }
+
+    private sealed record GroupsScenario(
+        CompetitionId CompetitionId,
+        Stage GroupsStage,
+        Dictionary<GroupId, Standing> GroupStandings,
+        List<Match> Matches);
 }

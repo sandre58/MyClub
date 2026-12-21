@@ -21,7 +21,7 @@ public sealed class CupTreeLot3CascadeVersionTests
     [Fact]
     public void Compute_differs_when_tree_terminal_slot_occupancy_changes()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
         var first = competition.Entries[0].Id;
         var second = competition.Entries[1].Id;
@@ -40,7 +40,7 @@ public sealed class CupTreeLot3CascadeVersionTests
     [Fact]
     public void Compute_differs_when_third_place_slot_occupancy_changes()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, thirdPlace: true);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 8);
         var first = competition.Entries[0].Id;
         var second = competition.Entries[1].Id;
@@ -57,7 +57,7 @@ public sealed class CupTreeLot3CascadeVersionTests
     [Fact]
     public void Compute_differs_when_shootout_flips_on_cup_tree_match()
     {
-        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 2, 2, thirdPlace: false);
+        var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 2, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 2);
         var home = stage.FindSlot("S1")!.EntryId!;
         var away = stage.FindSlot("S2")!.EntryId!;
@@ -67,7 +67,7 @@ public sealed class CupTreeLot3CascadeVersionTests
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: true,
+                true,
                 new PenaltyShootoutScore(5, 4)),
             _clock);
 
@@ -77,7 +77,7 @@ public sealed class CupTreeLot3CascadeVersionTests
             new MatchResult(
                 ResultType.Played,
                 new Score(1, 1),
-                extraTimePlayed: true,
+                true,
                 new PenaltyShootoutScore(4, 5)),
             _clock);
         var after = CascadeReplaceVersion.Compute(stages, [match]);

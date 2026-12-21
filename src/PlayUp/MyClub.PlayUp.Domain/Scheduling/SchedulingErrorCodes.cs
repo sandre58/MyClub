@@ -55,4 +55,9 @@ public static class SchedulingErrorCodes
     /// Gets the code when a resource scheduling context is invalid.
     /// </summary>
     public const string ResourceContextInvalid = "Scheduling.ResourceContextInvalid";
+
+    /// <summary>
+    /// Gets the code when a search budget value is invalid.
+    /// </summary>
+    public const string SearchBudgetInvalid = "Scheduling.SearchBudgetInvalid";
 }

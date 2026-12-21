@@ -30,7 +30,9 @@ public static class GenerateSchedule
     /// <param name="precedences">Optional precedence constraints.</param>
     /// <param name="sameStarts">Optional same-start constraints.</param>
     /// <param name="minimumSeparations">Optional minimum-separation constraints.</param>
-    /// <returns>Domain <see cref="SchedulingResult"/> (Success / NoSolution / InvalidRequest).</returns>
+    /// <param name="searchBudget">Optional search budget; <see langword="null"/> leaves the search unbounded.</param>
+    /// <param name="cancellationToken">Stops the search with <see cref="OperationCanceledException"/>.</param>
+    /// <returns>Domain <see cref="SchedulingResult"/> (Success / NoSolution / InvalidRequest / SearchLimitReached).</returns>
     public static SchedulingResult Execute(
         Stage stage,
         IReadOnlyList<MatchId> targetMatchIds,
@@ -42,7 +44,9 @@ public static class GenerateSchedule
         MinimumGapBetweenMatches? minimumGapBetweenMatches = null,
         IReadOnlyList<Precedence>? precedences = null,
         IReadOnlyList<SameStart>? sameStarts = null,
-        IReadOnlyList<MinimumSeparation>? minimumSeparations = null)
+        IReadOnlyList<MinimumSeparation>? minimumSeparations = null,
+        SearchBudget? searchBudget = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(targetMatchIds);
@@ -77,8 +81,9 @@ public static class GenerateSchedule
             minimumGapBetweenMatches,
             precedences,
             sameStarts,
-            minimumSeparations);
+            minimumSeparations,
+            searchBudget);
 
-        return ScheduleGenerator.Generate(request);
+        return ScheduleGenerator.Generate(request, cancellationToken);
     }
 }

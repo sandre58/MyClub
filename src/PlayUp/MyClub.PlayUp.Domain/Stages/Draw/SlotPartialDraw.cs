@@ -23,7 +23,7 @@ public static class SlotPartialDraw
     /// Classifies each slot for partial-draw counting and for the draft cup display.
     /// </summary>
     /// <param name="stage">Phase whose slots and composition are read.</param>
-    /// <param name="snapshot">Feed snapshot for <paramref name="stage"/> (same slot keys).</param>
+    /// <param name="snapshot">Feed snapshot for <paramref name="stage" /> (same slot keys).</param>
     /// <returns>One fact per slot, in stage order.</returns>
     public static IReadOnlyList<SlotDrawPlaceFact> Classify(Stage stage, SlotFeedSnapshot snapshot)
     {
@@ -49,7 +49,7 @@ public static class SlotPartialDraw
     /// Composes the partial slot-draw scope from the stage and its feed snapshot.
     /// </summary>
     /// <param name="stage">Phase whose slots and composition are read.</param>
-    /// <param name="snapshot">Feed snapshot for <paramref name="stage"/> (same slot keys).</param>
+    /// <param name="snapshot">Feed snapshot for <paramref name="stage" /> (same slot keys).</param>
     /// <returns>Vacant slots, unplaced teams, and the refusal when they do not match.</returns>
     public static SlotPartialDrawScope Compose(Stage stage, SlotFeedSnapshot snapshot)
     {
@@ -76,7 +76,9 @@ public static class SlotPartialDraw
             }
         }
 
-        var unplaced = (from entry in stage.CompositionEntries where !placed.Contains(entry.EntryId) select entry.EntryId).ToList();
+        var unplaced =
+            (from entry in stage.CompositionEntries where !placed.Contains(entry.EntryId) select entry.EntryId)
+            .ToList();
 
         var refusal = vacant.Count == 0
             ? SlotPartialDrawRefusal.NoFreeSlot
@@ -93,7 +95,7 @@ public static class SlotPartialDraw
     /// Partial scope after treating aligned draw placements as released, before Cancel runs.
     /// </summary>
     /// <param name="stage">Phase whose slots and composition are read.</param>
-    /// <param name="snapshot">Feed snapshot for <paramref name="stage"/>.</param>
+    /// <param name="snapshot">Feed snapshot for <paramref name="stage" />.</param>
     /// <param name="slotKeysToRelease">Aligned slot keys that Refaire would clear.</param>
     /// <returns>Scope plus whether a releasing slot stays reserved by a structural feed.</returns>
     public static SlotPartialDrawAfterReleaseScope ComposeAfterReleasingAlignedPlacements(
@@ -113,7 +115,7 @@ public static class SlotPartialDraw
         foreach (var slotKey in stage.PlaceableSlotKeys)
         {
             var slot = stage.FindSlot(slotKey)
-                             ?? throw new InvalidOperationException($"Placeable slot '{slotKey}' was not found on stage.");
+                       ?? throw new InvalidOperationException($"Placeable slot '{slotKey}' was not found on stage.");
             var feed = SlotFeedResolver.Resolve(snapshot, slot.SlotKey);
             var releasing = slotKeysToRelease.Contains(slot.SlotKey);
 
@@ -148,7 +150,9 @@ public static class SlotPartialDraw
             }
         }
 
-        var unplaced = (from entry in stage.CompositionEntries where !placed.Contains(entry.EntryId) select entry.EntryId).ToList();
+        var unplaced =
+            (from entry in stage.CompositionEntries where !placed.Contains(entry.EntryId) select entry.EntryId)
+            .ToList();
 
         var refusal = vacant.Count == 0
             ? SlotPartialDrawRefusal.NoFreeSlot
@@ -174,24 +178,16 @@ public static class SlotPartialDraw
     private static SlotDrawPlaceOccupancy ClassifyOccupancy(
         EntryId? occupant,
         HashSet<EntryId> composition,
-        SlotFeedResolution feed)
-    {
-        if (IsStructuralFeed(feed))
-        {
-            return SlotDrawPlaceOccupancy.StructuralFeed;
-        }
-
-        if (occupant is not { } entryId)
-        {
-            return feed.Status == FeedResolutionStatus.Missing
-                ? SlotDrawPlaceOccupancy.Free
-                : SlotDrawPlaceOccupancy.StructuralFeed;
-        }
-
-        return composition.Contains(entryId)
-            ? SlotDrawPlaceOccupancy.AlreadyPlaced
-            : SlotDrawPlaceOccupancy.Withdrawn;
-    }
+        SlotFeedResolution feed) =>
+        IsStructuralFeed(feed)
+            ? SlotDrawPlaceOccupancy.StructuralFeed
+            : occupant is not { } entryId
+                ? feed.Status == FeedResolutionStatus.Missing
+                    ? SlotDrawPlaceOccupancy.Free
+                    : SlotDrawPlaceOccupancy.StructuralFeed
+                : composition.Contains(entryId)
+                    ? SlotDrawPlaceOccupancy.AlreadyPlaced
+                    : SlotDrawPlaceOccupancy.Withdrawn;
 }
 
 /// <summary>

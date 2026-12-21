@@ -40,7 +40,7 @@ public sealed class StageSaveRowSyncQueryCountPersistenceTests(PostgresFixture f
         using var scope = services.BuildServiceProvider(validateScopes: true).CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId);
         stage.Should().NotBeNull();
-        stage!.Rounds.SelectMany(round => round.Fixtures).Should().HaveCountGreaterThanOrEqualTo(4);
+        stage.Rounds.SelectMany(round => round.Fixtures).Should().HaveCountGreaterThanOrEqualTo(4);
 
         counter.Texts.Clear();
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();

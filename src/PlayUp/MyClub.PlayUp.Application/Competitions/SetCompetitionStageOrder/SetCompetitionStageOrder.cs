@@ -20,7 +20,7 @@ namespace MyClub.PlayUp.Application.Competitions;
 public static class SetCompetitionStageOrder
 {
     /// <summary>
-    /// Sets <paramref name="competition"/> stage order to <paramref name="orderedStageIds"/>.
+    /// Sets <paramref name="competition" /> stage order to <paramref name="orderedStageIds" />.
     /// </summary>
     /// <param name="competition">Owning competition.</param>
     /// <param name="orderedStageIds">Permutation of the current stage ids.</param>

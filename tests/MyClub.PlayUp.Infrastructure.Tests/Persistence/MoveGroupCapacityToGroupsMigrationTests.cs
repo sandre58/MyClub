@@ -34,7 +34,7 @@ public sealed class MoveGroupCapacityToGroupsMigrationTests : IAsyncLifetime
         await using var provider = BuildProvider();
         using var scope = provider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PlayUpDbContext>();
-        var migrator = context.Database.GetService<IMigrator>()!;
+        var migrator = context.Database.GetService<IMigrator>();
 
         await migrator.MigrateAsync(PreviousMigration).ConfigureAwait(false);
 

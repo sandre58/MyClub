@@ -198,7 +198,7 @@ public sealed class StageStructureTests
         var stage = Stage.Create(
             _competitionId,
             new StageName("Cup"),
-            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(SampleRegulations.Standard(), false),
             _clock);
         stage.ClearDomainEvents();
 

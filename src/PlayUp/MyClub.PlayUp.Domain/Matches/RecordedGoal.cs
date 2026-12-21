@@ -10,7 +10,8 @@ using MyClub.PlayUp.Domain.Common;
 namespace MyClub.PlayUp.Domain.Matches;
 
 /// <summary>
-/// Nominative goal attribution recorded on a match — distinct from <see cref="RunningScore"/> and <see cref="MatchResult.Score"/>.
+/// Nominative goal attribution recorded on a match — distinct from <see cref="RunningScore"/> and
+/// <see cref="MatchResult.Score"/>.
 /// </summary>
 [DebuggerDisplay("{ScorerMemberId} → {CreditedSide} ({Id})")]
 public sealed class RecordedGoal : Entity<GoalId>

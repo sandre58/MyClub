@@ -52,7 +52,7 @@ public sealed class CascadeReplaceTests
         var entry = competition.Entries.Single(candidate => candidate.Id.Equals(entryId));
         typeof(CompetitionEntry)
             .GetProperty(nameof(CompetitionEntry.DisplayName))!
-            .GetSetMethod(nonPublic: true)!
+            .GetSetMethod(true)!
             .Invoke(entry, [string.Empty]);
     }
 
@@ -116,8 +116,8 @@ public sealed class CascadeReplaceTests
         var fixture = CupRound(cup, "F-A", "F-B");
         ApplyOverall(league, cup, entries, matches, 1, "F-A");
         var applied = cup.FindSlot("F-A")!.EntryId!.Value;
-        var match = Match.Create(competition.Id, cup.Id, applied, awayEntryId: null, _clock);
-        cup.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        var match = Match.Create(competition.Id, cup.Id, applied, null, _clock);
+        cup.AttachMatch(fixture.Id, match.Id, 1, _clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
 
         var result = CascadeReplace.Execute(
@@ -182,15 +182,15 @@ public sealed class CascadeReplaceTests
         var applied = cup.FindSlot("Champ")!.EntryId!.Value;
         var appliedName = DisplayName(competition, applied);
         cup.AddSlot("Finalist");
-        var round = cup.AddRound("Final", new TieFormat(TieFormat.TwoLegs, aggregateScoring: true), _clock);
+        var round = cup.AddRound("Final", new TieFormat(TieFormat.TwoLegs, true), _clock);
         cup.ReplaceBracketPairs([new BracketPair("P1", "Champ", "Finalist")]);
         var fixture = cup.AddFixture(round.Id, _clock, "Champ", "Finalist", "P1");
         cup.AddResolvedPopulationEntry(opponent, _clock);
         cup.AssignEntryToSlot("Finalist", opponent, [cup]);
         var leg1 = Match.Create(competition.Id, cup.Id, applied, opponent, _clock);
         var leg2 = Match.Create(competition.Id, cup.Id, opponent, applied, _clock);
-        cup.AttachMatch(fixture.Id, leg1.Id, legIndex: 1, _clock);
-        cup.AttachMatch(fixture.Id, leg2.Id, legIndex: 2, _clock);
+        cup.AttachMatch(fixture.Id, leg1.Id, 1, _clock);
+        cup.AttachMatch(fixture.Id, leg2.Id, 2, _clock);
         leg1.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         leg2.Finish(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
@@ -239,7 +239,7 @@ public sealed class CascadeReplaceTests
         var applied = cup.FindSlot("Champ")!.EntryId!.Value;
         Direct(cup, "Finalist", ghost);
         var match = Match.Create(competition.Id, cup.Id, applied, ghost, _clock);
-        cup.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        cup.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
         BlankDisplayName(competition, applied);
@@ -271,8 +271,8 @@ public sealed class CascadeReplaceTests
         Direct(cup, "Finalist", opponent);
         var leg1 = Match.Create(competition.Id, cup.Id, applied, opponent, _clock);
         var leg2 = Match.Create(competition.Id, cup.Id, opponent, applied, _clock);
-        cup.AttachMatch(fixture.Id, leg1.Id, legIndex: 1, _clock);
-        cup.AttachMatch(fixture.Id, leg2.Id, legIndex: 2, _clock);
+        cup.AttachMatch(fixture.Id, leg1.Id, 1, _clock);
+        cup.AttachMatch(fixture.Id, leg2.Id, 2, _clock);
         leg1.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         leg2.Finish(new MatchResult(ResultType.Played, new Score(0, 1)), _clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
@@ -329,7 +329,7 @@ public sealed class CascadeReplaceTests
             _clock);
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [group.Id] = standing },
             stages,
             _clock);
@@ -350,7 +350,7 @@ public sealed class CascadeReplaceTests
             _clock);
         ApplyQualification.Execute(
             middle,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [middleGroup.Id] = middleStanding },
             stages,
             _clock);
@@ -430,7 +430,7 @@ public sealed class CascadeReplaceTests
             _clock);
         ApplyQualification.Execute(
             groups,
-            overallStanding: null,
+            null,
             new Dictionary<GroupId, Standing> { [group.Id] = standing },
             [groups, middle],
             _clock);
@@ -464,7 +464,7 @@ public sealed class CascadeReplaceTests
         Direct(cup, "Finalist", third);
         var applied = cup.FindSlot("Champ")!.EntryId!.Value;
         var match = Match.Create(competition.Id, cup.Id, applied, third, _clock);
-        cup.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        cup.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Start(_clock);
         SetScore(matches, entries[0], entries[1], 0, 2);
         var loaded = new List<Match>(matches) { match };
@@ -637,7 +637,7 @@ public sealed class CascadeReplaceTests
         Direct(final, "F-B", entries[3]);
         var finalMatch = Play(competition, final, finalFixture, entries[0], entries[3], 3, 0);
         var scorer = MemberId.New();
-        finalMatch.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock, jerseyNumber: 9);
+        finalMatch.AddDeclaredParticipation(scorer, Side.Home, CompositionStatus.Starter, _clock, 9);
         finalMatch.RecordGoal(scorer, Side.Home, _clock);
         return (competition, stages, quarter, semi, final, entries, quarterMatch, semiMatch, finalMatch);
     }
@@ -678,7 +678,7 @@ public sealed class CascadeReplaceTests
         int awayGoals)
     {
         var match = Match.Create(competition.Id, stage.Id, home, away, _clock);
-        stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
+        stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(homeGoals, awayGoals)), _clock);
         return match;
     }
@@ -691,7 +691,7 @@ public sealed class CascadeReplaceTests
 
     private Fixture CupRound(Stage stage, string slotA, string slotB)
     {
-        stage.AddRound("R", new TieFormat(TieFormat.SingleLeg, aggregateScoring: false), _clock);
+        stage.AddRound("R", new TieFormat(TieFormat.SingleLeg, false), _clock);
         if (stage.FindSlot(slotA) is null)
         {
             stage.AddSlot(slotA);

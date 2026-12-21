@@ -31,7 +31,7 @@ public sealed class StructureViewAssemblerSchematicOccupiedPlaceCountTests
         var groups = Stage.Create(
             competition.Id,
             new StageName("Groupes"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         competition.AddStage(groups.Id, _clock);
         groups.AddGroup("A", _clock);
@@ -55,7 +55,7 @@ public sealed class StructureViewAssemblerSchematicOccupiedPlaceCountTests
         var stage = Stage.Create(
             competition.Id,
             new StageName("Orphan"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(stage.Id, _clock);
 

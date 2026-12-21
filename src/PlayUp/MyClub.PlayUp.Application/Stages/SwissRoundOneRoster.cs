@@ -14,7 +14,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// <summary>
 /// Swiss round 1 with a team count N: the cases are the roster.
 /// Once another phase feeds the Swiss, composition (every status) must match the case occupants
-/// when round 1 is otherwise complete: every entry-round pair is about to have a match, or the phase is ready to start.
+/// when round 1 is otherwise complete: every entry-round pair is about to have a match, or the phase is ready to
+/// start.
 /// A root Swiss keeps today's manual placement, which may start with a composition larger than the filled cases.
 /// Later rounds of a fed Swiss read the still-active occupants of those cases.
 /// A root Swiss keeps the composition roster, so a larger composition can still produce round 2.
@@ -73,12 +74,9 @@ internal static class SwissRoundOneRoster
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.SwissSettings?.TeamCount is null || IsRoot(stage, competitionStages))
-        {
-            return ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
-        }
-
-        return ActiveCaseOccupants(competition, stage);
+        return stage.SwissSettings?.TeamCount is null || IsRoot(stage, competitionStages)
+            ? ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage)
+            : ActiveCaseOccupants(competition, stage);
     }
 
     public static void EnsureLaterRoundDefense(

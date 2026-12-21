@@ -5,7 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
@@ -69,13 +68,13 @@ public sealed class HeterogeneousGroupCapacityTests
     [Fact]
     public void Readiness_treats_three_of_three_as_complete_and_three_of_four_as_blocked()
     {
-        var (completeCompetition, completeStage) = FilledGroups([3, 4], fill: [3, 4]);
+        var (completeCompetition, completeStage) = FilledGroups([3, 4], [3, 4]);
         var complete = GroupsPlacementReadiness.Evaluate(completeStage);
         complete.BlocksProduction.Should().BeFalse();
         complete.Filled.Should().Be(7);
         complete.Capacity.Should().Be(7);
 
-        var (_, underfilled) = FilledGroups([3, 4], fill: [3, 3]);
+        var (_, underfilled) = FilledGroups([3, 4], [3, 3]);
         var blocked = GroupsPlacementReadiness.Evaluate(underfilled);
         blocked.BlocksProduction.Should().BeTrue();
         blocked.Filled.Should().Be(6);
@@ -99,7 +98,8 @@ public sealed class HeterogeneousGroupCapacityTests
         schematic.Cases.Should().HaveCount(9);
         schematic.Cases.Count(item => item.FormPosition.GroupId == stage.Groups[0].Id.Value).Should().Be(4);
         schematic.Cases.Count(item => item.FormPosition.GroupId == stage.Groups[1].Id.Value).Should().Be(5);
-        schematic.Cases.Should().OnlyContain(item => item.FormPosition.Capacity == 4 || item.FormPosition.Capacity == 5);
+        schematic.Cases.Should()
+            .OnlyContain(item => item.FormPosition.Capacity == 4 || item.FormPosition.Capacity == 5);
 
         var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
         hub.Materialize!.ProspectiveConfrontationCount.Should().Be(16);
@@ -108,7 +108,7 @@ public sealed class HeterogeneousGroupCapacityTests
     [Fact]
     public void Manual_seat_rules_use_the_target_group_capacity()
     {
-        var (competition, stage, ids) = SeedComposition([3, 4], entryCount: 4);
+        var (competition, stage, ids) = SeedComposition([3, 4], 4);
         var small = stage.Groups[0];
         AssignEntryToGroup.Execute(stage, competition, small.Id, ids[0], [stage]);
         AssignEntryToGroup.Execute(stage, competition, small.Id, ids[1], [stage]);
@@ -127,7 +127,7 @@ public sealed class HeterogeneousGroupCapacityTests
     [Fact]
     public void Materialize_refuses_an_underfilled_group_even_when_it_already_has_two_entries()
     {
-        var (competition, stage) = FilledGroups([3, 4], fill: [3, 3]);
+        var (competition, stage) = FilledGroups([3, 4], [3, 3]);
         stage.Prepare(_clock);
 
         var act = () => MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
@@ -139,7 +139,7 @@ public sealed class HeterogeneousGroupCapacityTests
     [Fact]
     public void Materialize_keeps_round_robin_max_rounds_for_groups_of_four_and_five()
     {
-        var (competition, stage) = FilledGroups([4, 5], fill: [4, 5]);
+        var (competition, stage) = FilledGroups([4, 5], [4, 5]);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
         var single = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
@@ -148,8 +148,8 @@ public sealed class HeterogeneousGroupCapacityTests
 
         var (doubleCompetition, doubleStage) = FilledGroups(
             [4, 5],
-            fill: [4, 5],
-            format: MatchGenerationFormat.DoubleRoundRobin);
+            [4, 5],
+            MatchGenerationFormat.DoubleRoundRobin);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             doubleCompetition,
             doubleStage,
@@ -167,12 +167,12 @@ public sealed class HeterogeneousGroupCapacityTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var dest = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(dest.Id, _clock);
@@ -201,12 +201,12 @@ public sealed class HeterogeneousGroupCapacityTests
         var source = Stage.Create(
             competition.Id,
             new StageName("Poules"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: true),
+            StageRegulation.MaterializeFrom(competition.Regulation),
             _clock);
         var dest = Stage.Create(
             competition.Id,
             new StageName("KO"),
-            StageRegulation.MaterializeFrom(competition.Regulation, isClassifyingPhase: false),
+            StageRegulation.MaterializeFrom(competition.Regulation, false),
             _clock);
         competition.AddStage(source.Id, _clock);
         competition.AddStage(dest.Id, _clock);
@@ -223,7 +223,7 @@ public sealed class HeterogeneousGroupCapacityTests
                     QualificationDestination.ForPopulation(dest.Id))
             ]),
             _clock);
-        source.SetGroupCapacity(shrinking.Id, 3, pendingInboundFeeds: 0);
+        source.SetGroupCapacity(shrinking.Id, 3, 0);
 
         var diagnostics = CompetitionFlowAnalyzer.AnalyzeCapacity([source, dest]);
         diagnostics.Should().Contain(item =>

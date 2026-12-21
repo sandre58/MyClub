@@ -48,11 +48,13 @@ internal static class StructureAppliedDrawSlotPlacementGate
             ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
 
     /// <summary>
-    /// Returns whether <paramref name="slotKey"/> is protected by an Applied Slot draw.
+    /// Returns whether <paramref name="slotKey" /> is protected by an Applied Slot draw.
     /// </summary>
     /// <remarks>
-    /// When multiple Applied draws disagree on the same slot key, returns <see langword="false"/> so the gate does not refuse globally.
-    /// With valid domain data this path is unreachable: <see cref="DrawResolution.ResolvedSlots"/> enforces unique slot keys,
+    /// When multiple Applied draws disagree on the same slot key, returns <see langword="false" /> so the gate does not
+    /// refuse globally.
+    /// With valid domain data this path is unreachable: <see cref="DrawResolution.ResolvedSlots"/> enforces unique slot
+    /// keys,
     /// and two non-cancelled Applied draws cannot disagree on occupancy. The branch is defensive for corrupt persistence.
     /// </remarks>
     private static bool TryGetProtectedEntry(

@@ -148,9 +148,9 @@ public sealed class SetCompetitionStageOrderTests
             source,
             [
                 new QualificationPathSpec(
-                    Order: 1,
+                    1,
                     SelectionMode.Position,
-                    SelectionValue: 1,
+                    1,
                     destination.Id.Value,
                     RankingScope.Overall)
             ],
@@ -163,7 +163,7 @@ public sealed class SetCompetitionStageOrderTests
                     pair.PairKey,
                     ProgressionOutcome.Winner,
                     destination.Id,
-                    DestinationSlotKey: "QF1")
+                    "QF1")
             ],
             _clock,
             [source, destination]);

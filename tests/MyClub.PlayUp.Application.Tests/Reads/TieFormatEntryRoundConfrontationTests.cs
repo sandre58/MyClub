@@ -5,8 +5,6 @@
 // -----------------------------------------------------------------------
 
 using FluentAssertions;
-using MyClub.PlayUp.Application;
-using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
@@ -23,19 +21,20 @@ public sealed class TieFormatEntryRoundConfrontationTests
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 11, 27, 20, 0, 0, TimeSpan.Zero));
 
     private static CompetitionFlowDiagnostic[] ExecutionDiagnosticsForPair(Stage stage, string pairKey) =>
-        CompetitionFlowAnalyzer
+    [
+        .. CompetitionFlowAnalyzer
             .AnalyzeExecution([stage])
             .Where(diagnostic => diagnostic.SlotKey == pairKey)
-            .ToArray();
+    ];
 
     [Fact]
     public void Entry_confrontation_undecidable_with_progression_when_entry_non_decisive_and_default_decisive()
     {
         var (competition, stage, pairKey) = CreateTwoRoundCupWithProgression(
-            entryTie: new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-            sfTie: new TieFormat(TieFormat.SingleLeg, aggregateScoring: false, penaltyShootoutRule: new PenaltyShootoutRule()),
-            defaultTie: new TieFormat(TieFormat.SingleLeg, aggregateScoring: false, penaltyShootoutRule: new PenaltyShootoutRule()),
-            prepare: false);
+            new TieFormat(TieFormat.SingleLeg, false),
+            new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
+            new TieFormat(TieFormat.SingleLeg, false, penaltyShootoutRule: new PenaltyShootoutRule()),
+            false);
 
         var before = ExecutionDiagnosticsForPair(stage, pairKey);
         before.Should().ContainSingle(diagnostic =>
@@ -52,7 +51,8 @@ public sealed class TieFormatEntryRoundConfrontationTests
         var afterPrepare = ExecutionDiagnosticsForPair(stage, pairKey);
         afterPrepare.Should().BeEquivalentTo(before);
 
-        var actMaterialize = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock, [stage]);
+        var actMaterialize = () =>
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock, [stage]);
         actMaterialize.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
@@ -65,13 +65,13 @@ public sealed class TieFormatEntryRoundConfrontationTests
     public void Entry_confrontation_decidable_with_progression_when_entry_has_shootout()
     {
         var (competition, stage, pairKey) = CreateTwoRoundCupWithProgression(
-            entryTie: new TieFormat(
+            new TieFormat(
                 TieFormat.SingleLeg,
-                aggregateScoring: false,
+                false,
                 penaltyShootoutRule: new PenaltyShootoutRule()),
-            sfTie: null,
-            defaultTie: new TieFormat(TieFormat.SingleLeg, aggregateScoring: false),
-            prepare: true);
+            null,
+            new TieFormat(TieFormat.SingleLeg, false),
+            true);
 
         var before = ExecutionDiagnosticsForPair(stage, pairKey);
         before.Should().BeEmpty();
@@ -95,7 +95,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
 
         var regulation = new StageRegulation(
             SampleRegulations.Standard().MatchRules,
-            standingRules: null,
+            null,
             defaultTie);
         var stage = Stage.Create(competition.Id, new StageName("Cup"), regulation, _clock);
         competition.AddStage(stage.Id, _clock);
@@ -112,7 +112,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
-                new PlacementAwardPath(pairKey, ProgressionOutcome.Winner, rank: 1),
+                new PlacementAwardPath(pairKey, ProgressionOutcome.Winner, 1)
             ]),
             _clock);
         if (prepare)
