@@ -130,11 +130,11 @@ public sealed class QualificationIntentReferenceCasesTests
     }
 
     [Fact]
-    public void Migration_path_only_Position_paths_become_singleton_intents()
+    public void Path_list_constructor_materializes_paths_without_intents()
     {
         var groupId = GroupId.New();
         var dest = StageId.New();
-        var paths = new[]
+        var positionPaths = new[]
         {
             new QualificationPath(
                 1,
@@ -148,33 +148,21 @@ public sealed class QualificationIntentReferenceCasesTests
                 PathDestination.ForPopulation(dest))
         };
 
-        var rules = new QualificationRules(paths);
+        var fromPosition = new QualificationRules(positionPaths);
 
-        rules.Paths.Should().HaveCount(2);
-        rules.Intents.Should().HaveCount(2);
-        rules.Intents.Should().OnlyContain(i =>
-            i.SourceKind == QualificationIntentSourceKind.SingleGroup
-            && i.GroupId == groupId
-            && i.PositionFrom == i.PositionTo
-            && i.DestinationStageId.Equals(dest));
-        rules.Intents.Select(i => i.PositionFrom).Should().Equal(1, 2);
-        rules.Intents.Select(i => i.Id).Should().OnlyHaveUniqueItems();
-    }
+        fromPosition.Paths.Should().HaveCount(2);
+        fromPosition.Intents.Should().BeEmpty();
 
-    [Fact]
-    public void Migration_non_Position_paths_do_not_produce_intents()
-    {
-        var dest = StageId.New();
-        var path = new QualificationPath(
+        var topPath = new QualificationPath(
             1,
             QualificationSource.Overall(),
             new QualificationSelection(SelectionMode.Top, 4),
             PathDestination.ForPopulation(dest));
 
-        var rules = new QualificationRules([path]);
+        var fromTop = new QualificationRules([topPath]);
 
-        rules.Paths.Should().ContainSingle();
-        rules.Intents.Should().BeEmpty();
+        fromTop.Paths.Should().ContainSingle();
+        fromTop.Intents.Should().BeEmpty();
     }
 
     [Fact]
@@ -195,24 +183,5 @@ public sealed class QualificationIntentReferenceCasesTests
         hydrated.Intents.Should().ContainSingle().Which.Id.Should().Be(intent.Id);
         hydrated.Paths.Should().HaveCount(2);
         hydrated.Paths.Select(p => p.Selection.Value).Should().Equal(1, 2);
-    }
-
-    [Fact]
-    public void ToSingletonIntent_Overall_Position_round_trips_kind()
-    {
-        var dest = StageId.New();
-        var path = new QualificationPath(
-            3,
-            QualificationSource.Overall(),
-            new QualificationSelection(SelectionMode.Position, 5),
-            PathDestination.ForPopulation(dest));
-
-        var intent = QualificationPathExpander.ToSingletonIntent(path);
-
-        intent.Order.Should().Be(3);
-        intent.SourceKind.Should().Be(QualificationIntentSourceKind.Overall);
-        intent.PositionFrom.Should().Be(5);
-        intent.PositionTo.Should().Be(5);
-        intent.DestinationStageId.Should().Be(dest);
     }
 }

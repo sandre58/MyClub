@@ -207,69 +207,6 @@ public static class QualificationPathExpander
         return list;
     }
 
-    /// <summary>
-    /// Migrates a legacy atomic path into a singleton intent.
-    /// </summary>
-    public static QualificationIntent ToSingletonIntent(QualificationPath path, IntentId? id = null)
-    {
-        ArgumentNullException.ThrowIfNull(path);
-
-        if (path.Selection.Mode != SelectionMode.Position)
-        {
-            throw new DomainException(
-                "Legacy non-Position paths cannot migrate to QualificationIntent without Position selection.",
-                RulesErrorCodes.QualificationPathInvalid);
-        }
-
-        var k = path.Selection.Value;
-        var scope = path.Source.Scope;
-        QualificationIntentSourceKind kind;
-        GroupId? groupId = null;
-        int? across = null;
-
-        if (scope == RankingScope.AcrossGroups || path.Source.AcrossGroupsPosition is not null)
-        {
-            kind = QualificationIntentSourceKind.AcrossGroups;
-            across = path.Source.AcrossGroupsPosition
-                     ?? throw new DomainException(
-                         "Across-groups path requires AcrossGroupsPosition.",
-                         RulesErrorCodes.QualificationPathInvalid);
-        }
-        else if (scope == RankingScope.Group || path.Source.GroupId is not null)
-        {
-            kind = QualificationIntentSourceKind.SingleGroup;
-            groupId = path.Source.GroupId
-                      ?? throw new DomainException(
-                          "Group path requires GroupId.",
-                          RulesErrorCodes.QualificationPathInvalid);
-        }
-        else
-        {
-            kind = QualificationIntentSourceKind.Overall;
-        }
-
-        IReadOnlyList<string>? slotKeys = path.Destination.TargetsSlot
-            ? [path.Destination.SlotKey!]
-            : null;
-        IReadOnlyList<GroupId>? destGroupIds = path.Destination.TargetsGroup
-            ? [path.Destination.GroupId!.Value]
-            : null;
-
-        return new QualificationIntent(
-            id ?? IntentId.New(),
-            path.Order,
-            kind,
-            k,
-            k,
-            path.Destination.StageId,
-            groupId,
-            across,
-            path.Condition,
-            slotKeys,
-            destGroupIds,
-            path.Destination.TargetsForm);
-    }
-
     private static QualificationSource ToSource(QualificationSourceOccurrence occurrence) =>
         occurrence.Scope switch
         {
