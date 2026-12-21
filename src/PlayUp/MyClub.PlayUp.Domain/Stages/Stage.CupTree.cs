@@ -102,6 +102,7 @@ public sealed partial class Stage
 
         _bracketPairs.Clear();
         _bracketPairs.AddRange(pairs);
+        InvalidateLookupCaches();
     }
 
     /// <summary>
@@ -247,6 +248,8 @@ public sealed partial class Stage
 
             _bracketPairs.Add(pair);
         }
+
+        InvalidateLookupCaches();
     }
 
     private bool IsSlotReferencedByBracketPair(SlotKey slotKey) =>
