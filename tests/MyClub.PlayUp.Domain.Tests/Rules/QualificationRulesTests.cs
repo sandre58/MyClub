@@ -142,7 +142,9 @@ public sealed class QualificationRulesTests
 
         // Act
         var left = new QualificationRules([createPath()]);
-        var right = new QualificationRules([createPath()]);
+        var right = QualificationRules.FromPersisted(
+            [.. left.Intents.Select(intent => intent.Copy())],
+            [createPath()]);
 
         // Assert
         left.Should().Be(right);
@@ -336,5 +338,104 @@ public sealed class QualificationRulesTests
 
         stage.Regulation.QualificationRules!.Paths.Should().ContainSingle();
         stage.Regulation.QualificationRules.Paths[0].Destination.StageId.Should().Be(peerStageId);
+    }
+
+    [Fact]
+    public void Equality_differs_when_only_intents_change_and_paths_are_identical()
+    {
+        // Arrange
+        var destinationStageId = StageId.New();
+        var range = QualificationRules.FromIntents(
+            [new QualificationIntent(IntentId.New(), 1, QualificationIntentSourceKind.Overall, 1, 2, destinationStageId)],
+            []);
+        var singletons = QualificationRules.FromIntents(
+            [
+                new QualificationIntent(IntentId.New(), 1, QualificationIntentSourceKind.Overall, 1, 1, destinationStageId),
+                new QualificationIntent(IntentId.New(), 2, QualificationIntentSourceKind.Overall, 2, 2, destinationStageId)
+            ],
+            []);
+
+        // Act
+        var equal = range.Equals(singletons);
+
+        // Assert
+        singletons.Paths.Should().Equal(range.Paths);
+        equal.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Equality_differs_when_only_intent_identity_changes()
+    {
+        // Arrange
+        var destinationStageId = StageId.New();
+        var original = QualificationRules.FromIntents(
+            [new QualificationIntent(IntentId.New(), 1, QualificationIntentSourceKind.Overall, 1, 2, destinationStageId)],
+            []);
+
+        // Act
+        var renamed = QualificationRules.FromIntents(
+            [new QualificationIntent(IntentId.New(), 1, QualificationIntentSourceKind.Overall, 1, 2, destinationStageId)],
+            []);
+
+        // Assert
+        renamed.Paths.Should().Equal(original.Paths);
+        renamed.Should().NotBe(original);
+    }
+
+    [Fact]
+    public void Copy_equals_original_when_intents_carry_destination_lists()
+    {
+        // Arrange
+        var destinationStageId = StageId.New();
+        var groupStageId = StageId.New();
+        var rules = QualificationRules.FromIntents(
+            [
+                new QualificationIntent(
+                    IntentId.New(),
+                    1,
+                    QualificationIntentSourceKind.Overall,
+                    1,
+                    2,
+                    destinationStageId,
+                    destinationSlotKeys: ["SF1-A", "SF2-A"]),
+                new QualificationIntent(
+                    IntentId.New(),
+                    2,
+                    QualificationIntentSourceKind.Overall,
+                    3,
+                    4,
+                    groupStageId,
+                    destinationGroupIds: [GroupId.New(), GroupId.New()])
+            ],
+            []);
+
+        // Act
+        var copy = rules.Copy();
+
+        // Assert
+        copy.Should().Be(rules);
+        copy.GetHashCode().Should().Be(rules.GetHashCode());
+        ReferenceEquals(copy.Intents[0].DestinationSlotKeys, rules.Intents[0].DestinationSlotKeys).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Intent_equality_compares_destination_lists_by_content()
+    {
+        // Arrange
+        var id = IntentId.New();
+        var destinationStageId = StageId.New();
+
+        // Act
+        var left = new QualificationIntent(
+            id, 1, QualificationIntentSourceKind.Overall, 1, 2, destinationStageId, destinationSlotKeys: ["SF1-A", "SF2-A"]);
+        var same = new QualificationIntent(
+            id, 1, QualificationIntentSourceKind.Overall, 1, 2, destinationStageId, destinationSlotKeys: ["SF1-A", "SF2-A"]);
+        var swapped = new QualificationIntent(
+            id, 1, QualificationIntentSourceKind.Overall, 1, 2, destinationStageId, destinationSlotKeys: ["SF2-A", "SF1-A"]);
+
+        // Assert
+        left.Should().Be(same);
+        left.GetHashCode().Should().Be(same.GetHashCode());
+        left.Should().NotBe(swapped);
     }
 }

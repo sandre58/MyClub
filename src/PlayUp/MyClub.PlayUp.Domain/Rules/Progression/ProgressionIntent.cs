@@ -114,6 +114,41 @@ public sealed record ProgressionIntent
     /// <summary>Gets a value indicating whether this intent targets Groups pools.</summary>
     public bool TargetsGroup => DestinationGroupIds.Count > 0;
 
+    /// <inheritdoc />
+    public bool Equals(ProgressionIntent? other) =>
+        other is not null
+        && Id == other.Id
+        && Order == other.Order
+        && RoundId == other.RoundId
+        && Outcome == other.Outcome
+        && DestinationStageId == other.DestinationStageId
+        && DestinationSlotKeys.SequenceEqual(other.DestinationSlotKeys, StringComparer.Ordinal)
+        && DestinationGroupIds.SequenceEqual(other.DestinationGroupIds)
+        && DestinationForm == other.DestinationForm;
+
+    /// <inheritdoc />
+    public override int GetHashCode()
+    {
+        var hash = default(HashCode);
+        hash.Add(Id);
+        hash.Add(Order);
+        hash.Add(RoundId);
+        hash.Add(Outcome);
+        hash.Add(DestinationStageId);
+        foreach (var slotKey in DestinationSlotKeys)
+        {
+            hash.Add(slotKey, StringComparer.Ordinal);
+        }
+
+        foreach (var groupId in DestinationGroupIds)
+        {
+            hash.Add(groupId);
+        }
+
+        hash.Add(DestinationForm);
+        return hash.ToHashCode();
+    }
+
     /// <summary>Returns a deep copy.</summary>
     public ProgressionIntent Copy() =>
         new(
