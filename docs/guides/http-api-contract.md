@@ -1302,10 +1302,10 @@ Proposes placements without saving them. **Clients should treat `outcome` as the
 | `Scheduling.FixedOutsideHorizon` | A fixed assignment falls outside the horizon. | `[matchId]` |
 | `Scheduling.FixedOutsideAvailability` | A fixed assignment falls outside its resource's availability. | `[matchId]` |
 | `Scheduling.FixedSameStartConflict` | Fixed assignments force two same-start matches to different starts. | `[matchId]` |
-| `Scheduling.FixedOverlap` | Two fixed assignments overlap on the same resource. | `[matchAId, matchBId]` |
-| `Scheduling.FixedMinimumGap` | Two fixed assignments on the same resource violate the minimum gap. | `[matchAId, matchBId]` |
+| `Scheduling.FixedOverlap` | Two fixed assignments overlap on the same resource. | `[matchAId, matchBId]`, the earlier-starting match first (ties: request order) |
+| `Scheduling.FixedMinimumGap` | Two fixed assignments on the same resource violate the minimum gap. | `[matchAId, matchBId]`, the earlier-starting match first (ties: request order) |
 | `Scheduling.FixedPrecedenceViolation` | Fixed assignments violate a precedence. | `[predecessorId, successorId]` |
-| `Scheduling.FixedSeparationViolation` | Fixed assignments violate a minimum separation. | `[matchAId, matchBId]`, in ascending id order (the separation is normalised) |
+| `Scheduling.FixedSeparationViolation` | Fixed assignments violate a minimum separation. | `[matchAId, matchBId]`, ordered by ascending `Guid` value (the separation is normalised) |
 
 ```json
 {
