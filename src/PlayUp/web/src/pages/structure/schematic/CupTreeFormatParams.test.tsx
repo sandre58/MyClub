@@ -114,7 +114,7 @@ describe('CupTreeFormatParams', () => {
     expect(screen.getByText('+44')).toBeInTheDocument();
   });
 
-  it('exposes third place as visible but disabled for 12 custom shape', () => {
+  it('hides third place when structurally unavailable for 12-team custom shape', () => {
     let state = {
       ...defaultSkeletonForm('Cup'),
       firstRoundConfrontations: 6,
@@ -133,9 +133,35 @@ describe('CupTreeFormatParams', () => {
     expect(state.cupRoundCount).toBe(3);
 
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
-    const thirdPlace = screen.getByRole('switch', { name: 'Petite finale' });
-    expect(thirdPlace).toBeInTheDocument();
-    expect(thirdPlace).toBeDisabled();
+    expect(screen.queryByRole('switch', { name: 'Petite finale' })).toBeNull();
+  });
+
+  it('renders two slots per visible confrontation brick', () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <CupTreeFormatParams
+        state={{
+          ...defaultSkeletonForm('Cup'),
+          firstRoundConfrontations: 4,
+          cupRoundCount: 3,
+          thirdPlace: false,
+        }}
+        onChange={onChange}
+      />,
+    );
+    const firstRoundColumn = container.querySelector(
+      '.structure-cup-mini-column[data-round="1"]',
+    );
+    expect(firstRoundColumn).not.toBeNull();
+    const matches = firstRoundColumn!.querySelectorAll(
+      '.structure-cup-mini-column__match',
+    );
+    expect(matches.length).toBe(4);
+    for (const match of matches) {
+      expect(
+        match.querySelectorAll('.structure-cup-mini-column__slot'),
+      ).toHaveLength(2);
+    }
   });
 
   it('custom value 96 teams yields five round tiles and valid submit', async () => {
@@ -222,11 +248,10 @@ describe('CupTreeFormatParams', () => {
     await user.type(input, '7');
     rerender(<CupTreeFormatParams state={state} onChange={onChange} />);
 
-    expect(
-      screen.getByText(
-        "Un tableau à élimination directe requiert un nombre d'équipes pair.",
-      ),
-    ).toBeInTheDocument();
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(
+      "Un tableau à élimination directe requiert un nombre d'équipes pair.",
+    );
     expect(skeletonStepValid(state)).toBe(false);
   });
 

@@ -69,14 +69,17 @@ export function CupMiniSchematicPreview({
               </header>
               <div className="structure-cup-mini-column__body">
                 <div
-                  className="structure-cup-mini-column__bricks"
+                  className="structure-cup-mini-column__matches"
                   aria-hidden={confrontations <= 0 ? true : undefined}
                 >
                   {Array.from({ length: visibleBricks }, (_, index) => (
-                    <span
+                    <div
                       key={index}
-                      className="structure-cup-mini-column__brick"
-                    />
+                      className="structure-cup-mini-column__match"
+                    >
+                      <span className="structure-cup-mini-column__slot" />
+                      <span className="structure-cup-mini-column__slot" />
+                    </div>
                   ))}
                   {overflow > 0 ? (
                     <span className="structure-cup-mini-column__overflow ds-num">

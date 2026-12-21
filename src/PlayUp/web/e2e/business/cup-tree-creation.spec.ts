@@ -62,11 +62,9 @@ test.describe('Coupe multi-tours — création (Host + PostgreSQL)', () => {
     await expect(page.getByRole('dialog').getByText('Tour 1')).toBeVisible();
     await expect(page.getByRole('dialog').getByText('Tour 3')).toBeVisible();
     await selectRoundCountTile(page, 3);
-    const thirdPlace = page
-      .getByRole('dialog')
-      .getByRole('switch', { name: 'Petite finale' });
-    await expect(thirdPlace).toBeDisabled();
-    await expect(thirdPlace).not.toBeChecked();
+    await expect(
+      page.getByRole('dialog').getByRole('switch', { name: 'Petite finale' }),
+    ).toHaveCount(0);
     await submitAddPhaseDialog(page);
     await expect(page.getByText('Douze équipes')).toBeVisible();
 

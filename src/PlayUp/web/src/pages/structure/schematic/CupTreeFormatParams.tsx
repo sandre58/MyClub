@@ -1,5 +1,6 @@
 import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
 import { Field } from '@myclub/design-system';
 import { InputNumber } from '@myclub/design-system';
@@ -76,10 +77,6 @@ export function CupTreeFormatParams({
   const customTeamInvalid =
     customActive && !lockFirstRound && state.cupFirstRoundTeamInputInvalid;
 
-  const customTeamFieldMessage = customTeamInvalid
-    ? t('cupShape.evenTeamCountRequired')
-    : undefined;
-
   const focusCustomInput = useCallback(() => {
     const input = document
       .getElementById(customInputId)
@@ -136,11 +133,8 @@ export function CupTreeFormatParams({
         label={t('cupShape.firstRoundTeamCount')}
         required
         message={
-          lockFirstRound
-            ? t('cupShape.firstRoundLockedHint')
-            : customTeamFieldMessage
+          lockFirstRound ? t('cupShape.firstRoundLockedHint') : undefined
         }
-        messageTone={customTeamInvalid ? 'error' : 'hint'}
       >
         <div
           className="structure-add-phase__bracket-tiles structure-cup-shape__team-tiles"
@@ -235,6 +229,12 @@ export function CupTreeFormatParams({
         </div>
       </Field>
 
+      {customTeamInvalid ? (
+        <Alert tone="danger" role="alert">
+          <p>{t('cupShape.evenTeamCountRequired')}</p>
+        </Alert>
+      ) : null}
+
       <Field label={t('cupShape.roundCount')} required>
         <div
           className="structure-add-phase__bracket-tiles structure-add-phase__bracket-tiles--cup-rounds"
@@ -267,17 +267,17 @@ export function CupTreeFormatParams({
         </div>
       </Field>
 
-      <SwitchPanel
-        title={t('cupShape.thirdPlace')}
-        description={t('cupShape.thirdPlaceHint')}
-        checked={state.thirdPlace && thirdPlaceAvailable}
-        disabled={!thirdPlaceAvailable}
-        onChange={(checked) => {
-          if (!thirdPlaceAvailable) return;
-          onChange({ ...state, thirdPlace: checked });
-        }}
-        switchLabel={t('cupShape.thirdPlace')}
-      />
+      {thirdPlaceAvailable ? (
+        <SwitchPanel
+          title={t('cupShape.thirdPlace')}
+          description={t('cupShape.thirdPlaceHint')}
+          checked={state.thirdPlace}
+          onChange={(checked) => {
+            onChange({ ...state, thirdPlace: checked });
+          }}
+          switchLabel={t('cupShape.thirdPlace')}
+        />
+      ) : null}
 
       <div className="structure-cup-mini-preview-wrap">
         <CupMiniSchematicPreview
