@@ -104,11 +104,18 @@ public sealed class CompetitionStructureStageOrderEndpointTests(HostPostgresFixt
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
         using var client = factory.CreateClient();
         var competitionId = await CreateCompetitionAsync(client);
-        using (var entry = await client.PostAsJsonAsync(
+        using (var alpha = await client.PostAsJsonAsync(
             $"/competitions/{competitionId}/entries",
             new AddEntryRequest("Alpha")))
         {
-            entry.StatusCode.Should().Be(HttpStatusCode.OK);
+            alpha.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        using (var bravo = await client.PostAsJsonAsync(
+            $"/competitions/{competitionId}/entries",
+            new AddEntryRequest("Bravo")))
+        {
+            bravo.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         var only = await AppendChampionshipAsync(client, competitionId, "Only");

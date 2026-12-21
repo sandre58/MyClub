@@ -155,7 +155,7 @@ public sealed class CompetitionSuspendResumeEndpointTests(HostPostgresFixture fi
     {
         using var scope = factory.Services.CreateScope();
         var situation = TestCompetition.Create("Ready Cup", _clock)
-            .WithTeams("Alpha")
+            .WithTeams("Alpha", "Bravo")
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PrepareCompetition();
         await HostTestPersist.PersistAsync(scope.ServiceProvider, situation);
@@ -166,7 +166,7 @@ public sealed class CompetitionSuspendResumeEndpointTests(HostPostgresFixture fi
     {
         using var scope = factory.Services.CreateScope();
         var situation = TestCompetition.Create("Running Cup", _clock)
-            .WithTeams("Alpha")
+            .WithTeams("Alpha", "Bravo")
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PrepareCompetition()
             .StartCompetition();
