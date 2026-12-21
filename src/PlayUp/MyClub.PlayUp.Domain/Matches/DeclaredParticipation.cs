@@ -21,6 +21,7 @@ public sealed class DeclaredParticipation : Entity<MemberId>
     {
         EnsureDefinedSide(side);
         EnsureDefinedCompositionStatus(compositionStatus);
+        EnsureJerseyNumberValid(jerseyNumber);
         Side = side;
         CompositionStatus = compositionStatus;
         JerseyNumber = jerseyNumber;
@@ -41,13 +42,15 @@ public sealed class DeclaredParticipation : Entity<MemberId>
     /// </summary>
     public int? JerseyNumber { get; private set; }
 
-    internal void ChangeCompositionStatus(CompositionStatus compositionStatus)
+    internal static void EnsureJerseyNumberValid(int? jerseyNumber)
     {
-        EnsureDefinedCompositionStatus(compositionStatus);
-        CompositionStatus = compositionStatus;
+        if (jerseyNumber is < 0)
+        {
+            throw new DomainException(
+                $"Jersey number '{jerseyNumber}' must not be negative.",
+                MatchErrorCodes.InvalidJerseyNumber);
+        }
     }
-
-    internal void SetJerseyNumber(int? jerseyNumber) => JerseyNumber = jerseyNumber;
 
     private static void EnsureDefinedSide(Side side)
     {
@@ -67,5 +70,17 @@ public sealed class DeclaredParticipation : Entity<MemberId>
                 $"Unknown composition status '{compositionStatus}'.",
                 MatchErrorCodes.InvalidCompositionStatus);
         }
+    }
+
+    internal void ChangeCompositionStatus(CompositionStatus compositionStatus)
+    {
+        EnsureDefinedCompositionStatus(compositionStatus);
+        CompositionStatus = compositionStatus;
+    }
+
+    internal void SetJerseyNumber(int? jerseyNumber)
+    {
+        EnsureJerseyNumberValid(jerseyNumber);
+        JerseyNumber = jerseyNumber;
     }
 }
