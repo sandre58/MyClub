@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Text.Json.Serialization;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -25,7 +24,6 @@ public sealed record PathDestination
     /// Initializes a new instance of the <see cref="PathDestination"/> class.
     /// One-of: population (defaults), form, slot, or group.
     /// </summary>
-    [JsonConstructor]
     public PathDestination(
         StageId stageId,
         string? slotKey = null,
