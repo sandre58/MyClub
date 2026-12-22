@@ -39,6 +39,13 @@ public static class ApplySchedule
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(targets);
 
+        if (!schedule.Id.Equals(stage.Id))
+        {
+            throw new ArgumentException(
+                "The schedule belongs to a different stage.",
+                nameof(schedule));
+        }
+
         if (!result.IsSuccess)
         {
             throw new ApplicationFailureException(

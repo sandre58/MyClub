@@ -468,6 +468,49 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (stageIds.Count == 0)
+        {
+            return new Dictionary<StageId, StageSchedule>();
+        }
+
+        var ids = stageIds.Distinct().ToArray();
+        var result = new Dictionary<StageId, StageSchedule>(ids.Length);
+        var missing = new List<StageId>(ids.Length);
+
+        foreach (var id in ids)
+        {
+            var tracked = context.Set<StageSchedule>().Local.FirstOrDefault(candidate => candidate.Id.Equals(id));
+            if (tracked is not null)
+            {
+                result[id] = tracked;
+            }
+            else
+            {
+                missing.Add(id);
+            }
+        }
+
+        if (missing.Count > 0)
+        {
+            var rows = await context.Set<StageSchedule>()
+                .Where(candidate => missing.Contains(candidate.Id))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (var row in rows)
+            {
+                result[row.Id] = row;
+            }
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesReadOnlyAsync(
         IReadOnlyCollection<StageId> stageIds,
         CancellationToken cancellationToken = default)

@@ -424,22 +424,10 @@ public sealed partial class UseCaseExecutor
             matchSummariesByStage);
     }
 
-    private async Task<IReadOnlyDictionary<StageId, StageSchedule>> LoadSchedulesForUpdateAsync(
+    private Task<IReadOnlyDictionary<StageId, StageSchedule>> LoadSchedulesForUpdateAsync(
         IReadOnlyList<StageId> stageIds,
-        CancellationToken cancellationToken)
-    {
-        var result = new Dictionary<StageId, StageSchedule>();
-        foreach (var stageId in stageIds)
-        {
-            var schedule = await stages.FindScheduleForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
-            if (schedule is not null)
-            {
-                result[stageId] = schedule;
-            }
-        }
-
-        return result;
-    }
+        CancellationToken cancellationToken) =>
+        stages.GetSchedulesForUpdateAsync(stageIds, cancellationToken);
 
     private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
         StageId stageId,

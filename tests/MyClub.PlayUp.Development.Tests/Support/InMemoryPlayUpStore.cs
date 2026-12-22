@@ -122,6 +122,15 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public Task<StageSchedule?> FindScheduleForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default) =>
         Track(_schedules.GetValueOrDefault(stageId));
 
+    public Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        _stageOrMatchTracked = true;
+        return Task.FromResult<IReadOnlyDictionary<StageId, StageSchedule>>(
+            stageIds.Distinct().Where(_schedules.ContainsKey).ToDictionary(id => id, id => _schedules[id]));
+    }
+
     public Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesReadOnlyAsync(
         IReadOnlyCollection<StageId> stageIds,
         CancellationToken cancellationToken = default) =>

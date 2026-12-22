@@ -96,6 +96,16 @@ public interface IStageRepository
     Task<StageSchedule?> FindScheduleForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Loads tracked calendar schedules keyed by stage identity. Stages without a schedule are absent.
+    /// </summary>
+    /// <param name="stageIds">Stage identities.</param>
+    /// <param name="cancellationToken">A token to cancel the operation.</param>
+    /// <returns>Schedules by stage identity.</returns>
+    Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Loads read-only calendar schedules keyed by stage identity. Stages without a schedule are absent.
     /// </summary>
     /// <param name="stageIds">Stage identities.</param>
