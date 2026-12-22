@@ -19,10 +19,17 @@ namespace MyClub.PlayUp.Application.Tests.Architecture;
 public sealed class MatchResultConfrontationTieFactoryArchitectureTests
 {
     [Fact]
-    public void MatchResult_has_single_public_static_factory_for_flagged_results()
+    public void MatchResult_exposes_no_public_static_factory()
     {
         var names = MatchResultStaticFactoryScanner.DiscoverPublicMatchResultStaticFactoryNames();
-        names.Should().BeEquivalentTo("CreateConfrontationTiePenaltyShootout");
+        names.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void ConfrontationTiePenaltyShootoutFactory_exposes_single_public_create_factory()
+    {
+        var names = MatchResultStaticFactoryScanner.DiscoverPublicConfrontationTieFactoryMethodNames();
+        names.Should().BeEquivalentTo("Create");
     }
 
     [Fact]
@@ -32,7 +39,8 @@ public sealed class MatchResultConfrontationTieFactoryArchitectureTests
         var violations = MatchResultStaticFactoryScanner.ScanRepository(repoRoot);
 
         violations.Should().BeEmpty(
-            "CreateConfrontationTiePenaltyShootout must be called only from ConfrontationTiePenaltyShootoutEligibility, "
+            "CreateConfrontationTieShootout must be called only from ConfrontationTiePenaltyShootoutFactory, "
+            + "ConfrontationTiePenaltyShootoutFactory.Create only from ConfrontationTiePenaltyShootoutEligibility, "
             + "and Rehydrate only from MatchResultJson and MatchResultJsonConverter.");
     }
 
@@ -60,27 +68,37 @@ public sealed class MatchResultConfrontationTieFactoryArchitectureTests
         using static MyClub.PlayUp.Domain.Matches.MatchResult;
         using MyClub.PlayUp.Domain.Common;
         using MyClub.PlayUp.Domain.Matches;
-        using MyClub.PlayUp.Domain.Rules;
         static class P {
-            static void M() => CreateConfrontationTiePenaltyShootout(
-                new TieFormat(TieFormat.TwoLegs, aggregateScoring: true, penaltyShootoutRule: new PenaltyShootoutRule()),
-                default, default, MatchStatus.Finished, new Score(1, 0), false,
-                default, default, new Score(2, 1), false, new PenaltyShootoutScore(5, 4));
+            static void M() => CreateConfrontationTieShootout(
+                new Score(2, 1), false, new PenaltyShootoutScore(5, 4));
         }
         """,
-        "CreateConfrontationTiePenaltyShootout")]
+        "CreateConfrontationTieShootout")]
     [InlineData(
         """
         using System;
         using MyClub.PlayUp.Domain.Common;
         using MyClub.PlayUp.Domain.Matches;
-        using MyClub.PlayUp.Domain.Rules;
         static class P {
-            static Func<TieFormat, EntryId, EntryId, MatchStatus, Score, bool, EntryId, EntryId, Score, bool, PenaltyShootoutScore, MatchResult> G =
-                MatchResult.CreateConfrontationTiePenaltyShootout;
+            static Func<Score, bool, PenaltyShootoutScore, MatchResult> G =
+                MatchResult.CreateConfrontationTieShootout;
         }
         """,
-        "CreateConfrontationTiePenaltyShootout")]
+        "CreateConfrontationTieShootout")]
+    [InlineData(
+        """
+        using MyClub.PlayUp.Domain.Common;
+        using MyClub.PlayUp.Domain.Matches;
+        using MyClub.PlayUp.Domain.Rules;
+        using MyClub.PlayUp.Domain.Stages;
+        static class P {
+            static void M() => ConfrontationTiePenaltyShootoutFactory.Create(
+                new TieFormat(TieFormat.TwoLegs, aggregateScoring: true, penaltyShootoutRule: new PenaltyShootoutRule()),
+                new FirstLegPlayResult(default, default, MatchStatus.Finished, new Score(1, 0)),
+                new ReturnLegShootoutCandidate(default, default, new Score(2, 1), false, new PenaltyShootoutScore(5, 4)));
+        }
+        """,
+        "Create")]
     [InlineData(
         """
         namespace Evil;

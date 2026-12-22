@@ -5,8 +5,6 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Rules;
-using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Domain.Matches;
 
@@ -132,115 +130,13 @@ public sealed record MatchResult
     public bool ConfrontationTiePenaltyShootout { get; }
 
     /// <summary>
-    /// Single domain entry point for a played confrontation-tie shootout on an unequal final-leg score.
+    /// Builds a played confrontation-tie shootout result after eligibility checks elsewhere.
     /// </summary>
-    /// <param name="tieFormat">Effective confrontation format (aggregate, away goals, penalty rule).</param>
-    /// <param name="firstLegHomeEntryId">First-leg home entry.</param>
-    /// <param name="firstLegAwayEntryId">First-leg away entry.</param>
-    /// <param name="firstLegStatus">First-leg match status.</param>
-    /// <param name="firstLegScore">First-leg play score.</param>
-    /// <param name="firstLegExtraTimePlayed">Whether extra time was played on the first leg.</param>
-    /// <param name="returnLegHomeEntryId">Return-leg home entry.</param>
-    /// <param name="returnLegAwayEntryId">Return-leg away entry.</param>
-    /// <param name="returnLegScore">Return-leg play score (shootout excluded).</param>
-    /// <param name="returnLegExtraTimePlayed">Whether extra time was played on the return leg.</param>
-    /// <param name="penaltyShootoutScore">Decisive shootout on the return leg.</param>
-    /// <param name="firstLegMatchId">Optional first-leg match identity for snapshots.</param>
-    /// <param name="returnLegMatchId">Optional return-leg match identity for snapshots.</param>
-    public static MatchResult CreateConfrontationTiePenaltyShootout(
-        TieFormat tieFormat,
-        EntryId firstLegHomeEntryId,
-        EntryId firstLegAwayEntryId,
-        MatchStatus firstLegStatus,
-        Score firstLegScore,
-        bool firstLegExtraTimePlayed,
-        EntryId returnLegHomeEntryId,
-        EntryId returnLegAwayEntryId,
-        Score returnLegScore,
-        bool returnLegExtraTimePlayed,
-        PenaltyShootoutScore penaltyShootoutScore,
-        MatchId? firstLegMatchId = null,
-        MatchId? returnLegMatchId = null)
-    {
-        ArgumentNullException.ThrowIfNull(tieFormat);
-
-        if (tieFormat.NumberOfLegs != TieFormat.TwoLegs || !tieFormat.AggregateScoring)
-        {
-            throw new DomainException(
-                "Confrontation tie penalty shootout requires a two-leg aggregate format.",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        if (tieFormat.PenaltyShootoutRule is null)
-        {
-            throw new DomainException(
-                "Confrontation tie penalty shootout requires a penalty shootout rule.",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        if (firstLegStatus != MatchStatus.Finished)
-        {
-            throw new DomainException(
-                "Confrontation tie penalty shootout requires a finished first leg with a score.",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        if (returnLegScore.HomeGoals == returnLegScore.AwayGoals)
-        {
-            throw new DomainException(
-                "Confrontation tie penalty shootout requires an unequal play score on the final leg.",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        if (penaltyShootoutScore.HomeGoals == penaltyShootoutScore.AwayGoals)
-        {
-            throw new DomainException(
-                "Penalty shootout score must be decisive (home ≠ away).",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        if (!returnLegHomeEntryId.Equals(firstLegAwayEntryId) || !returnLegAwayEntryId.Equals(firstLegHomeEntryId))
-        {
-            throw new DomainException(
-                "Confrontation tie penalty shootout requires home and away entries to swap on the return leg.",
-                MatchErrorCodes.InvalidResult);
-        }
-
-        var firstLegId = firstLegMatchId ?? MatchId.New();
-        var returnLegId = returnLegMatchId ?? MatchId.New();
-        var legs = new FixtureLegSnapshot[]
-        {
-            new(
-                1,
-                firstLegId,
-                firstLegHomeEntryId,
-                firstLegAwayEntryId,
-                firstLegStatus,
-                firstLegScore,
-                firstLegExtraTimePlayed),
-            new(
-                2,
-                returnLegId,
-                returnLegHomeEntryId,
-                returnLegAwayEntryId,
-                MatchStatus.Finished,
-                returnLegScore,
-                returnLegExtraTimePlayed,
-                penaltyShootoutScore)
-        };
-
-        var (entryA, entryB) = ResolveEntryPair(legs);
-        return !TwoLegAggregateStillLevel.AfterPlayScores(tieFormat, entryA, entryB, legs)
-            ? throw new DomainException(
-                "Confrontation tie penalty shootout requires a level aggregate after play scores.",
-                MatchErrorCodes.InvalidResult)
-            : new MatchResult(
-                ResultType.Played,
-                returnLegScore,
-                returnLegExtraTimePlayed,
-                penaltyShootoutScore,
-                true);
-    }
+    internal static MatchResult CreateConfrontationTieShootout(
+        Score score,
+        bool extraTimePlayed,
+        PenaltyShootoutScore penaltyShootoutScore) =>
+        new(ResultType.Played, score, extraTimePlayed, penaltyShootoutScore, confrontationTiePenaltyShootout: true);
 
     /// <summary>
     /// Rehydrates a persisted <see cref="MatchResult"/> without re-running route eligibility.
@@ -271,22 +167,6 @@ public sealed record MatchResult
                     "Confrontation tie penalty shootout requires a decisive shootout score.",
                     MatchErrorCodes.InvalidResult)
                 : new MatchResult(type, score, extraTimePlayed, penaltyShootoutScore.Value, true);
-    }
-
-    private static (EntryId EntryA, EntryId EntryB) ResolveEntryPair(IReadOnlyList<FixtureLegSnapshot> legs)
-    {
-        var entries = legs
-            .SelectMany(l => new[] { l.HomeEntryId, l.AwayEntryId })
-            .Where(id => id is not null)
-            .Select(id => id!.Value)
-            .Distinct()
-            .ToArray();
-
-        return entries.Length != 2
-            ? throw new DomainException(
-                "Fixture confrontation requires exactly two distinct entries across all legs.",
-                MatchErrorCodes.InvalidResult)
-            : ((EntryId EntryA, EntryId EntryB))(entries[0], entries[1]);
     }
 
     private static void ValidateCommon(ResultType type, PenaltyShootoutScore? penaltyShootoutScore)
