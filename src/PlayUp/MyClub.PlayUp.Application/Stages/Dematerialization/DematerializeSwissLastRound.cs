@@ -23,6 +23,7 @@ public static class DematerializeSwissLastRound
     public static DematerializeSwissLastRoundResult Execute(
         Competition competition,
         Stage stage,
+        StageSchedule? schedule,
         IReadOnlyList<Match> stageMatches,
         IMatchRepository matchRepository,
         IClock clock)
@@ -92,6 +93,8 @@ public static class DematerializeSwissLastRound
                 "Swiss round materialization could not be removed consistently.",
                 ApplicationErrorCodes.MaterializationStateInconsistent);
         }
+
+        schedule?.ClearMatchPlacements(removedIds);
 
         foreach (var match in scope.Matches)
         {

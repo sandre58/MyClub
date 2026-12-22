@@ -33,8 +33,8 @@ public sealed class OverviewAssemblerSummaryRowParityTests
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows([.. matches])
         };
 
-        var fromMatches = OverviewAssembler.Assemble(competition, [stage], byMatch);
-        var fromSummaryRows = OverviewAssembler.Assemble(competition, [stage], bySummary);
+        var fromMatches = OverviewAssembler.Assemble(competition, [stage], byMatch, new Dictionary<StageId, StageSchedule>());
+        var fromSummaryRows = OverviewAssembler.Assemble(competition, [stage], bySummary, new Dictionary<StageId, StageSchedule>());
 
         fromSummaryRows.Should().BeEquivalentTo(fromMatches);
     }
@@ -72,7 +72,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows([.. matches])
         };
 
-        var overview = OverviewAssembler.Assemble(competition, [stage], bySummary);
+        var overview = OverviewAssembler.Assemble(competition, [stage], bySummary, new Dictionary<StageId, StageSchedule>());
         var assessment = DrawActionEvaluator.Evaluate(
             DrawActionEvaluator.ForCommand(stage, matches),
             draw);

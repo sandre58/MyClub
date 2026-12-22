@@ -300,7 +300,7 @@ public sealed class StagePersistenceTests
             loaded.CompositionEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
             loaded.Draws.Should().BeEmpty();
             loaded.Penalties.Should().BeEmpty();
-            loaded.MatchPlacements.Should().BeEmpty();
+            (await new StageRepository(context).FindScheduleForUpdateAsync(loaded.Id)).Should().BeNull();
         }
     }
 
@@ -348,7 +348,7 @@ public sealed class StagePersistenceTests
         entity.Should().NotBeNull();
         entity.FindNavigation(nameof(Stage.Draws)).Should().NotBeNull();
         entity.FindNavigation(nameof(Stage.Penalties)).Should().NotBeNull();
-        entity.FindNavigation(nameof(Stage.MatchPlacements)).Should().NotBeNull();
+        context.Model.FindEntityType(typeof(StageSchedule))!.FindNavigation(nameof(StageSchedule.Placements)).Should().NotBeNull();
         entity.FindNavigation(nameof(Stage.SwissByeHistory)).Should().NotBeNull();
         entity.FindNavigation(nameof(Stage.DomainEvents)).Should().BeNull();
 

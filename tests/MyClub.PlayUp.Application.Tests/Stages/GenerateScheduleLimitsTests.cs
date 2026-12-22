@@ -78,10 +78,12 @@ public sealed class GenerateScheduleLimitsTests
     public void Execute_propagates_search_limit_reached()
     {
         var (stage, first, second) = CreateStageWithTwoMatches();
+        var schedule = new StageSchedule(stage.Id);
         var resource = ResourceId.New();
 
         var result = GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [first, second],
             new Horizon(H0, H0.AddHours(8)),
             new TimeGranularity(60),
@@ -95,7 +97,7 @@ public sealed class GenerateScheduleLimitsTests
         result.IsSuccess.Should().BeFalse();
         result.IsNoSolution.Should().BeFalse();
         result.IsInvalidRequest.Should().BeFalse();
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
     }
 
     [Fact]
@@ -117,12 +119,14 @@ public sealed class GenerateScheduleLimitsTests
     public void Execute_cancelled_token_throws_operation_canceled()
     {
         var (stage, first, second) = CreateStageWithTwoMatches();
+        var schedule = new StageSchedule(stage.Id);
         var resource = ResourceId.New();
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
         var act = () => GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [first, second],
             new Horizon(H0, H0.AddHours(8)),
             new TimeGranularity(60),

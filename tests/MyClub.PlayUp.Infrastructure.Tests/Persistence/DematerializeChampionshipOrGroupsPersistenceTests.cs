@@ -87,6 +87,7 @@ public sealed class DematerializeChampionshipOrGroupsPersistenceTests
             var result = DematerializeChampionshipOrGroups.Execute(
                 competition,
                 stage,
+                null,
                 stageMatches,
                 matches,
                 _clock);

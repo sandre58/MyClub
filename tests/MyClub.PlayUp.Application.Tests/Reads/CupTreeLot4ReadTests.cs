@@ -13,6 +13,7 @@ using MyClub.PlayUp.Application.Tests.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -130,7 +131,7 @@ public sealed class CupTreeLot4ReadTests
         attention.Items.Should().Contain(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionPending);
 
-        var overview = OverviewAssembler.Assemble(competition, [stage], summaries);
+        var overview = OverviewAssembler.Assemble(competition, [stage], summaries, new Dictionary<StageId, StageSchedule>());
         overview.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionApplyProgression);
 
@@ -195,7 +196,7 @@ public sealed class CupTreeLot4ReadTests
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
         var summaries = CupTreeLot3TestScaffold.Summaries(matches);
-        var overview = OverviewAssembler.Assemble(competition, [stage], summaries);
+        var overview = OverviewAssembler.Assemble(competition, [stage], summaries, new Dictionary<StageId, StageSchedule>());
         overview.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionApplyProgression);
         overview.AvailableActions.Should().Contain(action =>

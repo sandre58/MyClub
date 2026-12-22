@@ -21,8 +21,6 @@ public sealed partial class Stage
     private int _fixtureByBracketPairKeyGeneration = -1;
     private HashSet<MatchId>? _attachedMatchIds;
     private int _attachedMatchIdsGeneration = -1;
-    private Dictionary<MatchId, MatchPlacement>? _matchPlacementByMatchId;
-    private int _matchPlacementByMatchIdGeneration = -1;
 
     /// <summary>
     /// Drops lazily built lookup tables after a structural or resolution mutation.
@@ -115,7 +113,10 @@ public sealed partial class Stage
         }
     }
 
-    private HashSet<MatchId> AttachedMatchIds
+    /// <summary>
+    /// Gets the match identities currently attached to any fixture of this stage (read-only view).
+    /// </summary>
+    public IReadOnlySet<MatchId> AttachedMatchIds
     {
         get
         {
@@ -136,27 +137,6 @@ public sealed partial class Stage
             _attachedMatchIds = set;
             _attachedMatchIdsGeneration = _lookupGeneration;
             return set;
-        }
-    }
-
-    private Dictionary<MatchId, MatchPlacement> MatchPlacementByMatchId
-    {
-        get
-        {
-            if (_matchPlacementByMatchId is not null && _matchPlacementByMatchIdGeneration == _lookupGeneration)
-            {
-                return _matchPlacementByMatchId;
-            }
-
-            var map = new Dictionary<MatchId, MatchPlacement>(_matchPlacements.Count);
-            foreach (var placement in _matchPlacements)
-            {
-                map[placement.MatchId] = placement;
-            }
-
-            _matchPlacementByMatchId = map;
-            _matchPlacementByMatchIdGeneration = _lookupGeneration;
-            return map;
         }
     }
 }

@@ -755,7 +755,7 @@ public sealed class PipelineSeedTests
             "the last round each phase plays gets match sheets");
         sheeted.Should().OnlyContain(match => match.DeclaredParticipations.Count >= 22)
             .And.OnlyContain(match => match.RecordedGoals.Count == match.Result!.Score.HomeGoals + match.Result.Score.AwayGoals);
-        store.AllStages.SelectMany(stage => stage.MatchPlacements).Should().NotBeEmpty();
+        store.AllSchedules.SelectMany(schedule => schedule.Placements).Should().NotBeEmpty();
         if (templateId == "coupe-de-france")
         {
             store.AllStages.Should().OnlyContain(stage => stage.Draws.Count == 1, "every round is drawn onto its places");

@@ -1198,6 +1198,13 @@ public sealed class UseCaseExecutorTests
         stages
             .Setup(repository => repository.GetByIdForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(stage);
+        StageSchedule? addedSchedule = null;
+        stages
+            .Setup(repository => repository.FindScheduleForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((StageSchedule?)null);
+        stages
+            .Setup(repository => repository.AddSchedule(It.IsAny<StageSchedule>()))
+            .Callback<StageSchedule>(schedule => addedSchedule = schedule);
         SetupCompetitionLookup(competitions, competition);
         matchRepo
             .Setup(repository => repository.ListByStageForUpdateAsync(stage.Id, It.IsAny<CancellationToken>()))
@@ -1216,7 +1223,8 @@ public sealed class UseCaseExecutorTests
             [new ScheduleAssignmentDto(match.Id.Value, start, resourceId)],
             [match.Id.Value]);
 
-        stage.MatchPlacements.Should().ContainSingle()
+        addedSchedule.Should().NotBeNull();
+        addedSchedule!.Placements.Should().ContainSingle()
             .Which.MatchId.Should().Be(match.Id);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         unitOfWork.Verify(

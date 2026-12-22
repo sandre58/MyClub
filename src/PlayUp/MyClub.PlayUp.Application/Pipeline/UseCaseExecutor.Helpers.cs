@@ -424,6 +424,39 @@ public sealed partial class UseCaseExecutor
             matchSummariesByStage);
     }
 
+    private async Task<IReadOnlyDictionary<StageId, StageSchedule>> LoadSchedulesForUpdateAsync(
+        IReadOnlyList<StageId> stageIds,
+        CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<StageId, StageSchedule>();
+        foreach (var stageId in stageIds)
+        {
+            var schedule = await stages.FindScheduleForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false);
+            if (schedule is not null)
+            {
+                result[stageId] = schedule;
+            }
+        }
+
+        return result;
+    }
+
+    private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
+        StageId stageId,
+        CancellationToken cancellationToken)
+    {
+        var schedules = await stages.GetSchedulesReadOnlyAsync([stageId], cancellationToken).ConfigureAwait(false);
+        return schedules.TryGetValue(stageId, out var schedule) ? schedule : null;
+    }
+
+    private async Task<IReadOnlyList<MatchPlacement>> LoadStagePlacementsReadOnlyAsync(
+        StageId stageId,
+        CancellationToken cancellationToken)
+    {
+        var schedule = await LoadStageScheduleReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
+        return schedule?.Placements ?? [];
+    }
+
     private async Task<CompetitionReadBundle> LoadCompetitionReadBundleAsync(
         CompetitionId competitionId,
         CompetitionReadBundleSpec spec,

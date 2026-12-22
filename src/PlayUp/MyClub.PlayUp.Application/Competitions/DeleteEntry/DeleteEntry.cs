@@ -26,18 +26,20 @@ public static class DeleteEntry
         EntryId entryId,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match> competitionMatches,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IMatchRepository matchRepository,
         IClock clock)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(competitionMatches);
+        ArgumentNullException.ThrowIfNull(schedulesByStage);
         ArgumentNullException.ThrowIfNull(matchRepository);
         ArgumentNullException.ThrowIfNull(clock);
 
         _ = competition.GetEntry(entryId);
         EnsureStageMutationsRemainDraftOnly(entryId, competitionStages, competitionMatches);
-        RemoveMatchesForEntry(entryId, competitionStages, competitionMatches, matchRepository, clock);
+        RemoveMatchesForEntry(entryId, competitionStages, competitionMatches, schedulesByStage, matchRepository, clock);
         foreach (var stage in competitionStages)
         {
             stage.RemoveCompositionEntryIfPresent(entryId, clock);
@@ -104,6 +106,7 @@ public static class DeleteEntry
         EntryId entryId,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match> competitionMatches,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IMatchRepository matchRepository,
         IClock clock)
     {
@@ -116,6 +119,11 @@ public static class DeleteEntry
                 if (fixtureId is { } attached)
                 {
                     stage.DetachMatch(attached, match.Id, clock);
+                }
+
+                if (schedulesByStage.TryGetValue(stage.Id, out var schedule))
+                {
+                    schedule.ClearMatchPlacements([match.Id]);
                 }
             }
 

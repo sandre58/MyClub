@@ -16,7 +16,7 @@ using MyClub.PlayUp.Infrastructure.Persistence.Converters;
 namespace MyClub.PlayUp.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// EF Core mapping for the Stage aggregate structure including runtime Draws/Penalties/MatchPlacements.
+/// EF Core mapping for the Stage aggregate structure including runtime Draws/Penalties (placements live in the schedule aggregate).
 /// </summary>
 internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
 {
@@ -175,11 +175,6 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
         builder.OwnsMany(stage => stage.GroupResolutionProvenances, ConfigureGroupResolutionProvenances);
         builder.Navigation(stage => stage.GroupResolutionProvenances)
             .HasField("_groupResolutionProvenances")
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-        builder.OwnsMany(stage => stage.MatchPlacements, ConfigureMatchPlacements);
-        builder.Navigation(stage => stage.MatchPlacements)
-            .HasField("_matchPlacements")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.OwnsMany(stage => stage.SwissByeHistory, ConfigureSwissByeHistory);
@@ -382,35 +377,6 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .HasColumnType("uuid")
             .IsRequired()
             .HasConversion(new GuidTypedIdConverter<EntryId>());
-    }
-
-    private static void ConfigureMatchPlacements(OwnedNavigationBuilder<Stage, MatchPlacement> placements)
-    {
-        placements.ToTable("match_placements");
-        placements.WithOwner().HasForeignKey("stage_id");
-        placements.HasKey("stage_id", "MatchId");
-
-        placements.Property(placement => placement.MatchId)
-            .HasColumnName("match_id")
-            .HasColumnType("uuid")
-            .IsRequired()
-            .HasConversion(new GuidTypedIdConverter<MatchId>());
-
-        placements.Property(placement => placement.Start)
-            .HasColumnName("start")
-            .HasColumnType("timestamp with time zone")
-            .IsRequired();
-
-        placements.Property(placement => placement.ResourceId)
-            .HasColumnName("resource_id")
-            .HasColumnType("uuid")
-            .IsRequired()
-            .HasConversion(new GuidTypedIdConverter<ResourceId>());
-
-        placements.HasOne<Match>()
-            .WithMany()
-            .HasForeignKey(placement => placement.MatchId)
-            .OnDelete(DeleteBehavior.Restrict);
     }
 
     private static void ConfigureSwissByeHistory(OwnedNavigationBuilder<Stage, SwissBye> byes)

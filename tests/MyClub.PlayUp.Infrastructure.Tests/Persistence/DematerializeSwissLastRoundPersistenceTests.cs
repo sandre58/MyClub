@@ -118,6 +118,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             var result = DematerializeSwissLastRound.Execute(
                 competition!,
                 stage!,
+                null,
                 stageMatches,
                 matches,
                 _clock);

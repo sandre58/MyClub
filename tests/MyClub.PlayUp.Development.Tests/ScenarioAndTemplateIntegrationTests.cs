@@ -295,7 +295,9 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         }
 
         sheeted.SelectMany(match => match.RecordedDisciplinaryEvents).Should().NotBeEmpty();
-        stage.MatchPlacements.Should().NotBeEmpty();
+        var schedule = await scope.ServiceProvider.GetRequiredService<IStageRepository>().FindScheduleForUpdateAsync(stage.Id);
+        schedule.Should().NotBeNull();
+        schedule!.Placements.Should().NotBeEmpty();
     }
 
     [Fact]
@@ -835,7 +837,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var overview = OverviewAssembler.Assemble(
             competition,
             [quarter, semi],
-            matchesByStage);
+            matchesByStage,
+            new Dictionary<StageId, StageSchedule>());
         overview.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots
             && action.StageId == semi.Id.Value);
@@ -902,7 +905,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
                     c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
         }
 
-        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage);
+        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage, new Dictionary<StageId, StageSchedule>());
         overview.CompetitionOutcome.Should().NotBeNull();
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         overview.CompetitionOutcome.Places.Should().HaveCount(2);
@@ -965,7 +968,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
                 .ListByStageForUpdateAsync(stage.Id);
         }
 
-        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage);
+        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage, new Dictionary<StageId, StageSchedule>());
         overview.CompetitionOutcome.Should().NotBeNull();
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         overview.CompetitionOutcome.Places.Should().HaveCount(2);
@@ -1043,7 +1046,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
                     c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Progression);
         }
 
-        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage);
+        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage, new Dictionary<StageId, StageSchedule>());
         overview.CompetitionOutcome.Should().NotBeNull();
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationPodium);
         overview.CompetitionOutcome.Places.Should().HaveCount(4);
@@ -1071,7 +1074,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             var overview = OverviewAssembler.Assemble(
                 competition,
                 [stage],
-                new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches });
+                new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
+                new Dictionary<StageId, StageSchedule>());
             overview.AvailableActions.Should().NotContain(action =>
                 action.Code == OverviewAssembler.ActionGenerateNextRound);
             overview.NaturalProgression.Should().BeNull();

@@ -185,7 +185,8 @@ public sealed class SwissRoundOneRepriseTests
             var consultation = ConsultationAssembler.Assemble(
                 built.Competition,
                 stages,
-                new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = built.Matches });
+                new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = built.Matches },
+                new Dictionary<StageId, StageSchedule>());
             var freshness = ResolutionFreshnessDetector.Evaluate(built.Competition, stages, matchSummariesByStage: null);
             return new Projection(
                 StructureSkeleton.InferFormat(stage),

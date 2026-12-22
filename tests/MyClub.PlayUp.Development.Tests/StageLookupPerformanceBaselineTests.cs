@@ -43,10 +43,11 @@ public sealed class StageLookupPerformanceBaselineTests(ITestOutputHelper output
 
         var measured = new List<TimeSpan>(MeasuredCallCount);
         var targets = matchIds.ToArray();
+        var schedule = new StageSchedule(stage.Id);
         for (var callIndex = 0; callIndex < WarmupCallCount + MeasuredCallCount; callIndex++)
         {
             var sw = Stopwatch.StartNew();
-            stage.ApplyMatchPlacements(placements, targets);
+            schedule.ApplyMatchPlacements(placements, targets, stage.AttachedMatchIds);
             sw.Stop();
 
             if (callIndex < WarmupCallCount)
@@ -57,7 +58,7 @@ public sealed class StageLookupPerformanceBaselineTests(ITestOutputHelper output
             measured.Add(sw.Elapsed);
         }
 
-        stage.MatchPlacements.Should().HaveCount(AttachedMatchCount);
+        schedule.Placements.Should().HaveCount(AttachedMatchCount);
         var median = PerformanceBaselineStatistics.Median(measured);
         WriteReport(measured, median);
 

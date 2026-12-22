@@ -27,6 +27,7 @@ public static class DematerializeChampionshipOrGroups
     public static DematerializeChampionshipOrGroupsResult Execute(
         Competition competition,
         Stage stage,
+        StageSchedule? schedule,
         IReadOnlyList<Match> stageMatches,
         IMatchRepository matchRepository,
         IClock clock)
@@ -58,10 +59,13 @@ public static class DematerializeChampionshipOrGroups
 
         DematerializationPreflight.EnsureNonePlayed(scope.Matches);
 
+        var removedMatchIds = new List<MatchId>();
         foreach (var fixtureId in scope.FixtureIds)
         {
-            stage.RemoveFixture(fixtureId, clock);
+            removedMatchIds.AddRange(stage.RemoveFixture(fixtureId, clock));
         }
+
+        schedule?.ClearMatchPlacements(removedMatchIds);
 
         foreach (var match in scope.Matches)
         {

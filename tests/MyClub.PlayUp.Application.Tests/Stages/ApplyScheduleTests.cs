@@ -25,9 +25,10 @@ public sealed class ApplyScheduleTests
     public void Execute_success_schedule_upserts_targets_on_stage()
     {
         var (stage, m1, m2) = CreateStageWithTwoMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(m1, _t0, r1)], [m1]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(m1, _t0, r1)], [m1], stage.AttachedMatchIds);
 
         var result = SchedulingResult.Success(
             new Schedule(
@@ -36,11 +37,11 @@ public sealed class ApplyScheduleTests
                 new ScheduleAssignment(m2, r2, _t1)
             ]));
 
-        ApplySchedule.Execute(stage, result, [m2]);
+        ApplySchedule.Execute(stage, schedule, result, [m2]);
 
-        stage.TryGetMatchPlacement(m1, out var fixedPlacement).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m1, out var fixedPlacement).Should().BeTrue();
         fixedPlacement.Should().Be(new MatchPlacement(m1, _t0, r1));
-        stage.TryGetMatchPlacement(m2, out var added).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m2, out var added).Should().BeTrue();
         added.Should().Be(new MatchPlacement(m2, _t1, r2));
     }
 
@@ -48,44 +49,47 @@ public sealed class ApplyScheduleTests
     public void Execute_no_solution_is_rejected_without_mutation()
     {
         var (stage, matchId) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
 
-        var act = () => ApplySchedule.Execute(stage, SchedulingResult.NoSolution(), [matchId]);
+        var act = () => ApplySchedule.Execute(stage, schedule, SchedulingResult.NoSolution(), [matchId]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ScheduleApplyFailure);
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
     }
 
     [Fact]
     public void Execute_invalid_request_is_rejected_without_mutation()
     {
         var (stage, matchId) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
         var invalid = SchedulingResult.InvalidRequest(
         [
             new SchedulingValidationError(SchedulingErrorCodes.InvalidRequest, "test")
         ]);
 
-        var act = () => ApplySchedule.Execute(stage, invalid, [matchId]);
+        var act = () => ApplySchedule.Execute(stage, schedule, invalid, [matchId]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ScheduleApplyFailure);
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
     }
 
     [Fact]
     public void Execute_propagates_domain_failure()
     {
         var (stage, m1) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
         var orphan = MatchId.New();
         var resource = ResourceId.New();
         var result = SchedulingResult.Success(
             new Schedule([new ScheduleAssignment(orphan, resource, _t0)]));
 
-        var act = () => ApplySchedule.Execute(stage, result, [orphan]);
+        var act = () => ApplySchedule.Execute(stage, schedule, result, [orphan]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MatchPlacementInvalid);
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
         _ = m1;
     }
 
@@ -93,6 +97,7 @@ public sealed class ApplyScheduleTests
     public void Execute_end_to_end_generate_then_apply()
     {
         var (stage, matchId) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resource = ResourceId.New();
         var horizon = new Horizon(_t0, _t0.AddHours(8));
         var granularity = new TimeGranularity(60);
@@ -108,6 +113,7 @@ public sealed class ApplyScheduleTests
 
         var result = GenerateSchedule.Execute(
             stage,
+            [],
             [matchId],
             horizon,
             granularity,
@@ -116,11 +122,11 @@ public sealed class ApplyScheduleTests
             resources);
 
         result.IsSuccess.Should().BeTrue();
-        ApplySchedule.Execute(stage, result, [matchId]);
+        ApplySchedule.Execute(stage, schedule, result, [matchId]);
 
-        stage.MatchPlacements.Should().ContainSingle()
+        schedule.Placements.Should().ContainSingle()
             .Which.MatchId.Should().Be(matchId);
-        stage.MatchPlacements.Single().ResourceId.Should().Be(resource);
+        schedule.Placements.Single().ResourceId.Should().Be(resource);
     }
 
     private (Stage Stage, MatchId MatchId) CreateStageWithOneMatch()

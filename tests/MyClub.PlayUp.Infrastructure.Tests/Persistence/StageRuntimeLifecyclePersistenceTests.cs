@@ -183,7 +183,9 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var match = Match.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
             matchId = match.Id;
             stage.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
-            stage.ApplyMatchPlacements([new MatchPlacement(match.Id, start, resourceId)], [match.Id]);
+            var schedule = new StageSchedule(stage.Id);
+            schedule.ApplyMatchPlacements([new MatchPlacement(match.Id, start, resourceId)], [match.Id], stage.AttachedMatchIds);
+            stages.AddSchedule(schedule);
             stageId = stage.Id;
             stages.Add(stage);
             matches.Add(match);
@@ -194,7 +196,10 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
         {
             var loaded = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            loaded.MatchPlacements.Should().ContainSingle()
+            var loadedSchedule = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+                .FindScheduleForUpdateAsync(stageId);
+            loadedSchedule.Should().NotBeNull();
+            loadedSchedule!.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));
         }
     }
@@ -219,9 +224,12 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var match = Match.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
             matchId = match.Id;
             stage.AttachMatch(addFixture.Id, match.Id, 1, _clock);
-            stage.ApplyMatchPlacements(
+            var schedule = new StageSchedule(stage.Id);
+            schedule.ApplyMatchPlacements(
                 [new MatchPlacement(match.Id, DateTimeOffset.UtcNow, ResourceId.New())],
-                [match.Id]);
+                [match.Id],
+                stage.AttachedMatchIds);
+            stages.AddSchedule(schedule);
             stages.Add(stage);
             matches.Add(match);
             await unitOfWork.SaveChangesAsync();

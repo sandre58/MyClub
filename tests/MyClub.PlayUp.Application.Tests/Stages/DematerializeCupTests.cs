@@ -53,6 +53,7 @@ public sealed class DematerializeCupTests
         var result = DematerializeCup.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -76,6 +77,7 @@ public sealed class DematerializeCupTests
         var result = DematerializeCup.Execute(
             situation.Competition,
             stage,
+            null,
             [],
             _matches,
             _clock);
@@ -115,6 +117,7 @@ public sealed class DematerializeCupTests
         var act = () => DematerializeCup.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -151,6 +154,7 @@ public sealed class DematerializeCupTests
         var act = () => DematerializeCup.Execute(
             situation.Competition,
             stage,
+            null,
             [],
             _matches,
             _clock);
@@ -189,6 +193,7 @@ public sealed class DematerializeCupTests
         var act = () => DematerializeCup.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);

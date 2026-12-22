@@ -41,6 +41,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         var result = DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -63,6 +64,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         var result = DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             [],
             _matches,
             _clock);
@@ -88,6 +90,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -95,6 +98,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         var second = DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -127,6 +131,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         var act = () => DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -157,6 +162,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         var act = () => DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -185,6 +191,7 @@ public sealed class DematerializeChampionshipOrGroupsTests
         var result = DematerializeChampionshipOrGroups.Execute(
             situation.Competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);

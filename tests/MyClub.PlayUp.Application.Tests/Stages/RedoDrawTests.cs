@@ -715,7 +715,7 @@ public sealed class RedoDrawTests
         var removed = applied.Resolution.GroupResults
             .Select(placement => placement.EntryId)
             .First(entryId => !fixedIds.Contains(entryId));
-        DeleteEntry.Execute(competition, removed, [stage], [], new Mock<IMatchRepository>().Object, _clock);
+        DeleteEntry.Execute(competition, removed, [stage], [], new Dictionary<StageId, StageSchedule>(), new Mock<IMatchRepository>().Object, _clock);
         var late = AddEntry.Execute(competition, "Late", _clock).Id;
         var remaining = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
         stage.ReplaceAffectationAuthoring([.. remaining, late], _clock);

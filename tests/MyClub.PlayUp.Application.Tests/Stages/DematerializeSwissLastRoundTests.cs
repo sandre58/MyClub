@@ -39,6 +39,7 @@ public sealed class DematerializeSwissLastRoundTests
         var result = DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -61,6 +62,7 @@ public sealed class DematerializeSwissLastRoundTests
         var result = DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -78,6 +80,7 @@ public sealed class DematerializeSwissLastRoundTests
         var result = DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             [],
             _matches,
             _clock);
@@ -99,6 +102,7 @@ public sealed class DematerializeSwissLastRoundTests
         var act = () => DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -116,6 +120,7 @@ public sealed class DematerializeSwissLastRoundTests
         var act = () => DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -138,6 +143,7 @@ public sealed class DematerializeSwissLastRoundTests
         DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);
@@ -174,6 +180,7 @@ public sealed class DematerializeSwissLastRoundTests
         var act = () => DematerializeSwissLastRound.Execute(
             competition,
             stage,
+            null,
             _matches.AllTracked,
             _matches,
             _clock);

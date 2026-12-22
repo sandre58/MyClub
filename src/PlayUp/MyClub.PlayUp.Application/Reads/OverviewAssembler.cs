@@ -262,11 +262,13 @@ public static class OverviewAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Stages in competition order.</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
+    /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
     /// <returns>Overview projection DTO.</returns>
     public static OverviewViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -275,7 +277,7 @@ public static class OverviewAssembler
         var summaryByStage = matchesByStage.ToDictionary(
             pair => pair.Key,
             pair => StageStartReadinessGuard.ToSummaryRows(pair.Value));
-        return Assemble(competition, stages, summaryByStage);
+        return Assemble(competition, stages, summaryByStage, schedulesByStage);
     }
 
     /// <summary>
@@ -284,11 +286,13 @@ public static class OverviewAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Stages in competition order.</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
+    /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
     /// <returns>Overview projection DTO.</returns>
     public static OverviewViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -316,6 +320,7 @@ public static class OverviewAssembler
                 competition,
                 stages,
                 matchesByStage,
+                schedulesByStage,
                 matchCounts.Total,
                 structureView.Format.PrimaryStageId)
             : null;
@@ -323,6 +328,7 @@ public static class OverviewAssembler
             competition,
             stages,
             matchesByStage,
+            schedulesByStage,
             matchCounts,
             structureView.Format.Kind);
         var competitionOutcome = BuildCompetitionOutcome(
@@ -350,7 +356,7 @@ public static class OverviewAssembler
             competition.Name.Value,
             competition.Status,
             competition.CompletionMode,
-            BuildPeriod(stages),
+            BuildPeriod(stages, schedulesByStage),
             cycleReading,
             preparationFocus,
             calendarSummary,
@@ -387,6 +393,7 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         int matchTotal,
         Guid? primaryStageId)
     {
@@ -420,13 +427,14 @@ public static class OverviewAssembler
             units.Length,
             matchTotal,
             preview,
-            ResolveCalendarNextMatch(stage, units, names));
+            ResolveCalendarNextMatch(stage, units, names, schedulesByStage));
     }
 
     private static OverviewCalendarNextMatchDto? ResolveCalendarNextMatch(
         Stage stage,
         IReadOnlyList<SportUnitSlice> units,
-        IReadOnlyDictionary<EntryId, string> names)
+        IReadOnlyDictionary<EntryId, string> names,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         var candidates = new List<(OverviewCalendarNextMatchDto Dto, DateTimeOffset? Start)>();
         foreach (var unit in units)
@@ -439,7 +447,7 @@ public static class OverviewAssembler
                 }
 
                 DateTimeOffset? scheduledAt = null;
-                if (stage.TryGetMatchPlacement(match.Id, out var placement))
+                if (FindPlacement(schedulesByStage, stage.Id, match.Id) is { } placement)
                 {
                     scheduledAt = placement.Start;
                 }
@@ -464,18 +472,31 @@ public static class OverviewAssembler
             .FirstOrDefault();
     }
 
+    private static IReadOnlyList<MatchPlacement> SchedulePlacements(
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        StageId stageId) =>
+        schedulesByStage.TryGetValue(stageId, out var schedule) ? schedule.Placements : [];
+
+    private static MatchPlacement? FindPlacement(
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        StageId stageId,
+        MatchId matchId) =>
+        schedulesByStage.TryGetValue(stageId, out var schedule) && schedule.TryGetMatchPlacement(matchId, out var placement)
+            ? placement
+            : null;
+
     /// <summary>
     /// Derives operational calendar bounds from match placements (min/max start).
     /// Null when no placement exists — not declared competition season dates.
     /// </summary>
-    private static OverviewCompetitionPeriodDto? BuildPeriod(IReadOnlyList<Stage> stages)
+    private static OverviewCompetitionPeriodDto? BuildPeriod(IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         DateTimeOffset? earliest = null;
         DateTimeOffset? latest = null;
 
         foreach (var stage in stages)
         {
-            foreach (var placement in stage.MatchPlacements)
+            foreach (var placement in SchedulePlacements(schedulesByStage, stage.Id))
             {
                 var start = placement.Start;
                 if (earliest is null || start < earliest)
@@ -803,6 +824,7 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         OverviewMatchCountsDto matchCounts,
         StructureFormatKind? formatKind)
     {
@@ -834,7 +856,7 @@ public static class OverviewAssembler
             .ThenBy(bye => bye.EntryId)
             .ToArray();
 
-        var (recentUnit, nextUnit) = BuildTemporalSportUnits(competition, stages, matchesByStage, names);
+        var (recentUnit, nextUnit) = BuildTemporalSportUnits(competition, stages, matchesByStage, schedulesByStage, names);
 
         return new OverviewOperationalFocusDto(
             stageFocus,
@@ -919,6 +941,7 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IReadOnlyDictionary<EntryId, string>? names = null)
     {
         var reference = ResolveReferenceStage(competition, stages);
@@ -951,8 +974,8 @@ public static class OverviewAssembler
                 slice.Order > recentSlice.Order && slice.Matches.Count > 0);
 
         return (
-            recentSlice is null ? null : ProjectSportUnit(reference, recentSlice, names),
-            nextSlice is null ? null : ProjectSportUnit(reference, nextSlice, names));
+            recentSlice is null ? null : ProjectSportUnit(reference, recentSlice, names, schedulesByStage),
+            nextSlice is null ? null : ProjectSportUnit(reference, nextSlice, names, schedulesByStage));
     }
 
     private static List<SportUnitSlice> EnumerateSportUnits(
@@ -1013,13 +1036,14 @@ public static class OverviewAssembler
     private static OverviewSportUnitDto ProjectSportUnit(
         Stage stage,
         SportUnitSlice slice,
-        IReadOnlyDictionary<EntryId, string> names)
+        IReadOnlyDictionary<EntryId, string> names,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         var lines = slice.Matches
             .Select(match =>
             {
                 DateTimeOffset? scheduledAt = null;
-                if (stage.TryGetMatchPlacement(match.Id, out var placement))
+                if (FindPlacement(schedulesByStage, stage.Id, match.Id) is { } placement)
                 {
                     scheduledAt = placement.Start;
                 }

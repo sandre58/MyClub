@@ -365,7 +365,10 @@ public sealed partial class UseCaseExecutor
                 var (competitionStages, competitionMatches) =
                     await LoadCompetitionStagesAndMatchesForUpdateAsync(loaded, innerToken)
                         .ConfigureAwait(false);
-                DeleteEntry.Execute(loaded, entryId, competitionStages, competitionMatches, matches, clock);
+                var schedulesByStage = await LoadSchedulesForUpdateAsync(
+                    competitionStages.Select(stage => stage.Id).ToArray(),
+                    innerToken).ConfigureAwait(false);
+                DeleteEntry.Execute(loaded, entryId, competitionStages, competitionMatches, schedulesByStage, matches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -389,7 +392,10 @@ public sealed partial class UseCaseExecutor
                 var (competitionStages, competitionMatches) =
                     await LoadCompetitionStagesAndMatchesForUpdateAsync(loaded, innerToken)
                         .ConfigureAwait(false);
-                DeleteEntries.Execute(loaded, entryIds, competitionStages, competitionMatches, matches, clock);
+                var schedulesByStage = await LoadSchedulesForUpdateAsync(
+                    competitionStages.Select(stage => stage.Id).ToArray(),
+                    innerToken).ConfigureAwait(false);
+                DeleteEntries.Execute(loaded, entryIds, competitionStages, competitionMatches, schedulesByStage, matches, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

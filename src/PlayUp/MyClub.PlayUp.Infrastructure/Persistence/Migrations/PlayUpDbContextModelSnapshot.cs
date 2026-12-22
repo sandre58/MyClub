@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219164951_MoveGroupCapacityToGroups";
+    public override string LastMigrationId => "20261222115821_AddStageSchedules";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -423,6 +423,17 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("CompetitionId");
 
                 b.ToTable("stages");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageSchedule", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stage_id");
+
+                b.HasKey("Id");
+
+                b.ToTable("stage_schedules");
             });
 
         modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>
@@ -953,39 +964,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("stage_id");
                     });
 
-                b.OwnsMany("MyClub.PlayUp.Domain.Stages.MatchPlacement", "MatchPlacements", b1 =>
-                    {
-                        b1.Property<Guid>("stage_id")
-                            .HasColumnType("uuid");
-
-                        b1.Property<Guid>("MatchId")
-                            .HasColumnType("uuid")
-                            .HasColumnName("match_id");
-
-                        b1.Property<Guid>("ResourceId")
-                            .HasColumnType("uuid")
-                            .HasColumnName("resource_id");
-
-                        b1.Property<DateTimeOffset>("Start")
-                            .HasColumnType("timestamp with time zone")
-                            .HasColumnName("start");
-
-                        b1.HasKey("stage_id", "MatchId");
-
-                        b1.HasIndex("MatchId");
-
-                        b1.ToTable("match_placements");
-
-                        b1.HasOne("MyClub.PlayUp.Domain.Matches.Match", null)
-                            .WithMany()
-                            .HasForeignKey("MatchId")
-                            .OnDelete(DeleteBehavior.Restrict)
-                            .IsRequired();
-
-                        b1.WithOwner()
-                            .HasForeignKey("stage_id");
-                    });
-
                 b.OwnsMany("MyClub.PlayUp.Domain.Stages.CompositionEntry", "AffectationAuthoring", b1 =>
                     {
                         b1.Property<Guid>("stage_id")
@@ -1081,9 +1059,51 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("GroupResolutionProvenances");
 
-                b.Navigation("MatchPlacements");
-
                 b.Navigation("SwissByeHistory");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageSchedule", b =>
+            {
+                b.HasOne("MyClub.PlayUp.Domain.Stages.Stage", null)
+                    .WithOne()
+                    .HasForeignKey("MyClub.PlayUp.Domain.Stages.StageSchedule", "Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.OwnsMany("MyClub.PlayUp.Domain.Stages.MatchPlacement", "Placements", b1 =>
+                    {
+                        b1.Property<Guid>("stage_id")
+                            .HasColumnType("uuid");
+
+                        b1.Property<Guid>("MatchId")
+                            .HasColumnType("uuid")
+                            .HasColumnName("match_id");
+
+                        b1.Property<Guid>("ResourceId")
+                            .HasColumnType("uuid")
+                            .HasColumnName("resource_id");
+
+                        b1.Property<DateTimeOffset>("Start")
+                            .HasColumnType("timestamp with time zone")
+                            .HasColumnName("start");
+
+                        b1.HasKey("stage_id", "MatchId");
+
+                        b1.HasIndex("MatchId");
+
+                        b1.ToTable("match_placements");
+
+                        b1.HasOne("MyClub.PlayUp.Domain.Matches.Match", null)
+                            .WithMany()
+                            .HasForeignKey("MatchId")
+                            .OnDelete(DeleteBehavior.Restrict)
+                            .IsRequired();
+
+                        b1.WithOwner()
+                            .HasForeignKey("stage_id");
+                    });
+
+                b.Navigation("Placements");
             });
 
         modelBuilder.Entity("MyClub.PlayUp.Infrastructure.Persistence.CompetitionStageRef", b =>

@@ -54,7 +54,8 @@ public sealed class PlayUpDbContextTests
                 "stage_swiss_byes",
                 "draws",
                 "penalties",
-                "match_placements");
+                "match_placements",
+                "stage_schedules");
         context.Database.ProviderName.Should().Be("Npgsql.EntityFrameworkCore.PostgreSQL");
 
         var stageRefs = context.Model.GetEntityTypes()
@@ -82,7 +83,7 @@ public sealed class PlayUpDbContextTests
         stage.Should().NotBeNull();
         stage.FindNavigation(nameof(Stage.Draws)).Should().NotBeNull();
         stage.FindNavigation(nameof(Stage.Penalties)).Should().NotBeNull();
-        stage.FindNavigation(nameof(Stage.MatchPlacements)).Should().NotBeNull();
+        context.Model.FindEntityType(typeof(StageSchedule))!.FindNavigation(nameof(StageSchedule.Placements)).Should().NotBeNull();
         stage.FindNavigation(nameof(Stage.DomainEvents)).Should().BeNull();
 
         var placements = context.Model.GetEntityTypes()

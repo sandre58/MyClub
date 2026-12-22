@@ -34,7 +34,7 @@ public sealed class StructureUseCaseTests
         competition.GetEntry(entry.Id).DisplayName.Should().Be("Alpha FC");
 
         var other = AddEntry.Execute(competition, "Beta", _clock);
-        DeleteEntry.Execute(competition, other.Id, [], [], new NoOpMatchRepository(), _clock);
+        DeleteEntry.Execute(competition, other.Id, [], [], new Dictionary<StageId, StageSchedule>(), new NoOpMatchRepository(), _clock);
         competition.Entries.Should().ContainSingle(e => e.Id.Equals(entry.Id));
     }
 

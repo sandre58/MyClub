@@ -86,6 +86,7 @@ public sealed class DematerializeCupPostgresPersistenceTests(PostgresFixture fix
             var result = DematerializeCup.Execute(
                 competition,
                 stage,
+                null,
                 stageMatches,
                 matches,
                 _clock);

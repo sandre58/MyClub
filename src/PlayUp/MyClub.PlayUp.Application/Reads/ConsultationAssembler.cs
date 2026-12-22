@@ -43,11 +43,13 @@ public static class ConsultationAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical order preferred).</param>
     /// <param name="matchesByStage">Matches keyed by stage.</param>
+    /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
     /// <returns>Consultation view DTO.</returns>
     public static ConsultationViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -59,7 +61,7 @@ public static class ConsultationAssembler
         var names = EntryDisplayNames.ToMap(competition);
         var entries = EntryDisplayNames.ToEntries(competition);
 
-        var results = AssembleResults(competition, stages, matchesByStage);
+        var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
         var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind);
         var structure = AssembleStructure(stages, entries, formatKind);
 
@@ -81,11 +83,13 @@ public static class ConsultationAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical order preferred).</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
+    /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
     /// <returns>Consultation view DTO.</returns>
     public static ConsultationViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -97,7 +101,7 @@ public static class ConsultationAssembler
         var names = EntryDisplayNames.ToMap(competition);
         var entries = EntryDisplayNames.ToEntries(competition);
 
-        var results = AssembleResults(competition, stages, matchesByStage);
+        var results = AssembleResults(competition, stages, matchesByStage, schedulesByStage);
         var standings = AssembleStandings(competition, stages, matchesByStage, names, formatKind);
         var structure = AssembleStructure(stages, entries, formatKind);
 
@@ -241,13 +245,18 @@ public static class ConsultationAssembler
     private static List<ConsultationResultDto> AssembleResults(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         var results = new List<ConsultationResultDto>();
         foreach (var stage in stages)
         {
             var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, matches);
+            var summaries = MatchReadAssembler.AssembleSummaries(
+                stage,
+                schedulesByStage.TryGetValue(stage.Id, out var stageSchedule) ? stageSchedule : null,
+                competition,
+                matches);
 
             foreach (var summary in summaries)
             {
@@ -278,13 +287,18 @@ public static class ConsultationAssembler
     private static List<ConsultationResultDto> AssembleResults(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         var results = new List<ConsultationResultDto>();
         foreach (var stage in stages)
         {
             var rows = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, rows);
+            var summaries = MatchReadAssembler.AssembleSummaries(
+                stage,
+                schedulesByStage.TryGetValue(stage.Id, out var stageSchedule) ? stageSchedule : null,
+                competition,
+                rows);
 
             foreach (var summary in summaries)
             {

@@ -44,7 +44,7 @@ public sealed class MatchReadAssemblerTests
         stage.AttachMatch(fixture1.Id, match1.Id, 1, _clock);
         stage.AttachMatch(fixture2.Id, match2.Id, 1, _clock);
 
-        var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, [match2, match1]);
+        var summaries = MatchReadAssembler.AssembleSummaries(stage, null, competition, [match2, match1]);
 
         summaries.Should().HaveCount(2);
         summaries[0].MatchId.Should().Be(match1.Id.Value);
@@ -82,7 +82,7 @@ public sealed class MatchReadAssemblerTests
         match.Finish(new MatchResult(ResultType.Forfeit, new Score(3, 0)), _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, [match]);
+        var summaries = MatchReadAssembler.AssembleSummaries(stage, null, competition, [match]);
 
         summaries.Should().ContainSingle();
         summaries[0].MatchdayNumber.Should().Be(2);
@@ -107,12 +107,14 @@ public sealed class MatchReadAssemblerTests
 
         var kickoff = new DateTimeOffset(2026, 9, 1, 15, 0, 0, TimeSpan.Zero);
         var resourceId = ResourceId.New();
-        stage.ApplyMatchPlacements(
+        var schedule = new StageSchedule(stage.Id);
+        schedule.ApplyMatchPlacements(
             [new MatchPlacement(match.Id, kickoff, resourceId)],
-            [match.Id]);
+            [match.Id],
+            stage.AttachedMatchIds);
 
-        var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, [match]);
-        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage);
+        var summaries = MatchReadAssembler.AssembleSummaries(stage, schedule, competition, [match]);
+        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage, schedule);
 
         summaries.Should().ContainSingle();
         summaries[0].ScheduledAt.Should().Be(kickoff);
@@ -127,7 +129,7 @@ public sealed class MatchReadAssemblerTests
         var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
 
-        MatchReadAssembler.AssembleSummaries(stage, competition, Array.Empty<Match>()).Should().BeEmpty();
+        MatchReadAssembler.AssembleSummaries(stage, null, competition, Array.Empty<Match>()).Should().BeEmpty();
     }
 
     [Fact]
@@ -150,7 +152,7 @@ public sealed class MatchReadAssemblerTests
             _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage);
+        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage, null);
 
         detail.MatchId.Should().Be(match.Id.Value);
         detail.CompetitionId.Should().Be(competition.Id.Value);
@@ -176,7 +178,7 @@ public sealed class MatchReadAssemblerTests
         var away = competition.AddEntry(TeamId.New(), "Away", _clock);
         var match = Match.Create(competition.Id, StageId.New(), home.Id, away.Id, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(match, competition, null);
+        var detail = MatchReadAssembler.AssembleDetail(match, competition, null, null);
 
         detail.Result.Should().BeNull();
         detail.FixtureId.Should().BeNull();
@@ -221,7 +223,7 @@ public sealed class MatchReadAssemblerTests
         var disciplinary = RecordDisciplinaryEvent.Execute(
             match, competition, awayPlayer.Id, DisciplinaryType.Yellow, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage);
+        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage, null);
 
         detail.HasObservedLive.Should().BeTrue();
         detail.RunningScore.Should().Be(new MatchScoreDto(2, 0));

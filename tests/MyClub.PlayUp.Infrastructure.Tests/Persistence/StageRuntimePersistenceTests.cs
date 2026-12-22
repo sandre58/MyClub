@@ -209,11 +209,14 @@ public sealed class StageRuntimePersistenceTests
             var round = stage.AddRound("Final", _clock);
             var fixture = stage.AddFixture(round.Id, _clock);
             stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
-            stage.ApplyMatchPlacements(
+            var schedule = new StageSchedule(stage.Id);
+            schedule.ApplyMatchPlacements(
                 [new MatchPlacement(matchId, start, resourceId)],
-                [matchId]);
+                [matchId],
+                stage.AttachedMatchIds);
             stageId = stage.Id;
             new StageRepository(context).Add(stage);
+            new StageRepository(context).AddSchedule(schedule);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -221,7 +224,9 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            loaded.MatchPlacements.Should().ContainSingle()
+            var loadedSchedule = await new StageRepository(context).FindScheduleForUpdateAsync(stageId);
+            loadedSchedule.Should().NotBeNull();
+            loadedSchedule!.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));
         }
     }
