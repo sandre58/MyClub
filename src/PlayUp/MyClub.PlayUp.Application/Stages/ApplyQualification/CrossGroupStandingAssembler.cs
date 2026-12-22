@@ -23,7 +23,7 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Duplicate candidates and an empty candidate set fail explicitly.
 /// Match statistics reuse <see cref="CalculateStanding"/> with stage standing rules
 /// (opponents outside the candidate set still count).
-/// Supply <c>Stage.Penalties</c> (mapped) so deductions stay inside <see cref="StandingCalculator"/>;
+/// Supply the source stage penalties (mapped from <c>penaltiesByStage</c>) so deductions stay inside <see cref="StandingCalculator"/>;
 /// Host/Application must not subtract points themselves.
 /// </remarks>
 public static class CrossGroupStandingAssembler
@@ -37,7 +37,7 @@ public static class CrossGroupStandingAssembler
     /// <param name="matches">Stage matches used to recalculate candidate statistics.</param>
     /// <param name="standingRules">Stage standing rules.</param>
     /// <param name="penalties">
-    /// Optional penalties from the source stage (typically <c>CalculateStanding.ToStandingPenalties(stage.Penalties)</c>).
+    /// Penalties of the source stage (typically <c>CalculateStanding.ToStandingPenalties(penaltiesByStage, stageId)</c>).
     /// </param>
     /// <returns>Derived standing of across-groups candidates.</returns>
     public static Standing Build(
@@ -46,7 +46,7 @@ public static class CrossGroupStandingAssembler
         int position,
         IReadOnlyList<Match> matches,
         StandingRules standingRules,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty> penalties)
     {
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(groupStandings);
@@ -77,7 +77,7 @@ public static class CrossGroupStandingAssembler
         int position,
         IReadOnlyList<MatchAttentionSlice> matches,
         StandingRules standingRules,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty> penalties)
     {
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(groupStandings);
@@ -108,7 +108,7 @@ public static class CrossGroupStandingAssembler
         int position,
         IReadOnlyList<MatchSummaryRow> matches,
         StandingRules standingRules,
-        IReadOnlyList<StandingPenalty>? penalties = null)
+        IReadOnlyList<StandingPenalty> penalties)
     {
         ArgumentNullException.ThrowIfNull(groups);
         ArgumentNullException.ThrowIfNull(groupStandings);

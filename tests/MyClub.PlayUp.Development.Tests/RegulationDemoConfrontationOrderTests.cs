@@ -59,7 +59,7 @@ public sealed class RegulationDemoConfrontationOrderTests(DevelopmentPostgresFix
         sortOrders.Select(row => row.Name).Should().Equal(knockout.Rounds.Select(round => round.Name));
         sortOrders.Select(row => row.SortOrder).Should().Equal(0, 1, 2);
 
-        var view = StructureViewAssembler.Assemble(competition, loaded);
+        var view = StructureViewAssembler.Assemble(competition, loaded, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.Name == "Phase finale");
         hub.ConfrontationSegments.Should().NotBeNull();
         hub.ConfrontationSegments.Should().HaveCount(2);

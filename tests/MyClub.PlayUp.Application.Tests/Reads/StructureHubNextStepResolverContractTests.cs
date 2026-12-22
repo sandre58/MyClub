@@ -150,7 +150,7 @@ public sealed class StructureHubNextStepResolverContractTests
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage()
             .StartPrimaryStage();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         foreach (var hint in new[]
                  {
                      StructureViewAssembler.NextStepBuildSchedule, StructureViewAssembler.NextStepRunSwissRounds
@@ -289,7 +289,7 @@ public sealed class StructureHubNextStepResolverContractTests
         var entry = situation.Competition.Entries[0];
         stage.ReplaceAffectationAuthoring([entry.Id], _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entry.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
         StructureDrawCreateLaunchGate.Evaluate(
                 situation.Competition,
@@ -321,7 +321,7 @@ public sealed class StructureHubNextStepResolverContractTests
     {
         var (competition, stages) = CreateQualGroupsAndKnockoutDraft();
         var knockout = stages[1];
-        var hub = StructureViewAssembler.Assemble(competition, stages)
+        var hub = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(stage => stage.StageId == knockout.Id.Value);
         hub.IsRootComposition.Should().BeFalse();
         hub.CompositionEntryCount.Should().Be(0);
@@ -352,7 +352,7 @@ public sealed class StructureHubNextStepResolverContractTests
 
     private static StructureHubNextStepDto? Decide(Competition competition, IReadOnlyList<Stage> stages)
     {
-        var view = StructureViewAssembler.Assemble(competition, stages);
+        var view = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>());
         return StructureHubNextStepResolver.Decide(competition, stages, view);
     }
 

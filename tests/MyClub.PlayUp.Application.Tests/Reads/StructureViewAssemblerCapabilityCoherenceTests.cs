@@ -35,7 +35,7 @@ public sealed class StructureViewAssemblerCapabilityCoherenceTests
         var stage = configured.Stage;
         Advance(stage, status);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         var caps = stage.Capabilities;
         var constructing = competition.Status is not (CompetitionStatus.Running or CompetitionStatus.Suspended);
 

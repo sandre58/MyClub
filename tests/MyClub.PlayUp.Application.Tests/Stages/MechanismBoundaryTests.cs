@@ -32,7 +32,7 @@ public sealed class MechanismBoundaryTests
         var terminal = CreateSlots(competitionId, "Terminal", ["Champ"]);
         var entries = CreateEntries(2);
         var matches = BuildRoundRobin(league, entries);
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow());
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow(), []);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -44,7 +44,7 @@ public sealed class MechanismBoundaryTests
             ]),
             _clock);
 
-        ApplyQualification.Execute(league, standing, [league, terminal], _clock);
+        ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         league.Draws.Should().BeEmpty();
         terminal.Draws.Should().BeEmpty();
@@ -109,7 +109,7 @@ public sealed class MechanismBoundaryTests
         var knockout = CreateSlots(competitionId, "KO", ["SF1-A", "SF1-B"]);
         var entries = CreateEntries(2);
         var matches = BuildRoundRobin(league, entries);
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow());
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules.OrThrow(), []);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -126,7 +126,7 @@ public sealed class MechanismBoundaryTests
             ]),
             _clock);
 
-        ApplyQualification.Execute(league, standing, [league, qualified], _clock);
+        ApplyQualification.Execute(league, standing, [league, qualified], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         var pool = qualified.CompositionEntries.Select(e => e.EntryId).ToArray();
         pool.Should().HaveCount(2);
         qualified.FindSlot("Q1")!.EntryId.Should().BeNull();

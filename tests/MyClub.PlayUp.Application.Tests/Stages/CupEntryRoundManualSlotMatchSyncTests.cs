@@ -349,6 +349,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var fixture = stage.FindFixtureByBracketPairKey("P2")
                      ?? throw new InvalidOperationException("Expected P2 fixture.");
@@ -517,6 +518,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var deferred = materialized.CreatedMatches.First(m => !m.ParticipantsResolved);
         var deferredSlots = DeferredPairSlotsForMatch(stage, deferred);
@@ -554,6 +556,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var deferred = materialized.CreatedMatches.First(m => !m.ParticipantsResolved);
         var deferredSlots = DeferredPairSlotsForMatch(stage, deferred);
@@ -636,6 +639,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var deferred = materialized.CreatedMatches.Should().ContainSingle(match => !match.ParticipantsResolved).Subject;
         return new DeferredSemiSeed(

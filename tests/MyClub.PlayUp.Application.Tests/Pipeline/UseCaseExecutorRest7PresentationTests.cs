@@ -469,6 +469,9 @@ public sealed class UseCaseExecutorRest7PresentationTests
     {
         var resolvedId = competition?.Id ?? competitionId ?? CompetitionId.New();
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);

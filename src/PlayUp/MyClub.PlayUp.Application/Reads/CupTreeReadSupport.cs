@@ -56,7 +56,8 @@ internal static class CupTreeReadSupport
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (stage.CupShape is null)
         {
@@ -66,7 +67,8 @@ internal static class CupTreeReadSupport
         var mutable = StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage);
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            penaltiesByStage);
         var rounds = RoundsInFormOrder(stage);
         var list = new List<StructureCupTreeRoundReadDto>(rounds.Count);
         foreach (var round in rounds)
@@ -77,7 +79,7 @@ internal static class CupTreeReadSupport
                 .ToArray();
             var pendingProgressionFixtures = new List<Guid>();
             var scope = new CupCreatableRoundRead.Scope(cupTreeRoundNumber, pairsInRound);
-            var eligible = (from pair in pairsInRound let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable)) where evaluation.EligibleForMaterialize && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) select pair).Count();
+            var eligible = (from pair in pairsInRound let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable, penaltiesByStage)) where evaluation.EligibleForMaterialize && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) select pair).Count();
 
             CollectPendingFormProgressionFixtureIds(
                 stage,
@@ -304,7 +306,8 @@ internal static class CupTreeReadSupport
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (stage.CupShape is null)
         {
@@ -314,7 +317,8 @@ internal static class CupTreeReadSupport
         var mutable = StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage);
         var pairContext = new CupBracketPairMaterialization.ResolutionContext(
             competitionStages,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            penaltiesByStage);
         var counts = new Dictionary<int, int>();
         foreach (var pair in stage.BracketPairs)
         {
@@ -325,7 +329,8 @@ internal static class CupTreeReadSupport
                     pair,
                     competitionStages,
                     matchSummariesByStage,
-                    mutable));
+                    mutable,
+                    penaltiesByStage));
             if (!evaluation.EligibleForMaterialize
                 || !CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext))
             {

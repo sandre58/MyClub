@@ -36,7 +36,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CycleReading.Code.Should().Be(OverviewAssembler.CycleConstruction);
         view.PreparationFocus.Should().Be(OverviewAssembler.PreparationFocusSetup);
@@ -69,7 +70,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionPrepareCompetition && !action.Guaranteed);
@@ -112,7 +114,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [early, late] },
-            new Dictionary<StageId, StageSchedule> { [stage.Id] = schedule });
+            new Dictionary<StageId, StageSchedule> { [stage.Id] = schedule },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Period.Should().NotBeNull();
         view.Period.Start.Should().Be(start);
@@ -129,7 +132,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
     }
@@ -145,7 +149,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
     }
@@ -164,7 +169,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Status.Should().Be(CompetitionStatus.Ready);
         view.AvailableActions.Should().Contain(action =>
@@ -190,7 +196,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
         view.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionStartCompetition);
@@ -213,7 +220,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
         view.AvailableActions.Should().NotContain(action => action.Code == OverviewAssembler.ActionStartCompetition);
@@ -235,7 +243,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         completed.AvailableActions.Should()
             .NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
         completed.AvailableActions.Should()
@@ -248,7 +257,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         archived.AvailableActions.Should()
             .NotContain(action => action.Code == OverviewAssembler.ActionPrepareCompetition);
         archived.AvailableActions.Should()
@@ -265,12 +275,14 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceInsufficientParticipants);
@@ -300,12 +312,14 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Count.Should().Be(0);
         view.AttentionSummary.Count.Should().Be(0);
@@ -322,7 +336,7 @@ public sealed class OverviewAssemblerTests
             || item.Source == StructureViewAssembler.BlockerOverExtraction);
 
         // Readiness still reports construction gap (Structure surface SoT).
-        var structureView = StructureViewAssembler.Assemble(competition, []);
+        var structureView = StructureViewAssembler.Assemble(competition, [], new Dictionary<StageId, StageStandingPenalties>());
         structureView.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerMissingStage);
     }
 
@@ -335,13 +349,15 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
-        var structureView = StructureViewAssembler.Assemble(competition, []);
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
+        var structureView = StructureViewAssembler.Assemble(competition, [], new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Select(item => item.Source).Should().Equal(
             NeedsAttentionAssembler.SourceInsufficientParticipants);
@@ -378,13 +394,15 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [source],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
-        var structureView = StructureViewAssembler.Assemble(competition, [source]);
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
+        var structureView = StructureViewAssembler.Assemble(competition, [source], new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == StructureViewAssembler.BlockerStructureGraphInvalid
@@ -411,7 +429,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Situations.Should().NotContain(item =>
             item.Source == StructureViewAssembler.BlockerInsufficientParticipants);
@@ -431,7 +450,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var noSolution = view.Situations.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceDrawNoSolution).Subject;
@@ -446,7 +466,8 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         view.AttentionSummary.Count.Should().Be(attention.Count);
         view.OperationalFocus.Draws.Should().ContainSingle(item =>
             item.DrawId == draw.Id.Value
@@ -477,7 +498,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.Draws.Should().ContainSingle(item => item.IsApplied);
         view.AvailableActions.Should().NotContain(action =>
@@ -493,7 +515,8 @@ public sealed class OverviewAssemblerTests
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var progression = view.Situations.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionPending).Subject;
@@ -520,7 +543,8 @@ public sealed class OverviewAssemblerTests
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var conflict = view.Situations.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionConflict).Subject;
@@ -545,7 +569,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionSuspendCompetition && !action.Guaranteed);
@@ -572,7 +597,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var suspended = view.Situations.Should().ContainSingle(item =>
             item.Source == OverviewAssembler.SourceCompetitionSuspended).Subject;
@@ -611,7 +637,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Situations.Should().NotContain(item =>
             item.Source == NeedsAttentionAssembler.SourceDrawNoSolution
@@ -638,7 +665,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var keys = view.Situations
             .Select(item => $"{item.Source}|{item.TargetType}|{item.TargetId}")
@@ -668,7 +696,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [scheduled, live, finished] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.MatchCounts.Live.Should().Be(1);
         view.OperationalFocus.MatchCounts.Scheduled.Should().Be(1);
@@ -702,7 +731,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [scheduled] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CycleReading.Code.Should().Be(OverviewAssembler.CycleInProgress);
         view.ClosureHint.CanCompleteNormally.Should().BeFalse();
@@ -720,7 +750,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var regulation = view.ConstructionDimensions.Regulation;
         regulation.Competition.MinimumTeams.Should().Be(2);
@@ -752,7 +783,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var regulation = view.ConstructionDimensions.Regulation;
         regulation.Stage.Should().NotBeNull();
@@ -790,7 +822,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var regulation = view.ConstructionDimensions.Regulation;
         regulation.Stage.Should().NotBeNull();
@@ -817,7 +850,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.ConstructionDimensions.Regulation.CompetitionRegulationMutable.Should().BeFalse();
         view.ConstructionDimensions.Regulation.TransitionReadiness.Should().BeEmpty();
@@ -846,7 +880,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.ConstructionDimensions.Regulation.Competition.MinimumTeams.Should().Be(4);
         view.ConstructionDimensions.Regulation.Competition.MaximumTeams.Should().Be(16);
@@ -874,7 +909,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [qf, sf],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var action = view.AvailableActions.Should().ContainSingle(item =>
             item.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots
@@ -921,6 +957,7 @@ public sealed class OverviewAssemblerTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
 
@@ -928,7 +965,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.ConstructionDimensions.Regulation.TransitionReadiness.Should().NotContain(item =>
             item.Transition == OverviewAssembler.TransitionMaterializeFromOccupiedSlots);
@@ -947,7 +985,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "D", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
 
-        var structureView = StructureViewAssembler.Assemble(competition, [configured.Stage]);
+        var structureView = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
         structureView.Readiness.ReadyForDraw.Should().BeTrue();
         structureView.Readiness.ReadyForMaterialization.Should().BeFalse();
 
@@ -960,7 +998,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         view.AvailableActions.Should().NotContain(item =>
             item.Code == OverviewAssembler.ActionMaterializeMatches);
     }
@@ -997,6 +1036,7 @@ public sealed class OverviewAssemblerTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         StartStage.ExecuteForLoadedMatches(stage, _clock, entryRoundMaterialized.CreatedMatches);
 
@@ -1004,7 +1044,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().Contain(item =>
             item.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots
@@ -1037,14 +1078,16 @@ public sealed class OverviewAssemblerTests
             ["P1"],
             [],
             _clock,
-            [sf]);
+            [sf],
+            new Dictionary<StageId, StageStandingPenalties>());
         StartStage.ExecuteForLoadedMatches(sf, _clock, sfMaterialized.CreatedMatches);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [sf],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().NotContain(item =>
             item.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots);
@@ -1072,7 +1115,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [sf],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var action = view.AvailableActions.Should().ContainSingle(item =>
             item.Code == OverviewAssembler.ActionMaterializeFromOccupiedSlots
@@ -1098,7 +1142,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.ConstructionDimensions.Structure.Facts["formatKind"].Should().Be("Swiss");
         view.ConstructionDimensions.Structure.Facts["swissRoundCount"].Should().Be("3");
@@ -1145,7 +1190,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1 },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().Contain(item =>
             item.Code == OverviewAssembler.ActionGenerateNextRound);
@@ -1157,7 +1203,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         var transition = awaiting.ConstructionDimensions.Regulation.TransitionReadiness
             .Should().ContainSingle(item => item.Transition == OverviewAssembler.TransitionGenerateNextRound)
             .Subject;
@@ -1185,7 +1232,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Status.Should().Be(CompetitionStatus.Running);
         view.AvailableActions.Should().Contain(item => item.Code == OverviewAssembler.ActionStartMatch);
@@ -1314,7 +1362,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.StandingCompact.Should().NotBeNull();
         view.OperationalFocus.StandingCompact.StageId.Should().Be(stage.Id.Value);
@@ -1375,7 +1424,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CycleReading.Code.Should().Be(OverviewAssembler.CycleCompleted);
         view.CompetitionOutcome.Should().NotBeNull();
@@ -1429,7 +1479,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().NotBeNull();
         view.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
@@ -1491,7 +1542,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [finalMatch] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().NotBeNull();
         view.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
@@ -1558,7 +1610,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [finalMatch, bronzeMatch] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().NotBeNull();
         view.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationPodium);
@@ -1585,7 +1638,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().NotContain(action =>
             action.Code == OverviewAssembler.ActionPrepareStage
@@ -1619,7 +1673,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().BeNull();
     }
@@ -1650,7 +1705,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().BeNull();
     }
@@ -1685,7 +1741,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [m1] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().BeNull();
         view.OperationalFocus.StandingCompact.Should().NotBeNull();
@@ -1724,7 +1781,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [m1] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.StandingCompact.Should().NotBeNull();
         view.OperationalFocus.StandingCompact.Tables.Should().HaveCount(2);
@@ -1826,7 +1884,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage, downstream],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.StandingCompact.Should().BeNull();
         view.OperationalFocus.RecentUnit.Should().NotBeNull();
@@ -1872,7 +1931,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var rules = view.OperationalFocus.ReferenceStageGameRules;
         rules.Should().NotBeNull();
@@ -1926,7 +1986,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.RecentUnit.Should().NotBeNull();
         view.OperationalFocus.RecentUnit.MatchdayNumber.Should().Be(5);
@@ -1962,7 +2023,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [scheduled] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.RecentUnit.Should().BeNull();
         view.OperationalFocus.NextUnit.Should().NotBeNull();
@@ -2004,7 +2066,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [league.Stage, swiss],
             new Dictionary<StageId, IReadOnlyList<Match>> { [swiss.Id] = round1 },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionGenerateNextRound
@@ -2039,7 +2102,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1 },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.OperationalFocus.RecentUnit.Should().NotBeNull();
         view.OperationalFocus.RecentUnit.UnitKind.Should().Be(OverviewAssembler.UnitKindMatchday);
@@ -2068,7 +2132,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [configured.Stage.Id] = materialize.CreatedMatches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CycleReading.Code.Should().Be(OverviewAssembler.CycleConstruction);
         view.Status.Should().Be(CompetitionStatus.Ready);
@@ -2105,7 +2170,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var action = view.AvailableActions.Should().ContainSingle(item =>
             item.Code == OverviewAssembler.ActionMaterializeMatches).Subject;
@@ -2146,7 +2212,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = first.CreatedMatches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         first.CreatedMatches.Should().NotBeEmpty();
         view.AvailableActions.Should().NotContain(item =>
@@ -2175,7 +2242,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [configured.Stage.Id] = materialize.CreatedMatches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Status.Should().Be(CompetitionStatus.Draft);
         view.PreparationFocus.Should().Be(OverviewAssembler.PreparationFocusSetup);
@@ -2197,7 +2265,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Status.Should().Be(CompetitionStatus.Ready);
         view.PreparationFocus.Should().Be(OverviewAssembler.PreparationFocusSetup);
@@ -2219,7 +2288,8 @@ public sealed class OverviewAssemblerTests
             competition,
             [configured.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Status.Should().Be(CompetitionStatus.Ready);
         view.PreparationFocus.Should().Be(OverviewAssembler.PreparationFocusSetup);

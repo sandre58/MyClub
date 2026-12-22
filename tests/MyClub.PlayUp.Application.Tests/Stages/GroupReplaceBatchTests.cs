@@ -464,6 +464,7 @@ public sealed class GroupReplaceBatchTests
             stage,
             competition,
             competitionStages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             rows);
         return schematic.Cases.Single(item =>
             item.FormPosition.GroupId == groupId.Value && item.FormPosition.Index == index);

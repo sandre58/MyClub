@@ -235,11 +235,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
             query = query.Include(candidate => candidate.Slots.OrderBy(slot => slot.SlotKey));
         }
 
-        if (capabilities.IncludePenalties)
-        {
-            query = query.Include(candidate => candidate.Penalties);
-        }
-
         return query;
     }
 
@@ -269,7 +264,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .Include(candidate => candidate.CompositionEntries)
                 .Include(candidate => candidate.FormPathResolutions)
                 .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
-                .Include(candidate => candidate.Penalties)
                 .Include(candidate => candidate.SwissByeHistory),
             _ => throw new ArgumentOutOfRangeException(nameof(profile), profile, null)
         };
@@ -417,12 +411,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                     .ToList();
                 StageOrderedCollectionsAccessor.ReorderDraws(stage, draws);
             }
-
-            if (StageOrderedCollectionsAccessor.GetPenalties(stage).Count == 0) continue;
-            var penalties = StageOrderedCollectionsAccessor.GetPenalties(stage)
-                .OrderBy(penalty => context.Entry(penalty).Property<int>("SortOrder").CurrentValue)
-                .ToList();
-            StageOrderedCollectionsAccessor.ReorderPenalties(stage, penalties);
         }
     }
 
@@ -535,5 +523,50 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
     {
         ArgumentNullException.ThrowIfNull(schedule);
         context.Set<StageSchedule>().Add(schedule);
+    }
+
+    /// <inheritdoc />
+    public async Task<StageStandingPenalties?> FindStandingPenaltiesForUpdateAsync(
+        StageId stageId,
+        CancellationToken cancellationToken = default)
+    {
+        var tracked = context.Set<StageStandingPenalties>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
+        if (tracked is not null)
+        {
+            return tracked;
+        }
+
+        return await context.Set<StageStandingPenalties>()
+            .Include(candidate => candidate.Penalties.OrderBy(penalty => EF.Property<int>(penalty, "SortOrder")))
+            .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> GetStandingPenaltiesReadOnlyAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (stageIds.Count == 0)
+        {
+            return new Dictionary<StageId, StageStandingPenalties>();
+        }
+
+        var ids = stageIds.Distinct().ToArray();
+        var rows = await context.Set<StageStandingPenalties>()
+            .AsNoTracking()
+            .Include(candidate => candidate.Penalties.OrderBy(penalty => EF.Property<int>(penalty, "SortOrder")))
+            .Where(candidate => ids.Contains(candidate.Id))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.ToDictionary(row => row.Id);
+    }
+
+    /// <inheritdoc />
+    public void AddStandingPenalties(StageStandingPenalties penalties)
+    {
+        ArgumentNullException.ThrowIfNull(penalties);
+        context.Set<StageStandingPenalties>().Add(penalties);
     }
 }

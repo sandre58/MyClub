@@ -27,7 +27,7 @@ public sealed class GenerateNextRoundTests
     {
         var (competition, stage) = CreateReadySwiss(4, 3);
 
-        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
@@ -44,7 +44,7 @@ public sealed class GenerateNextRoundTests
         start.Should().Throw<DomainException>()
             .Which.Message.Should().Contain("S1");
 
-        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -57,7 +57,7 @@ public sealed class GenerateNextRoundTests
         FinishAll(round1);
 
         var allMatches = round1.ToList();
-        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage]);
+        var round2 = GenerateNextRound.Execute(competition, stage, allMatches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         round2.RoundIndex.Should().Be(2);
         round2.CreatedMatches.Should().HaveCount(2);
@@ -75,7 +75,7 @@ public sealed class GenerateNextRoundTests
     public void Execute_rejects_when_previous_round_not_finished()
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
-        var act = () => GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, round1, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -108,7 +108,7 @@ public sealed class GenerateNextRoundTests
         competition.AddStage(stage.Id, _clock);
         stage.Prepare(_clock);
 
-        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundOneRequiresCaseMaterialization);
@@ -126,7 +126,7 @@ public sealed class GenerateNextRoundTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        var act = () => GenerateNextRound.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
+        var act = () => GenerateNextRound.Execute(competition, configured.Stage, [], _clock, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -138,7 +138,7 @@ public sealed class GenerateNextRoundTests
         var (competition, stage, first) = CreateRunningWithRoundOne(2, 1);
         FinishAll(first);
 
-        var act = () => GenerateNextRound.Execute(competition, stage, first, _clock, [stage]);
+        var act = () => GenerateNextRound.Execute(competition, stage, first, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SwissRoundGenerationFailure);
@@ -149,7 +149,7 @@ public sealed class GenerateNextRoundTests
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
         FinishAll(round1);
-        GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
+        GenerateNextRound.Execute(competition, stage, round1, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         stage.AddMatchday(3, _clock).Number.Should().Be(3);
         stage.Status.Should().Be(StageStatus.Running);
         stage.IsSwiss.Should().BeTrue();

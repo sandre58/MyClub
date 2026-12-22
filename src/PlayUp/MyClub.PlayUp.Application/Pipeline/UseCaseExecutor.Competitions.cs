@@ -132,7 +132,8 @@ public sealed partial class UseCaseExecutor
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
                 var matchesByStage = await LoadMatchesByStageReadOnlyAsync(competitionStages, innerToken)
                     .ConfigureAwait(false);
-                var analysis = CompletionAnalyzer.Analyze(competition, competitionStages, matchesByStage);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
+                var analysis = CompletionAnalyzer.Analyze(competition, competitionStages, matchesByStage, penaltiesByStage);
                 CompleteCompetition.Execute(competition, mode, analysis, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },

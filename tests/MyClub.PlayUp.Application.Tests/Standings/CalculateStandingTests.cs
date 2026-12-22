@@ -51,9 +51,12 @@ public sealed class CalculateStandingTests
             SampleRegulations.Standard(),
             _clock);
         var entry = EntryId.New();
-        stage.AddPenalty(entry, 2, _clock, "note");
+        var penalties = new StageStandingPenalties(stage.Id);
+        penalties.AddPenalty(stage.Capabilities, entry, 2, _clock, "note");
 
-        var snapshots = CalculateStanding.ToStandingPenalties(stage.Penalties);
+        var snapshots = CalculateStanding.ToStandingPenalties(
+            new Dictionary<StageId, StageStandingPenalties> { [stage.Id] = penalties },
+            stage.Id);
 
         snapshots.Should().ContainSingle();
         snapshots[0].EntryId.Should().Be(entry);

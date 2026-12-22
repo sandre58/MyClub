@@ -256,6 +256,7 @@ public sealed class AssignEntryToSlotTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         StartStage.ExecuteForLoadedMatches(stage, _clock, materialized.CreatedMatches);
     }

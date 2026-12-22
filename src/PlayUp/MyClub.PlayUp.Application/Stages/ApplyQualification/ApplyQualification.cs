@@ -38,12 +38,14 @@ public static class ApplyQualification
         Stage sourceStage,
         Standing standing,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IClock clock) =>
         Execute(
             sourceStage,
             standing,
             new Dictionary<GroupId, Standing>(),
             competitionStages,
+            penaltiesByStage,
             clock);
 
     /// <summary>
@@ -54,6 +56,7 @@ public static class ApplyQualification
         Standing? overallStanding,
         IReadOnlyDictionary<GroupId, Standing> groupStandings,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IClock clock) =>
         Execute(
             sourceStage,
@@ -61,6 +64,7 @@ public static class ApplyQualification
             groupStandings,
             null,
             competitionStages,
+            penaltiesByStage,
             clock);
 
     /// <summary>
@@ -71,6 +75,7 @@ public static class ApplyQualification
     /// <param name="groupStandings">Per-group standings when required by paths.</param>
     /// <param name="matches">Source-stage matches for AcrossGroups standing derivation.</param>
     /// <param name="competitionStages">All competition stages (tracked).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="destinationMatches">
     /// Matches on destination stages for determination coherence (may include all competition stages).
@@ -81,6 +86,7 @@ public static class ApplyQualification
         IReadOnlyDictionary<GroupId, Standing> groupStandings,
         IReadOnlyList<Match>? matches,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IClock clock,
         IReadOnlyList<Match>? destinationMatches = null)
     {
@@ -109,7 +115,8 @@ public static class ApplyQualification
                 overallStanding,
                 groupStandings,
                 matches,
-                derivedCache);
+                derivedCache,
+                penaltiesByStage);
             outcomes[i] = (path, standing, QualificationApplier.Apply(path, standing));
         }
 
@@ -244,7 +251,8 @@ public static class ApplyQualification
         Standing? overallStanding,
         IReadOnlyDictionary<GroupId, Standing> groupStandings,
         IReadOnlyList<Match>? matches,
-        Dictionary<int, Standing> derivedCache)
+        Dictionary<int, Standing> derivedCache,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (path.Source.Scope == RankingScope.AcrossGroups)
         {
@@ -272,7 +280,7 @@ public static class ApplyQualification
                 position,
                 matches,
                 standingRules,
-                CalculateStanding.ToStandingPenalties(sourceStage.Penalties));
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
             derivedCache[position] = derived;
 
             return derived;

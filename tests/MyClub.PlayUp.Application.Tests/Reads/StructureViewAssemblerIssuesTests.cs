@@ -48,7 +48,7 @@ public sealed class StructureViewAssemblerIssuesTests
             ]),
             _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [source]);
+        var view = StructureViewAssembler.Assemble(competition, [source], new Dictionary<StageId, StageStandingPenalties>());
 
         view.Stages.Should().ContainSingle()
             .Which.StructureIssues.Should().Contain(StructureViewAssembler.IssueDanglingQualificationTarget);
@@ -82,7 +82,7 @@ public sealed class StructureViewAssemblerIssuesTests
         target.AddSlot("SF1-A");
         target.AddSlot("SF1-B");
 
-        var view = StructureViewAssembler.Assemble(competition, [source, target]);
+        var view = StructureViewAssembler.Assemble(competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
         var targetHub = view.Stages.Single(hub => hub.StageId == target.Id.Value);
 
         targetHub.StructureIssues.Should().Contain(StructureViewAssembler.IssueSlotFeedMissing);
@@ -131,7 +131,7 @@ public sealed class StructureViewAssemblerIssuesTests
             ]),
             _clock);
 
-        var conflict = StructureViewAssembler.Assemble(competition, [source, target]);
+        var conflict = StructureViewAssembler.Assemble(competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
         conflict.Stages.Single(hub => hub.StageId == target.Id.Value)
             .StructureIssues.Should().Contain(StructureViewAssembler.IssueSlotFeedMultiple);
         conflict.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerStructureGraphInvalid);
@@ -180,7 +180,7 @@ public sealed class StructureViewAssemblerIssuesTests
             _clock,
             [stage, downstream]);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage, downstream]);
+        var view = StructureViewAssembler.Assemble(competition, [stage, downstream], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(h => h.StageId == stage.Id.Value);
 
         hub.StructureIssues.Should().Contain(StructureViewAssembler.IssueConfrontationUndecidable);
@@ -255,7 +255,7 @@ public sealed class StructureViewAssemblerIssuesTests
             ]);
         CompetitionInboundFeeds.ReplaceProgressionRules(source, duplicated, _clock, [source, destination]);
 
-        var view = StructureViewAssembler.Assemble(competition, [source, destination]);
+        var view = StructureViewAssembler.Assemble(competition, [source, destination], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == source.Id.Value);
 
         hub.ProgressionIntents.Should().HaveCount(2);
@@ -275,7 +275,7 @@ public sealed class StructureViewAssemblerIssuesTests
             _clock,
             [source, destination]);
 
-        var pathListHub = StructureViewAssembler.Assemble(competition, [source, destination])
+        var pathListHub = StructureViewAssembler.Assemble(competition, [source, destination], new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(stage => stage.StageId == source.Id.Value);
         pathListHub.StructureIssues.Should().NotContain(StructureViewAssembler.IssueDuplicateProgressionRoundOutcome);
         pathListHub.PresentedIssueCodes.Should()

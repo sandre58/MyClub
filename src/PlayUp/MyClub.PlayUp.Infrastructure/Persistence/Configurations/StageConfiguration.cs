@@ -144,14 +144,6 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .HasField("_draws")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        builder.HasMany(stage => stage.Penalties)
-            .WithOne()
-            .HasForeignKey("stage_id")
-            .OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation(stage => stage.Penalties)
-            .HasField("_penalties")
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
         builder.OwnsMany(stage => stage.DirectAssignments, ConfigureDirectAssignments);
         builder.Navigation(stage => stage.DirectAssignments)
             .HasField("_directAssignments")

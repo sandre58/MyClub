@@ -30,7 +30,8 @@ public sealed class ConsultationAssemblerTests
             competition,
             [],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Status.Should().Be(CompetitionStatus.Draft);
         view.Results.Should().BeEmpty();
@@ -48,7 +49,8 @@ public sealed class ConsultationAssemblerTests
             ctx.Competition,
             [ctx.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = ctx.Matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.FormatKind.Should().Be(StructureFormatKind.Championship);
         view.Results.Should().HaveCount(3);
@@ -80,7 +82,8 @@ public sealed class ConsultationAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>>(),
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.FormatKind.Should().Be(StructureFormatKind.Cup);
         view.Standings.Applicable.Should().BeFalse();
@@ -119,7 +122,8 @@ public sealed class ConsultationAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [m1] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.FormatKind.Should().Be(StructureFormatKind.Groups);
         view.Standings.Applicable.Should().BeTrue();
@@ -146,7 +150,8 @@ public sealed class ConsultationAssemblerTests
             competition,
             [stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.Results.Should().BeEmpty();
         view.Standings.Applicable.Should().BeTrue();
@@ -162,7 +167,8 @@ public sealed class ConsultationAssemblerTests
             ctx.Competition,
             [ctx.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = ctx.Matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         completed.Status.Should().Be(CompetitionStatus.Completed);
         completed.CompletionMode.Should().Be(CompletionMode.Normal);
         completed.Results.Should().NotBeEmpty();
@@ -172,7 +178,8 @@ public sealed class ConsultationAssemblerTests
             ctx.Competition,
             [ctx.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = ctx.Matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
         archived.Status.Should().Be(CompetitionStatus.Archived);
         archived.Results.Should().HaveCount(completed.Results.Count);
     }
@@ -188,7 +195,8 @@ public sealed class ConsultationAssemblerTests
             ctx.Competition,
             [ctx.Stage],
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = ctx.Matches },
-            new Dictionary<StageId, StageSchedule>());
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         ctx.Competition.Status.Should().Be(statusBefore);
         ctx.Matches[0].Status.Should().Be(matchStatusBefore);

@@ -42,7 +42,7 @@ public sealed class StructureViewAssemblerSchematicOccupiedPlaceCountTests
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CompositionCapacity.Should().Be(8);
         hub.SchematicOccupiedPlaceCount.Should().Be(0);
@@ -59,7 +59,7 @@ public sealed class StructureViewAssemblerSchematicOccupiedPlaceCountTests
             _clock);
         competition.AddStage(stage.Id, _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.SchematicOccupiedPlaceCount.Should().BeNull();
     }

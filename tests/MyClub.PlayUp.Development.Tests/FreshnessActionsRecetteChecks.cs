@@ -42,7 +42,7 @@ internal static class FreshnessActionsRecetteChecks
                     match.Result,
                     match.HasObservedLive))
             ]);
-        var byStage = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries);
+        var byStage = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>());
 
         var tableau = first("Tableau");
         tableau.State.Should().Be(StructureResolutionFreshness.Perime);
@@ -62,7 +62,8 @@ internal static class FreshnessActionsRecetteChecks
             competition,
             stages,
             matches.GroupBy(match => match.StageId)
-                .ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]));
+                .ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]),
+            new Dictionary<StageId, StageStandingPenalties>());
         attention.Items.Should().Contain(item =>
             item.Source == NeedsAttentionAssembler.SourceResolutionPerime
             && item.TargetType == "Slot"

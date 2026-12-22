@@ -25,7 +25,8 @@ internal static class InboundQualificationSeatProjection
         QualificationPath path,
         Stage sourceStage,
         Stage destination,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (sourceStage.Status is not (StageStatus.Completed or StageStatus.Running))
         {
@@ -44,8 +45,8 @@ internal static class InboundQualificationSeatProjection
         Dictionary<GroupId, Standing> groups;
         try
         {
-            overall = BuildOverall(sourceStage, matches);
-            groups = BuildGroups(sourceStage, matches);
+            overall = BuildOverall(sourceStage, matches, penaltiesByStage);
+            groups = BuildGroups(sourceStage, matches, penaltiesByStage);
         }
         catch (Exception ex) when (ex is ApplicationFailureException or DomainException)
         {
@@ -55,7 +56,7 @@ internal static class InboundQualificationSeatProjection
         Standing standing;
         try
         {
-            standing = ResolveStanding(sourceStage, path, overall, groups, matches);
+            standing = ResolveStanding(sourceStage, path, overall, groups, matches, penaltiesByStage);
         }
         catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
@@ -84,7 +85,7 @@ internal static class InboundQualificationSeatProjection
             row.AwayEntryId,
             row.Result);
 
-    private static Standing BuildOverall(Stage source, IReadOnlyList<MatchAttentionSlice> matches)
+    private static Standing BuildOverall(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var participants = matches
             .Where(match => match is { Status: MatchStatus.Finished, Result: not null })
@@ -95,13 +96,14 @@ internal static class InboundQualificationSeatProjection
             participants,
             matches,
             RequireStandingRules(source),
-            MatchFilter.All,
-            CalculateStanding.ToStandingPenalties(source.Penalties));
+            CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
+            MatchFilter.All);
     }
 
     private static Dictionary<GroupId, Standing> BuildGroups(
         Stage source,
-        IReadOnlyList<MatchAttentionSlice> matches)
+        IReadOnlyList<MatchAttentionSlice> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var result = new Dictionary<GroupId, Standing>();
         var rules = RequireStandingRules(source);
@@ -111,8 +113,8 @@ internal static class InboundQualificationSeatProjection
                 group.EntryIds,
                 matches,
                 rules,
-                MatchFilter.All,
-                CalculateStanding.ToStandingPenalties(source.Penalties));
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
+                MatchFilter.All);
         }
 
         return result;
@@ -129,7 +131,8 @@ internal static class InboundQualificationSeatProjection
         QualificationPath path,
         Standing? overallStanding,
         Dictionary<GroupId, Standing> groupStandings,
-        IReadOnlyList<MatchAttentionSlice> matches)
+        IReadOnlyList<MatchAttentionSlice> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (path.Source.Scope == RankingScope.AcrossGroups)
         {
@@ -141,7 +144,7 @@ internal static class InboundQualificationSeatProjection
                 position,
                 matches,
                 RequireStandingRules(sourceStage),
-                CalculateStanding.ToStandingPenalties(sourceStage.Penalties));
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
         }
 
         if (path.Source.GroupId is null && path.Source.Scope != RankingScope.Group)

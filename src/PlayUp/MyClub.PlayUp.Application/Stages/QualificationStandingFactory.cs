@@ -26,18 +26,20 @@ public static class QualificationStandingFactory
     /// <param name="competition">Owning competition (active entries for overall).</param>
     /// <param name="sourceStage">Stage owning qualification rules.</param>
     /// <param name="matches">Matches of the source stage.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Overall standing (when needed) and per-group standings.</returns>
     public static (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups) Build(
         Competition competition,
         Stage sourceStage,
-        IReadOnlyList<Match> matches)
+        IReadOnlyList<Match> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(sourceStage);
         ArgumentNullException.ThrowIfNull(matches);
 
         var paths = sourceStage.Regulation.QualificationRules?.Paths ?? [];
-        var penalties = CalculateStanding.ToStandingPenalties(sourceStage.Penalties);
+        var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id);
         var rules = sourceStage.Regulation.StandingRules
                     ?? throw new ApplicationFailureException(
                         "Standing rules are required to calculate qualification standings.",
@@ -67,7 +69,7 @@ public static class QualificationStandingFactory
                 ];
             }
 
-            overall = CalculateStanding.Execute(participants, matches, rules, MatchFilter.All, penalties);
+            overall = CalculateStanding.Execute(participants, matches, rules, penalties, MatchFilter.All);
         }
 
         var groupStandings = new Dictionary<GroupId, Standing>();
@@ -78,8 +80,8 @@ public static class QualificationStandingFactory
                 group.EntryIds,
                 matches,
                 rules,
-                MatchFilter.All,
-                penalties);
+                penalties,
+                MatchFilter.All);
         }
 
         return (overall, groupStandings);
@@ -90,19 +92,20 @@ public static class QualificationStandingFactory
 
     /// <summary>
     /// Assembles standings from match summary rows already loaded for a read.
-    /// Same participant universe and rules as <see cref="Build(Competition, Stage, IReadOnlyList{Match})"/>.
+    /// Same participant universe and rules as <see cref="Build(Competition, Stage, IReadOnlyList{MatchSummaryRow}, IReadOnlyDictionary{StageId, StageStandingPenalties})"/>.
     /// </summary>
     public static (Standing? Overall, IReadOnlyDictionary<GroupId, Standing> Groups) Build(
         Competition competition,
         Stage sourceStage,
-        IReadOnlyList<MatchSummaryRow> matches)
+        IReadOnlyList<MatchSummaryRow> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(sourceStage);
         ArgumentNullException.ThrowIfNull(matches);
 
         var paths = sourceStage.Regulation.QualificationRules?.Paths ?? [];
-        var penalties = CalculateStanding.ToStandingPenalties(sourceStage.Penalties);
+        var penalties = CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id);
         var rules = sourceStage.Regulation.StandingRules
                     ?? throw new ApplicationFailureException(
                         "Standing rules are required to calculate qualification standings.",
@@ -132,7 +135,7 @@ public static class QualificationStandingFactory
                 ];
             }
 
-            overall = CalculateStanding.Execute(participants, matches, rules, MatchFilter.All, penalties);
+            overall = CalculateStanding.Execute(participants, matches, rules, penalties, MatchFilter.All);
         }
 
         var groupStandings = new Dictionary<GroupId, Standing>();
@@ -147,8 +150,8 @@ public static class QualificationStandingFactory
                 group.EntryIds,
                 matches,
                 rules,
-                MatchFilter.All,
-                penalties);
+                penalties,
+                MatchFilter.All);
         }
 
         return (overall, groupStandings);

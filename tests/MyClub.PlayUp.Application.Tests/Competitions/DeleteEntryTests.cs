@@ -111,7 +111,8 @@ public sealed class DeleteEntryTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         competition.Prepare(_clock);
 
         competition.Status.Should().Be(CompetitionStatus.Ready);

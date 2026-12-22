@@ -8,6 +8,8 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -25,7 +27,7 @@ public sealed class StructurePresentedAttentionCollectorCupBracketTests
             .WithStructure(StructureIntent.Groups(2, 4));
 
         var knockout = situation.AddRegulationStyleInvalidKnockoutFinal("Phase finale");
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -47,7 +49,7 @@ public sealed class StructurePresentedAttentionCollectorCupBracketTests
 
         var cupA = situation.AddRegulationStyleInvalidKnockoutFinal("Cup A");
         var cupB = situation.AddRegulationStyleInvalidKnockoutFinal("Cup B");
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 

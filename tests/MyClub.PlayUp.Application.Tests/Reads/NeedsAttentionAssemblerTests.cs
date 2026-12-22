@@ -48,7 +48,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == NeedsAttentionAssembler.SourceDrawNoSolution
@@ -67,7 +68,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionPending);
@@ -82,7 +84,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionConflict);
@@ -100,7 +103,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceDrawNoSolution);
@@ -115,7 +119,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceInsufficientParticipants
@@ -138,7 +143,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == NeedsAttentionAssembler.SourceInsufficientParticipants);
@@ -157,7 +163,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == NeedsAttentionAssembler.SourceInsufficientParticipants);
@@ -173,7 +180,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, champ],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = matches },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var qualificationPending = attention.Items
             .Where(item => item.Source == NeedsAttentionAssembler.SourceQualificationPending)
@@ -191,7 +199,8 @@ public sealed class NeedsAttentionAssemblerTests
         attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, champ],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = matches },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items
             .Where(item => item.Source == NeedsAttentionAssembler.SourceQualificationPending)
@@ -211,7 +220,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [league, terminal],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == NeedsAttentionAssembler.SourceQualificationConflict);
@@ -235,7 +245,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [league, terminal],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceQualificationConflict
@@ -265,7 +276,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [league, terminal],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().ContainSingle(item =>
             item.Source == NeedsAttentionAssembler.SourceQualificationPending);
@@ -311,7 +323,8 @@ public sealed class NeedsAttentionAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [cup, groups],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [cup.Id] = [match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [cup.Id] = [match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items
             .Where(item => item.Source == NeedsAttentionAssembler.SourceProgressionPending)
@@ -324,7 +337,8 @@ public sealed class NeedsAttentionAssemblerTests
         attention = NeedsAttentionAssembler.Assemble(
             competition,
             [cup, groups],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [cup.Id] = [match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [cup.Id] = [match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionPending);
@@ -445,11 +459,11 @@ public sealed class NeedsAttentionAssemblerTests
         int position,
         string slot)
     {
-        var standing = CalculateStanding.Execute(entries, matches, source.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, source.Regulation.StandingRules!, []);
         source.ReplaceQualificationRules(
             new QualificationRules([OverallPath(position, destination.Id, slot)]),
             _clock);
-        ApplyQualification.Execute(source, standing, [source, destination], _clock);
+        ApplyQualification.Execute(source, standing, [source, destination], new Dictionary<StageId, StageStandingPenalties>(), _clock);
     }
 
     private EntryId[] AddTeams(Competition competition, int count)

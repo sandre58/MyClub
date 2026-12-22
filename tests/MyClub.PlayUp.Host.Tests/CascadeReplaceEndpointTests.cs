@@ -279,7 +279,8 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
         var standing = CalculateStanding.Execute(
             [home.Id, away.Id],
             [match],
-            league.Regulation.StandingRules!);
+            league.Regulation.StandingRules!,
+            []);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -290,7 +291,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
                     PathDestination.ForSlot(terminal.Id, "Champ"))
             ]),
             _clock);
-        ApplyQualification.Execute(league, standing, [league, terminal], _clock);
+        ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         Match? final = null;
         if (downstream != DownstreamMatch.None)
         {

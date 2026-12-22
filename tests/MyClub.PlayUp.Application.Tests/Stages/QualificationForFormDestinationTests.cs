@@ -39,7 +39,7 @@ public sealed class QualificationForFormDestinationTests
 
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
-        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ]);
+        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
         schematic.ExpectedFormParticipants.Should().NotBeNull();
         schematic.ExpectedFormParticipants.Resolved.Should().HaveCount(2);
         schematic.ExpectedFormParticipants.Pending.Should().HaveCount(2);
@@ -64,6 +64,7 @@ public sealed class QualificationForFormDestinationTests
             null,
             standings,
             [source, champ],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().HaveCount(2);
@@ -73,7 +74,7 @@ public sealed class QualificationForFormDestinationTests
         champ.Groups.Should().BeEmpty();
         source.Regulation.QualificationRules!.Paths.Should().OnlyContain(p => p.Destination.TargetsForm);
 
-        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ]);
+        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
         schematic.FormatKind.Should().Be(StructureFormatKind.Championship);
         schematic.ExpectedFormParticipants.Should().NotBeNull();
         schematic.ExpectedFormParticipants!.Resolved.Should().HaveCount(2);
@@ -100,7 +101,7 @@ public sealed class QualificationForFormDestinationTests
             FormPathResolutionKey.FromQualification(source.Id, pathA),
             tops[0]);
 
-        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ]);
+        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
         schematic.ExpectedFormParticipants!.Resolved.Should().HaveCount(1);
         schematic.ExpectedFormParticipants.Pending.Should().HaveCount(1);
         schematic.ExpectedFormParticipants.Pending.Single().GroupId.Should().Be(groupB.Id.Value);
@@ -117,8 +118,8 @@ public sealed class QualificationForFormDestinationTests
         champ.AddMatchday(1, _clock);
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         champ.FormPathResolutions.Should().HaveCount(2);
         champ.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo(tops);
@@ -139,13 +140,14 @@ public sealed class QualificationForFormDestinationTests
             null,
             standings,
             [source, swiss],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().HaveCount(2);
         swiss.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo(tops);
         swiss.FormPathResolutions.Should().HaveCount(2);
 
-        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss]);
+        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss], new Dictionary<StageId, StageStandingPenalties>());
         schematic.FormatKind.Should().Be(StructureFormatKind.Swiss);
         schematic.ExpectedFormParticipants!.Pending.Should().BeEmpty();
         schematic.ExpectedFormParticipants.Resolved.Should().HaveCount(2);
@@ -171,9 +173,9 @@ public sealed class QualificationForFormDestinationTests
             QualificationRules.FromIntents([intent], [groupA.Id, groupB.Id]),
             _clock);
 
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ]);
+        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
         schematic.ExpectedFormParticipants!.Pending.Should().BeEmpty();
         schematic.ExpectedFormParticipants.Resolved.Should().HaveCount(2);
         champ.FormPathResolutions.Should().HaveCount(2);

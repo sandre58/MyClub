@@ -40,7 +40,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             ["FINAL"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
@@ -71,7 +72,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             ["P2"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         result.CreatedMatches.Should().HaveCount(1);
     }
@@ -99,6 +101,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         result.CreatedMatches.Should().HaveCount(1);
@@ -121,7 +124,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             ["FINAL"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         result.CreatedMatches.Should().HaveCount(1);
     }
@@ -167,7 +171,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ConfrontationUndecidable);

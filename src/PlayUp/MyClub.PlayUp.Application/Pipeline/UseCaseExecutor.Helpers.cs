@@ -122,9 +122,11 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken)
     {
         var bundle = await LoadStructureReadBundleAsync(competition, cancellationToken).ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return StructureViewAssembler.Assemble(
             bundle.Competition,
             bundle.Stages,
+            penaltiesByStage,
             bundle.SheetMemberRefs,
             bundle.MatchSummariesByStage);
     }
@@ -428,6 +430,32 @@ public sealed partial class UseCaseExecutor
         IReadOnlyList<StageId> stageIds,
         CancellationToken cancellationToken) =>
         stages.GetSchedulesForUpdateAsync(stageIds, cancellationToken);
+
+    private async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> LoadStandingPenaltiesAsync(
+        Competition competition,
+        CancellationToken cancellationToken)
+    {
+        return await stages.GetStandingPenaltiesReadOnlyAsync(competition.StageIds, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> LoadStandingPenaltiesForUpdateAsync(
+        IReadOnlyList<StageId> stageIds,
+        CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<StageId, StageStandingPenalties>();
+        foreach (var stageId in stageIds)
+        {
+            var penalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId, cancellationToken)
+                .ConfigureAwait(false);
+            if (penalties is not null)
+            {
+                result[stageId] = penalties;
+            }
+        }
+
+        return result;
+    }
 
     private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
         StageId stageId,

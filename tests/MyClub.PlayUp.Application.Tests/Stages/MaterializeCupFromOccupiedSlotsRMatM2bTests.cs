@@ -76,7 +76,8 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
             ["P1"],
             [],
             _clock,
-            [s]);
+            [s],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         result.AlreadyComplete.Should().BeFalse();
         result.CreatedMatches.Should().ContainSingle();

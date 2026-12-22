@@ -65,7 +65,7 @@ public sealed class GroupDrawLaunchRulesTests
         decision.Code.Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
         decision.Reasons.Should().ContainSingle().Which.Should().Contain("pot:1");
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
         hub.DrawCreateLaunch.BlockDetail.Should().Equal(decision.Reasons);
@@ -98,7 +98,7 @@ public sealed class GroupDrawLaunchRulesTests
         decision.Reasons.Should().ContainSingle()
             .Which.Should().Be($"group:{stage.Groups[0].Id.Value:D}:reserved:1");
 
-        var hub = StructureViewAssembler.Assemble(competition, stages).Stages
+        var hub = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(item => item.StageId == stage.Id.Value);
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed);
         hub.DrawCreateLaunch.BlockDetail.Should().Equal(decision.Reasons);
@@ -171,7 +171,7 @@ public sealed class GroupDrawLaunchRulesTests
         var decision = GroupDrawLaunchRules.Evaluate(stage, [stage]);
 
         decision.Code.Should().Be(ApplicationErrorCodes.DrawGroupShapeInvalid);
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(StructureDrawCreateLaunchGate.BlockGroupShapeInvalid);
     }
 

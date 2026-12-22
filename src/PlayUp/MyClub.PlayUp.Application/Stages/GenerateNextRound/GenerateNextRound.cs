@@ -30,6 +30,7 @@ public static class GenerateNextRound
     /// <param name="existingMatches">Matches already loaded for the stage.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">Competition competitionStages.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <param name="previewFingerprint">Optional preview fingerprint; when stale, nothing is written.</param>
     /// <returns>Created matches and round metadata.</returns>
     public static GenerateNextRoundResult Execute(
@@ -38,6 +39,7 @@ public static class GenerateNextRound
         IReadOnlyList<Match> existingMatches,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         string? previewFingerprint = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -108,7 +110,8 @@ public static class GenerateNextRound
             competition,
             stage,
             existingMatches,
-            participants);
+            participants,
+            penaltiesByStage);
 
         if (previewFingerprint is not null)
         {

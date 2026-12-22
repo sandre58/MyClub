@@ -70,7 +70,7 @@ internal static class CascadeReplaceRecetteChecks
         final.Status.Should().Be(MatchStatus.Scheduled);
         var before = cup.FindSlot(FirstPlace)!.EntryId!.Value;
 
-        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, matches, Clock);
+        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, matches, Clock, new Dictionary<StageId, StageStandingPenalties>());
 
         result.PlayedMatches.Should().BeEmpty();
         final.Status.Should().Be(MatchStatus.Scheduled);
@@ -85,7 +85,7 @@ internal static class CascadeReplaceRecetteChecks
         final.Status.Should().Be(MatchStatus.Finished);
         final.RecordedGoals.Should().NotBeEmpty();
 
-        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, matches, Clock);
+        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, matches, Clock, new Dictionary<StageId, StageStandingPenalties>());
 
         result.PlayedMatches.Should().ContainSingle().Which.MatchId.Should().Be(final.Id.Value);
         final.Status.Should().Be(MatchStatus.Scheduled);
@@ -112,7 +112,8 @@ internal static class CascadeReplaceRecetteChecks
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Group, stale.EntryId, null, stale.GroupId),
             stages,
             matches,
-            Clock);
+            Clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         group.EntryIds.Should().NotContain(before).And.HaveCount(2);
         final.Slots.Select(slot => slot.EntryId).Should().NotContain(before);
@@ -133,7 +134,8 @@ internal static class CascadeReplaceRecetteChecks
             new CascadeReplaceTarget(occupant.Target, occupant.EntryId, occupant.SlotKey, occupant.GroupId),
             stages,
             matches,
-            Clock);
+            Clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>().Which.Code.Should().Be(code);
     }
 
@@ -157,5 +159,6 @@ internal static class CascadeReplaceRecetteChecks
                             match.AwayEntryId,
                             match.Result,
                             match.HasObservedLive))
-                    ]));
+                    ]),
+            new Dictionary<StageId, StageStandingPenalties>());
 }

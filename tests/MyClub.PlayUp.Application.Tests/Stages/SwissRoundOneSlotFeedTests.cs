@@ -119,7 +119,7 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.SetSwissSettings(new SwissSettings(3, 4));
         var form = FormIntent(group, swiss.Id);
         source.ReplaceQualificationRules(Rules(form, group), _clock);
-        ApplyQualification.Execute(source, null, standings, [source, swiss], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         var act = () => ReplaceStageQualificationRules.Execute(
             source,
@@ -277,7 +277,7 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.SetSwissSettings(new SwissSettings(3, 4));
         source.ReplaceQualificationRules(Rules(SlotIntent(group, swiss, "S1"), group), _clock);
 
-        ApplyQualification.Execute(source, null, standings, [source, swiss], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         swiss.CompositionEntries.Should().ContainSingle(entry => entry.EntryId.Equals(winner));
         swiss.FindSlot("S1")!.EntryId.Should().Be(winner);
@@ -292,17 +292,17 @@ public sealed class SwissRoundOneSlotFeedTests
         var swiss = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         swiss.SetSwissSettings(new SwissSettings(3, 4));
         source.ReplaceQualificationRules(Rules(FormIntent(group, swiss.Id), group), _clock);
-        ApplyQualification.Execute(source, null, standings, [source, swiss], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         var second = standings[group.Id].Rows.Single(row => !row.EntryId.Equals(first)).EntryId;
         var flipped = new Dictionary<GroupId, Standing> { [group.Id] = StandingOf((second, 1, 9), (first, 2, 1)) };
 
-        ApplyQualification.Execute(source, null, flipped, [source, swiss], _clock);
+        ApplyQualification.Execute(source, null, flipped, [source, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         swiss.CompositionEntries.Select(entry => entry.EntryId).Should().Equal(second);
 
-        ApplyQualification.Execute(source, null, standings, [source, swiss], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         swiss.AssignEntryToSlot("S1", first, CompetitionInboundFeeds.For(swiss, [source, swiss]), _clock);
-        var blocked = () => ApplyQualification.Execute(source, null, flipped, [source, swiss], _clock);
+        var blocked = () => ApplyQualification.Execute(source, null, flipped, [source, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         blocked.Should().Throw<ApplicationFailureException>().Which.Code.Should()
             .Be(ApplicationErrorCodes.SwissFormPathOccupiesSlot);
         swiss.FindSlot("S1")!.EntryId.Should().Be(first);
@@ -319,7 +319,7 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.Tirage(draw, "S1", entry));
         swiss.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Tirage(draw, "S1", entry));
 
-        var occupants = ResolutionFreshnessDetector.Inspect(competition, [swiss], null);
+        var occupants = ResolutionFreshnessDetector.Inspect(competition, [swiss], null, new Dictionary<StageId, StageStandingPenalties>());
         occupants.Should().Contain(row =>
             row.Target == StructureResolutionOccupantTarget.Slot && row.SlotKey == "S1" && row.EntryId == entry.Value);
 
@@ -392,6 +392,7 @@ public sealed class SwissRoundOneSlotFeedTests
             [],
             _clock,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         partial.CreatedMatches.Should().HaveCount(1);
 
@@ -403,7 +404,8 @@ public sealed class SwissRoundOneSlotFeedTests
             ["P2"],
             [],
             _clock,
-            stages);
+            stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>().Which.Code.Should()
             .Be(ApplicationErrorCodes.SwissCompositionSlotMismatch);
     }
@@ -476,7 +478,7 @@ public sealed class SwissRoundOneSlotFeedTests
             match.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         }
 
-        var roundTwo = GenerateNextRound.Execute(competition, stage, roundOne, _clock, [stage]);
+        var roundTwo = GenerateNextRound.Execute(competition, stage, roundOne, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var players = roundTwo.CreatedMatches
             .SelectMany(match => new[] { match.HomeEntryId, match.AwayEntryId })
             .ToHashSet();
@@ -553,7 +555,8 @@ public sealed class SwissRoundOneSlotFeedTests
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         swiss.FindSlot("S1")!.EntryId.Should().Be(entries[1]);
         swiss.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Tirage);
@@ -568,7 +571,8 @@ public sealed class SwissRoundOneSlotFeedTests
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         swiss.FindSlot("S1")!.EntryId.Should().Be(entries[1]);
         swiss.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Directe);
@@ -590,7 +594,8 @@ public sealed class SwissRoundOneSlotFeedTests
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         swiss.FindSlot("S1")!.EntryId.Should().Be(entries[0]);
@@ -611,7 +616,8 @@ public sealed class SwissRoundOneSlotFeedTests
             ["P1"],
             [],
             _clock,
-            [league, swiss]);
+            [league, swiss],
+            new Dictionary<StageId, StageStandingPenalties>());
         Promote(matches, entries);
 
         var act = () => CascadeReplace.Execute(
@@ -620,7 +626,8 @@ public sealed class SwissRoundOneSlotFeedTests
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
             [.. matches, .. created.CreatedMatches],
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
         swiss.FindSlot("S1")!.EntryId.Should().Be(entries[0]);
@@ -649,7 +656,7 @@ public sealed class SwissRoundOneSlotFeedTests
             ]),
             _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss]);
+        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.ExpectedFormParticipants.Should().NotBeNull();
         schematic.ExpectedFormParticipants!.Pending.Should().NotBeEmpty();
@@ -806,7 +813,7 @@ public sealed class SwissRoundOneSlotFeedTests
             }
         }
 
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!, []);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -817,7 +824,7 @@ public sealed class SwissRoundOneSlotFeedTests
                     PathDestination.ForForm(swiss.Id))
             ]),
             _clock);
-        ApplyQualification.Execute(league, standing, [league, swiss], _clock);
+        ApplyQualification.Execute(league, standing, [league, swiss], new Dictionary<StageId, StageStandingPenalties>(), _clock);
     }
 
     private void Promote(IReadOnlyList<Match> matches, EntryId[] entries)

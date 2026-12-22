@@ -155,7 +155,7 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
                 new StandingRow(europe, position: 2, played: 2, wins: 0, draws: 0, losses: 2, goalsFor: 0, goalsAgainst: 4, points: 0)
             ]);
 
-            ApplyQualification.Execute(league, standing, [league, terminal], _clock);
+            ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
             await unitOfWork.SaveChangesAsync();
         }
 
@@ -283,8 +283,15 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
 
             var stage = await stages.GetByIdForUpdateAsync(stageId);
             stage.Should().NotBeNull();
-            stage.Penalties.Should().BeEmpty();
-            stage.AddPenalty(entryId, 3, _clock, "Should roll back");
+            var penalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
+            (penalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
+            var rollbackPenalties = penalties ?? new StageStandingPenalties(stageId);
+            if (penalties is null)
+            {
+                stages.AddStandingPenalties(rollbackPenalties);
+            }
+
+            rollbackPenalties.AddPenalty(stage.Capabilities, entryId, 3, _clock, "Should roll back");
 
             // Invalid Match FKs force SaveChanges to fail while Stage is also dirty.
             var orphan = Match.Create(CompetitionId.New(), StageId.New(), EntryId.New(), EntryId.New(), _clock);
@@ -303,7 +310,8 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var matches = scope.ServiceProvider.GetRequiredService<IMatchRepository>();
             var stage = await stages.GetByIdForUpdateAsync(stageId);
             stage.Should().NotBeNull();
-            stage.Penalties.Should().BeEmpty();
+            var penalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
+            (penalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
             (await matches.GetByIdForUpdateAsync(orphanId)).Should().BeNull();
         }
     }

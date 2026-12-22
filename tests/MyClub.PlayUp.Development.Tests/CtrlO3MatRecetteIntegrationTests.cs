@@ -230,6 +230,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         return (competition, hub);
@@ -261,6 +262,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         return (competition, hub, stage, stageMatches);
@@ -289,6 +291,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [champ.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
         return (competition, hub);

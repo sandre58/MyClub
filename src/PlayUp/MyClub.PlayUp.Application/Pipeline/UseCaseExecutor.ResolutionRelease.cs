@@ -37,9 +37,11 @@ public sealed partial class UseCaseExecutor
                     ? new Dictionary<StageId, IReadOnlyList<Match>>()
                     : await matches.ListByStageIdsForUpdateAsync(stageIds, innerToken).ConfigureAwait(false);
 
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 report = BackfillResolutionProvenance.Execute(
                     competition,
                     competitionStages,
+                    penaltiesByStage,
                     matchesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
@@ -57,7 +59,8 @@ public sealed partial class UseCaseExecutor
     {
         var (competition, stageList, matchList) =
             await LoadCascadeReadAsync(stageId, cancellationToken).ConfigureAwait(false);
-        return CascadeReplace.Plan(competition, stageId, target, stageList, matchList, clock);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
+        return CascadeReplace.Plan(competition, stageId, target, stageList, matchList, clock, penaltiesByStage);
     }
 
     /// <summary>
@@ -88,6 +91,7 @@ public sealed partial class UseCaseExecutor
             {
                 var (competition, stageList, matchList) =
                     await LoadCascadeForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var current = CascadeReplaceVersion.Compute(stageList, matchList);
                 if (!string.Equals(current, versionToken, StringComparison.Ordinal))
                 {
@@ -102,7 +106,8 @@ public sealed partial class UseCaseExecutor
                     target,
                     stageList,
                     matchList,
-                    clock);
+                    clock,
+                    penaltiesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -119,7 +124,8 @@ public sealed partial class UseCaseExecutor
     {
         var (competition, stageList, matchList) =
             await LoadCascadeReadAsync(stageId, cancellationToken).ConfigureAwait(false);
-        return ReleaseResolution.Plan(competition, stageId, target, stageList, matchList, clock);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
+        return ReleaseResolution.Plan(competition, stageId, target, stageList, matchList, clock, penaltiesByStage);
     }
 
     /// <summary>
@@ -150,6 +156,7 @@ public sealed partial class UseCaseExecutor
             {
                 var (competition, stageList, matchList) =
                     await LoadCascadeForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var current = CascadeReplaceVersion.Compute(stageList, matchList);
                 if (!string.Equals(current, versionToken, StringComparison.Ordinal))
                 {
@@ -164,7 +171,8 @@ public sealed partial class UseCaseExecutor
                     target,
                     stageList,
                     matchList,
-                    clock);
+                    clock,
+                    penaltiesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -181,13 +189,15 @@ public sealed partial class UseCaseExecutor
     {
         var (competition, stageList, matchList) =
             await LoadCascadeReadAsync(sourceId, cancellationToken).ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return ReleaseDefinitiveResolutions.Plan(
             competition,
             sourceId,
             destinationId,
             stageList,
             matchList,
-            clock);
+            clock,
+            penaltiesByStage);
     }
 
     /// <summary>
@@ -212,6 +222,7 @@ public sealed partial class UseCaseExecutor
             {
                 var (competition, stageList, matchList) =
                     await LoadCascadeForUpdateAsync(sourceId, innerToken).ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 result = ReleaseDefinitiveResolutions.Execute(
                     competition,
                     sourceId,
@@ -220,7 +231,8 @@ public sealed partial class UseCaseExecutor
                     places,
                     stageList,
                     matchList,
-                    clock);
+                    clock,
+                    penaltiesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -237,13 +249,15 @@ public sealed partial class UseCaseExecutor
     {
         var (competition, stageList, matchList) =
             await LoadCascadeReadAsync(destinationId, cancellationToken).ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return ReleaseDefinitiveResolutions.Plan(
             competition,
             null,
             destinationId,
             stageList,
             matchList,
-            clock);
+            clock,
+            penaltiesByStage);
     }
 
     /// <summary>
@@ -267,6 +281,7 @@ public sealed partial class UseCaseExecutor
             {
                 var (competition, stageList, matchList) =
                     await LoadCascadeForUpdateAsync(destinationId, innerToken).ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 result = ReleaseDefinitiveResolutions.Execute(
                     competition,
                     null,
@@ -275,7 +290,8 @@ public sealed partial class UseCaseExecutor
                     places,
                     stageList,
                     matchList,
-                    clock);
+                    clock,
+                    penaltiesByStage);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

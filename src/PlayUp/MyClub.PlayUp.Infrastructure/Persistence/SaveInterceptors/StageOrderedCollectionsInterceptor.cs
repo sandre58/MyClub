@@ -71,6 +71,13 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             .Select(entry => entry.Entity)
             .ToList();
 
+        foreach (var penalties in context.ChangeTracker.Entries<StageStandingPenalties>()
+                     .Where(entry => entry.State is not (EntityState.Deleted or EntityState.Detached))
+                     .Select(entry => entry.Entity))
+        {
+            SyncSortOrder(context, StageOrderedCollectionsAccessor.GetPenalties(penalties));
+        }
+
         foreach (var stage in stages)
         {
             var teamCount = context.Entry(stage).Property<int?>("SwissTeamCount");
@@ -80,7 +87,6 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetRounds(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetMatchdays(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetDraws(stage));
-            SyncSortOrder(context, StageOrderedCollectionsAccessor.GetPenalties(stage));
 
             // One query per stage for each row set, not one per group or fixture: a stage with dozens of
             // fixtures otherwise costs dozens of SELECTs on every SaveChanges that tracks it.

@@ -48,7 +48,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     {
         var (competition, source, destination) = CreateExplicitSemiFinalCompetition(false);
 
-        CupCanonicalEntryRoundStartGate.BlocksStart(destination, [source, destination], competition)
+        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, [source, destination], new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .BeFalse();
     }
@@ -107,7 +107,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         AttachScheduledMatch(destination);
         PrepareStage.Execute(destination, [source, destination], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [source, destination]);
+        var view = StructureViewAssembler.Assemble(competition, [source, destination], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Should().ContainSingle(stage => stage.StageId == destination.Id.Value).Subject;
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);
@@ -128,7 +128,8 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
                 stage,
                 competition,
                 [],
-                [stage])
+                [stage],
+                new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }

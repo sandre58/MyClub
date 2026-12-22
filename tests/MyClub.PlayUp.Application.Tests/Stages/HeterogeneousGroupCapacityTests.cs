@@ -40,7 +40,7 @@ public sealed class HeterogeneousGroupCapacityTests
         stage.UniformGroupCapacity.Should().BeNull();
         stage.TotalGroupCapacity.Should().Be(capacities.Sum());
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.GroupCapacities.Should().Equal(capacities);
         hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         hub.CompositionCapacity.Should().Be(capacities.Sum());
@@ -59,7 +59,7 @@ public sealed class HeterogeneousGroupCapacityTests
             []).Stage;
 
         stage.Groups.Should().OnlyContain(group => group.Capacity == 4);
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.GroupCapacities.Should().Equal(4, 4);
         hub.HasHeterogeneousGroupCapacities.Should().BeFalse();
         hub.CompositionCapacity.Should().Be(8);
@@ -94,14 +94,14 @@ public sealed class HeterogeneousGroupCapacityTests
             _clock,
             []).Stage;
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().HaveCount(9);
         schematic.Cases.Count(item => item.FormPosition.GroupId == stage.Groups[0].Id.Value).Should().Be(4);
         schematic.Cases.Count(item => item.FormPosition.GroupId == stage.Groups[1].Id.Value).Should().Be(5);
         schematic.Cases.Should()
             .OnlyContain(item => item.FormPosition.Capacity == 4 || item.FormPosition.Capacity == 5);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.Materialize!.ProspectiveConfrontationCount.Should().Be(16);
     }
 
@@ -117,7 +117,7 @@ public sealed class HeterogeneousGroupCapacityTests
         var overflow = () => AssignEntryToGroup.Execute(stage, competition, small.Id, ids[3], [stage]);
         overflow.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupFull);
 
-        var seats = StageSchematicAssembler.Assemble(stage, competition, [stage]).Cases
+        var seats = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Cases
             .Where(item => item.FormPosition.GroupId == small.Id.Value)
             .ToArray();
         seats.Should().HaveCount(3);
@@ -281,7 +281,7 @@ public sealed class HeterogeneousGroupCapacityTests
         decision.IsAllowed.Should().BeTrue();
         decision.Pots.Should().NotBeNull();
         GroupDrawPots.PotSizes([4, 3]).Should().Equal(2, 2, 2, 1);
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
     }

@@ -70,7 +70,8 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         var attached = materialize.CreatedMatches.ToList();
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(

@@ -32,7 +32,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
         var situation = TestCompetition.Create("Hub prepare", _clock)
             .WithStructure(StructureIntent.Championship("League"));
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         view.HubNextStep.Should().NotBeNull();
         view.HubNextStep!.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
@@ -65,7 +65,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
             stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
         }
 
-        var view = StructureViewAssembler.Assemble(competition, [stageA, stageB]);
+        var view = StructureViewAssembler.Assemble(competition, [stageA, stageB], new Dictionary<StageId, StageStandingPenalties>());
 
         view.HubNextStep.Should().BeNull();
     }
@@ -83,7 +83,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
             _clock);
         PrepareStage.Execute(stage, situation.Stages, _clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         view.HubNextStep.Should().NotBeNull();
         view.HubNextStep!.Code.Should().Be(StructureViewAssembler.NextStepRunDraw);
@@ -97,7 +97,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var expected = StructureHubNextStepResolver.Decide(
             situation.Competition,
             situation.Stages,
@@ -114,7 +114,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
             .WithStructure(StructureIntent.Championship("League"))
             .PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         view.HubNextStep.Should().NotBeNull();
         view.HubNextStep.Code.Should().Be(OverviewAssembler.ActionMaterializeMatches);
@@ -134,7 +134,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
         situation.Competition.Start(situation.Clock);
         situation.Competition.Complete(CompletionMode.Normal, _clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         view.HubNextStep.Should().BeNull();
     }

@@ -53,7 +53,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             stage,
             situation.Competition,
             [],
-            situation.Stages);
+            situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
@@ -74,7 +75,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             stage,
             situation.Competition,
             [],
-            situation.Stages);
+            situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
@@ -117,6 +119,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var deferred = materialized.CreatedMatches.Should().ContainSingle(match => !match.ParticipantsResolved).Subject;
         var vacantSlots = stage.Slots
@@ -187,6 +190,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var deferred = result.CreatedMatches.Should().ContainSingle(match => !match.ParticipantsResolved).Subject;
         stage.FindSlot("SF2-A")!.EntryId.Should().BeNull();

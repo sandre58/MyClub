@@ -353,7 +353,8 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             scenario.Standings,
             3,
             scenario.Matches,
-            scenario.Stage.Regulation.StandingRules.OrThrow());
+            scenario.Stage.Regulation.StandingRules.OrThrow(),
+            []);
         derived.Rows.Should().HaveCount(3);
 
         var applied = ApplyQualification.Execute(
@@ -362,12 +363,13 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             scenario.Standings,
             scenario.Matches,
             [scenario.Stage, dest],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().HaveCount(3);
         dest.CompositionEntries.Should().HaveCount(3);
         applied.Select(row => row.EntryId).Should().BeEquivalentTo(derived.Rows.Select(row => row.EntryId));
-        StructureViewAssembler.Assemble(scenario.Competition, [scenario.Stage, dest])
+        StructureViewAssembler.Assemble(scenario.Competition, [scenario.Stage, dest], new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(item => item.StageId == scenario.Stage.Id.Value)
             .HasHeterogeneousGroupCapacities.Should().BeTrue();
     }
@@ -398,7 +400,8 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             scenario.Standings,
             4,
             scenario.Matches,
-            scenario.Stage.Regulation.StandingRules.OrThrow());
+            scenario.Stage.Regulation.StandingRules.OrThrow(),
+            []);
         derived.Rows.Should().ContainSingle();
         derived.EntryAt(1).Should().Be(scenario.Standings[scenario.Stage.Groups[1].Id].EntryAt(4));
 
@@ -408,6 +411,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             scenario.Standings,
             scenario.Matches,
             [scenario.Stage, dest],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().ContainSingle()
@@ -502,7 +506,8 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             standings[group.Id] = CalculateStanding.Execute(
                 entries,
                 matches,
-                stage.Regulation.StandingRules.OrThrow());
+                stage.Regulation.StandingRules.OrThrow(),
+                []);
         }
 
         return new FilledScenario(competition, stage, standings, matches);

@@ -41,6 +41,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
             null,
             standings,
             [source, champ],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().HaveCount(2);
@@ -48,7 +49,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
         champ.Slots.Should().BeEmpty();
         champ.Groups.Should().BeEmpty();
 
-        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ]);
+        var schematic = StageSchematicAssembler.Assemble(champ, competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
         schematic.FormatKind.Should().Be(StructureFormatKind.Championship);
         schematic.Cases.Should().OnlyContain(c =>
             c.FormPosition.Kind == StageSchematicAssembler.FormKindRosterPlace
@@ -73,6 +74,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
             null,
             standings,
             [source, swiss],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         applied.Should().HaveCount(2);
@@ -80,7 +82,7 @@ public sealed class QualificationPopulationOnlyDestinationTests
         swiss.Slots.Should().BeEmpty();
         swiss.Groups.Should().BeEmpty();
 
-        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss]);
+        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss], new Dictionary<StageId, StageStandingPenalties>());
         schematic.FormatKind.Should().Be(StructureFormatKind.Swiss);
         schematic.Cases.Should().BeEmpty();
         schematic.GroupFeeds.Should().BeNullOrEmpty();

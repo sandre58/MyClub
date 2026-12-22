@@ -73,7 +73,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(final, "F-A"),
             stages,
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         final.FindSlot("F-A")!.EntryId.Should().Be(oldFinalist);
         finalMatch.Status.Should().Be(MatchStatus.Finished);
@@ -86,7 +87,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(final, "F-A"),
             stages,
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         planned.VersionToken.Should().Be(result.VersionToken);
         planned.PlayedMatches.Should().BeEquivalentTo(result.PlayedMatches);
         planned.Replacements.Should().BeEquivalentTo(result.Replacements);
@@ -127,7 +129,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(cup, "F-A"),
             [league, cup],
             [.. matches, match],
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         result.PlayedMatches.Should().BeEmpty();
         match.Status.Should().Be(MatchStatus.Scheduled);
@@ -151,7 +154,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(final, "F-A"),
             stages,
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         var plannedRow = planned.PlayedMatches.Should().ContainSingle().Subject;
         plannedRow.HomeEntryId.Should().Be(entries[0].Value);
         plannedRow.AwayEntryId.Should().Be(entries[3].Value);
@@ -166,7 +170,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(final, "F-A"),
             stages,
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         executed.PlayedMatches.Should().ContainSingle().Which.Should().BeEquivalentTo(plannedRow);
         finalMatch.HomeEntryId.Should().Be(entries[2]);
@@ -203,14 +208,16 @@ public sealed class CascadeReplaceTests
             SlotTarget(cup, "Champ"),
             [league, cup],
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         var executed = CascadeReplace.Execute(
             competition,
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         executed.PlayedMatches.Should().BeEquivalentTo(planned.PlayedMatches);
         executed.PlayedMatches.Should().HaveCount(2);
@@ -252,7 +259,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(cup, "Champ"),
             [league, cup],
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var row = planned.PlayedMatches.Should().ContainSingle().Subject;
         row.HomeEntryId.Should().Be(applied.Value);
@@ -285,7 +293,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(cup, "Champ"),
             [league, cup],
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         cup.Rounds[0].TieFormat!.NumberOfLegs.Should().Be(TieFormat.SingleLeg);
         planned.PlayedMatches.Should().HaveCount(2);
@@ -308,7 +317,8 @@ public sealed class CascadeReplaceTests
         var standing = CalculateStanding.Execute(
             [entries[0], entries[1]],
             [groupMatch],
-            groups.Regulation.StandingRules!);
+            groups.Regulation.StandingRules!,
+            []);
 
         var middle = Stage.Create(competition.Id, new StageName("Middle"), SampleRegulations.Standard(), _clock);
         var middleGroup = middle.AddGroup("M", _clock);
@@ -333,12 +343,14 @@ public sealed class CascadeReplaceTests
             null,
             new Dictionary<GroupId, Standing> { [group.Id] = standing },
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
         var qualified = middleGroup.EntryIds.Should().ContainSingle().Subject;
         var middleStanding = CalculateStanding.Execute(
             [.. middleGroup.EntryIds],
             Array.Empty<Match>(),
-            middle.Regulation.StandingRules!);
+            middle.Regulation.StandingRules!,
+            []);
         middle.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -354,6 +366,7 @@ public sealed class CascadeReplaceTests
             null,
             new Dictionary<GroupId, Standing> { [middleGroup.Id] = middleStanding },
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
         groupMatch.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), _clock);
         var finalist = final.FindSlot("Champ")!.EntryId;
@@ -368,7 +381,8 @@ public sealed class CascadeReplaceTests
                 middleGroup.Id.Value),
             stages,
             [groupMatch],
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         middleGroup.EntryIds.Should().ContainSingle().Which.Should().Be(qualified);
         final.FindSlot("Champ")!.EntryId.Should().Be(finalist);
@@ -383,7 +397,8 @@ public sealed class CascadeReplaceTests
                 middleGroup.Id.Value),
             stages,
             [groupMatch],
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         planned.VersionToken.Should().Be(result.VersionToken);
         planned.PlayedMatches.Should().BeEquivalentTo(result.PlayedMatches);
         planned.Replacements.Should().BeEquivalentTo(result.Replacements);
@@ -409,7 +424,8 @@ public sealed class CascadeReplaceTests
         var standing = CalculateStanding.Execute(
             [entries[0], entries[1]],
             [groupMatch],
-            groups.Regulation.StandingRules!);
+            groups.Regulation.StandingRules!,
+            []);
 
         var middle = Stage.Create(competition.Id, new StageName("Middle"), SampleRegulations.Standard(), _clock);
         var middleGroup = middle.AddGroup("M", 5, _clock);
@@ -434,6 +450,7 @@ public sealed class CascadeReplaceTests
             null,
             new Dictionary<GroupId, Standing> { [group.Id] = standing },
             [groups, middle],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
         middleGroup.EntryIds.Should().Contain(entries[0]);
         middle.SetPlacesPerGroup(4);
@@ -449,7 +466,8 @@ public sealed class CascadeReplaceTests
                 middleGroup.Id.Value),
             [groups, middle],
             [groupMatch],
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupFull);
         middleGroup.EntryIds.Should().NotContain(entries[1]);
@@ -476,14 +494,16 @@ public sealed class CascadeReplaceTests
             SlotTarget(cup, "Champ"),
             [league, cup],
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
         var execute = () => CascadeReplace.Execute(
             competition,
             cup.Id,
             SlotTarget(cup, "Champ"),
             [league, cup],
             loaded,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         plan.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceLiveBlocked);
@@ -511,7 +531,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(terminal, "Champ"),
             [league, terminal],
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceCompleted);
@@ -535,7 +556,8 @@ public sealed class CascadeReplaceTests
                 null),
             [league, terminal],
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceDirectAssignment);
@@ -571,7 +593,8 @@ public sealed class CascadeReplaceTests
                 null),
             [alpha, beta],
             [.. alphaMatches, .. betaMatches],
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CascadeReplaceCycle);
@@ -590,7 +613,8 @@ public sealed class CascadeReplaceTests
             SlotTarget(terminal, "Champ"),
             stages,
             matches,
-            _clock);
+            _clock,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var act = () =>
         {
@@ -730,11 +754,11 @@ public sealed class CascadeReplaceTests
         int position,
         string? slot)
     {
-        var standing = CalculateStanding.Execute(entries, matches, source.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, source.Regulation.StandingRules!, []);
         source.ReplaceQualificationRules(
             new QualificationRules([OverallPath(position, destination.Id, slot)]),
             _clock);
-        ApplyQualification.Execute(source, standing, [source, destination], _clock);
+        ApplyQualification.Execute(source, standing, [source, destination], new Dictionary<StageId, StageStandingPenalties>(), _clock);
     }
 
     private EntryId[] AddTeams(Competition competition, int count)

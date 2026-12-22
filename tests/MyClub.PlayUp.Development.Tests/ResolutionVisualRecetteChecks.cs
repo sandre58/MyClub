@@ -52,7 +52,7 @@ internal static class ResolutionVisualRecetteChecks
                     match.Result,
                     match.HasObservedLive))
             ]);
-        var view = StructureViewAssembler.Assemble(competition, stages, matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         switch (competition.Name.Value)
         {
             case ResolutionVisualRecetteNames.QualRuleSlot:
@@ -128,6 +128,7 @@ internal static class ResolutionVisualRecetteChecks
             stages.Single(stage => stage.Name.Value == stageName),
             competition,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         schematic.FormatKind.Should().Be(StructureFormatKind.Cup);
         foreach (var slotKey in slotKeys)

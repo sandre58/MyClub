@@ -38,7 +38,7 @@ public sealed class CupUniformParityLot6Tests
 
         CupCreatableRoundRead.TryResolveCreatableRound(stage).Should().NotBeNull();
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.Materialize!.CreatableRoundRemainingMatchSlots.Should().BeGreaterThan(0);
         hub.MatchProductionPresentation!.PrimaryGauge.Capacity.Should()
             .BeGreaterThan(hub.MatchProductionPresentation.PrimaryGauge.Current);
@@ -53,7 +53,7 @@ public sealed class CupUniformParityLot6Tests
                 var (competition, stage) = CreateCupForm(form, 8);
                 SeedEntrySlots(competition, stage, 8);
                 stage.Prepare(_clock);
-                var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+                var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
                 return hub.MatchProductionPresentation!.PrimaryGauge;
             })
             .ToArray();
@@ -83,7 +83,8 @@ public sealed class CupUniformParityLot6Tests
                 stage,
                 competition,
                 [],
-                [stage])
+                [stage],
+                new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
@@ -108,7 +109,8 @@ public sealed class CupUniformParityLot6Tests
                 stage,
                 competition,
                 summaries,
-                [stage])
+                [stage],
+                new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .Be(StructureStageLifecycleAssembler.DisabledInitialRoundNotPlayable);
     }
@@ -155,6 +157,7 @@ public sealed class CupUniformParityLot6Tests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         materialized.CreatedMatches.Should().NotBeEmpty();
 

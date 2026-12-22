@@ -22,7 +22,8 @@ internal static class InboundFeedSeatResolver
         QualificationPath path,
         Stage destination,
         Stage sourceStage,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (path.Destination.TargetsForm || path.Destination.TargetsPopulation)
         {
@@ -34,7 +35,8 @@ internal static class InboundFeedSeatResolver
                 path,
                 sourceStage,
                 destination,
-                matchSummariesByStage);
+                matchSummariesByStage,
+                penaltiesByStage);
         }
 
         if (path.Destination.TargetsGroup)
@@ -48,7 +50,8 @@ internal static class InboundFeedSeatResolver
                 path,
                 sourceStage,
                 destination,
-                matchSummariesByStage);
+                matchSummariesByStage,
+                penaltiesByStage);
         }
 
         var occupant = destination.FindSlot(path.Destination.SlotKey)?.EntryId;
@@ -56,7 +59,8 @@ internal static class InboundFeedSeatResolver
             path,
             sourceStage,
             destination,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            penaltiesByStage);
     }
 
     internal static EntryId? ResolveProgressionEntry(

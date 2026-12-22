@@ -11,7 +11,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 
 /// <summary>
 /// Standing points deduction owned by a Stage and targeting a competition entry.
-/// Applicable solely by presence in <see cref="Stage.Penalties"/> (no Active/Revoked status).
+/// Applicable solely by presence in <see cref="StageStandingPenalties.Penalties"/> (no Active/Revoked status).
 /// Distinct from <c>PenaltyShootoutScore</c> (match TAB) and from FairPlay.
 /// </summary>
 [DebuggerDisplay("{EntryId} -{PointsDeducted}")]

@@ -58,7 +58,8 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         ResolutionFreshnessDetector.Evaluate(
                 competition,
                 [league, terminal],
-                Summaries(league, matches))
+                Summaries(league, matches),
+                new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant =>
                 occupant.Target == StructureResolutionOccupantTarget.Slot
@@ -132,7 +133,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     public void Ready_consumer_volume_break_is_kept_after_apply_on_a_running_source()
     {
         var (_, league, terminal, entries, matches) = LeagueFeed();
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!, []);
         league.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -148,7 +149,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
                     PathDestination.ForPopulation(terminal.Id))
             ]),
             _clock);
-        ApplyQualification.Execute(league, standing, [league, terminal], _clock);
+        ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         terminal.CompositionEntries.Should().HaveCount(2);
         PrepareStage.Execute(league, [league, terminal], _clock);
         PrepareStage.Execute(terminal, [league, terminal], _clock);
@@ -185,7 +186,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var matches = RoundRobin(stage, ids);
-        var standing = CalculateStanding.Execute(ids, matches, stage.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(ids, matches, stage.Regulation.StandingRules!, []);
         stage.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -196,7 +197,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
                     PathDestination.ForPopulation(downstream.Id))
             ]),
             _clock);
-        ApplyQualification.Execute(stage, standing, [stage, downstream], _clock);
+        ApplyQualification.Execute(stage, standing, [stage, downstream], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -255,11 +256,11 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         IReadOnlyList<Match> matches,
         int position)
     {
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!, []);
         league.ReplaceQualificationRules(
             new QualificationRules([OverallPath(position, terminal.Id)]),
             _clock);
-        ApplyQualification.Execute(league, standing, [league, terminal], _clock);
+        ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
     }
 
     private void ReplacePosition(

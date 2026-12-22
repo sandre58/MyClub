@@ -28,7 +28,7 @@ public sealed class SwissNextRoundPlanningTests
     public void Preview_matches_generation_for_even_participants()
     {
         var (competition, stage) = CreateReadySwiss(4, 3);
-        var blocked = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
+        var blocked = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage], new Dictionary<StageId, StageStandingPenalties>());
         blocked.Ready.Should().BeFalse();
         blocked.Pairs.Should().BeEmpty();
         blocked.PreviewFingerprint.Should().BeNull();
@@ -40,12 +40,13 @@ public sealed class SwissNextRoundPlanningTests
             runningCompetition,
             runningStage,
             round1,
-            [runningStage]);
+            [runningStage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         preview.Ready.Should().BeTrue();
         preview.Pairs.Should().HaveCount(2);
 
-        var created = GenerateNextRound.Execute(runningCompetition, runningStage, round1, _clock, [runningStage]);
+        var created = GenerateNextRound.Execute(runningCompetition, runningStage, round1, _clock, [runningStage], new Dictionary<StageId, StageStandingPenalties>());
         created.ByeEntryId.Should().BeNull();
         created.CreatedMatches.Should().HaveCount(2);
         AssertPairingsMatch(preview, created);
@@ -58,13 +59,13 @@ public sealed class SwissNextRoundPlanningTests
         round1.Should().ContainSingle();
         stage.SwissByeHistory.Should().ContainSingle();
         FinishAll(round1);
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage]);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         preview.Ready.Should().BeTrue();
         preview.Pairs.Should().HaveCount(1);
         preview.Bye.Should().NotBeNull();
 
-        var created = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
+        var created = GenerateNextRound.Execute(competition, stage, round1, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         created.ByeEntryId!.Value.Value.Should().Be(preview.Bye!.EntryId);
         created.CreatedMatches.Should().ContainSingle();
         AssertPairingsMatch(preview, created);
@@ -75,7 +76,7 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage) = CreateReadySwiss(4, 2);
         var matchdays = stage.Matchdays.Count;
-        _ = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
+        _ = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         stage.Matchdays.Should().HaveCount(matchdays);
         stage.SwissByeHistory.Should().BeEmpty();
@@ -93,7 +94,8 @@ public sealed class SwissNextRoundPlanningTests
             competition,
             stage,
             round1,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         evaluation.Ready.Should().BeFalse();
         evaluation.BlockerCodes.Should().Equal(SwissGenerateNextRoundBlockers.StartPhaseForNextRound);
@@ -108,7 +110,8 @@ public sealed class SwissNextRoundPlanningTests
             competition,
             stage,
             round1,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         evaluation.Ready.Should().BeFalse();
         evaluation.BlockerCodes.Should().Contain(SwissGenerateNextRoundBlockers.AwaitingRoundResults);
@@ -123,7 +126,8 @@ public sealed class SwissNextRoundPlanningTests
             competition,
             stage,
             Array.Empty<Match>(),
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         evaluation.Ready.Should().BeFalse();
         evaluation.BlockerCodes.Should().Contain(SwissGenerateNextRoundBlockers.PhaseRosterIncomplete);
@@ -149,7 +153,7 @@ public sealed class SwissNextRoundPlanningTests
             _ => throw new InvalidOperationException()
         };
 
-        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, matches, [stage]);
+        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, matches, [stage], new Dictionary<StageId, StageStandingPenalties>());
         evaluation.Ready.Should().BeFalse();
         evaluation.BlockerCodes.Should().Contain(expectedCode);
     }
@@ -164,7 +168,8 @@ public sealed class SwissNextRoundPlanningTests
             competition,
             stage,
             round1,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         evaluation.Ready.Should().BeFalse();
         evaluation.BlockerCodes.Should().Contain(SwissGenerateNextRoundBlockers.NoLegalPairing);
@@ -175,7 +180,7 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         FinishAll(round1);
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage]);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var stale = preview.PreviewFingerprint + "deadbeef";
 
         var act = () => GenerateNextRound.Execute(
@@ -184,6 +189,7 @@ public sealed class SwissNextRoundPlanningTests
             round1,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             stale);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -196,7 +202,7 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 2);
         FinishAll(round1);
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage]);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, round1, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         var created = GenerateNextRound.Execute(
             competition,
@@ -204,6 +210,7 @@ public sealed class SwissNextRoundPlanningTests
             round1,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             preview.PreviewFingerprint);
 
         created.CreatedMatches.Should().HaveCount(2);
@@ -214,7 +221,7 @@ public sealed class SwissNextRoundPlanningTests
     public void Preview_first_round_has_no_standings()
     {
         var (competition, stage) = CreateReadySwiss(4, 3);
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage]);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, [], [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         preview.Ready.Should().BeFalse();
         preview.Pairs.Should().BeEmpty();
@@ -228,11 +235,11 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage, matches) = CreateRunningWithRoundOne(4, 3);
         FinishAll(matches);
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, matches, [stage]);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, matches, [stage], new Dictionary<StageId, StageStandingPenalties>());
         preview.Standings.Should().NotBeNull().And.HaveCount(4);
 
         var participants = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage);
-        var plan = SwissNextRoundPlanning.BuildPlan(competition, stage, matches, participants);
+        var plan = SwissNextRoundPlanning.BuildPlan(competition, stage, matches, participants, new Dictionary<StageId, StageStandingPenalties>());
         AssertPreviewStandingsMatchPlan(preview, plan);
 
         var rules = stage.Regulation.StandingRules!;
@@ -240,7 +247,7 @@ public sealed class SwissNextRoundPlanningTests
             participants,
             matches,
             rules,
-            penalties: CalculateStanding.ToStandingPenalties(stage.Penalties));
+            penalties: CalculateStanding.ToStandingPenalties(new Dictionary<StageId, StageStandingPenalties>(), stage.Id));
         var engineRows = engineStanding.Rows.OrderBy(row => row.Position).ToArray();
         preview.Standings!.Select(row => row.Rank).Should().Equal(engineRows.Select(row => row.Position));
         preview.Standings!.Select(row => row.Points).Should().Equal(engineRows.Select(row => row.Points));
@@ -256,7 +263,8 @@ public sealed class SwissNextRoundPlanningTests
             competition,
             stage,
             round1,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         preview.Bye.Should().NotBeNull();
         preview.Standings.Should().NotBeNull().And.HaveCount(3);
@@ -275,7 +283,8 @@ public sealed class SwissNextRoundPlanningTests
             competition,
             stage,
             round1,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         preview.Standings.Should().NotBeNull();
         var winners = preview.Standings!.Where(row => row.Points == 3).Select(row => row.Rank).ToArray();
@@ -291,13 +300,16 @@ public sealed class SwissNextRoundPlanningTests
         FinishAll(round1);
 
         var penalized = ChampionshipSwissPhasePlaces.ResolveCompositionRoster(competition, stage)[0];
-        stage.AddPenalty(penalized, 3, _clock);
+        var penalties = new StageStandingPenalties(stage.Id);
+        penalties.AddPenalty(stage.Capabilities, penalized, 3, _clock);
+        var penaltiesByStage = new Dictionary<StageId, StageStandingPenalties> { [stage.Id] = penalties };
 
         var preview = SwissNextRoundPreviewAssembler.AssemblePreview(
             competition,
             stage,
             round1,
-            [stage]);
+            [stage],
+            penaltiesByStage);
 
         preview.Standings.Should().NotBeNull();
         var line = preview.Standings!.Single(row => row.EntryId == penalized.Value);
@@ -308,7 +320,7 @@ public sealed class SwissNextRoundPlanningTests
     public void Preview_not_ready_omits_standings()
     {
         var (competition, stage, matches) = CreateSwissAwaitingResults();
-        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, matches, [stage]);
+        var preview = SwissNextRoundPreviewAssembler.AssemblePreview(competition, stage, matches, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         preview.Ready.Should().BeFalse();
         preview.Standings.Should().BeNull();

@@ -51,7 +51,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             ["P1"],
             [],
             _clock,
-            [quarter]);
+            [quarter],
+            new Dictionary<StageId, StageStandingPenalties>());
         var attached = materialize.CreatedMatches.ToList();
         attached.Should().NotBeEmpty();
 
@@ -84,8 +85,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
-            new Dictionary<StageId,
-            IReadOnlyList<Match>> { [final.Id] = [] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [final.Id] = [] });
 
         act.Should().NotThrow();
         quarter.Regulation.ProgressionRules!.Paths.Should().ContainSingle();

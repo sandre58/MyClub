@@ -193,7 +193,7 @@ public static class StructureStageLifecycleAssembler
     {
         const string code = OverviewAssembler.ActionStartStage;
 
-        return StageStartReadinessGuard.TryGetDisabledReasonCode( input.Stage, input.Competition, input.MatchSummaries, input.CompetitionStages) is { } disabledReason ? BlockedTransition(code, disabledReason, input, disabledReason) : new StructureStageLifecycleTransitionDto(code, true);
+        return StageStartReadinessGuard.TryGetDisabledReasonCode( input.Stage, input.Competition, input.MatchSummaries, input.CompetitionStages, input.PenaltiesByStage) is { } disabledReason ? BlockedTransition(code, disabledReason, input, disabledReason) : new StructureStageLifecycleTransitionDto(code, true);
     }
 
     private static StructureStageLifecycleTransitionDto ResolveCompleteTransition(
@@ -446,7 +446,8 @@ public sealed record StructureStageLifecycleInput(
     int? CompositionCapacity,
     int AffectationEntryCount,
     StructureDrawExecutionBadge? DrawExecutionBadge,
-    StructureMaterializeDto? Materialize);
+    StructureMaterializeDto? Materialize,
+    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);
 
 /// <summary>
 /// Relative Structure hub URLs aligned with the SPA deep-link contract.

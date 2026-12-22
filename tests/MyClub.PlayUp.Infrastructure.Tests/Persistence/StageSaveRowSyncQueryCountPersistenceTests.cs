@@ -78,7 +78,7 @@ public sealed class StageSaveRowSyncQueryCountPersistenceTests(PostgresFixture f
         await unitOfWork.SaveChangesAsync();
 
         stage.Prepare(_clock);
-        var materialized = MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], planEntireRound: true);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
         foreach (var match in materialized.CreatedMatches)
         {
             matches.Add(match);
