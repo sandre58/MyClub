@@ -176,7 +176,11 @@ export function detectChangedHeritableParts(
   if (pointsKey(form) !== pointsKey(seed)) {
     changed.push('points');
   }
-  if (criteriaKey(form.rankingCriteria) !== criteriaKey(seed.rankingCriteria)) {
+  if (
+    criteriaKey(form.rankingCriteria) !== criteriaKey(seed.rankingCriteria) ||
+    (form.headToHeadMode ?? 'SinglePass') !==
+      (seed.headToHeadMode ?? 'SinglePass')
+  ) {
     changed.push('rankingCriteria');
   }
   return changed;

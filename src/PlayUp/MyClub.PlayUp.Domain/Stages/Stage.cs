@@ -439,7 +439,10 @@ public sealed partial class Stage : AggregateRoot<StageId>
             var criteria = DefaultsBinding.IsBound(HeritableRegulationPart.RankingCriteria)
                 ? competitionRegulation.StandingRules.RankingCriteria
                 : nextStanding.RankingCriteria;
-            nextStanding = new StandingRules(points, criteria);
+            var headToHeadMode = DefaultsBinding.IsBound(HeritableRegulationPart.RankingCriteria)
+                ? competitionRegulation.StandingRules.HeadToHeadMode
+                : nextStanding.HeadToHeadMode;
+            nextStanding = new StandingRules(points, criteria, headToHeadMode);
         }
 
         var previous = Regulation;
@@ -504,14 +507,16 @@ public sealed partial class Stage : AggregateRoot<StageId>
                 Regulation = Regulation.WithStandingRules(
                     new StandingRules(
                         ClonePoints(competitionRegulation.StandingRules.Points),
-                        [.. Regulation.StandingRules!.RankingCriteria]));
+                        [.. Regulation.StandingRules!.RankingCriteria],
+                        Regulation.StandingRules.HeadToHeadMode));
                 break;
             case HeritableRegulationPart.RankingCriteria:
                 EnsureStandingPresentForBind();
                 Regulation = Regulation.WithStandingRules(
                     new StandingRules(
                         Regulation.StandingRules!.Points,
-                        [.. competitionRegulation.StandingRules.RankingCriteria]));
+                        [.. competitionRegulation.StandingRules.RankingCriteria],
+                        competitionRegulation.StandingRules.HeadToHeadMode));
                 break;
             default:
                 throw new DomainException(
@@ -933,7 +938,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
             DefaultsBinding = DefaultsBinding.Unbind(HeritableRegulationPart.Points);
         }
 
-        if (!before.RankingCriteria.SequenceEqual(after.RankingCriteria))
+        if (!before.RankingCriteria.SequenceEqual(after.RankingCriteria)
+            || before.HeadToHeadMode != after.HeadToHeadMode)
         {
             DefaultsBinding = DefaultsBinding.Unbind(HeritableRegulationPart.RankingCriteria);
         }

@@ -23,6 +23,13 @@
     "Wins": "Wins",
     "HeadToHead": "Head to head"
   },
+  "headToHeadMode": {
+    "heading": "Head-to-head",
+    "SinglePass": "Single pass",
+    "Recursive": "Re-apply on remaining ties",
+    "hint": "Recursive mode skips head-to-head until every tied pair has played, then re-applies it on smaller tied groups.",
+    "disabledHint": "Available when head-to-head is in the tie-break order."
+  },
   "discipline": {
     "aria": "Allowed cards",
     "subtitle": "Allowed card(s)",

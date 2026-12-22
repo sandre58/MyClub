@@ -23,6 +23,13 @@
     "Wins": "Victoires",
     "HeadToHead": "Confrontation directe"
   },
+  "headToHeadMode": {
+    "heading": "Confrontation directe",
+    "SinglePass": "Un seul passage",
+    "Recursive": "Réappliquer sur les égalités restantes",
+    "hint": "Le mode récursif ignore la confrontation directe tant que chaque paire à égalité n’a pas joué, puis la réapplique sur les sous-groupes encore à égalité.",
+    "disabledHint": "Disponible lorsque la confrontation directe figure dans l’ordre de départage."
+  },
   "discipline": {
     "aria": "Cartons autorisés",
     "subtitle": "Carton(s) autorisé(s)",

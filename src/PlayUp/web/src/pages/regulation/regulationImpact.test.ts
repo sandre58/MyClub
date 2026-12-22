@@ -97,6 +97,14 @@ describe('regulationImpact', () => {
     expect(detectChangedHeritableParts(form(), seed)).toEqual([]);
   });
 
+  it('treats a head-to-head mode change as a ranking-criteria change', () => {
+    const changed = detectChangedHeritableParts(
+      form({ headToHeadMode: 'Recursive' }),
+      seed,
+    );
+    expect(changed).toEqual(['rankingCriteria']);
+  });
+
   it('aggregates inherit vs keep-override from DefaultsBinding', () => {
     const stages: StructureStageHubSummary[] = [
       boundStage('1'),

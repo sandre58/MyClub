@@ -38,6 +38,7 @@ import {
 } from '../../playup-ui/icons/shellIcons';
 import { MutationError, PendingLabel } from '../../ui';
 import type {
+  HeadToHeadMode,
   RankingCriterion,
   ReplaceStageMatchRulesRequest,
   ReplaceStageStandingRulesRequest,
@@ -53,7 +54,9 @@ import {
 import {
   ALL_RANKING_CRITERIA,
   DEFAULT_RANKING_CRITERIA,
+  criteriaIncludeHeadToHead,
   normalizeCriteria,
+  normalizeHeadToHeadMode,
 } from '../classements/standingCriteria';
 import '../regulation/regulation-shared.css';
 
@@ -139,6 +142,7 @@ function standingFormFromStage(
         ? stage.rankingCriteria
         : DEFAULT_RANKING_CRITERIA,
     ),
+    headToHeadMode: normalizeHeadToHeadMode(stage.headToHeadMode),
   };
 }
 
@@ -150,6 +154,7 @@ function standingFormFromFrame(
     drawPoints: regulation.drawPoints,
     lossPoints: regulation.lossPoints,
     rankingCriteria: normalizeCriteria(regulation.rankingCriteria),
+    headToHeadMode: normalizeHeadToHeadMode(regulation.headToHeadMode),
   };
 }
 
@@ -585,6 +590,7 @@ export function StandingRulesDialog({
       await replaceStageStandingRules(stage.stageId, {
         ...form,
         rankingCriteria: normalizeCriteria(form.rankingCriteria),
+        headToHeadMode: normalizeHeadToHeadMode(form.headToHeadMode),
       });
     },
     onSuccess: () => {
@@ -619,6 +625,8 @@ export function StandingRulesDialog({
     [criteria],
   );
   const fieldsLocked = followFrame;
+  const headToHeadEnabled = criteriaIncludeHeadToHead(criteria);
+  const headToHeadMode = normalizeHeadToHeadMode(form.headToHeadMode);
 
   function requestSave() {
     if (mutation.isPending || !canSave) {
@@ -833,6 +841,40 @@ export function StandingRulesDialog({
                         ...(current.rankingCriteria ?? []),
                         next as RankingCriterion,
                       ]),
+                    }));
+                  }}
+                />
+              </Field>
+
+              <Field
+                label={tReg('headToHeadMode.heading')}
+                message={
+                  headToHeadEnabled
+                    ? tReg('headToHeadMode.hint')
+                    : tReg('headToHeadMode.disabledHint')
+                }
+                messageTone="hint"
+              >
+                <Select
+                  value={headToHeadMode}
+                  disabled={fieldsLocked || !headToHeadEnabled}
+                  options={[
+                    {
+                      value: 'SinglePass',
+                      label: tReg('headToHeadMode.SinglePass'),
+                    },
+                    {
+                      value: 'Recursive',
+                      label: tReg('headToHeadMode.Recursive'),
+                    },
+                  ]}
+                  onChange={(next) => {
+                    if (next !== 'SinglePass' && next !== 'Recursive') {
+                      return;
+                    }
+                    setForm((current) => ({
+                      ...current,
+                      headToHeadMode: next as HeadToHeadMode,
                     }));
                   }}
                 />

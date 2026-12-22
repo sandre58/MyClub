@@ -15,8 +15,12 @@ namespace MyClub.PlayUp.Host.Contracts;
 /// <param name="DrawPoints">Points for a draw.</param>
 /// <param name="LossPoints">Points for a loss.</param>
 /// <param name="RankingCriteria">Ordered ranking criteria (non-empty, no duplicates).</param>
+/// <param name="HeadToHeadMode">
+/// Head-to-head application mode. Omit to keep <see cref="HeadToHeadMode.SinglePass"/> for older clients.
+/// </param>
 public sealed record ReplaceStageStandingRulesRequest(
     int WinPoints,
     int DrawPoints,
     int LossPoints,
-    IReadOnlyList<RankingCriterion> RankingCriteria);
+    IReadOnlyList<RankingCriterion> RankingCriteria,
+    HeadToHeadMode? HeadToHeadMode = null);

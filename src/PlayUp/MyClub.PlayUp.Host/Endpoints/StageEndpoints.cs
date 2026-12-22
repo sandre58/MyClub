@@ -508,7 +508,8 @@ internal static class StageEndpoints
 
                 var standingRules = new StandingRules(
                     new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
-                    request.RankingCriteria);
+                    request.RankingCriteria,
+                    request.HeadToHeadMode ?? HeadToHeadMode.SinglePass);
 
                 await executor
                     .ReplaceStageStandingRulesAsync(new StageId(stageId), standingRules, cancellationToken)

@@ -23,5 +23,6 @@ public sealed class RegulationPacksTests
         pack.MatchRules.Duration.Should().Be(bootstrap.MatchRules.Duration);
         pack.StandingRules.Points.Should().Be(bootstrap.StandingRules.Points);
         pack.StandingRules.RankingCriteria.Should().Equal(bootstrap.StandingRules.RankingCriteria);
+        pack.StandingRules.HeadToHeadMode.Should().Be(bootstrap.StandingRules.HeadToHeadMode);
     }
 }

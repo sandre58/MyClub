@@ -26,6 +26,6 @@ public enum HeritableRegulationPart
     /// <summary>StandingRules.Points.</summary>
     Points = 4,
 
-    /// <summary>StandingRules.RankingCriteria.</summary>
+    /// <summary>StandingRules.RankingCriteria and StandingRules.HeadToHeadMode.</summary>
     RankingCriteria = 5
 }

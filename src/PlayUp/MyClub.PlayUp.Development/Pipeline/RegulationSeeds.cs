@@ -41,7 +41,8 @@ internal static class RegulationSeeds
                         RankingCriterion.GoalDifference,
                         RankingCriterion.GoalsFor,
                         RankingCriterion.HeadToHead
-                    ]),
+                    ],
+                    HeadToHeadMode.Recursive),
                 cancellationToken)
             .ConfigureAwait(false);
         await seed.UsePotDrawRulesAsync(4, cancellationToken).ConfigureAwait(false);

@@ -55,6 +55,9 @@ export type RankingCriterion =
   | 'Wins'
   | 'HeadToHead';
 
+/** Host HeadToHeadMode — string enum member names. */
+export type HeadToHeadMode = 'SinglePass' | 'Recursive';
+
 /** Host DisciplinaryType — string enum member names. */
 export type DisciplinaryType = 'Yellow' | 'Red' | 'White';
 

@@ -81,4 +81,36 @@ public sealed class RegulationJsonConverterTests
 
         restored.Should().BeOfType<Regulation>().Which.DisciplinaryRules.Should().Be(DisciplinaryRules.None);
     }
+
+    [Fact]
+    public void Convert_defaults_missing_head_to_head_mode_to_single_pass()
+    {
+        const string previousFormatJson =
+            """
+            {"EntryRules":{"MinimumTeams":2,"MaximumTeams":64},"MatchRules":{"Duration":{"DurationPerPeriod":45,"NumberOfPeriods":2,"HalfTimeDuration":15},"AdministrativeResultPolicy":{"ForfeitWinnerGoals":3,"ForfeitLoserGoals":0},"ExtraTimePolicy":null,"PenaltyShootoutPolicy":null},"StandingRules":{"Points":{"WinPoints":3,"DrawPoints":1,"LossPoints":0},"RankingCriteria":[0,1,2,5]}}
+            """;
+
+        var restored = _converter.ConvertFromProvider(previousFormatJson);
+
+        restored.Should().BeOfType<Regulation>().Which.StandingRules.HeadToHeadMode.Should()
+            .Be(HeadToHeadMode.SinglePass);
+    }
+
+    [Fact]
+    public void Convert_round_trips_recursive_head_to_head_mode()
+    {
+        var regulation = new Regulation(
+            SampleRegulations.Standard().EntryRules,
+            SampleRegulations.Standard().MatchRules,
+            new StandingRules(
+                SampleRegulations.Standard().StandingRules.Points,
+                SampleRegulations.Standard().StandingRules.RankingCriteria,
+                HeadToHeadMode.Recursive));
+
+        var json = _converter.ConvertToProvider(regulation);
+        var restored = _converter.ConvertFromProvider(json);
+
+        restored.Should().Be(regulation);
+        json.Should().BeOfType<string>().Which.Should().Contain("\"HeadToHeadMode\":1");
+    }
 }

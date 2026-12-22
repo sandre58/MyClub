@@ -640,7 +640,8 @@ public static class StructureViewAssembler
             CupShape: cupShape,
             CupTreeRounds: cupTreeRounds,
             CupEntryRoundConfrontationCount: cupEntryRoundConfrontationCount,
-            HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null);
+            HasHeterogeneousGroupCapacities: stage.Groups.Count > 0 && stage.UniformGroupCapacity is null,
+            HeadToHeadMode: standing?.HeadToHeadMode);
 
         var swissGenerate = formatKind == StructureFormatKind.Swiss
             ? SwissNextRoundPreviewAssembler.ToReadinessDto(
@@ -1370,7 +1371,8 @@ public static class StructureViewAssembler
             match.PenaltyShootoutPolicy?.InitialKicksPerTeam,
             regulation.StandingRules.RankingCriteria,
             match.AdministrativeResultPolicy.ForfeitWinnerGoals,
-            match.AdministrativeResultPolicy.ForfeitLoserGoals);
+            match.AdministrativeResultPolicy.ForfeitLoserGoals,
+            regulation.StandingRules.HeadToHeadMode);
     }
 
     private static StructureFormatSummaryDto BuildFormatSummary(Stage? primary) =>

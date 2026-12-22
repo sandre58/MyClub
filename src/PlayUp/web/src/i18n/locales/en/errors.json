@@ -229,6 +229,7 @@
     "ProgressionSameStageDestination": "Progression cannot target the same phase.",
     "ProgressionThirdPlaceExitForbidden": "Progression cannot leave from the third-place confrontation.",
     "RankingCriteriaInvalid": "The ranking criteria are invalid.",
+    "HeadToHeadModeInvalid": "The head-to-head mode is invalid.",
     "TieFormatInvalid": "The home-and-away settings are invalid.",
     "QualificationConditionInvalid": "The qualification condition is not valid.",
     "QualificationDestinationInvalid": "The qualification destination is not valid.",

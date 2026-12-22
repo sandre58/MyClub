@@ -194,12 +194,17 @@ public static class StructureRequestMapper
     /// <param name="existingDisciplinaryRules">
     /// Current competition disciplinary rules — used when <see cref="ReplaceRegulationRequest.AllowedTypes"/> is omitted.
     /// </param>
+    /// <param name="existingStandingRules">
+    /// Current competition standing defaults — used when <see cref="ReplaceRegulationRequest.HeadToHeadMode"/> is omitted.
+    /// </param>
     public static Regulation ToRegulation(
         ReplaceRegulationRequest request,
-        DisciplinaryRules existingDisciplinaryRules)
+        DisciplinaryRules existingDisciplinaryRules,
+        StandingRules existingStandingRules)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(existingDisciplinaryRules);
+        ArgumentNullException.ThrowIfNull(existingStandingRules);
 
         var disciplinary = request.AllowedTypes is null
             ? existingDisciplinaryRules
@@ -246,7 +251,8 @@ public static class StructureRequestMapper
                 shootout),
             new StandingRules(
                 new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
-                criteria),
+                criteria,
+                request.HeadToHeadMode ?? existingStandingRules.HeadToHeadMode),
             disciplinary);
     }
 
