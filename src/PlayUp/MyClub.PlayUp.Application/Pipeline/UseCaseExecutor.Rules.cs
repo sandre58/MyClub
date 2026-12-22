@@ -225,10 +225,27 @@ public sealed partial class UseCaseExecutor
     /// <summary>
     /// Replaces StandingRules on a classifying stage (allowed after Start). No standing recalculation write-side.
     /// </summary>
-    public async Task ReplaceStageStandingRulesAsync(
+    public Task ReplaceStageStandingRulesAsync(
         StageId stageId,
         StandingRules standingRules,
         CancellationToken cancellationToken = default) =>
+        ReplaceStageStandingRulesAsync(stageId, _ => standingRules, cancellationToken);
+
+    /// <summary>
+    /// Replaces StandingRules on a classifying stage, building the replacement from the current stage rules.
+    /// </summary>
+    /// <param name="stageId">Target stage.</param>
+    /// <param name="buildReplacement">
+    /// Builds replacement rules from the stage's current <see cref="StandingRules"/>, or <see langword="null"/>
+    /// when the stage has none.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public async Task ReplaceStageStandingRulesAsync(
+        StageId stageId,
+        Func<StandingRules?, StandingRules> buildReplacement,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(buildReplacement);
         await ExecuteOnStageCompetitionAsync(
             stageId,
             async innerToken =>
@@ -236,10 +253,12 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
+                var standingRules = buildReplacement(stage.Regulation.StandingRules);
                 ReplaceStageStandingRules.Execute(stage, competition, standingRules, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Specializes MatchRules on a stage (unbinds changed heritable parts).

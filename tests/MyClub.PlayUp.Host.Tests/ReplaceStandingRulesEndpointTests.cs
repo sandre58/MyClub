@@ -30,7 +30,7 @@ public sealed class ReplaceStandingRulesEndpointTests(HostPostgresFixture fixtur
     public async Task Put_standing_rules_returns_204_and_persists_while_runningAsync()
     {
         await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
-        var stageId = await SeedRunningChampionshipAsync(factory);
+        var stageId = await SeedRunningChampionshipAsync(factory, HeadToHeadMode.Recursive);
 
         using var client = factory.CreateClient();
         using var response = await client.PutAsJsonAsync(
@@ -53,6 +53,7 @@ public sealed class ReplaceStandingRulesEndpointTests(HostPostgresFixture fixtur
         stage.Regulation.StandingRules.RankingCriteria.Should().Equal(
             RankingCriterion.Points,
             RankingCriterion.Wins);
+        stage.Regulation.StandingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
     }
 
     [IntegrationFact]
@@ -156,21 +157,24 @@ public sealed class ReplaceStandingRulesEndpointTests(HostPostgresFixture fixtur
         return stage.Id;
     }
 
-    private async Task<StageId> SeedRunningChampionshipAsync(PlayUpWebApplicationFactory factory)
+    private async Task<StageId> SeedRunningChampionshipAsync(
+        PlayUpWebApplicationFactory factory,
+        HeadToHeadMode headToHeadMode = HeadToHeadMode.SinglePass)
     {
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
         var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
 
+        var regulation = SampleRegulations.WithHeadToHeadMode(headToHeadMode);
         var competition = Competition.Create(
             new CompetitionName("Standing Host League"),
-            SampleRegulations.Standard(),
+            regulation,
             _clock);
         competition.AddEntry(TeamId.New(), "A", _clock);
         competition.AddEntry(TeamId.New(), "B", _clock);
 
-        var stage = Stage.Create(competition.Id, new StageName("Championship"), SampleRegulations.Standard(), _clock);
+        var stage = Stage.Create(competition.Id, new StageName("Championship"), regulation, _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);

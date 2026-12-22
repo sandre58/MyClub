@@ -257,6 +257,29 @@ public static class StructureRequestMapper
     }
 
     /// <summary>
+    /// Maps <see cref="ReplaceStageStandingRulesRequest"/> to Domain <see cref="StandingRules"/>.
+    /// </summary>
+    /// <param name="request">HTTP replace body.</param>
+    /// <param name="existingStandingRules">
+    /// Current stage standing rules — used when <see cref="ReplaceStageStandingRulesRequest.HeadToHeadMode"/> is omitted.
+    /// </param>
+    public static StandingRules ToStageStandingRules(
+        ReplaceStageStandingRulesRequest request,
+        StandingRules? existingStandingRules)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.RankingCriteria);
+
+        var headToHeadMode = request.HeadToHeadMode
+            ?? existingStandingRules?.HeadToHeadMode
+            ?? HeadToHeadMode.SinglePass;
+        return new StandingRules(
+            new PointsPolicy(request.WinPoints, request.DrawPoints, request.LossPoints),
+            request.RankingCriteria,
+            headToHeadMode);
+    }
+
+    /// <summary>
     /// Maps <see cref="ReplaceStageMatchRulesRequest"/> to <see cref="MatchRules"/>.
     /// </summary>
     public static MatchRules ToMatchRules(ReplaceStageMatchRulesRequest request)

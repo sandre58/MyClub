@@ -101,4 +101,43 @@ public sealed class StructureRequestMapperRegulationTests
 
         regulation.StandingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
     }
+
+    [Fact]
+    public void ToStageStandingRules_omitted_HeadToHeadMode_preserves_existing_mode()
+    {
+        var existing = new StandingRules(
+            new PointsPolicy(3, 1, 0),
+            [RankingCriterion.Points, RankingCriterion.HeadToHead],
+            HeadToHeadMode.Recursive);
+        var request = new ReplaceStageStandingRulesRequest(
+            WinPoints: 2,
+            DrawPoints: 1,
+            LossPoints: 0,
+            RankingCriteria: [RankingCriterion.Points, RankingCriterion.Wins]);
+
+        var standingRules = StructureRequestMapper.ToStageStandingRules(request, existing);
+
+        standingRules.Points.WinPoints.Should().Be(2);
+        standingRules.RankingCriteria.Should().Equal(RankingCriterion.Points, RankingCriterion.Wins);
+        standingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.Recursive);
+    }
+
+    [Fact]
+    public void ToStageStandingRules_explicit_HeadToHeadMode_replaces_existing_mode()
+    {
+        var existing = new StandingRules(
+            new PointsPolicy(3, 1, 0),
+            [RankingCriterion.Points, RankingCriterion.HeadToHead],
+            HeadToHeadMode.Recursive);
+        var request = new ReplaceStageStandingRulesRequest(
+            WinPoints: 3,
+            DrawPoints: 1,
+            LossPoints: 0,
+            RankingCriteria: [RankingCriterion.Points, RankingCriterion.HeadToHead],
+            HeadToHeadMode: HeadToHeadMode.SinglePass);
+
+        var standingRules = StructureRequestMapper.ToStageStandingRules(request, existing);
+
+        standingRules.HeadToHeadMode.Should().Be(HeadToHeadMode.SinglePass);
+    }
 }
