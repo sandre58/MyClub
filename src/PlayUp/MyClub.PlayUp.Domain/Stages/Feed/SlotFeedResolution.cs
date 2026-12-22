@@ -19,7 +19,7 @@ public sealed record SlotFeedResolution
     public SlotFeedResolution(
         string slotKey,
         FeedResolutionStatus status,
-        UniqueFeedSource? source,
+        FeedSource? source,
         IReadOnlyList<FeedKind> contributingKinds)
     {
         ArgumentNullException.ThrowIfNull(contributingKinds);
@@ -58,7 +58,7 @@ public sealed record SlotFeedResolution
     /// <summary>
     /// Gets the unique source when <see cref="Status"/> is <see cref="FeedResolutionStatus.Unique"/>.
     /// </summary>
-    public UniqueFeedSource? Source { get; }
+    public FeedSource? Source { get; }
 
     /// <summary>
     /// Gets feed kinds that contributed at least one source.
@@ -74,7 +74,7 @@ public sealed record SlotFeedResolution
     /// <summary>
     /// Creates a unique resolution.
     /// </summary>
-    public static SlotFeedResolution Unique(SlotKey slotKey, UniqueFeedSource source) =>
+    public static SlotFeedResolution Unique(SlotKey slotKey, FeedSource source) =>
         new(slotKey.Value, FeedResolutionStatus.Unique, source, [source.Kind]);
 
     /// <summary>

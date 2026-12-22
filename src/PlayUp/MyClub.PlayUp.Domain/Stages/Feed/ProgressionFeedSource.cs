@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// <summary>
 /// Snapshot entry for an inbound progression path targeting a slot.
 /// </summary>
-public sealed record ProgressionFeedSource
+public sealed record ProgressionFeedSource : FeedSource
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="ProgressionFeedSource"/> class.
@@ -20,12 +20,10 @@ public sealed record ProgressionFeedSource
     /// <param name="sourceStageId">Stage that owns the progression rules.</param>
     /// <param name="sourcePairKey">Structural source key (Cup = PairKey).</param>
     /// <param name="outcome">Winner or loser.</param>
-    /// <param name="destinationSlotKey">Target slot key on the destination stage.</param>
     public ProgressionFeedSource(
         StageId sourceStageId,
         string sourcePairKey,
-        ProgressionOutcome outcome,
-        string destinationSlotKey)
+        ProgressionOutcome outcome)
     {
         if (!Enum.IsDefined(outcome))
         {
@@ -37,8 +35,10 @@ public sealed record ProgressionFeedSource
         SourceStageId = sourceStageId;
         SourcePairKey = PairKey.Create(sourcePairKey).Value;
         Outcome = outcome;
-        DestinationSlotKey = SlotKey.Create(destinationSlotKey).Value;
     }
+
+    /// <inheritdoc />
+    public override FeedKind Kind => FeedKind.Progression;
 
     /// <summary>
     /// Gets the source stage identity.
@@ -54,9 +54,4 @@ public sealed record ProgressionFeedSource
     /// Gets the confrontation outcome.
     /// </summary>
     public ProgressionOutcome Outcome { get; }
-
-    /// <summary>
-    /// Gets the destination slot key.
-    /// </summary>
-    public string DestinationSlotKey { get; }
 }

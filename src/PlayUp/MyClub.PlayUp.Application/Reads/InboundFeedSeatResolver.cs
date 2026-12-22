@@ -190,13 +190,12 @@ internal static class InboundFeedSeatResolver
             return false;
         }
 
-        if (resolution.Source.Kind != FeedKind.Qualification)
+        if (resolution.Source is not QualificationFeedSource qualification)
         {
             return false;
         }
 
-        var qualification = resolution.Source.Qualification;
-        return qualification?.SourceStageId.Equals(sourceStageId) == true
+        return qualification.SourceStageId.Equals(sourceStageId)
                && qualification.PathOrder == path.Order;
     }
 
@@ -220,13 +219,12 @@ internal static class InboundFeedSeatResolver
             return false;
         }
 
-        if (resolution.Source.Kind != FeedKind.Progression)
+        if (resolution.Source is not ProgressionFeedSource progression)
         {
             return false;
         }
 
-        var progression = resolution.Source.Progression;
-        return progression?.SourceStageId.Equals(sourceStageId) == true
+        return progression.SourceStageId.Equals(sourceStageId)
                && string.Equals(progression.SourcePairKey, path.SourcePairKey, StringComparison.Ordinal)
                && progression.Outcome == path.Outcome;
     }

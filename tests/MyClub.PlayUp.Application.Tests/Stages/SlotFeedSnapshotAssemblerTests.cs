@@ -42,9 +42,10 @@ public sealed class SlotFeedSnapshotAssemblerTests
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
-        snapshot.InboundQualification.Should().ContainSingle();
-        snapshot.InboundQualification[0].SourceStageId.Should().Be(source.Id);
-        snapshot.InboundQualification[0].DestinationSlotKey.Should().Be("SF1-A");
+        QualificationFeeds(snapshot).Should().ContainSingle();
+        QualificationFeeds(snapshot)[0].Source.SourceStageId.Should().Be(source.Id);
+        QualificationFeeds(snapshot)[0].SlotKey.Should().Be("SF1-A");
+        QualificationFeeds(snapshot)[0].Source.PathOrder.Should().Be(1);
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.Unique);
     }
 
@@ -97,8 +98,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
-        snapshot.InboundQualification.Should().BeEmpty();
-        snapshot.DrawTargets.Should().BeEmpty();
+        QualificationFeeds(snapshot).Should().BeEmpty();
+        DrawFeeds(snapshot).Should().BeEmpty();
     }
 
     [Fact]
@@ -124,7 +125,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
-        snapshot.InboundQualification.Should().BeEmpty();
+        QualificationFeeds(snapshot).Should().BeEmpty();
     }
 
     [Fact]
@@ -162,10 +163,12 @@ public sealed class SlotFeedSnapshotAssemblerTests
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
-        snapshot.InboundProgression.Should().HaveCount(2);
-        snapshot.InboundProgression.Select(p => p.SourcePairKey).Should().Equal("P1", "P2");
-        SlotFeedResolver.Resolve(snapshot, "SF1-A").Source!.Progression!.SourcePairKey.Should().Be("P1");
-        SlotFeedResolver.Resolve(snapshot, "SF1-B").Source!.Progression!.SourcePairKey.Should().Be("P2");
+        ProgressionFeeds(snapshot).Should().HaveCount(2);
+        ProgressionFeeds(snapshot).Select(p => p.Source.SourcePairKey).Should().Equal("P1", "P2");
+        SlotFeedResolver.Resolve(snapshot, "SF1-A").Source.Should().BeOfType<ProgressionFeedSource>()
+            .Which.SourcePairKey.Should().Be("P1");
+        SlotFeedResolver.Resolve(snapshot, "SF1-B").Source.Should().BeOfType<ProgressionFeedSource>()
+            .Which.SourcePairKey.Should().Be("P2");
     }
 
     [Fact]
@@ -195,8 +198,8 @@ public sealed class SlotFeedSnapshotAssemblerTests
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
-        snapshot.InboundProgression.Should().BeEmpty();
-        snapshot.DrawTargets.Should().BeEmpty();
+        ProgressionFeeds(snapshot).Should().BeEmpty();
+        DrawFeeds(snapshot).Should().BeEmpty();
     }
 
     [Fact]
@@ -325,14 +328,14 @@ public sealed class SlotFeedSnapshotAssemblerTests
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "SF1-A")]),
             _clock);
 
-        SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage]).DrawTargets.Should().BeEmpty();
+        DrawFeeds(SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage])).Should().BeEmpty();
 
         stage.PublishDraw(draw.Id, _clock);
 
         var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage]);
-        snapshot.DrawTargets.Should().ContainSingle();
-        snapshot.DrawTargets[0].DrawId.Should().Be(draw.Id);
-        snapshot.DrawTargets[0].SlotKey.Should().Be("SF1-A");
+        DrawFeeds(snapshot).Should().ContainSingle();
+        DrawFeeds(snapshot)[0].Source.DrawId.Should().Be(draw.Id);
+        DrawFeeds(snapshot)[0].SlotKey.Should().Be("SF1-A");
     }
 
     [Fact]
@@ -384,11 +387,29 @@ public sealed class SlotFeedSnapshotAssemblerTests
         var structure = CompetitionStructure.Create(competition, [source, target]);
         var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), structure);
 
-        snapshot.InboundProgression.Should().ContainSingle()
-            .Which.DestinationSlotKey.Should().Be("SF1-A");
+        ProgressionFeeds(snapshot).Should().ContainSingle()
+            .Which.SlotKey.Should().Be("SF1-A");
         structure.GetInboundFeedsFor(target.Id).ProgressionSlotKeys.Should().BeEquivalentTo("SF1-A");
-        snapshot.InboundProgression.Select(feed => feed.DestinationSlotKey)
+        ProgressionFeeds(snapshot).Select(feed => feed.SlotKey)
             .Should()
             .BeEquivalentTo(structure.GetInboundFeedsFor(target.Id).ProgressionSlotKeys);
     }
+
+    private static List<(string SlotKey, QualificationFeedSource Source)> QualificationFeeds(SlotFeedSnapshot snapshot) =>
+        snapshot.Feeds
+            .Where(feed => feed.Source is QualificationFeedSource)
+            .Select(feed => (feed.SlotKey.Value, (QualificationFeedSource)feed.Source))
+            .ToList();
+
+    private static List<(string SlotKey, ProgressionFeedSource Source)> ProgressionFeeds(SlotFeedSnapshot snapshot) =>
+        snapshot.Feeds
+            .Where(feed => feed.Source is ProgressionFeedSource)
+            .Select(feed => (feed.SlotKey.Value, (ProgressionFeedSource)feed.Source))
+            .ToList();
+
+    private static List<(string SlotKey, DrawFeedSource Source)> DrawFeeds(SlotFeedSnapshot snapshot) =>
+        snapshot.Feeds
+            .Where(feed => feed.Source is DrawFeedSource)
+            .Select(feed => (feed.SlotKey.Value, (DrawFeedSource)feed.Source))
+            .ToList();
 }

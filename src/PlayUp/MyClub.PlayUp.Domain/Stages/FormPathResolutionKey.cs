@@ -4,7 +4,6 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
-using System.Globalization;
 using System.Text;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
@@ -32,22 +31,7 @@ public static class FormPathResolutionKey
         }
 
         var sb = new StringBuilder(128);
-        sb.Append("Q|");
-        sb.Append(sourceStageId.Value.ToString("N"));
-        sb.Append('|');
-        Append(sb, path.Source.Scope?.ToString());
-        sb.Append('|');
-        Append(sb, path.Source.GroupId?.Value.ToString("N"));
-        sb.Append('|');
-        Append(sb, path.Source.AcrossGroupsPosition);
-        sb.Append('|');
-        Append(sb, path.Selection.Mode.ToString());
-        sb.Append('|');
-        Append(sb, path.Selection.Value);
-        sb.Append('|');
-        Append(sb, path.Selection.EndValue);
-        sb.Append('|');
-        Append(sb, path.Condition?.MinimumPoints);
+        ResolutionPathPrefixBuilder.AppendQualificationPrefix(sb, sourceStageId, path);
         return sb.ToString();
     }
 
@@ -65,18 +49,7 @@ public static class FormPathResolutionKey
         }
 
         var sb = new StringBuilder(96);
-        sb.Append("P|");
-        sb.Append(sourceStageId.Value.ToString("N"));
-        sb.Append('|');
-        sb.Append(path.SourcePairKey);
-        sb.Append('|');
-        sb.Append(path.Outcome.ToString());
+        ResolutionPathPrefixBuilder.AppendProgressionPrefix(sb, sourceStageId, path);
         return sb.ToString();
     }
-
-    private static void Append(StringBuilder sb, string? value) =>
-        sb.Append(value ?? "-");
-
-    private static void Append(StringBuilder sb, int? value) =>
-        sb.Append(value?.ToString(CultureInfo.InvariantCulture) ?? "-");
 }

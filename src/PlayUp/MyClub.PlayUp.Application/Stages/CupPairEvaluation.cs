@@ -197,7 +197,16 @@ internal static class CupPairEvaluation
             return new SlotSideEvaluation(CupOccupationChannel.Direct, true, null, null);
         }
 
-        var expected = resolution.Source!.Direct!.ConfiguredEntryId;
+        if (resolution.Source is not DirectFeedSource direct)
+        {
+            return new SlotSideEvaluation(
+                CupOccupationChannel.Direct,
+                false,
+                CupPairBlockReason.ResolutionAmbiguous,
+                ApplicationErrorCodes.InboundResolutionAmbiguous);
+        }
+
+        var expected = direct.ConfiguredEntryId;
         return !occupant.Value.Equals(expected)
             ? new SlotSideEvaluation(
                 CupOccupationChannel.Direct,
@@ -219,7 +228,16 @@ internal static class CupPairEvaluation
             return new SlotSideEvaluation(CupOccupationChannel.Draw, true, null, null);
         }
 
-        var drawId = resolution.Source!.Draw!.DrawId;
+        if (resolution.Source is not DrawFeedSource drawSource)
+        {
+            return new SlotSideEvaluation(
+                CupOccupationChannel.Draw,
+                false,
+                CupPairBlockReason.ResolutionAmbiguous,
+                ApplicationErrorCodes.InboundResolutionAmbiguous);
+        }
+
+        var drawId = drawSource.DrawId;
         var placement = TryGetDrawPlacementEntry(stage, draws, drawId, slotKey);
         return placement is null
             ? new SlotSideEvaluation(
@@ -326,8 +344,7 @@ internal static class CupPairEvaluation
     {
         sourceStage = null;
         path = null;
-        var progression = resolution.Source?.Progression;
-        if (progression is null)
+        if (resolution.Source is not ProgressionFeedSource progression)
         {
             return false;
         }
@@ -354,8 +371,7 @@ internal static class CupPairEvaluation
     {
         sourceStage = null;
         path = null;
-        var qualification = resolution.Source?.Qualification;
-        if (qualification is null)
+        if (resolution.Source is not QualificationFeedSource qualification)
         {
             return false;
         }
