@@ -146,8 +146,8 @@ public sealed class DematerializeSwissLastRoundTests
         stage.Slots.Should().AllSatisfy(slot => slot.EntryId.Should().NotBeNull());
         stage.ClearSlotAssignment("S5");
         stage.ClearSlotAssignment("S1");
-        stage.AssignEntryToSlot("S5", movedHome, [stage]);
-        stage.AssignEntryToSlot("S1", originalBye, [stage]);
+        stage.AssignEntryToSlot("S5", movedHome, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S1", originalBye, CompetitionInboundFeeds.For(stage, [stage]));
 
         var recreated = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
         Track(recreated);

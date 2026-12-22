@@ -18,6 +18,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -128,7 +129,7 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
     {
         var (competition, league, terminal, entries, match) = Build(position: null);
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
-        terminal.AssignEntryToSlot("Champ", entries[1], [terminal]);
+        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]));
         await PersistAsync(factory, competition, [league, terminal], [match]);
         return new Seed(competition.Id.Value, terminal.Id.Value, entries[1].Value, "Champ", null, StructureResolutionOccupantTarget.Slot, match.Id.Value);
     }

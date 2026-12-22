@@ -20,6 +20,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -299,7 +300,7 @@ public sealed class CascadeReplaceEndpointTests(HostPostgresFixture fixture)
             terminal.ReplaceBracketPairs([new BracketPair("P1", "Champ", "Finalist")]);
             var addFixture = terminal.AddFixture(round.Id, _clock, "Champ", "Finalist", "P1");
             terminal.AddResolvedPopulationEntry(gamma.Id, _clock);
-            terminal.AssignEntryToSlot("Finalist", gamma.Id, [terminal]);
+            terminal.AssignEntryToSlot("Finalist", gamma.Id, CompetitionInboundFeeds.For(terminal, [terminal]));
             final = Match.Create(competition.Id, terminal.Id, home.Id, gamma.Id, _clock);
             terminal.AttachMatch(addFixture.Id, final.Id, 1, _clock);
             if (downstream == DownstreamMatch.Live)

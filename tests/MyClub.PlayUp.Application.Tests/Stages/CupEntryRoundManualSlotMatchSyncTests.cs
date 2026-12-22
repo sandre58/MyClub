@@ -159,7 +159,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var (stage, _, allMatches, deferredPairSlotKeys, iReadOnlyList) = SeedPartiallyMaterializedEntryRound(CupShapeKind.BracketSize);
         var vacant = deferredPairSlotKeys[0];
         var entry = iReadOnlyList[0];
-        AssignEntryToSlot.Execute(stage, vacant, entry, null, [stage], _clock, allMatches);
+        AssignEntryToSlot.Execute(stage, vacant, entry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, allMatches);
 
         var token = CascadeReplaceVersion.Compute([stage], allMatches);
         ClearSlotAssignment.Execute(stage, vacant, entry, _clock, allMatches).Should().BeTrue();
@@ -228,6 +228,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             roundTwoSlot,
             entry,
             null,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, seed.Stage),
             [seed.Stage],
             _clock,
             seed.AllMatches);
@@ -292,6 +293,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             slot,
             entry,
             null,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
             [stage],
             _clock,
             allMatches);
@@ -356,7 +358,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var leg2 = matches.Single(match =>
             fixture.Attachments.Any(a => a.LegIndex == 2 && a.MatchId.Equals(match.Id)));
 
-        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
 
         leg1.HomeEntryId.Should().Be(entries[2]);
         leg1.AwayEntryId.Should().BeNull();
@@ -370,8 +372,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         leg2.HomeEntryId.Should().BeNull();
         leg2.AwayEntryId.Should().BeNull();
 
-        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, [stage], _clock, matches);
-        AssignEntryToSlot.Execute(stage, "SF2-B", entries[3], null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, "SF2-A", entries[2], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, "SF2-B", entries[3], null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
 
         leg1.HomeEntryId.Should().Be(entries[2]);
         leg1.AwayEntryId.Should().Be(entries[3]);
@@ -388,6 +390,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             manual.SlotA,
             manual.EntryA,
             null,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, manual.Stage),
             [manual.Stage],
             _clock,
             manual.Matches);
@@ -396,6 +399,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             manual.SlotB,
             manual.EntryB,
             null,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, manual.Stage),
             [manual.Stage],
             _clock,
             manual.Matches);
@@ -467,6 +471,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             roundTwoSlot,
             entry,
             null,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, seed.Stage),
             [seed.Stage],
             _clock,
             seed.AllMatches);
@@ -570,6 +575,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
                 seed.DeferredPairSlotKeys[index],
                 seed.DeferredPairEntries[index],
                 null,
+                CompetitionInboundFeeds.CompetitionOwning(_clock, seed.Stage),
                 [seed.Stage],
                 _clock,
                 matches);
@@ -597,11 +603,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
         stage.Prepare(_clock);
-        stage.AssignEntryToSlot(
-            "S1",
-            entryA.Id,
-            [stage],
-            MaterializedParticipantSnapshots.FromMatches([match]));
+        stage.AssignEntryToSlot("S1", entryA.Id, CompetitionInboundFeeds.For(stage, [stage]), MaterializedParticipantSnapshots.FromMatches([match]));
         return (stage, entryA.Id, match);
     }
 

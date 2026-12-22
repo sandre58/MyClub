@@ -10,6 +10,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -56,7 +57,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         target.ReplaceAffectationAuthoring([directEntry], _clock);
-        target.AssignEntryToSlot("SF1-A", directEntry, [target]);
+        target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, [target]));
 
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -334,7 +335,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         stage.AddSlot("SF1-A");
         var directEntry = EntryId.New();
         stage.ReplaceAffectationAuthoring([directEntry], _clock);
-        stage.AssignEntryToSlot("SF1-A", directEntry, [stage]);
+        stage.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(stage, [stage]));
         var drawEntry = EntryId.New();
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([drawEntry]));

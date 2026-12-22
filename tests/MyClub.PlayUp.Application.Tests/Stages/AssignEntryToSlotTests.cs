@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -29,7 +30,7 @@ public sealed class AssignEntryToSlotTests
     {
         var (stage, entryId) = SeedCupWithPopulation();
 
-        AssignEntryToSlot.Execute(stage, "S1", entryId, null, [stage], _clock)
+        AssignEntryToSlot.Execute(stage, "S1", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock)
             .Should().BeTrue();
 
         stage.DirectAssignments.Should().ContainSingle(a =>
@@ -53,7 +54,7 @@ public sealed class AssignEntryToSlotTests
         stage.ApplyResolvedEntry(slotB, second, _clock);
         StartCupFromOccupiedSlots(competition, stage);
 
-        var act = () => AssignEntryToSlot.Execute(stage, slotA, second, first, [stage], _clock);
+        var act = () => AssignEntryToSlot.Execute(stage, slotA, second, first, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -65,7 +66,7 @@ public sealed class AssignEntryToSlotTests
         var (competition, stage, first, second) = SeedCupWithTwoEntries();
         var slotA = stage.Slots[0].SlotKey;
         var slotB = stage.Slots[1].SlotKey;
-        AssignEntryToSlot.Execute(stage, slotA, first, null, [stage], _clock);
+        AssignEntryToSlot.Execute(stage, slotA, first, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
         stage.ApplyResolvedEntry(slotB, second, _clock);
         StartCupFromOccupiedSlots(competition, stage);
 
@@ -80,7 +81,7 @@ public sealed class AssignEntryToSlotTests
     {
         var (stage, entryId) = SeedCupWithPopulation();
 
-        var act = () => AssignEntryToSlot.Execute(stage, "  ", entryId, null, [stage], _clock);
+        var act = () => AssignEntryToSlot.Execute(stage, "  ", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.InvalidStructureIntent);
@@ -92,7 +93,7 @@ public sealed class AssignEntryToSlotTests
         var (stage, _) = SeedCupWithPopulation();
         var outsider = EntryId.New();
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", outsider, null, [stage], _clock);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", outsider, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.EntryNotInPopulation);
@@ -117,7 +118,7 @@ public sealed class AssignEntryToSlotTests
         var (stage, entryA, entryB, match) = SeedMaterializedCupPair();
         var other = stage.CompositionEntries.First(e => !e.EntryId.Equals(entryA) && !e.EntryId.Equals(entryB)).EntryId;
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", other, entryA, [stage], _clock, [match]);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", other, entryA, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
@@ -129,11 +130,7 @@ public sealed class AssignEntryToSlotTests
     public void Clear_unresolves_materialized_side_then_frees_slot()
     {
         var (stage, entryA, entryB, match) = SeedMaterializedCupPair();
-        stage.AssignEntryToSlot(
-            "S1",
-            entryA,
-            [stage],
-            MaterializedParticipantSnapshots.FromMatches([match]));
+        stage.AssignEntryToSlot("S1", entryA, CompetitionInboundFeeds.For(stage, [stage]), MaterializedParticipantSnapshots.FromMatches([match]));
 
         ClearSlotAssignment.Execute(stage, "S1", entryA, _clock, [match]).Should().BeTrue();
 
@@ -149,8 +146,8 @@ public sealed class AssignEntryToSlotTests
     {
         var (_, stage, entryId, other) = SeedCupWithTwoEntries();
 
-        AssignEntryToSlot.Execute(stage, "S1", entryId, null, [stage], _clock).Should().BeTrue();
-        AssignEntryToSlot.Execute(stage, "S1", other, entryId, [stage], _clock).Should().BeTrue();
+        AssignEntryToSlot.Execute(stage, "S1", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock).Should().BeTrue();
+        AssignEntryToSlot.Execute(stage, "S1", other, entryId, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock).Should().BeTrue();
 
         stage.FindSlot("S1")!.EntryId.Should().Be(other);
     }
@@ -159,9 +156,9 @@ public sealed class AssignEntryToSlotTests
     public void Assign_with_stale_expected_refuses_and_keeps_occupant()
     {
         var (_, stage, entryId, other) = SeedCupWithTwoEntries();
-        AssignEntryToSlot.Execute(stage, "S1", entryId, null, [stage], _clock);
+        AssignEntryToSlot.Execute(stage, "S1", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", other, null, [stage], _clock);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", other, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
@@ -172,9 +169,9 @@ public sealed class AssignEntryToSlotTests
     public void Assign_null_expected_on_occupied_slot_is_stale()
     {
         var (stage, entryId) = SeedCupWithPopulation();
-        AssignEntryToSlot.Execute(stage, "S1", entryId, null, [stage], _clock);
+        AssignEntryToSlot.Execute(stage, "S1", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryId, null, [stage], _clock);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SlotAssignmentStale);
@@ -185,9 +182,9 @@ public sealed class AssignEntryToSlotTests
     public void Assign_same_occupant_is_noop()
     {
         var (stage, entryId) = SeedCupWithPopulation();
-        AssignEntryToSlot.Execute(stage, "S1", entryId, null, [stage], _clock);
+        AssignEntryToSlot.Execute(stage, "S1", entryId, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
-        AssignEntryToSlot.Execute(stage, "S1", entryId, entryId, [stage], _clock).Should().BeFalse();
+        AssignEntryToSlot.Execute(stage, "S1", entryId, entryId, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock).Should().BeFalse();
 
         stage.DirectAssignments.Should().ContainSingle();
         stage.FindSlot("S1")!.EntryId.Should().Be(entryId);
@@ -209,7 +206,7 @@ public sealed class AssignEntryToSlotTests
     {
         var (stage, protectedSlot, occupant, other) = SeedAppliedDrawSlot();
 
-        var assign = () => AssignEntryToSlot.Execute(stage, protectedSlot, other, null, [stage], _clock);
+        var assign = () => AssignEntryToSlot.Execute(stage, protectedSlot, other, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
         var clear = () => ClearSlotAssignment.Execute(stage, protectedSlot, null, _clock);
 
         assign.Should().Throw<ApplicationFailureException>()

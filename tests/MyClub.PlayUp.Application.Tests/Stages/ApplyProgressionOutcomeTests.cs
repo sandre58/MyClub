@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Stages.Events;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -548,7 +549,7 @@ public sealed class ApplyProgressionOutcomeTests
         var destination = CreateKnockoutStage(competitionId, "SF", ["SF1-A", "SF1-B"]);
         var directEntry = EntryId.New();
         destination.ReplaceAffectationAuthoring([directEntry], _clock);
-        destination.AssignEntryToSlot("SF1-A", directEntry, [destination]);
+        destination.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(destination, [destination]));
         var home = EntryId.New();
         var away = EntryId.New();
         var (fixtureId, match) = AttachFinishedMatch(source, home, away, 2, 1);

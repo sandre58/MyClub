@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -28,11 +29,13 @@ public static class AssignEntryToSlot
         string slotKey,
         EntryId entryId,
         EntryId? expectedEntryId,
+        Competition competition,
         IReadOnlyList<Stage> competitionStages,
         IClock clock,
         IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(clock);
 
@@ -86,10 +89,12 @@ public static class AssignEntryToSlot
                 stageMatches);
         }
 
+        var inboundFeeds = CompetitionStructure.Create(competition, competitionStages)
+            .GetInboundFeedsFor(stage.Id);
         stage.AssignEntryToSlot(
             slotKey,
             entryId,
-            competitionStages,
+            inboundFeeds,
             MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []));
 
         if (stageMatches is not null)

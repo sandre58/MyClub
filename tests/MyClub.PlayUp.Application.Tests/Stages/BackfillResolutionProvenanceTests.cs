@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -169,7 +170,7 @@ public sealed class BackfillResolutionProvenanceTests
         terminal.AddSlot(slotKey);
         var entryId = competition.AddEntry(TeamId.New(), "Team", _clock).Id;
         terminal.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
-        terminal.AssignEntryToSlot(slotKey, entryId, [terminal]);
+        terminal.AssignEntryToSlot(slotKey, entryId, CompetitionInboundFeeds.For(terminal, [terminal]));
         return (competition, terminal);
     }
 

@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -180,7 +181,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
         var entries = Enumerable.Range(0, 4).Select(_ => EntryId.New()).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
         ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
-        stage.AssignEntryToSlot("S1", entries[0], [stage]);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, [stage]));
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);

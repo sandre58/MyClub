@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Stages.Events;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -265,7 +266,7 @@ public sealed class ApplyDrawTests
         var (draw, entry) = PublishSlotDraw(stage, "A");
         var direct = EntryId.New();
         stage.ReplaceAffectationAuthoring([direct], _clock);
-        stage.AssignEntryToSlot("A", direct, [stage]);
+        stage.AssignEntryToSlot("A", direct, CompetitionInboundFeeds.For(stage, [stage]));
         stage.ClearDomainEvents();
 
         var act = () => ApplyDraw.Execute(stage, draw.Id, _clock);

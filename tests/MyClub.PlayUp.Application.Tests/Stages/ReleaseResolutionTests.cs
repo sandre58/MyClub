@@ -18,6 +18,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -174,7 +175,7 @@ public sealed class ReleaseResolutionTests
         direct.AddSlot("Fixe");
         competition.AddStage(direct.Id, _clock);
         direct.AddResolvedPopulationEntry(entries[1], _clock);
-        direct.AssignEntryToSlot("Fixe", entries[1], [direct]);
+        direct.AssignEntryToSlot("Fixe", entries[1], CompetitionInboundFeeds.For(direct, [direct]));
         var held = () => ReleaseResolution.Plan(
             competition,
             direct.Id,
@@ -1165,8 +1166,8 @@ public sealed class ReleaseResolutionTests
         competition.AddStage(source.Id, _clock);
         source.AddResolvedPopulationEntry(winner, _clock);
         source.AddResolvedPopulationEntry(other, _clock);
-        source.AssignEntryToSlot("A", winner, [source]);
-        source.AssignEntryToSlot("B", other, [source]);
+        source.AssignEntryToSlot("A", winner, CompetitionInboundFeeds.For(source, [source]));
+        source.AssignEntryToSlot("B", other, CompetitionInboundFeeds.For(source, [source]));
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, winner, other, _clock);
         source.AttachMatch(fixture.Id, match.Id, 1, _clock);

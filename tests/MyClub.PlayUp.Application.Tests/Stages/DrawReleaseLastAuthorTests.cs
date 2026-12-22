@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -161,7 +162,7 @@ public sealed class DrawReleaseLastAuthorTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
-        stage.AssignEntryToSlot("S1", kept, [stage]);
+        stage.AssignEntryToSlot("S1", kept, CompetitionInboundFeeds.For(stage, [stage]));
         var count = Evaluate(stage, draw).Release.ReleasableCount;
         var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
         result.ReleasedCount.Should().Be(count);

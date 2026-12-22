@@ -35,35 +35,6 @@ public sealed class StageRebuildAllOrNothingTests
     }
 
     [Fact]
-    public void MaterializeCupTree_refusal_leaves_aggregate_unchanged_when_inbound_context_is_incomplete()
-    {
-        var competitionId = CompetitionId.New();
-        var source = CreateSingleRoundCup(competitionId);
-        var downstream = CreateCup(competitionId);
-        downstream.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [source, downstream]);
-        source.ReplaceProgressionRules(
-            new ProgressionRules(
-            [
-                new ProgressionPath(
-                    "P1",
-                    ProgressionOutcome.Winner,
-                    new PathDestination(downstream.Id, "S1"))
-            ]),
-            _clock,
-            [source, downstream]);
-        downstream.ClearInboundProgressionRegistry();
-        Stage.SyncInboundProgressionRegistries([source, downstream]);
-        var before = StageStructuralFingerprint.Capture(downstream);
-        var sourceBefore = StageStructuralFingerprint.Capture(source);
-
-        var act = () => downstream.MaterializeCupTree(CupShape.Create(4, 3, false), _clock, [downstream]);
-
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
-        StageStructuralFingerprint.Capture(downstream).Should().BeEquivalentTo(before);
-        StageStructuralFingerprint.Capture(source).Should().BeEquivalentTo(sourceBefore);
-    }
-
-    [Fact]
     public void InstallSwissEntryRound_refusal_leaves_swiss_topology_unchanged_on_occupant_mismatch()
     {
         var stage = CreateSwiss();
@@ -100,7 +71,7 @@ public sealed class StageRebuildAllOrNothingTests
         stage.MaterializeCupTree(CupShape.Create(4, 2, false), _clock, [stage]);
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, [stage]);
+        stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]));
         stage.ReplaceAffectationAuthoring([], _clock);
         var before = StageStructuralFingerprint.Capture(stage);
 

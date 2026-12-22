@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -65,7 +66,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
 
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        stage.AssignEntryToSlot("S1", entryB, [stage]);
+        stage.AssignEntryToSlot("S1", entryB, CompetitionInboundFeeds.For(stage, [stage]));
         var directs = stage.DirectAssignments.ToArray();
         stage.ClearDomainEvents();
 

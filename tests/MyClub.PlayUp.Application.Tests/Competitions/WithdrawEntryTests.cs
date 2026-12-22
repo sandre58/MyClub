@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Competitions;
@@ -84,8 +85,8 @@ public sealed class WithdrawEntryTests
             _clock,
             []).Stage;
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
-        stage.AssignEntryToSlot("S1", home.Id, [stage]);
-        stage.AssignEntryToSlot("S2", away.Id, [stage]);
+        stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]));
         PrepareStage.Execute(stage, [stage], _clock);
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -142,7 +143,7 @@ public sealed class WithdrawEntryTests
             .ToArray();
         for (var index = 0; index < entries.Length; index++)
         {
-            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], [stage]);
+            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], CompetitionInboundFeeds.For(stage, [stage]));
         }
 
         stage.Prepare(_clock);

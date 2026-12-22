@@ -509,6 +509,7 @@ public sealed partial class UseCaseExecutor
                     slotKey.Value,
                     entryId,
                     expectedEntryId,
+                    competition,
                     competitionStages,
                     clock,
                     stageMatches);

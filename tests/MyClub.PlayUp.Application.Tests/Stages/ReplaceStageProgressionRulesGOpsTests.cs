@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -40,8 +41,8 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var a = EntryId.New();
         var b = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
-        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]));
         PrepareStage.Execute(quarter, [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
@@ -163,10 +164,10 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         var c = EntryId.New();
         var d = EntryId.New();
         quarter.ReplaceAffectationAuthoring([a, b, c, d], _clock);
-        quarter.AssignEntryToSlot("KO-A", a, [quarter]);
-        quarter.AssignEntryToSlot("KO-B", b, [quarter]);
-        quarter.AssignEntryToSlot("KO-C", c, [quarter]);
-        quarter.AssignEntryToSlot("KO-D", d, [quarter]);
+        quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-C", c, CompetitionInboundFeeds.For(quarter, [quarter]));
+        quarter.AssignEntryToSlot("KO-D", d, CompetitionInboundFeeds.For(quarter, [quarter]));
 
         var final = Stage.Create(
             competition.Id,

@@ -50,7 +50,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var stage = CreateSwiss(4);
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, [stage]);
+        stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]));
         stage.FindSlot("S1")!.ClearEntry();
 
         stage.DirectAssignments.Should().ContainSingle(assignment => assignment.SlotKey == "S1");
@@ -69,8 +69,8 @@ public sealed class SwissRoundOneSlotFeedTests
         var home = EntryId.New();
         var away = EntryId.New();
         stage.ReplaceAffectationAuthoring([home, away], _clock);
-        stage.AssignEntryToSlot("S1", home, [stage]);
-        stage.AssignEntryToSlot("S2", away, [stage]);
+        stage.AssignEntryToSlot("S1", home, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("S2", away, CompetitionStructureFixture.For(stage, [stage]));
         stage.FindSlot("S1")!.ClearEntry();
 
         CupEntryRoundStartRules.IsPairPlacementComplete(stage, stage.BracketPairs.Single()).Should().BeTrue();
@@ -101,8 +101,8 @@ public sealed class SwissRoundOneSlotFeedTests
         var qualification = FeedByQualification(swiss, "S1");
         var progression = FeedByProgression(swiss, "S2");
 
-        var qual = () => swiss.AssignEntryToSlot("S1", entry, [swiss, qualification]);
-        var prog = () => swiss.AssignEntryToSlot("S2", entry, [swiss, progression]);
+        var qual = () => swiss.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(swiss, [swiss, qualification]));
+        var prog = () => swiss.AssignEntryToSlot("S2", entry, CompetitionStructureFixture.For(swiss, [swiss, progression]));
 
         qual.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
         prog.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
@@ -111,7 +111,7 @@ public sealed class SwissRoundOneSlotFeedTests
     }
 
     [Fact]
-    public void AssignEntryToSlot_still_accepts_a_cup_case_fed_by_qualification()
+    public void AssignEntryToSlot_refuses_a_cup_case_fed_by_qualification()
     {
         var competitionId = CompetitionId.New();
         var cup = Stage.Create(competitionId, new StageName("Cup"), SampleRegulations.Standard(), _clock);
@@ -122,9 +122,10 @@ public sealed class SwissRoundOneSlotFeedTests
         cup.ReplaceAffectationAuthoring([entry], _clock);
         var source = FeedByQualification(cup, "S1");
 
-        cup.AssignEntryToSlot("S1", entry, [cup, source]);
+        var act = () => cup.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(cup, [cup, source]));
 
-        cup.FindSlot("S1")!.EntryId.Should().Be(entry);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
+        cup.FindSlot("S1")!.EntryId.Should().BeNull();
     }
 
     [Fact]
@@ -138,7 +139,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var draw = DrawId.New();
         stage.ApplyResolvedEntry("S1", drawn, _clock, ResolutionProvenance.Tirage(draw, "S1", drawn));
         stage.ReplaceAffectationAuthoring([manual], _clock);
-        stage.AssignEntryToSlot("S2", manual, [stage]);
+        stage.AssignEntryToSlot("S2", manual, CompetitionStructureFixture.For(stage, [stage]));
 
         stage.ReplaceSlotOccupantKeepingPosition(
             "S1",

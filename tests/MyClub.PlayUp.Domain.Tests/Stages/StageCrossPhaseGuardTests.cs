@@ -6,6 +6,7 @@
 
 using FluentAssertions;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Tests.Common;
@@ -35,7 +36,7 @@ public sealed class StageCrossPhaseGuardTests
             _clock,
             [source, downstream]);
 
-        var act = () => downstream.RemoveSlot("SF1-A", [source, downstream]);
+        var act = () => downstream.RemoveSlot("SF1-A", CompetitionStructureFixture.For(downstream, [source, downstream]));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotReferenced);
     }
@@ -60,7 +61,7 @@ public sealed class StageCrossPhaseGuardTests
         var entry = EntryId.New();
         downstream.ReplaceAffectationAuthoring([entry], _clock);
 
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, [source, downstream]);
+        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, CompetitionStructureFixture.For(downstream, [source, downstream]));
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
     }
@@ -87,62 +88,14 @@ public sealed class StageCrossPhaseGuardTests
     }
 
     [Fact]
-    public void AssignEntryToSlot_throws_when_inbound_source_peer_missing_from_context()
+    public void CompetitionStructure_throws_when_inbound_source_peer_missing_from_loaded_stages()
     {
-        var competitionId = CompetitionId.New();
-        var source = CreateSingleRoundCup(competitionId);
-        var downstream = CreateSingleRoundCup(competitionId);
+        var competition = Competition.Create(new CompetitionName("Cross-phase"), SampleRegulations.Standard(), _clock);
+        var source = CreateSingleRoundCup(competition.Id);
+        var downstream = CreateSingleRoundCup(competition.Id);
         downstream.AddSlot("SF1-A");
-        source.ReplaceProgressionRules(
-            new ProgressionRules(
-            [
-                new ProgressionPath(
-                    "P1",
-                    ProgressionOutcome.Winner,
-                    new PathDestination(downstream.Id, "SF1-A"))
-            ]),
-            _clock,
-            [source, downstream]);
-        var entry = EntryId.New();
-        downstream.ReplaceAffectationAuthoring([entry], _clock);
-
-        var act = () => downstream.AssignEntryToSlot("SF1-A", entry, [downstream]);
-
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
-    }
-
-    [Fact]
-    public void RemoveSlot_throws_when_inbound_source_peer_missing_from_context_after_registry_cleared()
-    {
-        var competitionId = CompetitionId.New();
-        var source = CreateSingleRoundCup(competitionId);
-        var downstream = CreateSingleRoundCup(competitionId);
-        downstream.AddSlot("SF1-A");
-        source.ReplaceProgressionRules(
-            new ProgressionRules(
-            [
-                new ProgressionPath(
-                    "P1",
-                    ProgressionOutcome.Winner,
-                    new PathDestination(downstream.Id, "SF1-A"))
-            ]),
-            _clock,
-            [source, downstream]);
-        downstream.ClearInboundProgressionRegistry();
-        Stage.SyncInboundProgressionRegistries([source, downstream]);
-
-        var act = () => downstream.RemoveSlot("SF1-A", [downstream]);
-
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
-    }
-
-    [Fact]
-    public void RemoveSlot_throws_when_inbound_source_peer_missing_from_context()
-    {
-        var competitionId = CompetitionId.New();
-        var source = CreateSingleRoundCup(competitionId);
-        var downstream = CreateSingleRoundCup(competitionId);
-        downstream.AddSlot("SF1-A");
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
         source.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -154,7 +107,7 @@ public sealed class StageCrossPhaseGuardTests
             _clock,
             [source, downstream]);
 
-        var act = () => downstream.RemoveSlot("SF1-A", [downstream]);
+        var act = () => CompetitionStructure.Create(competition, [downstream]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.CompetitionContextIncomplete);
     }

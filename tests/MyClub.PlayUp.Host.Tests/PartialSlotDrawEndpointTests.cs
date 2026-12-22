@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -133,7 +134,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
         for (var index = 0; index < occupyFirst; index++)
         {
-            stage.AssignEntryToSlot($"S{index + 1}", entries[index], [stage]);
+            stage.AssignEntryToSlot($"S{index + 1}", entries[index], CompetitionInboundFeeds.For(stage, [stage]));
         }
 
         competition.AddStage(stage.Id, _clock);

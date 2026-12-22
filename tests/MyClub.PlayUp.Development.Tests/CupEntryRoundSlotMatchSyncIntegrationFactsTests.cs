@@ -61,6 +61,7 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
                     placement.SlotKey,
                     placement.EntryId,
                     null,
+                    CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
                     [stage],
                     _clock,
                     stageMatches);

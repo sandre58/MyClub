@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -443,8 +444,8 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.ReplaceAffectationAuthoring(
             [competition.Entries[0].Id, competition.Entries[1].Id, competition.Entries[2].Id],
             _clock);
-        stage.AssignEntryToSlot("S1", competition.Entries[0].Id, [stage]);
-        stage.AssignEntryToSlot("S2", competition.Entries[1].Id, [stage]);
+        stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("S2", competition.Entries[1].Id, CompetitionInboundFeeds.For(stage, [stage]));
         var view = StructureViewAssembler.Assemble(competition, [stage]);
 
         view.Stages.Single().StructureIssues.Should().Contain(StructureViewAssembler.IssueOverCapacityEdge);

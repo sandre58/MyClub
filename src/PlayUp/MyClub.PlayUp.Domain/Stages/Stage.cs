@@ -29,9 +29,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private readonly List<GroupResolutionProvenance> _groupResolutionProvenances = [];
     private readonly List<Group> _groups = [];
 
-    private readonly Dictionary<string, HashSet<StageId>> _inboundProgressionSourceStageIds =
-        new(StringComparer.Ordinal);
-
     private readonly List<MatchPlacement> _matchPlacements = [];
     private readonly List<Matchday> _matchdays = [];
     private readonly List<Penalty> _penalties = [];
@@ -359,40 +356,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     public static TieFormat ResolveEffectiveDefault(StageRegulation regulation) =>
         TieFormat.ResolveEffective(null, regulation.TieFormat);
-
-    /// <summary>
-    /// Rebuilds inbound progression source registrations from peer <see cref="StageRegulation.ProgressionRules"/>.
-    /// Call after loading competition stages from persistence (the registry is not stored).
-    /// </summary>
-    /// <param name="competitionStages">Stages whose rules participate in cross-phase registration.</param>
-    internal static void SyncInboundProgressionRegistries(IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-
-        foreach (var destination in competitionStages)
-        {
-            destination._inboundProgressionSourceStageIds.Clear();
-        }
-
-        foreach (var source in competitionStages)
-        {
-            if (source.Regulation.ProgressionRules is not { } rules)
-            {
-                continue;
-            }
-
-            foreach (var path in rules.Paths)
-            {
-                if (path.Destination.SlotKey is null)
-                {
-                    continue;
-                }
-
-                var destination = competitionStages.FirstOrDefault(stage => stage.Id.Equals(path.Destination.StageId));
-                destination?.RegisterInboundProgressionSource(source.Id, path.Destination.SlotKey);
-            }
-        }
-    }
 
     /// <summary>
     /// Replaces the stage regulation as a whole (specialization). Unbinds heritable parts that change.
@@ -1291,19 +1254,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
         == true;
     }
 
-    private bool IsSlotFedByInboundQualification(SlotKey slotKey, IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        var key = SlotKey.Create(slotKey).Value;
-        return competitionStages.Any(source =>
-            !source.Id.Equals(Id)
-            && source.Regulation.QualificationRules?.Paths.Any(path =>
-                path.Destination.StageId.Equals(Id)
-                && path.Destination.SlotKey is not null
-                && string.Equals(SlotKey.Create(path.Destination.SlotKey).Value, key, StringComparison.Ordinal))
-            == true);
-    }
-
     private bool IsSlotReferencedByInboundProgression(
         SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
@@ -1667,124 +1617,14 @@ public sealed partial class Stage : AggregateRoot<StageId>
         }
     }
 
-    private void SyncCrossPhaseProgressionRegistrations(
-        ProgressionRules? nextRules,
-        IReadOnlyList<Stage> competitionStages)
+    /// <summary>
+    /// Rejects inbound feeds that are not bound to this stage.
+    /// </summary>
+    /// <param name="inboundFeeds">Verified inbound feeds for this stage.</param>
+    internal void EnsureInboundFeedsBoundToThisStage(InboundFeeds inboundFeeds)
     {
-        var previous = Regulation.ProgressionRules;
-        if (previous is not null)
-        {
-            foreach (var path in previous.Paths)
-            {
-                if (path.Destination.StageId.Equals(Id) || path.Destination.SlotKey is null)
-                {
-                    continue;
-                }
-
-                var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(path.Destination.StageId));
-                destination?.UnregisterInboundProgressionSource(Id, path.Destination.SlotKey);
-            }
-        }
-
-        if (nextRules is null)
-        {
-            return;
-        }
-
-        foreach (var path in nextRules.Paths)
-        {
-            if (path.Destination.StageId.Equals(Id) || path.Destination.SlotKey is null)
-            {
-                continue;
-            }
-
-            var destination = competitionStages.FirstOrDefault(s => s.Id.Equals(path.Destination.StageId));
-            destination?.RegisterInboundProgressionSource(Id, path.Destination.SlotKey);
-        }
-    }
-
-    internal void ClearInboundProgressionRegistry() => _inboundProgressionSourceStageIds.Clear();
-
-    internal void RegisterInboundProgressionSource(StageId sourceStageId, SlotKey slotKey)
-    {
-        var key = SlotKey.Create(slotKey).Value;
-        if (!_inboundProgressionSourceStageIds.TryGetValue(key, out var sources))
-        {
-            sources = [];
-            _inboundProgressionSourceStageIds[key] = sources;
-        }
-
-        sources.Add(sourceStageId);
-    }
-
-    internal void UnregisterInboundProgressionSource(StageId sourceStageId, string? slotKey)
-    {
-        if (slotKey is null)
-        {
-            return;
-        }
-
-        var key = SlotKey.Create(slotKey).Value;
-        if (!_inboundProgressionSourceStageIds.TryGetValue(key, out var sources))
-        {
-            return;
-        }
-
-        sources.Remove(sourceStageId);
-        if (sources.Count == 0)
-        {
-            _inboundProgressionSourceStageIds.Remove(key);
-        }
-    }
-
-    private static IEnumerable<StageId> InboundProgressionSourceStageIds(
-        Stage destination,
-        SlotKey slotKey,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        foreach (var source in competitionStages)
-        {
-            if (source.Id.Equals(destination.Id)
-                || source.Regulation.ProgressionRules is not { } rules)
-            {
-                continue;
-            }
-
-            foreach (var path in rules.Paths)
-            {
-                if (path.Destination.StageId.Equals(destination.Id)
-                    && path.Destination.SlotKey is not null
-                    && string.Equals(
-                        SlotKey.Create(path.Destination.SlotKey).Value,
-                        slotKey.Value,
-                        StringComparison.Ordinal))
-                {
-                    yield return source.Id;
-                }
-            }
-        }
-    }
-
-    private void EnsureInboundProgressionContextComplete(SlotKey slotKey, IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        var normalized = SlotKey.Create(slotKey).Value;
-        var requiredSources = new HashSet<StageId>();
-
-        if (_inboundProgressionSourceStageIds.TryGetValue(normalized, out var registered))
-        {
-            foreach (var sourceId in registered)
-            {
-                requiredSources.Add(sourceId);
-            }
-        }
-
-        foreach (var sourceId in InboundProgressionSourceStageIds(this, normalized, competitionStages))
-        {
-            requiredSources.Add(sourceId);
-        }
-
-        if (requiredSources.Any(sourceId => !competitionStages.Any(stage => stage.Id.Equals(sourceId))))
+        ArgumentNullException.ThrowIfNull(inboundFeeds);
+        if (!inboundFeeds.TargetStageId.Equals(Id))
         {
             throw new DomainException(
                 "Competition stage context is incomplete.",

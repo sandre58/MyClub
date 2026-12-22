@@ -75,8 +75,8 @@ public sealed class StageSlotLifecycleTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("QF1-A", a, [stage]);
-        stage.AssignEntryToSlot("QF1-B", b, [stage]);
+        stage.AssignEntryToSlot("QF1-A", a, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("QF1-B", b, CompetitionStructureFixture.For(stage, [stage]));
         stage.Prepare(_clock);
 
         stage.Start(_clock, []);
@@ -101,8 +101,8 @@ public sealed class StageSlotLifecycleTests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("SF1-A", a, [stage]);
-        stage.AssignEntryToSlot("SF1-B", b, [stage]);
+        stage.AssignEntryToSlot("SF1-A", a, CompetitionStructureFixture.For(stage, [stage]));
+        stage.AssignEntryToSlot("SF1-B", b, CompetitionStructureFixture.For(stage, [stage]));
         stage.Prepare(_clock);
 
         var act = () => stage.Start(_clock, []);
