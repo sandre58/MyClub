@@ -56,7 +56,7 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
         new($"/stages/{stageId.Value}/matches/materialize", UriKind.Relative);
 
     private static Uri AffectationUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/affectation", UriKind.Relative);
+        new($"/stages/{stageId.Value}/manual-entries", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null
@@ -93,7 +93,7 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(

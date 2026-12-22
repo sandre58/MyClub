@@ -48,7 +48,7 @@ public sealed class PlayUpDbContextTests
                 "slots",
                 "stage_bracket_pairs",
                 "stage_composition_entries",
-                "stage_affectation_entries",
+                "stage_manual_entries",
                 "stage_form_path_resolutions",
                 "stage_group_resolution_provenances",
                 "stage_direct_assignments",

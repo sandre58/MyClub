@@ -31,7 +31,7 @@ const baseStage = {
   progressionPathCount: 0,
   hasTieFormat: false,
   formatKind: 'Cup',
-  affectationEntryCount: 1,
+  manualEntryCount: 1,
   compositionEntryCount: 1,
   compositionEntryIds: ['e1'],
 } as StructureStageHubSummary;

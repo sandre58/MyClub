@@ -297,7 +297,7 @@ public sealed class ProgressionRulesTests
     {
         var existing = stage.CompositionEntries.Select(e => e.EntryId).ToList();
         existing.Add(entryId);
-        stage.ReplaceAffectationAuthoring(existing, _clock);
+        stage.ReplaceManualEntries(existing, _clock);
         return entryId;
     }
 

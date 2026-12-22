@@ -29,7 +29,7 @@ public sealed class CreateDrawTests
         }
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
+        stage.ReplaceManualEntries([.. competition.Entries.Select(e => e.Id)], _clock);
 
         var act = () => CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
 
@@ -47,7 +47,7 @@ public sealed class CreateDrawTests
         }
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
+        stage.ReplaceManualEntries([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
@@ -66,7 +66,7 @@ public sealed class CreateDrawTests
         }
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
+        stage.ReplaceManualEntries([.. competition.Entries.Select(e => e.Id)], _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
         CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);

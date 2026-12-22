@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="ReplaceStageAffectationAuthoringGOpsTests.cs" company="Stéphane ANDRE">
+// <copyright file="ReplaceStageManualEntriesGOpsTests.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
@@ -18,14 +18,14 @@ using Xunit;
 namespace MyClub.PlayUp.Application.Tests.Stages;
 
 /// <summary>
-/// <see cref="ReplaceStageAffectationAuthoring"/> on Ready upstream when no production is attached.
+/// <see cref="ReplaceStageManualEntries"/> on Ready upstream when no production is attached.
 /// </summary>
-public sealed class ReplaceStageAffectationAuthoringGOpsTests
+public sealed class ReplaceStageManualEntriesGOpsTests
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 15, 15, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public void ReplaceAffectationAuthoring_allows_edit_when_ready_without_attached_matches()
+    public void ReplaceManualEntries_allows_edit_when_ready_without_attached_matches()
     {
         var competition = CreateCompetition.Execute("G-OPS-aff-allow", _clock);
         var stage = AddCompetitionStage.Execute(
@@ -34,17 +34,17 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             _clock);
         var e1 = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [e1], _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, [e1], _clock, [stage]);
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [e1, e2], _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, [e1, e2], _clock, [stage]);
 
-        stage.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(e1, e2);
+        stage.ManualEntries.Select(e => e.EntryId).Should().Equal(e1, e2);
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_refuses_when_ready_upstream_has_attached_matches_D2()
+    public void ReplaceManualEntries_refuses_when_ready_upstream_has_attached_matches_D2()
     {
         var competition = CreateCompetition.Execute("G-OPS-aff-D2", _clock);
         var stage = Stage.Create(
@@ -59,7 +59,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var b = competition.AddEntry(TeamId.New(), "B", _clock).Id;
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
@@ -75,7 +75,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             new Dictionary<StageId, StageStandingPenalties>());
         var attached = materialize.CreatedMatches.ToList();
 
-        var act = () => ReplaceStageAffectationAuthoring.Execute(
+        var act = () => ReplaceStageManualEntries.Execute(
             stage,
             stage.DrawsOf(),
             competition,
@@ -89,13 +89,13 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_allows_shrink_when_promised_feed_still_covers_ready_consumer()
+    public void ReplaceManualEntries_allows_shrink_when_promised_feed_still_covers_ready_consumer()
     {
         var (competition, upstream, downstream, stages, entries) = CreateQualFeedWithAffectationTopology();
         upstream.Prepare(_clock);
         downstream.Prepare(_clock);
 
-        var act = () => ReplaceStageAffectationAuthoring.Execute(
+        var act = () => ReplaceStageManualEntries.Execute(
             upstream,
             upstream.DrawsOf(),
             competition,
@@ -105,20 +105,20 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             []);
 
         act.Should().NotThrow();
-        upstream.AffectationAuthoring.Should().HaveCount(2);
+        upstream.ManualEntries.Should().HaveCount(2);
     }
 
     [Fact]
-    public void ReplaceAffectationAuthoring_refuses_shrink_when_source_population_breaks_ready_consumer_D1()
+    public void ReplaceManualEntries_refuses_shrink_when_source_population_breaks_ready_consumer_D1()
     {
         var (competition, upstream, downstream, stages, entries) = CreateQualFeedWithAffectationTopology();
         upstream.Prepare(_clock);
         downstream.Prepare(_clock);
         downstream.CompositionEntries.Should().HaveCount(2);
 
-        var before = upstream.AffectationAuthoring.Select(e => e.EntryId).ToArray();
+        var before = upstream.ManualEntries.Select(e => e.EntryId).ToArray();
 
-        var act = () => ReplaceStageAffectationAuthoring.Execute(
+        var act = () => ReplaceStageManualEntries.Execute(
             upstream,
             upstream.DrawsOf(),
             competition,
@@ -130,7 +130,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         var ex = act.Should().Throw<ApplicationFailureException>().Which;
         ex.Code.Should().Be(ApplicationErrorCodes.ReadyConsumerWouldBreak);
         ex.Reasons.Should().Contain(downstream.Id.Value.ToString());
-        upstream.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(before);
+        upstream.ManualEntries.Select(e => e.EntryId).Should().Equal(before);
     }
 
     private (Competition Competition, Stage Upstream, Stage Downstream, List<Stage> Stages, EntryId[] Entries)
@@ -155,7 +155,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             .Select(i => competition.AddEntry(TeamId.New(), $"T{i}", _clock).Id)
             .ToArray();
 
-        upstream.ReplaceAffectationAuthoring(entries, _clock);
+        upstream.ReplaceManualEntries(entries, _clock);
         upstream.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -169,7 +169,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
 
         foreach (var entryId in entries.Take(2))
         {
-            downstream.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.NonVerifiee());
+            downstream.AddResolvedPopulationEntry(entryId, _clock, ResolutionProvenance.Unverified());
         }
 
         return (competition, upstream, downstream, [upstream, downstream], entries);

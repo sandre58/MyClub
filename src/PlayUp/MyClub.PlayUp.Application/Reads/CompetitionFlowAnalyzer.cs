@@ -220,7 +220,7 @@ public static class CompetitionFlowAnalyzer
             }
             else
             {
-                var available = Math.Max(stage.CompositionEntries.Count, stage.AffectationAuthoring.Count);
+                var available = Math.Max(stage.CompositionEntries.Count, stage.ManualEntries.Count);
                 if (available == 0)
                 {
                     available = activeEntryCount;
@@ -543,7 +543,7 @@ public static class CompetitionFlowAnalyzer
         diagnostics.AddRange(from stage in stages
                              where !stage.Id.Equals(baseline)
                              where !HasInboundFeed(stage, stages)
-                             where stage.AffectationAuthoring.Count == 0
+                             where stage.ManualEntries.Count == 0
                              select new CompetitionFlowDiagnostic(NonRootUnfed, stage.Id.Value));
     }
 

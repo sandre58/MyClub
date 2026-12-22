@@ -85,7 +85,7 @@ public static class DeleteEntry
     }
 
     private static bool StageHoldsComposition(Stage stage, EntryId entryId) =>
-        stage.AffectationAuthoring.Any(entry => entry.EntryId.Equals(entryId))
+        stage.ManualEntries.Any(entry => entry.EntryId.Equals(entryId))
         || stage.CompositionEntries.Any(entry => entry.EntryId.Equals(entryId))
         || stage.Groups.Any(group => group.Contains(entryId))
         || stage.FormPathResolutions.Any(resolution => resolution.EntryId.Equals(entryId));

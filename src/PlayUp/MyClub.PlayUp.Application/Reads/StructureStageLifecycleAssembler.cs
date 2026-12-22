@@ -445,7 +445,7 @@ public sealed record StructureStageLifecycleInput(
     bool IsRootComposition,
     int CompositionEntryCount,
     int? CompositionCapacity,
-    int AffectationEntryCount,
+    int ManualEntryCount,
     StructureDrawExecutionBadge? DrawExecutionBadge,
     StructureMaterializeDto? Materialize,
     IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);

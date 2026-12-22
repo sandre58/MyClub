@@ -560,7 +560,7 @@ public sealed class CupTwoLegJourneyEndpointTests(HostPostgresFixture fixture)
             }
 
             using var affectation = await client.PutAsJsonAsync(
-                $"/stages/{seed.SemiStageId}/affectation",
+                $"/stages/{seed.SemiStageId}/manual-entries",
                 new EntryIdsRequest(await ReadActiveEntryIdsAsync(client, seed.CompetitionId)));
             affectation.EnsureSuccessStatusCode();
         }

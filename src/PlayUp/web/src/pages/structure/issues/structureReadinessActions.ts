@@ -84,7 +84,7 @@ function ctaToFocus(
   if (cta === 'attribution') {
     return 'rail-attribution';
   }
-  if (cta === 'affectation' && tile === 'capacity') {
+  if (cta === 'manualEntries' && tile === 'capacity') {
     return 'rail-entries';
   }
   return null;
@@ -141,7 +141,7 @@ export function resolveStructureDiagnosticNavigation(args: {
   const tile = structureDiagnosticMeta(args.code)?.tile ?? null;
   const section = ctaToSection(args.cta);
   const focus = ctaToFocus(args.cta, tile);
-  const compose = args.cta === 'affectation' && focus === 'rail-entries';
+  const compose = args.cta === 'manualEntries' && focus === 'rail-entries';
 
   if (section) {
     return structureDeepLink({

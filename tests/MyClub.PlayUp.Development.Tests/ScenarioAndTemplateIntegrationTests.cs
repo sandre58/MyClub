@@ -340,7 +340,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var hub = structure.Stages.Should().ContainSingle().Subject;
 
         hub.Status.Should().Be(StageStatus.Running);
-        hub.AffectationEntryCount.Should().Be(8);
+        hub.ManualEntryCount.Should().Be(8);
         hub.CompositionEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
         hub.CompositionIneligibleCount.Should().Be(1);

@@ -75,7 +75,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
+        stage.ReplaceManualEntries([e1.Id, e2.Id], _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
@@ -153,7 +153,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
+        stage.ReplaceManualEntries([.. competition.Entries.Select(e => e.Id)], _clock);
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,

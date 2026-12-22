@@ -67,7 +67,7 @@ public sealed class CompositionEntryPotsEndpointTests(HostPostgresFixture fixtur
             _clock,
             [],
             new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         if (pots)
         {
             ReplaceStageDrawRules.Execute(

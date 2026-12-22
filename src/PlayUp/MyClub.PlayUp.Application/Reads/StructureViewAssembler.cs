@@ -134,8 +134,8 @@ public static class StructureViewAssembler
     /// <summary>Replace or clear DrawRules.</summary>
     public const string ActionReplaceDrawRules = "ReplaceDrawRules";
 
-    /// <summary>Replace Affectation authoring set (manual population producers).</summary>
-    public const string ActionReplaceAffectationAuthoring = "ReplaceAffectationAuthoring";
+    /// <summary>Replace manual entries set (manual population producers).</summary>
+    public const string ActionReplaceManualEntries = "ReplaceManualEntries";
 
     /// <summary>Replace or clear stage default TieFormat.</summary>
     public const string ActionReplaceDefaultTieFormat = "ReplaceDefaultTieFormat";
@@ -461,7 +461,7 @@ public static class StructureViewAssembler
 
         var isRootComposition = StructureStageInboundTopology.IsRootComposition(stage, competitionStages);
         var composition = BuildEntrySetProjection(competition, stage.CompositionEntries);
-        var affectation = BuildEntrySetProjection(competition, stage.AffectationAuthoring);
+        var manualEntries = BuildEntrySetProjection(competition, stage.ManualEntries);
         var compositionCapacity = ResolvePlaces(competition, stage, competitionStages);
         var drawExecutionBadge = ResolveDrawExecutionBadge(stage, drawsByStage.For(stage.Id), draw is not null);
         IReadOnlyList<MatchSummaryRow> summaries = [];
@@ -513,7 +513,7 @@ public static class StructureViewAssembler
                 isRootComposition,
                 composition.Count,
                 compositionCapacity,
-                affectation.Count,
+                manualEntries.Count,
                 drawExecutionBadge,
                 materialize,
                 penaltiesByStage));
@@ -636,10 +636,10 @@ public static class StructureViewAssembler
             CompositionCapacity: compositionCapacity,
             CompositionPreviewNames: composition.PreviewNames,
             CompositionIneligibleCount: composition.IneligibleCount,
-            AffectationEntryCount: affectation.Count,
-            AffectationEntryIds: affectation.EntryIds,
-            AffectationPreviewNames: affectation.PreviewNames,
-            AffectationIneligibleCount: affectation.IneligibleCount,
+            ManualEntryCount: manualEntries.Count,
+            ManualEntryIds: manualEntries.EntryIds,
+            ManualEntryPreviewNames: manualEntries.PreviewNames,
+            ManualEntryIneligibleCount: manualEntries.IneligibleCount,
             IsRootComposition: isRootComposition,
             GroupCapacities: stage.Groups.Count == 0 ? null : [.. stage.Groups.Select(group => group.Capacity)],
             DefaultTieFormat: MapDefaultTieFormat(regulation.TieFormat),
@@ -915,7 +915,7 @@ public static class StructureViewAssembler
             actions.Add(ActionReplaceDrawRules);
         }
 
-        actions.Add(ActionReplaceAffectationAuthoring);
+        actions.Add(ActionReplaceManualEntries);
 
         if (StageNeedsTieFormatAction(stage))
         {
@@ -1030,7 +1030,7 @@ public static class StructureViewAssembler
             actions.Add(ActionReplacePlacementAwardRules);
         }
 
-        actions.Add(ActionReplaceAffectationAuthoring);
+        actions.Add(ActionReplaceManualEntries);
 
         var format = StructureSkeleton.InferFormat(stage);
         switch (format)

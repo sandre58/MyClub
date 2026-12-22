@@ -82,7 +82,7 @@ public sealed class GroupReplaceBatchTests
         var competition = CreateCompetition.Execute("Outside", _clock);
         var ids = Entries(competition, 4);
         var stage = Skeleton(competition, 4);
-        stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
+        stage.ReplaceManualEntries([.. ids.Take(3)], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[3]);
 
         ReplaceEntryInGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, ids[3], ids[0]);
@@ -165,7 +165,7 @@ public sealed class GroupReplaceBatchTests
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawGroupPlacementProtected);
 
         var extra = AddEntry.Execute(competition, "Manual", _clock).Id;
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. stage.CompositionEntries.Select(entry => entry.EntryId), extra],
             _clock);
         stage.SetPlacesPerGroup(4);
@@ -247,7 +247,7 @@ public sealed class GroupReplaceBatchTests
         var ids = Entries(competition, 3);
         var outsider = AddEntry.Execute(competition, "Out", _clock).Id;
         var stage = Skeleton(competition, 2);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[1]);
 
@@ -492,7 +492,7 @@ public sealed class GroupReplaceBatchTests
         var competition = CreateCompetition.Execute($"G-{places}-{entryCount}", _clock);
         var ids = Entries(competition, entryCount);
         var stage = Skeleton(competition, places);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage, ids);
     }
 
@@ -504,7 +504,7 @@ public sealed class GroupReplaceBatchTests
         var ids = Entries(competition, entryCount);
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, places), _clock);
-        destination.ReplaceAffectationAuthoring(ids, _clock);
+        destination.ReplaceManualEntries(ids, _clock);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -524,7 +524,7 @@ public sealed class GroupReplaceBatchTests
         var ids = Entries(competition, 4);
         var stage = Skeleton(competition, 2);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,

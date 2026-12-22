@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="ReplaceStageAffectationAuthoring.cs" company="Stéphane ANDRE">
+// <copyright file="ReplaceStageManualEntries.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
@@ -12,13 +12,13 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
-/// Application use case: replace stage Affectation authoring (manual population producers).
+/// Application use case: replace stage manual entries (manual population producers).
 /// Syncs runtime <see cref="Stage.CompositionEntries"/> by diff — does not wipe Apply resolutions.
 /// </summary>
-public static class ReplaceStageAffectationAuthoring
+public static class ReplaceStageManualEntries
 {
     /// <summary>
-    /// Replaces Affectation authoring. Each identity must belong to the competition.
+    /// Replaces manual entries. Each identity must belong to the competition.
     /// Partial sets are allowed (Draft-persistable).
     /// </summary>
     public static void Execute(
@@ -40,12 +40,12 @@ public static class ReplaceStageAffectationAuthoring
             _ = competition.GetEntry(entryId);
         }
 
-        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Affectation authoring");
-        StructureReadyConsumerFeedGate.EnsureAffectationReplaceAllowed(stage, entryIds, competitionStages);
+        StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Manual entries");
+        StructureReadyConsumerFeedGate.EnsureManualEntriesReplaceAllowed(stage, entryIds, competitionStages);
 
         StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(stage, draws, entryIds);
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        stage.ReplaceAffectationAuthoring(entryIds, clock, snapshots);
+        stage.ReplaceManualEntries(entryIds, clock, snapshots);
     }
 }

@@ -185,7 +185,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         await AffectAsync(client, drawn.StageId, drawn.EntryIds);
         await DrawFillAsync(client, drawn.StageId);
         var drawnStage = await ReloadAsync(factory, drawn.StageId);
-        drawnStage.Slots.Should().OnlyContain(slot => slot.ResolutionProvenanceKind == ResolutionProvenanceKind.Tirage);
+        drawnStage.Slots.Should().OnlyContain(slot => slot.ResolutionProvenanceKind == ResolutionProvenanceKind.Draw);
         var occupant = drawnStage.FindSlot("S1")!.EntryId!.Value.Value;
         var other = drawn.EntryIds.First(id => id != occupant);
         using var protectedPut = await AssignAsync(client, drawn.StageId, "S1", other, occupant);
@@ -363,7 +363,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
 
         (await client.PostAsync(PublishAndApplyUri(seed.StageId, drawId), null)).EnsureSuccessStatusCode();
         (await ReloadAsync(factory, seed.StageId)).Slots
-            .Should().OnlyContain(slot => slot.ResolutionProvenanceKind == ResolutionProvenanceKind.Tirage);
+            .Should().OnlyContain(slot => slot.ResolutionProvenanceKind == ResolutionProvenanceKind.Draw);
 
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), null);
         redo.EnsureSuccessStatusCode();
@@ -1029,7 +1029,7 @@ public sealed class SwissRoundOneCaseSwitchEndpointTests(HostPostgresFixture fix
         return new Uri(path, UriKind.Relative);
     }
 
-    private static Uri AffectationUri(Guid stageId) => new($"/stages/{stageId}/affectation", UriKind.Relative);
+    private static Uri AffectationUri(Guid stageId) => new($"/stages/{stageId}/manual-entries", UriKind.Relative);
 
     private static Uri DrawRulesUri(Guid stageId) => new($"/stages/{stageId}/draw-rules", UriKind.Relative);
 

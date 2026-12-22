@@ -137,7 +137,7 @@ public sealed class StructurePrepareAttributionTests
         var stage = situation.PrimaryStage!;
         foreach (var entry in situation.Competition.Entries)
         {
-            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         StructurePrepareAttributionGate.BlocksPrepare(
@@ -209,7 +209,7 @@ public sealed class StructurePrepareAttributionTests
     {
         var a = EntryId.New();
         var b = EntryId.New();
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot(slotA, a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot(slotB, b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
     }

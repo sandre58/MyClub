@@ -96,7 +96,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         var outsider = EntryId.New();
         var second = EntryId.New();
         var third = EntryId.New();
-        stage.ReplaceAffectationAuthoring([inComposition, second, third], _clock);
+        stage.ReplaceManualEntries([inComposition, second, third], _clock);
         MoveTo(stage, status);
 
         AssertGroupAssignParity(stage, groupA.Id, outsider, snapshots: null);
@@ -111,7 +111,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         stage.AssignManualEntryToGroup(groupA.Id, second);
         stage.AssignManualEntryToGroup(groupA.Id, third);
         var overflow = EntryId.New();
-        stage.ReplaceAffectationAuthoring([inComposition, second, third, overflow], _clock);
+        stage.ReplaceManualEntries([inComposition, second, third, overflow], _clock);
         AssertGroupAssignParity(stage, groupA.Id, overflow, snapshots: null);
         stage.EvaluateGroupAssign(groupA.Id, overflow, GroupAssignMode.Manual)!
             .Code.Should().Be(StageErrorCodes.GroupFull);
@@ -146,7 +146,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         var home = EntryId.New();
         var away = EntryId.New();
         var newcomer = EntryId.New();
-        stage.ReplaceAffectationAuthoring([home, away, newcomer], _clock);
+        stage.ReplaceManualEntries([home, away, newcomer], _clock);
         stage.AssignManualEntryToGroup(group.Id, home);
         stage.AssignManualEntryToGroup(group.Id, away);
         var matchday = stage.AddMatchday(1, _clock);
@@ -216,7 +216,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
             var occupant = EntryId.New();
             var challenger = EntryId.New();
             var outsider = EntryId.New();
-            stage.ReplaceAffectationAuthoring([occupant, challenger], _clock);
+            stage.ReplaceManualEntries([occupant, challenger], _clock);
             var feeds = CompetitionStructureFixture.For(stage, [stage]);
             stage.AssignEntryToSlot("S1", occupant, feeds, _clock);
             MoveSlotStage(stage, status, topology);
@@ -246,7 +246,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
     {
         var destination = swiss ? CreateSwiss() : CreateOneRoundCup();
         var entry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([entry], _clock);
+        destination.ReplaceManualEntries([entry], _clock);
         var qualification = FeedByQualification(destination, "S1");
         var progression = FeedByProgression(destination, "S2");
         var feeds = CompetitionStructureFixture.For(destination, [destination, qualification, progression]);
@@ -265,7 +265,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
     {
         var stage = CreateOneRoundCup();
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var feeds = CompetitionStructureFixture.For(stage, [stage]);
         stage.AssignEntryToSlot("S1", entry, feeds, _clock);
         MoveSlotStage(stage, status, "cup");
@@ -285,7 +285,7 @@ public sealed class StageSlotAndGroupRefusalParityTests
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
         var replacement = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry, replacement], _clock);
+        stage.ReplaceManualEntries([entry, replacement], _clock);
         stage.AddMatchday(1, _clock);
         return (stage, group, entry, replacement);
     }
@@ -411,8 +411,8 @@ public sealed class StageSlotAndGroupRefusalParityTests
             return;
         }
 
-        stage.ReplaceAffectationAuthoring(
-            [.. stage.AffectationAuthoring.Select(item => item.EntryId), .. extras],
+        stage.ReplaceManualEntries(
+            [.. stage.ManualEntries.Select(item => item.EntryId), .. extras],
             _clock);
         var index = 0;
         foreach (var slotKey in stage.PlaceableSlotKeys)

@@ -121,7 +121,7 @@ public sealed class SetGroupEntriesTests
         var competition = CreateCompetition.Execute("Outside-set", _clock);
         var ids = Entries(competition, 4);
         var stage = Skeleton(competition, 4);
-        stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
+        stage.ReplaceManualEntries([.. ids.Take(3)], _clock);
         var group = stage.Groups[0];
         stage.AssignEntryToGroup(group.Id, ids[3]);
 
@@ -153,7 +153,7 @@ public sealed class SetGroupEntriesTests
         draft.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
 
         var ids = Entries(competition, 4);
-        groups.ReplaceAffectationAuthoring(ids, _clock);
+        groups.ReplaceManualEntries(ids, _clock);
         groups.Prepare(_clock);
         var ready = StructureViewAssembler.Assemble(competition, [groups], new[] { groups }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         ready.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
@@ -332,7 +332,7 @@ public sealed class SetGroupEntriesTests
         var competition = CreateCompetition.Execute($"Set-{places}-{entryCount}", _clock);
         var ids = Entries(competition, entryCount);
         var stage = Skeleton(competition, places);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage, ids);
     }
 
@@ -345,7 +345,7 @@ public sealed class SetGroupEntriesTests
         var ids = Entries(competition, entryCount);
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 3), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, places), _clock);
-        destination.ReplaceAffectationAuthoring(ids, _clock);
+        destination.ReplaceManualEntries(ids, _clock);
         var paths = new List<QualificationPath>();
         for (var index = 0; index < feeds; index++)
         {

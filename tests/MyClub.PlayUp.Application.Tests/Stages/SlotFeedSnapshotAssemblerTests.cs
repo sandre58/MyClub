@@ -58,7 +58,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddRound("QF", _clock);
         target.AddSlot("SF1-A");
         var directEntry = EntryId.New();
-        target.ReplaceAffectationAuthoring([directEntry], _clock);
+        target.ReplaceManualEntries([directEntry], _clock);
         target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, [target]), _clock);
 
         source.ReplaceQualificationRules(
@@ -345,7 +345,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         var stage = Stage.Create(competitionId, new StageName("Knockout"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("SF1-A");
         var directEntry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([directEntry], _clock);
+        stage.ReplaceManualEntries([directEntry], _clock);
         stage.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var drawEntry = EntryId.New();
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);

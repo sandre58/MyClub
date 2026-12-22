@@ -194,7 +194,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
         stage.SeedEntryRoundBracketPairs();
         var entryA = EntryId.New();
         var entryB = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+        stage.ReplaceManualEntries([entryA, entryB], _clock);
         var draws = new StageDraws(stage.Id);
         var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));

@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="AffectationAuthoringHistoricalBackfillTests.cs" company="Stéphane ANDRE">
+// <copyright file="ManualEntriesHistoricalBackfillTests.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
@@ -10,7 +10,7 @@ using Xunit;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Persistence;
 
-public sealed class AffectationAuthoringHistoricalBackfillTests
+public sealed class ManualEntriesHistoricalBackfillTests
 {
     [Fact]
     public void ShouldCopy_when_no_inbound_destination()
@@ -22,8 +22,8 @@ public sealed class AffectationAuthoringHistoricalBackfillTests
             (peerId, """{"ProgressionRules":null}""")
         };
 
-        AffectationAuthoringHistoricalBackfill
-            .ShouldCopyCompositionToAffectation(rootId, others)
+        ManualEntriesHistoricalBackfill
+            .ShouldCopyCompositionToManualEntries(rootId, others)
             .Should()
             .BeTrue();
     }
@@ -40,8 +40,8 @@ public sealed class AffectationAuthoringHistoricalBackfillTests
             (sourceId, regulationJson)
         };
 
-        AffectationAuthoringHistoricalBackfill
-            .ShouldCopyCompositionToAffectation(targetId, others)
+        ManualEntriesHistoricalBackfill
+            .ShouldCopyCompositionToManualEntries(targetId, others)
             .Should()
             .BeFalse();
     }

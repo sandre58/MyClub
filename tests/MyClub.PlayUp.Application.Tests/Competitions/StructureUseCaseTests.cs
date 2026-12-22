@@ -360,7 +360,7 @@ public sealed class StructureUseCaseTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
+        stage.ReplaceManualEntries([.. competition.Entries.Select(e => e.Id)], _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -568,7 +568,7 @@ public sealed class StructureUseCaseTests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(
+        ReplaceStageManualEntries.Execute(
             configured.Stage,
             configured.Stage.DrawsOf(),
             competition,
@@ -611,7 +611,7 @@ public sealed class StructureUseCaseTests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(
+        ReplaceStageManualEntries.Execute(
             configured.Stage,
             configured.Stage.DrawsOf(),
             competition,
@@ -624,7 +624,7 @@ public sealed class StructureUseCaseTests
 
         hub.Status.Should().Be(StageStatus.Ready);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);
-        hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceAffectationAuthoring);
+        hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceManualEntries);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceMatchRules);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceStandingRules);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);

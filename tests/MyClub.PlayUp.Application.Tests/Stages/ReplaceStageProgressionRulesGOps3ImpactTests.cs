@@ -156,7 +156,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     public void R_Prog_OPS3_B1neg_allows_additive_path_when_downstream_slot_has_direct_feed_only()
     {
         var (source, destination, final, stages) = CreateCupWithDirectSlotOccupantAndProgressionToOtherSlot();
-        var draw = PublishSlotDraw(source, [.. source.AffectationAuthoring.Select(e => e.EntryId)]);
+        var draw = PublishSlotDraw(source, [.. source.ManualEntries.Select(e => e.EntryId)]);
         ApplyDraw.Execute(source, source.DrawsOf(), draw.Id, _clock);
 
         var act = () => ReplaceStageProgressionRules.Execute(
@@ -201,8 +201,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     public void R_Prog_OPS3_C1_refuses_reduction_when_ready_consumer_overfed()
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinalWithRules();
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
         quarter.Prepare(_clock);
         final.Prepare(_clock);
 
@@ -226,8 +226,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     public void R_Prog_OPS3_C2_refuses_clear_when_ready_consumer_populated()
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinalWithRules();
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        final.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
         quarter.Prepare(_clock);
         final.Prepare(_clock);
 
@@ -257,7 +257,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         quarter.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = EntryId.New();
         var b = EntryId.New();
-        quarter.ReplaceAffectationAuthoring([a, b], _clock);
+        quarter.ReplaceManualEntries([a, b], _clock);
         quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         PrepareStage.Execute(quarter, new[] { quarter }.DrawsByStage(), [quarter], _clock);
@@ -446,7 +446,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
         var direct = EntryId.New();
-        destination.ReplaceAffectationAuthoring([direct], _clock);
+        destination.ReplaceManualEntries([direct], _clock);
         destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]), _clock);
 
         var final = Stage.Create(competition.Id, new StageName("Finale"), SampleRegulations.Standard(), _clock);
@@ -463,7 +463,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             [source, destination]);
 
         var pool = new[] { EntryId.New(), EntryId.New(), EntryId.New(), EntryId.New() };
-        source.ReplaceAffectationAuthoring(pool, _clock);
+        source.ReplaceManualEntries(pool, _clock);
         DrawTestPoolSync.EnsureEffectivePool(source, pool, _clock);
 
         return (source, destination, final, [source, destination, final]);

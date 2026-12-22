@@ -132,7 +132,7 @@ public sealed class GroupDrawLaunchRulesTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(4)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
@@ -150,7 +150,7 @@ public sealed class GroupDrawLaunchRulesTests
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var decision = GroupDrawLaunchRules.Evaluate(stage, [stage]);
 
@@ -166,7 +166,7 @@ public sealed class GroupDrawLaunchRulesTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var decision = GroupDrawLaunchRules.Evaluate(stage, [stage]);
 
@@ -238,7 +238,7 @@ public sealed class GroupDrawLaunchRulesTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage, ids);
     }
 }

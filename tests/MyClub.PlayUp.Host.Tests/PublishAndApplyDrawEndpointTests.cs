@@ -89,7 +89,7 @@ public sealed class PublishAndApplyDrawEndpointTests(HostPostgresFixture fixture
         var stage = Stage.Create(competition.Id, new StageName("QF"), SampleRegulations.Standard(), _clock);
         stage.AddSlot("A");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draws = new StageDraws(stage.Id);
         var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));

@@ -163,13 +163,13 @@ public sealed class CompetitionFlowAnalyzerTests
         var a = competition.Entries[0].Id;
         var b = competition.Entries[1].Id;
         var c = competition.Entries[2].Id;
-        stage.ReplaceAffectationAuthoring([a, b, c], _clock);
+        stage.ReplaceManualEntries([a, b, c], _clock);
 
         var over = CompetitionFlowAnalyzer.AnalyzeCapacity([stage]);
         over.Should().Contain(d => d.Code == CompetitionFlowAnalyzer.OverCapacityEdge);
         over.Should().NotContain(d => d.Code == CompetitionFlowAnalyzer.PopulationShortfall);
 
-        stage.ReplaceAffectationAuthoring([a], _clock);
+        stage.ReplaceManualEntries([a], _clock);
         var shortfall = CompetitionFlowAnalyzer.AnalyzeCapacity([stage]);
         shortfall.Should().Contain(d => d.Code == CompetitionFlowAnalyzer.PopulationShortfall);
         CompetitionFlowAnalyzer.IsPrepareGateIssue(CompetitionFlowAnalyzer.PopulationShortfall).Should().BeFalse();
@@ -315,7 +315,7 @@ public sealed class CompetitionFlowAnalyzerTests
         source.AddMatchday(1, _clock);
         var e1 = competition.AddEntry(TeamId.New(), "E1", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "E2", _clock).Id;
-        source.ReplaceAffectationAuthoring([e1, e2], _clock);
+        source.ReplaceManualEntries([e1, e2], _clock);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -441,7 +441,7 @@ public sealed class CompetitionFlowAnalyzerTests
         stage.AddRound("QF", _clock);
         stage.AddSlot("S1");
         stage.AddSlot("S2");
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [competition.Entries[0].Id, competition.Entries[1].Id, competition.Entries[2].Id],
             _clock);
         stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);

@@ -64,8 +64,8 @@ public sealed class CupEntryRoundStartRulesTests
 
     private void FillEntryPair(Stage stage, BracketPair pair)
     {
-        stage.ApplyResolvedEntry(pair.SlotAKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(pair.SlotBKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(pair.SlotAKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(pair.SlotBKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
     }
 
     private Stage CreateExplicitTwoRoundKnockout()

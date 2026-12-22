@@ -60,7 +60,7 @@ test('Structure — libération groupée d’une sélection vide puis placement 
   await expect(page.getByText('4e du classement')).toBeVisible();
 
   const restored = await request.put(
-    `${playUpApiBase()}/stages/${seeded.destinationId}/affectation`,
+    `${playUpApiBase()}/stages/${seeded.destinationId}/manual-entries`,
     { data: { entryIds: seeded.cupEntryIds } },
   );
   if (!restored.ok()) {

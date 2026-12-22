@@ -22,9 +22,9 @@ public sealed class StageSlotOccupancyTests
     {
         var stage = CreateOneRoundCup("S1", "S2");
         var entry = EntryId.New();
-        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Unverified());
 
-        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock, ResolutionProvenance.NonVerifiee());
+        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock, ResolutionProvenance.Unverified());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("S1")!.EntryId.Should().Be(entry);
@@ -37,14 +37,14 @@ public sealed class StageSlotOccupancyTests
         var stage = CreateMultiRoundCup();
         var entryOnFirstRound = EntryId.New();
         var laterRoundOccupant = EntryId.New();
-        stage.ApplyResolvedEntry("S1", entryOnFirstRound, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("T2-S1", laterRoundOccupant, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryOnFirstRound, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("T2-S1", laterRoundOccupant, _clock, ResolutionProvenance.Unverified());
 
         stage.ReplaceSlotOccupantKeepingPosition(
             "T2-S1",
             entryOnFirstRound,
             _clock,
-            ResolutionProvenance.NonVerifiee());
+            ResolutionProvenance.Unverified());
 
         stage.FindSlot("S1")!.EntryId.Should().Be(entryOnFirstRound);
         stage.FindSlot("T2-S1")!.EntryId.Should().Be(entryOnFirstRound);
@@ -56,14 +56,14 @@ public sealed class StageSlotOccupancyTests
         var stage = CreateMultiRoundCup();
         var first = EntryId.New();
         var second = EntryId.New();
-        stage.ApplyResolvedEntry("S1", first, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", second, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", first, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", second, _clock, ResolutionProvenance.Unverified());
 
         var act = () => stage.ReplaceSlotOccupantKeepingPosition(
             "S2",
             first,
             _clock,
-            ResolutionProvenance.NonVerifiee());
+            ResolutionProvenance.Unverified());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("S1")!.EntryId.Should().Be(first);
@@ -82,7 +82,7 @@ public sealed class StageSlotOccupancyTests
         }
 
         var entry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([entry], _clock);
+        destination.ReplaceManualEntries([entry], _clock);
         var source = FeedByQualification(destination, "S1");
         CompleteSource(source, [destination, source]);
         var feeds = CompetitionStructureFixture.For(destination, [destination, source]);

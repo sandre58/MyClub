@@ -54,7 +54,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
         competition.AddStage(stageA.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageA.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stageA.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         var stageB = Stage.Create(competition.Id, new StageName("Phase B"), SampleRegulations.Standard(), _clock);
@@ -62,7 +62,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
         competition.AddStage(stageB.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stageB.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         var view = StructureViewAssembler.Assemble(competition, [stageA, stageB], new[] { stageA, stageB }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
@@ -78,7 +78,7 @@ public sealed class StructureViewAssemblerHubNextStepTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
         PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);

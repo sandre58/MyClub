@@ -25,12 +25,12 @@ public sealed class SwissRoundOneSlotFeedTests
         var entry = EntryId.New();
         var other = EntryId.New();
         var draw = DrawId.New();
-        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Tirage(draw, "S1", entry));
-        stage.ApplyResolvedEntry("S2", other, _clock, ResolutionProvenance.Directe("S2", other));
+        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Draw(draw, "S1", entry));
+        stage.ApplyResolvedEntry("S2", other, _clock, ResolutionProvenance.Direct("S2", other));
 
         var moveDraw = () =>
-            stage.ApplyResolvedEntry("S3", entry, _clock, ResolutionProvenance.Tirage(draw, "S3", entry));
-        var moveDirect = () => stage.ApplyResolvedEntry("S4", other, _clock, ResolutionProvenance.Directe("S4", other));
+            stage.ApplyResolvedEntry("S3", entry, _clock, ResolutionProvenance.Draw(draw, "S3", entry));
+        var moveDirect = () => stage.ApplyResolvedEntry("S4", other, _clock, ResolutionProvenance.Direct("S4", other));
 
         moveDraw.Should().Throw<DomainException>()
             .Which.Should().Match<DomainException>(ex =>
@@ -49,7 +49,7 @@ public sealed class SwissRoundOneSlotFeedTests
     {
         var stage = CreateSwiss(4);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(stage, [stage]), _clock);
         stage.FindSlot("S1")!.ClearEntry();
 
@@ -68,7 +68,7 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "S1", "S2")]);
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ReplaceAffectationAuthoring([home, away], _clock);
+        stage.ReplaceManualEntries([home, away], _clock);
         stage.AssignEntryToSlot("S1", home, CompetitionStructureFixture.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", away, CompetitionStructureFixture.For(stage, [stage]), _clock);
         stage.FindSlot("S1")!.ClearEntry();
@@ -97,7 +97,7 @@ public sealed class SwissRoundOneSlotFeedTests
     {
         var swiss = CreateSwiss(4);
         var entry = EntryId.New();
-        swiss.ReplaceAffectationAuthoring([entry], _clock);
+        swiss.ReplaceManualEntries([entry], _clock);
         var qualification = FeedByQualification(swiss, "S1");
         var progression = FeedByProgression(swiss, "S2");
 
@@ -119,7 +119,7 @@ public sealed class SwissRoundOneSlotFeedTests
         cup.AddSlot("S2");
         cup.SeedEntryRoundBracketPairs();
         var entry = EntryId.New();
-        cup.ReplaceAffectationAuthoring([entry], _clock);
+        cup.ReplaceManualEntries([entry], _clock);
         var source = FeedByQualification(cup, "S1");
 
         var act = () => cup.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(cup, [cup, source]), _clock);
@@ -137,23 +137,23 @@ public sealed class SwissRoundOneSlotFeedTests
         var nextDraw = EntryId.New();
         var nextManual = EntryId.New();
         var draw = DrawId.New();
-        stage.ApplyResolvedEntry("S1", drawn, _clock, ResolutionProvenance.Tirage(draw, "S1", drawn));
-        stage.ReplaceAffectationAuthoring([manual], _clock);
+        stage.ApplyResolvedEntry("S1", drawn, _clock, ResolutionProvenance.Draw(draw, "S1", drawn));
+        stage.ReplaceManualEntries([manual], _clock);
         stage.AssignEntryToSlot("S2", manual, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
         stage.ReplaceSlotOccupantKeepingPosition(
             "S1",
             nextDraw,
             _clock,
-            ResolutionProvenance.Tirage(draw, "S1", nextDraw));
+            ResolutionProvenance.Draw(draw, "S1", nextDraw));
         stage.ReplaceSlotOccupantKeepingPosition(
             "S2",
             nextManual,
             _clock,
-            ResolutionProvenance.Directe("S2", nextManual));
+            ResolutionProvenance.Direct("S2", nextManual));
 
         stage.FindSlot("S1")!.EntryId.Should().Be(nextDraw);
-        stage.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Tirage);
+        stage.FindSlot("S1")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Draw);
         stage.FindSlot("S2")!.EntryId.Should().Be(nextManual);
         stage.DirectAssignments.Should().ContainSingle(assignment =>
             assignment.SlotKey == "S2" && assignment.EntryId.Equals(nextManual));
@@ -253,9 +253,9 @@ public sealed class SwissRoundOneSlotFeedTests
         var home = EntryId.New();
         var away = EntryId.New();
         var exempt = EntryId.New();
-        stage.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S3", exempt, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S3", exempt, _clock, ResolutionProvenance.Unverified());
         var pair = stage.BracketPairs.Single();
         var matchday = stage.AddMatchday(1, _clock);
         var fixture = stage.AddFixture(matchday.Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);

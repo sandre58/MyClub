@@ -248,7 +248,7 @@ public sealed class HeterogeneousGroupCapacityTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
             stage.DrawsOf(),
@@ -276,7 +276,7 @@ public sealed class HeterogeneousGroupCapacityTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
             stage.DrawsOf(),
@@ -329,7 +329,7 @@ public sealed class HeterogeneousGroupCapacityTests
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups([4, 4]), _clock);
-        destination.ReplaceAffectationAuthoring(ids, _clock);
+        destination.ReplaceManualEntries(ids, _clock);
         destination.AssignEntryToGroup(destination.Groups[0].Id, ids[0]);
         destination.AssignEntryToGroup(destination.Groups[0].Id, ids[1]);
         source.ReplaceQualificationRules(
@@ -391,7 +391,7 @@ public sealed class HeterogeneousGroupCapacityTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage, ids);
     }
 }

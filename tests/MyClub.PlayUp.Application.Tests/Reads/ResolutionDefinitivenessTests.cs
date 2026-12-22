@@ -598,8 +598,8 @@ public sealed class ResolutionDefinitivenessTests
         source.AddSlot("B");
         source.ReplaceBracketPairs([new BracketPair("P1", "A", "B")]);
         competition.AddStage(source.Id, Clock);
-        source.AddResolvedPopulationEntry(home, Clock, ResolutionProvenance.NonVerifiee());
-        source.AddResolvedPopulationEntry(away, Clock, ResolutionProvenance.NonVerifiee());
+        source.AddResolvedPopulationEntry(home, Clock, ResolutionProvenance.Unverified());
+        source.AddResolvedPopulationEntry(away, Clock, ResolutionProvenance.Unverified());
         source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]), Clock);
         source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]), Clock);
         var fixture = source.AddFixture(source.Rounds[0].Id, Clock, "A", "B", "P1");

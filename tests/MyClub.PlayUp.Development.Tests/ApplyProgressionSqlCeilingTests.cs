@@ -74,10 +74,10 @@ public sealed class ApplyProgressionSqlCeilingTests(LockMeasurePostgresFixture f
             .GetByIdForUpdateAsync(competitionId))!;
         var clock = scope.ServiceProvider.GetRequiredService<IClock>();
         var entryIds = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entryIds, clock);
+        stage.ReplaceManualEntries(entryIds, clock);
         for (var index = 0; index < 8; index++)
         {
-            stage.ApplyResolvedEntry($"S{index + 1}", entryIds[index], clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{index + 1}", entryIds[index], clock, ResolutionProvenance.Unverified());
         }
 
         await unitOfWork.SaveChangesAsync();

@@ -391,7 +391,7 @@ public static class StageErrorCodes
     /// <summary>A matchday number is invalid.</summary>
     public const string MatchdayInvalid = "Stage.MatchdayInvalid";
 
-    /// <summary>A poule stage needs at least one matchday before preparation.</summary>
+    /// <summary>A group stage needs at least one matchday before preparation.</summary>
     public const string MatchdayRequired = "Stage.MatchdayRequired";
 
     /// <summary>A direct slot assignment is out of sync with the slot entry.</summary>

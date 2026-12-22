@@ -183,10 +183,10 @@ public static class ResolutionFreshnessDetector
     {
         switch (occupant.Kind)
         {
-            case ResolutionProvenanceKind.Directe:
+            case ResolutionProvenanceKind.Direct:
                 MarkCurrent(occupant);
                 return;
-            case ResolutionProvenanceKind.NonVerifiee:
+            case ResolutionProvenanceKind.Unverified:
                 occupant.State = StructureResolutionFreshness.NonVerifiee;
                 occupant.Cause = null;
                 occupant.ClearGuidance();
@@ -197,7 +197,7 @@ public static class ResolutionFreshnessDetector
             case ResolutionProvenanceKind.Progression:
                 AssessProgression(occupant, stagesById, outcomes);
                 return;
-            case ResolutionProvenanceKind.Tirage:
+            case ResolutionProvenanceKind.Draw:
                 AssessDraw(occupant, stagesById, drawsByStage);
                 return;
             default:
@@ -507,7 +507,7 @@ public static class ResolutionFreshnessDetector
             foreach (var occupant in occupants)
             {
                 if (occupant.State != StructureResolutionFreshness.AJour
-                    || occupant.Kind is ResolutionProvenanceKind.Directe or ResolutionProvenanceKind.NonVerifiee
+                    || occupant.Kind is ResolutionProvenanceKind.Direct or ResolutionProvenanceKind.Unverified
                     || occupant.DependsOnStageId is not { } sourceStageId
                     || occupant.DependsOnEntryIds.Count == 0)
                 {
@@ -748,7 +748,7 @@ public static class ResolutionFreshnessDetector
     {
         occupant.DependsOnStageId = sourceStageId;
         occupant.ParsedSourceStageId = sourceStageId;
-        if (occupant.Kind != ResolutionProvenanceKind.Tirage)
+        if (occupant.Kind != ResolutionProvenanceKind.Draw)
         {
             occupant.UpstreamStageId = sourceStageId;
         }

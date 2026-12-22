@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { StructureResolutionOccupant } from '../../../types';
 import {
   buildStructureResolutionOccupantIndex,
-  hasStaleTirageResolutionOccupant,
+  hasStaleDrawResolutionOccupant,
   lookupGroupResolutionOccupant,
   lookupListedResolutionOccupant,
   lookupPopulationResolutionOccupant,
@@ -73,7 +73,7 @@ describe('structureResolutionOccupants', () => {
       resolutionOccupantNeedsBadge({
         ...slotOccupant,
         state: 'NonVerifiee',
-        provenanceKind: 'NonVerifiee',
+        provenanceKind: 'Unverified',
       }),
     ).toBe(false);
     expect(
@@ -171,7 +171,7 @@ describe('structureResolutionOccupants', () => {
     expect(result.occupant?.target).toBe('Group');
   });
 
-  it('lookupListedResolutionOccupant keeps Population for Tirage placement', () => {
+  it('lookupListedResolutionOccupant keeps Population for Draw placement', () => {
     const sourcePathId = 'path-qual';
     const index = buildStructureResolutionOccupantIndex([
       {
@@ -187,7 +187,7 @@ describe('structureResolutionOccupants', () => {
         ...slotOccupant,
         target: 'Slot',
         entryId: 'e1',
-        provenanceKind: 'Tirage',
+        provenanceKind: 'Draw',
         sourcePathId: 'draw-path',
         slotKey: 'A',
         state: 'AJour',
@@ -259,13 +259,13 @@ describe('structureResolutionOccupants', () => {
 
   it('detects stale tirage occupants', () => {
     expect(
-      hasStaleTirageResolutionOccupant([
-        { ...slotOccupant, provenanceKind: 'Tirage', state: 'Perime' },
+      hasStaleDrawResolutionOccupant([
+        { ...slotOccupant, provenanceKind: 'Draw', state: 'Perime' },
       ]),
     ).toBe(true);
     expect(
-      hasStaleTirageResolutionOccupant([
-        { ...slotOccupant, provenanceKind: 'Tirage', state: 'AJour' },
+      hasStaleDrawResolutionOccupant([
+        { ...slotOccupant, provenanceKind: 'Draw', state: 'AJour' },
       ]),
     ).toBe(false);
   });

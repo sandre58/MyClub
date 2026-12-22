@@ -397,7 +397,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         ReleaseDefinitiveResolutions.Execute(
             competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         var libre = AddEntry.Execute(competition, "Libre", _clock).Id;
-        terminal.AddResolvedPopulationEntry(libre, _clock, ResolutionProvenance.NonVerifiee());
+        terminal.AddResolvedPopulationEntry(libre, _clock, ResolutionProvenance.Unverified());
 
         terminal.AssignEntryToSlot("Champ", libre, CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
 

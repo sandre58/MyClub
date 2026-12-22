@@ -203,7 +203,7 @@ export async function ensureSwissTourOneHostFixture(
 
   const entryIds = view.participants.entries.map((row) => row.entryId);
   const affect = await request.put(
-    `${playUpApiBase()}/stages/${stageId}/affectation`,
+    `${playUpApiBase()}/stages/${stageId}/manual-entries`,
     { data: { entryIds } },
   );
   if (!affect.ok()) {
@@ -309,7 +309,7 @@ export async function ensureSwissFiveTeamHostFixture(
   }
 
   const entryIds = view.participants.entries.map((row) => row.entryId);
-  await sendOk(request, 'PUT', `/stages/${stageId}/affectation`, {
+  await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
     entryIds,
   });
   await sendOk(request, 'PUT', `/stages/${stageId}/draw-rules`, {
@@ -949,7 +949,7 @@ export async function createIsolatedReleaseCompetition(
     bracketSize: 2,
   });
 
-  await sendOk(request, 'PUT', `/stages/${sourceId}/affectation`, {
+  await sendOk(request, 'PUT', `/stages/${sourceId}/manual-entries`, {
     entryIds: [nord, est],
   });
   await sendOk(request, 'PUT', `/stages/${sourceId}/qualification-rules`, {
@@ -1035,7 +1035,7 @@ export async function createDefinitiveSelectionCompetition(
     bracketSize: 4,
   });
 
-  await sendOk(request, 'PUT', `/stages/${sourceId}/affectation`, {
+  await sendOk(request, 'PUT', `/stages/${sourceId}/manual-entries`, {
     entryIds: [nord, est, sud, ouest],
   });
   await sendOk(request, 'PUT', `/stages/${sourceId}/qualification-rules`, {
@@ -1403,7 +1403,7 @@ export async function createCupTwoLegJourneyShell(
       },
     ],
   });
-  await sendOk(request, 'PUT', `/stages/${semiStageId}/affectation`, {
+  await sendOk(request, 'PUT', `/stages/${semiStageId}/manual-entries`, {
     entryIds,
   });
 
@@ -1696,7 +1696,7 @@ export async function fillCupTreeEntryRoundSlots(
 ): Promise<void> {
   const slotCount = confrontationCount * 2;
   const entries = await seedCupTreeTeams(request, competitionId, slotCount);
-  await sendOk(request, 'PUT', `/stages/${stageId}/affectation`, {
+  await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
     entryIds: entries,
   });
   for (let index = 0; index < slotCount; index++) {
@@ -2074,7 +2074,7 @@ export async function createSwissCaseFeedCompetition(
       swissTeamCount: 3,
     },
   );
-  await sendOk(request, 'PUT', `/stages/${sourceId}/affectation`, {
+  await sendOk(request, 'PUT', `/stages/${sourceId}/manual-entries`, {
     entryIds: [alphaId, betaId],
   });
   return { competitionId, sourceId, swissId, cupId, alphaId, alphaName };
@@ -2208,7 +2208,7 @@ export async function ensureHeterogeneousGroupsHostFixture(
   }
 
   const entryIds = view.participants.entries.map((row) => row.entryId);
-  await sendOk(request, 'PUT', `/stages/${stageId}/affectation`, { entryIds });
+  await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, { entryIds });
 
   structure = await request.get(
     `${playUpApiBase()}/competitions/${competitionId}/structure`,

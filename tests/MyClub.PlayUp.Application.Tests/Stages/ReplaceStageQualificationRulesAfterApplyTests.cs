@@ -187,7 +187,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var matches = RoundRobin(stage, ids);
         var standing = CalculateStanding.Execute(ids, matches, stage.Regulation.StandingRules!, []);
         stage.ReplaceQualificationRules(

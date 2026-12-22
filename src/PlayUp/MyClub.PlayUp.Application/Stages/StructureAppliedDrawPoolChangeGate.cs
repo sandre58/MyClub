@@ -20,7 +20,7 @@ internal static class StructureAppliedDrawPoolChangeGate
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(proposedEntryIds);
 
-        var current = stage.AffectationAuthoring.Select(entry => entry.EntryId).ToHashSet();
+        var current = stage.ManualEntries.Select(entry => entry.EntryId).ToHashSet();
         var proposed = proposedEntryIds.ToHashSet();
         if (current.SetEquals(proposed))
         {
@@ -30,7 +30,7 @@ internal static class StructureAppliedDrawPoolChangeGate
         if (draws.Draws.Any(draw => draw.Status != DrawStatus.Cancelled && DrawAppliedState.IsApplied(draw, stage)))
         {
             throw new ApplicationFailureException(
-                "Affectation pool cannot change while an applied draw is on this stage.",
+                "Manual entry pool cannot change while an applied draw is on this stage.",
                 ApplicationErrorCodes.AppliedDrawPoolChangeBlocked);
         }
     }

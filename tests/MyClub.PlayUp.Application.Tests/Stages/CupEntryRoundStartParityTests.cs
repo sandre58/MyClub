@@ -227,12 +227,12 @@ public sealed class CupEntryRoundStartParityTests
         IClock clock)
     {
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, clock);
+        stage.ReplaceManualEntries(entries, clock);
         var entryIndex = 0;
         foreach (var pair in CupEntryRoundStartRules.ResolveEntryRoundPairs(stage))
         {
-            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], clock, ResolutionProvenance.NonVerifiee());
-            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(pair.SlotAKey, entries[entryIndex++], clock, ResolutionProvenance.Unverified());
+            stage.ApplyResolvedEntry(pair.SlotBKey, entries[entryIndex++], clock, ResolutionProvenance.Unverified());
         }
     }
 

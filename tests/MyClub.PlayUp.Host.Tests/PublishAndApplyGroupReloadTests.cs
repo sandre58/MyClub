@@ -95,7 +95,7 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
@@ -113,7 +113,7 @@ public sealed class PublishAndApplyGroupReloadTests(HostPostgresFixture fixture)
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
 
         var outsider = AddEntry.Execute(competition, "Outsider", _clock).Id;
-        stage.ReplaceAffectationAuthoring([.. ids, outsider], _clock);
+        stage.ReplaceManualEntries([.. ids, outsider], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, outsider);
 
         competitions.Add(competition);

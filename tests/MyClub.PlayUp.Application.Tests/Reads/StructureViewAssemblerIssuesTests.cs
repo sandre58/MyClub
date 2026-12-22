@@ -118,7 +118,7 @@ public sealed class StructureViewAssemblerIssuesTests
         target.AddSlot("SF1-B");
 
         var directEntry = EntryId.New();
-        target.ReplaceAffectationAuthoring([directEntry], _clock);
+        target.ReplaceManualEntries([directEntry], _clock);
         target.AssignEntryToSlot("SF1-A", directEntry, CompetitionInboundFeeds.For(target, [target]), _clock);
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -165,7 +165,7 @@ public sealed class StructureViewAssemblerIssuesTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         var a = competition.Entries[0].Id;
         var b = competition.Entries[1].Id;
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(

@@ -22,8 +22,8 @@ public sealed class MaterializedOpponentCoherenceTests
     {
         var (stage, entryA, entryB, _) = CreateMaterializedCupPair(false);
 
-        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entryB, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entryB, _clock, ResolutionProvenance.Unverified());
 
         stage.FindSlot("S1")!.EntryId.Should().Be(entryA);
         stage.FindSlot("S2")!.EntryId.Should().Be(entryB);
@@ -35,7 +35,7 @@ public sealed class MaterializedOpponentCoherenceTests
         var (stage, entryA, entryB, snapshots) = CreateMaterializedCupPair(true);
         var other = EntryId.New();
 
-        var act = () => stage.ApplyResolvedEntry("S1", other, _clock, ResolutionProvenance.NonVerifiee(), snapshots);
+        var act = () => stage.ApplyResolvedEntry("S1", other, _clock, ResolutionProvenance.Unverified(), snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
@@ -50,7 +50,7 @@ public sealed class MaterializedOpponentCoherenceTests
         stage.AddSlot("S3");
         stage.AddSlot("S4");
 
-        var act = () => stage.ApplyResolvedEntry("S3", entryA, _clock, ResolutionProvenance.NonVerifiee(), snapshots);
+        var act = () => stage.ApplyResolvedEntry("S3", entryA, _clock, ResolutionProvenance.Unverified(), snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
@@ -63,7 +63,7 @@ public sealed class MaterializedOpponentCoherenceTests
     {
         var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(true);
 
-        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.NonVerifiee(), snapshots);
+        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.Unverified(), snapshots);
 
         stage.FindSlot("S1")!.EntryId.Should().Be(entryA);
     }
@@ -155,8 +155,8 @@ public sealed class MaterializedOpponentCoherenceTests
 
         var entryA = EntryId.New();
         var entryB = EntryId.New();
-        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entryB, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryA, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entryB, _clock, ResolutionProvenance.Unverified());
 
         if (!attachMatches)
         {

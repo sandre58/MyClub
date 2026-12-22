@@ -339,9 +339,9 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.Unverified());
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -512,10 +512,10 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var competition = situation.Competition;
         var stage = situation.RequirePrimaryStage();
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         var firstPair = stage.BracketPairs[0];
-        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.Unverified());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -548,13 +548,13 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var competition = situation.Competition;
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(e => e.Id).ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         var entryPairs = stage.CupShape is not null
             ? CupTreeRoundPairs.EntryRoundPairs(stage)
             : stage.BracketPairs;
         var firstPair = entryPairs[0];
-        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(firstPair.SlotAKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(firstPair.SlotBKey, entries[1], _clock, ResolutionProvenance.Unverified());
         situation.PreparePrimaryStage();
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
@@ -602,7 +602,7 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entryA = competition.AddEntry(TeamId.New(), "Team A", _clock);
         var entryB = competition.AddEntry(TeamId.New(), "Team B", _clock);
         var entryC = competition.AddEntry(TeamId.New(), "Team C", _clock);
-        ReplaceStageAffectationAuthoring.Execute(
+        ReplaceStageManualEntries.Execute(
             stage,
             stage.DrawsOf(),
             competition,
@@ -611,8 +611,8 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
             [stage]);
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
-        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.Unverified());
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, legIndex: 1, _clock);
@@ -637,10 +637,10 @@ public sealed class CupEntryRoundManualSlotMatchSyncTests
         var entries = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
+        ReplaceStageManualEntries.Execute(stage, stage.DrawsOf(), competition, entries, _clock, [stage]);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-A", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", entries[1], _clock, ResolutionProvenance.Unverified());
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialized = MaterializeCupFromOccupiedSlots.Execute(

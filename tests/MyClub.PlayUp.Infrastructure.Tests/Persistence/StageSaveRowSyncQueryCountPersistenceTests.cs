@@ -72,7 +72,7 @@ public sealed class StageSaveRowSyncQueryCountPersistenceTests(PostgresFixture f
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         for (var index = 0; index < entries.Length; index++)
         {
-            stage.ApplyResolvedEntry(stage.Slots[index].SlotKey, entries[index], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(stage.Slots[index].SlotKey, entries[index], _clock, ResolutionProvenance.Unverified());
         }
 
         await unitOfWork.SaveChangesAsync();

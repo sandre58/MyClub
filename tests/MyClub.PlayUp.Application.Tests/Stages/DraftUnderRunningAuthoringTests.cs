@@ -50,7 +50,7 @@ public sealed class DraftUnderRunningAuthoringTests
         var index = 0;
         foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slot.SlotKey, entries[index++], clock, ResolutionProvenance.Unverified());
         }
     }
 
@@ -83,7 +83,7 @@ public sealed class DraftUnderRunningAuthoringTests
             StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceProgressionRules,
             StructureViewAssembler.ActionReplacePlacementAwardRules,
-            StructureViewAssembler.ActionReplaceAffectationAuthoring,
+            StructureViewAssembler.ActionReplaceManualEntries,
             StructureViewAssembler.ActionAssignEntryToSlot,
             StructureViewAssembler.ActionClearSlotAssignment);
 
@@ -132,7 +132,7 @@ public sealed class DraftUnderRunningAuthoringTests
 
         hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceQualificationRules,
-            StructureViewAssembler.ActionReplaceAffectationAuthoring);
+            StructureViewAssembler.ActionReplaceManualEntries);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionAddMatchday);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionRebuildStructure);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);
@@ -221,7 +221,7 @@ public sealed class DraftUnderRunningAuthoringTests
             StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceProgressionRules,
             StructureViewAssembler.ActionReplacePlacementAwardRules,
-            StructureViewAssembler.ActionReplaceAffectationAuthoring,
+            StructureViewAssembler.ActionReplaceManualEntries,
             StructureViewAssembler.ActionAssignEntryToSlot,
             StructureViewAssembler.ActionClearSlotAssignment);
 
@@ -251,7 +251,7 @@ public sealed class DraftUnderRunningAuthoringTests
         hub.Actions.Should().NotIntersectWith(DraftExtrasOutsideReadyOps);
         hub.Actions.Should().BeEquivalentTo(StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceQualificationRules,
-            StructureViewAssembler.ActionReplaceAffectationAuthoring);
+            StructureViewAssembler.ActionReplaceManualEntries);
 
         AssertDraftExtrasDenied(competition, finale, [groups, finale]);
         finale.Status.Should().Be(StageStatus.Draft);

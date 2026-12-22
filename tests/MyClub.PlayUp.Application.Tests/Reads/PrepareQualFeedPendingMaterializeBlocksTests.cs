@@ -38,7 +38,7 @@ public sealed class PrepareQualFeedPendingMaterializeBlocksTests
         competition.AddStage(champ.Id, _clock);
         var e1 = competition.AddEntry(TeamId.New(), "E1", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "E2", _clock).Id;
-        champ.ReplaceAffectationAuthoring([e1, e2], _clock);
+        champ.ReplaceManualEntries([e1, e2], _clock);
 
         ReplaceStageQualificationRules.Execute(
             source,

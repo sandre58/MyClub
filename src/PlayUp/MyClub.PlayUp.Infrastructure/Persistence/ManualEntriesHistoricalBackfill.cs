@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="AffectationAuthoringHistoricalBackfill.cs" company="Stéphane ANDRE">
+// <copyright file="ManualEntriesHistoricalBackfill.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
@@ -7,15 +7,15 @@
 namespace MyClub.PlayUp.Infrastructure.Persistence;
 
 /// <summary>
-/// One-shot historical heuristic for AffectationAuthoring backfill (not a durable Domain rule).
+/// One-shot historical heuristic for ManualEntries backfill (not a durable Domain rule).
 /// </summary>
-public static class AffectationAuthoringHistoricalBackfill
+public static class ManualEntriesHistoricalBackfill
 {
     /// <summary>
     /// Returns whether a stage should receive Composition → Affectation copy during historical migration.
     /// True when no other stage lists <paramref name="stageId" /> as a Qual/Prog <c>DestinationStageId</c>.
     /// </summary>
-    public static bool ShouldCopyCompositionToAffectation(
+    public static bool ShouldCopyCompositionToManualEntries(
         Guid stageId,
         IReadOnlyList<(Guid StageId, string RegulationJson)> otherStages)
     {

@@ -89,7 +89,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
         var scorer = competition.AddDeclaredMember(home.Id, "Scorer", DeclaredMemberRole.Player, _clock).Id;
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.ReplaceManualEntries([home.Id, away.Id], _clock);
         stage.AddMatchday(1, _clock);
         stage.Prepare(_clock);
         stage.Start(_clock, []);
@@ -120,7 +120,7 @@ public sealed class CompetitionLockTimeoutEndpointTests(HostPostgresFixture fixt
             _clock,
             [],
             new Dictionary<StageId, StageDraws>()).Stage;
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
 
         using var scope = factory.Services.CreateScope();
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();

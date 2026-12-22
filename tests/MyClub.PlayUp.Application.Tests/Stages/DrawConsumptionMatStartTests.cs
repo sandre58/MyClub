@@ -30,7 +30,7 @@ public sealed class DrawConsumptionMatStartTests
     {
         var (competition, stage, drawId, ids) = CreateGroupsWithPublishedDraw();
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
-        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceManualEntries([ids[0], ids[1], ids[2]], _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         var act = () => MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]);
@@ -47,7 +47,7 @@ public sealed class DrawConsumptionMatStartTests
         var summaries = StageStartReadinessGuard.ToSummaryRows(
             MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]).CreatedMatches);
 
-        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceManualEntries([ids[0], ids[1], ids[2]], _clock);
 
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), competition, summaries, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
@@ -60,7 +60,7 @@ public sealed class DrawConsumptionMatStartTests
     {
         var (competition, stage, drawId, ids) = CreateGroupsWithPublishedDraw();
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
-        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceManualEntries([ids[0], ids[1], ids[2]], _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
@@ -82,7 +82,7 @@ public sealed class DrawConsumptionMatStartTests
         var ids = Enumerable.Range(0, 2)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, DrawInputs.ForSlot(ids), [stage]);
         stage.RecordDrawResolution(
@@ -95,10 +95,10 @@ public sealed class DrawConsumptionMatStartTests
             _clock);
         PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.SeedEntryRoundBracketPairs();
-        stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
-        stage.ReplaceAffectationAuthoring([ids[0]], _clock);
+        stage.ReplaceManualEntries([ids[0]], _clock);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
@@ -113,7 +113,7 @@ public sealed class DrawConsumptionMatStartTests
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var summaries = StageStartReadinessGuard.ToSummaryRows(
             MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]).CreatedMatches);
-        stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
+        stage.ReplaceManualEntries([ids[0], ids[1], ids[2]], _clock);
 
         var view = StructureViewAssembler.Assemble(
             competition,
@@ -146,7 +146,7 @@ public sealed class DrawConsumptionMatStartTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(

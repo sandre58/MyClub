@@ -32,7 +32,7 @@ public sealed class GroupReplaceBatchTests
         stage.WriteGroupResolutionProvenance(
             group.Id,
             ids[1],
-            new ResolutionProvenance(ResolutionProvenanceKind.Tirage, "draw", "fp"));
+            new ResolutionProvenance(ResolutionProvenanceKind.Draw, "draw", "fp"));
 
         stage.ReplaceManualEntryInGroup(group.Id, ids[1], ids[3]);
 
@@ -52,7 +52,7 @@ public sealed class GroupReplaceBatchTests
         stage.WriteGroupResolutionProvenance(
             group.Id,
             ids[0],
-            new ResolutionProvenance(ResolutionProvenanceKind.Tirage, "draw", "fp"));
+            new ResolutionProvenance(ResolutionProvenanceKind.Draw, "draw", "fp"));
 
         stage.ReplaceManualEntryInGroup(group.Id, ids[0], ids[0]);
 
@@ -102,7 +102,7 @@ public sealed class GroupReplaceBatchTests
     private EntryId[] Composition(Stage stage, int count)
     {
         var ids = Enumerable.Range(0, count).Select(_ => EntryId.New()).ToArray();
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return ids;
     }
 }

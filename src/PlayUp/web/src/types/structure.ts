@@ -297,14 +297,14 @@ export interface StructureStageHubSummary {
   compositionIneligibleCount?: number;
   /** Composition band — resolved seat count (hub SoT). */
   compositionBandResolvedCount?: number;
-  /** Affectation authoring set size (Population tile). */
-  affectationEntryCount?: number;
-  /** Affectation authoring entry identities. */
-  affectationEntryIds?: string[] | null;
-  /** Display names for Affectation authoring. */
-  affectationPreviewNames?: string[] | null;
-  /** Affectation authoring entries that are no longer Active. */
-  affectationIneligibleCount?: number;
+  /** Manual entries set size (Population tile). */
+  manualEntryCount?: number;
+  /** Manual entry identities. */
+  manualEntryIds?: string[] | null;
+  /** Display names for manual entries. */
+  manualEntryPreviewNames?: string[] | null;
+  /** Manual entries that are no longer Active. */
+  manualEntryIneligibleCount?: number;
   /** True when the phase has no inbound Qualif/Prog feeds. */
   isRootComposition?: boolean;
   /** Stage regulation TieFormat (AddRound copy source); null/omitted when unset. */
@@ -359,7 +359,7 @@ export interface StructureResolutionOccupant {
   target: 'Slot' | 'Group' | 'Population';
   entryId: string;
   provenanceKind:
-    'Qualification' | 'Progression' | 'Directe' | 'Tirage' | 'NonVerifiee';
+    'Qualification' | 'Progression' | 'Direct' | 'Draw' | 'Unverified';
   sourcePathId: string;
   state: 'AJour' | 'Perime' | 'Indetermine' | 'NonVerifiee';
   slotKey?: string | null;

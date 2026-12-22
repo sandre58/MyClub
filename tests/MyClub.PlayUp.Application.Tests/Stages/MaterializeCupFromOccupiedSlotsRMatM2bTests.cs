@@ -42,8 +42,8 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
         competition.AddStage(s.Id, _clock);
         var home = EntryId.New();
         var away = EntryId.New();
-        s.ApplyResolvedEntry("SF1-A", home, _clock, ResolutionProvenance.NonVerifiee());
-        s.ApplyResolvedEntry("SF1-B", away, _clock, ResolutionProvenance.NonVerifiee());
+        s.ApplyResolvedEntry("SF1-A", home, _clock, ResolutionProvenance.Unverified());
+        s.ApplyResolvedEntry("SF1-B", away, _clock, ResolutionProvenance.Unverified());
         EnsureCupReady(s);
 
         var t = Stage.Create(

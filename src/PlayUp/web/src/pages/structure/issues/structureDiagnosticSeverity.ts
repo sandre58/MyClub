@@ -14,7 +14,7 @@ export type StructureDiagnosticSeverityContext = {
   stageStatus?: StageStatus | null;
   isEntryBaselineStage?: boolean;
   hasInboundQualProgFeed?: boolean;
-  affectationEntryCount?: number;
+  manualEntryCount?: number;
   compositionEntryCount?: number;
   compositionCapacity?: number | null;
 };
@@ -30,7 +30,7 @@ function toPresentationContext(
     stageStatus: context.stageStatus,
     isEntryBaselineStage: context.isEntryBaselineStage,
     hasInboundQualProgFeed: context.hasInboundQualProgFeed,
-    affectationEntryCount: context.affectationEntryCount,
+    manualEntryCount: context.manualEntryCount,
   };
 }
 

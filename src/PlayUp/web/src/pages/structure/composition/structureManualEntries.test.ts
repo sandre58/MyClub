@@ -29,7 +29,7 @@ function stage(
     progressionPathCount: 0,
     hasTieFormat: false,
     compositionEntryCount: 0,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     compositionCapacity: 2,
     ...partial,
   };
@@ -39,7 +39,7 @@ function view(stages: StructureStageHubSummary[]): StructureView {
   return { stages } as StructureView;
 }
 
-describe('S1 AffectationAuthoring vs CompositionEntries', () => {
+describe('S1 ManualEntries vs CompositionEntries', () => {
   it('ignores runtime CompositionEntries for Qual expected population', () => {
     const source = stage({
       stageId: 'r32',
@@ -60,7 +60,7 @@ describe('S1 AffectationAuthoring vs CompositionEntries', () => {
       name: '16es',
       compositionCapacity: 16,
       compositionEntryCount: 16,
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
     });
     const data = view([source, destination]);
 
@@ -81,7 +81,7 @@ describe('S1 AffectationAuthoring vs CompositionEntries', () => {
       name: '16es',
       compositionCapacity: 12,
       compositionEntryCount: 12,
-      affectationEntryCount: 4,
+      manualEntryCount: 4,
     });
     const data = view([source, destination]);
 

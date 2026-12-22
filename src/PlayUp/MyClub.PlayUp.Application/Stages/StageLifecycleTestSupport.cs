@@ -82,7 +82,7 @@ public static class StageLifecycleTestSupport
                 continue;
             }
 
-            stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entryId, clock, ResolutionProvenance.Unverified());
         }
     }
 }

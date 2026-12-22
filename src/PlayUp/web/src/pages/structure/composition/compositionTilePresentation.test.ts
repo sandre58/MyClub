@@ -16,13 +16,13 @@ describe('compositionTilePresentation', () => {
     expect(
       resolveCompositionTileMode({
         status: 'Draft',
-        actions: ['ReplaceAffectationAuthoring'],
+        actions: ['ReplaceManualEntries'],
       }),
     ).toBe('prep');
     expect(
       resolveCompositionTileMode({
         status: 'Ready',
-        actions: ['ReplaceAffectationAuthoring'],
+        actions: ['ReplaceManualEntries'],
       }),
     ).toBe('prep');
   });
@@ -95,9 +95,9 @@ describe('compositionTilePresentation', () => {
           compositionEntryCount: 0,
           compositionPreviewNames: null,
           compositionIneligibleCount: 0,
-          affectationEntryIds: ['x'],
-          affectationPreviewNames: null,
-          affectationIneligibleCount: 0,
+          manualEntryIds: ['x'],
+          manualEntryPreviewNames: null,
+          manualEntryIneligibleCount: 0,
           formatKind: 'Groups',
         },
         [],

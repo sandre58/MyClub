@@ -53,7 +53,7 @@ internal static class HostStageHttpHelpers
 
         foreach (var entry in competition.Entries.Where(entry => entry.Status == EntryStatus.Active))
         {
-            stage.AddResolvedPopulationEntry(entry.Id, clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entry.Id, clock, ResolutionProvenance.Unverified());
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

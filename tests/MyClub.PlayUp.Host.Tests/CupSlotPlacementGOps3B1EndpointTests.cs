@@ -90,7 +90,7 @@ public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fix
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var entryIds = competition.Entries.Select(e => e.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entryIds, _clock);
+        stage.ReplaceManualEntries(entryIds, _clock);
         var draws = new StageDraws(stage.Id);
         ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
 

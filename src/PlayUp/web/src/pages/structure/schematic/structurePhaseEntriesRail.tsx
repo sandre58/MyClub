@@ -31,7 +31,7 @@ import { CompositionQualifierRuleRow } from '../composition/CompositionQualifier
 import { resolvePlacesN } from '../composition/structurePlaces';
 import { structureDiagnosticPresentation } from '../issues/structureDiagnosticPresentationPolicy';
 import { OccupancyMeter } from '../composition/OccupancyMeter';
-import { listComposedAffectationEntries } from '../composition/composedAffectationEntries';
+import { listComposedManualEntries } from '../composition/composedManualEntries';
 import { occupancyMeterState } from '../composition/occupancyMeterMath';
 import {
   isDraftLikeStageStatus,
@@ -92,7 +92,7 @@ export function CompositionMeter({
       ? structureDiagnosticPresentation('PopulationShortfall', {
           formatKind: stage?.formatKind,
           stageStatus: stage?.status,
-          affectationEntryCount: stage?.affectationEntryCount ?? 0,
+          manualEntryCount: stage?.manualEntryCount ?? 0,
         }).tone
       : gap > 0
         ? structureDiagnosticPresentation('OverCapacityEdge', {
@@ -231,23 +231,23 @@ export function RootEntriesRail({
     return map;
   }, [inboundComposition]);
   const placeProjections = entryPlaceProjections ?? emptyPlaceProjections;
-  const fromAffectation = stage.affectationEntryCount ?? 0;
+  const fromManualEntries = stage.manualEntryCount ?? 0;
   const fromFeeds = sourcesConfiguredVolume;
   const n = resolvePlacesN(stage);
   const runtimeMode = compositionTileMode !== 'prep';
   const ineligible = runtimeMode
     ? (stage.compositionIneligibleCount ?? 0)
-    : (stage.affectationIneligibleCount ?? 0);
+    : (stage.manualEntryIneligibleCount ?? 0);
   const previewNames = runtimeMode
     ? (stage.compositionPreviewNames ?? [])
-    : (stage.affectationPreviewNames ?? []);
+    : (stage.manualEntryPreviewNames ?? []);
   // Population gauge always covers authoring alimentations (never runtime membership).
-  const meterEntries = fromAffectation + fromFeeds;
+  const meterEntries = fromManualEntries + fromFeeds;
   const composed = useMemo(
     () =>
       runtimeMode
         ? listEngagedCompositionEntries(stage, entries)
-        : listComposedAffectationEntries(stage, entries),
+        : listComposedManualEntries(stage, entries),
     [stage, entries, runtimeMode],
   );
   const engagedPoolUndetermined =
@@ -279,16 +279,16 @@ export function RootEntriesRail({
   // Hide empty Affectation when not editable (e.g. Coupe 16es: feeds only, no authoring).
   const showAffectationSection = hasTeams || Boolean(canCompose);
 
-  const affectationActionLabel = hasTeams
+  const manualEntriesActionLabel = hasTeams
     ? t('entries.editComposition')
     : t('entries.addAffectation');
-  const affectationEdit =
+  const manualEntriesEdit =
     canCompose && onEditCompose ? (
-      <Tooltip content={affectationActionLabel}>
+      <Tooltip content={manualEntriesActionLabel}>
         <button
           type="button"
           className={compactIcon}
-          aria-label={affectationActionLabel}
+          aria-label={manualEntriesActionLabel}
           onClick={onEditCompose}
         >
           {hasTeams ? <PencilIcon size="sm" /> : <PlusIcon size="sm" />}
@@ -510,16 +510,16 @@ export function RootEntriesRail({
         {showAffectationSection ? (
           <section
             className="structure-entries__section"
-            aria-labelledby="population-affectation-title"
+            aria-labelledby="population-manual-entries-title"
           >
             <header className="structure-entries__section-head">
               <h4
-                id="population-affectation-title"
+                id="population-manual-entries-title"
                 className="structure-entries__section-title"
               >
                 {t('population.sectionAffectation')}
               </h4>
-              {affectationEdit}
+              {manualEntriesEdit}
             </header>
             {composed.length > 0 ? (
               <ul className={teamListClass}>

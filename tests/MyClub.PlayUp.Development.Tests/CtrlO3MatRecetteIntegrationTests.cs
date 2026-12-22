@@ -90,7 +90,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         competition.Status.Should().Be(CompetitionStatus.Ready);
         hub.Status.Should().Be(StageStatus.Ready);
         hub.FormatKind.Should().Be(StructureFormatKind.Cup);
-        hub.AffectationEntryCount.Should().Be(8);
+        hub.ManualEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
         hub.Materialize.Should().NotBeNull();
         hub.Materialize!.CommandEnabled.Should().BeTrue(
@@ -102,7 +102,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     {
         var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S6");
         hub.Status.Should().Be(StageStatus.Ready);
-        hub.AffectationEntryCount.Should().Be(8);
+        hub.ManualEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
     }
 
@@ -111,7 +111,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
     {
         var hub = await LoadPrimaryStageHubAsync("CTRL-O3-MAT S7");
         hub.Status.Should().Be(StageStatus.Ready);
-        hub.AffectationEntryCount.Should().Be(5);
+        hub.ManualEntryCount.Should().Be(5);
         hub.CompositionCapacity.Should().Be(8);
         hub.StructureIssues.Should().Contain("PopulationShortfall");
     }
@@ -124,7 +124,7 @@ public sealed class CtrlO3MatRecetteIntegrationTests(DevelopmentPostgresFixture 
         competition.Status.Should().Be(CompetitionStatus.Running);
         hub.Status.Should().Be(StageStatus.Suspended);
         hub.FormatKind.Should().Be(StructureFormatKind.Cup);
-        hub.AffectationEntryCount.Should().Be(8);
+        hub.ManualEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
         hub.Materialize.Should().NotBeNull();
         hub.Materialize!.CommandEnabled.Should().BeFalse();

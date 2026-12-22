@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import runningRootU1Satisfied from '../__fixtures__/populationRecette/running-root-u1-satisfied.json';
 import runningRootU1Deficit from '../__fixtures__/populationRecette/running-root-u1-deficit-full-composition.json';
-import readyRootSevenSeats from '../__fixtures__/populationRecette/ready-root-seven-affectation-seats.json';
+import readyRootSevenSeats from '../__fixtures__/populationRecette/ready-root-seven-manual-entry-seats.json';
 import { structureDiagnosticTitleKey } from '../issues/structureDiagnosticPresentation';
 import { resolveStructureDiagnosticIssueTitleKey } from '../issues/structurePausedDiagnosticCopy';
 import { expectedPopulationOccupancy } from './structurePopulationVolume';
@@ -16,7 +16,7 @@ import { structureReadiness } from '../../../test/structureTestFixtures';
 
 type PopulationRecetteObservation = {
   stageStatus: string;
-  affectationEntryCount: number;
+  manualEntryCount: number;
   compositionEntryCount: number;
   compositionCapacity: number;
   compositionIneligibleCount: number;
@@ -55,7 +55,7 @@ function hubFromObservation(
     progressionPathCount: 0,
     hasTieFormat: false,
     formatKind: 'Championship',
-    affectationEntryCount: obs.affectationEntryCount,
+    manualEntryCount: obs.manualEntryCount,
     compositionEntryCount: obs.compositionEntryCount,
     compositionCapacity: obs.compositionCapacity,
     compositionIneligibleCount: obs.compositionIneligibleCount,

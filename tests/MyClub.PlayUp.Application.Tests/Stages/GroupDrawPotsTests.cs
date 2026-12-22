@@ -150,7 +150,7 @@ public sealed class GroupDrawPotsTests
             TestStageDraws.Empty).Stage;
         if (compositionCount > 0)
         {
-            stage.ReplaceAffectationAuthoring([.. ids.Take(compositionCount)], _clock);
+            stage.ReplaceManualEntries([.. ids.Take(compositionCount)], _clock);
         }
 
         return stage;

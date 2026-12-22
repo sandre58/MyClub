@@ -429,7 +429,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         Stage? source = null;
         if (withPendingFeed)
@@ -822,7 +822,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         await SaveAsync(factory, competition, stage, null);
         var persisted = await ReloadAsync(factory, stage.Id);
         var pots = GroupDrawPots.TryRead(persisted)!;
