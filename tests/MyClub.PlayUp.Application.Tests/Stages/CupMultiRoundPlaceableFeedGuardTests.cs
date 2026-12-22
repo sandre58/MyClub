@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Domain.Standings;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -95,7 +96,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
     {
         var (source, destination) = KnockoutFeedingMultiRoundCup();
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -122,7 +124,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             []).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

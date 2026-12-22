@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -102,7 +103,7 @@ public sealed class DraftUnderRunningAuthoringTests
         replaceDraw.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
-        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, [semi]);
+        ReplaceStageProgressionRules.Execute(semi, (IReadOnlyList<ProgressionPathSpec>?)null, _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [semi]), [semi]);
         semi.Status.Should().Be(StageStatus.Draft);
         semi.Rounds.Should().ContainSingle();
     }

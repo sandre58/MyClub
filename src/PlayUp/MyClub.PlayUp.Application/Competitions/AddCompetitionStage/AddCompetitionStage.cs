@@ -52,6 +52,7 @@ public static class AddCompetitionStage
             clock);
         competition.AddStage(stage.Id, clock);
         StructureSkeleton.Apply(
+            competition,
             stage,
             intent,
             competition.Regulation.EntryRules,

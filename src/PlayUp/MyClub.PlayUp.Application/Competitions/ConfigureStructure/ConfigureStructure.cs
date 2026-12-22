@@ -110,11 +110,12 @@ public static class ConfigureStructure
             }
 
             StageStructureEditGuard.EnsureEditable(stage, competition);
-            rebuildImpact = StructureSkeleton.Clear(stage, clock, competitionStages);
+            rebuildImpact = StructureSkeleton.Clear(competition, stage, clock, competitionStages);
         }
 
         var applyContext = stageCreated ? [stage] : competitionStages;
         StructureSkeleton.Apply(
+            competition,
             stage,
             intent,
             competition.Regulation.EntryRules,

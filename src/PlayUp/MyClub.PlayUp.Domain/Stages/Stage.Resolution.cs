@@ -61,8 +61,7 @@ public sealed partial class Stage
                 StageErrorCodes.SlotReferenced);
         }
 
-        if (IsSlotFedByLocalProgression(key)
-            || IsSlotReferencedByFixture(key)
+        if (IsSlotReferencedByFixture(key)
             || IsSlotReferencedByBracketPair(key)
             || inboundFeeds.IsFedByProgression(key))
         {
@@ -76,31 +75,16 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Removes a slot during a structure rebuild after clearing inbound progression targets.
+    /// Rejects a slot removal that would leave a local fixture, bracket pair, or direct assignment.
     /// </summary>
-    /// <param name="slotKey">The slot key to remove.</param>
-    /// <param name="competitionStages">All competition stages loaded for the rebuild.</param>
-    /// <param name="clock">Clock for domain events.</param>
-    internal void RemoveSlotForStructureRebuild(
-        SlotKey slotKey,
-        IReadOnlyList<Stage> competitionStages,
-        IClock clock)
+    /// <param name="slotKey">The slot key to inspect.</param>
+    internal void EnsureSlotCanBeRemovedAfterInboundClear(SlotKey slotKey)
     {
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        ArgumentNullException.ThrowIfNull(clock);
-        ClearInboundProgressionSlotTargets(slotKey, competitionStages, clock);
-        RemoveSlotAfterInboundTargetsCleared(slotKey, competitionStages);
-    }
-
-    internal void RemoveSlotAfterInboundTargetsCleared(
-        SlotKey slotKey,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        ArgumentNullException.ThrowIfNull(competitionStages);
+        EnsureStructureMutable();
 
         var key = SlotKey.Create(slotKey).Value;
-        var slot = FindSlot(key)
-                   ?? throw StageErrors.SlotNotFound(key);
+        _ = FindSlot(key)
+            ?? throw StageErrors.SlotNotFound(key);
 
         if (_directAssignments.Any(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal)))
         {
@@ -109,18 +93,12 @@ public sealed partial class Stage
                 StageErrorCodes.SlotReferenced);
         }
 
-        if (IsSlotFedByLocalProgression(key)
-            || IsSlotReferencedByFixture(key)
-            || IsSlotReferencedByBracketPair(key)
-            || IsSlotReferencedByInboundProgression(key, competitionStages))
+        if (IsSlotReferencedByFixture(key) || IsSlotReferencedByBracketPair(key))
         {
             throw new DomainException(
                 $"Slot '{key}' is still referenced.",
                 StageErrorCodes.SlotReferenced);
         }
-
-        _slots.Remove(slot);
-        InvalidateLookupCaches();
     }
 
     private void RestorePreservedDirectAssignments(List<DirectAssignment> preservedAssignments)
@@ -532,7 +510,7 @@ public sealed partial class Stage
                 StageErrorCodes.EntryNotInPopulation);
         }
 
-        if (IsSlotFedByLocalProgression(key) || inboundFeeds.IsFedByProgression(key))
+        if (inboundFeeds.IsFedByProgression(key))
         {
             throw new DomainException(
                 $"Slot '{key}' already has a declarative progression feed.",

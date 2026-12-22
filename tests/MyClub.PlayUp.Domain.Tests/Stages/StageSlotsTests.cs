@@ -125,7 +125,8 @@ public sealed class StageSlotsTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -149,7 +150,8 @@ public sealed class StageSlotsTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -174,7 +176,8 @@ public sealed class StageSlotsTests
         downstream.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -202,7 +205,8 @@ public sealed class StageSlotsTests
         downstream.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -230,7 +234,8 @@ public sealed class StageSlotsTests
         downstream.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

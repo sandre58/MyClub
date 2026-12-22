@@ -45,7 +45,8 @@ public sealed class CompetitionStructureTests
         competition.AddStage(qualificationSource.Id, _clock);
         competition.AddStage(downstream.Id, _clock);
 
-        progressionSource.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            progressionSource,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -127,7 +128,8 @@ public sealed class CompetitionStructureTests
         downstream.AddSlot("SF1-A");
         competition.AddStage(source.Id, _clock);
         competition.AddStage(downstream.Id, _clock);
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -146,6 +148,117 @@ public sealed class CompetitionStructureTests
         downstream.ReplaceAffectationAuthoring([entry], _clock);
         var act = () => downstream.AssignEntryToSlot("SF1-A", entry, feeds);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotFeedConflict);
+    }
+
+    [Fact]
+    public void ReplaceProgressionRules_rejects_missing_destination_slot()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var source = CreateSingleRoundCup(competition.Id);
+        var downstream = CreateCup(competition.Id);
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
+
+        var act = () => CompetitionStructure.Create(competition, [source, downstream])
+            .ReplaceProgressionRules(
+                source,
+                new ProgressionRules(
+                [
+                    new ProgressionPath(
+                        "P1",
+                        ProgressionOutcome.Winner,
+                        new PathDestination(downstream.Id, "SF1-A"))
+                ]),
+                _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.SlotNotFound);
+        source.Regulation.ProgressionRules.Should().BeNull();
+    }
+
+    [Fact]
+    public void MaterializeCupTree_refusal_when_peer_is_running_leaves_aggregates_unchanged()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var source = CreateSingleRoundCup(competition.Id);
+        var downstream = CreateCup(competition.Id);
+        downstream.AddSlot("SF1-A");
+        downstream.AddSlot("SF1-B");
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
+        var structure = CompetitionStructure.Create(competition, [source, downstream]);
+        structure.ReplaceProgressionRules(
+            source,
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    new PathDestination(downstream.Id, "SF1-A"))
+            ]),
+            _clock);
+
+        var home = EntryId.New();
+        var away = EntryId.New();
+        source.ReplaceAffectationAuthoring([home, away], _clock);
+        source.AssignEntryToSlot("KO-A", home, structure.GetInboundFeedsFor(source.Id));
+        source.AssignEntryToSlot("KO-B", away, structure.GetInboundFeedsFor(source.Id));
+        source.Prepare(_clock);
+        source.Start(_clock, []);
+
+        var sourceRules = source.Regulation.ProgressionRules;
+        var downstreamSlots = downstream.Slots.Select(slot => slot.SlotKey).ToArray();
+
+        var act = () => structure.MaterializeCupTree(downstream, CupShape.Create(2, 2, false), _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        source.Regulation.ProgressionRules.Should().Be(sourceRules);
+        downstream.Slots.Select(slot => slot.SlotKey).Should().Equal(downstreamSlots);
+        downstream.CupShape.Should().BeNull();
+    }
+
+    [Fact]
+    public void MaterializeCupTree_recomputes_inbound_feeds_after_clearing_peers()
+    {
+        var competition = Competition.Create(new CompetitionName("Cup"), SampleRegulations.Standard(), _clock);
+        var source = CreateSingleRoundCup(competition.Id);
+        var downstream = CreateCup(competition.Id);
+        downstream.AddSlot("Legacy-A");
+        downstream.AddSlot("Legacy-B");
+        competition.AddStage(source.Id, _clock);
+        competition.AddStage(downstream.Id, _clock);
+        var structure = CompetitionStructure.Create(competition, [source, downstream]);
+        structure.ReplaceProgressionRules(
+            source,
+            new ProgressionRules(
+            [
+                new ProgressionPath(
+                    "P1",
+                    ProgressionOutcome.Winner,
+                    new PathDestination(downstream.Id, "Legacy-A"))
+            ]),
+            _clock);
+
+        structure.GetInboundFeedsFor(downstream.Id).IsFedByProgression("Legacy-A").Should().BeTrue();
+
+        structure.MaterializeCupTree(downstream, CupShape.Create(2, 2, false), _clock);
+
+        source.Regulation.ProgressionRules.Should().BeNull();
+        structure.GetInboundFeedsFor(downstream.Id).ProgressionSlotKeys.Should().BeEmpty();
+        downstream.FindSlot("Legacy-A").Should().BeNull();
+        downstream.CupShape.Should().NotBeNull();
+    }
+
+    [Fact]
+    public void Stage_methods_do_not_take_competition_stage_lists()
+    {
+        var leaking = typeof(Stage)
+            .GetMethods()
+            .Where(method => method.GetParameters().Any(parameter =>
+                parameter.ParameterType == typeof(IReadOnlyList<Stage>)))
+            .Select(method => method.Name)
+            .ToArray();
+
+        leaking.Should().BeEmpty();
     }
 
     private Stage CreateCup(CompetitionId competitionId) =>

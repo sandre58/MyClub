@@ -297,7 +297,8 @@ public sealed class NeedsAttentionAssemblerTests
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         cup.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        cup.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            cup,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -353,7 +354,8 @@ public sealed class NeedsAttentionAssemblerTests
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

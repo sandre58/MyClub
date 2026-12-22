@@ -122,7 +122,8 @@ public sealed class PrepareStageTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -167,7 +168,8 @@ public sealed class PrepareStageTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -274,7 +276,8 @@ public sealed class PrepareStageTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -324,7 +327,8 @@ public sealed class PrepareStageTests
         semi.AddSlot("SF1-A");
         semi.AddSlot("SF1-B");
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -349,7 +353,8 @@ public sealed class PrepareStageTests
         stage.AddSlot("KO-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -375,7 +380,8 @@ public sealed class PrepareStageTests
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -435,7 +441,8 @@ public sealed class PrepareStageTests
         final.ReplaceAffectationAuthoring([a, b], _clock);
         final.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(final, [final]));
         final.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(final, [final]));
-        final.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            final,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -505,7 +512,8 @@ public sealed class PrepareStageTests
         source.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(source, [source]));
         semi.AddRound("SF", _clock);
         semi.AddSlot("SF1-A");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -560,7 +568,8 @@ public sealed class PrepareStageTests
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
         downstream.AddRound("SF", _clock);
         downstream.AddSlot("SF1-A");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -588,7 +597,8 @@ public sealed class PrepareStageTests
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
         _ = downstream.AddGroup("A", _clock);
         var ghostGroup = GroupId.New();
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

@@ -11,6 +11,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -49,7 +50,8 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
                 false,
                 new PenaltyShootoutScore(5, 4)),
             _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(

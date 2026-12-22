@@ -388,6 +388,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
                     DestinationSlotKeys: [.. peer.Slots.Select(slot => slot.SlotKey)])
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [cup, peer]),
             [cup, peer]);
 
         var competition = situation.Competition;

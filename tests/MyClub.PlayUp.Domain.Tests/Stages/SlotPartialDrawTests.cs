@@ -229,7 +229,7 @@ public sealed class SlotPartialDrawTests
             new StageName("Cup tree"),
             SampleRegulations.Standard(),
             _clock);
-        stage.MaterializeCupTree(CupShape.Create(4, 3, thirdPlace), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 3, thirdPlace), _clock, [stage]);
         return stage;
     }
 

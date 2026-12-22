@@ -176,7 +176,8 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
 
         var source = situation.AddKnockoutStage("QF", "R1", ["QF-A", "QF-B"]);
         var destination = situation.AddKnockoutStage("SF", "R1", ["SF-A", "SF-B"]);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -215,7 +216,8 @@ public sealed class ReplaceStageProgressionRulesGOps3EndpointTests(HostPostgresF
 
         var source = situation.AddKnockoutStage("QF", "R1", ["QF-A", "QF-B"]);
         var destination = situation.AddBareStage("Finale");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

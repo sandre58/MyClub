@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Competitions;
@@ -41,6 +42,7 @@ public sealed class RemoveCompetitionStageTests
                     sf.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [qf]),
             [qf]);
 
         var impact = RemoveCompetitionStage.Execute(competition, sf, [qf, sf], _clock);
@@ -132,6 +134,7 @@ public sealed class RemoveCompetitionStageTests
                     sf.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [qf, sf]),
             [qf, sf]);
 
         qf.Prepare(_clock);

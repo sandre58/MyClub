@@ -2247,7 +2247,8 @@ public sealed class OverviewAssemblerTests
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

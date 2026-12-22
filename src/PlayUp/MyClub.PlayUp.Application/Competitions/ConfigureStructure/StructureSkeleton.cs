@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
@@ -51,8 +52,17 @@ internal static class StructureSkeleton
     /// <summary>
     /// Clears topology (including DrawRules) and returns an impact snapshot.
     /// </summary>
-    public static StructureRebuildImpact Clear(Stage stage, IClock clock, IReadOnlyList<Stage> competitionStages)
+    public static StructureRebuildImpact Clear(
+        Competition competition,
+        Stage stage,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(clock);
+        ArgumentNullException.ThrowIfNull(competitionStages);
+
         var impact = new StructureRebuildImpact(
             stage.Matchdays.Count,
             stage.Groups.Count,
@@ -62,6 +72,18 @@ internal static class StructureSkeleton
             stage.CompositionEntries.Count,
             stage.Regulation.DrawRules is not null,
             stage.SwissSettings is not null);
+
+        if (!stage.Capabilities.CanEditStructure)
+        {
+            throw new DomainException(
+                $"Structure cannot be modified when status is '{stage.Status}'.",
+                StageErrorCodes.StructureLocked);
+        }
+
+        var structure = CompetitionStructure.Create(competition, competitionStages);
+        var slotKeys = stage.Slots.Select(static slot => slot.SlotKey).ToArray();
+        structure.EnsureInboundProgressionClearsAllowed(stage, slotKeys);
+        structure.ClearInboundProgressionSlotTargets(stage, slotKeys, clock);
 
         stage.ClearSwissConfiguration();
 
@@ -91,7 +113,7 @@ internal static class StructureSkeleton
                 stage.ClearSlotAssignment(slot.SlotKey);
             }
 
-            stage.RemoveSlotForStructureRebuild(slot.SlotKey, competitionStages, clock);
+            structure.RemoveSlotClearingInboundFeeds(stage, slot.SlotKey, clock);
         }
 
         stage.ClearCompositionEntries(clock);
@@ -104,6 +126,7 @@ internal static class StructureSkeleton
     /// Materializes form from <paramref name="intent" /> without seeding DrawRules or relations.
     /// </summary>
     public static void Apply(
+        Competition competition,
         Stage stage,
         StructureIntent intent,
         EntryRules entryRules,
@@ -111,6 +134,7 @@ internal static class StructureSkeleton
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
     {
+        ArgumentNullException.ThrowIfNull(competition);
         switch (intent.Format)
         {
             case StructureFormatKind.Championship:
@@ -123,7 +147,7 @@ internal static class StructureSkeleton
                 EnsureCupIntentFitsEntryRules(entryRules, intent);
                 if (intent.IsCupTree)
                 {
-                    BuildCupTree(stage, intent, clock, competitionStages);
+                    BuildCupTree(competition, stage, intent, clock, competitionStages);
                 }
                 else
                 {
@@ -276,6 +300,7 @@ internal static class StructureSkeleton
     }
 
     private static void BuildCupTree(
+        Competition competition,
         Stage stage,
         StructureIntent intent,
         IClock clock,
@@ -286,8 +311,31 @@ internal static class StructureSkeleton
             intent.FirstRoundConfrontations!.Value,
             intent.CupRoundCount!.Value,
             intent.ThirdPlaceEnabled);
-        stage.MaterializeCupTree(shape, clock, competitionStages);
+        StructureForCupTreeMaterialize(competition, stage, competitionStages)
+            .MaterializeCupTree(stage, shape, clock);
         stage.ReplaceDrawRules(null, clock);
+    }
+
+    /// <summary>
+    /// Builds the competition structure used to materialize a cup tree.
+    /// Stage birth may supply only the new stage: the competition already lists that id,
+    /// and a stage with no slots cannot yet receive inbound feeds.
+    /// </summary>
+    private static CompetitionStructure StructureForCupTreeMaterialize(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages)
+    {
+        var loaded = competitionStages.Any(candidate => candidate.Id.Equals(stage.Id))
+            ? competitionStages
+            : [stage, .. competitionStages];
+        var complete = competition.StageIds.All(stageId => loaded.Any(candidate => candidate.Id.Equals(stageId)));
+        if (complete || stage.Slots.Count > 0)
+        {
+            return CompetitionStructure.Create(competition, loaded);
+        }
+
+        return CompetitionStructure.FromLoadedStages(loaded);
     }
 
     private static void BuildSwiss(Stage stage, StructureIntent intent, EntryRules entryRules, IClock clock)

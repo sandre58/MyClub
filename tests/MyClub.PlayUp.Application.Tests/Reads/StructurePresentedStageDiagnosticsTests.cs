@@ -126,7 +126,8 @@ public sealed class StructurePresentedStageDiagnosticsTests
 
         var orderedGroups = groups.Groups.OrderBy(group => group.Name, StringComparer.Ordinal).ToArray();
         var semiPairs = semi.BracketPairs.OrderBy(pair => pair.PairKey, StringComparer.Ordinal).ToArray();
-        semi.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            semi,
             new ProgressionRules(
             [
                 new ProgressionPath(

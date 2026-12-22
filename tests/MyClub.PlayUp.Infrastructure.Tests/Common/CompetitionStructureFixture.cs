@@ -4,7 +4,9 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Infrastructure.Tests.Common;
@@ -35,5 +37,33 @@ internal static class CompetitionStructureFixture
         }
 
         return CompetitionStructure.Create(competition, stages).GetInboundFeedsFor(target.Id);
+    }
+
+    public static void ReplaceProgressionRules(
+        Stage source,
+        ProgressionRules? rules,
+        IClock clock,
+        IReadOnlyList<Stage> competitionStages) =>
+        StructureFor(source, competitionStages).ReplaceProgressionRules(source, rules, clock);
+
+    public static CompetitionStructure StructureFor(Stage anchor, IReadOnlyList<Stage> competitionStages)
+    {
+        var stages = competitionStages.Any(stage => stage.Id.Equals(anchor.Id))
+            ? competitionStages
+            : [anchor, .. competitionStages];
+        var competition = Competition.Create(
+            new CompetitionName("Test"),
+            SampleRegulations.Standard(),
+            anchor.CompetitionId,
+            Clock);
+        foreach (var stage in stages)
+        {
+            if (!competition.StageIds.Contains(stage.Id))
+            {
+                competition.AddStage(stage.Id, Clock);
+            }
+        }
+
+        return CompetitionStructure.Create(competition, stages);
     }
 }

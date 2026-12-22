@@ -178,7 +178,8 @@ public sealed class SwissRoundOneSlotFeedTests
             [SlotIntent(group, swiss, "S1")],
             _clock,
             [source, swiss, other]);
-        other.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            other,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -724,7 +725,8 @@ public sealed class SwissRoundOneSlotFeedTests
                     PathDestination.ForSlot(cup.Id, "GONE"))
             ]),
             _clock);
-        cup.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            cup,
             new ProgressionRules(
             [
                 new ProgressionPath(

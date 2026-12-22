@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Competitions;
@@ -207,6 +208,7 @@ public sealed class InsertCompetitionStageTests
                     "QF1")
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
             [source, destination]);
 
         var qualification = source.Regulation.QualificationRules;

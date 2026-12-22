@@ -38,6 +38,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPathSpec("P1", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
             EmptyDestinationMatches(stages, quarter.Id));
@@ -71,6 +72,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPathSpec("P3", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
             EmptyDestinationMatches(stages, quarter.Id));
@@ -95,6 +97,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPathSpec("P2", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
             EmptyDestinationMatches(stages, quarter.Id));
@@ -113,6 +116,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             source,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [match],
             DestinationMatches(stages, source.Id, destination.Id, []));
@@ -134,6 +138,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             source,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [upstreamMatch],
             DestinationMatches(stages, source.Id, destination.Id, [downstreamMatch]));
@@ -156,6 +161,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPathSpec("P2", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
             EmptyDestinationMatches(stages, source.Id));
@@ -174,6 +180,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             source,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [match],
             DestinationMatches(stages, source.Id, destination.Id, []));
@@ -198,6 +205,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
                 new ProgressionPathSpec("P1", ProgressionOutcome.Winner, final.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
             EmptyDestinationMatches(stages, quarter.Id));
@@ -219,6 +227,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             quarter,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
             [],
             EmptyDestinationMatches(stages, quarter.Id));
@@ -251,9 +260,11 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             quarter,
             (IReadOnlyList<ProgressionPathSpec>?)null,
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
             [quarter],
             attached,
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId,
+            IReadOnlyList<Match>>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
@@ -299,7 +310,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     private (Stage Quarter, Stage Final, List<Stage> Stages) CreateCupQuarterAndFinalWithRules()
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinalSkeleton();
-        quarter.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            quarter,
             new ProgressionRules(
             [
                 new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(final.Id)),
@@ -345,7 +357,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             "P1",
             ProgressionOutcome.Winner,
             PathDestination.ForPopulation(destination.Id));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), _clock, [source, destination]);
         var home = EntryId.New();
         var away = EntryId.New();
         var fixture = source.AddFixture(source.Rounds[0].Id, _clock, "QF-A", "QF-B", "P1");
@@ -376,7 +388,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         destination.AddSlot("SF-A");
         destination.AddSlot("SF-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF-A", "SF-B")]);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -428,7 +441,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]));
 
         var final = Stage.Create(competition.Id, new StageName("Finale"), SampleRegulations.Standard(), _clock);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -459,7 +473,8 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         destination.AddSlot("SF1-A");
         destination.AddSlot("SF1-B");
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

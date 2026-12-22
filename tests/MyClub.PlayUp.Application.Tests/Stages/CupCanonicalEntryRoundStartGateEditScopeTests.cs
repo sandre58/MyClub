@@ -148,7 +148,8 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
 
         var destination = CreateExplicitSemiFinalStage(competition.Id, bothSlotsFilled);
         competition.AddStage(destination.Id, _clock);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

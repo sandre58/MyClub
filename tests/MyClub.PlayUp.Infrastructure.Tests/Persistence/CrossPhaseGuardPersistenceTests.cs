@@ -145,7 +145,8 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
         competition.AddStage(downstream.Id, _clock);
 
         var competitionStages = new List<Stage> { source, downstream };
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

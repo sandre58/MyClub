@@ -80,7 +80,7 @@ public sealed class ProgressionChampionshipPathTests
             SampleRegulations.Standard(),
             _clock);
         var shape = CupShape.Create(4, 3, true);
-        stage.MaterializeCupTree(shape, _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, shape, _clock, [stage]);
         var terminalPair = stage.BracketPairs.First(p => !p.IsThirdPlace && p.RoundNumber == shape.RoundCount);
         var finale = stage.Rounds.Single(r => r.CupTreeRoundNumber == shape.RoundCount);
         stage.Rounds[0].CupTreeRoundNumber.Should().Be(shape.RoundCount,
@@ -103,7 +103,8 @@ public sealed class ProgressionChampionshipPathTests
             .Should().BeTrue();
 
         var peer = StageId.New();
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -202,7 +203,8 @@ public sealed class ProgressionChampionshipPathTests
         // Bind PairKey to the intermediate round so Winner terminal check can resolve ownership.
         stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
-        var act = () => stage.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(

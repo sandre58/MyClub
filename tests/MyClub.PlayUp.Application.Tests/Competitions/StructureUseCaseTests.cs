@@ -214,12 +214,33 @@ public sealed class StructureUseCaseTests
         var pair = stage.BracketPairs.First(p => p.PairKey == "P1");
         stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
-        var impact = StructureSkeleton.Clear(stage, _clock, [stage]);
+        var impact = StructureSkeleton.Clear(competition, stage, _clock, [stage]);
 
         impact.ClearedRounds.Should().Be(1);
         stage.Rounds.Should().BeEmpty();
         stage.BracketPairs.Should().BeEmpty();
         stage.Slots.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void AddCompetitionStage_materializes_a_cup_tree_after_an_existing_stage()
+    {
+        var competition = CreateCompetition.Execute("Cup-Tree-Birth", _clock);
+        _ = ConfigureStructure.Execute(
+            competition,
+            null,
+            StructureIntent.Groups(2, 2, "Groups"),
+            _clock,
+            []);
+
+        var knockout = AddCompetitionStage.Execute(
+            competition,
+            StructureIntent.CupTree(4, 3, false, "Knockout"),
+            _clock);
+
+        knockout.CupShape.Should().NotBeNull();
+        knockout.Slots.Should().NotBeEmpty();
+        competition.StageIds.Should().HaveCount(2);
     }
 
     [Fact]

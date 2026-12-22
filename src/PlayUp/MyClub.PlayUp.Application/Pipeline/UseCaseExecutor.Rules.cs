@@ -83,6 +83,7 @@ public sealed partial class UseCaseExecutor
                     stage,
                     paths,
                     clock,
+                    competition,
                     competitionStages,
                     stageMatches,
                     destinationMatches);
@@ -118,6 +119,7 @@ public sealed partial class UseCaseExecutor
                     stage,
                     intents,
                     clock,
+                    competition,
                     competitionStages,
                     stageMatches,
                     destinationMatches);

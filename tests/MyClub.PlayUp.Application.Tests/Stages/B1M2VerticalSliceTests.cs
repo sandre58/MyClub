@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -39,7 +40,8 @@ public sealed class B1M2VerticalSliceTests
         var (fixture1, match1) = AttachFinishedMatch(phaseA, home, away, 2, 0);
         var (fixture2, match2) = AttachFinishedMatch(phaseA, home2, away2, 1, 0);
 
-        phaseA.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            phaseA,
             new ProgressionRules(
             [
                 new ProgressionPath(

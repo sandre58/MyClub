@@ -230,7 +230,8 @@ public sealed class SwissRoundOneSlotFeedTests
         source.AddRound("Final", _clock);
         source.SeedEntryRoundBracketPairs();
         var pair = source.BracketPairs.Single();
-        source.ReplaceProgressionRules(
+        CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

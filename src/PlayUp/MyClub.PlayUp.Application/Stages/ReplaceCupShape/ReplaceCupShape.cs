@@ -53,6 +53,7 @@ public static class ReplaceCupShape
             stage.CupShape.FirstRoundConfrontations,
             roundCount,
             thirdPlaceEnabled);
-        stage.ReplaceCupTreeShape(newShape, clock, competitionStages);
+        CompetitionStructure.Create(competition, competitionStages)
+            .ReplaceCupTreeShape(stage, newShape, clock);
     }
 }

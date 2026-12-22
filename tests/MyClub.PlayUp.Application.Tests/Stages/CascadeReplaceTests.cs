@@ -656,7 +656,8 @@ public sealed class CascadeReplaceTests
             destination.AddSlot(slot);
         }
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

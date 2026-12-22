@@ -338,7 +338,8 @@ public sealed class StageSchematicAssemblerTests
         target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("R16-A");
         target.AddSlot("R16-B");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath("P2",
@@ -617,7 +618,8 @@ public sealed class StageSchematicAssemblerTests
         target.AddRound("R16", new TieFormat(TieFormat.SingleLeg, false), _clock);
         target.AddSlot("R16-A");
         target.AddSlot("R16-B");
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -662,7 +664,8 @@ public sealed class StageSchematicAssemblerTests
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
         source.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

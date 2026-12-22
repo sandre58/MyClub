@@ -168,7 +168,8 @@ public sealed class StructureViewAssemblerIssuesTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath(
@@ -252,7 +253,7 @@ public sealed class StructureViewAssemblerIssuesTests
                     ProgressionOutcome.Winner,
                     PathDestination.ForPopulation(destination.Id))
             ]);
-        source.ReplaceProgressionRules(duplicated, _clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, duplicated, _clock, [source, destination]);
 
         var view = StructureViewAssembler.Assemble(competition, [source, destination]);
         var hub = view.Stages.Single(stage => stage.StageId == source.Id.Value);
@@ -262,7 +263,8 @@ public sealed class StructureViewAssemblerIssuesTests
         hub.PresentedIssueCodes.Should().Contain(StructureViewAssembler.IssueDuplicateProgressionRoundOutcome);
         view.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerStructureGraphInvalid);
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

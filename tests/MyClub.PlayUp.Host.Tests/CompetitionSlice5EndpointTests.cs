@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -211,7 +212,8 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(3, 1)), _clock);
         stage.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",
@@ -261,7 +263,8 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         stage.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
-        stage.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            stage,
             new ProgressionRules(
             [
                 new ProgressionPath("P1",

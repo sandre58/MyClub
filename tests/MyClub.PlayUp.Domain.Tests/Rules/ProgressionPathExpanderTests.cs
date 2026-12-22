@@ -104,7 +104,7 @@ public sealed class ProgressionPathExpanderTests
             SampleRegulations.Standard(),
             _clock);
         var shape = CupShape.Create(4, 2, false);
-        stage.MaterializeCupTree(shape, _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, shape, _clock, [stage]);
         var terminalRound = CupBracketRoundMapping.ChampionshipTerminalRound(
             stage.Rounds,
             shape,
@@ -157,7 +157,8 @@ public sealed class ProgressionPathExpanderTests
         peer.AddSlot("SF1-A");
         var fixture = source.Rounds[0].Fixtures[0];
 
-        var act = () => source.ReplaceProgressionRules(
+        var act = () => CompetitionStructureFixture.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(fixture.BracketPairKey!,

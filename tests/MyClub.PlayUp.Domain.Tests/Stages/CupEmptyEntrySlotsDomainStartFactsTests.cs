@@ -130,7 +130,7 @@ public sealed class CupEmptyEntrySlotsDomainStartFactsTests
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Arbre"), SampleRegulations.Standard(), _clock);
         var shape = CupShape.Create(firstRoundConfrontations, roundCount, false);
-        stage.MaterializeCupTree(shape, _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, shape, _clock, [stage]);
         return stage;
     }
 

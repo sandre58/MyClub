@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -244,7 +245,8 @@ public sealed class MaterializeCupB2ProofTests
         sf.SeedEntryRoundBracketPairs();
         competition.AddStage(qf.Id, _clock);
         competition.AddStage(sf.Id, _clock);
-        qf.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            qf,
             new ProgressionRules(
             [
                 new ProgressionPath("P1", ProgressionOutcome.Winner, PathDestination.ForPopulation(sf.Id))
@@ -310,7 +312,8 @@ public sealed class MaterializeCupB2ProofTests
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
         source.AttachMatch(fixtureP2.Id, matchP2.Id, 1, _clock);
 
-        source.ReplaceProgressionRules(
+        CompetitionInboundFeeds.ReplaceProgressionRules(
+            source,
             new ProgressionRules(
             [
                 new ProgressionPath(

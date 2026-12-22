@@ -5,62 +5,12 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
-using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
 
 public sealed partial class Stage
 {
-    /// <summary>
-    /// Clears progression paths on peer stages that target <paramref name="slotKey" /> on this stage.
-    /// </summary>
-    internal void ClearInboundProgressionSlotTargets(
-        SlotKey slotKey,
-        IReadOnlyList<Stage> competitionStages,
-        IClock clock) =>
-        ClearInboundProgressionSlotTargets([SlotKey.Create(slotKey).Value], competitionStages, clock);
-
-    internal void ClearInboundProgressionSlotTargets(
-        IReadOnlyList<string> slotKeys,
-        IReadOnlyList<Stage> competitionStages,
-        IClock clock)
-    {
-        ArgumentNullException.ThrowIfNull(slotKeys);
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        ArgumentNullException.ThrowIfNull(clock);
-
-        if (slotKeys.Count == 0)
-        {
-            return;
-        }
-
-        var removedKeys = slotKeys.ToHashSet(StringComparer.Ordinal);
-        foreach (var peer in competitionStages)
-        {
-            if (peer.Regulation.ProgressionRules is not { } rules)
-            {
-                continue;
-            }
-
-            var kept = rules.Paths
-                .Where(path =>
-                    !(path.Destination.StageId.Equals(Id)
-                      && path.Destination.SlotKey is not null
-                      && removedKeys.Contains(SlotKey.Create(path.Destination.SlotKey).Value)))
-                .ToArray();
-            if (kept.Length == rules.Paths.Count)
-            {
-                continue;
-            }
-
-            peer.ReplaceProgressionRules(
-                kept.Length == 0 ? null : new ProgressionRules(kept),
-                clock,
-                competitionStages);
-        }
-    }
-
     /// <summary>
     /// Finds a bracket pair by persistent key.
     /// </summary>
@@ -134,19 +84,61 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="shape">Validated tree definition.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    /// <param name="competitionStages">Competition stages for cross-phase slot removal guards.</param>
-    public void MaterializeCupTree(CupShape shape, IClock clock, IReadOnlyList<Stage> competitionStages)
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    public void MaterializeCupTree(CupShape shape, IClock clock, InboundFeeds inboundFeeds)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(shape);
-        ArgumentNullException.ThrowIfNull(competitionStages);
-        EnsureStructureMutable();
-        EnsureNoAttachedMatchesForCupShapeEdit();
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
+        EnsureCanMaterializeCupTree(shape, inboundFeeds);
 
         var plan = CupTreeMaterializer.Plan(shape);
+        ApplyCupTreeMaterialization(plan, clock, inboundFeeds);
+    }
+
+    /// <summary>
+    /// Rejects a cup-tree rebuild that cannot clear the current local topology.
+    /// </summary>
+    /// <param name="shape">Validated tree definition.</param>
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    internal void EnsureCanMaterializeCupTree(CupShape shape, InboundFeeds inboundFeeds)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
+        EnsureCanMaterializeCupTreeLocally(shape);
+
         var slotsToClear = _slots.Select(static slot => slot.SlotKey).ToArray();
-        EnsureCupTreeRebuildCanClearExistingTopology(slotsToClear, competitionStages, clock);
-        ApplyCupTreeMaterialization(plan, clock, competitionStages);
+        foreach (var slotKey in slotsToClear)
+        {
+            if (inboundFeeds.IsFedByProgression(slotKey))
+            {
+                throw new DomainException(
+                    $"Slot '{slotKey}' is still referenced.",
+                    StageErrorCodes.SlotReferenced);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Rejects a cup-tree rebuild that cannot proceed on this stage alone.
+    /// </summary>
+    /// <param name="shape">Validated tree definition.</param>
+    internal void EnsureCanMaterializeCupTreeLocally(CupShape shape)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        EnsureStructureMutable();
+        EnsureNoAttachedMatchesForCupShapeEdit();
+        _ = CupTreeMaterializer.Plan(shape);
+
+        foreach (var slot in _slots)
+        {
+            if (IsSlotReferencedByFixture(slot.SlotKey))
+            {
+                throw new DomainException(
+                    $"Slot '{slot.SlotKey}' is still referenced.",
+                    StageErrorCodes.SlotReferenced);
+            }
+        }
     }
 
     /// <summary>
@@ -154,15 +146,35 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="shape">New shape; first-round confrontation count must match the current tree.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    /// <param name="competitionStages">Competition stages for cross-phase slot removal guards.</param>
-    public void ReplaceCupTreeShape(
-        CupShape shape,
-        IClock clock,
-        IReadOnlyList<Stage> competitionStages)
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    public void ReplaceCupTreeShape(CupShape shape, IClock clock, InboundFeeds inboundFeeds)
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(shape);
-        ArgumentNullException.ThrowIfNull(competitionStages);
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
+        EnsureCanReplaceCupTreeShape(shape, inboundFeeds);
+
+        var currentShape = CupShape
+                           ?? throw new DomainException(
+                               "Cup shape edit requires a persisted cup tree.",
+                               StageErrorCodes.CupTreeInvalid);
+        var preservedAssignments = _directAssignments
+            .Where(a => CupShape.IsEntryRoundSlotKey(a.SlotKey, currentShape.EntrySlotCount))
+            .ToList();
+
+        MaterializeCupTree(shape, clock, inboundFeeds);
+        RestorePreservedDirectAssignments(preservedAssignments);
+    }
+
+    /// <summary>
+    /// Rejects a cup-shape edit that cannot preserve entry-round assignments.
+    /// </summary>
+    /// <param name="shape">New shape; first-round confrontation count must match the current tree.</param>
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    internal void EnsureCanReplaceCupTreeShape(CupShape shape, InboundFeeds inboundFeeds)
+    {
+        ArgumentNullException.ThrowIfNull(shape);
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
         EnsureStructureMutable();
         EnsureNoAttachedMatchesForCupShapeEdit();
 
@@ -184,9 +196,8 @@ public sealed partial class Stage
             .Where(a => CupShape.IsEntryRoundSlotKey(a.SlotKey, CupShape.EntrySlotCount))
             .ToList();
 
-        EnsurePreservedCupEntryAssignmentsRestorable(preservedAssignments, shape, competitionStages);
-        MaterializeCupTree(shape, clock, competitionStages);
-        RestorePreservedDirectAssignments(preservedAssignments);
+        EnsurePreservedCupEntryAssignmentsRestorable(preservedAssignments, inboundFeeds);
+        EnsureCanMaterializeCupTreeLocally(shape);
     }
 
     /// <summary>
@@ -324,59 +335,10 @@ public sealed partial class Stage
         }
     }
 
-    private void EnsureCupTreeRebuildCanClearExistingTopology(
-        IReadOnlyList<string> slotKeys,
-        IReadOnlyList<Stage> competitionStages,
-        IClock clock)
-    {
-        ArgumentNullException.ThrowIfNull(clock);
-
-        foreach (var slotKey in slotKeys)
-        {
-            if (IsSlotFedByLocalProgression(slotKey) || IsSlotReferencedByFixture(slotKey))
-            {
-                throw new DomainException(
-                    $"Slot '{slotKey}' is still referenced.",
-                    StageErrorCodes.SlotReferenced);
-            }
-        }
-
-        EnsureInboundProgressionClearsAllowed(slotKeys, competitionStages);
-    }
-
-    private void EnsureInboundProgressionClearsAllowed(
-        IReadOnlyList<string> slotKeys,
-        IReadOnlyList<Stage> competitionStages)
-    {
-        var removedKeys = slotKeys.ToHashSet(StringComparer.Ordinal);
-        foreach (var peer in competitionStages)
-        {
-            if (peer.Regulation.ProgressionRules is not { } rules)
-            {
-                continue;
-            }
-
-            var kept = rules.Paths
-                .Where(path =>
-                    !(path.Destination.StageId.Equals(Id)
-                      && path.Destination.SlotKey is not null
-                      && removedKeys.Contains(SlotKey.Create(path.Destination.SlotKey).Value)))
-                .ToArray();
-            if (kept.Length == rules.Paths.Count)
-            {
-                continue;
-            }
-
-            peer.EnsureProgressionRulesReplacementAllowed(
-                kept.Length == 0 ? null : new ProgressionRules(kept),
-                competitionStages);
-        }
-    }
-
     private void ApplyCupTreeMaterialization(
         CupTreeTopology plan,
         IClock clock,
-        IReadOnlyList<Stage> competitionStages)
+        InboundFeeds inboundFeeds)
     {
         CupShape = null;
 
@@ -388,8 +350,6 @@ public sealed partial class Stage
         ClearBracketPairs();
 
         var slotsToClear = _slots.Select(static slot => slot.SlotKey).ToArray();
-        ClearInboundProgressionSlotTargets(slotsToClear, competitionStages, clock);
-
         foreach (var slotKey in slotsToClear)
         {
             if (_directAssignments.Any(a => string.Equals(a.SlotKey, slotKey, StringComparison.Ordinal)))
@@ -397,7 +357,7 @@ public sealed partial class Stage
                 ClearSlotAssignment(slotKey);
             }
 
-            RemoveSlotAfterInboundTargetsCleared(slotKey, competitionStages);
+            RemoveSlot(slotKey, inboundFeeds);
         }
 
         foreach (var (roundNumber, roundName) in plan.Rounds.OrderByDescending(static round => round.RoundNumber))
@@ -418,15 +378,13 @@ public sealed partial class Stage
 
     private void EnsurePreservedCupEntryAssignmentsRestorable(
         List<DirectAssignment> preservedAssignments,
-        CupShape shape,
-        IReadOnlyList<Stage> competitionStages)
+        InboundFeeds inboundFeeds)
     {
         if (preservedAssignments.Count == 0)
         {
             return;
         }
 
-        var inboundFeeds = CompetitionStructure.ComputeInboundFeeds(competitionStages, Id);
         foreach (var assignment in preservedAssignments)
         {
             EnsureCanAssignEntryToSlot(assignment.SlotKey, assignment.EntryId, inboundFeeds);

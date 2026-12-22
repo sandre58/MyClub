@@ -614,7 +614,7 @@ public sealed class ResolutionDefinitivenessTests
             "P1",
             ProgressionOutcome.Winner,
             new PathDestination(destination.Id, "Jouer"));
-        source.ReplaceProgressionRules(new ProgressionRules([path]), Clock, [source, destination]);
+        CompetitionInboundFeeds.ReplaceProgressionRules(source, new ProgressionRules([path]), Clock, [source, destination]);
         var provenance = new ResolutionProvenance(
             ResolutionProvenanceKind.Progression,
             ResolutionPathIdentifier.ForProgression(source.Id, path),

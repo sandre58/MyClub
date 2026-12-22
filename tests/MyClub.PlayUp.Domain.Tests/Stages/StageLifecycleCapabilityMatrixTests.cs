@@ -211,7 +211,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
             () =>
             {
                 var specimen = Build(topology, status);
-                specimen.Stage.ReplaceProgressionRules(null, _clock, [specimen.Stage]);
+                CompetitionStructureFixture.ReplaceProgressionRules(specimen.Stage, null, _clock, [specimen.Stage]);
             },
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
@@ -584,7 +584,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
     private Specimen BuildMultiRoundCup()
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup tree"), SampleRegulations.Standard(), _clock);
-        stage.MaterializeCupTree(CupShape.Create(2, 2, false), _clock, [stage]);
+        CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(2, 2, false), _clock, [stage]);
         foreach (var slot in stage.Slots)
         {
             stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock);

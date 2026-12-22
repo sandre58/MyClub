@@ -304,7 +304,7 @@ public sealed class TestCompetition
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(paths);
-        ReplaceStageProgressionRules.Execute(stage, paths, Clock, Stages);
+        ReplaceStageProgressionRules.Execute(stage, paths, Clock, Competition, Stages);
         return this;
     }
 

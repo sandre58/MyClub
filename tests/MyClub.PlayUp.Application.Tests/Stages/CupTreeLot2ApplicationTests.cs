@@ -208,6 +208,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
             [stage, peer]);
 
         act.Should().Throw<DomainException>()
@@ -233,6 +234,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
             [stage, peer]);
 
         act.Should().NotThrow();
@@ -257,6 +259,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
             [stage, peer]);
         actWinner.Should().NotThrow();
 
@@ -272,6 +275,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
             [stage, peer]);
         actSemiWinner.Should().Throw<DomainException>()
             .Which.Code.Should().Be(RulesErrorCodes.ProgressionRulesInvalid);
@@ -296,6 +300,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
             [stage, peer]);
 
         act.Should().NotThrow();
@@ -333,6 +338,7 @@ public sealed class CupTreeLot2ApplicationTests
                     peer.Id)
             ],
             _clock,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, [stage, peer]),
             [stage, peer]);
 
         act.Should().NotThrow();

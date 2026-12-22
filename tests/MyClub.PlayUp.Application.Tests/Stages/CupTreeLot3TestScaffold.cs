@@ -16,6 +16,8 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 
+using MyClub.PlayUp.TestKit;
+
 namespace MyClub.PlayUp.Application.Tests.Stages;
 
 /// <summary>
@@ -248,6 +250,7 @@ internal static class CupTreeLot3TestScaffold
                     slotKeys)
             ],
             clock,
+            CompetitionInboundFeeds.CompetitionOwning(clock, [cup, peer]),
             [cup, peer]);
     }
 
