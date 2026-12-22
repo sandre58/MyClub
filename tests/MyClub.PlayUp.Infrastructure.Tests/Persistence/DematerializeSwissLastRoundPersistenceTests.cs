@@ -70,6 +70,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             var round1Matches = MaterializeCupFromOccupiedSlots.Execute(
                 competition,
                 stage,
+                new StageDraws(stage.Id),
                 pairKeys: null,
                 existingMatches: [],
                 _clock,

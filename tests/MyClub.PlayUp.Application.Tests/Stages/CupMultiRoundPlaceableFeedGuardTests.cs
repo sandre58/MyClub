@@ -32,7 +32,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             null,
             StructureIntent.CupTree(4, 3, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         groups.ReplaceAffectationAuthoring(entries, _clock);
 
@@ -44,7 +45,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
 
         return;
 
-        void act() => ReplaceStageQualificationRules.Execute(groups, [new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, cup.Id.Value, DestinationSlotKeys: ["NO-SUCH-SLOT"])], _clock, [groups, cup], []);
+        void act() => ReplaceStageQualificationRules.Execute(groups, groups.DrawsOf(), [new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, cup.Id.Value, DestinationSlotKeys: ["NO-SUCH-SLOT"])], _clock, [groups, cup], []);
     }
 
     [Fact]
@@ -121,7 +122,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             null,
             StructureIntent.CupTree(4, 3, true),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
 
         var act = () => CompetitionInboundFeeds.ReplaceProgressionRules(
@@ -151,7 +153,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             null,
             StructureIntent.CupTree(4, 3, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
         source.ReplaceAffectationAuthoring([home, away], _clock);
         var fixture = source.BracketPairs.Count > 0
@@ -213,7 +216,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             null,
             StructureIntent.CupTree(4, 3, thirdPlace),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var groups = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
         groups.ReplaceAffectationAuthoring(entries, _clock);
         var standing = OverallStanding(entries);
@@ -228,7 +232,8 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             null,
             StructureIntent.CupTree(4, 3, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "Playoff"), _clock);
         return (source, destination);
     }

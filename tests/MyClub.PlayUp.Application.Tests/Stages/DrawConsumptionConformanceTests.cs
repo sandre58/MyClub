@@ -41,16 +41,16 @@ public sealed class DrawConsumptionConformanceTests
         var ids = Enumerable.Range(0, 2)
             .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         stage.AddSlot("A");
         stage.AddSlot("B");
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.AddResolvedPopulationEntry(ids[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.AddResolvedPopulationEntry(ids[1], _clock, ResolutionProvenance.NonVerifiee());
         stage.AffectationAuthoring.Should().BeEmpty();
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(ids), [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, DrawInputs.ForSlot(ids), [stage]);
         stage.RecordDrawResolution(
             draw.Id,
             DrawResolution.ResolvedSlots(
@@ -59,7 +59,7 @@ public sealed class DrawConsumptionConformanceTests
                 new SlotDrawPlacement(ids[1], "B")
             ]),
             _clock);
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeFalse();
     }
@@ -79,15 +79,16 @@ public sealed class DrawConsumptionConformanceTests
         var competition = CreateCompetition.Execute("fixed-slot", _clock);
         var home = AddEntry.Execute(competition, "H", _clock).Id;
         var away = AddEntry.Execute(competition, "A", _clock).Id;
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         stage.AddSlot("SF1-A");
         stage.AddSlot("SF1-B");
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([home, away], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputs.ForSlot(
                 [home, away],
@@ -101,7 +102,7 @@ public sealed class DrawConsumptionConformanceTests
                 new SlotDrawPlacement(away, "SF1-B")
             ]),
             _clock);
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         stage.RemoveSlot("SF1-A", CompetitionInboundFeeds.For(stage, [stage]));
 
@@ -120,9 +121,11 @@ public sealed class DrawConsumptionConformanceTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
@@ -147,7 +150,7 @@ public sealed class DrawConsumptionConformanceTests
     public void Applied_draw_is_not_obsolete()
     {
         var (stage, drawId, _) = CreateGroupStageWithPublishedDraw();
-        ApplyDraw.Execute(stage, drawId, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), drawId, _clock);
 
         var draw = stage.GetDraw(drawId);
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeFalse();
@@ -174,9 +177,10 @@ public sealed class DrawConsumptionConformanceTests
     public void NoSolution_draw_is_not_obsolete()
     {
         var stage = CreateEmptyGroupStage();
-        var noSolutionDraw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var noSolutionDraw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             noSolutionDraw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
@@ -188,14 +192,16 @@ public sealed class DrawConsumptionConformanceTests
     public void Resolved_draft_draw_is_not_obsolete()
     {
         var stage = CreateEmptyGroupStage();
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -211,20 +217,22 @@ public sealed class DrawConsumptionConformanceTests
         var groupA = stage.Groups[0];
         var groupB = stage.Groups[1];
         stage.AssignEntryToGroup(groupA.Id, entry);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         var blocking = groupB.EntryIds.First(id => !id.Equals(entry));
         stage.RemoveDrawEntryFromGroup(groupB.Id, blocking);
         stage.RemoveDrawEntryFromGroup(groupA.Id, entry);
@@ -258,6 +266,7 @@ public sealed class DrawConsumptionConformanceTests
 
         var act = () => GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -281,9 +290,11 @@ public sealed class DrawConsumptionConformanceTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
@@ -301,9 +312,11 @@ public sealed class DrawConsumptionConformanceTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
@@ -313,19 +326,21 @@ public sealed class DrawConsumptionConformanceTests
 
     private Draw PublishGroupDrawOnStage(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return draw;
     }
 }

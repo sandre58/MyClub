@@ -126,6 +126,7 @@ public sealed partial class UseCaseExecutor
         return StructureViewAssembler.Assemble(
             bundle.Competition,
             bundle.Stages,
+            bundle.DrawsByStage,
             penaltiesByStage,
             bundle.SheetMemberRefs,
             bundle.MatchSummariesByStage);
@@ -371,7 +372,8 @@ public sealed partial class UseCaseExecutor
         var matchesByStage = await LoadAttentionSlicesByStageReadOnlyAsync(
             competitionStages,
             cancellationToken).ConfigureAwait(false);
-        return new AttentionReadBundle(competition, competitionStages, matchesByStage);
+        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
+        return new AttentionReadBundle(competition, competitionStages, matchesByStage, drawsByStage);
     }
 
     private async Task<ConsultationReadBundle> LoadConsultationReadBundleAsync(
@@ -419,12 +421,18 @@ public sealed partial class UseCaseExecutor
                 competitionStagesReadOnly,
                 cancellationToken)
             .ConfigureAwait(false);
+        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
         return new StructureReadBundle(
             competition,
             competitionStagesReadOnly,
             sheetMemberRefs,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            drawsByStage);
     }
+
+    private async Task<StageDraws> LoadDrawsForUpdateAsync(StageId stageId, CancellationToken cancellationToken) =>
+        await stages.FindDrawsForUpdateAsync(stageId, cancellationToken).ConfigureAwait(false)
+        ?? new StageDraws(stageId);
 
     private Task<IReadOnlyDictionary<StageId, StageSchedule>> LoadSchedulesForUpdateAsync(
         IReadOnlyList<StageId> stageIds,
@@ -481,7 +489,8 @@ public sealed partial class UseCaseExecutor
         var matchesByStage =
             await LoadMatchesByStageReadOnlyAsync(competitionStages, spec.MatchProfile, cancellationToken)
                 .ConfigureAwait(false);
-        return new CompetitionReadBundle(competition, competitionStages, matchesByStage);
+        var drawsByStage = await stages.GetDrawsReadOnlyAsync(competition.StageIds, cancellationToken).ConfigureAwait(false);
+        return new CompetitionReadBundle(competition, competitionStages, matchesByStage, drawsByStage);
     }
 
     private async Task<List<Stage>> LoadCompetitionStagesForUpdateAsync(

@@ -22,6 +22,7 @@ public static class ReplaceStageQualificationRules
     /// </summary>
     public static void Execute(
         Stage sourceStage,
+        StageDraws draws,
         IReadOnlyList<QualificationIntentSpec>? intents,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
@@ -48,11 +49,12 @@ public static class ReplaceStageQualificationRules
             afterRules = QualificationRules.FromIntents(domainIntents, groupOrder);
         }
 
-        EnsureAndApply(sourceStage, afterRules, clock, competitionStages, upstreamMatches);
+        EnsureAndApply(sourceStage, draws, afterRules, clock, competitionStages, upstreamMatches);
     }
 
     private static void EnsureAndApply(
         Stage stage,
+        StageDraws draws,
         QualificationRules? afterRules,
         IClock clock,
         IReadOnlyList<Stage>? competitionStages,
@@ -75,7 +77,7 @@ public static class ReplaceStageQualificationRules
             SwissSlotDestinationAuthoring.EnsureQualification(stage, afterRules, competitionStages);
         }
 
-        StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, afterRules);
+        StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(stage, draws, afterRules);
         stage.ReplaceQualificationRules(afterRules, clock, applyWitness);
     }
 

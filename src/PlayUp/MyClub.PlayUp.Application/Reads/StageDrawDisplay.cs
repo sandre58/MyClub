@@ -21,11 +21,12 @@ internal static class StageDrawDisplay
     /// </summary>
     public static StageDrawDisplayMetricsDto? MetricsForStage(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
-        return stage.Slots.Count == 0 ? null : Metrics(stage, competitionStages);
+        return stage.Slots.Count == 0 ? null : Metrics(stage, draws, competitionStages);
     }
 
     /// <summary>
@@ -35,6 +36,7 @@ internal static class StageDrawDisplay
     public static (StageDrawDisplayMetricsDto? Metrics, IReadOnlyList<StageDrawSlotDisplayCellDto>? Cells) Project(
         Draw draw,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         StageDrawDisplayMetricsDto? stageMetrics)
@@ -48,15 +50,16 @@ internal static class StageDrawDisplay
         }
 
         return draw.Status != DrawStatus.Draft
-            ? (null, HistoricalCells(draw, stage, competitionStages, entries))
-            : (stageMetrics, DraftCells(draw, stage, competitionStages, entries));
+            ? (null, HistoricalCells(draw, stage, draws, competitionStages, entries))
+            : (stageMetrics, DraftCells(draw, stage, draws, competitionStages, entries));
     }
 
     private static StageDrawDisplayMetricsDto Metrics(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages)
     {
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         var scope = SlotPartialDraw.Compose(stage, snapshot);
         var alreadyPlaced = SlotPartialDraw.Classify(stage, snapshot)
             .Count(fact => fact.Occupancy == SlotDrawPlaceOccupancy.AlreadyPlaced);
@@ -73,10 +76,11 @@ internal static class StageDrawDisplay
     private static StageDrawSlotDisplayCellDto[] DraftCells(
         Draw draw,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         var facts = SlotPartialDraw.Classify(stage, snapshot);
         var resolution = ResolutionBySlot(draw);
         var cells = new StageDrawSlotDisplayCellDto[facts.Count];
@@ -127,12 +131,13 @@ internal static class StageDrawDisplay
     private static StageDrawSlotDisplayCellDto[] HistoricalCells(
         Draw draw,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
         if (draw.InputsIntent == DrawInputsIntent.Partial)
         {
-            return PartialHistoricalCells(draw, stage, competitionStages, entries);
+            return PartialHistoricalCells(draw, stage, draws, competitionStages, entries);
         }
 
         var resolution = ResolutionBySlot(draw);
@@ -152,10 +157,11 @@ internal static class StageDrawDisplay
     private static StageDrawSlotDisplayCellDto[] PartialHistoricalCells(
         Draw draw,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         var factsByKey = SlotPartialDraw.Classify(stage, snapshot)
             .ToDictionary(fact => fact.SlotKey, StringComparer.Ordinal);
         var resolution = ResolutionBySlot(draw);

@@ -42,7 +42,7 @@ public sealed class ResolutionVisualRecetteIntegrationTests(DevelopmentPostgresF
                 matchList.AddRange(await matches.ListByStageForUpdateAsync(stageId));
             }
 
-            ResolutionVisualRecetteChecks.Check(competition, stageList, matchList);
+            ResolutionVisualRecetteChecks.Check(competition, stageList, await scope.LoadDrawsAsync(stageList), matchList);
         }
     }
 }

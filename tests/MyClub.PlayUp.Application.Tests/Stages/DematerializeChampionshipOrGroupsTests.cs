@@ -28,8 +28,8 @@ public sealed class DematerializeChampionshipOrGroupsTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         materialized.CreatedMatches.Should().HaveCount(6);
         foreach (var match in materialized.CreatedMatches)
         {
@@ -80,8 +80,8 @@ public sealed class DematerializeChampionshipOrGroupsTests
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             _matches.Track(match);
@@ -113,8 +113,8 @@ public sealed class DematerializeChampionshipOrGroupsTests
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             _matches.Track(match);
@@ -148,8 +148,8 @@ public sealed class DematerializeChampionshipOrGroupsTests
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             _matches.Track(match);
@@ -179,8 +179,8 @@ public sealed class DematerializeChampionshipOrGroupsTests
             .WithTeams("A", "B")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, [stage], _clock);
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(situation.Competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             _matches.Track(match);

@@ -34,7 +34,7 @@ public sealed class StructurePrepareAttributionTests
 
         hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
         hub.Lifecycle.Transition.DisabledReasonCode.Should().BeNull();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
@@ -51,7 +51,7 @@ public sealed class StructurePrepareAttributionTests
         var hub = AssembleHub(competition, stage);
 
         hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
@@ -71,7 +71,7 @@ public sealed class StructurePrepareAttributionTests
         hub.Lifecycle.Transition.Remediation!.Href.Should().Contain("focus=rail-attribution");
         hub.StructureIssues.Should().Contain(CompetitionFlowAnalyzer.AuthoredAwardUnreachable);
 
-        var act = () => PrepareStage.Execute(stage, [stage], _clock);
+        var act = () => PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
         stage.Status.Should().Be(StageStatus.Draft);
@@ -109,7 +109,7 @@ public sealed class StructurePrepareAttributionTests
 
         hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
         hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.AuthoredAwardUnreachable);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
@@ -124,7 +124,7 @@ public sealed class StructurePrepareAttributionTests
 
         hub.Lifecycle!.Transition.Enabled.Should().BeTrue();
         hub.StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.AuthoredAwardUnreachable);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
@@ -145,6 +145,7 @@ public sealed class StructurePrepareAttributionTests
                     situation.Competition,
                     stage,
                     situation.Stages,
+                    situation.Stages.DrawsByStage(),
                     [CompetitionFlowAnalyzer.AuthoredAwardUnreachable],
                     [],
                     StructureFormatKind.Championship,
@@ -163,7 +164,7 @@ public sealed class StructurePrepareAttributionTests
 
     private static StructureStageHubSummaryDto AssembleHub(Competition competition, Stage stage)
     {
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         return view.Stages.Single();
     }
 

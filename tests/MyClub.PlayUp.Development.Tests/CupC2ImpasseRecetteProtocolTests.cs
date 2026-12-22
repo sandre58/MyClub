@@ -75,6 +75,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         var materializeSecond = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            scope.DrawsByStage.For(stage.Id),
             null,
             matches,
             _clock,
@@ -90,7 +91,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         await unitOfWork.SaveChangesAsync();
         matches = await scope.ReloadMatchesAsync();
-        hub = AssembleHub(competition, [stage], matches);
+        hub = AssembleHub(competition, [stage], scope.DrawsByStage, matches);
 
         hub.Materialize!.MaterializedCount.Should().Be(4);
         hub.Materialize.DeterminedCount.Should().Be(2);
@@ -116,6 +117,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
     private static StructureStageHubSummaryDto AssembleHub(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches)
     {
         var stage = stages[0];
@@ -132,6 +134,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             stages,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
         return view.Stages.Single(s => s.StageId == stage.Id.Value);
@@ -139,7 +142,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
 
     private void EnsureRecetteCupReady(Competition competition, Stage stage)
     {
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new Dictionary<StageId, StageDraws>(), [stage], _clock);
         PrepareCompetition.Execute(competition, _clock);
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -160,14 +163,16 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
         var competition = (await competitions.GetByIdForUpdateAsync(summary.Id))!;
         var stage = (await stages.GetByIdsForUpdateAsync(competition.StageIds)).Single();
         var matchList = await matches.ListByStageForUpdateAsync(stage.Id);
-        var hub = AssembleHub(competition, [stage], matchList);
-        return new RecetteCupScope(scope, competition, stage, hub, matchList, matches);
+        var drawsByStage = await scope.LoadDrawsAsync([stage]);
+        var hub = AssembleHub(competition, [stage], drawsByStage, matchList);
+        return new RecetteCupScope(scope, competition, stage, drawsByStage, hub, matchList, matches);
     }
 
     private sealed class RecetteCupScope(
         IServiceScope scope,
         Competition competition,
         Stage stage,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         StructureStageHubSummaryDto hub,
         IReadOnlyList<Match> matches,
         IMatchRepository matchRepository) : IAsyncDisposable
@@ -176,6 +181,7 @@ public sealed class CupC2ImpasseRecetteProtocolTests(DevelopmentPostgresFixture 
 
         public Competition Competition { get; } = competition;
         public Stage Stage { get; } = stage;
+        public IReadOnlyDictionary<StageId, StageDraws> DrawsByStage { get; } = drawsByStage;
         public StructureStageHubSummaryDto Hub { get; } = hub;
         public IReadOnlyList<Match> Matches { get; } = matches;
         public IServiceProvider ServiceProvider { get; } = scope.ServiceProvider;

@@ -8,6 +8,7 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Development.Scenarios;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -37,8 +38,9 @@ internal static class ResolutionVisualRecetteChecks
     /// <summary>Runs the check that matches the competition's name.</summary>
     /// <param name="competition">Seeded competition.</param>
     /// <param name="stages">Its stages, loaded for update.</param>
+    /// <param name="drawsByStage">Draws of those stages.</param>
     /// <param name="matches">Its matches, loaded for update.</param>
-    public static void Check(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyList<Match> matches)
+    public static void Check(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage, IReadOnlyList<Match> matches)
     {
         var summaries = matches.GroupBy(match => match.StageId).ToDictionary(
             group => group.Key,
@@ -52,27 +54,27 @@ internal static class ResolutionVisualRecetteChecks
                     match.Result,
                     match.HasObservedLive))
             ]);
-        var view = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, stages, drawsByStage, new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         switch (competition.Name.Value)
         {
             case ResolutionVisualRecetteNames.QualRuleSlot:
-                CupHasPlaces(competition, stages, summaries, "Terminal", "S1");
+                CupHasPlaces(competition, stages, drawsByStage, summaries, "Terminal", "S1");
                 Stale(Occupant(view, "Terminal", "S1"), StructureResolutionStalenessCause.RegleQualification);
                 break;
             case ResolutionVisualRecetteNames.UpstreamScoreSlot:
                 Stale(Occupant(view, "Terminal", "S1"), StructureResolutionStalenessCause.ResultatAmont);
                 break;
             case ResolutionVisualRecetteNames.AmontPerimeCascade:
-                CupHasPlaces(competition, stages, summaries, "Phase C", "S1");
+                CupHasPlaces(competition, stages, drawsByStage, summaries, "Phase C", "S1");
                 Occupant(view, "Phase B", "S1").State.Should().Be(StructureResolutionFreshness.Perime);
                 Stale(Occupant(view, "Phase C", "S1"), StructureResolutionStalenessCause.AmontPerime);
                 break;
             case ResolutionVisualRecetteNames.IndeterminateQual:
-                CupHasPlaces(competition, stages, summaries, "Terminal", "S1");
+                CupHasPlaces(competition, stages, drawsByStage, summaries, "Terminal", "S1");
                 Occupant(view, "Terminal", "S1").State.Should().Be(StructureResolutionFreshness.Indetermine);
                 break;
             case ResolutionVisualRecetteNames.QualRulePopulation:
-                CupHasPlaces(competition, stages, summaries, "Knockout", "S1", "S2");
+                CupHasPlaces(competition, stages, drawsByStage, summaries, "Knockout", "S1", "S2");
                 AllStale(
                     view,
                     "Knockout",
@@ -120,12 +122,15 @@ internal static class ResolutionVisualRecetteChecks
     private static void CupHasPlaces(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> summaries,
         string stageName,
         params string[] slotKeys)
     {
+        var place = stages.Single(stage => stage.Name.Value == stageName);
         var schematic = StageSchematicAssembler.Assemble(
-            stages.Single(stage => stage.Name.Value == stageName),
+            place,
+            drawsByStage.For(place.Id),
             competition,
             stages,
             new Dictionary<StageId, StageStandingPenalties>(),

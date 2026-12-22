@@ -35,30 +35,34 @@ public sealed class DrawAppliedStateTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         DrawAppliedState.IsApplied(stage.GetDraw(draw.Id), stage).Should().BeFalse();
 
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         DrawAppliedState.IsApplied(stage.GetDraw(draw.Id), stage).Should().BeTrue();
     }

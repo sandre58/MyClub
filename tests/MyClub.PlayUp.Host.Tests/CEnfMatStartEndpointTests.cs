@@ -84,27 +84,32 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            new Dictionary<StageId, StageDraws>()).Stage;
+        var draws = new StageDraws(stage.Id);
         ReplaceStageDrawRules.Execute(
             stage,
+            draws,
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            draws,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            draws,
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, draws, draw.Id, _clock);
         var groupA = stage.Groups[0];
         var groupB = stage.Groups[1];
         stage.AssignEntryToGroup(groupA.Id, ids[0]);
@@ -112,10 +117,11 @@ public sealed class CEnfMatStartEndpointTests(HostPostgresFixture fixture)
         stage.AssignEntryToGroup(groupB.Id, ids[2]);
         stage.AssignEntryToGroup(groupB.Id, ids[3]);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new Dictionary<StageId, StageDraws> { [stage.Id] = draws }, [stage], _clock);
 
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new GroupsDrawSeed(stage.Id, ids);

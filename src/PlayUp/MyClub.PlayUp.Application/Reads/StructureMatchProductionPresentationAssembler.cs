@@ -530,6 +530,7 @@ internal static class StructureMatchProductionPresentationAssembler
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
                 input.Competition,
                 input.Stage,
+                input.Draws,
                 input.CompetitionStages,
                 input.PenaltiesByStage,
                 out var canonicalPairs,
@@ -542,6 +543,7 @@ internal static class StructureMatchProductionPresentationAssembler
         if (CupEntryRoundPairPlacementGauge.TryMeasure(
                 input.Competition,
                 input.Stage,
+                input.Draws,
                 input.CompetitionStages,
                 input.PenaltiesByStage) is { } placement)
         {
@@ -693,6 +695,7 @@ internal static class StructureMatchProductionPresentationAssembler
     internal sealed record Input(
         Competition Competition,
         Stage Stage,
+        StageDraws Draws,
         IReadOnlyList<Stage> CompetitionStages,
         StructureFormatKind? FormatKind,
         StructureMaterializeDto? Materialize,

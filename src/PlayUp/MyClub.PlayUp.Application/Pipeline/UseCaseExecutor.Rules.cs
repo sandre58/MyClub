@@ -79,12 +79,14 @@ public sealed partial class UseCaseExecutor
                         competitionStages,
                         innerToken)
                     .ConfigureAwait(false);
+                var drawsByStage = await stages.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 ReplaceStageProgressionRules.Execute(
                     stage,
                     paths,
                     clock,
                     competition,
                     competitionStages,
+                    drawsByStage,
                     stageMatches,
                     destinationMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -115,12 +117,14 @@ public sealed partial class UseCaseExecutor
                         competitionStages,
                         innerToken)
                     .ConfigureAwait(false);
+                var drawsByStage = await stages.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
                 ReplaceStageProgressionRules.Execute(
                     stage,
                     intents,
                     clock,
                     competition,
                     competitionStages,
+                    drawsByStage,
                     stageMatches,
                     destinationMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -144,7 +148,8 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var (competitionStages, stageMatches) =
                     await LoadQualificationReplaceScopeAsync(stage, innerToken).ConfigureAwait(false);
-                ReplaceStageQualificationRules.Execute(stage, intents, clock, competitionStages, stageMatches);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                ReplaceStageQualificationRules.Execute(stage, draws, intents, clock, competitionStages, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -293,7 +298,8 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
-                ReplaceStageDrawRules.Execute(stage, competition, drawRules, clock);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                ReplaceStageDrawRules.Execute(stage, draws, competition, drawRules, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

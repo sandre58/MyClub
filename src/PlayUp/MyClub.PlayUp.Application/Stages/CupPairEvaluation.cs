@@ -68,7 +68,7 @@ internal static class CupPairEvaluation
             pair,
             context);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(input.Stage, input.CompetitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(input.Stage, input.Draws, input.CompetitionStages);
         var sideA = EvaluateSlotSide(input, snapshot, pair.SlotAKey);
         var sideB = EvaluateSlotSide(input, snapshot, pair.SlotBKey);
 
@@ -173,7 +173,7 @@ internal static class CupPairEvaluation
             {
                 CupOccupationChannel.Missing => EvaluateMissingChannel(occupant),
                 CupOccupationChannel.Direct => EvaluateDirectChannel(resolution, occupant),
-                CupOccupationChannel.Draw => EvaluateDrawChannel(input.Stage, resolution, slotKey, occupant),
+                CupOccupationChannel.Draw => EvaluateDrawChannel(input.Stage, input.Draws, resolution, slotKey, occupant),
                 CupOccupationChannel.Progression => EvaluateProgressionChannel(input, resolution, occupant),
                 CupOccupationChannel.Qualification => EvaluateQualificationChannel(input, resolution, occupant),
                 _ => new SlotSideEvaluation(
@@ -209,6 +209,7 @@ internal static class CupPairEvaluation
 
     private static SlotSideEvaluation EvaluateDrawChannel(
         Stage stage,
+        StageDraws draws,
         SlotFeedResolution resolution,
         SlotKey slotKey,
         EntryId? occupant)
@@ -219,7 +220,7 @@ internal static class CupPairEvaluation
         }
 
         var drawId = resolution.Source!.Draw!.DrawId;
-        var placement = TryGetDrawPlacementEntry(stage, drawId, slotKey);
+        var placement = TryGetDrawPlacementEntry(stage, draws, drawId, slotKey);
         return placement is null
             ? new SlotSideEvaluation(
                 CupOccupationChannel.Draw,
@@ -372,9 +373,9 @@ internal static class CupPairEvaluation
         return path is not null;
     }
 
-    private static EntryId? TryGetDrawPlacementEntry(Stage stage, DrawId drawId, SlotKey slotKey)
+    private static EntryId? TryGetDrawPlacementEntry(Stage stage, StageDraws draws, DrawId drawId, SlotKey slotKey)
     {
-        var draw = stage.Draws.FirstOrDefault(candidate => candidate.Id.Equals(drawId));
+        var draw = draws.Draws.FirstOrDefault(candidate => candidate.Id.Equals(drawId));
         if (draw is null
             || draw.Status != DrawStatus.Published
             || draw.Resolution.State != DrawResolutionState.Resolved)
@@ -429,6 +430,7 @@ internal static class CupPairEvaluation
 internal readonly record struct CupPairEvaluationInput(
     Competition Competition,
     Stage Stage,
+    StageDraws Draws,
     BracketPair Pair,
     IReadOnlyList<Stage> CompetitionStages,
     IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage,

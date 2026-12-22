@@ -183,7 +183,7 @@ public static class StructureStageLifecycleAssembler
                 ChecklistAttribution);
         }
 
-        var prepareGate = CollectPrepareGateCodes(input.Stage, input.CompetitionStages);
+        var prepareGate = CollectPrepareGateCodes(input.Stage, input.CompetitionStages, input.DrawsByStage);
         return prepareGate.Length > 0
             ? BlockedTransition(code, prepareGate[0], input, prepareGate[0])
             : new StructureStageLifecycleTransitionDto(code, true);
@@ -193,7 +193,7 @@ public static class StructureStageLifecycleAssembler
     {
         const string code = OverviewAssembler.ActionStartStage;
 
-        return StageStartReadinessGuard.TryGetDisabledReasonCode( input.Stage, input.Competition, input.MatchSummaries, input.CompetitionStages, input.PenaltiesByStage) is { } disabledReason ? BlockedTransition(code, disabledReason, input, disabledReason) : new StructureStageLifecycleTransitionDto(code, true);
+        return StageStartReadinessGuard.TryGetDisabledReasonCode( input.Stage, input.DrawsByStage.For(input.Stage.Id), input.Competition, input.MatchSummaries, input.CompetitionStages, input.PenaltiesByStage) is { } disabledReason ? BlockedTransition(code, disabledReason, input, disabledReason) : new StructureStageLifecycleTransitionDto(code, true);
     }
 
     private static StructureStageLifecycleTransitionDto ResolveCompleteTransition(
@@ -330,11 +330,11 @@ public static class StructureStageLifecycleAssembler
         structureIssues is { Count: > 0 }
         && structureIssues.Any(CompetitionFlowAnalyzer.IsStructureGraphGateIssue);
 
-    private static string[] CollectPrepareGateCodes(Stage target, IReadOnlyList<Stage> competitionStages)
+    private static string[] CollectPrepareGateCodes(Stage target, IReadOnlyList<Stage> competitionStages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
     {
         var execution = CompetitionFlowAnalyzer.AnalyzeExecution([target]);
         var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity(competitionStages);
-        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(competitionStages);
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(competitionStages, drawsByStage);
 
         return
         [
@@ -435,6 +435,7 @@ public sealed record StructureStageLifecycleInput(
     Competition Competition,
     Stage Stage,
     IReadOnlyList<Stage> CompetitionStages,
+    IReadOnlyDictionary<StageId, StageDraws> DrawsByStage,
     IReadOnlyList<string>? StructureIssues,
     IReadOnlyList<MatchSummaryRow> MatchSummaries,
     StructureFormatKind? FormatKind,

@@ -55,6 +55,7 @@ internal static class StageConfrontationMaterializationState
     internal static int CountEligibleUnmaterialized(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -77,7 +78,7 @@ internal static class StageConfrontationMaterializationState
                 competitionStages,
                 matchSummaries),
             StructureFormatKind.Groups => CountGroupsEligible(competition, stage, matchSummaries),
-            StructureFormatKind.Cup => CountCupEligible(competition, stage, competitionStages, matchSummaries, penaltiesByStage),
+            StructureFormatKind.Cup => CountCupEligible(competition, stage, draws, competitionStages, matchSummaries, penaltiesByStage),
             StructureFormatKind.Swiss => CountSwissEligible(stage),
             null => 0,
             _ => 0
@@ -207,6 +208,7 @@ internal static class StageConfrontationMaterializationState
     private static int CountCupEligible(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -225,6 +227,7 @@ internal static class StageConfrontationMaterializationState
             : stage.BracketPairs;
         return pairs.Count(pair => CupBracketPairMaterialization.IsEligibleForMaterialization(
             stage,
+            draws,
             pair,
             competitionStages,
             penaltiesByStage,

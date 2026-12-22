@@ -62,10 +62,10 @@ public sealed class CompetitionFlowAnalyzerTests
             ]),
             _clock);
 
-        var topology = CompetitionFlowAnalyzer.AnalyzeTopology([a, b], a.Id);
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology([a, b], new[] { a, b }.DrawsByStage(), a.Id);
 
         topology.Should().Contain(d => d.Code == CompetitionFlowAnalyzer.CycleDetected);
-        var act = () => PrepareStage.Execute(a, [a, b], _clock);
+        var act = () => PrepareStage.Execute(a, new[] { a, b }.DrawsByStage(), [a, b], _clock);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureCycleDetected);
     }
@@ -90,7 +90,7 @@ public sealed class CompetitionFlowAnalyzerTests
         root.AddMatchday(1, _clock);
         leaf.AddRound("F", _clock);
 
-        var topology = CompetitionFlowAnalyzer.AnalyzeTopology([root, leaf], root.Id);
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology([root, leaf], new[] { root, leaf }.DrawsByStage(), root.Id);
 
         topology.Should().ContainSingle(d =>
             d.Code == CompetitionFlowAnalyzer.NonRootUnfed && d.StageId == leaf.Id.Value);
@@ -139,7 +139,7 @@ public sealed class CompetitionFlowAnalyzerTests
             ]),
             _clock);
 
-        var topology = CompetitionFlowAnalyzer.AnalyzeTopology([source, destA, destB], source.Id);
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology([source, destA, destB], new[] { source, destA, destB }.DrawsByStage(), source.Id);
 
         topology.Should().Contain(d => d.Code == CompetitionFlowAnalyzer.RoutingNondeterminism);
     }
@@ -446,7 +446,7 @@ public sealed class CompetitionFlowAnalyzerTests
             _clock);
         stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", competition.Entries[1].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Stages.Single().StructureIssues.Should().Contain(StructureViewAssembler.IssueOverCapacityEdge);
         view.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerOverCapacityEdge);

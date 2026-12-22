@@ -55,10 +55,11 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                 applyResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
                 var stage = await LoadStageAsync(factory, seed.StageId);
+                var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
                 stage!.FindSlot(ExtraSlotKey)!.EntryId.Should().BeNull("EXTRA stays vacant after Apply");
                 stage.FindSlot("S1")!.EntryId.Should().Be(seed.EntryA);
                 stage.FindSlot("S2")!.EntryId.Should().Be(seed.EntryB);
-                stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
+                stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
             }
         }
     }
@@ -91,8 +92,9 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                 addResponse.StatusCode.Should().Be(HttpStatusCode.Created);
 
                 var stage = await LoadStageAsync(factory, seed.StageId);
+                var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
                 stage!.FindSlot(ExtraSlotKey).Should().NotBeNull();
-                stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
+                stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
             }
         }
     }
@@ -193,9 +195,12 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
         var entryA = EntryId.New();
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entryA, entryB]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots(
             [
@@ -203,10 +208,11 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
                 new SlotDrawPlacement(entryB, "S2")
             ]),
             _clock);
-        stage.PublishDraw(draw.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new SlotDrawSeed(competition.Id, stage.Id, draw.Id, entryA, entryB);
@@ -225,7 +231,7 @@ public sealed class AddStageSlotStructureConcurrencyEndpointTests(HostPostgresFi
             AddEntry.Execute(competition, $"E{index}", _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         competitions.Add(competition);
         stages.Add(stage);
         await unitOfWork.SaveChangesAsync();

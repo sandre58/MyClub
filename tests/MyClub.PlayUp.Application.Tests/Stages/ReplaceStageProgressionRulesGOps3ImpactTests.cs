@@ -40,6 +40,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             EmptyDestinationMatches(stages, quarter.Id));
 
@@ -74,6 +75,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             EmptyDestinationMatches(stages, quarter.Id));
 
@@ -86,7 +88,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var (quarter, final, stages) = CreateCupQuarterAndFinalWithRules();
         var draw = PublishSlotDraw(quarter, [EntryId.New(), EntryId.New(), EntryId.New(), EntryId.New()]);
-        ApplyDraw.Execute(quarter, draw.Id, _clock);
+        ApplyDraw.Execute(quarter, quarter.DrawsOf(), draw.Id, _clock);
         quarter.Prepare(_clock);
 
         var before = quarter.Regulation.ProgressionRules;
@@ -99,6 +101,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             EmptyDestinationMatches(stages, quarter.Id));
 
@@ -118,6 +121,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [match],
             DestinationMatches(stages, source.Id, destination.Id, []));
 
@@ -140,6 +144,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [upstreamMatch],
             DestinationMatches(stages, source.Id, destination.Id, [downstreamMatch]));
 
@@ -152,7 +157,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
     {
         var (source, destination, final, stages) = CreateCupWithDirectSlotOccupantAndProgressionToOtherSlot();
         var draw = PublishSlotDraw(source, [.. source.AffectationAuthoring.Select(e => e.EntryId)]);
-        ApplyDraw.Execute(source, draw.Id, _clock);
+        ApplyDraw.Execute(source, source.DrawsOf(), draw.Id, _clock);
 
         var act = () => ReplaceStageProgressionRules.Execute(
             source,
@@ -163,6 +168,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             EmptyDestinationMatches(stages, source.Id));
 
@@ -182,6 +188,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [match],
             DestinationMatches(stages, source.Id, destination.Id, []));
 
@@ -207,6 +214,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             EmptyDestinationMatches(stages, quarter.Id));
 
@@ -229,6 +237,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             EmptyDestinationMatches(stages, quarter.Id));
 
@@ -251,9 +260,9 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
         quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        PrepareStage.Execute(quarter, [quarter], _clock);
+        PrepareStage.Execute(quarter, new[] { quarter }.DrawsByStage(), [quarter], _clock);
 
-        var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock, [quarter], new Dictionary<StageId, StageStandingPenalties>());
+        var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, quarter.DrawsOf(), ["P1"], [], _clock, [quarter], new Dictionary<StageId, StageStandingPenalties>());
         var attached = materialize.CreatedMatches.ToList();
 
         var act = () => ReplaceStageProgressionRules.Execute(
@@ -262,6 +271,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
             [quarter],
+            new[] { quarter }.DrawsByStage(),
             attached,
             new Dictionary<StageId, IReadOnlyList<Match>>());
 
@@ -301,7 +311,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         var (quarter, final, stages) = CreateCupQuarterAndFinalSkeleton();
         var entries = new[] { EntryId.New(), EntryId.New(), EntryId.New(), EntryId.New() };
         var draw = PublishSlotDraw(quarter, entries);
-        ApplyDraw.Execute(quarter, draw.Id, _clock);
+        ApplyDraw.Execute(quarter, quarter.DrawsOf(), draw.Id, _clock);
         quarter.Prepare(_clock);
         return (quarter, final, stages);
     }

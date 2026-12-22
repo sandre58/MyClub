@@ -27,6 +27,7 @@ internal static class StructureMaterializeAssembler
     public static StructureMaterializeDto? Assemble(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
@@ -44,16 +45,19 @@ internal static class StructureMaterializeAssembler
             StructureFormatKind.Championship => AssembleChampionship(
                 competition,
                 stage,
+                draws,
                 competitionStages,
                 matchSummaries),
             StructureFormatKind.Groups => AssembleGroups(
                 competition,
                 stage,
+                draws,
                 matchSummaries,
                 inboundComposition),
             StructureFormatKind.Cup => AssembleCup(
                 competition,
                 stage,
+                draws,
                 competitionStages,
                 inboundComposition,
                 matchSummariesByStage,
@@ -61,6 +65,7 @@ internal static class StructureMaterializeAssembler
             StructureFormatKind.Swiss => AssembleSwiss(
                 competition,
                 stage,
+                draws,
                 competitionStages,
                 matchSummariesByStage,
                 penaltiesByStage),
@@ -72,6 +77,7 @@ internal static class StructureMaterializeAssembler
     private static StructureMaterializeDto AssembleChampionship(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchSummaryRow> matchSummaries)
     {
@@ -93,6 +99,7 @@ internal static class StructureMaterializeAssembler
         return Pack(
             competition,
             stage,
+            draws,
             StructureFormatKind.Championship,
             OverviewAssembler.ActionMaterializeMatches,
             determined,
@@ -105,6 +112,7 @@ internal static class StructureMaterializeAssembler
     private static StructureMaterializeDto AssembleGroups(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
         StructureInboundCompositionDto? inboundComposition)
     {
@@ -151,6 +159,7 @@ internal static class StructureMaterializeAssembler
         return Pack(
             competition,
             stage,
+            draws,
             StructureFormatKind.Groups,
             OverviewAssembler.ActionMaterializeMatches,
             determined,
@@ -193,6 +202,7 @@ internal static class StructureMaterializeAssembler
     private static StructureMaterializeDto AssembleCup(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         StructureInboundCompositionDto? inboundComposition,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -211,6 +221,7 @@ internal static class StructureMaterializeAssembler
                 new CupPairEvaluationInput(
                     competition,
                     stage,
+                    draws,
                     pair,
                     competitionStages,
                     matchSummariesByStage,
@@ -244,6 +255,7 @@ internal static class StructureMaterializeAssembler
         var creatableRound = CupCreatableRoundRead.TryResolveCreatableRound(stage, pairContext);
         var creatableRemaining = CupCreatableRoundRead.CountRemainingMatchSlotsOnCreatableRound(
             stage,
+            draws,
             competition,
             competitionStages,
             mutable,
@@ -252,6 +264,7 @@ internal static class StructureMaterializeAssembler
         var hasCanonicalEntryRound = CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
             competition,
             stage,
+            draws,
             competitionStages,
             penaltiesByStage,
             out var canonicalEntryPairCount,
@@ -262,6 +275,7 @@ internal static class StructureMaterializeAssembler
         return Pack(
             competition,
             stage,
+            draws,
             StructureFormatKind.Cup,
             OverviewAssembler.ActionMaterializeFromOccupiedSlots,
             determinedCount,
@@ -279,6 +293,7 @@ internal static class StructureMaterializeAssembler
     private static StructureMaterializeDto AssembleSwiss(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -288,6 +303,7 @@ internal static class StructureMaterializeAssembler
             return Pack(
                 competition,
                 stage,
+                draws,
                 StructureFormatKind.Swiss,
                 OverviewAssembler.ActionMaterializeFromOccupiedSlots,
                 0,
@@ -310,7 +326,7 @@ internal static class StructureMaterializeAssembler
             with(stage.BracketPairs.Count),
             .. from pair in stage.BracketPairs.OrderBy(item => item.PairKey, BracketPairKeyComparer.Comparer)
             let evaluation =
-                CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable, penaltiesByStage))
+                CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, draws, pair, competitionStages, matchSummariesByStage, mutable, penaltiesByStage))
             let complete = SwissRoundOneMaterialization.IsCompletePair(stage, pair)
             let eligible = mutable && SwissRoundOneMaterialization.IsEligible(stage, pair, pairContext)
             select new StructureMaterializeConfrontationDto(pair.PairKey,
@@ -325,6 +341,7 @@ internal static class StructureMaterializeAssembler
         return Pack(
             competition,
             stage,
+            draws,
             StructureFormatKind.Swiss,
             OverviewAssembler.ActionMaterializeFromOccupiedSlots,
             rows.Count(row => row.Determined),
@@ -337,6 +354,7 @@ internal static class StructureMaterializeAssembler
     private static StructureMaterializeDto Pack(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         StructureFormatKind format,
         string commandCode,
         int determined,
@@ -354,7 +372,7 @@ internal static class StructureMaterializeAssembler
         int creatableRoundRemainingMatchSlots = 0,
         int? creatableRoundCupTreeRoundNumber = null)
     {
-        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage))
+        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, draws))
         {
             commandEnabled = false;
         }
@@ -362,6 +380,7 @@ internal static class StructureMaterializeAssembler
         var disabledReason = ResolveDisabledReason(
             competition,
             stage,
+            draws,
             format,
             determined,
             eligible,
@@ -391,6 +410,7 @@ internal static class StructureMaterializeAssembler
     private static string? ResolveDisabledReason(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         StructureFormatKind format,
         int determined,
         int eligible,
@@ -401,11 +421,11 @@ internal static class StructureMaterializeAssembler
         int totalConfrontationCount)
     {
         var hasDrawRules = stage.Regulation.DrawRules is not null;
-        var drawExecutionBadge = StructureViewAssembler.GetDrawExecutionBadge(stage, hasDrawRules);
+        var drawExecutionBadge = StructureViewAssembler.GetDrawExecutionBadge(stage, draws, hasDrawRules);
         var deferGroupsNotReady = StructurePlaceOccupancyIssues.DeferGroupsNotReadyForDraw(
             hasDrawRules,
             drawExecutionBadge);
-        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage))
+        if (StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, draws))
         {
             return StructureMaterializeDisabledReasons.DrawObsoleteForConsumption;
         }

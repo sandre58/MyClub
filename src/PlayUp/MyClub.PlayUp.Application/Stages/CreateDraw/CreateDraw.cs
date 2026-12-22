@@ -18,7 +18,8 @@ public static class CreateDraw
     /// <summary>
     /// Creates a Draft draw of the given resolution kind.
     /// </summary>
-    /// <param name="stage">Owning stage.</param>
+    /// <param name="stage">Stage the draw is created for.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="kind">Resolution kind (Slot or Group).</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">
@@ -32,6 +33,7 @@ public static class CreateDraw
     /// <returns>The created draw.</returns>
     public static Draw Execute(
         Stage stage,
+        StageDraws draws,
         DrawResolutionKind kind,
         IClock clock,
         IReadOnlyList<Stage> competitionStages,
@@ -39,23 +41,24 @@ public static class CreateDraw
         DrawInputsIntent intent = DrawInputsIntent.Default)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(draws);
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(competitionStages);
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Draw");
         EnsureDrawRulesEngaged(stage);
         if (kind != DrawResolutionKind.Group
-            || stage.Draws.Any(draw => draw.Status != DrawStatus.Cancelled))
+            || draws.Draws.Any(draw => draw.Status != DrawStatus.Cancelled))
         {
-            return stage.CreateDraw(kind, clock);
+            return StageDrawService.CreateDraw(stage, draws, kind, clock);
         }
 
         GroupDrawLaunchRules.Evaluate(stage, competitionStages).EnsureAllowed();
         if (intent == DrawInputsIntent.Rerun)
         {
-            StageDrawRerunLaunchGuard.Ensure(stage, competitionStages, kind);
+            StageDrawRerunLaunchGuard.Ensure(stage, draws, competitionStages, kind);
         }
 
-        return stage.CreateDraw(kind, clock);
+        return StageDrawService.CreateDraw(stage, draws, kind, clock);
     }
 
     private static void EnsureDrawRulesEngaged(Stage stage)

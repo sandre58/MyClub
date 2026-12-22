@@ -95,13 +95,14 @@ internal static class CupCreatableRoundRead
 
     internal static int CountRemainingMatchSlotsToCreate(
         Stage stage,
+        StageDraws draws,
         Scope scope,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
         bool phaseMutable,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         CupBracketPairMaterialization.ResolutionContext? pairContext = null) =>
-        (from pair in scope.Pairs where !CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext) where CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, pairContext?.MatchSummariesByStage, phaseMutable, penaltiesByStage)) where evaluation.EligibleForMaterialize select CupBracketPairMaterialization.ExpectedLegs(stage, pair) into legs select StructureMatchProductionCapacity.ConfrontationsToMatchSlots(1, legs)).Sum();
+        (from pair in scope.Pairs where !CupBracketPairMaterialization.IsConfrontationMaterialized(stage, pair, pairContext) where CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, draws, pair, competitionStages, pairContext?.MatchSummariesByStage, phaseMutable, penaltiesByStage)) where evaluation.EligibleForMaterialize select CupBracketPairMaterialization.ExpectedLegs(stage, pair) into legs select StructureMatchProductionCapacity.ConfrontationsToMatchSlots(1, legs)).Sum();
 
     /// <summary>
     /// Match slots left on the primary creatable round, plus third place when its gate is open
@@ -109,6 +110,7 @@ internal static class CupCreatableRoundRead
     /// </summary>
     internal static int CountRemainingMatchSlotsOnCreatableRound(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
         bool phaseMutable,
@@ -123,6 +125,7 @@ internal static class CupCreatableRoundRead
         var scope = ExpandScopeWithParallelThirdPlaceWhenEligible(stage, primary, pairContext);
         return CountRemainingMatchSlotsToCreate(
             stage,
+            draws,
             scope,
             competition,
             competitionStages,

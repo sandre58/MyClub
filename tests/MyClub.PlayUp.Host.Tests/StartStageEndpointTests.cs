@@ -145,7 +145,7 @@ public sealed class StartStageEndpointTests(HostPostgresFixture fixture)
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, new StageDraws(stage.Id), [], _clock, situation.Stages);
         foreach (var match in materialized.CreatedMatches)
         {
             situation.TrackMatch(match);

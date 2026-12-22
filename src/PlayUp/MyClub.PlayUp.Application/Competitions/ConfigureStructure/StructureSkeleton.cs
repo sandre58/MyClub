@@ -55,6 +55,7 @@ internal static class StructureSkeleton
     public static StructureRebuildImpact Clear(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
     {
@@ -117,7 +118,7 @@ internal static class StructureSkeleton
         }
 
         stage.ClearCompositionEntries(clock);
-        stage.ReplaceDrawRules(null, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, clock);
         stage.ClearCupShape();
         return impact;
     }
@@ -128,6 +129,7 @@ internal static class StructureSkeleton
     public static void Apply(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         StructureIntent intent,
         EntryRules entryRules,
         StandingRules standingDefaults,
@@ -138,25 +140,25 @@ internal static class StructureSkeleton
         switch (intent.Format)
         {
             case StructureFormatKind.Championship:
-                BuildChampionship(stage, clock);
+                BuildChampionship(stage, draws, clock);
                 break;
             case StructureFormatKind.Groups:
-                BuildGroups(stage, intent.GroupCapacities, clock);
+                BuildGroups(stage, draws, intent.GroupCapacities, clock);
                 break;
             case StructureFormatKind.Cup:
                 EnsureCupIntentFitsEntryRules(entryRules, intent);
                 if (intent.IsCupTree)
                 {
-                    BuildCupTree(competition, stage, intent, clock, competitionStages);
+                    BuildCupTree(competition, stage, draws, intent, clock, competitionStages);
                 }
                 else
                 {
-                    BuildCup(stage, intent.BracketSize, clock);
+                    BuildCup(stage, draws, intent.BracketSize, clock);
                 }
 
                 break;
             case StructureFormatKind.Swiss:
-                BuildSwiss(stage, intent, entryRules, clock);
+                BuildSwiss(stage, draws, intent, entryRules, clock);
                 break;
             default:
                 throw new ApplicationFailureException(
@@ -261,7 +263,7 @@ internal static class StructureSkeleton
         return max;
     }
 
-    private static void BuildChampionship(Stage stage, IClock clock)
+    private static void BuildChampionship(Stage stage, StageDraws draws, IClock clock)
     {
         // Minimal technical skeleton seed. Not part of StructureIntent
         // and does not represent the championship matchday count.
@@ -271,10 +273,10 @@ internal static class StructureSkeleton
             stage.AddMatchday(number, clock);
         }
 
-        stage.ReplaceDrawRules(null, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, clock);
     }
 
-    private static void BuildGroups(Stage stage, IReadOnlyList<int> groupCapacities, IClock clock)
+    private static void BuildGroups(Stage stage, StageDraws draws, IReadOnlyList<int> groupCapacities, IClock clock)
     {
         for (var index = 0; index < groupCapacities.Count; index++)
         {
@@ -283,10 +285,10 @@ internal static class StructureSkeleton
 
         // Technical initial match structure — not a product matchday-count contract.
         stage.AddMatchday(1, clock);
-        stage.ReplaceDrawRules(null, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, clock);
     }
 
-    private static void BuildCup(Stage stage, int bracketSize, IClock clock)
+    private static void BuildCup(Stage stage, StageDraws draws, int bracketSize, IClock clock)
     {
         stage.ClearStandingRules(clock);
         stage.AddRound("Tour principal", clock);
@@ -296,12 +298,13 @@ internal static class StructureSkeleton
         }
 
         stage.SeedEntryRoundBracketPairs();
-        stage.ReplaceDrawRules(null, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, clock);
     }
 
     private static void BuildCupTree(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         StructureIntent intent,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
@@ -313,7 +316,7 @@ internal static class StructureSkeleton
             intent.ThirdPlaceEnabled);
         StructureForCupTreeMaterialize(competition, stage, competitionStages)
             .MaterializeCupTree(stage, shape, clock);
-        stage.ReplaceDrawRules(null, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, clock);
     }
 
     /// <summary>
@@ -338,9 +341,9 @@ internal static class StructureSkeleton
         return CompetitionStructure.FromLoadedStages(loaded);
     }
 
-    private static void BuildSwiss(Stage stage, StructureIntent intent, EntryRules entryRules, IClock clock)
+    private static void BuildSwiss(Stage stage, StageDraws draws, StructureIntent intent, EntryRules entryRules, IClock clock)
     {
-        stage.ReplaceDrawRules(null, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, clock);
         var teamCount = intent.SwissTeamCount
                         ?? throw new ApplicationFailureException(
                             "Swiss format requires a team count.",

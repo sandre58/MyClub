@@ -32,7 +32,7 @@ public sealed class StructureMaterializeAssemblerTests
         var stage = situation.RequirePrimaryStage();
         stage.Status.Should().Be(StageStatus.Draft);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         var materialize = hub.Materialize;
@@ -64,6 +64,7 @@ public sealed class StructureMaterializeAssemblerTests
 
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -77,12 +78,13 @@ public sealed class StructureMaterializeAssemblerTests
             _clock,
             [source]);
 
-        PrepareStage.Execute(champ, [source, champ], _clock);
+        PrepareStage.Execute(champ, new[] { source, champ }.DrawsByStage(), [source, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
 
         var materialize = StructureMaterializeAssembler.Assemble(
             competition,
             champ,
+            champ.DrawsOf(),
             [source, champ],
             [],
             new Dictionary<StageId, StageStandingPenalties>())!;
@@ -101,7 +103,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.MatchCount.Should().Be(0);
         hub.MatchdayCount.Should().Be(0);
@@ -117,7 +119,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages.Should().ContainSingle().Subject.Materialize;
 
         materialize.Should().NotBeNull();
@@ -146,6 +148,7 @@ public sealed class StructureMaterializeAssemblerTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
@@ -172,13 +175,14 @@ public sealed class StructureMaterializeAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         var entry = competition.Entries[0].Id;
         stage.AssignEntryToGroup(stage.Groups[0].Id, entry);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.GroupsNotReady);
@@ -201,15 +205,16 @@ public sealed class StructureMaterializeAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, e3.Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, e4.Id);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeMatches);
@@ -233,12 +238,13 @@ public sealed class StructureMaterializeAssemblerTests
         MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
             [stage],
             new Dictionary<StageId, StageStandingPenalties>());
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages[0];
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToSlot);
@@ -257,7 +263,7 @@ public sealed class StructureMaterializeAssemblerTests
         stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CanonicalEntryPairCount.Should().Be(2);
@@ -300,6 +306,7 @@ public sealed class StructureMaterializeAssemblerTests
         var materialize = StructureMaterializeAssembler.Assemble(
             competition,
             destination,
+            destination.DrawsOf(),
             [source, destination],
             [],
             new Dictionary<StageId, StageStandingPenalties>())!;
@@ -307,7 +314,7 @@ public sealed class StructureMaterializeAssemblerTests
         materialize.CanonicalEntryPairCount.Should().Be(1,
             "shared entry-round pair selection uses bracket round-1 pairs without CupShape");
         materialize.UndeterminedCanonicalEntryPairCount.Should().Be(0);
-        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, [source, destination], new Dictionary<StageId, StageStandingPenalties>())
+        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, destination.DrawsOf(), [source, destination], new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .BeFalse();
     }
@@ -324,7 +331,7 @@ public sealed class StructureMaterializeAssemblerTests
         stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandCode.Should().Be(OverviewAssembler.ActionMaterializeFromOccupiedSlots);
@@ -359,6 +366,7 @@ public sealed class StructureMaterializeAssemblerTests
         var materialize = StructureMaterializeAssembler.Assemble(
             competition,
             stage,
+            stage.DrawsOf(),
             [stage],
             [],
             new Dictionary<StageId, StageStandingPenalties>())!;
@@ -382,6 +390,7 @@ public sealed class StructureMaterializeAssemblerTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,
@@ -390,7 +399,7 @@ public sealed class StructureMaterializeAssemblerTests
             planEntireRound: true);
         result.CreatedMatches.Should().NotBeEmpty();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.LabelVariant.Should().Be(StructureMaterializeAssembler.LabelVariantExhausted);
@@ -409,7 +418,8 @@ public sealed class StructureMaterializeAssemblerTests
             null,
             StructureIntent.CupTree(8, 4, false),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         const int entryCount = 16;
         var entries = new List<EntryId>(entryCount);
@@ -424,10 +434,11 @@ public sealed class StructureMaterializeAssemblerTests
             stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var entryRoundMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -440,6 +451,7 @@ public sealed class StructureMaterializeAssemblerTests
         var materialize = StructureMaterializeAssembler.Assemble(
             competition,
             stage,
+            stage.DrawsOf(),
             [stage],
             [],
             new Dictionary<StageId, StageStandingPenalties>())!;
@@ -462,7 +474,8 @@ public sealed class StructureMaterializeAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
@@ -479,6 +492,7 @@ public sealed class StructureMaterializeAssemblerTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
@@ -503,10 +517,11 @@ public sealed class StructureMaterializeAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandEnabled.Should().BeFalse();
@@ -522,7 +537,7 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Championship());
         situation.PreparePrimaryStageForMaterialization();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages[0].Materialize!;
 
         materialize.CommandEnabled.Should().BeTrue();
@@ -604,6 +619,7 @@ public sealed class StructureMaterializeAssemblerTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [source, destination],
+            new[] { source, destination }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var hub = view.Stages.Single(stage => stage.StageId == destination.Id.Value);
@@ -696,6 +712,7 @@ public sealed class StructureMaterializeAssemblerTests
         MaterializeCupFromOccupiedSlots.Execute(
             competition,
             destination,
+            destination.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -703,7 +720,7 @@ public sealed class StructureMaterializeAssemblerTests
             new Dictionary<StageId, StageStandingPenalties>(),
             summaries);
 
-        var view = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
+        var view = StructureViewAssembler.Assemble(competition, stages, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), matchSummariesByStage: summaries);
         var hub = view.Stages.Single(stage => stage.StageId == destination.Id.Value);
         var presentation = hub.MatchProductionPresentation!;
 

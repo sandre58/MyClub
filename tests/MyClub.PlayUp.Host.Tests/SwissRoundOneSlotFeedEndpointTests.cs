@@ -55,7 +55,7 @@ public sealed class SwissRoundOneSlotFeedEndpointTests(HostPostgresFixture fixtu
     private async Task<(StageId SourceId, StageId SwissId)> SeedAsync(PlayUpWebApplicationFactory factory)
     {
         var competition = CreateCompetition.Execute($"swiss-slot-{Guid.NewGuid():N}", _clock);
-        var source = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []).Stage;
+        var source = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, 4), _clock);
 
         using var scope = factory.Services.CreateScope();

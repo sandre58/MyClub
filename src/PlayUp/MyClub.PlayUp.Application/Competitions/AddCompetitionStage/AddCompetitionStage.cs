@@ -4,6 +4,7 @@
 // </copyright>
 // -----------------------------------------------------------------------
 
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
@@ -54,6 +55,7 @@ public static class AddCompetitionStage
         StructureSkeleton.Apply(
             competition,
             stage,
+            new StageDraws(stage.Id),
             intent,
             competition.Regulation.EntryRules,
             competition.Regulation.StandingRules,

@@ -33,12 +33,14 @@ public static class ReleaseDrawAlignedPlacements
     /// Releases aligned occupants for <paramref name="drawId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="drawId">Draw whose resolution defines target pairs.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="stageMatches">Matches attached on the stage (opponent coherence); empty when none.</param>
     /// <returns>How many placements were released vs skipped.</returns>
     public static ReleaseDrawAlignedPlacementsResult Execute(
         Stage stage,
+        StageDraws draws,
         DrawId drawId,
         IClock clock,
         IReadOnlyList<Match>? stageMatches = null)
@@ -46,9 +48,9 @@ public static class ReleaseDrawAlignedPlacements
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var draw = stage.GetDraw(drawId);
+        var draw = draws.GetDraw(drawId);
         var release = DrawActionEvaluator.Evaluate(
-            DrawActionEvaluator.ForCommand(stage, stageMatches),
+            DrawActionEvaluator.ForCommand(stage, draws, stageMatches),
             draw).Release;
         if (release.State == StageDrawActionState.Blocked)
         {
@@ -58,7 +60,7 @@ public static class ReleaseDrawAlignedPlacements
         }
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        var index = DrawReleaseReleasability.BuildIndex(stage);
+        var index = DrawReleaseReleasability.BuildIndex(stage, draws);
 
         return draw.Kind switch
         {

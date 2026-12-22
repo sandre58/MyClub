@@ -141,10 +141,10 @@ public sealed class PlayUpDbContext(
     {
         foreach (var entry in ChangeTracker.Entries())
         {
-            if (entry.Entity is Stage or Match)
+            if (entry.Entity is Stage or StageDraws or Match)
             {
                 throw new InvalidOperationException(
-                    "An exclusive competition write must load its stage and matches inside the lock. A tracked stage or match is already present.");
+                    "An exclusive competition write must load its stage and matches inside the lock. A tracked stage, stage draws or match is already present.");
             }
         }
     }

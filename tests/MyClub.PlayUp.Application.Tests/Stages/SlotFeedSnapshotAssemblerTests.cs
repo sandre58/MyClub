@@ -40,7 +40,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             ]),
             _clock);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
         snapshot.InboundQualification.Should().ContainSingle();
         snapshot.InboundQualification[0].SourceStageId.Should().Be(source.Id);
@@ -71,7 +71,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             ]),
             _clock);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.MultipleFeeds);
     }
 
@@ -95,7 +95,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             ]),
             _clock);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
         snapshot.InboundQualification.Should().BeEmpty();
         snapshot.DrawTargets.Should().BeEmpty();
@@ -122,7 +122,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             ]),
             _clock);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
         snapshot.InboundQualification.Should().BeEmpty();
     }
@@ -157,9 +157,10 @@ public sealed class SlotFeedSnapshotAssemblerTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [source, target]),
-            [source, target]);
+            [source, target],
+            new[] { source, target }.DrawsByStage());
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
         snapshot.InboundProgression.Should().HaveCount(2);
         snapshot.InboundProgression.Select(p => p.SourcePairKey).Should().Equal("P1", "P2");
@@ -192,7 +193,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             _clock,
             [source, target]);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, [source, target]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [source, target]);
 
         snapshot.InboundProgression.Should().BeEmpty();
         snapshot.DrawTargets.Should().BeEmpty();
@@ -304,7 +305,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
         target.AddRound("QF", _clock);
         target.AddSlot("SF1-A");
 
-        var act = () => SlotFeedSnapshotAssembler.Assemble(target, [other]);
+        var act = () => SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), [other]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StageNotInCompetition);
@@ -324,11 +325,11 @@ public sealed class SlotFeedSnapshotAssemblerTests
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "SF1-A")]),
             _clock);
 
-        SlotFeedSnapshotAssembler.Assemble(stage, [stage]).DrawTargets.Should().BeEmpty();
+        SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage]).DrawTargets.Should().BeEmpty();
 
         stage.PublishDraw(draw.Id, _clock);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, [stage]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage]);
         snapshot.DrawTargets.Should().ContainSingle();
         snapshot.DrawTargets[0].DrawId.Should().Be(draw.Id);
         snapshot.DrawTargets[0].SlotKey.Should().Be("SF1-A");
@@ -352,7 +353,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, [stage]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage]);
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.MultipleFeeds);
     }
 
@@ -381,7 +382,7 @@ public sealed class SlotFeedSnapshotAssemblerTests
             [source, target]);
 
         var structure = CompetitionStructure.Create(competition, [source, target]);
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, structure);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, target.DrawsOf(), structure);
 
         snapshot.InboundProgression.Should().ContainSingle()
             .Which.DestinationSlotKey.Should().Be("SF1-A");

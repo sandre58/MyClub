@@ -57,11 +57,13 @@ public static class DrawInputsFactory
     /// Builds Slot inputs that draw only unplaced teams. Refuses when free slots and unplaced teams differ.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competitionStages">Competition stages used to resolve inbound feeds.</param>
     /// <param name="kind">Must be <see cref="DrawResolutionKind.Slot"/>.</param>
     /// <returns>Inputs whose pool is the unplaced composition entries and whose fixed list is empty.</returns>
     public static DrawInputs CreatePartial(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         DrawResolutionKind kind)
     {
@@ -75,7 +77,7 @@ public static class DrawInputsFactory
                 ApplicationErrorCodes.DrawKindNotSupported);
         }
 
-        var scope = SlotPartialDrawPlanner.Compose(stage, competitionStages);
+        var scope = SlotPartialDrawPlanner.Compose(stage, draws, competitionStages);
         SlotPartialDrawPlanner.EnsureDrawable(scope);
         return DrawInputs.ForSlot(scope.UnplacedEntries);
     }

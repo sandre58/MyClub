@@ -43,7 +43,8 @@ public sealed class RemoveCompetitionStageTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [qf]),
-            [qf]);
+            [qf],
+            new[] { qf }.DrawsByStage());
 
         var impact = RemoveCompetitionStage.Execute(competition, sf, [qf, sf], _clock);
 
@@ -62,6 +63,7 @@ public sealed class RemoveCompetitionStageTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, knockout.Id.Value)
             ],
@@ -97,6 +99,7 @@ public sealed class RemoveCompetitionStageTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, knockout.Id.Value)
             ],
@@ -135,7 +138,8 @@ public sealed class RemoveCompetitionStageTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [qf, sf]),
-            [qf, sf]);
+            [qf, sf],
+            new[] { qf, sf }.DrawsByStage());
 
         qf.Prepare(_clock);
         qf.Status.Should().Be(StageStatus.Ready);

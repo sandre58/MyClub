@@ -27,11 +27,13 @@ public static class PrepareStage
     /// Validates configuration gates and global slot feeds when needed, then prepares the stage.
     /// </summary>
     /// <param name="target">Stage to prepare.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="competitionStages">All competition stages (already loaded).</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <returns>Per-slot resolutions when feeds were validated; empty when the stage has no slots.</returns>
     public static IReadOnlyList<SlotFeedResolution> Execute(
         Stage target,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Stage> competitionStages,
         IClock clock)
     {
@@ -42,7 +44,7 @@ public static class PrepareStage
         EnsureStageInCompetition(target, competitionStages);
         EnsureOutboundPathDestinations(target, competitionStages);
         StructurePrepareAttributionGate.Ensure(target);
-        EnsurePrepareGateDiagnostics(target, competitionStages);
+        EnsurePrepareGateDiagnostics(target, competitionStages, drawsByStage);
         CupCanonicalBracketTopologyGate.EnsureBeforePrepare(target);
         var cupRegime = CupPrepareBracketRegimeResolver.Resolve(target);
         if (CupPrepareBracketReadiness.RejectsCanonicalPowerOfTwo(target, cupRegime))
@@ -63,7 +65,7 @@ public static class PrepareStage
             return [];
         }
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(target, drawsByStage.For(target.Id), competitionStages);
         var resolutions = SlotFeedResolver.ResolveAll(snapshot);
 
         var failures = resolutions
@@ -88,11 +90,12 @@ public static class PrepareStage
     /// </summary>
     private static void EnsurePrepareGateDiagnostics(
         Stage target,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
     {
         var execution = CompetitionFlowAnalyzer.AnalyzeExecution([target]);
         var capacity = CompetitionFlowAnalyzer.AnalyzeCapacity(competitionStages);
-        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(competitionStages);
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(competitionStages, drawsByStage);
 
         var gateCodes = execution
             .Concat(capacity)

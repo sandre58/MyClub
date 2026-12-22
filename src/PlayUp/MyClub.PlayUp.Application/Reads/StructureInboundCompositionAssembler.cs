@@ -23,6 +23,7 @@ public static class StructureInboundCompositionAssembler
     public static StructureInboundCompositionDto? Assemble(
         Competition competition,
         Stage destination,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
@@ -44,6 +45,7 @@ public static class StructureInboundCompositionAssembler
 
         var schematic = StageSchematicAssembler.Assemble(
             destination,
+            draws,
             competition,
             competitionStages,
             penaltiesByStage,
@@ -67,6 +69,7 @@ public static class StructureInboundCompositionAssembler
                         path,
                         null,
                         destination,
+                        draws,
                         source,
                         entriesById,
                         matchSummariesByStage,
@@ -90,6 +93,7 @@ public static class StructureInboundCompositionAssembler
                     null,
                     path,
                     destination,
+                    draws,
                     source,
                     entriesById,
                     matchSummariesByStage,
@@ -114,6 +118,7 @@ public static class StructureInboundCompositionAssembler
         QualificationPath? qualPath,
         ProgressionPath? progPath,
         Stage destination,
+        StageDraws draws,
         Stage sourceStage,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entriesById,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -129,6 +134,7 @@ public static class StructureInboundCompositionAssembler
                 qualPath,
                 progPath,
                 destination,
+                draws,
                 sourceStage,
                 entriesById,
                 matchSummariesByStage,
@@ -157,6 +163,7 @@ public static class StructureInboundCompositionAssembler
         QualificationPath? qualPath,
         ProgressionPath? progPath,
         Stage destination,
+        StageDraws draws,
         Stage sourceStage,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entriesById,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
@@ -194,6 +201,7 @@ public static class StructureInboundCompositionAssembler
 
         var placed = InboundFeedSeatResolver.IsInboundSeatPlaced(
             destination,
+            draws,
             sourceStage,
             qualPath,
             progPath,

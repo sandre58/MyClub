@@ -26,7 +26,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
     public void Qual_form_champ_ready_partial_presents_awaiting_qual_not_phase_roster_incomplete()
     {
         var (competition, champ, stages) = BuildQualFormChampReadyPartial();
-        var view = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, stages, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == champ.Id.Value);
 
         hub.PhaseRosterPresentation.Should()
@@ -82,9 +82,9 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
             QualificationRules.FromIntents([intent], [groupA.Id, groupB.Id]),
             _clock);
         ApplyQualification.Execute(groups, null, standings, [groups, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
-        PrepareStage.Execute(champ, [groups, champ], _clock);
+        PrepareStage.Execute(champ, new[] { groups, champ }.DrawsByStage(), [groups, champ], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups, champ], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [groups, champ], new[] { groups, champ }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == champ.Id.Value);
 
         hub.PhaseRosterPresentation.Should().Be(PhaseRosterPresentationKind.Complete);
@@ -143,6 +143,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -157,7 +158,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
             [groups]);
 
         var stages = new List<Stage> { groups, champ };
-        PrepareStage.Execute(champ, stages, _clock);
+        PrepareStage.Execute(champ, stages.DrawsByStage(), stages, _clock);
         return (competition, champ, stages);
     }
 }

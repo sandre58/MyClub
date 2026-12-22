@@ -32,7 +32,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
 
         stage.Matchdays.Count.Should().Be(1);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.ConfiguredMatchdayCount.Should().Be(0);
         hub.MatchdayCount.Should().Be(0);
@@ -46,7 +46,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         stage.Matchdays.Count.Should().Be(1);
         hub.ConfiguredMatchdayCount.Should().Be(0);
@@ -67,7 +67,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
         AttachMatchOnMatchday(stage, situation.Competition, stage.Matchdays[1], entryIds[2], entryIds[3]);
         situation.PreparePrimaryStageForMaterialization();
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.ConfiguredMatchdayCount.Should().Be(5);
         hub.MatchdayCount.Should().Be(2);
@@ -79,11 +79,11 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         _ = AddEntry.Execute(competition, "A", _clock);
         _ = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.Matchdays.Should().BeEmpty();
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.ConfiguredMatchdayCount.Should().Be(0);
         hub.MatchdayCount.Should().Be(0);
@@ -110,7 +110,7 @@ public sealed class StructureViewAssemblerConfiguredMatchdayCountTests
         champ.AddMatchday(3, _clock);
         competition.AddStage(champ.Id, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [source, champ], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [source, champ], new[] { source, champ }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         var sourceHub = view.Stages.Single(s => s.StageId == source.Id.Value);
         var champHub = view.Stages.Single(s => s.StageId == champ.Id.Value);

@@ -98,7 +98,7 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
 
     private UseCaseExecutor CreateExecutor(Competition competition, Stage stage, DomainMatch match)
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());

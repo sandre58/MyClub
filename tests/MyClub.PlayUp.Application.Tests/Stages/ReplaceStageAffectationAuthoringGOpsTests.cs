@@ -34,11 +34,11 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
             _clock);
         var e1 = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "B", _clock).Id;
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [e1], _clock, [stage]);
-        PrepareStage.Execute(stage, [stage], _clock);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [e1], _clock, [stage]);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [e1, e2], _clock, [stage]);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [e1, e2], _clock, [stage]);
 
         stage.AffectationAuthoring.Select(e => e.EntryId).Should().Equal(e1, e2);
     }
@@ -62,11 +62,12 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -76,6 +77,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             [a],
             _clock,
@@ -95,6 +97,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(
             upstream,
+            upstream.DrawsOf(),
             competition,
             [entries[0], entries[1]],
             _clock,
@@ -117,6 +120,7 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(
             upstream,
+            upstream.DrawsOf(),
             competition,
             [entries[0]],
             _clock,

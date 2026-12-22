@@ -41,13 +41,15 @@ public sealed class AppliedGroupDrawScopeTests
         var assignTarget = kind == "manual" ? subject.GroupId : otherGroup;
         var assign = ManualGroupSeatRules.EvaluateAssign(
             world.Stage,
+            world.Stage.DrawsOf(),
             [world.Stage],
             world.Stage.GetGroup(assignTarget),
             subject.EntryId,
             null);
-        var clear = ManualGroupSeatRules.EvaluateClear(world.Stage, subject.GroupId, subject.EntryId);
+        var clear = ManualGroupSeatRules.EvaluateClear(world.Stage, world.Stage.DrawsOf(), subject.GroupId, subject.EntryId);
         var replace = ManualGroupSeatRules.EvaluateReplace(
             world.Stage,
+            world.Stage.DrawsOf(),
             subject.GroupId,
             subject.EntryId,
             subject.EntryId);
@@ -55,6 +57,7 @@ public sealed class AppliedGroupDrawScopeTests
         var index = seat.EntryIds.ToList().FindIndex(id => id.Equals(subject.EntryId)) + 1;
         var projected = ManualGroupSeatRules.Project(
             world.Stage,
+            world.Stage.DrawsOf(),
             [world.Stage],
             seat,
             index,
@@ -69,6 +72,7 @@ public sealed class AppliedGroupDrawScopeTests
                 assign.Should().BeNull();
                 ManualGroupSeatRules.EvaluateAssign(
                         world.Stage,
+                        world.Stage.DrawsOf(),
                         [world.Stage],
                         world.Stage.GetGroup(otherGroup),
                         subject.EntryId,
@@ -83,6 +87,7 @@ public sealed class AppliedGroupDrawScopeTests
                 world.Stage.ReplaceAffectationAuthoring(population, _clock);
                 ManualGroupSeatRules.EvaluateReplace(
                         world.Stage,
+                        world.Stage.DrawsOf(),
                         subject.GroupId,
                         subject.EntryId,
                         spare)
@@ -94,6 +99,7 @@ public sealed class AppliedGroupDrawScopeTests
                         && !row.EntryId.Equals(world.Qualified.EntryId));
                 ManualGroupSeatRules.EvaluateReplace(
                         world.Stage,
+                        world.Stage.DrawsOf(),
                         subject.GroupId,
                         subject.EntryId,
                         drawnElsewhere.EntryId)
@@ -132,6 +138,7 @@ public sealed class AppliedGroupDrawScopeTests
         {
             var clear = () => ClearEntryFromGroup.Execute(
                 stage,
+                stage.DrawsOf(),
                 competition,
                 placement.GroupId,
                 placement.EntryId);
@@ -150,6 +157,7 @@ public sealed class AppliedGroupDrawScopeTests
         var placement = applied.Resolution.GroupResults[0];
         var clear = () => ClearEntryFromGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             placement.GroupId,
             placement.EntryId);
@@ -167,7 +175,7 @@ public sealed class AppliedGroupDrawScopeTests
         DrawAppliedState.IsApplied(applied, stage).Should().BeTrue();
 
         var first = applied.Resolution.GroupResults[0];
-        ClearEntryFromGroup.Execute(stage, competition, first.GroupId, first.EntryId);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, first.GroupId, first.EntryId);
 
         DrawAppliedState.IsApplied(stage.GetDraw(draw.Id), stage).Should().BeFalse();
     }
@@ -176,16 +184,18 @@ public sealed class AppliedGroupDrawScopeTests
     public void Removing_a_fixed_team_keeps_the_draw_applied_and_its_locks()
     {
         var world = AppliedWorld();
-        ClearEntryFromGroup.Execute(world.Stage, world.Competition, world.Manual.GroupId, world.Manual.EntryId);
+        ClearEntryFromGroup.Execute(world.Stage, world.Stage.DrawsOf(), world.Competition, world.Manual.GroupId, world.Manual.EntryId);
 
         DrawAppliedState.IsApplied(world.Stage.GetDraw(world.DrawId), world.Stage).Should().BeTrue();
         var pool = () => StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(
             world.Stage,
+            world.Stage.DrawsOf(),
             [world.Manual.EntryId]);
         pool.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawPoolChangeBlocked);
         var rules = () => StructureAppliedDrawFeedRulesChangeGate.EnsureQualificationReplaceAllowed(
             world.Stage,
+            world.Stage.DrawsOf(),
             new QualificationRules(
             [
                 new QualificationPath(
@@ -198,6 +208,7 @@ public sealed class AppliedGroupDrawScopeTests
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawFeedRulesChangeBlocked);
         ManualGroupSeatRules.EvaluateAssign(
                 world.Stage,
+                world.Stage.DrawsOf(),
                 [world.Stage],
                 world.Stage.GetGroup(world.Manual.GroupId),
                 world.Manual.EntryId,
@@ -209,8 +220,8 @@ public sealed class AppliedGroupDrawScopeTests
     public void Redo_after_removing_a_fixed_team_draws_that_team_and_keeps_the_other_fixes()
     {
         var world = AppliedWorld();
-        ClearEntryFromGroup.Execute(world.Stage, world.Competition, world.Manual.GroupId, world.Manual.EntryId);
-        var result = RedoDraw.Execute(world.Stage, world.DrawId, _clock, [world.Stage]);
+        ClearEntryFromGroup.Execute(world.Stage, world.Stage.DrawsOf(), world.Competition, world.Manual.GroupId, world.Manual.EntryId);
+        var result = RedoDraw.Execute(world.Stage, world.Stage.DrawsOf(), world.DrawId, _clock, [world.Stage]);
         var draft = world.Stage.GetDraw(result.DrawId);
         draft.Status.Should().Be(DrawStatus.Draft);
         draft.Inputs!.FixedGroups.Select(row => row.EntryId).Should().NotContain(world.Manual.EntryId);
@@ -227,20 +238,20 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 6)
             .Select(index => AddEntry.Execute(competition, $"P{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var pot1 = pots.Where(row => row.Value == 1).Select(row => row.Key).ToArray();
         var pot2Spare = pots.First(row => row.Value == 2 && !row.Key.Equals(pot1[0]) && !row.Key.Equals(pot1[1])).Key;
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, pot1[0], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot1[1], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot2Spare, [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, pot1[0], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, pot1[1], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, pot2Spare, [stage]);
         var draw = PublishAndApply(stage, DrawInputsIntent.Default);
-        ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, pot1[0]);
-        ClearEntryFromGroup.Execute(stage, competition, stage.Groups[1].Id, pot2Spare);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot1[0], [stage]);
-        var redo = () => RedoDraw.Execute(stage, draw.Id, _clock, [stage]);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, pot1[0]);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, pot2Spare);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, pot1[0], [stage]);
+        var redo = () => RedoDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage]);
         redo.Should().Throw<ApplicationFailureException>()
             .Which.Should().Match<ApplicationFailureException>(error =>
                 error.Code == ApplicationErrorCodes.DrawFixedPotConflict && error.Reasons.Count > 0);
@@ -253,32 +264,34 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"S{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         var first = PublishAndApplySlot(stage);
-        CancelDraw.Execute(stage, first.Id, _clock);
+        CancelDraw.Execute(stage, stage.DrawsOf(), first.Id, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
             [stage]);
         stage.GetDraw(draw.Id).Inputs!.FixedSlots.Should().NotBeEmpty();
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         var applied = stage.GetDraw(draw.Id);
         DrawAppliedState.IsApplied(applied, stage).Should().BeTrue();
         var slotKey = applied.Inputs!.FixedSlots[0].SlotKey;
-        var clear = () => StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, slotKey);
+        var clear = () => StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, stage.DrawsOf(), slotKey);
         clear.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AppliedDrawSlotPlacementProtected);
     }
@@ -290,8 +303,8 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var draw = PublishAndApply(stage, intent);
         return (competition, stage, draw);
@@ -303,16 +316,16 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"F{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var byPot = pots.GroupBy(row => row.Value)
             .ToDictionary(group => group.Key, group => group.Select(row => row.Key).ToArray());
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, byPot[1][0], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, byPot[2][0], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, byPot[1][1], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, byPot[2][1], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, byPot[1][0], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, byPot[2][0], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, byPot[1][1], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, byPot[2][1], [stage]);
         return (competition, stage);
     }
 
@@ -322,14 +335,14 @@ public sealed class AppliedGroupDrawScopeTests
         var ids = Enumerable.Range(0, 6)
             .Select(index => AddEntry.Execute(competition, $"W{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(3)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var pots = GroupDrawPots.TryRead(stage)!;
         var pot1 = pots.First(row => row.Value == 1).Key;
         var pot2 = pots.First(row => row.Value == 2).Key;
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, pot1, [stage]);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, pot2, [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, pot1, [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, pot2, [stage]);
         stage.WriteGroupResolutionProvenance(
             stage.Groups[1].Id,
             pot2,
@@ -349,39 +362,43 @@ public sealed class AppliedGroupDrawScopeTests
 
     private Draw PublishAndApply(Stage stage, DrawInputsIntent intent)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group, intent),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return stage.GetDraw(draw.Id);
     }
 
     private Draw PublishAndApplySlot(Stage stage)
     {
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             [.. stage.Slots.Select(slot => slot.SlotKey)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return stage.GetDraw(draw.Id);
     }
 

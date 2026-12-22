@@ -58,7 +58,7 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
         t.ReplaceBracketPairs([new BracketPair("F1", "F-A", "F-B")]);
 
         var stages = new[] { root, s, t };
-        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(stages, root.Id);
+        var topology = CompetitionFlowAnalyzer.AnalyzeTopology(stages, stages.DrawsByStage(), root.Id);
         topology.Should().ContainSingle(d =>
             d.Code == CompetitionFlowAnalyzer.NonRootUnfed && d.StageId == t.Id.Value);
 
@@ -73,6 +73,7 @@ public sealed class MaterializeCupFromOccupiedSlotsRMatM2BTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             s,
+            s.DrawsOf(),
             ["P1"],
             [],
             _clock,

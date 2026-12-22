@@ -150,6 +150,7 @@ public sealed class SetCompetitionStageOrderTests
 
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, destination.Id.Value)
             ],
@@ -166,7 +167,8 @@ public sealed class SetCompetitionStageOrderTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
-            [source, destination]);
+            [source, destination],
+            new[] { source, destination }.DrawsByStage());
 
         var qualification = source.Regulation.QualificationRules;
         var progression = source.Regulation.ProgressionRules;

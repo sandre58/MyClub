@@ -68,7 +68,8 @@ public sealed class ThinAuthoringTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [qf]),
-            [qf]);
+            [qf],
+            new[] { qf }.DrawsByStage());
 
         competition.StageIds.Should().HaveCount(2);
         competition.StageIds.Should().Contain([qf.Id, sf.Id]);
@@ -94,6 +95,7 @@ public sealed class ThinAuthoringTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 2, ko.Id.Value)
             ],
@@ -106,6 +108,7 @@ public sealed class ThinAuthoringTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             [groups, ko]);
@@ -255,7 +258,8 @@ public sealed class ThinAuthoringTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [stage]),
-            [stage]);
+            [stage],
+            new[] { stage }.DrawsByStage());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);

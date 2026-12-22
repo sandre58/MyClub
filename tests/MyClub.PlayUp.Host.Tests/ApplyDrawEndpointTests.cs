@@ -196,30 +196,36 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            new Dictionary<StageId, StageDraws>()).Stage;
+        var draws = new StageDraws(stage.Id);
         ReplaceStageDrawRules.Execute(
             stage,
+            draws,
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            draws,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            draws,
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, draws, draw.Id, _clock);
 
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new GroupDrawSeed(stage.Id, draw.Id, ids);
@@ -250,9 +256,12 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
         var entryA = EntryId.New();
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entryA, entryB]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots(
             [
@@ -262,11 +271,12 @@ public sealed class ApplyDrawEndpointTests(HostPostgresFixture fixture)
             _clock);
         if (publish)
         {
-            stage.PublishDraw(draw.Id, _clock);
+            StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
         }
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new SlotDrawSeed(stage.Id, draw.Id, entryA, entryB);

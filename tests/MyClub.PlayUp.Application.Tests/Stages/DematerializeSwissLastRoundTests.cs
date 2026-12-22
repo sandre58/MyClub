@@ -155,7 +155,7 @@ public sealed class DematerializeSwissLastRoundTests
         stage.AssignEntryToSlot("S5", movedHome, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S1", originalBye, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
-        var recreated = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var recreated = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         Track(recreated);
 
         stage.SwissByeHistory.Should().ContainSingle().Which.EntryId.Should().Be(movedHome);
@@ -233,7 +233,7 @@ public sealed class DematerializeSwissLastRoundTests
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         return (competition, stage, roundOne);
     }
 

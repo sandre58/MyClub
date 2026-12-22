@@ -17,7 +17,9 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// <param name="Competition">Loaded competition.</param>
 /// <param name="Stages">Stages with attention-required collections.</param>
 /// <param name="MatchesByStage">Attention slices keyed by stage.</param>
+/// <param name="DrawsByStage">Draws keyed by stage; stages without draws are absent.</param>
 internal sealed record AttentionReadBundle(
     Competition Competition,
     IReadOnlyList<Stage> Stages,
-    IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> MatchesByStage);
+    IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> MatchesByStage,
+    IReadOnlyDictionary<StageId, StageDraws> DrawsByStage);

@@ -89,7 +89,7 @@ public sealed class SwissReadyNMinusOneTests
         ApplyQualification.Execute(league, standing, stages, new Dictionary<StageId, StageStandingPenalties>(), _clock);
         swiss.CompositionEntries.Should().HaveCount(4);
 
-        PrepareStage.Execute(swiss, stages, _clock);
+        PrepareStage.Execute(swiss, stages.DrawsByStage(), stages, _clock);
         swiss.Status.Should().Be(StageStatus.Ready);
 
         return (competition, league, swiss, stages, leagueMatches, entries);

@@ -46,6 +46,7 @@ internal static class ManualGroupSeatRules
 
     internal static string? EvaluateAssign(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         Group group,
         EntryId? entryId,
@@ -69,14 +70,14 @@ internal static class ManualGroupSeatRules
             return domain.Code;
         }
 
-        if (HasActiveUnappliedGroupDraw(stage))
+        if (HasActiveUnappliedGroupDraw(stage, draws))
         {
             return ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw;
         }
 
         if (entryId is { } known)
         {
-            if (StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw(stage, group.Id, known))
+            if (StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw(stage, draws, group.Id, known))
             {
                 return ApplicationErrorCodes.AppliedDrawGroupPlacementProtected;
             }
@@ -116,6 +117,7 @@ internal static class ManualGroupSeatRules
     /// </summary>
     internal static string? EvaluateReplace(
         Stage stage,
+        StageDraws draws,
         GroupId groupId,
         EntryId currentEntryId,
         EntryId replacementEntryId,
@@ -128,7 +130,7 @@ internal static class ManualGroupSeatRules
             return domain.Code;
         }
 
-        if (HasActiveUnappliedGroupDraw(stage))
+        if (HasActiveUnappliedGroupDraw(stage, draws))
         {
             return ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw;
         }
@@ -140,8 +142,9 @@ internal static class ManualGroupSeatRules
             return null;
         }
 
-        if (StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, groupId, currentEntryId) || StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw(
+        if (StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, currentEntryId) || StructureAppliedDrawGroupPlacementGate.AssignWouldBreakAppliedDraw(
                 stage,
+                draws,
                 groupId,
                 replacementEntryId))
         {
@@ -151,7 +154,7 @@ internal static class ManualGroupSeatRules
         return domain?.Code;
     }
 
-    internal static string? EvaluateClear(Stage stage, GroupId groupId, EntryId entryId)
+    internal static string? EvaluateClear(Stage stage, StageDraws draws, GroupId groupId, EntryId entryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
         var domain = stage.EvaluateGroupClear(groupId, entryId);
@@ -160,18 +163,19 @@ internal static class ManualGroupSeatRules
             return domain.Code;
         }
 
-        if (HasActiveUnappliedGroupDraw(stage))
+        if (HasActiveUnappliedGroupDraw(stage, draws))
         {
             return ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw;
         }
 
-        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, groupId, entryId)
+        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, draws, groupId, entryId)
             ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected
             : domain?.Code;
     }
 
     internal static Assessment Project(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         Group group,
         int index,
@@ -184,9 +188,10 @@ internal static class ManualGroupSeatRules
         var excess = index > group.Capacity;
         var outsideComposition = occupant is { } placed && !composition.Contains(placed);
         var refusal = occupant is { } entryId
-            ? EvaluateClear(stage, group.Id, entryId)
+            ? EvaluateClear(stage, draws, group.Id, entryId)
             : EvaluateAssign(
                 stage,
+                draws,
                 competitionStages,
                 group,
                 ProbeUnplacedCompositionEntry(stage),
@@ -265,8 +270,8 @@ internal static class ManualGroupSeatRules
             or ApplicationErrorCodes.GroupSeatReservedByInboundFeed
             or ApplicationErrorCodes.AppliedDrawGroupPlacementProtected;
 
-    private static bool HasActiveUnappliedGroupDraw(Stage stage) =>
-        stage.Draws.Any(draw =>
+    private static bool HasActiveUnappliedGroupDraw(Stage stage, StageDraws draws) =>
+        draws.Draws.Any(draw =>
             draw.Kind == DrawResolutionKind.Group
             && draw.Status != DrawStatus.Cancelled
             && !DrawAppliedState.IsApplied(draw, stage));

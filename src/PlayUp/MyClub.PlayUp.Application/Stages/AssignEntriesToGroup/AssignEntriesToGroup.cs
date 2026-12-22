@@ -29,6 +29,7 @@ public static class AssignEntriesToGroup
     /// places left after unresolved inbound feeds. An unknown group carries no entry identity.
     /// </summary>
     /// <param name="stage">Phase that owns the group.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competition">Competition that owns the entries.</param>
     /// <param name="groupId">Target group.</param>
     /// <param name="entryIds">Entries in the order they should be appended.</param>
@@ -39,6 +40,7 @@ public static class AssignEntriesToGroup
     /// <param name="stageMatches">Matches attached on the phase. Empty when none.</param>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         GroupId groupId,
         IReadOnlyList<EntryId> entryIds,
@@ -89,6 +91,7 @@ public static class AssignEntriesToGroup
 
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
+                draws,
                 competitionStages,
                 group,
                 entryId,

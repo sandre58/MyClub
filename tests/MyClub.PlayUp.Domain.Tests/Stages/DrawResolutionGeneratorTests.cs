@@ -732,7 +732,10 @@ public sealed class DrawResolutionGeneratorTests
         var groups = NewGroups(2);
         var pots = new Dictionary<EntryId, int>
         {
-            [entries[0]] = 1, [entries[1]] = 1, [entries[2]] = 2, [entries[3]] = 2
+            [entries[0]] = 1,
+            [entries[1]] = 1,
+            [entries[2]] = 2,
+            [entries[3]] = 2
         };
         var associationA = AssociationId.New();
         var associationB = AssociationId.New();

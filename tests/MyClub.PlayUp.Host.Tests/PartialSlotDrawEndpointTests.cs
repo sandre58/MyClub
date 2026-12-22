@@ -45,11 +45,12 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
         generate.EnsureSuccessStatusCode();
 
         var afterGenerate = await ReloadAsync(factory, seed.StageId);
+        var afterGenerateDraws = await factory.LoadDrawsAsync(seed.StageId);
         afterGenerate.FindSlot("S1")!.EntryId.Should().Be(seed.Entries[0]);
         afterGenerate.Slots.Skip(1).Should().OnlyContain(slot => slot.EntryId == null);
-        afterGenerate.GetDraw(drawId).Resolution.SlotResults
+        afterGenerateDraws.GetDraw(drawId).Resolution.SlotResults
             .Should().NotContain(placement => placement.SlotKey == "S1");
-        afterGenerate.GetDraw(drawId).Status.Should().Be(DrawStatus.Draft);
+        afterGenerateDraws.GetDraw(drawId).Status.Should().Be(DrawStatus.Draft);
 
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
         redo.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -131,7 +132,7 @@ public sealed class PartialSlotDrawEndpointTests(HostPostgresFixture fixture)
 
         var entries = Enumerable.Range(0, teams).Select(_ => EntryId.New()).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, new StageDraws(stage.Id), competition, new DrawRules(DrawMode.Random), _clock);
         for (var index = 0; index < occupyFirst; index++)
         {
             stage.AssignEntryToSlot($"S{index + 1}", entries[index], CompetitionInboundFeeds.For(stage, [stage]), _clock);

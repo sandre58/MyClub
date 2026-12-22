@@ -28,9 +28,9 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_with_draw_rules_does_not_require_a_draw_and_allows_production()
     {
         var (competition, stage) = GroupsWithDrawRules(true);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().BeNull();
@@ -45,8 +45,8 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_keeps_an_in_progress_draw_badge()
     {
         var (competition, stage) = GroupsWithDrawRules(true);
-        CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.InProgress);
     }
@@ -56,7 +56,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     {
         var (competition, stage) = GroupsWithDrawRules(false);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
@@ -73,13 +73,13 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             AddEntry.Execute(competition, name, _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
@@ -91,9 +91,9 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_reports_no_stale_resolution_and_a_null_badge_is_not_awaiting_a_draw()
     {
         var (competition, stage) = GroupsWithDrawRules(true);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawExecutionBadge.Should().BeNull();
         hub.Materialize!.CommandEnabled.Should().BeTrue();
         (hub.ResolutionOccupants ?? []).Should()
@@ -108,11 +108,11 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     public void Full_groups_grid_with_only_a_cancelled_draw_still_does_not_require_a_draw()
     {
         var (competition, stage) = GroupsWithDrawRules(true);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        CancelDraw.Execute(stage, draw.Id, _clock);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
+        CancelDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().BeNull();
         hub.Materialize!.CommandEnabled.Should().BeTrue();
@@ -131,9 +131,11 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(placeEveryone ? ids : [.. ids.Take(2)], _clock);

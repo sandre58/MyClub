@@ -72,7 +72,7 @@ public sealed class ReleaseResolutionTests
         var matches = new List<Match> { match };
         var target = SlotTarget(entries[0]);
 
-        var planned = ReleaseResolution.Plan(competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var planned = ReleaseResolution.Plan(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         terminal.FindSlot("Champ")!.EntryId.Should().Be(entries[0]);
         planned.Releases.Should().Contain(row =>
@@ -83,13 +83,13 @@ public sealed class ReleaseResolutionTests
             && row.EntryName == "Nord");
         planned.DetachedMatches.Should().BeEmpty();
 
-        var result = ReleaseResolution.Execute(competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var result = ReleaseResolution.Execute(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         result.VersionToken.Should().Be(planned.VersionToken);
         terminal.FindSlot("Champ")!.EntryId.Should().BeNull();
         terminal.FindSlot("Champ")!.ResolutionProvenance.Should().BeNull();
         terminal.CompositionEntries.Should().NotContain(entry => entry.EntryId.Equals(entries[0]));
-        var again = () => ReleaseResolution.Plan(competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var again = () => ReleaseResolution.Plan(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         again.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseOccupantNotFound);
     }
@@ -110,6 +110,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -130,6 +131,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -154,6 +156,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal, downstream],
+            new[] { league, terminal, downstream }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -170,7 +173,7 @@ public sealed class ReleaseResolutionTests
         var matches = new List<Match> { match };
 
         var current = () => ReleaseResolution.Plan(
-            competition, terminal.Id, SlotTarget(entries[0]), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, terminal.Id, SlotTarget(entries[0]), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         current.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
 
@@ -184,6 +187,7 @@ public sealed class ReleaseResolutionTests
             direct.Id,
             new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Slot, entries[1].Value, "Fixe", null),
             [league, terminal, direct],
+            new[] { league, terminal, direct }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -199,7 +203,7 @@ public sealed class ReleaseResolutionTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var target = SlotTarget(entries[0]);
-        var preview = ReleaseResolution.Plan(competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var preview = ReleaseResolution.Plan(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         league.ReplaceQualificationRules(
             new QualificationRules(
@@ -214,7 +218,7 @@ public sealed class ReleaseResolutionTests
 
         var token = CascadeReplaceVersion.Compute(stages, matches);
         token.Should().Be(preview.VersionToken);
-        var act = () => ReleaseResolution.Execute(competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        var act = () => ReleaseResolution.Execute(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
         terminal.FindSlot("Champ")!.EntryId.Should().Be(entries[0]);
@@ -244,7 +248,7 @@ public sealed class ReleaseResolutionTests
         terminal.AddResolvedPopulationEntry(entry, _clock, provenance);
         terminal.ApplyResolvedEntry("Champ", entry, _clock, provenance);
 
-        var occupants = ResolutionFreshnessDetector.Evaluate(competition, [source, terminal], null, new Dictionary<StageId, StageStandingPenalties>())
+        var occupants = ResolutionFreshnessDetector.Evaluate(competition, [source, terminal], new[] { source, terminal }.DrawsByStage(), null, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value);
         occupants.Should().Contain(occupant =>
             occupant.SlotKey == "Champ"
@@ -255,6 +259,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entry),
             [source, terminal],
+            new[] { source, terminal }.DrawsByStage(),
             [],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -274,7 +279,7 @@ public sealed class ReleaseResolutionTests
         var group = terminal.AddGroup("A", _clock);
         terminal.AddResolvedPopulationEntry(entries[0], _clock, provenance);
         terminal.ApplyResolvedGroupEntry(group.Id, entries[0], provenance);
-        var occupants = ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
+        var occupants = ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], new[] { league, terminal }.DrawsByStage(), Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value);
         occupants.Should().Contain(occupant =>
             occupant.Target == StructureResolutionOccupantTarget.Population && !occupant.Releasable);
@@ -284,6 +289,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -317,6 +323,7 @@ public sealed class ReleaseResolutionTests
         var occupants = ResolutionFreshnessDetector.Evaluate(
                 competition,
                 [league, terminal],
+                new[] { league, terminal }.DrawsByStage(),
                 Summaries(league, match),
                 new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
@@ -337,7 +344,7 @@ public sealed class ReleaseResolutionTests
             occupant.IndeterminacyCause,
             occupant.SlotKey,
             occupant.GroupId);
-        ResolutionReleaseRules.Refusal(terminal, subject, [])
+        ResolutionReleaseRules.Refusal(terminal, terminal.DrawsOf(), subject, [])
             .Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
     }
 
@@ -357,7 +364,7 @@ public sealed class ReleaseResolutionTests
             winner);
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
-        ResolutionFreshnessDetector.Evaluate(competition, stages, Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
+        ResolutionFreshnessDetector.Evaluate(competition, stages, stages.DrawsByStage(), Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant =>
                 occupant.Target == StructureResolutionOccupantTarget.Population
@@ -369,6 +376,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Population, winner.Value, null, null),
             stages,
+            stages.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -409,6 +417,7 @@ public sealed class ReleaseResolutionTests
             destination.Id,
             new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Slot, winner.Value, "Jouer", null),
             [source, destination],
+            new[] { source, destination }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -443,6 +452,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(team),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [sourceMatch, leg1, leg2],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -473,6 +483,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match, attached],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -485,6 +496,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match, attached],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -507,6 +519,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match, played],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -528,6 +541,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match, cancelled],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -576,6 +590,7 @@ public sealed class ReleaseResolutionTests
                 null,
                 group.Id.Value),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match, attached],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -600,13 +615,13 @@ public sealed class ReleaseResolutionTests
         var matches = new List<Match> { match };
 
         var published = () => ReleaseResolution.Plan(
-            competition, terminal.Id, SlotTarget(entries[0]), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, terminal.Id, SlotTarget(entries[0]), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         published.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByDraw);
 
         terminal.CancelDraw(draw.Id, _clock);
         var cancelled = () => ReleaseResolution.Plan(
-            competition, terminal.Id, SlotTarget(entries[0]), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, terminal.Id, SlotTarget(entries[0]), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         cancelled.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByDraw);
     }
@@ -624,6 +639,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -671,6 +687,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -732,7 +749,7 @@ public sealed class ReleaseResolutionTests
         var stages = new List<Stage> { league, mid, downstream };
         var matches = new List<Match> { match, midMatch };
 
-        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(match, midMatch), new Dictionary<StageId, StageStandingPenalties>());
+        var before = ResolutionFreshnessDetector.Inspect(competition, stages, stages.DrawsByStage(), Summaries(match, midMatch), new Dictionary<StageId, StageStandingPenalties>());
         before.Should().Contain(occupant =>
             occupant.SlotKey == "Suite"
             && occupant.EntryId == sud.Value
@@ -743,6 +760,7 @@ public sealed class ReleaseResolutionTests
             mid.Id,
             new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Slot, nord.Value, "Champ", null),
             stages,
+            stages.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -787,7 +805,7 @@ public sealed class ReleaseResolutionTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match, attached };
 
-        var occupants = ResolutionFreshnessDetector.Evaluate(competition, stages, Summaries(match, attached), new Dictionary<StageId, StageStandingPenalties>())
+        var occupants = ResolutionFreshnessDetector.Evaluate(competition, stages, stages.DrawsByStage(), Summaries(match, attached), new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .ToList();
         occupants.Should().Contain(occupant =>
@@ -804,6 +822,7 @@ public sealed class ReleaseResolutionTests
                 null,
                 group.Id.Value),
             stages,
+            stages.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -834,7 +853,7 @@ public sealed class ReleaseResolutionTests
             [league.Id] = [Row(match)],
             [lone.Id] = [Row(loneMatch)]
         };
-        ResolutionFreshnessDetector.Evaluate(competition, [league, lone], loneSummaries, new Dictionary<StageId, StageStandingPenalties>())[lone.Id.Value]
+        ResolutionFreshnessDetector.Evaluate(competition, [league, lone], new[] { league, lone }.DrawsByStage(), loneSummaries, new Dictionary<StageId, StageStandingPenalties>())[lone.Id.Value]
             .Should().Contain(occupant =>
                 occupant.Target == StructureResolutionOccupantTarget.Population && !occupant.Releasable);
         var populationRelease = () => ReleaseResolution.Plan(
@@ -842,6 +861,7 @@ public sealed class ReleaseResolutionTests
             lone.Id,
             new ResolutionReleaseTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, lone],
+            new[] { league, lone }.DrawsByStage(),
             [match, loneMatch],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -867,12 +887,12 @@ public sealed class ReleaseResolutionTests
         var target = SlotTarget(entries[0]);
 
         var entriesOnly = () => ReleaseResolution.Plan(
-            competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         entriesOnly.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByDraw);
 
         terminal.CancelDraw(draw.Id, _clock);
-        ReleaseResolution.Execute(competition, terminal.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+        ReleaseResolution.Execute(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         terminal.FindSlot("Champ")!.EntryId.Should().BeNull();
 
         var grouped = Stage.Create(competition.Id, new StageName("Poules"), SampleRegulations.Standard(), _clock);
@@ -903,7 +923,7 @@ public sealed class ReleaseResolutionTests
             "seed");
         grouped.AddResolvedPopulationEntry(entries[1], _clock, drawn);
         grouped.ApplyResolvedGroupEntry(group.Id, entries[1], ResolutionProvenance.NonVerifiee());
-        var before = ResolutionFreshnessDetector.Inspect(competition, [league, grouped], Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
+        var before = ResolutionFreshnessDetector.Inspect(competition, [league, grouped], new[] { league, grouped }.DrawsByStage(), Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
             .Where(occupant => occupant.Kind == ResolutionProvenanceKind.Tirage)
             .Select(occupant => (occupant.Target, occupant.EntryId, occupant.State))
             .ToArray();
@@ -919,12 +939,13 @@ public sealed class ReleaseResolutionTests
                 null,
                 group.Id.Value),
             [league, grouped],
+            new[] { league, grouped }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
         held.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBlockedByDraw);
-        var after = ResolutionFreshnessDetector.Inspect(competition, [league, grouped], Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
+        var after = ResolutionFreshnessDetector.Inspect(competition, [league, grouped], new[] { league, grouped }.DrawsByStage(), Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
             .Where(occupant => occupant.Kind == ResolutionProvenanceKind.Tirage)
             .Select(occupant => (occupant.Target, occupant.EntryId, occupant.State))
             .ToArray();
@@ -980,6 +1001,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             new ResolutionReleaseTarget(target, entries[0].Value, null, group?.Id.Value),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1020,6 +1042,7 @@ public sealed class ReleaseResolutionTests
             terminal.Id,
             SlotTarget(entries[0]),
             [league, terminal, downstream],
+            new[] { league, terminal, downstream }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1038,13 +1061,13 @@ public sealed class ReleaseResolutionTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var target = SlotTarget(entries[0]);
-        var preview = ReleaseResolution.Plan(competition, terminal.Id, target, stages, matches, _clock, penaltiesByStage);
+        var preview = ReleaseResolution.Plan(competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, penaltiesByStage);
 
         penalties.RemovePenalty(league.Capabilities, penalty.Id, _clock);
         var token = CascadeReplaceVersion.Compute(stages, matches);
 
         var act = () => ReleaseResolution.Execute(
-            competition, terminal.Id, target, stages, matches, _clock, penaltiesByStage);
+            competition, terminal.Id, target, stages, stages.DrawsByStage(), matches, _clock, penaltiesByStage);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseNotIndeterminate);
         token.Should().Be(preview.VersionToken);
@@ -1084,6 +1107,7 @@ public sealed class ReleaseResolutionTests
                 null,
                 group.Id.Value),
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             [match],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1092,6 +1116,7 @@ public sealed class ReleaseResolutionTests
         var pending = GroupPendingFeeds.CountUnresolved(terminal, [league, terminal], group.Id);
         var seat = ManualGroupSeatRules.Project(
             terminal,
+            terminal.DrawsOf(),
             [league, terminal],
             group,
             2,
@@ -1111,13 +1136,14 @@ public sealed class ReleaseResolutionTests
         var occupants = ResolutionFreshnessDetector.Evaluate(
             competition,
             [league, terminal],
+            new[] { league, terminal }.DrawsByStage(),
             Summaries(league, match),
             new Dictionary<StageId, StageStandingPenalties>()).SelectMany(pair => pair.Value);
 
         occupants.Should().Contain(occupant =>
             occupant.SlotKey == "Champ" && occupant.Releasable);
         StampSlot(league, terminal, entries[0], 1);
-        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
+        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], new[] { league, terminal }.DrawsByStage(), Summaries(league, match), new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant => occupant.SlotKey == "Champ" && !occupant.Releasable);
     }

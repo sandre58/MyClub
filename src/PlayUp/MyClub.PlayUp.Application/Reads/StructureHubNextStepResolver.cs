@@ -24,6 +24,7 @@ public static class StructureHubNextStepResolver
     public static StructureHubNextStepDto? Decide(
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         StructureViewDto view,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
     {
@@ -54,7 +55,7 @@ public static class StructureHubNextStepResolver
             IReadOnlyList<MatchSummaryRow>? summaries = null;
             matchSummariesByStage?.TryGetValue(stage.Id, out summaries);
 
-            if (TryPerStageCandidate(stage, competitionStages, hub, summaries, out var tier, out var decision))
+            if (TryPerStageCandidate(stage, drawsByStage.For(stage.Id), competitionStages, hub, summaries, out var tier, out var decision))
             {
                 candidates.Add((tier, decision));
             }
@@ -71,6 +72,7 @@ public static class StructureHubNextStepResolver
     }
 
     private static bool TryPerStageCandidate(Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         StructureStageHubSummaryDto hub,
         IReadOnlyList<MatchSummaryRow>? summaries,
@@ -89,7 +91,7 @@ public static class StructureHubNextStepResolver
             return true;
         }
 
-        if (TryApplyDraw(stage, competitionStages, summaries, out decision))
+        if (TryApplyDraw(stage, draws, competitionStages, summaries, out decision))
         {
             tier = HubNextStepTier.ApplyDraw;
             return true;
@@ -158,6 +160,7 @@ public static class StructureHubNextStepResolver
 
     private static bool TryApplyDraw(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchSummaryRow>? summaries,
         out StructureHubNextStepDto decision)
@@ -168,8 +171,8 @@ public static class StructureHubNextStepResolver
         var hasAttached = summaries is not null
             ? StageAttachedProduction.HasAttachedMatches(stage, summaries)
             : StructureSkeleton.CountAttachedMatches(stage) > 0;
-        var context = new DrawActionContext(stage, competitionStages, snapshots, hasAttached);
-        if (stage.Draws.Any(draw =>
+        var context = new DrawActionContext(stage, draws, competitionStages, snapshots, hasAttached);
+        if (draws.Draws.Any(draw =>
                 DrawActionEvaluator.Evaluate(context, draw).Apply.State == StageDrawActionState.Available))
         {
             decision = Pack(stage, OverviewAssembler.ActionApplyDraw);

@@ -71,7 +71,7 @@ public sealed class CompleteStageTests
         var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var act = () => CompleteStage.Execute(stage, [], _clock);
 
@@ -85,7 +85,7 @@ public sealed class CompleteStageTests
         var away = competition.AddEntry(TeamId.New(), "B", _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         return (stage, match);
@@ -96,7 +96,7 @@ public sealed class CompleteStageTests
         var competition = Competition.Create(new CompetitionName("Empty"), SampleRegulations.Standard(), _clock);
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         return stage;
     }

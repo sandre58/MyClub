@@ -78,7 +78,7 @@ public sealed partial class Stage
 
     /// <summary>
     /// Sets every group's capacity to the same value. Draft only.
-    /// Independent of <see cref="ReplaceDrawRules"/> — clearing Draw does not change group capacity.
+    /// Independent of <see cref="StageDrawService.ReplaceDrawRules"/> — clearing Draw does not change group capacity.
     /// </summary>
     /// <param name="placesPerGroup">Uniform capacity (≥ 2).</param>
     public void SetPlacesPerGroup(int placesPerGroup)

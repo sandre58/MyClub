@@ -56,7 +56,7 @@ public sealed class UseCaseExecutorMatchLifecycleLogTests
         var stage = CreateRunningStage(competition.Id);
         var match = DomainMatch.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

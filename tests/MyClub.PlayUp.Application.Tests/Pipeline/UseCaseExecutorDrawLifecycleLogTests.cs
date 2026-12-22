@@ -106,7 +106,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
 
         competition.AddStage(stage.Id, _clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 
@@ -173,7 +173,7 @@ public sealed class UseCaseExecutorDrawLifecycleLogTests
             _clock);
         competition.AddStage(stage.Id, _clock);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

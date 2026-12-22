@@ -54,6 +54,7 @@ public sealed class PlayUpDbContextTests
                 "stage_direct_assignments",
                 "stage_swiss_byes",
                 "draws",
+                "stage_draws",
                 "penalties",
                 "match_placements",
                 "stage_schedules",
@@ -83,7 +84,7 @@ public sealed class PlayUpDbContextTests
 
         var stage = context.Model.FindEntityType(typeof(Stage));
         stage.Should().NotBeNull();
-        stage.FindNavigation(nameof(Stage.Draws)).Should().NotBeNull();
+        context.Model.FindEntityType(typeof(StageDraws))!.FindNavigation(nameof(StageDraws.Draws)).Should().NotBeNull();
         context.Model.FindEntityType(typeof(StageStandingPenalties))!.FindNavigation(nameof(StageStandingPenalties.Penalties)).Should().NotBeNull();
         context.Model.FindEntityType(typeof(StageSchedule))!.FindNavigation(nameof(StageSchedule.Placements)).Should().NotBeNull();
         stage.FindNavigation(nameof(Stage.DomainEvents)).Should().BeNull();

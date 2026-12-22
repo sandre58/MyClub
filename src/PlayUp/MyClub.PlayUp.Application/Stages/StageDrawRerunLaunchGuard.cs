@@ -18,6 +18,7 @@ public static class StageDrawRerunLaunchGuard
     /// Ensures Rerun input configuration is allowed on the current stage snapshot.
     /// </summary>
     /// <param name="stage">Stage that owns the draw (tracked snapshot).</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competitionStages">All competition stages for feed resolution.</param>
     /// <param name="drawKind">Draw resolution kind being configured.</param>
     /// <param name="slotKeysTreatedAsVacant">
@@ -29,6 +30,7 @@ public static class StageDrawRerunLaunchGuard
     /// </remarks>
     public static void Ensure(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         DrawResolutionKind drawKind,
         IReadOnlySet<string>? slotKeysTreatedAsVacant = null)
@@ -45,6 +47,7 @@ public static class StageDrawRerunLaunchGuard
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
+            draws,
             competitionStages,
             drawKind,
             slotKeysTreatedAsVacant);

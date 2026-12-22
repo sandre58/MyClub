@@ -24,6 +24,7 @@ public static class PhaseRosterPresentationClassifier
     public static PhaseRosterPresentationKind Classify(
         Competition competition,
         Stage destination,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
@@ -63,6 +64,7 @@ public static class PhaseRosterPresentationClassifier
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             destination,
+            draws,
             competitionStages,
             penaltiesByStage,
             matchSummariesByStage);

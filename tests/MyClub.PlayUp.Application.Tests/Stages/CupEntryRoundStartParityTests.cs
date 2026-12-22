@@ -108,6 +108,7 @@ public sealed class CupEntryRoundStartParityTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -153,6 +154,7 @@ public sealed class CupEntryRoundStartParityTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -198,6 +200,7 @@ public sealed class CupEntryRoundStartParityTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -256,6 +259,7 @@ public sealed class CupEntryRoundStartParityTests
         CupEntryRoundStartRules.EnsureEntryRoundReady(stage, snapshots);
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 situation.Competition,
                 summaries,
                 situation.Stages,
@@ -274,6 +278,7 @@ public sealed class CupEntryRoundStartParityTests
         AssertEntryRoundStartGuardClear(stage, situation, summaries, snapshots);
         var actGuard = () => StageStartReadinessGuard.EnsureReadyToStart(
             stage,
+            stage.DrawsOf(),
             situation.Competition,
             summaries,
             situation.Stages,
@@ -293,6 +298,7 @@ public sealed class CupEntryRoundStartParityTests
         AssertEntryRoundStartGuardClear(stage, situation, summaries, snapshots);
         var actGuard = () => StageStartReadinessGuard.EnsureReadyToStart(
             stage,
+            stage.DrawsOf(),
             situation.Competition,
             summaries,
             situation.Stages,
@@ -325,6 +331,7 @@ public sealed class CupEntryRoundStartParityTests
 
         var actGuard = () => StageStartReadinessGuard.EnsureReadyToStart(
             stage,
+            stage.DrawsOf(),
             situation.Competition,
             summaries,
             situation.Stages,

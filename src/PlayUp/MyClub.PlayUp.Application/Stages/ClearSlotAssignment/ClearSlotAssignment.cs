@@ -26,6 +26,7 @@ public static class ClearSlotAssignment
     /// </remarks>
     public static bool Execute(
         Stage stage,
+        StageDraws draws,
         string slotKey,
         EntryId? expectedEntryId,
         IClock clock,
@@ -59,7 +60,7 @@ public static class ClearSlotAssignment
         }
 
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
-        StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, slotKey);
+        StructureAppliedDrawSlotPlacementGate.EnsureClearAllowed(stage, draws, slotKey);
 
         var key = slot.SlotKey;
         if (!stage.DirectAssignments.Any(assignment =>

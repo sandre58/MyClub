@@ -84,7 +84,7 @@ public sealed class PipelineCompositionTests
         DrawTestPoolSync.EnsureEffectivePool(sf, pool, _clock);
         sf.PublishDraw(draw.Id, _clock);
 
-        ApplyDraw.Execute(sf, draw.Id, _clock);
+        ApplyDraw.Execute(sf, sf.DrawsOf(), draw.Id, _clock);
 
         sf.FindSlot("SF1-A")!.EntryId.Should().Be(pool[0]);
         sf.FindSlot("SF1-B")!.EntryId.Should().Be(pool[1]);
@@ -114,7 +114,7 @@ public sealed class PipelineCompositionTests
             ]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             stage,
             new ProgressionRules(
@@ -133,6 +133,7 @@ public sealed class PipelineCompositionTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -241,7 +242,7 @@ public sealed class PipelineCompositionTests
             ]),
             _clock);
         groups.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(groups, draw.Id, _clock);
+        ApplyDraw.Execute(groups, groups.DrawsOf(), draw.Id, _clock);
 
         groupA.EntryIds.Should().BeEquivalentTo([a, b]);
         groupB.EntryIds.Should().BeEquivalentTo([c, d]);
@@ -298,7 +299,7 @@ public sealed class PipelineCompositionTests
                 new SlotDrawPlacement(c, "QF2-A"),
                 new SlotDrawPlacement(d, "QF2-B")
             ]);
-        ApplyDraw.Execute(qf, drawQf.Id, _clock);
+        ApplyDraw.Execute(qf, qf.DrawsOf(), drawQf.Id, _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             qf,
             new ProgressionRules(
@@ -313,6 +314,7 @@ public sealed class PipelineCompositionTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             qf,
+            qf.DrawsOf(),
             ["P1", "P2"],
             [],
             _clock,
@@ -346,7 +348,7 @@ public sealed class PipelineCompositionTests
             _clock);
         DrawTestPoolSync.EnsureEffectivePool(sf, pool, _clock);
         sf.PublishDraw(drawSf.Id, _clock);
-        ApplyDraw.Execute(sf, drawSf.Id, _clock);
+        ApplyDraw.Execute(sf, sf.DrawsOf(), drawSf.Id, _clock);
 
         sf.FindSlot("SF1-A")!.EntryId.Should().Be(pool[0]);
         sf.FindSlot("SF1-B")!.EntryId.Should().Be(pool[1]);

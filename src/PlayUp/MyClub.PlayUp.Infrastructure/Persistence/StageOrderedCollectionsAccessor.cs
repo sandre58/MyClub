@@ -19,7 +19,7 @@ internal static class StageOrderedCollectionsAccessor
     private static readonly FieldInfo RoundsField = RequireField(typeof(Stage), "_rounds");
     private static readonly FieldInfo MatchdaysField = RequireField(typeof(Stage), "_matchdays");
     private static readonly FieldInfo SlotsField = RequireField(typeof(Stage), "_slots");
-    private static readonly FieldInfo DrawsField = RequireField(typeof(Stage), "_draws");
+    private static readonly FieldInfo DrawsField = RequireField(typeof(StageDraws), "_draws");
     private static readonly FieldInfo PenaltiesField = RequireField(typeof(StageStandingPenalties), "_penalties");
     private static readonly FieldInfo DirectAssignmentsField = RequireField(typeof(Stage), "_directAssignments");
     private static readonly FieldInfo CompositionEntriesField = RequireField(typeof(Stage), "_compositionEntries");
@@ -36,7 +36,7 @@ internal static class StageOrderedCollectionsAccessor
 
     internal static List<Slot> GetSlots(Stage stage) => GetList<Slot>(SlotsField, stage);
 
-    internal static List<Draw> GetDraws(Stage stage) => GetList<Draw>(DrawsField, stage);
+    internal static List<Draw> GetDraws(StageDraws draws) => GetList<Draw>(DrawsField, draws);
 
     internal static List<Penalty> GetPenalties(StageStandingPenalties penalties) => GetList<Penalty>(PenaltiesField, penalties);
 
@@ -70,9 +70,6 @@ internal static class StageOrderedCollectionsAccessor
 
     internal static void ReorderSlots(Stage stage, IEnumerable<Slot> ordered) =>
         ReorderInPlace(GetSlots(stage), ordered);
-
-    internal static void ReorderDraws(Stage stage, IEnumerable<Draw> ordered) =>
-        ReorderInPlace(GetDraws(stage), ordered);
 
     internal static void ReorderEntryIds(Group group, IEnumerable<EntryId> ordered) =>
         Replace(GetEntryIds(group), ordered);

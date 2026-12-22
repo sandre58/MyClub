@@ -19,22 +19,25 @@ public static class SlotFeedSnapshotAssembler
     /// Assembles inbound and local configuration feeds for <paramref name="target" />.
     /// </summary>
     /// <param name="target">Destination stage whose slots are resolved.</param>
+    /// <param name="targetDraws">Draws of the target stage.</param>
     /// <param name="competitionStages">All stages of the competition (already loaded).</param>
     /// <returns>An immutable domain snapshot.</returns>
     public static SlotFeedSnapshot Assemble(
         Stage target,
+        StageDraws targetDraws,
         IReadOnlyList<Stage> competitionStages) =>
-        BuildSnapshot(target, CompetitionStructure.FromLoadedStages(competitionStages), null);
+        BuildSnapshot(target, targetDraws, CompetitionStructure.FromLoadedStages(competitionStages), null);
 
     /// <summary>
     /// Assembles inbound and local configuration feeds for <paramref name="target" />
     /// from the competition topology held by <paramref name="structure"/>.
     /// </summary>
     /// <param name="target">Destination stage whose slots are resolved.</param>
+    /// <param name="targetDraws">Draws of the target stage.</param>
     /// <param name="structure">Verified competition structure.</param>
     /// <returns>An immutable domain snapshot.</returns>
-    public static SlotFeedSnapshot Assemble(Stage target, CompetitionStructure structure) =>
-        BuildSnapshot(target, structure, null);
+    public static SlotFeedSnapshot Assemble(Stage target, StageDraws targetDraws, CompetitionStructure structure) =>
+        BuildSnapshot(target, targetDraws, structure, null);
 
     /// <summary>
     /// Feed snapshot for partial redo: aligned placements of the applied draw are treated as released,
@@ -42,16 +45,19 @@ public static class SlotFeedSnapshotAssembler
     /// </summary>
     public static SlotFeedSnapshot AssembleForPartialRedo(
         Stage target,
+        StageDraws targetDraws,
         IReadOnlyList<Stage> competitionStages,
         DrawId excludePublishedDrawId) =>
-        BuildSnapshot(target, CompetitionStructure.FromLoadedStages(competitionStages), excludePublishedDrawId);
+        BuildSnapshot(target, targetDraws, CompetitionStructure.FromLoadedStages(competitionStages), excludePublishedDrawId);
 
     private static SlotFeedSnapshot BuildSnapshot(
         Stage target,
+        StageDraws targetDraws,
         CompetitionStructure structure,
         DrawId? excludePublishedDrawId)
     {
         ArgumentNullException.ThrowIfNull(target);
+        ArgumentNullException.ThrowIfNull(targetDraws);
         ArgumentNullException.ThrowIfNull(structure);
 
         var competitionStages = structure.Stages;
@@ -130,17 +136,17 @@ public static class SlotFeedSnapshotAssembler
             directs,
             qualifications,
             progressions,
-            BuildDrawTargets(target, excludePublishedDrawId));
+            BuildDrawTargets(targetDraws, excludePublishedDrawId));
     }
 
     /// <summary>
     /// Draw → SlotResolution (Published) → DrawFeedSource → WhoFeeds.
     /// Draft / Cancelled / NoSolution draws do not contribute feeds (Prepare before Publish → Missing).
     /// </summary>
-    private static DrawFeedSource[] BuildDrawTargets(Stage target, DrawId? excludePublishedDrawId)
+    private static DrawFeedSource[] BuildDrawTargets(StageDraws draws, DrawId? excludePublishedDrawId)
     {
         var targets = new List<DrawFeedSource>();
-        foreach (var draw in target.Draws)
+        foreach (var draw in draws.Draws)
         {
             if (excludePublishedDrawId is not null && draw.Id.Equals(excludePublishedDrawId))
             {

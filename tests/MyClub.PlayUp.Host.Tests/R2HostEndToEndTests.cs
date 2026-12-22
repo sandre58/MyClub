@@ -47,8 +47,7 @@ public sealed class R2HostEndToEndTests(HostPostgresFixture fixture)
 
         using (var scope = factory.Services.CreateScope())
         {
-            var draw = (await scope.ServiceProvider.GetRequiredService<IStageRepository>()
-                .GetByIdForUpdateAsync(seed.QuarterStageId))!.GetDraw(seed.DrawId);
+            var draw = (await factory.LoadDrawsAsync(seed.QuarterStageId)).GetDraw(seed.DrawId);
             draw.Status.Should().Be(DrawStatus.Published);
             draw.Resolution.State.Should().Be(DrawResolutionState.Resolved);
         }

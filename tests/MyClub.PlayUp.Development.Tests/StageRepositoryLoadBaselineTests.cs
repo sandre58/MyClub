@@ -42,7 +42,6 @@ public sealed class StageRepositoryLoadBaselineTests(
                 [stageId],
                 new StageReadCapabilities(
                     StageLoadProfile.Structure,
-                    true,
                     true)));
         var fullReadSql = await MeasureAsync(stages =>
             stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Full));

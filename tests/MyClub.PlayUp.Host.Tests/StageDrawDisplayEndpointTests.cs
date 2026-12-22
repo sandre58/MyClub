@@ -180,7 +180,7 @@ public sealed class StageDrawDisplayEndpointTests(HostPostgresFixture fixture)
 
         var entries = Enumerable.Range(0, 4).Select(_ => EntryId.New()).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, new StageDraws(stage.Id), competition, new DrawRules(DrawMode.Random), _clock);
         stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
         competition.AddStage(stage.Id, _clock);

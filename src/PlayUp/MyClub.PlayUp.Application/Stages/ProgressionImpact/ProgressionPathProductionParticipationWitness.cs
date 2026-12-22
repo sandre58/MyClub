@@ -22,6 +22,7 @@ internal static class ProgressionPathProductionParticipationWitness
         ProgressionPath pathBefore,
         Stage sourceStage,
         Stage destinationStage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchParticipantSnapshot> destinationMaterializedParticipants,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? upstreamMatchSummariesByStage)
@@ -33,7 +34,7 @@ internal static class ProgressionPathProductionParticipationWitness
         ArgumentNullException.ThrowIfNull(destinationMaterializedParticipants);
 
         return
-            !ProgressionDestinationAttachedProduction.HasAttachedProduction(destinationStage, destinationMaterializedParticipants) ? Verdict.NotApplicable : pathBefore.Destination.TargetsSlot ? EvaluateSlotParticipation( pathBefore, sourceStage, destinationStage, competitionStages, destinationMaterializedParticipants, upstreamMatchSummariesByStage) : pathBefore.Destination.TargetsForm ? EvaluateFormParticipation( pathBefore, sourceStage, destinationStage, destinationMaterializedParticipants, upstreamMatchSummariesByStage) : EvaluatePopulationOrGroupParticipation( pathBefore, sourceStage, destinationStage, destinationMaterializedParticipants, upstreamMatchSummariesByStage, pathBefore.Destination.TargetsGroup);
+            !ProgressionDestinationAttachedProduction.HasAttachedProduction(destinationStage, destinationMaterializedParticipants) ? Verdict.NotApplicable : pathBefore.Destination.TargetsSlot ? EvaluateSlotParticipation( pathBefore, sourceStage, destinationStage, draws, competitionStages, destinationMaterializedParticipants, upstreamMatchSummariesByStage) : pathBefore.Destination.TargetsForm ? EvaluateFormParticipation( pathBefore, sourceStage, destinationStage, destinationMaterializedParticipants, upstreamMatchSummariesByStage) : EvaluatePopulationOrGroupParticipation( pathBefore, sourceStage, destinationStage, destinationMaterializedParticipants, upstreamMatchSummariesByStage, pathBefore.Destination.TargetsGroup);
     }
 
     private static Verdict EvaluateFormParticipation(
@@ -62,6 +63,7 @@ internal static class ProgressionPathProductionParticipationWitness
         ProgressionPath pathBefore,
         Stage sourceStage,
         Stage destinationStage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<MatchParticipantSnapshot> destinationMaterializedParticipants,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? upstreamMatchSummariesByStage)
@@ -72,9 +74,9 @@ internal static class ProgressionPathProductionParticipationWitness
             return Verdict.ParticipationAmbiguous;
         }
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(destinationStage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(destinationStage, draws, competitionStages);
         var resolution = SlotFeedResolver.Resolve(snapshot, slotKey);
-        return resolution is { Status: FeedResolutionStatus.Unique, Source.Kind: FeedKind.Progression } ? !InboundFeedSeatResolver.SlotFeedMatchesProgression( destinationStage, competitionStages, sourceStage.Id, pathBefore) ? Verdict.NotParticipating : !TryResolveExpectedEntryFromReplay( pathBefore, sourceStage, upstreamMatchSummariesByStage, out var expectedEntry) ? Verdict.ParticipationAmbiguous : ProgressionDestinationAttachedProduction.EntryAppearsOnAttachedProduction( destinationStage, expectedEntry, destinationMaterializedParticipants) ? Verdict.Participating : Verdict.NotParticipating : resolution.Status != FeedResolutionStatus.Unique || !TryResolveExpectedEntryFromReplay( pathBefore, sourceStage, upstreamMatchSummariesByStage, out var replayedEntry) ? Verdict.ParticipationAmbiguous : ProgressionDestinationAttachedProduction.EntryAppearsOnAttachedProduction( destinationStage, replayedEntry, destinationMaterializedParticipants) ? Verdict.Participating : Verdict.NotParticipating;
+        return resolution is { Status: FeedResolutionStatus.Unique, Source.Kind: FeedKind.Progression } ? !InboundFeedSeatResolver.SlotFeedMatchesProgression( destinationStage, draws, competitionStages, sourceStage.Id, pathBefore) ? Verdict.NotParticipating : !TryResolveExpectedEntryFromReplay( pathBefore, sourceStage, upstreamMatchSummariesByStage, out var expectedEntry) ? Verdict.ParticipationAmbiguous : ProgressionDestinationAttachedProduction.EntryAppearsOnAttachedProduction( destinationStage, expectedEntry, destinationMaterializedParticipants) ? Verdict.Participating : Verdict.NotParticipating : resolution.Status != FeedResolutionStatus.Unique || !TryResolveExpectedEntryFromReplay( pathBefore, sourceStage, upstreamMatchSummariesByStage, out var replayedEntry) ? Verdict.ParticipationAmbiguous : ProgressionDestinationAttachedProduction.EntryAppearsOnAttachedProduction( destinationStage, replayedEntry, destinationMaterializedParticipants) ? Verdict.Participating : Verdict.NotParticipating;
     }
 
     private static Verdict EvaluatePopulationOrGroupParticipation(

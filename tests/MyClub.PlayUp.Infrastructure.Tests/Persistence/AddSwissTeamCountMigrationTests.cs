@@ -103,6 +103,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             groupStageId = groups.Id.Value;
             swissStageId = swiss.Id.Value;
             cupDrawId = Guid.CreateVersion7();
+            await InsertDrawsOwnerAsync(context, cupStageId).ConfigureAwait(false);
             await InsertDrawAsync(context, cupDrawId, cupStageId, 0).ConfigureAwait(false);
 
             await migrator.MigrateAsync(PreviousMigration).ConfigureAwait(false);
@@ -141,6 +142,7 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
             swiss.SwissSettings!.TeamCount.Should().Be(2);
             var swissDrawId = Guid.CreateVersion7();
             await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+            await InsertDrawsOwnerAsync(context, swissStageId).ConfigureAwait(false);
             await InsertDrawAsync(context, swissDrawId, swissStageId, 0).ConfigureAwait(false);
             (await CountAsync(context,
                 $"SELECT swiss_team_count::bigint AS \"Value\" FROM stages WHERE id = {swissStageId}")).Should().Be(2);
@@ -199,6 +201,10 @@ public sealed class AddSwissTeamCountMigrationTests : IAsyncLifetime
                 .Be(1);
         }
     }
+
+    private static async Task InsertDrawsOwnerAsync(PlayUpDbContext context, Guid stageId) =>
+        await context.Database.ExecuteSqlRawAsync("INSERT INTO stage_draws (stage_id) VALUES ({0})", stageId)
+            .ConfigureAwait(false);
 
     private static async Task InsertDrawAsync(PlayUpDbContext context, Guid drawId, Guid stageId, int kind) =>
         await context.Database.ExecuteSqlRawAsync(

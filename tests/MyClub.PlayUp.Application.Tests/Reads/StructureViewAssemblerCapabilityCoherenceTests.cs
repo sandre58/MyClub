@@ -31,11 +31,11 @@ public sealed class StructureViewAssemblerCapabilityCoherenceTests
     public void Championship_hub_actions_follow_stage_capabilities(StageStatus status)
     {
         var competition = CreateCompetition.Execute("Capability hub", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         Advance(stage, status);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         var caps = stage.Capabilities;
         var constructing = competition.Status is not (CompetitionStatus.Running or CompetitionStatus.Suspended);
 

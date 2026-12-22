@@ -23,26 +23,28 @@ public sealed class StageDrawTests
     public void CreateDraw_rejects_second_non_cancelled_draw()
     {
         var stage = CreateStage();
-        stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
-        var act = () => stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var act = () => StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);
-        stage.Draws.Should().HaveCount(1);
+        draws.Draws.Should().HaveCount(1);
     }
 
     [Fact]
     public void CreateDraw_allows_new_draw_after_cancel()
     {
         var stage = CreateStage();
-        var first = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.CancelDraw(first.Id, _clock);
+        var draws = new StageDraws(stage.Id);
+        var first = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.CancelDraw(stage, draws, first.Id, _clock);
 
-        var second = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var second = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
         second.Id.Should().NotBe(first.Id);
-        stage.Draws.Should().HaveCount(2);
+        draws.Draws.Should().HaveCount(2);
     }
 
     [Fact]
@@ -51,13 +53,14 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         stage.ClearDomainEvents();
 
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
         draw.Status.Should().Be(DrawStatus.Draft);
         draw.Kind.Should().Be(DrawResolutionKind.Slot);
         draw.Resolution.State.Should().Be(DrawResolutionState.NotResolved);
         draw.Inputs.Should().BeNull();
-        stage.DomainEvents.Should().ContainSingle(e => e is StageDrawCreated);
+        draws.DomainEvents.Should().ContainSingle(e => e is StageDrawCreated);
     }
 
     [Fact]
@@ -68,11 +71,12 @@ public sealed class StageDrawTests
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var act = () => stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        var act = () => StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.StructureLocked);
-        stage.Draws.Should().BeEmpty();
+        draws.Draws.Should().BeEmpty();
         stage.Status.Should().Be(StageStatus.Running);
     }
 
@@ -80,10 +84,11 @@ public sealed class StageDrawTests
     public void ConfigureDrawInputs_is_sole_entry_point_for_pool()
     {
         var stage = CreateStage();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         var entries = new[] { EntryId.New(), EntryId.New() };
 
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot(entries));
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot(entries));
 
         draw.Inputs!.Entries.Should().Equal(entries);
     }
@@ -92,13 +97,14 @@ public sealed class StageDrawTests
     public void RecordResolution_kind_mismatch_is_rejected()
     {
         var stage = CreateStage();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         var entry = EntryId.New();
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
         var groupResolution = DrawResolution.ResolvedGroups(
             [new GroupDrawPlacement(entry, GroupId.New())]);
 
-        var act = () => stage.RecordDrawResolution(draw.Id, groupResolution, _clock);
+        var act = () => StageDrawService.RecordDrawResolution(stage, draws, draw.Id, groupResolution, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawResolutionKindMismatch);
     }
@@ -107,12 +113,13 @@ public sealed class StageDrawTests
     public void MarkNoSolution_then_Publish_is_rejected()
     {
         var stage = CreateStage();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([EntryId.New()]));
-        stage.MarkDrawNoSolution(draw.Id, _clock);
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([EntryId.New()]));
+        StageDrawService.MarkDrawNoSolution(stage, draws, draw.Id, _clock);
 
         draw.Resolution.State.Should().Be(DrawResolutionState.NoSolution);
-        var act = () => stage.PublishDraw(draw.Id, _clock);
+        var act = () => StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawInvalidTransition);
         draw.Status.Should().Be(DrawStatus.Draft);
     }
@@ -121,12 +128,17 @@ public sealed class StageDrawTests
     public void Published_draw_is_immutable()
     {
         var stage = CreateStage();
-        var (draw, _) = PublishSlotDraw(stage);
+        var draws = new StageDraws(stage.Id);
+        var (draw, _) = PublishSlotDraw(stage, draws);
 
-        var actConfigure = () => stage.ConfigureDrawInputs(
+        var actConfigure = () => StageDrawService.ConfigureDrawInputs(
+            stage,
+            draws,
             draw.Id,
             DrawInputs.ForSlot([EntryId.New()]));
-        var actRecord = () => stage.RecordDrawResolution(
+        var actRecord = () => StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(EntryId.New(), "A")]),
             _clock);
@@ -139,14 +151,15 @@ public sealed class StageDrawTests
     public void Cancel_then_Publish_is_rejected_and_rerun_uses_new_draw()
     {
         var stage = CreateStage();
-        var (draw1, _) = PublishSlotDraw(stage);
-        stage.CancelDraw(draw1.Id, _clock);
+        var draws = new StageDraws(stage.Id);
+        var (draw1, _) = PublishSlotDraw(stage, draws);
+        StageDrawService.CancelDraw(stage, draws, draw1.Id, _clock);
 
         draw1.Status.Should().Be(DrawStatus.Cancelled);
-        var republish = () => stage.PublishDraw(draw1.Id, _clock);
+        var republish = () => StageDrawService.PublishDraw(stage, draws, draw1.Id, _clock);
         republish.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawInvalidTransition);
 
-        var (draw2, _) = PublishSlotDraw(stage);
+        var (draw2, _) = PublishSlotDraw(stage, draws);
         draw2.Id.Should().NotBe(draw1.Id);
         draw2.Status.Should().Be(DrawStatus.Published);
     }
@@ -155,10 +168,11 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_clear_rejected_while_non_cancelled_draw_exists()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        _ = PublishSlotDraw(stage);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        _ = PublishSlotDraw(stage, draws);
 
-        var clear = () => stage.ReplaceDrawRules(null, _clock);
+        var clear = () => StageDrawService.ReplaceDrawRules(stage, draws, null, _clock);
 
         clear.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DrawRulesClearBlockedByActiveDraw);
@@ -169,11 +183,12 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_clear_allowed_after_draw_cancelled()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        var (draw, _) = PublishSlotDraw(stage);
-        stage.CancelDraw(draw.Id, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        var (draw, _) = PublishSlotDraw(stage, draws);
+        StageDrawService.CancelDraw(stage, draws, draw.Id, _clock);
 
-        stage.ReplaceDrawRules(null, _clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, _clock);
 
         stage.Regulation.DrawRules.Should().BeNull();
     }
@@ -182,15 +197,16 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_clear_allowed_when_only_draft_draw_was_cancelled()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        var draft = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        var draft = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
-        var clearWhileDraft = () => stage.ReplaceDrawRules(null, _clock);
+        var clearWhileDraft = () => StageDrawService.ReplaceDrawRules(stage, draws, null, _clock);
         clearWhileDraft.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DrawRulesClearBlockedByActiveDraw);
 
-        stage.CancelDraw(draft.Id, _clock);
-        stage.ReplaceDrawRules(null, _clock);
+        StageDrawService.CancelDraw(stage, draws, draft.Id, _clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, null, _clock);
 
         stage.Regulation.DrawRules.Should().BeNull();
     }
@@ -199,10 +215,11 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_allowed_while_draft_draw_not_yet_generated()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        _ = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        _ = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
 
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random, potRules: new PotRules(4)), _clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random, potRules: new PotRules(4)), _clock);
 
         stage.Regulation.DrawRules!.PotRules!.NumberOfPots.Should().Be(4);
     }
@@ -211,17 +228,22 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_rejected_after_generate_resolved()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
         stage.AddSlot("A");
         var entry = EntryId.New();
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
-        stage.RecordDrawResolution(
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]),
             _clock);
 
-        var replace = () => stage.ReplaceDrawRules(
+        var replace = () => StageDrawService.ReplaceDrawRules(
+            stage,
+            draws,
             new DrawRules(DrawMode.Random, potRules: new PotRules(6)),
             _clock);
 
@@ -234,12 +256,15 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_rejected_after_generate_no_solution()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([EntryId.New()]));
-        stage.MarkDrawNoSolution(draw.Id, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([EntryId.New()]));
+        StageDrawService.MarkDrawNoSolution(stage, draws, draw.Id, _clock);
 
-        var replace = () => stage.ReplaceDrawRules(
+        var replace = () => StageDrawService.ReplaceDrawRules(
+            stage,
+            draws,
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
 
@@ -251,11 +276,12 @@ public sealed class StageDrawTests
     public void ReplaceDrawRules_allowed_again_after_cancel_of_generated_draw()
     {
         var stage = CreateStage();
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
-        var (draw, _) = PublishSlotDraw(stage);
-        stage.CancelDraw(draw.Id, _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random), _clock);
+        var (draw, _) = PublishSlotDraw(stage, draws);
+        StageDrawService.CancelDraw(stage, draws, draw.Id, _clock);
 
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random, potRules: new PotRules(6)), _clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random, potRules: new PotRules(6)), _clock);
 
         stage.Regulation.DrawRules!.PotRules!.NumberOfPots.Should().Be(6);
     }
@@ -266,8 +292,11 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         stage.AddSlot("A");
         var entry = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(
+            stage,
+            draws,
             draw.Id,
             DrawInputs.ForSlot([entry], fixedPlacements: [new SlotDrawPlacement(entry, "A")]));
 
@@ -279,7 +308,8 @@ public sealed class StageDrawTests
     public void ToSlotAssignmentInstructions_from_published_slot_draw()
     {
         var stage = CreateStage();
-        var (draw, entry) = PublishSlotDraw(stage);
+        var draws = new StageDraws(stage.Id);
+        var (draw, entry) = PublishSlotDraw(stage, draws);
 
         var instructions = draw.ToSlotAssignmentInstructions(stage.Id);
 
@@ -307,10 +337,13 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         var inPool = EntryId.New();
         var outside = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([inPool]));
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([inPool]));
 
-        var act = () => stage.RecordDrawResolution(
+        var act = () => StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(outside, "A")]),
             _clock);
@@ -324,14 +357,19 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         var fixedEntry = EntryId.New();
         var other = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(
+            stage,
+            draws,
             draw.Id,
             DrawInputs.ForSlot(
                 [fixedEntry, other],
                 fixedPlacements: [new SlotDrawPlacement(fixedEntry, "A")]));
 
-        var act = () => stage.RecordDrawResolution(
+        var act = () => StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots(
             [
@@ -349,14 +387,19 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         var fixedEntry = EntryId.New();
         var other = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(
+            stage,
+            draws,
             draw.Id,
             DrawInputs.ForSlot(
                 [fixedEntry, other],
                 fixedPlacements: [new SlotDrawPlacement(fixedEntry, "A")]));
 
-        stage.RecordDrawResolution(
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots(
             [
@@ -375,13 +418,16 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Group, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForGroup([entry]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Group, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForGroup([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(entry, group.Id)]),
             _clock);
-        stage.PublishDraw(draw.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
 
         draw.Status.Should().Be(DrawStatus.Published);
         group.EntryIds.Should().BeEmpty();
@@ -430,13 +476,16 @@ public sealed class StageDrawTests
         var stage = CreateStage();
         stage.AddSlot("Only");
         var entry = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "Only")]),
             _clock);
-        stage.PublishDraw(draw.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
 
         draw.Status.Should().Be(DrawStatus.Published);
         draw.Resolution.State.Should().Be(DrawResolutionState.Resolved);
@@ -446,7 +495,7 @@ public sealed class StageDrawTests
     private Stage CreateStage() =>
         Stage.Create(_competitionId, new StageName("Knockout"), SampleRegulations.Standard(), _clock);
 
-    private (Draw Draw, EntryId EntryId) PublishSlotDraw(Stage stage, string slotKey = "SF1-A")
+    private (Draw Draw, EntryId EntryId) PublishSlotDraw(Stage stage, StageDraws draws, string slotKey = "SF1-A")
     {
         if (stage.FindSlot(slotKey) is null)
         {
@@ -454,13 +503,15 @@ public sealed class StageDrawTests
         }
 
         var entry = EntryId.New();
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
-        stage.RecordDrawResolution(
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, slotKey)]),
             _clock);
-        stage.PublishDraw(draw.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
         return (draw, entry);
     }
 }

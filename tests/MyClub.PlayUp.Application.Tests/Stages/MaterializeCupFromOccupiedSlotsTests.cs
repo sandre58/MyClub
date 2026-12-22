@@ -35,6 +35,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -69,6 +70,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -97,6 +99,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -120,6 +123,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -144,6 +148,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -172,6 +177,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -198,6 +204,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -224,11 +231,12 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         stage.ApplyResolvedEntry("SF2-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), null, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
         var second =
             MaterializeCupFromOccupiedSlots.Execute(
                 competition,
                 stage,
+                stage.DrawsOf(),
                 null,
                 [],
                 _clock,
@@ -250,10 +258,11 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
 
         EnsureCupMaterializeReady(stage);
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -283,6 +292,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [leg1],
             _clock,
@@ -305,6 +315,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -328,6 +339,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["PX"],
             [],
             _clock,
@@ -355,6 +367,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var semiMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -366,6 +379,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -396,6 +410,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -425,6 +440,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -479,6 +495,7 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             sf,
+            sf.DrawsOf(),
             ["P1"],
             [],
             _clock,

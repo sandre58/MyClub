@@ -26,6 +26,7 @@ public static class AssignEntryToSlot
     /// </remarks>
     public static bool Execute(
         Stage stage,
+        StageDraws draws,
         string slotKey,
         EntryId entryId,
         EntryId? expectedEntryId,
@@ -64,7 +65,7 @@ public static class AssignEntryToSlot
         }
 
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Slot assignment");
-        StructureAppliedDrawSlotPlacementGate.EnsureAssignAllowed(stage, slotKey, entryId);
+        StructureAppliedDrawSlotPlacementGate.EnsureAssignAllowed(stage, draws, slotKey, entryId);
 
         if (!stage.IsPlaceableSlot(slot.SlotKey))
         {

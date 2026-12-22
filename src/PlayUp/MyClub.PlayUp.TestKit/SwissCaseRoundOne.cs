@@ -55,6 +55,7 @@ public static class SwissCaseRoundOne
     public static IReadOnlyList<Match> Materialize(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
     {
@@ -66,6 +67,7 @@ public static class SwissCaseRoundOne
         return MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            draws,
             null,
             [],
             clock,

@@ -88,22 +88,24 @@ public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fix
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         var entryIds = competition.Entries.Select(e => e.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+        var draws = new StageDraws(stage.Id);
+        ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            draws,
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
             [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets)
+        GenerateDrawResolution.Execute(stage, draws, draw.Id, _clock, [stage], slotTargets)
             .IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, draws, draw.Id, _clock);
+        ApplyDraw.Execute(stage, draws, draw.Id, _clock);
         DrawAppliedState.IsApplied(draw, stage).Should().BeTrue();
 
         var protectedSlot = draw.Resolution.SlotResults[0].SlotKey;
@@ -116,6 +118,7 @@ public sealed class CupSlotPlacementGOps3B1EndpointTests(HostPostgresFixture fix
         var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new CupB1Seed(stage.Id, protectedSlot, protectedEntry, otherEntry);

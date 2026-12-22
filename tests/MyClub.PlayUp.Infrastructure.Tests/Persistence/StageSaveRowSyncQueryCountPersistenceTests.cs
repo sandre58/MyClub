@@ -67,7 +67,7 @@ public sealed class StageSaveRowSyncQueryCountPersistenceTests(PostgresFixture f
         }
 
         competitions.Add(competition);
-        var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(8), _clock, []);
+        var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(8), _clock, [], new Dictionary<StageId, StageDraws>());
         stages.Add(stage);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         for (var index = 0; index < entries.Length; index++)
@@ -78,7 +78,7 @@ public sealed class StageSaveRowSyncQueryCountPersistenceTests(PostgresFixture f
         await unitOfWork.SaveChangesAsync();
 
         stage.Prepare(_clock);
-        var materialized = MaterializeCupFromOccupiedSlots.Execute(competition, stage, [], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
+        var materialized = MaterializeCupFromOccupiedSlots.Execute(competition, stage, new StageDraws(stage.Id), [], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
         foreach (var match in materialized.CreatedMatches)
         {
             matches.Add(match);

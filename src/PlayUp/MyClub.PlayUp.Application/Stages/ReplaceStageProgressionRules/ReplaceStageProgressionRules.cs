@@ -27,6 +27,7 @@ public static class ReplaceStageProgressionRules
         IClock clock,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match>? upstreamMatches = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage = null)
     {
@@ -57,6 +58,7 @@ public static class ReplaceStageProgressionRules
             clock,
             competition,
             competitionStages,
+            drawsByStage,
             upstreamMatches,
             destinationMatchesByStage);
     }
@@ -70,6 +72,7 @@ public static class ReplaceStageProgressionRules
         IClock clock,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match>? upstreamMatches = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage = null)
     {
@@ -84,6 +87,7 @@ public static class ReplaceStageProgressionRules
             clock,
             competition,
             competitionStages,
+            drawsByStage,
             upstreamMatches,
             destinationMatchesByStage);
     }
@@ -94,6 +98,7 @@ public static class ReplaceStageProgressionRules
         IClock clock,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match>? upstreamMatches,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? destinationMatchesByStage)
     {
@@ -105,6 +110,7 @@ public static class ReplaceStageProgressionRules
             stage,
             afterRules,
             competitionStages,
+            drawsByStage,
             upstreamMatches,
             destinationMatchesByStage);
         SwissSlotDestinationAuthoring.EnsureProgression(stage, afterRules, competitionStages);

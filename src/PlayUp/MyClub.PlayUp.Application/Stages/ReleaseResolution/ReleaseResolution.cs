@@ -29,16 +29,17 @@ public static class ReleaseResolution
         StageId stageId,
         ResolutionReleaseTarget target,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
         var token = CascadeReplaceVersion.Compute(stages, matches);
-        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
+        var before = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var origin = Find(before, stageId, target);
         var stage = stages.Single(candidate => candidate.Id.Equals(stageId));
-        RefuseUnlessReleasable(stage, origin, matches);
+        RefuseUnlessReleasable(stage, drawsByStage.For(stage.Id), origin, matches);
 
         var scratchStages = stages.Select(CascadeAggregateCopy.Copy).ToList();
         var scratchMatches = matches.Select(CascadeAggregateCopy.Copy).ToList();
@@ -47,6 +48,7 @@ public static class ReleaseResolution
         var after = ResolutionFreshnessDetector.Inspect(
             competition,
             scratchStages,
+            drawsByStage,
             Summaries(scratchMatches),
             penaltiesByStage);
         return Result(token, applied.Releases, applied.Detached, Diff(competition, stages, before, after, origin));
@@ -60,18 +62,19 @@ public static class ReleaseResolution
         StageId stageId,
         ResolutionReleaseTarget target,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
         var token = CascadeReplaceVersion.Compute(stages, matches);
-        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
+        var before = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var origin = Find(before, stageId, target);
         var stage = stages.Single(candidate => candidate.Id.Equals(stageId));
-        RefuseUnlessReleasable(stage, origin, matches);
+        RefuseUnlessReleasable(stage, drawsByStage.For(stage.Id), origin, matches);
         var applied = Apply(competition, stage, matches, origin, clock);
-        var after = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
+        var after = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         return Result(token, applied.Releases, applied.Detached, Diff(competition, stages, before, after, origin));
     }
 
@@ -109,6 +112,7 @@ public static class ReleaseResolution
 
     private static void RefuseUnlessReleasable(
         Stage stage,
+        StageDraws draws,
         ResolutionOccupantAssessment origin,
         IReadOnlyList<Match> matches)
     {
@@ -128,7 +132,7 @@ public static class ReleaseResolution
                 match.HomeEntryId?.Value,
                 match.AwayEntryId?.Value))
             .ToArray();
-        var code = ResolutionReleaseRules.Refusal(stage, subject, facts);
+        var code = ResolutionReleaseRules.Refusal(stage, draws, subject, facts);
         if (code is not null)
         {
             throw Fail(Message(code), code);
@@ -137,9 +141,10 @@ public static class ReleaseResolution
 
     internal static void EnsureReleasable(
         Stage stage,
+        StageDraws draws,
         ResolutionOccupantAssessment origin,
         IReadOnlyList<Match> matches) =>
-        RefuseUnlessReleasable(stage, origin, matches);
+        RefuseUnlessReleasable(stage, draws, origin, matches);
 
     internal static AppliedRelease Apply(
         Competition competition,

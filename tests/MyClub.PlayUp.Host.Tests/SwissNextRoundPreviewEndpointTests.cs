@@ -148,7 +148,7 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3, participantCount), competition.Regulation.EntryRules);
         competition.AddStage(stage.Id, _clock);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, new Dictionary<StageId, StageDraws>(), [stage], _clock);
         competition.Prepare(_clock);
 
         competitions.Add(competition);
@@ -168,7 +168,7 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var competitionStages = await stages.GetByIdsForUpdateAsync(competition.StageIds);
         SwissCaseRoundOne.PlaceComposition(stage, competitionStages, _clock);
-        var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, competitionStages);
+        var created = SwissCaseRoundOne.Materialize(competition, stage, new StageDraws(stage.Id), _clock, competitionStages);
         foreach (var match in created)
         {
             matches.Add(match);
@@ -207,7 +207,7 @@ public sealed class SwissNextRoundPreviewEndpointTests(HostPostgresFixture fixtu
         var stage = Stage.Create(competition.Id, new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3));
         competition.AddStage(stage.Id, _clock);
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, new Dictionary<StageId, StageDraws>(), [stage], _clock);
         stage.Start(_clock, []);
         competition.Prepare(_clock);
         competition.Start(_clock);
