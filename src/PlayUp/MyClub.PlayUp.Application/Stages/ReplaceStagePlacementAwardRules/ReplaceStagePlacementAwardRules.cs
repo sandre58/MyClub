@@ -31,7 +31,7 @@ public static class ReplaceStagePlacementAwardRules
 
         if (paths is null || paths.Count == 0)
         {
-            stage.ReplacePlacementAwardRulesOperationally(null, clock);
+            stage.ReplacePlacementAwardRules(null, clock);
             return;
         }
 
@@ -56,7 +56,7 @@ public static class ReplaceStagePlacementAwardRules
             domainPaths.Add(new PlacementAwardPath(spec.SourcePairKey, spec.Outcome, spec.Rank));
         }
 
-        stage.ReplacePlacementAwardRulesOperationally(new PlacementAwardRules(domainPaths), clock);
+        stage.ReplacePlacementAwardRules(new PlacementAwardRules(domainPaths), clock);
     }
 }
 

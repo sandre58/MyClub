@@ -95,6 +95,9 @@ public sealed class StageLifecycleCapabilityMatrixTests
         act.Should().Throw<DomainException>(operation).Which.Code.Should().Be(refusalCode, operation);
     }
 
+    private static ResolutionProvenance QualificationProvenance(Stage source) =>
+        new(ResolutionProvenanceKind.Qualification, $"Q|{source.Id.Value:N}|applied", "fp");
+
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 12, 21, 10, 0, 0, TimeSpan.Zero));
 
     [Theory]
@@ -183,9 +186,44 @@ public sealed class StageLifecycleCapabilityMatrixTests
             caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         Expect(
-            "qualification-after-apply",
-            () => Build(topology, status).Stage.ReplaceQualificationRulesAfterAppliedResolution(null, _clock),
+            "qualification-without-apply-witness",
+            () => Build(topology, status).Stage.ReplaceQualificationRules(null, _clock),
+            caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
+
+        var withWitness = Build(topology, status);
+        var appliedWitness = AppliedWitness(withWitness.Stage);
+        Expect(
+            "qualification-with-apply-witness",
+            () => withWitness.Stage.ReplaceQualificationRules(null, _clock, appliedWitness),
             caps.CanEditQualificationAfterApply ? null : StageErrorCodes.StructureLocked);
+
+        var unverifiedWitness = Build(topology, status);
+        var emptyWitness = QualificationResolutionApplyWitness.Verify(
+            unverifiedWitness.Stage,
+            [unverifiedWitness.Stage]);
+        Expect(
+            "qualification-with-witness-without-apply",
+            () => unverifiedWitness.Stage.ReplaceQualificationRules(null, _clock, emptyWitness),
+            caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
+
+        Expect(
+            "progression-rules",
+            () =>
+            {
+                var specimen = Build(topology, status);
+                specimen.Stage.ReplaceProgressionRules(null, _clock, [specimen.Stage]);
+            },
+            caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
+
+        Expect(
+            "placement-award-rules",
+            () => Build(topology, status).Stage.ReplacePlacementAwardRules(null, _clock),
+            caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
+
+        Expect(
+            "affectation-authoring",
+            () => Build(topology, status).Stage.ReplaceAffectationAuthoring([], _clock),
+            caps.CanEditOperationalAuthoring ? null : StageErrorCodes.StructureLocked);
 
         AssertMatchProduction(topology, status, caps);
         AssertStandingRules(topology, status, caps);
@@ -384,6 +422,22 @@ public sealed class StageLifecycleCapabilityMatrixTests
             install.Stage.SwissSettings!.TeamCount.Should().Be(2);
             install.Stage.Status.Should().Be(status);
         }
+    }
+
+    private QualificationResolutionApplyWitness AppliedWitness(Stage source)
+    {
+        var destination = Stage.Create(
+            source.CompetitionId,
+            new StageName("Applied destination"),
+            SampleRegulations.Standard(),
+            _clock);
+        destination.AddSlot("S1");
+        destination.ApplyResolvedEntry(
+            "S1",
+            EntryId.New(),
+            _clock,
+            QualificationProvenance(source));
+        return QualificationResolutionApplyWitness.Verify(source, [source, destination]);
     }
 
     private void AddProductionFixture(Specimen specimen)

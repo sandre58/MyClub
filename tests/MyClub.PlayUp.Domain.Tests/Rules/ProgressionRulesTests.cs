@@ -200,7 +200,7 @@ public sealed class ProgressionRulesTests
     }
 
     [Fact]
-    public void ReplaceProgressionRules_in_Ready_is_rejected()
+    public void ReplaceProgressionRules_in_Ready_is_allowed()
     {
         var stage = Stage.Create(
             CompetitionId.New(),
@@ -216,16 +216,23 @@ public sealed class ProgressionRulesTests
         stage.Prepare(_clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
+        var destination = Stage.Create(
+            stage.CompetitionId,
+            new StageName("Semi"),
+            SampleRegulations.Standard(),
+            _clock);
+        destination.AddSlot("SF1-A");
         var rules = new ProgressionRules(
         [
             new ProgressionPath("P1",
                 ProgressionOutcome.Winner,
-                new PathDestination(stage.Id, "SF1-A"))
+                new PathDestination(destination.Id, "SF1-A"))
         ]);
 
-        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage]);
+        var act = () => stage.ReplaceProgressionRules(rules, _clock, [stage, destination]);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        act.Should().NotThrow();
+        stage.Regulation.ProgressionRules.Should().Be(rules);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 

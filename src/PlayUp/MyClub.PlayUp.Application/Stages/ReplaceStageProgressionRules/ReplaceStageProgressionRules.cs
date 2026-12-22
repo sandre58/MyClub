@@ -88,7 +88,7 @@ public static class ReplaceStageProgressionRules
             destinationMatchesByStage);
         SwissSlotDestinationAuthoring.EnsureProgression(stage, afterRules, competitionStages);
 
-        stage.ReplaceProgressionRulesOperationally(afterRules, clock, competitionStages);
+        stage.ReplaceProgressionRules(afterRules, clock, competitionStages);
     }
 
     private static ProgressionRules BuildRulesFromPaths(IReadOnlyList<ProgressionPathSpec> paths)

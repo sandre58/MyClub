@@ -100,7 +100,7 @@ public sealed class PlacementAwardRulesTests
     }
 
     [Fact]
-    public void ReplacePlacementAwardRules_in_Ready_is_rejected()
+    public void ReplacePlacementAwardRules_in_Ready_is_allowed()
     {
         var stage = Stage.Create(
             CompetitionId.New(),
@@ -123,7 +123,8 @@ public sealed class PlacementAwardRulesTests
 
         var act = () => stage.ReplacePlacementAwardRules(rules, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        act.Should().NotThrow();
+        stage.Regulation.PlacementAwardRules.Should().Be(rules);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
