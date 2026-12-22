@@ -57,9 +57,16 @@ internal static class ManualGroupSeatRules
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(group);
-        if (stage.FindManualPlacementLifecycleRefusal() is { } lifecycle)
+        var domain = stage.EvaluateGroupAssign(
+            group.Id,
+            entryId,
+            GroupAssignMode.Manual,
+            snapshots,
+            deferCapacityChecks ? null : projectedMemberCount,
+            ignoreCapacity: deferCapacityChecks);
+        if (domain?.Code == StageErrorCodes.StructureLocked)
         {
-            return lifecycle;
+            return domain.Code;
         }
 
         if (HasActiveUnappliedGroupDraw(stage))
@@ -74,14 +81,9 @@ internal static class ManualGroupSeatRules
                 return ApplicationErrorCodes.AppliedDrawGroupPlacementProtected;
             }
 
-            if (stage.FindManualAssignRefusal(
-                    group.Id,
-                    known,
-                    snapshots,
-                    deferCapacityChecks ? null : projectedMemberCount,
-                    ignoreCapacity: deferCapacityChecks) is { } domain)
+            if (domain is not null)
             {
-                return domain;
+                return domain.Code;
             }
 
             if (group.EntryIds.Contains(known))
@@ -89,9 +91,9 @@ internal static class ManualGroupSeatRules
                 return null;
             }
         }
-        else if (stage.FindManualAssignSeatRefusal(group.Id, snapshots) is { } seat)
+        else if (domain is not null)
         {
-            return seat;
+            return domain.Code;
         }
 
         if (deferCapacityChecks)
@@ -120,9 +122,10 @@ internal static class ManualGroupSeatRules
         IReadOnlyList<MatchParticipantSnapshot>? snapshots = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.FindManualPlacementLifecycleRefusal() is { } lifecycle)
+        var domain = stage.EvaluateGroupReplace(groupId, currentEntryId, replacementEntryId, snapshots);
+        if (domain?.Code == StageErrorCodes.StructureLocked)
         {
-            return lifecycle;
+            return domain.Code;
         }
 
         if (HasActiveUnappliedGroupDraw(stage))
@@ -145,35 +148,16 @@ internal static class ManualGroupSeatRules
             return ApplicationErrorCodes.AppliedDrawGroupPlacementProtected;
         }
 
-        if (stage.FindManualClearRefusal(groupId, currentEntryId) is { } clear)
-        {
-            return clear;
-        }
-
-        if (stage.FindManualAssignRefusal(
-                groupId,
-                replacementEntryId,
-                snapshots,
-                ignoreCapacity: true) is { } incoming)
-        {
-            return incoming;
-        }
-
-        if (group?.EntryIds.Contains(replacementEntryId) == true
-            && !replacementEntryId.Equals(currentEntryId))
-        {
-            return StageErrorCodes.DuplicateEntry;
-        }
-
-        return null;
+        return domain?.Code;
     }
 
     internal static string? EvaluateClear(Stage stage, GroupId groupId, EntryId entryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        if (stage.FindManualPlacementLifecycleRefusal() is { } lifecycle)
+        var domain = stage.EvaluateGroupClear(groupId, entryId);
+        if (domain?.Code == StageErrorCodes.StructureLocked)
         {
-            return lifecycle;
+            return domain.Code;
         }
 
         if (HasActiveUnappliedGroupDraw(stage))
@@ -181,7 +165,9 @@ internal static class ManualGroupSeatRules
             return ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw;
         }
 
-        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, groupId, entryId) ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected : stage.FindManualClearRefusal(groupId, entryId);
+        return StructureAppliedDrawGroupPlacementGate.ClearWouldBreakAppliedDraw(stage, groupId, entryId)
+            ? ApplicationErrorCodes.AppliedDrawGroupPlacementProtected
+            : domain?.Code;
     }
 
     internal static Assessment Project(
@@ -217,6 +203,12 @@ internal static class ManualGroupSeatRules
             throw new ApplicationFailureException(ApplicationMessage(code), code);
         }
 
+        if (stage.EvaluateGroupAssign(groupId, entryId, GroupAssignMode.Manual) is { } refusal
+            && refusal.Code == code)
+        {
+            refusal.Throw();
+        }
+
         throw new DomainException(stage.DescribeManualAssignRefusal(code, groupId, entryId), code);
     }
 
@@ -225,6 +217,11 @@ internal static class ManualGroupSeatRules
         if (IsApplicationRefusal(code))
         {
             throw new ApplicationFailureException(ApplicationMessage(code), code);
+        }
+
+        if (stage.EvaluateGroupClear(groupId, entryId) is { } refusal && refusal.Code == code)
+        {
+            refusal.Throw();
         }
 
         throw new DomainException(stage.DescribeManualClearRefusal(code, groupId, entryId), code);
@@ -240,6 +237,12 @@ internal static class ManualGroupSeatRules
         if (IsApplicationRefusal(code))
         {
             throw new ApplicationFailureException(ApplicationMessage(code), code);
+        }
+
+        if (stage.EvaluateGroupReplace(groupId, currentEntryId, replacementEntryId) is { } refusal
+            && refusal.Code == code)
+        {
+            refusal.Throw();
         }
 
         var clear = stage.FindManualClearRefusal(groupId, currentEntryId);

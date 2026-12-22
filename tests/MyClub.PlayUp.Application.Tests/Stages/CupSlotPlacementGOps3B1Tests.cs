@@ -121,10 +121,9 @@ public sealed class CupSlotPlacementGOps3B1Tests
     [Fact]
     public void Clear_allows_when_is_applied_false_after_occupancy_drift()
     {
-        var (stage, draw, protectedSlot, entryIds) = SeedCupWithAppliedSlotDraw();
+        var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var otherPlacement = draw.Resolution.SlotResults.First(r => r.SlotKey != protectedSlot);
-        var driftEntry = entryIds.First(id => !id.Equals(otherPlacement.EntryId));
-        stage.ApplyResolvedEntry(otherPlacement.SlotKey, driftEntry, _clock);
+        stage.ApplyResolvedEntry(otherPlacement.SlotKey, EntryId.New(), _clock);
         DrawAppliedState.IsApplied(draw, stage).Should().BeFalse();
 
         var act = () => ClearSlotAssignment.Execute(

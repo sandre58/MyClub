@@ -55,11 +55,9 @@ public static class AssignEntriesToGroup
                 ApplicationErrorCodes.InvalidStructureIntent);
         }
 
-        if (stage.FindManualPlacementLifecycleRefusal() is { } lifecycle)
+        if (stage.EvaluateGroupAssign(groupId, entryIds[0], GroupAssignMode.Manual) is { Code: StageErrorCodes.StructureLocked } lifecycle)
         {
-            throw new DomainException(
-                stage.DescribeManualAssignRefusal(lifecycle, groupId, entryIds[0]),
-                lifecycle);
+            lifecycle.Throw();
         }
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);

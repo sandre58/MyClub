@@ -37,12 +37,10 @@ public static class SetGroupEntries
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(entryIds);
 
-        if (stage.FindManualPlacementLifecycleRefusal() is { } lifecycle)
+        var probe = entryIds.Count > 0 ? entryIds[0] : (EntryId?)null;
+        if (stage.EvaluateGroupAssign(groupId, probe, GroupAssignMode.Manual) is { Code: StageErrorCodes.StructureLocked } lifecycle)
         {
-            var probe = entryIds.Count > 0 ? entryIds[0] : EntryId.New();
-            throw new DomainException(
-                stage.DescribeManualAssignRefusal(lifecycle, groupId, probe),
-                lifecycle);
+            lifecycle.Throw();
         }
 
         if (stage.FindGroup(groupId) is not { } group)

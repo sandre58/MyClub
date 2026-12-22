@@ -1049,20 +1049,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
         _matchdays.SelectMany(matchday => matchday.Fixtures).Any(fixture => fixture.Attachments.Count > 0)
         || _rounds.SelectMany(round => round.Fixtures).Any(fixture => fixture.Attachments.Count > 0);
 
-    /// <summary>
-    /// Refuses a manual move when the entry still occupies a group under qualification or progression.
-    /// Stale provenance left after a draw removal does not lock the next assignment.
-    /// </summary>
-    private void EnsureEntryGroupPlacementNotResolutionLocked(EntryId entryId)
-    {
-        if (HasQualificationOrProgressionGroupPlacement(entryId))
-        {
-            throw new DomainException(
-                $"Entry '{entryId}' group membership is sealed by qualification/progression resolution.",
-                StageErrorCodes.GroupPlacementResolutionLocked);
-        }
-    }
-
     private void EnsureCompositionWithdrawalAllowed(
         EntryId entryId,
         IReadOnlyList<MatchParticipantSnapshot> materializedParticipants)
@@ -1531,36 +1517,44 @@ public sealed partial class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
+    /// Finds another slot in the same <see cref="Slot.EntryUniquenessGroup"/> that already holds
+    /// <paramref name="entryId"/>.
+    /// </summary>
+    /// <param name="entryId">Entry whose occupancy is inspected.</param>
+    /// <param name="targetSlotKey">Slot that would receive the entry.</param>
+    /// <returns>The conflicting slot, or <see langword="null"/> when the entry is free in that group.</returns>
+    private Slot? FindConflictingSlotOccupant(EntryId entryId, string targetSlotKey)
+    {
+        if (FindSlot(targetSlotKey) is not { } target)
+        {
+            return null;
+        }
+
+        foreach (var slot in _slots)
+        {
+            if (string.Equals(slot.SlotKey, target.SlotKey, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            if (slot.EntryId is { } occupant
+                && occupant.Equals(entryId)
+                && SharesEntryUniquenessGroup(slot, target.SlotKey))
+            {
+                return slot;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Whether <paramref name="entryId" /> already occupies another placeable slot in the same uniqueness group.
     /// </summary>
     internal bool IsEntryOccupiedOnAnotherPlaceableSlot(EntryId entryId, SlotKey targetSlotKey)
     {
-        if (FindSlot(targetSlotKey.Value) is not { } target)
-        {
-            return false;
-        }
-
-        foreach (var slotKey in PlaceableSlotKeys)
-        {
-            if (string.Equals(slotKey, targetSlotKey.Value, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            if (FindSlot(slotKey) is not { EntryId: { } occupant } other)
-            {
-                continue;
-            }
-
-            if (!occupant.Equals(entryId) || other.EntryUniquenessGroup != target.EntryUniquenessGroup)
-            {
-                continue;
-            }
-
-            return true;
-        }
-
-        return false;
+        return FindConflictingSlotOccupant(entryId, targetSlotKey.Value) is { } conflict
+               && IsPlaceableSlot(conflict.SlotKey);
     }
 
     private bool IsFixturePlayable(Fixture fixture)

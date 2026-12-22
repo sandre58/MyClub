@@ -244,8 +244,10 @@ public sealed partial class Stage
         EntryId entryId,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
-        _ = materializedParticipants;
-        EnsureOperationalExitRulesMutable();
+        if (EvaluateGroupAssign(groupId, entryId, GroupAssignMode.Draw, materializedParticipants) is { } refusal)
+        {
+            refusal.Throw();
+        }
 
         var owningGroup = _groups.FirstOrDefault(g => g.Contains(entryId));
         if (owningGroup?.Id.Equals(groupId) == true)
@@ -253,17 +255,7 @@ public sealed partial class Stage
             return;
         }
 
-        EnsureEntryGroupPlacementNotResolutionLocked(entryId);
-        if (owningGroup is not null)
-        {
-            throw new DomainException(
-                $"Entry '{entryId}' is already assigned to another group.",
-                StageErrorCodes.DuplicateEntry);
-        }
-
-        var group = GetGroup(groupId);
-        EnsureGroupHasCapacityForNewMember(group, entryId);
-        group.Assign(entryId);
+        GetGroup(groupId).Assign(entryId);
     }
 
     /// <summary>
@@ -280,14 +272,18 @@ public sealed partial class Stage
         EntryId entryId,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
-        EnsureManualAssignAllowed(groupId, entryId, materializedParticipants);
+        if (EvaluateGroupAssign(groupId, entryId, GroupAssignMode.Manual, materializedParticipants) is { } refusal)
+        {
+            refusal.Throw();
+        }
+
         var owningGroup = _groups.FirstOrDefault(group => group.Contains(entryId));
         if (owningGroup?.Id.Equals(groupId) == true)
         {
             return;
         }
 
-        AssignEntryToGroup(groupId, entryId, materializedParticipants);
+        GetGroup(groupId).Assign(entryId);
     }
 
     /// <summary>
@@ -307,6 +303,11 @@ public sealed partial class Stage
         EntryId replacementEntryId,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
+        if (EvaluateGroupReplace(groupId, currentEntryId, replacementEntryId, materializedParticipants) is { } refusal)
+        {
+            refusal.Throw();
+        }
+
         var group = FindGroup(groupId);
         if (group?.Contains(currentEntryId) == true
             && currentEntryId.Equals(replacementEntryId))
@@ -320,30 +321,7 @@ public sealed partial class Stage
             return;
         }
 
-        if (FindManualClearRefusal(groupId, currentEntryId) is { } clear)
-        {
-            throw new DomainException(ManualClearRefusalMessage(clear, groupId, currentEntryId), clear);
-        }
-
-        if (FindManualAssignRefusal(
-                groupId,
-                replacementEntryId,
-                materializedParticipants,
-                ignoreCapacity: true) is { } incoming)
-        {
-            throw new DomainException(
-                ManualAssignRefusalMessage(incoming, groupId, replacementEntryId),
-                incoming);
-        }
-
         var target = GetGroup(groupId);
-        if (target.Contains(replacementEntryId))
-        {
-            throw new DomainException(
-                $"Entry '{replacementEntryId}' is already assigned to this group.",
-                StageErrorCodes.DuplicateEntry);
-        }
-
         target.Replace(currentEntryId, replacementEntryId);
         RemoveGroupResolutionProvenanceIfPresent(groupId, currentEntryId);
     }
@@ -364,6 +342,13 @@ public sealed partial class Stage
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
         ArgumentNullException.ThrowIfNull(entryIds);
+        if (!Capabilities.CanEditOperationalAuthoring)
+        {
+            throw new DomainException(
+                $"Operational structure authoring cannot be modified when status is '{Status}'.",
+                StageErrorCodes.StructureLocked);
+        }
+
         var group = FindGroup(groupId)
                     ?? throw new DomainException(
                         $"Group '{groupId}' was not found.",
@@ -381,27 +366,27 @@ public sealed partial class Stage
         {
             if (group.Contains(entryId) || accepted.Contains(entryId))
             {
-                if (FindManualAssignRefusal(
+                if (EvaluateGroupAssign(
                         groupId,
                         entryId,
+                        GroupAssignMode.Manual,
                         materializedParticipants,
                         ignoreCapacity: true) is { } presentRefusal)
                 {
-                    throw new DomainException(
-                        ManualAssignRefusalMessage(presentRefusal, groupId, entryId),
-                        presentRefusal);
+                    presentRefusal.Throw();
                 }
 
                 continue;
             }
 
-            if (FindManualAssignRefusal(
+            if (EvaluateGroupAssign(
                     groupId,
                     entryId,
+                    GroupAssignMode.Manual,
                     materializedParticipants,
                     simulated) is { } refusal)
             {
-                throw new DomainException(ManualAssignRefusalMessage(refusal, groupId, entryId), refusal);
+                refusal.Throw();
             }
 
             accepted.Add(entryId);
@@ -410,7 +395,7 @@ public sealed partial class Stage
 
         foreach (var entryId in accepted)
         {
-            AssignManualEntryToGroup(groupId, entryId, materializedParticipants);
+            GetGroup(groupId).Assign(entryId);
         }
     }
 
@@ -458,45 +443,128 @@ public sealed partial class Stage
         EntryId entryId,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null,
         int? projectedMemberCount = null,
+        bool ignoreCapacity = false) =>
+        EvaluateGroupAssign(
+            groupId,
+            entryId,
+            GroupAssignMode.Manual,
+            materializedParticipants,
+            projectedMemberCount,
+            ignoreCapacity)?.Code;
+
+    /// <summary>
+    /// Gets the first refusal of a group assignment, or <see langword="null"/> when it would succeed.
+    /// Lifecycle is evaluated first. A same-group membership is a success after the lifecycle check.
+    /// When <paramref name="entryId"/> is <see langword="null"/>, entry-specific checks are skipped.
+    /// Does not mutate.
+    /// </summary>
+    /// <param name="groupId">The group identity.</param>
+    /// <param name="entryId">The entry identity, or <see langword="null"/> for an empty-seat query.</param>
+    /// <param name="mode">Manual placement or draw apply.</param>
+    /// <param name="materializedParticipants">
+    /// Participant snapshots of matches attached on this stage (empty when none).
+    /// </param>
+    /// <param name="projectedMemberCount">
+    /// Member count used for the capacity check instead of the current group size.
+    /// Ignored when the entry is already in the group.
+    /// </param>
+    /// <param name="ignoreCapacity">
+    /// Skips <see cref="StageErrorCodes.GroupFull"/>. Used by a seat replacement, which does not consume a place.
+    /// </param>
+    /// <returns>The refusal, or <see langword="null"/>.</returns>
+    public StageRefusal? EvaluateGroupAssign(
+        GroupId groupId,
+        EntryId? entryId,
+        GroupAssignMode mode,
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null,
+        int? projectedMemberCount = null,
         bool ignoreCapacity = false)
     {
-        if (_compositionEntries.All(entry => !entry.EntryId.Equals(entryId)))
+        if (!Capabilities.CanEditOperationalAuthoring)
         {
-            return StageErrorCodes.GroupAssignmentEntryNotInComposition;
+            return StructureLockedRefusal();
         }
 
-        var owningGroup = _groups.FirstOrDefault(group => group.Contains(entryId));
-        if (owningGroup?.Id.Equals(groupId) == true)
+        if (entryId is { } known)
+        {
+            if (mode == GroupAssignMode.Manual
+                && _compositionEntries.All(entry => !entry.EntryId.Equals(known)))
+            {
+                return new StageRefusal(
+                    StageErrorCodes.GroupAssignmentEntryNotInComposition,
+                    ManualAssignRefusalMessage(
+                        StageErrorCodes.GroupAssignmentEntryNotInComposition,
+                        groupId,
+                        known));
+            }
+
+            var owningGroup = _groups.FirstOrDefault(group => group.Contains(known));
+            if (owningGroup?.Id.Equals(groupId) == true)
+            {
+                return null;
+            }
+
+            if (mode == GroupAssignMode.Manual
+                && TargetGroupHasAttachedMatch(groupId, materializedParticipants ?? []))
+            {
+                return new StageRefusal(
+                    StageErrorCodes.GroupAssignLockedByGroupMatches,
+                    ManualAssignRefusalMessage(
+                        StageErrorCodes.GroupAssignLockedByGroupMatches,
+                        groupId,
+                        known));
+            }
+
+            if (HasQualificationOrProgressionGroupPlacement(known))
+            {
+                return new StageRefusal(
+                    StageErrorCodes.GroupPlacementResolutionLocked,
+                    ManualAssignRefusalMessage(
+                        StageErrorCodes.GroupPlacementResolutionLocked,
+                        groupId,
+                        known));
+            }
+
+            if (owningGroup is not null)
+            {
+                return new StageRefusal(
+                    StageErrorCodes.DuplicateEntry,
+                    ManualAssignRefusalMessage(StageErrorCodes.DuplicateEntry, groupId, known));
+            }
+        }
+        else if (mode == GroupAssignMode.Manual
+                 && TargetGroupHasAttachedMatch(groupId, materializedParticipants ?? []))
+        {
+            return new StageRefusal(
+                StageErrorCodes.GroupAssignLockedByGroupMatches,
+                ManualAssignRefusalMessage(
+                    StageErrorCodes.GroupAssignLockedByGroupMatches,
+                    groupId,
+                    EntryId.New()));
+        }
+
+        var group = FindGroup(groupId);
+        if (group is null)
+        {
+            return new StageRefusal(
+                StageErrorCodes.GroupNotFound,
+                $"Group '{groupId}' was not found.");
+        }
+
+        if (ignoreCapacity)
         {
             return null;
         }
 
-        if (TargetGroupHasAttachedMatch(groupId, materializedParticipants ?? []))
+        if (FindGroupCapacityRefusal(group, entryId, projectedMemberCount) is not { } full)
         {
-            return StageErrorCodes.GroupAssignLockedByGroupMatches;
+            return null;
         }
 
-        if (!Capabilities.CanEditOperationalAuthoring)
-        {
-            return StageErrorCodes.StructureLocked;
-        }
-
-        if (HasQualificationOrProgressionGroupPlacement(entryId))
-        {
-            return StageErrorCodes.GroupPlacementResolutionLocked;
-        }
-
-        if (owningGroup is not null)
-        {
-            return StageErrorCodes.DuplicateEntry;
-        }
-
-        var group = FindGroup(groupId);
-        return group is null
-            ? StageErrorCodes.GroupNotFound
-            : ignoreCapacity
-                ? null
-                : FindGroupCapacityRefusal(group, entryId, projectedMemberCount);
+        var message = entryId is { } refused
+            ? ManualAssignRefusalMessage(full, groupId, refused)
+            : $"Group '{groupId}' already has its declared capacity of entries.";
+        return new StageRefusal(full, message);
     }
 
     /// <summary>
@@ -519,21 +587,8 @@ public sealed partial class Stage
     /// <returns>The domain refusal code, or <see langword="null" />.</returns>
     public string? FindManualAssignSeatRefusal(
         GroupId groupId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
-    {
-        if (TargetGroupHasAttachedMatch(groupId, materializedParticipants ?? []))
-        {
-            return StageErrorCodes.GroupAssignLockedByGroupMatches;
-        }
-
-        if (!Capabilities.CanEditOperationalAuthoring)
-        {
-            return StageErrorCodes.StructureLocked;
-        }
-
-        var group = FindGroup(groupId);
-        return group is null ? StageErrorCodes.GroupNotFound : FindGroupCapacityRefusal(group, null);
-    }
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null) =>
+        EvaluateGroupAssign(groupId, entryId: null, GroupAssignMode.Manual, materializedParticipants)?.Code;
 
     /// <summary>
     /// Removes an entry from a group.
@@ -550,7 +605,11 @@ public sealed partial class Stage
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
         _ = materializedParticipants;
-        EnsureManualClearAllowed(groupId, entryId);
+        if (EvaluateGroupClear(groupId, entryId) is { } refusal)
+        {
+            refusal.Throw();
+        }
+
         var group = GetGroup(groupId);
         group.Remove(entryId);
         RemoveGroupResolutionProvenanceIfPresent(groupId, entryId);
@@ -563,20 +622,109 @@ public sealed partial class Stage
     /// <param name="groupId">The group identity.</param>
     /// <param name="entryId">The entry identity.</param>
     /// <returns>The domain refusal code, or <see langword="null" />.</returns>
-    public string? FindManualClearRefusal(GroupId groupId, EntryId entryId)
+    public string? FindManualClearRefusal(GroupId groupId, EntryId entryId) =>
+        EvaluateGroupClear(groupId, entryId)?.Code;
+
+    /// <summary>
+    /// Gets the first refusal of a manual group clear, or <see langword="null"/> when it would succeed.
+    /// Lifecycle is evaluated first. Does not mutate.
+    /// </summary>
+    /// <param name="groupId">The group identity.</param>
+    /// <param name="entryId">The entry identity.</param>
+    /// <returns>The refusal, or <see langword="null"/>.</returns>
+    public StageRefusal? EvaluateGroupClear(GroupId groupId, EntryId entryId)
     {
         if (!Capabilities.CanEditOperationalAuthoring)
         {
-            return StageErrorCodes.StructureLocked;
+            return StructureLockedRefusal();
         }
 
         var group = FindGroup(groupId);
         if (group is null)
         {
-            return StageErrorCodes.GroupNotFound;
+            return new StageRefusal(
+                StageErrorCodes.GroupNotFound,
+                ManualClearRefusalMessage(StageErrorCodes.GroupNotFound, groupId, entryId));
         }
 
-        return !group.Contains(entryId) ? StageErrorCodes.EntryNotFound : _groupResolutionProvenances.Any(row => row.GroupId.Equals(groupId) && row.EntryId.Equals(entryId) && row.ProvenanceKind is ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression) ? StageErrorCodes.GroupPlacementResolutionLocked : StageHasAttachedMatch() ? StageErrorCodes.GroupClearLockedByStageMatches : null;
+        if (!group.Contains(entryId))
+        {
+            return new StageRefusal(
+                StageErrorCodes.EntryNotFound,
+                ManualClearRefusalMessage(StageErrorCodes.EntryNotFound, groupId, entryId));
+        }
+
+        if (_groupResolutionProvenances.Any(row =>
+                row.GroupId.Equals(groupId)
+                && row.EntryId.Equals(entryId)
+                && row.ProvenanceKind is ResolutionProvenanceKind.Qualification
+                    or ResolutionProvenanceKind.Progression))
+        {
+            return new StageRefusal(
+                StageErrorCodes.GroupPlacementResolutionLocked,
+                ManualClearRefusalMessage(StageErrorCodes.GroupPlacementResolutionLocked, groupId, entryId));
+        }
+
+        return StageHasAttachedMatch()
+            ? new StageRefusal(
+                StageErrorCodes.GroupClearLockedByStageMatches,
+                ManualClearRefusalMessage(StageErrorCodes.GroupClearLockedByStageMatches, groupId, entryId))
+            : null;
+    }
+
+    /// <summary>
+    /// Gets the first refusal of a manual group seat replacement, or <see langword="null"/> when it would succeed.
+    /// Lifecycle is evaluated first. Does not mutate.
+    /// </summary>
+    /// <param name="groupId">The group identity.</param>
+    /// <param name="currentEntryId">The occupant.</param>
+    /// <param name="replacementEntryId">The entry that takes the seat.</param>
+    /// <param name="materializedParticipants">
+    /// Participant snapshots of matches attached on this stage (empty when none).
+    /// </param>
+    /// <returns>The refusal, or <see langword="null"/>.</returns>
+    public StageRefusal? EvaluateGroupReplace(
+        GroupId groupId,
+        EntryId currentEntryId,
+        EntryId replacementEntryId,
+        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
+    {
+        if (!Capabilities.CanEditOperationalAuthoring)
+        {
+            return StructureLockedRefusal();
+        }
+
+        var group = FindGroup(groupId);
+        if (group?.Contains(currentEntryId) == false
+            && group.Contains(replacementEntryId))
+        {
+            return null;
+        }
+
+        if (EvaluateGroupClear(groupId, currentEntryId) is { } clear)
+        {
+            return clear;
+        }
+
+        if (EvaluateGroupAssign(
+                groupId,
+                replacementEntryId,
+                GroupAssignMode.Manual,
+                materializedParticipants,
+                ignoreCapacity: true) is { } incoming)
+        {
+            return incoming;
+        }
+
+        if (group?.Contains(replacementEntryId) == true
+            && !replacementEntryId.Equals(currentEntryId))
+        {
+            return new StageRefusal(
+                StageErrorCodes.DuplicateEntry,
+                $"Entry '{replacementEntryId}' is already assigned to this group.");
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -687,24 +835,10 @@ public sealed partial class Stage
         return false;
     }
 
-    private void EnsureManualAssignAllowed(
-        GroupId groupId,
-        EntryId entryId,
-        IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants)
-    {
-        if (FindManualAssignRefusal(groupId, entryId, materializedParticipants) is { } code)
-        {
-            throw new DomainException(ManualAssignRefusalMessage(code, groupId, entryId), code);
-        }
-    }
-
-    private void EnsureManualClearAllowed(GroupId groupId, EntryId entryId)
-    {
-        if (FindManualClearRefusal(groupId, entryId) is { } code)
-        {
-            throw new DomainException(ManualClearRefusalMessage(code, groupId, entryId), code);
-        }
-    }
+    private StageRefusal StructureLockedRefusal() =>
+        new(
+            StageErrorCodes.StructureLocked,
+            $"Operational structure authoring cannot be modified when status is '{Status}'.");
 
     private string ManualAssignRefusalMessage(string code, GroupId groupId, EntryId entryId) =>
         code switch

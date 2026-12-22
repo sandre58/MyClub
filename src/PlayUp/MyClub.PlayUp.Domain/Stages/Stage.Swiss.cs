@@ -85,6 +85,8 @@ public sealed partial class Stage
     /// <summary>
     /// Stores N and builds cases S1–SN and pairs P1–Pk on a stage that is already Swiss.
     /// Draft or Ready. A different stored N is refused.
+    /// Occupant writes here are structural initialization of the entry round; they do not go through
+    /// <see cref="AssignEntryToSlot"/> occupancy.
     /// </summary>
     /// <param name="teamCount">Team count N.</param>
     /// <param name="occupants">Case key to entry. Omitted keys stay empty. Null leaves every occupant untouched.</param>

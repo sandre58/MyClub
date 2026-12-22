@@ -465,11 +465,12 @@ public sealed partial class Stage
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
         EnsureInboundFeedsBoundToThisStage(inboundFeeds);
-        EnsureOperationalExitRulesMutable();
+        if (EvaluateSlotAssign(slotKey, entryId, inboundFeeds) is { } refusal)
+        {
+            refusal.Throw();
+        }
 
         var key = SlotKey.Create(slotKey).Value;
-        EnsureCanAssignEntryToSlot(key, entryId, inboundFeeds);
-
         var slot = FindSlot(key)!;
         var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
         proposed[key] = entryId;
@@ -494,46 +495,94 @@ public sealed partial class Stage
         TryRecordSwissRoundOneBye();
     }
 
-    private void EnsureCanAssignEntryToSlot(
-        string key,
+    /// <summary>
+    /// Gets the first refusal of a manual slot assignment, or <see langword="null"/> when it would succeed.
+    /// Lifecycle is evaluated first. Does not mutate.
+    /// </summary>
+    /// <param name="slotKey">Target slot key.</param>
+    /// <param name="entryId">Entry identity.</param>
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    /// <returns>The refusal, or <see langword="null"/>.</returns>
+    public StageRefusal? EvaluateSlotAssign(SlotKey slotKey, EntryId entryId, InboundFeeds inboundFeeds)
+    {
+        ArgumentNullException.ThrowIfNull(inboundFeeds);
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
+
+        if (!Capabilities.CanEditOperationalAuthoring)
+        {
+            return new StageRefusal(
+                StageErrorCodes.StructureLocked,
+                $"Operational structure authoring cannot be modified when status is '{Status}'.");
+        }
+
+        return EvaluateSlotAssignOccupancy(slotKey, entryId, inboundFeeds);
+    }
+
+    /// <summary>
+    /// Gets the first refusal of a manual slot clear, or <see langword="null"/> when it would succeed.
+    /// Lifecycle is evaluated first. Does not mutate.
+    /// </summary>
+    /// <param name="slotKey">Target slot key.</param>
+    /// <returns>The refusal, or <see langword="null"/>.</returns>
+    public StageRefusal? EvaluateSlotClear(SlotKey slotKey)
+    {
+        if (!Capabilities.CanEditOperationalAuthoring)
+        {
+            return new StageRefusal(
+                StageErrorCodes.StructureLocked,
+                $"Operational structure authoring cannot be modified when status is '{Status}'.");
+        }
+
+        var key = SlotKey.Create(slotKey).Value;
+        return FindSlot(key) is null
+            ? new StageRefusal(StageErrorCodes.SlotNotFound, $"Slot '{key}' was not found.")
+            : null;
+    }
+
+    private StageRefusal? EvaluateSlotAssignOccupancy(
+        SlotKey slotKey,
         EntryId entryId,
         InboundFeeds inboundFeeds)
     {
-        _ = FindSlot(key)
-            ?? throw StageErrors.SlotNotFound(key);
-        EnsurePlaceableSlotTarget(key);
+        var key = SlotKey.Create(slotKey).Value;
+        if (FindSlot(key) is null)
+        {
+            return new StageRefusal(StageErrorCodes.SlotNotFound, $"Slot '{key}' was not found.");
+        }
+
+        if (!IsPlaceableSlot(key))
+        {
+            return new StageRefusal(
+                StageErrorCodes.CupBeyondEntryRoundSlot,
+                $"Slot '{key}' is not a placeable cup slot.");
+        }
 
         if (_compositionEntries.All(entry => !entry.EntryId.Equals(entryId)))
         {
-            throw new DomainException(
-                $"Entry '{entryId}' is not in the stage population.",
-                StageErrorCodes.EntryNotInPopulation);
+            return new StageRefusal(
+                StageErrorCodes.EntryNotInPopulation,
+                $"Entry '{entryId}' is not in the stage population.");
         }
 
         if (inboundFeeds.IsFedByProgression(key))
         {
-            throw new DomainException(
-                $"Slot '{key}' already has a declarative progression feed.",
-                StageErrorCodes.SlotFeedConflict);
+            return new StageRefusal(
+                StageErrorCodes.SlotFeedConflict,
+                $"Slot '{key}' already has a declarative progression feed.");
         }
 
         if (inboundFeeds.IsFedByQualification(key))
         {
-            throw new DomainException(
-                $"Slot '{key}' already has a declarative qualification feed.",
-                StageErrorCodes.SlotFeedConflict);
+            return new StageRefusal(
+                StageErrorCodes.SlotFeedConflict,
+                $"Slot '{key}' already has a declarative qualification feed.");
         }
 
-        var occupyingSlot = _slots.FirstOrDefault(s =>
-            s.EntryId is { } occupied
-            && occupied.Equals(entryId)
-            && SharesEntryUniquenessGroup(s, key));
-        if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
-        {
-            throw new DomainException(
-                $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
-                StageErrorCodes.DuplicateEntry);
-        }
+        return FindConflictingSlotOccupant(entryId, key) is { } occupyingSlot
+            ? new StageRefusal(
+                StageErrorCodes.DuplicateEntry,
+                $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.")
+            : null;
     }
 
     /// <summary>
@@ -547,11 +596,13 @@ public sealed partial class Stage
         SlotKey slotKey,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
-        EnsureOperationalExitRulesMutable();
+        if (EvaluateSlotClear(slotKey) is { } refusal)
+        {
+            refusal.Throw();
+        }
 
         var key = SlotKey.Create(slotKey).Value;
-        var slot = FindSlot(key)
-                   ?? throw StageErrors.SlotNotFound(key);
+        var slot = FindSlot(key)!;
 
         var index = _directAssignments.FindIndex(a => string.Equals(a.SlotKey, key, StringComparison.Ordinal));
         if (index < 0)
@@ -579,7 +630,8 @@ public sealed partial class Stage
     /// Resolution mutation (not structure): allowed in Draft, Ready, Running, and Suspended; forbidden when Completed.
     /// Does not demote Ready to Draft. A DirectAssignment on the target slot yields
     /// <see cref="StageErrorCodes.SlotFeedConflict"/>.
-    /// When the entry already occupies another slot of this stage, that slot is cleared and emits its own event.
+    /// When the entry already occupies another slot in the same uniqueness group, the assignment is refused
+    /// with <see cref="StageErrorCodes.DuplicateEntry"/>.
     /// Validates final simulated BracketPair occupants against attached match participants.
     /// </remarks>
     /// <param name="slotKey">Target slot key.</param>
@@ -619,56 +671,19 @@ public sealed partial class Stage
             return;
         }
 
-        var occupyingSlot = _slots.FirstOrDefault(other =>
-            other.EntryId is { } occupied
-            && occupied.Equals(entryId)
-            && SharesEntryUniquenessGroup(other, key));
-        if (occupyingSlot is not null && !string.Equals(occupyingSlot.SlotKey, key, StringComparison.Ordinal))
+        if (FindConflictingSlotOccupant(entryId, key) is { } occupyingSlot)
         {
-            if (CupShape is not null || IsSwiss)
-            {
-                throw new DomainException(
-                    $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
-                    StageErrorCodes.DuplicateEntry);
-            }
+            throw new DomainException(
+                $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",
+                StageErrorCodes.DuplicateEntry);
         }
 
         var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
-        if (CupShape is null)
-        {
-            foreach (var other in _slots)
-            {
-                if (!ReferenceEquals(other, slot)
-                    && other.EntryId is { } occupied
-                    && occupied.Equals(entryId)
-                    && SharesEntryUniquenessGroup(other, key))
-                {
-                    proposed[other.SlotKey] = null;
-                }
-            }
-        }
-
         proposed[key] = entryId;
         MaterializedOpponentCoherence.EnsureCupPairsCoherent(
             this,
             proposed,
             materializedParticipants ?? []);
-
-        if (CupShape is null && !IsSwiss)
-        {
-            foreach (var other in _slots.Where(other => !ReferenceEquals(other, slot)))
-            {
-                if (other.EntryId is not { } occupied
-                    || !occupied.Equals(entryId)
-                    || !SharesEntryUniquenessGroup(other, key))
-                {
-                    continue;
-                }
-
-                other.ClearEntry();
-                Raise(new StageSlotOccupantChanged(Id, other.SlotKey, occupied, null, clock));
-            }
-        }
 
         var previousEntryId = slot.EntryId;
         slot.SetEntry(entryId, provenance);
@@ -706,11 +721,7 @@ public sealed partial class Stage
             return;
         }
 
-        var occupyingSlot = _slots.FirstOrDefault(other =>
-            other.EntryId is { } occupied
-            && occupied.Equals(entryId)
-            && !string.Equals(other.SlotKey, key, StringComparison.Ordinal));
-        if (occupyingSlot is not null)
+        if (FindConflictingSlotOccupant(entryId, key) is { } occupyingSlot)
         {
             throw new DomainException(
                 $"Entry '{entryId}' already occupies slot '{occupyingSlot.SlotKey}'.",

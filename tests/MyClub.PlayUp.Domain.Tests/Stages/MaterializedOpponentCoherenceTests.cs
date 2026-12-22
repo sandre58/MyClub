@@ -44,7 +44,7 @@ public sealed class MaterializedOpponentCoherenceTests
     }
 
     [Fact]
-    public void Cup_move_from_materialized_pair_is_refused_on_final_pair_state()
+    public void Cup_duplicate_occupant_from_materialized_pair_is_refused()
     {
         var (stage, entryA, _, snapshots) = CreateMaterializedCupPair(true);
         stage.AddSlot("S3");
@@ -53,7 +53,7 @@ public sealed class MaterializedOpponentCoherenceTests
         var act = () => stage.ApplyResolvedEntry("S3", entryA, _clock, snapshots);
 
         act.Should().Throw<DomainException>()
-            .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
+            .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("S1")!.EntryId.Should().Be(entryA);
         stage.FindSlot("S3")!.EntryId.Should().BeNull();
     }

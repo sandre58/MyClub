@@ -41,16 +41,18 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
     }
 
     [Fact]
-    public void ApplyResolvedEntry_still_moves_within_stage_when_no_cup_tree_shape()
+    public void ApplyResolvedEntry_refuses_a_second_slot_when_no_cup_tree_shape()
     {
         var competition = CreateCompetition.Execute("Mono", _clock);
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         stage.ReplaceAffectationAuthoring([entry], _clock);
         stage.ApplyResolvedEntry("S1", entry, _clock);
-        stage.ApplyResolvedEntry("S2", entry, _clock);
 
-        stage.FindSlot("S1")!.EntryId.Should().BeNull();
-        stage.FindSlot("S2")!.EntryId.Should().Be(entry);
+        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
+        stage.FindSlot("S1")!.EntryId.Should().Be(entry);
+        stage.FindSlot("S2")!.EntryId.Should().BeNull();
     }
 }

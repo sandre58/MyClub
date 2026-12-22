@@ -63,7 +63,7 @@ public sealed class SlotEntryUniqueConflictPostgresTests : IAsyncLifetime
     }
 
     [IntegrationFact]
-    public async Task ApplyResolvedEntry_move_within_one_SaveChanges_still_succeeds_with_mapper_registeredAsync()
+    public async Task ApplyResolvedEntry_refuses_a_second_slot_with_mapper_registeredAsync()
     {
         using var scope = CreateMigratedScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -83,11 +83,11 @@ public sealed class SlotEntryUniqueConflictPostgresTests : IAsyncLifetime
         await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
 
         var reloaded = await stages.GetByIdForUpdateAsync(stage.Id).ConfigureAwait(false);
-        reloaded!.ApplyResolvedEntry("B", entryId, _clock);
-        await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+        var act = () => reloaded!.ApplyResolvedEntry("B", entryId, _clock);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
 
-        reloaded.FindSlot("A")!.EntryId.Should().BeNull();
-        reloaded.FindSlot("B")!.EntryId.Should().Be(entryId);
+        reloaded!.FindSlot("A")!.EntryId.Should().Be(entryId);
+        reloaded.FindSlot("B")!.EntryId.Should().BeNull();
     }
 
     private IServiceScope CreateMigratedScope()
