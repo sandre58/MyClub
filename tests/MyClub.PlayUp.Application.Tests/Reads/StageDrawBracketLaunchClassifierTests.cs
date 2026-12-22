@@ -25,10 +25,10 @@ public sealed class StageDrawBracketLaunchClassifierTests
     public void TryClassify_returns_null_without_DrawRules()
     {
         var competition = CreateCompetition.Execute("Cup", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
 
-        StageDrawBracketLaunchClassifier.TryClassify(stage, [stage]).Should().BeNull();
+        StageDrawBracketLaunchClassifier.TryClassify(stage, stage.DrawsOf(), [stage]).Should().BeNull();
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
         target.AddRound("R1", _clock);
         target.AddSlot("SF1-A");
         target.AddSlot("SF1-B");
-        ReplaceStageDrawRules.Execute(target, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(target, target.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
         source.ReplaceQualificationRules(
             new QualificationRules(
@@ -55,6 +55,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             target,
+            target.DrawsOf(),
             [source, target],
             DrawResolutionKind.Slot);
 
@@ -71,13 +72,14 @@ public sealed class StageDrawBracketLaunchClassifierTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         var e1 = AddEntry.Execute(competition, "A", _clock);
         var e2 = AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring([e1.Id, e2.Id], _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, e1.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
+            stage.DrawsOf(),
             [stage],
             DrawResolutionKind.Slot);
 
@@ -95,7 +97,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
         var target = Stage.Create(competitionId, new StageName("KO"), SampleRegulations.Standard(), _clock);
         target.AddRound("R1", _clock);
         target.AddSlot("SF1-A");
-        ReplaceStageDrawRules.Execute(target, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(target, target.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
         sourceA.ReplaceQualificationRules(
             new QualificationRules(
@@ -120,6 +122,7 @@ public sealed class StageDrawBracketLaunchClassifierTests
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             target,
+            target.DrawsOf(),
             [sourceA, sourceB, target],
             DrawResolutionKind.Slot);
 
@@ -142,36 +145,41 @@ public sealed class StageDrawBracketLaunchClassifierTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
+            stage.DrawsOf(),
             [stage],
             DrawResolutionKind.Group);
 
         facts.EntryPlaceCount.Should().Be(4);
         facts.BlockingPlaceCount.Should().Be(0);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
-        ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage]);
+        ConfigureDrawInputs.Execute(stage, stage.DrawsOf(), draw.Id, inputs, [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]);
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
+            stage.DrawsOf(),
             [stage],
             DrawResolutionKind.Group);
         facts.OccupiedByEntryCount.Should().Be(4);

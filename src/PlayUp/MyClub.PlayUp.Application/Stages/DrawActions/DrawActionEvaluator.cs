@@ -18,12 +18,16 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class DrawActionEvaluator
 {
-    internal static DrawActionContext ForCommand(Stage stage, IReadOnlyList<Match>? stageMatches)
+    internal static DrawActionContext ForCommand(
+        Stage stage,
+        StageDraws draws,
+        IReadOnlyList<Match>? stageMatches)
     {
         ArgumentNullException.ThrowIfNull(stage);
         var matches = stageMatches ?? [];
         return new DrawActionContext(
             stage,
+            draws,
             [stage],
             MaterializedParticipantSnapshots.FromMatches(matches),
             StageAttachedProduction.HasAttachedMatches(stage, matches));
@@ -31,6 +35,7 @@ internal static class DrawActionEvaluator
 
     internal static DrawActionContext ForRedo(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match>? stageMatches)
     {
@@ -39,17 +44,18 @@ internal static class DrawActionEvaluator
         var matches = stageMatches ?? [];
         return new DrawActionContext(
             stage,
+            draws,
             competitionStages,
             MaterializedParticipantSnapshots.FromMatches(matches),
             StageAttachedProduction.HasAttachedMatches(stage, matches));
     }
 
-    internal static bool NeedsGroupDraftParticipantRows(Stage stage)
+    internal static bool NeedsGroupDraftParticipantRows(Stage stage, StageDraws draws)
     {
         ArgumentNullException.ThrowIfNull(stage);
         return stage is { Status: StageStatus.Draft, Groups.Count: > 0 }
                && StructureSkeleton.CountAttachedMatches(stage) > 0
-               && stage.Draws.Any(draw => draw.Kind == DrawResolutionKind.Group);
+               && draws.Draws.Any(draw => draw.Kind == DrawResolutionKind.Group);
     }
 
     internal static DrawActionsAssessment Evaluate(DrawActionContext context, Draw draw)
@@ -78,12 +84,11 @@ internal static class DrawActionEvaluator
             : assessment;
     }
 
-    internal static Guid? ReleaseCandidateDrawId(DrawActionContext context, Stage stage)
+    internal static Guid? ReleaseCandidateDrawId(DrawActionContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(stage);
 
-        var cancelledWithReleasable = (from draw in stage.Draws
+        var cancelledWithReleasable = (from draw in context.Draws.Draws
                                        where draw.Status == DrawStatus.Cancelled
                                        let release = EvaluateRelease(context, draw, false)
                                        where release.ReleasableCount >= 1
@@ -135,7 +140,7 @@ internal static class DrawActionEvaluator
         }
 
         if (draw.Resolution.State != DrawResolutionState.Resolved ||
-            PublishedAppliedBlocksRelease(context.Stage, draw, treatAsCancelled))
+            PublishedAppliedBlocksRelease(context.Stage, context.Draws, draw, treatAsCancelled))
         {
             return ApplicationErrorCodes.DrawReleaseFailure;
         }
@@ -236,6 +241,7 @@ internal static class DrawActionEvaluator
         {
             var partialBlock = SlotPartialDrawPlanner.TryGetPartialRedoBlockCode(
                 context.Stage,
+                context.Draws,
                 context.CompetitionStages,
                 AlignedSlotKeys(context.Stage, draw),
                 draw.Id);
@@ -252,6 +258,7 @@ internal static class DrawActionEvaluator
 
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             context.Stage,
+            context.Draws,
             context.CompetitionStages,
             draw.Kind,
             AlignedSlotKeys(context.Stage, draw),
@@ -400,8 +407,8 @@ internal static class DrawActionEvaluator
         return entries;
     }
 
-    private static bool PublishedAppliedBlocksRelease(Stage stage, Draw draw, bool ignoreSelf) =>
-        stage.Draws.Any(other =>
+    private static bool PublishedAppliedBlocksRelease(Stage stage, StageDraws draws, Draw draw, bool ignoreSelf) =>
+        draws.Draws.Any(other =>
             (!ignoreSelf || !other.Id.Equals(draw.Id))
             && other.Status == DrawStatus.Published
             && DrawAppliedState.IsApplied(other, stage));
@@ -420,11 +427,14 @@ internal static class DrawActionEvaluator
 /// <summary>Inputs the evaluator needs beyond the draw itself.</summary>
 internal sealed class DrawActionContext(
     Stage stage,
+    StageDraws draws,
     IReadOnlyList<Stage> competitionStages,
     IReadOnlyList<MatchParticipantSnapshot> snapshots,
     bool hasAttachedMatches)
 {
     internal Stage Stage { get; } = stage;
+
+    internal StageDraws Draws { get; } = draws;
 
     internal IReadOnlyList<Stage> CompetitionStages { get; } = competitionStages;
 
@@ -433,7 +443,7 @@ internal sealed class DrawActionContext(
     internal bool HasAttachedMatches { get; } = hasAttachedMatches;
 
     internal DrawReleaseReleasability.LastDrawnAuthorIndex ReleaseIndex =>
-        field ??= DrawReleaseReleasability.BuildIndex(Stage);
+        field ??= DrawReleaseReleasability.BuildIndex(Stage, Draws);
 }
 
 internal sealed record DrawActionAssessment(

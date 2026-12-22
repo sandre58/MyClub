@@ -141,7 +141,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
     public async Task DematerializePhaseAsync_locks_loads_inside_and_saves_onceAsync()
     {
         var (competition, stage) = SeedReadyGroups();
-        var created = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]).CreatedMatches;
+        var created = MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]).CreatedMatches;
         var harness = new Harness(competition, stage, created);
         harness.ArmExclusive();
         harness.Matches
@@ -165,7 +165,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
     public async Task Locked_writes_report_StageNotFound_without_taking_the_lockAsync()
     {
         var stageId = StageId.New();
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
@@ -265,7 +265,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Cup(2, "KO"), _clock);
         var entry = competition.AddEntry(TeamId.New(), "Team A", _clock);
         competition.AddEntry(TeamId.New(), "Team B", _clock);
-        ReplaceStageAffectationAuthoring.Execute(stage, competition, [entry.Id], _clock, [stage]);
+        ReplaceStageAffectationAuthoring.Execute(stage, stage.DrawsOf(), competition, [entry.Id], _clock, [stage]);
         return (competition, stage, entry.Id);
     }
 
@@ -275,7 +275,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
@@ -291,7 +291,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"C{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         var assigned = 0;
         foreach (var slot in stage.Slots)
@@ -330,7 +330,7 @@ public sealed class UseCaseExecutorCupSlotLockTests
         public Harness(Competition competition, Stage stage, IReadOnlyList<DomainMatch>? existingMatches = null)
         {
             Competition = competition;
-            Stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+            Stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
             Matches = new Mock<IMatchRepository>(MockBehavior.Strict);
             Competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
             UnitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);

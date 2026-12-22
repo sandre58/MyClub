@@ -35,7 +35,7 @@ public sealed class CupTreeLot4ReadTests
         int expectedPlaces)
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, firstRound, roundCount, thirdPlace);
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.CompositionCapacity.Should().Be(expectedPlaces);
@@ -50,9 +50,9 @@ public sealed class CupTreeLot4ReadTests
     public void Structure_hub_mono_round_without_shape_keeps_legacy_compositionCapacity()
     {
         var competition = CreateCompetition.Execute("Mono", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(8), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(8), _clock, [], TestStageDraws.Empty).Stage;
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CupShape.Should().BeNull();
         hub.CompositionCapacity.Should().Be(8);
@@ -62,7 +62,7 @@ public sealed class CupTreeLot4ReadTests
     public void Schematic_8_4_2_1_third_place_pairs_use_form_round_order_and_feed_wires()
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.CupShape.Should().NotBeNull();
         schematic.FeedWires.Should().NotBeNullOrEmpty();
@@ -82,7 +82,7 @@ public sealed class CupTreeLot4ReadTests
     public void Schematic_12_6_3_projects_all_round_numbers()
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 12, 3, false);
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         var roundOrders = schematic.Cases
             .Where(c => c.FormPosition.RoundOrder is not null)
@@ -102,7 +102,7 @@ public sealed class CupTreeLot4ReadTests
         CupTreeLot3TestScaffold.WireTerminalSortiesToPeer(competition, stage, peer, _clock);
 
         var terminalRound = stage.Rounds.Single(r => r.CupTreeRoundNumber == 3);
-        var hub = StructureViewAssembler.Assemble(competition, [stage, peer], new Dictionary<StageId, StageStandingPenalties>()).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [stage, peer], new[] { stage, peer }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(h => h.StageId == stage.Id.Value);
 
         hub.ProgressionIntents.Should().ContainSingle();
@@ -114,12 +114,12 @@ public sealed class CupTreeLot4ReadTests
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var matches = new List<Match>();
         CupTreeLot3TestScaffold.Track(
             matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
 
         _ = stage.FindFixtureByBracketPairKey("P1")!;
         var match = matches.Single();
@@ -127,11 +127,11 @@ public sealed class CupTreeLot4ReadTests
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
         var summaries = CupTreeLot3TestScaffold.Summaries(matches);
-        var attention = NeedsAttentionAssembler.Assemble(competition, [stage], summaries, new Dictionary<StageId, StageStandingPenalties>());
+        var attention = NeedsAttentionAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), summaries, new Dictionary<StageId, StageStandingPenalties>());
         attention.Items.Should().Contain(item =>
             item.Source == NeedsAttentionAssembler.SourceProgressionPending);
 
-        var overview = OverviewAssembler.Assemble(competition, [stage], summaries, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
+        var overview = OverviewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), summaries, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         overview.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionApplyProgression);
 
@@ -148,6 +148,7 @@ public sealed class CupTreeLot4ReadTests
         var after = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             CupTreeLot3TestScaffold.Summaries(matches),
             new Dictionary<StageId, StageStandingPenalties>());
         after.Items.Should().NotContain(item =>
@@ -160,15 +161,15 @@ public sealed class CupTreeLot4ReadTests
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 2, false);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         var round2Row = hub.Materialize!.Confrontations.Single(row => row.Key == "T2-P1");
         round2Row.CupTreeRoundNumber.Should().Be(2);
         round2Row.Eligible.Should().BeFalse();
 
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
-        hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), null, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
+        hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.Materialize!.Confrontations.Single(row => row.Key == "T2-P1").Eligible.Should().BeTrue();
     }
 
@@ -177,7 +178,7 @@ public sealed class CupTreeLot4ReadTests
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, true);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var matches = new List<Match>();
         CupTreeLot3TestScaffold.Track(
@@ -185,6 +186,7 @@ public sealed class CupTreeLot4ReadTests
             MaterializeCupFromOccupiedSlots.Execute(
                 competition,
                 stage,
+                stage.DrawsOf(),
                 null,
                 [],
                 _clock,
@@ -198,7 +200,7 @@ public sealed class CupTreeLot4ReadTests
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
 
         var summaries = CupTreeLot3TestScaffold.Summaries(matches);
-        var overview = OverviewAssembler.Assemble(competition, [stage], summaries, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
+        var overview = OverviewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), summaries, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         overview.AvailableActions.Should().Contain(action =>
             action.Code == OverviewAssembler.ActionApplyProgression);
         overview.AvailableActions.Should().Contain(action =>
@@ -211,10 +213,10 @@ public sealed class CupTreeLot4ReadTests
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 4, 3, true);
         CupTreeLot3TestScaffold.FillEntryRoundSlots(competition, stage, _clock, 4);
-        PrepareStage.Execute(stage, [stage], _clock);
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, null, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), null, [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>(), planEntireRound: true);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.Materialize!.Confrontations.Single(row => row.Key == "PF-P1").Eligible.Should().BeFalse();
     }
 
@@ -222,7 +224,7 @@ public sealed class CupTreeLot4ReadTests
     public void Confrontation_segments_follow_form_round_order_not_final_first_list()
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.ConfrontationSegments.Should().NotBeNull();
 
         var sortOrders = hub.ConfrontationSegments!

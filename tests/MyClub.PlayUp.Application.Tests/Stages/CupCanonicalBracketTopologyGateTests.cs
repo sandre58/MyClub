@@ -33,7 +33,7 @@ public sealed class CupCanonicalBracketTopologyGateTests
         stage.ApplyResolvedEntry("S1", home, _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry("S2", away, _clock, ResolutionProvenance.NonVerifiee());
 
-        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         result.CreatedMatches.Should().HaveCount(1);
         stage.BracketPairs.Should().HaveCount(2);
@@ -54,7 +54,7 @@ public sealed class CupCanonicalBracketTopologyGateTests
         stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
         stage.Prepare(_clock);
 
-        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var result = MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         result.CreatedMatches.Should().HaveCount(1);
         stage.BracketPairs.Should().ContainSingle();
@@ -65,7 +65,7 @@ public sealed class CupCanonicalBracketTopologyGateTests
     {
         var stage = CreateCanonicalCupDraft(CompetitionId.New(), 15, _clock);
 
-        var act = () => PrepareStage.Execute(stage, [stage], _clock);
+        var act = () => PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupCanonicalTopologyInvalid);
@@ -77,7 +77,7 @@ public sealed class CupCanonicalBracketTopologyGateTests
     {
         var stage = CreateCanonicalCupDraft(CompetitionId.New(), 4, _clock);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
         stage.BracketPairs.Should().HaveCount(2);

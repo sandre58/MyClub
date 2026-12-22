@@ -99,7 +99,8 @@ public sealed class RegulationIntegrationTests
                 competition.Regulation.MatchRules,
                 competition.Regulation.StandingRules),
             _clock);
-        stage.ReplaceDrawRules(new DrawRules(DrawMode.Random, new SeedingRules(2)), _clock);
+        var draws = new StageDraws(stage.Id);
+        StageDrawService.ReplaceDrawRules(stage, draws, new DrawRules(DrawMode.Random, new SeedingRules(2)), _clock);
 
         // Assert
         competition.Regulation.EntryRules.MinimumTeams.Should().Be(8);
@@ -145,7 +146,8 @@ public sealed class RegulationIntegrationTests
         var replaceRegulation = () => cup.ReplaceRegulation(
             StageRegulation.MaterializeFrom(SampleRegulations.Standard(), false),
             _clock);
-        var replaceDraw = () => cup.ReplaceDrawRules(new DrawRules(DrawMode.Random), _clock);
+        var draws = new StageDraws(cup.Id);
+        var replaceDraw = () => StageDrawService.ReplaceDrawRules(cup, draws, new DrawRules(DrawMode.Random), _clock);
         var replaceQual = () => cup.ReplaceQualificationRules(null, _clock);
         var replaceDefaultTie = () => cup.ReplaceDefaultTieFormat(new TieFormat(1, false), _clock);
         var replaceRoundTie = () => cup.ReplaceRoundTieFormat(cup.Rounds[0].Id, new TieFormat(1, false), _clock);

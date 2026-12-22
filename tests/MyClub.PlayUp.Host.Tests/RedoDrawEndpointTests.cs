@@ -57,8 +57,9 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
-        stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
-        stage.GetDraw(new DrawId(body.DrawId)).Status.Should().Be(DrawStatus.Draft);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
+        stageDraws.GetDraw(new DrawId(body.DrawId)).Status.Should().Be(DrawStatus.Draft);
         stage.FindSlot("S1")!.EntryId.Should().BeNull();
         stage.FindSlot("S2")!.EntryId.Should().BeNull();
     }
@@ -80,11 +81,12 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
-        stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
-        stage.GetDraw(new DrawId(body.DrawId)).InputsIntent.Should().Be(DrawInputsIntent.Partial);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
+        stageDraws.GetDraw(new DrawId(body.DrawId)).InputsIntent.Should().Be(DrawInputsIntent.Partial);
         stage.FindSlot("S2")!.EntryId.Should().Be(seed.DirectEntry);
         stage.FindSlot("S1")!.EntryId.Should().BeNull();
-        stage.GetDraw(new DrawId(body.DrawId)).Resolution.SlotResults
+        stageDraws.GetDraw(new DrawId(body.DrawId)).Resolution.SlotResults
             .Should().NotContain(placement => placement.SlotKey == "S2");
     }
 
@@ -104,8 +106,9 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
-        stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Draft);
-        stage.Draws.Should().ContainSingle();
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Draft);
+        stageDraws.Draws.Should().ContainSingle();
         stage.FindSlot("S1")!.EntryId.Should().BeNull();
         stage.FindSlot("S2")!.EntryId.Should().BeNull();
     }
@@ -126,8 +129,9 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
         stage.Should().NotBeNull();
-        stage.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
-        stage.Draws.Should().ContainSingle();
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
+        stageDraws.Draws.Should().ContainSingle();
         stage.FindSlot("SF1-A")!.EntryId.Should().Be(seed.SlotS1Entry);
         stage.FindSlot("SF1-B")!.EntryId.Should().Be(seed.SlotS2Entry);
     }
@@ -146,26 +150,29 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.SeedEntryRoundBracketPairs();
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+        var draws = new StageDraws(stage.Id);
+        ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
         var drawn = EntryId.New();
         var manual = EntryId.New();
         stage.ReplaceAffectationAuthoring([drawn, manual], _clock);
         stage.AssignEntryToSlot("S2", manual, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            draws,
             draw.Id,
-            DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot),
+            DrawInputsFactory.CreatePartial(stage, draws, [stage], DrawResolutionKind.Slot),
             [stage],
             DrawInputsIntent.Partial);
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets: ["S1", "S2"])
+        GenerateDrawResolution.Execute(stage, draws, draw.Id, _clock, [stage], slotTargets: ["S1", "S2"])
             .IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, draws, draw.Id, _clock);
+        ApplyDraw.Execute(stage, draws, draw.Id, _clock);
 
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new PartialSlotDrawSeed(competition.Id, stage.Id, draw.Id, manual);
@@ -185,7 +192,8 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
 
         using var scope = factory.Services.CreateScope();
         var stage = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(seed.StageId);
-        stage!.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Published);
     }
 
     [IntegrationFact]
@@ -214,7 +222,8 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         }
 
         var stage = await ReloadAsync(factory, seed.StageId);
-        var preview = stage.GetDraw(newDrawId);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var preview = stageDraws.GetDraw(newDrawId);
         preview.InputsIntent.Should().Be(DrawInputsIntent.Partial);
         preview.Resolution.SlotResults.Should().NotContain(placement => placement.SlotKey == "S2");
         preview.Resolution.SlotResults.Should().ContainSingle();
@@ -235,7 +244,8 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         var body = await redo.Content.ReadFromJsonAsync<DrawGenerationDto>(HostJson.Options);
         var newDrawId = body!.DrawId;
         var intermediate = await ReloadAsync(factory, seed.StageId);
-        var targetPlacement = intermediate.GetDraw(new DrawId(newDrawId)).Resolution.SlotResults[0];
+        var intermediateDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var targetPlacement = intermediateDraws.GetDraw(new DrawId(newDrawId)).Resolution.SlotResults[0];
         var targetKey = targetPlacement.SlotKey;
         intermediate.FindSlot(targetKey)!.EntryId.Should().BeNull();
 
@@ -263,11 +273,12 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         (await HostProblemDetails.ReadCodeAsync(apply)).Should().Be(ApplicationErrorCodes.DrawApplyFailure);
 
         var after = await ReloadAsync(factory, seed.StageId);
+        var afterDraws = await factory.LoadDrawsAsync(seed.StageId);
         after.FindSlot("S2")!.EntryId.Should().BeNull();
         after.FindSlot("S1")!.EntryId.Should().Be(seed.DirectEntry);
         after.DirectAssignments.Should().ContainSingle(assignment => assignment.SlotKey == targetKey);
-        after.GetDraw(new DrawId(newDrawId)).Status.Should().Be(DrawStatus.Published);
-        after.GetDraw(new DrawId(newDrawId)).Resolution.SlotResults
+        afterDraws.GetDraw(new DrawId(newDrawId)).Status.Should().Be(DrawStatus.Published);
+        afterDraws.GetDraw(new DrawId(newDrawId)).Resolution.SlotResults
             .Should().Contain(placement => placement.SlotKey == targetKey);
     }
 
@@ -285,7 +296,8 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         responses.Should().Contain(response => response.StatusCode == HttpStatusCode.OK);
 
         var stage = await ReloadAsync(factory, seed.StageId);
-        var preview = stage.Draws.Single(draw => draw.Status == DrawStatus.Draft);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var preview = stageDraws.Draws.Single(draw => draw.Status == DrawStatus.Draft);
         preview.Resolution.SlotResults.Should().NotContain(placement => placement.SlotKey == "S2");
         stage.FindSlot("S2")!.EntryId.Should().BeOneOf(seed.DirectEntry, outsideEntry);
     }
@@ -321,17 +333,18 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.SeedEntryRoundBracketPairs();
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+        var draws = new StageDraws(stage.Id);
+        ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
         var entryA = EntryId.New();
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-        ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets: ["S1", "S2"])
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
+        ConfigureDrawInputs.Execute(stage, draws, draw.Id, DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot), [stage]);
+        GenerateDrawResolution.Execute(stage, draws, draw.Id, _clock, [stage], slotTargets: ["S1", "S2"])
             .IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, draws, draw.Id, _clock);
+        ApplyDraw.Execute(stage, draws, draw.Id, _clock);
 
         if (withUnrelatedDirectAssignment)
         {
@@ -347,6 +360,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         // DrawMode.Random: capture the actual occupancy rather than assuming entryA -> S1.
@@ -368,17 +382,19 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.SeedEntryRoundBracketPairs();
-        ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+        var draws = new StageDraws(stage.Id);
+        ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
         var entryA = EntryId.New();
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
 
         // Left Draft on purpose: never published nor applied, so the grid stays vacant.
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
 
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new SlotDrawSeed(stage.Id, draw.Id, SlotS1Entry: null, SlotS2Entry: null);
@@ -400,17 +416,18 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         target.AddSlot("SF1-A");
         target.AddSlot("SF1-B");
         target.SeedEntryRoundBracketPairs();
-        ReplaceStageDrawRules.Execute(target, competition, new DrawRules(DrawMode.Random), _clock);
+        var draws = new StageDraws(target.Id);
+        ReplaceStageDrawRules.Execute(target, draws, competition, new DrawRules(DrawMode.Random), _clock);
         var entryA = EntryId.New();
         var entryB = EntryId.New();
         target.ReplaceAffectationAuthoring([entryA, entryB], _clock);
 
-        var draw = CreateDraw.Execute(target, DrawResolutionKind.Slot, _clock, [target]);
-        ConfigureDrawInputs.Execute(target, draw.Id, DrawInputsFactory.CreateDefault(target, DrawResolutionKind.Slot), [target]);
-        GenerateDrawResolution.Execute(target, draw.Id, _clock, [target], slotTargets: ["SF1-A", "SF1-B"])
+        var draw = CreateDraw.Execute(target, draws, DrawResolutionKind.Slot, _clock, [target]);
+        ConfigureDrawInputs.Execute(target, draws, draw.Id, DrawInputsFactory.CreateDefault(target, DrawResolutionKind.Slot), [target]);
+        GenerateDrawResolution.Execute(target, draws, draw.Id, _clock, [target], slotTargets: ["SF1-A", "SF1-B"])
             .IsResolved.Should().BeTrue();
-        PublishDraw.Execute(target, draw.Id, _clock);
-        ApplyDraw.Execute(target, draw.Id, _clock);
+        PublishDraw.Execute(target, draws, draw.Id, _clock);
+        ApplyDraw.Execute(target, draws, draw.Id, _clock);
 
         // The sibling `source` stage feeds a slot that `target`'s draw already occupies. The upfront
         // single-stage evaluator never sees this (it reports Redo as Available); only the real Rerun
@@ -440,6 +457,7 @@ public sealed class RedoDrawEndpointTests(HostPostgresFixture fixture)
         competitions.Add(competition);
         stages.Add(source);
         stages.Add(target);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         // DrawMode.Random: capture the actual occupancy rather than assuming entryA -> SF1-A.

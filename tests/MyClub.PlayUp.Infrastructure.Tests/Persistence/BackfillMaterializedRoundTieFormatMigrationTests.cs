@@ -373,6 +373,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
         var materializeReadyNoMatch = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             readyNoMatch,
+            new StageDraws(readyNoMatch.Id),
             [],
             [],
             clock,
@@ -380,7 +381,7 @@ public sealed class BackfillMaterializedRoundTieFormatMigrationTests : IAsyncLif
             new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         materializeReadyNoMatch.Should().NotThrow();
-        var prepareAgain = () => PrepareStage.Execute(readyNoMatch, [readyNoMatch], clock);
+        var prepareAgain = () => PrepareStage.Execute(readyNoMatch, new Dictionary<StageId, StageDraws>(), [readyNoMatch], clock);
         prepareAgain.Should().Throw<DomainException>();
 
         var readyMatRound = readyMaterialized.Rounds.Single(round => round.Id.Equals(readyMaterializedRoundId));

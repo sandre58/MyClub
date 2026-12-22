@@ -43,6 +43,7 @@ internal static class StructurePlaceOccupancyIssues
         IList<string> issues,
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         bool hasDrawRules,
         StructureDrawExecutionBadge? drawExecutionBadge,
@@ -81,6 +82,7 @@ internal static class StructurePlaceOccupancyIssues
 
         var schematic = StageSchematicAssembler.Assemble(
             stage,
+            draws,
             competition,
             competitionStages,
             penaltiesByStage,

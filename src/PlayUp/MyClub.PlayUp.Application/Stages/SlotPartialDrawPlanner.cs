@@ -18,14 +18,15 @@ public static class SlotPartialDrawPlanner
     /// Composes the partial slot scope for <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Phase being drawn.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competitionStages">Competition stages used to resolve inbound feeds.</param>
     /// <returns>The domain scope.</returns>
-    public static SlotPartialDrawScope Compose(Stage stage, IReadOnlyList<Stage> competitionStages)
+    public static SlotPartialDrawScope Compose(Stage stage, StageDraws draws, IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         return SlotPartialDraw.Compose(stage, snapshot);
     }
 
@@ -78,6 +79,7 @@ public static class SlotPartialDrawPlanner
     /// </summary>
     public static SlotPartialDrawAfterReleaseScope ComposeAfterReleasingAlignedPlacements(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlySet<string> alignedSlotKeys,
         DrawId appliedDrawId)
@@ -86,7 +88,7 @@ public static class SlotPartialDrawPlanner
         ArgumentNullException.ThrowIfNull(competitionStages);
         ArgumentNullException.ThrowIfNull(alignedSlotKeys);
 
-        var snapshot = SlotFeedSnapshotAssembler.AssembleForPartialRedo(stage, competitionStages, appliedDrawId);
+        var snapshot = SlotFeedSnapshotAssembler.AssembleForPartialRedo(stage, draws, competitionStages, appliedDrawId);
         return SlotPartialDraw.ComposeAfterReleasingAlignedPlacements(stage, snapshot, alignedSlotKeys);
     }
 
@@ -95,6 +97,7 @@ public static class SlotPartialDrawPlanner
     /// </summary>
     public static string? TryGetPartialRedoBlockCode(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlySet<string> alignedSlotKeys,
         DrawId appliedDrawId)
@@ -105,6 +108,7 @@ public static class SlotPartialDrawPlanner
 
         var afterRelease = ComposeAfterReleasingAlignedPlacements(
             stage,
+            draws,
             competitionStages,
             alignedSlotKeys,
             appliedDrawId);

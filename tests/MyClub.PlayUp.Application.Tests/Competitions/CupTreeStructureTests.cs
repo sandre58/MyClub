@@ -31,7 +31,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", _clock);
         var intent = StructureIntent.CupTree(firstRound, roundCount, thirdPlace, "Arbre");
 
-        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, [], TestStageDraws.Empty).Stage;
 
         stage.HasCupShape.Should().BeTrue();
         stage.CupShape!.FirstRoundConfrontations.Should().Be(firstRound);
@@ -48,7 +48,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Mono", _clock);
         var intent = StructureIntent.Cup(8);
 
-        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, [], TestStageDraws.Empty).Stage;
 
         stage.HasCupShape.Should().BeFalse();
         stage.Rounds.Should().ContainSingle();
@@ -64,10 +64,11 @@ public sealed class CupTreeStructureTests
             null,
             StructureIntent.CupTree(4, 2, false),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
 
         var act = () =>
-            ConfigureStructure.Execute(competition, born.Stage, StructureIntent.Cup(8), _clock, [born.Stage]);
+            ConfigureStructure.Execute(competition, born.Stage, StructureIntent.Cup(8), _clock, [born.Stage], new[] { born.Stage }.DrawsByStage());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
@@ -82,10 +83,11 @@ public sealed class CupTreeStructureTests
             null,
             StructureIntent.CupTree(4, 2, false),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = born.Stage;
 
-        var act = () => RebuildStageStructure.Execute(competition, stage, StructureIntent.Cup(8), _clock, [stage]);
+        var act = () => RebuildStageStructure.Execute(competition, stage, stage.DrawsOf(), StructureIntent.Cup(8), _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.CupTreeRebuildRequiresShape);
@@ -125,7 +127,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", regulation, _clock);
         var intent = StructureIntent.CupTree(32, 1, false);
 
-        var act = () => ConfigureStructure.Execute(competition, null, intent, _clock, []);
+        var act = () => ConfigureStructure.Execute(competition, null, intent, _clock, [], TestStageDraws.Empty);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(RulesErrorCodes.EntryRulesInvalid);
@@ -160,12 +162,14 @@ public sealed class CupTreeStructureTests
             null,
             StructureIntent.CupTree(4, 1, false),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var intent = StructureIntent.CupTree(32, 1, false);
 
         var act = () => RebuildStageStructure.Execute(
             competition,
             born.Stage,
+            born.Stage.DrawsOf(),
             intent,
             _clock,
             [born.Stage]);
@@ -199,7 +203,7 @@ public sealed class CupTreeStructureTests
         var competition = CreateCompetition.Execute("Tree", regulation, _clock);
         var intent = StructureIntent.CupTree(32, 1, false);
 
-        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, intent, _clock, [], TestStageDraws.Empty).Stage;
 
         stage.CupShape!.FirstRoundConfrontations.Should().Be(32);
     }

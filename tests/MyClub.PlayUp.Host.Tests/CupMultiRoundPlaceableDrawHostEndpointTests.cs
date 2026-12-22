@@ -270,6 +270,7 @@ public sealed class CupMultiRoundPlaceableDrawHostEndpointTests(HostPostgresFixt
             _clock);
         ReplaceStageDrawRules.Execute(
             stage,
+            new StageDraws(stage.Id),
             situation.Competition,
             new DrawRules(DrawMode.Random),
             _clock);

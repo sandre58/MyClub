@@ -41,7 +41,7 @@ public sealed class StructureConfrontationSegmentsTests
         stage.AddRound("Finale", oneLeg, _clock);
         competition.AddStage(stage.Id, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         hub.HasTieFormat.Should().BeTrue();
@@ -81,7 +81,7 @@ public sealed class StructureConfrontationSegmentsTests
         stage.AddRound("Finale", oneLeg, _clock);
         competition.AddStage(stage.Id, _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.HasTieFormat.Should().BeTrue();
         hub.ConfrontationSegments.Should().ContainSingle();
@@ -93,9 +93,9 @@ public sealed class StructureConfrontationSegmentsTests
     public void Assemble_omits_segments_when_no_stored_tie_format()
     {
         var competition = CreateCompetition.Execute("Champ", _clock);
-        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
 
-        var hub = StructureViewAssembler.Assemble(competition, [result.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [result.Stage], new[] { result.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.HasTieFormat.Should().BeFalse();
         hub.ConfrontationSegments.Should().BeNull();

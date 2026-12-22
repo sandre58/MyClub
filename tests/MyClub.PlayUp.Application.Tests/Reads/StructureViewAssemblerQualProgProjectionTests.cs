@@ -33,6 +33,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -45,7 +46,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             _clock,
             [groups]);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>())
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(s => s.StageId == groups.Id.Value);
 
         hub.QualificationIntents.Should().NotBeNull().And.NotBeEmpty();
@@ -80,7 +81,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             ]),
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [source], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [source], new[] { source }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.QualificationIntents.Should().NotBeNull().And.NotBeEmpty();
     }
@@ -113,9 +114,10 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [source, destination]),
-            [source, destination]);
+            [source, destination],
+            new[] { source, destination }.DrawsByStage());
 
-        var hub = StructureViewAssembler.Assemble(competition, [source, destination], new Dictionary<StageId, StageStandingPenalties>())
+        var hub = StructureViewAssembler.Assemble(competition, [source, destination], new[] { source, destination }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(s => s.StageId == source.Id.Value);
 
         hub.ProgressionIntents.Should().NotBeNull().And.NotBeEmpty();
@@ -165,12 +167,12 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             _clock,
             [source, groups]);
 
-        var schematic = StageSchematicAssembler.Assemble(source, competition, [source, groups], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(source, source.DrawsOf(), competition, [source, groups], new Dictionary<StageId, StageStandingPenalties>());
         var matchByPair = schematic.Connections.ToDictionary(connection => connection.PairKey!);
         matchByPair["P1"].MatchNumber.Should().Be(1);
         matchByPair["P2"].MatchNumber.Should().Be(2);
 
-        var hub = StructureViewAssembler.Assemble(competition, [source, groups], new Dictionary<StageId, StageStandingPenalties>())
+        var hub = StructureViewAssembler.Assemble(competition, [source, groups], new[] { source, groups }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(stage => stage.StageId == source.Id.Value);
 
         hub.ProgressionIntents.Should().ContainSingle();
@@ -219,7 +221,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
 
         var pathsBeforeRoundTrip = snapshot(source);
 
-        var hub = StructureViewAssembler.Assemble(competition, [source, groups], new Dictionary<StageId, StageStandingPenalties>())
+        var hub = StructureViewAssembler.Assemble(competition, [source, groups], new[] { source, groups }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(stage => stage.StageId == source.Id.Value);
 
         hub.ProgressionIntents.Should().ContainSingle();
@@ -240,7 +242,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             groups.Id,
             DestinationGroupIds: [.. intent.DestinationGroupIds!.Select(id => new GroupId(id))]);
 
-        ReplaceStageProgressionRules.Execute(source, [spec], _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [source, groups]), [source, groups]);
+        ReplaceStageProgressionRules.Execute(source, [spec], _clock, CompetitionInboundFeeds.CompetitionOwning(_clock, [source, groups]), [source, groups], new[] { source, groups }.DrawsByStage());
 
         snapshot(source).Should().Equal(pathsBeforeRoundTrip);
         return;
@@ -293,7 +295,7 @@ public sealed class StructureViewAssemblerQualProgProjectionTests
             _clock,
             [source, final]);
 
-        var hub = StructureViewAssembler.Assemble(competition, [source, final], new Dictionary<StageId, StageStandingPenalties>())
+        var hub = StructureViewAssembler.Assemble(competition, [source, final], new[] { source, final }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(stage => stage.StageId == source.Id.Value);
 
         hub.ProgressionIntents.Should().ContainSingle();

@@ -35,7 +35,7 @@ public sealed class StructurePopulationRecetteTests
     public void Running_root_championship_8places_8composition_1withdrawn_U1_satisfied()
     {
         var situation = BuildRunningRootEightCompositionOneWithdrawn();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Running);
@@ -70,7 +70,7 @@ public sealed class StructurePopulationRecetteTests
     public void Ready_root_8places_7affectation_seats_PhaseRosterIncomplete()
     {
         var situation = BuildReadyRootEightPlacesSevenAffectationSeats();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Ready);
@@ -120,7 +120,7 @@ public sealed class StructurePopulationRecetteTests
     public void Running_root_U1_deficit_despite_full_composition()
     {
         var situation = BuildRunningRootU1DeficitFullComposition();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.AffectationEntryCount.Should().Be(7);
@@ -300,7 +300,7 @@ public sealed class StructurePopulationRecetteTests
         var stage = situation.RequirePrimaryStage();
         var ids = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring([.. ids.Take(7)], _clock);
-        PrepareStage.Execute(stage, situation.Stages, _clock);
+        PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
         return situation;
     }
 
@@ -317,7 +317,7 @@ public sealed class StructurePopulationRecetteTests
             stage,
             situation.Stages,
             _clock);
-        PrepareStage.Execute(stage, situation.Stages, _clock);
+        PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
         situation.PrepareCompetition();
         situation.StartCompetition();
         situation.StartPrimaryStage();

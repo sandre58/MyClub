@@ -42,11 +42,12 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         stage.ReplaceAffectationAuthoring([a, b], _clock);
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -57,6 +58,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
 
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,
+            stage.DrawsOf(),
             (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             [stage],
@@ -70,7 +72,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     public void ReplaceQualificationRules_R_D1a_allows_top2_to_top1_when_downstream_draft()
     {
         var (upstream, downstream, stages) = CreateQualFeedTopology(false);
-        PrepareStage.Execute(upstream, stages, _clock);
+        PrepareStage.Execute(upstream, stages.DrawsByStage(), stages, _clock);
         upstream.Status.Should().Be(StageStatus.Ready);
         downstream.Status.Should().Be(StageStatus.Draft);
 
@@ -85,8 +87,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     public void ReplaceQualificationRules_R_D1b_refuses_top2_to_top1_when_ready_consumer_w3()
     {
         var (upstream, downstream, stages) = CreateQualFeedTopology(true);
-        PrepareStage.Execute(upstream, stages, _clock);
-        PrepareStage.Execute(downstream, stages, _clock);
+        PrepareStage.Execute(upstream, stages.DrawsByStage(), stages, _clock);
+        PrepareStage.Execute(downstream, stages.DrawsByStage(), stages, _clock);
         upstream.Status.Should().Be(StageStatus.Ready);
         downstream.Status.Should().Be(StageStatus.Ready);
         downstream.CompositionEntries.Should().HaveCount(2);
@@ -109,13 +111,14 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     public void ReplaceQualificationRules_R_D1b_refuses_clear_qual_when_ready_consumer_has_placed_entries()
     {
         var (upstream, downstream, stages) = CreateQualFeedTopology(true);
-        PrepareStage.Execute(upstream, stages, _clock);
-        PrepareStage.Execute(downstream, stages, _clock);
+        PrepareStage.Execute(upstream, stages.DrawsByStage(), stages, _clock);
+        PrepareStage.Execute(downstream, stages.DrawsByStage(), stages, _clock);
 
         var rulesBefore = upstream.Regulation.QualificationRules;
 
         var act = () => ReplaceStageQualificationRules.Execute(
             upstream,
+            upstream.DrawsOf(),
             (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             stages,
@@ -136,6 +139,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
 
         var act = () => ReplaceStageQualificationRules.Execute(
             upstream,
+            upstream.DrawsOf(),
             (IReadOnlyList<QualificationIntentSpec>?)null,
             _clock,
             stages,
@@ -148,6 +152,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
     private void ReplaceWithTopOne(Stage upstream, Stage downstream, IReadOnlyList<Stage> stages) =>
         ReplaceStageQualificationRules.Execute(
             upstream,
+            upstream.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, downstream.Id.Value)
             ],
@@ -203,6 +208,7 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
         {
             ReplaceStageQualificationRules.Execute(
                 upstream,
+                upstream.DrawsOf(),
                 [
                     new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 2, downstream.Id.Value)
                 ],

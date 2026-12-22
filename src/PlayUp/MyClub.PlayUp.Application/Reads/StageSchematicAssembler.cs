@@ -49,6 +49,7 @@ public static class StageSchematicAssembler
     /// Maps stage form + placement into the schematic read model.
     /// </summary>
     /// <param name="stage">Target stage (full structure).</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competition">Owning competition (entry presentation).</param>
     /// <param name="competitionStages">All competition stages (inbound WhoFeeds).</param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
@@ -66,6 +67,7 @@ public static class StageSchematicAssembler
     /// <returns>The assembled schematic.</returns>
     public static StageSchematicDto Assemble(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
@@ -85,6 +87,7 @@ public static class StageSchematicAssembler
         {
             StructureFormatKind.Cup => AssembleCup(
                 stage,
+                draws,
                 competitionStages,
                 entries,
                 matchRows ?? [],
@@ -92,12 +95,14 @@ public static class StageSchematicAssembler
                 penaltiesByStage),
             StructureFormatKind.Groups => AssembleGroups(
                 stage,
+                draws,
                 competitionStages,
                 entries,
                 matchRows ?? [],
                 includeGroupSeatModes),
             StructureFormatKind.Swiss when stage.Slots.Count > 0 => AssembleSwiss(
                 stage,
+                draws,
                 competitionStages,
                 entries),
             StructureFormatKind.Championship or StructureFormatKind.Swiss =>
@@ -126,6 +131,7 @@ public static class StageSchematicAssembler
 
     private static StageSchematicDto AssembleCup(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         IReadOnlyList<MatchSummaryRow> matchRows,
@@ -133,7 +139,7 @@ public static class StageSchematicAssembler
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         _ = matchRows;
-        var feedBySlot = ResolveFeedsTolerant(stage, competitionStages);
+        var feedBySlot = ResolveFeedsTolerant(stage, draws, competitionStages);
         var addressBySlot = new Dictionary<string, CupPlaceAddress>(StringComparer.Ordinal);
 
         // Topology from BracketPairs when present; else legacy adjacent layout.
@@ -185,10 +191,11 @@ public static class StageSchematicAssembler
 
     private static StageSchematicDto AssembleSwiss(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries)
     {
-        var feedBySlot = ResolveFeedsTolerant(stage, competitionStages);
+        var feedBySlot = ResolveFeedsTolerant(stage, draws, competitionStages);
         var expected = ResolveExpectedFormParticipants(stage, competitionStages, entries);
         var pairBySlot = new Dictionary<string, (BracketPair Pair, string Side, int Ordinal)>(StringComparer.Ordinal);
         var orderedPairs = stage.BracketPairs
@@ -506,11 +513,12 @@ public static class StageSchematicAssembler
     /// </summary>
     private static Dictionary<string, SlotFeedResolution> ResolveFeedsTolerant(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages)
     {
         try
         {
-            var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+            var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
             return SlotFeedResolver.ResolveAll(snapshot)
                 .ToDictionary(resolution => resolution.SlotKey, StringComparer.Ordinal);
         }
@@ -526,6 +534,7 @@ public static class StageSchematicAssembler
 
     private static StageSchematicDto AssembleGroups(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         IReadOnlyList<MatchSummaryRow> matchRows,
@@ -567,6 +576,7 @@ public static class StageSchematicAssembler
                 {
                     var seat = ManualGroupSeatRules.Project(
                         stage,
+                        draws,
                         competitionStages,
                         group,
                         index,

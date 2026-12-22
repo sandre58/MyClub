@@ -65,9 +65,10 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
         redo.StatusCode.Should().Be(HttpStatusCode.OK);
         var afterRedo = await ReloadAsync(factory, seed.StageId);
+        var afterRedoDraws = await factory.LoadDrawsAsync(seed.StageId);
         afterRedo.Groups.SelectMany(group => group.EntryIds).Should().Contain(seed.Pinned);
-        afterRedo.GetDraw(drawId).Status.Should().Be(DrawStatus.Cancelled);
-        afterRedo.Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
+        afterRedoDraws.GetDraw(drawId).Status.Should().Be(DrawStatus.Cancelled);
+        afterRedoDraws.Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
         await AssertSqlInvariantsAsync(seed.StageId, applied: false);
     }
 
@@ -83,7 +84,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             new CreateDrawRequest("Group"));
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.DrawFixedPotConflict);
-        (await ReloadAsync(factory, conflict.StageId)).Draws.Should().BeEmpty();
+        (await factory.LoadDrawsAsync(conflict.StageId)).Draws.Should().BeEmpty();
 
         var fed = await SeedGroupsAsync(factory, withPendingFeed: true);
         using var feed = await client.PostAsJsonAsync(
@@ -91,7 +92,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             new CreateDrawRequest("Group"));
         feed.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(feed)).Should().Be(ApplicationErrorCodes.DrawGroupSeatsReservedByInboundFeed);
-        (await ReloadAsync(factory, fed.StageId)).Draws.Should().BeEmpty();
+        (await factory.LoadDrawsAsync(fed.StageId)).Draws.Should().BeEmpty();
         await AssertAtMostOneOpenDrawAsync(fed.StageId);
     }
 
@@ -108,7 +109,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         refused.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(refused)).Should().Be(ApplicationErrorCodes.DrawLaunchGridNotVacant);
-        (await ReloadAsync(factory, seed.StageId)).Draws.Should().BeEmpty();
+        (await factory.LoadDrawsAsync(seed.StageId)).Draws.Should().BeEmpty();
     }
 
     [IntegrationFact]
@@ -199,7 +200,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var failure = responses.Single(response => (int)response.StatusCode >= 400);
         failure.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await HostProblemDetails.ReadCodeAsync(failure)).Should().Be(StageErrorCodes.NonCancelledDrawAlreadyExists);
-        (await ReloadAsync(factory, seed.StageId)).Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
+        (await factory.LoadDrawsAsync(seed.StageId)).Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
         await AssertAtMostOneOpenDrawAsync(seed.StageId);
         foreach (var response in responses)
         {
@@ -259,7 +260,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         responses.Should().OnlyContain(response => (int)response.StatusCode < 500);
         var stage = await ReloadAsync(factory, seed.StageId);
-        stage.GetDraw(drawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.GetDraw(drawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
         await AssertAtMostOneOpenDrawAsync(seed.StageId);
         foreach (var response in responses)
         {
@@ -320,10 +322,11 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         }
 
         var stage = await ReloadAsync(factory, seed.StageId);
-        stage.Draws.Count(draw => draw.Status == DrawStatus.Draft).Should().Be(1);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.Draws.Count(draw => draw.Status == DrawStatus.Draft).Should().Be(1);
         if (responses.Any(response => response.StatusCode == HttpStatusCode.NoContent))
         {
-            var draft = stage.Draws.Single(draw => draw.Status == DrawStatus.Draft);
+            var draft = stageDraws.Draws.Single(draw => draw.Status == DrawStatus.Draft);
             GroupDrawLaunchRules.DrawnEntries(draft).Should().Contain(new EntryId(removed));
         }
 
@@ -343,8 +346,9 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var drawId = await ApplyDefaultAsync(client, seed.StageId);
         var applied = await ReloadAsync(factory, seed.StageId);
-        var fixedIds = applied.GetDraw(drawId).Inputs!.FixedGroups.Select(row => row.EntryId).ToHashSet();
-        var drawn = applied.GetDraw(drawId).Resolution.GroupResults
+        var appliedDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var fixedIds = appliedDraws.GetDraw(drawId).Inputs!.FixedGroups.Select(row => row.EntryId).ToHashSet();
+        var drawn = appliedDraws.GetDraw(drawId).Resolution.GroupResults
             .First(row => !fixedIds.Contains(row.EntryId) && row.GroupId.Equals(applied.Groups[1].Id));
         var responses = await OverlapAsync(
             seed.CompetitionId,
@@ -361,7 +365,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
 
         var stage = await ReloadAsync(factory, seed.StageId);
-        var draft = stage.Draws.Single(draw => draw.Status == DrawStatus.Draft);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var draft = stageDraws.Draws.Single(draw => draw.Status == DrawStatus.Draft);
         draft.Resolution.GroupResults.Should().Contain(row => row.EntryId.Equals(drawn.EntryId));
         stage.Groups.SelectMany(group => group.EntryIds).Should().NotContain(drawn.EntryId);
 
@@ -397,7 +402,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
 
         responses.Should().OnlyContain(response => (int)response.StatusCode < 500);
         var stage = await ReloadAsync(factory, seed.StageId);
-        stage.Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        stageDraws.Draws.Count(draw => draw.Status != DrawStatus.Cancelled).Should().Be(1);
         await AssertOneEntryPerPhaseAsync(seed.StageId);
         await AssertAtMostOneOpenDrawAsync(seed.StageId);
         foreach (var response in responses)
@@ -416,9 +422,10 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            new StageDraws(stage.Id),
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
@@ -661,7 +668,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var drawId = await ApplyDefaultAsync(client, seed.StageId);
         var applied = await ReloadAsync(factory, seed.StageId);
-        var pinned = applied.GetDraw(drawId).Inputs!.FixedGroups.Select(row => row.EntryId).ToArray();
+        var appliedDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var pinned = appliedDraws.GetDraw(drawId).Inputs!.FixedGroups.Select(row => row.EntryId).ToArray();
         var group = applied.Groups[0];
 
         using (var removed = await client.DeleteAsync(EntryUri(seed.StageId, group.Id, pinned[0])))
@@ -670,7 +678,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         }
 
         var afterClear = await ReloadAsync(factory, seed.StageId);
-        DrawAppliedState.IsApplied(afterClear.GetDraw(drawId), afterClear).Should().BeTrue();
+        var afterClearDraws = await factory.LoadDrawsAsync(seed.StageId);
+        DrawAppliedState.IsApplied(afterClearDraws.GetDraw(drawId), afterClear).Should().BeTrue();
 
         using (var restored = await client.PutAsync(EntryUri(seed.StageId, group.Id, pinned[0]), null))
         {
@@ -682,7 +691,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
             new SetGroupEntriesRequest([pinned[1].Value, pinned[0].Value], [pinned[0].Value, pinned[1].Value]));
         swapped.StatusCode.Should().Be(HttpStatusCode.NoContent);
         var afterSwap = await ReloadAsync(factory, seed.StageId);
-        DrawAppliedState.IsApplied(afterSwap.GetDraw(drawId), afterSwap).Should().BeTrue();
+        var afterSwapDraws = await factory.LoadDrawsAsync(seed.StageId);
+        DrawAppliedState.IsApplied(afterSwapDraws.GetDraw(drawId), afterSwap).Should().BeTrue();
 
         using var overview = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}", UriKind.Relative));
         overview.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -697,7 +707,7 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var schematic = await client.GetAsync(new Uri($"/stages/{seed.StageId.Value}/schematic", UriKind.Relative));
         schematic.EnsureSuccessStatusCode();
         using var seats = await JsonDocument.ParseAsync(await schematic.Content.ReadAsStreamAsync());
-        var drawnIds = afterSwap.GetDraw(drawId).Resolution.GroupResults
+        var drawnIds = afterSwapDraws.GetDraw(drawId).Resolution.GroupResults
             .Select(row => row.EntryId)
             .Where(id => !pinned.Contains(id))
             .Select(id => id.Value)
@@ -730,7 +740,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var drawId = await ApplyDefaultAsync(client, seed.StageId);
         var applied = await ReloadAsync(factory, seed.StageId);
-        var draw = applied.GetDraw(drawId);
+        var appliedDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var draw = appliedDraws.GetDraw(drawId);
         draw.Inputs!.FixedGroups.Select(row => row.EntryId).Should().Contain(seed.Pinned);
         var source = applied.Groups.First(group => group.EntryIds.Contains(seed.Pinned[0]));
         var target = applied.Groups.First(group => group.EntryIds.Contains(seed.Pinned[1]));
@@ -779,7 +790,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var client = factory.CreateClient();
         var drawId = await ApplyDefaultAsync(client, seed.StageId);
         var applied = await ReloadAsync(factory, seed.StageId);
-        var pinned = applied.GetDraw(drawId).Inputs!.FixedGroups.ToArray();
+        var appliedDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var pinned = appliedDraws.GetDraw(drawId).Inputs!.FixedGroups.ToArray();
         var removed = pinned[0];
         using (var clear = await client.DeleteAsync(EntryUri(seed.StageId, removed.GroupId, removed.EntryId)))
         {
@@ -789,7 +801,8 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         using var redo = await client.PostAsync(RedoUri(seed.StageId, drawId), content: null);
         redo.StatusCode.Should().Be(HttpStatusCode.OK);
         var stage = await ReloadAsync(factory, seed.StageId);
-        var draft = stage.Draws.Single(draw => draw.Status == DrawStatus.Draft);
+        var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+        var draft = stageDraws.Draws.Single(draw => draw.Status == DrawStatus.Draft);
         GroupDrawLaunchRules.DrawnEntries(draft).Should().Contain(removed.EntryId);
         draft.Inputs!.FixedGroups.Select(row => row.EntryId).Should().NotContain(removed.EntryId);
         draft.Inputs.FixedGroups.Select(row => row.EntryId)
@@ -802,9 +815,10 @@ public sealed class GroupDrawFixedPlacementEndpointTests(HostPostgresFixture fix
         var ids = Enumerable.Range(0, 6)
             .Select(index => AddEntry.Execute(competition, $"W{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 3), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            new StageDraws(stage.Id),
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);

@@ -530,6 +530,7 @@ internal static class StructureMatchProductionPresentationAssembler
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
                 input.Competition,
                 input.Stage,
+                input.Draws,
                 input.CompetitionStages,
                 input.PenaltiesByStage,
                 out var canonicalPairs,
@@ -542,6 +543,7 @@ internal static class StructureMatchProductionPresentationAssembler
         if (CupEntryRoundPairPlacementGauge.TryMeasure(
                 input.Competition,
                 input.Stage,
+                input.Draws,
                 input.CompetitionStages,
                 input.PenaltiesByStage) is { } placement)
         {
@@ -621,7 +623,7 @@ internal static class StructureMatchProductionPresentationAssembler
     private static StructureMatchProductionDematerializeActionDto ResolveDematerializeAction(Input input)
     {
         var dematerialize = input.Dematerialize;
-        return !IsDematerializePresentationVisible(input) ? new StructureMatchProductionDematerializeActionDto(false, false, null, null) : dematerialize is null ? new StructureMatchProductionDematerializeActionDto(true, false, null, null) : new StructureMatchProductionDematerializeActionDto( true, dematerialize.Enabled, dematerialize.DisabledReason, dematerialize.Scope);
+        return !IsDematerializePresentationVisible(input) ? new StructureMatchProductionDematerializeActionDto(false, false, null, null) : dematerialize is null ? new StructureMatchProductionDematerializeActionDto(true, false, null, null) : new StructureMatchProductionDematerializeActionDto(true, dematerialize.Enabled, dematerialize.DisabledReason, dematerialize.Scope);
     }
 
     private static MaterializePresentationKind ClassifyMaterializePresentation(
@@ -693,6 +695,7 @@ internal static class StructureMatchProductionPresentationAssembler
     internal sealed record Input(
         Competition Competition,
         Stage Stage,
+        StageDraws Draws,
         IReadOnlyList<Stage> CompetitionStages,
         StructureFormatKind? FormatKind,
         StructureMaterializeDto? Materialize,

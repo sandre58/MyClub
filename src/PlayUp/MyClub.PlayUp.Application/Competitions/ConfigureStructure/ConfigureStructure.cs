@@ -31,13 +31,15 @@ public static class ConfigureStructure
     /// <param name="intent">Typed format intent.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">All competition stages (cross-phase progression context).</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <returns>Stage (possibly new) ready for persistence.</returns>
     public static ConfigureStructureResult Execute(
         Competition competition,
         Stage? primaryStage,
         StructureIntent intent,
         IClock clock,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(intent);
@@ -110,13 +112,14 @@ public static class ConfigureStructure
             }
 
             StageStructureEditGuard.EnsureEditable(stage, competition);
-            rebuildImpact = StructureSkeleton.Clear(competition, stage, clock, competitionStages);
+            rebuildImpact = StructureSkeleton.Clear(competition, stage, drawsByStage.For(stage.Id), clock, competitionStages);
         }
 
         var applyContext = stageCreated ? [stage] : competitionStages;
         StructureSkeleton.Apply(
             competition,
             stage,
+            drawsByStage.For(stage.Id),
             intent,
             competition.Regulation.EntryRules,
             competition.Regulation.StandingRules,

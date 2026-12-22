@@ -162,7 +162,7 @@ public sealed class BackfillResolutionProvenanceTests
                 .ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]);
         }
 
-        return BackfillResolutionProvenance.Execute(competition, stages, new Dictionary<StageId, StageStandingPenalties>(), byStage);
+        return BackfillResolutionProvenance.Execute(competition, stages, stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>(), byStage);
     }
 
     private (Competition Competition, Stage Terminal) CreateTerminalWithDirectSlot(string slotKey)

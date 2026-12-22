@@ -16,7 +16,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222125958_AddStageStandingPenalties";
+    public override string LastMigrationId => "20261222151944_AddStageDraws";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -425,6 +425,17 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("stages");
             });
 
+        modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageDraws", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid")
+                    .HasColumnName("stage_id");
+
+                b.HasKey("Id");
+
+                b.ToTable("stage_draws");
+            });
+
         modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageSchedule", b =>
             {
                 b.Property<Guid>("Id")
@@ -771,7 +782,7 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.Draw", b =>
             {
-                b.HasOne("MyClub.PlayUp.Domain.Stages.Stage", null)
+                b.HasOne("MyClub.PlayUp.Domain.Stages.StageDraws", null)
                     .WithMany("Draws")
                     .HasForeignKey("stage_id")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -1073,6 +1084,15 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("SwissByeHistory");
             });
 
+        modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageDraws", b =>
+            {
+                b.HasOne("MyClub.PlayUp.Domain.Stages.Stage", null)
+                    .WithOne()
+                    .HasForeignKey("MyClub.PlayUp.Domain.Stages.StageDraws", "Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageSchedule", b =>
             {
                 b.HasOne("MyClub.PlayUp.Domain.Stages.Stage", null)
@@ -1177,8 +1197,6 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.Stage", b =>
             {
-                b.Navigation("Draws");
-
                 b.Navigation("Groups");
 
                 b.Navigation("Matchdays");
@@ -1186,6 +1204,11 @@ partial class PlayUpDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Rounds");
 
                 b.Navigation("Slots");
+            });
+
+        modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageDraws", b =>
+            {
+                b.Navigation("Draws");
             });
 
         modelBuilder.Entity("MyClub.PlayUp.Domain.Stages.StageStandingPenalties", b =>

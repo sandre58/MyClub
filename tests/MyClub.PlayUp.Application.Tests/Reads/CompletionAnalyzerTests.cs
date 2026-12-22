@@ -29,6 +29,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
+            new[] { ctx.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -45,6 +46,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
+            new[] { ctx.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -62,6 +64,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
+            new[] { ctx.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -77,6 +80,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
+            new[] { ctx.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -92,6 +96,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
+            new[] { ctx.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -107,6 +112,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
+            new[] { ctx.Stage, ctx.Downstream }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -131,6 +137,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -147,6 +154,7 @@ public sealed class CompletionAnalyzerTests
         _ = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
+            new[] { ctx.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -168,6 +176,7 @@ public sealed class CompletionAnalyzerTests
         var analysis = CompletionAnalyzer.Analyze(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
 

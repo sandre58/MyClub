@@ -31,7 +31,7 @@ public sealed class StartStageReadinessTests
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedUnmaterialized);
@@ -45,11 +45,11 @@ public sealed class StartStageReadinessTests
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
         var act = () =>
-            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+            StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().NotThrow();
         StartStage.Execute(stage, _clock, []);
@@ -67,6 +67,7 @@ public sealed class StartStageReadinessTests
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 situation.Competition,
                 [],
                 situation.Stages,
@@ -74,7 +75,7 @@ public sealed class StartStageReadinessTests
             .Should()
             .Be(StageStartReadinessGuard.DisabledNoExploitableInitialConfrontations);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedNoExploitableInitialConfrontations);
@@ -88,7 +89,7 @@ public sealed class StartStageReadinessTests
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
@@ -114,6 +115,7 @@ public sealed class StartStageReadinessTests
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 situation.Competition,
                 [],
                 situation.Stages,
@@ -136,17 +138,19 @@ public sealed class StartStageReadinessTests
             null,
             StructureIntent.Groups(2, 4),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         var entries = competition.Entries.OrderBy(entry => entry.Id.Value).ToArray();
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[0].Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, entries[1].Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, entries[2].Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, entries[3].Id);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 competition,
                 [],
                 [stage],
@@ -154,7 +158,7 @@ public sealed class StartStageReadinessTests
             .Should()
             .Be(StageStartReadinessGuard.DisabledUnmaterializedConfrontations);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages[0];
         hub.Lifecycle.Should().NotBeNull();
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();
@@ -173,17 +177,18 @@ public sealed class StartStageReadinessTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.AssignEntryToGroup(stage.Groups[0].Id, competition.Entries[0].Id);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages[0];
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages[0];
 
         hub.Materialize!.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.GroupsNotReady);
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();
-        StageStartReadinessGuard.TryGetDisabledReasonCode(stage, competition, [], [stage], new Dictionary<StageId, StageStandingPenalties>())
+        StageStartReadinessGuard.TryGetDisabledReasonCode(stage, stage.DrawsOf(), competition, [], [stage], new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .NotBeNull();
     }
@@ -197,12 +202,12 @@ public sealed class StartStageReadinessTests
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         var error = act.Should().Throw<ApplicationFailureException>().Which;
         error.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
         error.Message.Should().Contain("S1");
-        StageStartReadinessGuard.TryGetDisabledReasonCode(stage, situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>())
+        StageStartReadinessGuard.TryGetDisabledReasonCode(stage, stage.DrawsOf(), situation.Competition, [], situation.Stages, new Dictionary<StageId, StageStandingPenalties>())
             .Should().Be(StageStartReadinessGuard.DisabledIncompleteEntryRound);
     }
 
@@ -213,7 +218,7 @@ public sealed class StartStageReadinessTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
@@ -247,6 +252,7 @@ public sealed class StartStageReadinessTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -260,11 +266,12 @@ public sealed class StartStageReadinessTests
             _clock,
             [groups]);
 
-        PrepareStage.Execute(champ, [groups, champ], _clock);
+        PrepareStage.Execute(champ, new[] { groups, champ }.DrawsByStage(), [groups, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 champ,
+                champ.DrawsOf(),
                 competition,
                 [],
                 [groups, champ],
@@ -274,6 +281,7 @@ public sealed class StartStageReadinessTests
 
         var act = () => StageStartReadinessGuard.EnsureReadyToStart(
             champ,
+            champ.DrawsOf(),
             competition,
             [],
             [groups, champ],
@@ -306,6 +314,7 @@ public sealed class StartStageReadinessTests
 
         ReplaceStageQualificationRules.Execute(
             groups,
+            groups.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -319,9 +328,9 @@ public sealed class StartStageReadinessTests
             _clock,
             [groups]);
 
-        PrepareStage.Execute(champ, [groups, champ], _clock);
+        PrepareStage.Execute(champ, new[] { groups, champ }.DrawsByStage(), [groups, champ], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups, champ], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [groups, champ], new[] { groups, champ }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == champ.Id.Value);
 
         hub.Lifecycle!.Transition.Enabled.Should().BeFalse();
@@ -337,7 +346,7 @@ public sealed class StartStageReadinessTests
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [stage.Id] = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches)
@@ -345,6 +354,7 @@ public sealed class StartStageReadinessTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             situation.Stages,
+            situation.Stages.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var hub = view.Stages.Single();
@@ -366,6 +376,7 @@ public sealed class StartStageReadinessTests
 
         var reason = StageStartReadinessGuard.TryGetDisabledReasonCode(
             stage,
+            stage.DrawsOf(),
             situation.Competition,
             [],
             situation.Stages,
@@ -390,6 +401,7 @@ public sealed class StartStageReadinessTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -398,13 +410,14 @@ public sealed class StartStageReadinessTests
         var summaries = StageStartReadinessGuard.ToSummaryRows(materialized.CreatedMatches);
 
         var act = () =>
-            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+            StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 situation.Competition,
                 summaries,
                 situation.Stages,
@@ -436,6 +449,7 @@ public sealed class StartStageReadinessTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,
@@ -446,7 +460,7 @@ public sealed class StartStageReadinessTests
         materialized.CreatedMatches.Should().ContainSingle();
 
         var act = () =>
-            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+            StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().NotThrow();
     }
@@ -471,6 +485,7 @@ public sealed class StartStageReadinessTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,
@@ -481,7 +496,7 @@ public sealed class StartStageReadinessTests
 
         materialized.CreatedMatches.Should().HaveCount(2);
         var act = () =>
-            StageStartReadinessGuard.EnsureReadyToStart(stage, situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+            StageStartReadinessGuard.EnsureReadyToStart(stage, stage.DrawsOf(), situation.Competition, summaries, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         act.Should().NotThrow();
     }
 
@@ -504,6 +519,7 @@ public sealed class StartStageReadinessTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,

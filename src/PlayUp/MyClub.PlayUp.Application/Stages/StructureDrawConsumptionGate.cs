@@ -30,17 +30,18 @@ internal static class StructureDrawConsumptionGate
             ApplicationErrorCodes.DrawObsoleteForConsumption);
     }
 
-    internal static bool StageHasObsoleteDrawForConsumption(Stage stage)
+    internal static bool StageHasObsoleteDrawForConsumption(Stage stage, StageDraws draws)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        return stage.Draws.Any(draw =>
+        ArgumentNullException.ThrowIfNull(draws);
+        return draws.Draws.Any(draw =>
             draw.Status != DrawStatus.Cancelled && DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage));
     }
 
-    internal static void EnsureNoObsoleteDrawsOnStage(Stage stage)
+    internal static void EnsureNoObsoleteDrawsOnStage(Stage stage, StageDraws draws)
     {
-        if (!StageHasObsoleteDrawForConsumption(stage))
+        if (!StageHasObsoleteDrawForConsumption(stage, draws))
         {
             return;
         }

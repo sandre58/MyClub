@@ -42,9 +42,9 @@ public sealed class DeferredCupParticipantTests
         cup.AddSlot("SF-A");
         cup.AddSlot("SF-B");
         cup.SeedEntryRoundBracketPairs();
-        PrepareStage.Execute(cup, [league, cup], _clock);
+        PrepareStage.Execute(cup, new[] { league, cup }.DrawsByStage(), [league, cup], _clock);
 
-        var created = MaterializeCupFromOccupiedSlots.Execute(competition, cup, ["P1"], [], _clock, [league, cup], new Dictionary<StageId, StageStandingPenalties>());
+        var created = MaterializeCupFromOccupiedSlots.Execute(competition, cup, cup.DrawsOf(), ["P1"], [], _clock, [league, cup], new Dictionary<StageId, StageStandingPenalties>());
         var match = created.CreatedMatches.Should().ContainSingle().Subject;
         match.HomeEntryId.Should().BeNull();
         match.AwayEntryId.Should().BeNull();

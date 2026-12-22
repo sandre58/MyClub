@@ -17,7 +17,9 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// <param name="Competition">Loaded competition.</param>
 /// <param name="Stages">Competition stages in canonical order.</param>
 /// <param name="MatchesByStage">Projected match rows keyed by stage.</param>
+/// <param name="DrawsByStage">Draws keyed by stage; stages without draws are absent.</param>
 internal sealed record CompetitionReadBundle(
     Competition Competition,
     IReadOnlyList<Stage> Stages,
-    IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> MatchesByStage);
+    IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> MatchesByStage,
+    IReadOnlyDictionary<StageId, StageDraws> DrawsByStage);

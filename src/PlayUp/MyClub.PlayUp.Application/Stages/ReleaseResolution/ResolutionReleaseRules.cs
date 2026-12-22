@@ -54,11 +54,13 @@ public static class ResolutionReleaseRules
     /// so that case reports <see cref="ApplicationErrorCodes.ResolutionReleaseDirectAssignment"/>.
     /// </summary>
     /// <param name="stage">Phase that stores the occupant.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="subject">Occupant under consideration.</param>
     /// <param name="matches">Matches of <paramref name="stage" />.</param>
     /// <returns>The first refusal code, or null.</returns>
     public static string? Refusal(
         Stage stage,
+        StageDraws draws,
         ResolutionReleaseSubject subject,
         IReadOnlyList<ResolutionReleaseMatch> matches)
     {
@@ -108,7 +110,7 @@ public static class ResolutionReleaseRules
 
         // Groups and populations keep the attached-match codes from the single release.
         // A cancelled sheet on those places is still an attached match, not a bracket detachment.
-        return !IsBracketSlot(stage, subject) && AttachedMatchInvolves(stage, matches, subject.EntryId) ? stage.Status is StageStatus.Running or StageStatus.Suspended ? ApplicationErrorCodes.ResolutionReleaseBlockedByMatchesRunning : ApplicationErrorCodes.ResolutionReleaseBlockedByMatches : matches.Any(match => Involves(match, subject.EntryId) && match.Status == MatchStatus.Cancelled) ? ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch : DrawBlocks(stage, entryId) ? ApplicationErrorCodes.ResolutionReleaseBlockedByDraw : null;
+        return !IsBracketSlot(stage, subject) && AttachedMatchInvolves(stage, matches, subject.EntryId) ? stage.Status is StageStatus.Running or StageStatus.Suspended ? ApplicationErrorCodes.ResolutionReleaseBlockedByMatchesRunning : ApplicationErrorCodes.ResolutionReleaseBlockedByMatches : matches.Any(match => Involves(match, subject.EntryId) && match.Status == MatchStatus.Cancelled) ? ApplicationErrorCodes.ResolutionReleaseBlockedByCancelledMatch : DrawBlocks(stage, draws, entryId) ? ApplicationErrorCodes.ResolutionReleaseBlockedByDraw : null;
     }
 
     private static bool HoldsDirectAssignment(Stage stage, ResolutionReleaseSubject subject) =>
@@ -156,8 +158,8 @@ public static class ResolutionReleaseRules
         return matches.Any(match => attached.Contains(match.MatchId) && Involves(match, entryId));
     }
 
-    private static bool DrawBlocks(Stage stage, EntryId entryId) =>
-        stage.Draws.Any(draw => TeamInDraw(draw, entryId) && DrawStillHoldsPlacements(stage, draw));
+    private static bool DrawBlocks(Stage stage, StageDraws draws, EntryId entryId) =>
+        draws.Draws.Any(draw => TeamInDraw(draw, entryId) && DrawStillHoldsPlacements(stage, draw));
 
     private static bool TeamInDraw(Draw draw, EntryId entryId) =>
         draw.Inputs?.Entries.Any(entry => entry.Equals(entryId)) == true

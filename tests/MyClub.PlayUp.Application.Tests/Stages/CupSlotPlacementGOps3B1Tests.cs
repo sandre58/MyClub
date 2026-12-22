@@ -32,6 +32,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var act = () => ClearSlotAssignment.Execute(
             stage,
+            stage.DrawsOf(),
             protectedSlot,
             stage.FindSlot(protectedSlot)!.EntryId,
             _clock);
@@ -49,6 +50,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var act = () => AssignEntryToSlot.Execute(
             stage,
+            stage.DrawsOf(),
             protectedSlot,
             other,
             placement.EntryId,
@@ -66,7 +68,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var placement = draw.Resolution.SlotResults.First(r => r.SlotKey == protectedSlot);
 
-        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock)
+        AssignEntryToSlot.Execute(stage, stage.DrawsOf(), protectedSlot, placement.EntryId, placement.EntryId, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock)
             .Should().BeFalse();
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(placement.EntryId);
@@ -80,6 +82,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         AssignEntryToSlot.Execute(
             stage,
+            stage.DrawsOf(),
             protectedSlot,
             entryIds[0],
             stage.FindSlot(protectedSlot)!.EntryId,
@@ -97,7 +100,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         DrawAppliedState.IsApplied(draw, stage).Should().BeFalse();
         draw.Resolution.SlotResults.Should().Contain(r => r.SlotKey == protectedSlot);
 
-        ClearSlotAssignment.Execute(stage, protectedSlot, stage.FindSlot(protectedSlot)!.EntryId, _clock);
+        ClearSlotAssignment.Execute(stage, stage.DrawsOf(), protectedSlot, stage.FindSlot(protectedSlot)!.EntryId, _clock);
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().BeNull();
     }
@@ -113,7 +116,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var appliedEntries = draw.Resolution.SlotResults.Select(r => r.EntryId).ToHashSet();
         var freeEntry = entryIds.First(id => !appliedEntries.Contains(id));
-        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
+        AssignEntryToSlot.Execute(stage, stage.DrawsOf(), outsideSlot, freeEntry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         stage.FindSlot(outsideSlot)!.EntryId.Should().Be(freeEntry);
     }
@@ -128,6 +131,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var act = () => ClearSlotAssignment.Execute(
             stage,
+            stage.DrawsOf(),
             protectedSlot,
             stage.FindSlot(protectedSlot)!.EntryId,
             _clock);
@@ -144,6 +148,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var act = () => AssignEntryToSlot.Execute(
             stage,
+            stage.DrawsOf(),
             paddedKey,
             placement.EntryId,
             placement.EntryId,
@@ -168,6 +173,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var entryC = competition.AddEntry(TeamId.New(), "Team C", _clock);
         ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             [entryA.Id, entryB.Id, entryC.Id],
             _clock,
@@ -181,7 +187,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, [match]);
+        var act = () => AssignEntryToSlot.Execute(stage, stage.DrawsOf(), "S1", entryC.Id, entryA.Id, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
@@ -197,20 +203,21 @@ public sealed class CupSlotPlacementGOps3B1Tests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         var entryIds = competition.Entries.Select(e => e.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entryIds, _clock);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
             [stage]);
         var slotTargets = stage.Slots.Select(slot => slot.SlotKey).ToArray();
-        GenerateDrawResolution.Execute(stage, draw.Id, _clock, [stage], slotTargets)
+        GenerateDrawResolution.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage], slotTargets)
             .IsResolved.Should().BeTrue();
 
         if (resolutionSlotCount is { } keepCount && keepCount < slotTargets.Length)
@@ -224,11 +231,11 @@ public sealed class CupSlotPlacementGOps3B1Tests
             draw = stage.GetDraw(draw.Id);
         }
 
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         if (apply)
         {
-            ApplyDraw.Execute(stage, draw.Id, _clock);
+            ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
             DrawAppliedState.IsApplied(draw, stage).Should().BeTrue();
         }
 

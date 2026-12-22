@@ -23,6 +23,7 @@ public static class ReplaceStageAffectationAuthoring
     /// </summary>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         IReadOnlyList<EntryId> entryIds,
         IClock clock,
@@ -42,7 +43,7 @@ public static class ReplaceStageAffectationAuthoring
         StructureOperationalExitEditGuard.Ensure(stage, stageMatches, "Affectation authoring");
         StructureReadyConsumerFeedGate.EnsureAffectationReplaceAllowed(stage, entryIds, competitionStages);
 
-        StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(stage, entryIds);
+        StructureAppliedDrawPoolChangeGate.EnsurePoolChangeAllowed(stage, draws, entryIds);
 
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
         stage.ReplaceAffectationAuthoring(entryIds, clock, snapshots);

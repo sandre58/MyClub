@@ -130,17 +130,20 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         stage.AddSlot("A");
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entry]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]),
             _clock);
-        stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
+        ApplyDraw.Execute(stage, draws, draw.Id, _clock);
         if (cancel)
         {
-            stage.CancelDraw(draw.Id, _clock);
+            StageDrawService.CancelDraw(stage, draws, draw.Id, _clock);
         }
 
         if (running)
@@ -151,6 +154,7 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
         return new DrawSeed(stage.Id, draw.Id);
     }
@@ -170,27 +174,33 @@ public sealed class ReleaseDrawAlignedPlacementsEndpointTests(HostPostgresFixtur
         stage.AddSlot("A");
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        var older = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(older.Id, DrawInputs.ForSlot([entry]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var older = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, older.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             older.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]),
             _clock);
-        stage.PublishDraw(older.Id, _clock);
-        ApplyDraw.Execute(stage, older.Id, _clock);
-        stage.CancelDraw(older.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, older.Id, _clock);
+        ApplyDraw.Execute(stage, draws, older.Id, _clock);
+        StageDrawService.CancelDraw(stage, draws, older.Id, _clock);
 
-        var active = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(active.Id, DrawInputs.ForSlot([entry]));
-        stage.RecordDrawResolution(
+        var active = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, active.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             active.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]),
             _clock);
-        stage.PublishDraw(active.Id, _clock);
-        ApplyDraw.Execute(stage, active.Id, _clock);
+        StageDrawService.PublishDraw(stage, draws, active.Id, _clock);
+        ApplyDraw.Execute(stage, draws, active.Id, _clock);
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
         return new CollisionDrawSeed(stage.Id, older.Id);
     }

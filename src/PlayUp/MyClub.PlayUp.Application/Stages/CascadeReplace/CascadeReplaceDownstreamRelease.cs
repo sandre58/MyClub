@@ -27,6 +27,7 @@ internal static class CascadeReplaceDownstreamRelease
         Competition competition,
         IReadOnlyCollection<Guid> stageIds,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -36,7 +37,7 @@ internal static class CascadeReplaceDownstreamRelease
             return;
         }
 
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
+        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var touched = stageIds.ToHashSet();
         foreach (var assessment in assessments)
         {
@@ -68,7 +69,7 @@ internal static class CascadeReplaceDownstreamRelease
                 continue;
             }
 
-            if (!TryEnsureReleasableOrCascadeCupTreeIndeterminate(stage, assessment, matches))
+            if (!TryEnsureReleasableOrCascadeCupTreeIndeterminate(stage, drawsByStage.For(stage.Id), assessment, matches))
             {
                 continue;
             }
@@ -94,12 +95,13 @@ internal static class CascadeReplaceDownstreamRelease
 
     private static bool TryEnsureReleasableOrCascadeCupTreeIndeterminate(
         Stage stage,
+        StageDraws draws,
         ResolutionOccupantAssessment assessment,
         IReadOnlyList<Match> matches)
     {
         try
         {
-            ReleaseUseCase.EnsureReleasable(stage, assessment, matches);
+            ReleaseUseCase.EnsureReleasable(stage, draws, assessment, matches);
             return true;
         }
         catch (ApplicationFailureException ex)

@@ -27,7 +27,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetCompetitionDetailAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         competitions
@@ -56,7 +56,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetStageOverviewAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
@@ -86,7 +86,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetMatchDetailAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         matches
@@ -129,7 +129,7 @@ public sealed class UseCaseExecutorReadTests
             match.Result);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -166,7 +166,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetStageSchematicAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
@@ -206,7 +206,7 @@ public sealed class UseCaseExecutorReadTests
         competition.AddStage(target.Id, _clock);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -222,7 +222,6 @@ public sealed class UseCaseExecutorReadTests
                     ids.Count == 2 && ids.Contains(source.Id) && ids.Contains(target.Id)),
                 It.Is<StageReadCapabilities>(capabilities =>
                     capabilities.Profile == StageLoadProfile.Structure
-                    && capabilities.IncludeDraws
                     && capabilities.IncludeSlots),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
@@ -248,6 +247,11 @@ public sealed class UseCaseExecutorReadTests
 
         schematic.StageId.Should().Be(target.Id.Value);
         schematic.Cases.Should().ContainSingle(c => c.FormPosition.SlotKey == "R16-A");
+        stages.Verify(
+            repository => repository.GetDrawsReadOnlyAsync(
+                It.IsAny<IReadOnlyCollection<StageId>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         stages.Verify(
             repository => repository.GetByIdReadOnlyAsync(
@@ -276,7 +280,7 @@ public sealed class UseCaseExecutorReadTests
         competition.AddStage(target.Id, _clock);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict).WithDraws());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -292,7 +296,6 @@ public sealed class UseCaseExecutorReadTests
                     ids.Count == 2 && ids.Contains(source.Id) && ids.Contains(target.Id)),
                 It.Is<StageReadCapabilities>(capabilities =>
                     capabilities.Profile == StageLoadProfile.Structure
-                    && capabilities.IncludeDraws
                     && capabilities.IncludeSlots),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
@@ -313,6 +316,11 @@ public sealed class UseCaseExecutorReadTests
         overview.Id.Should().Be(target.Id.Value);
         overview.Name.Should().Be("SF");
         overview.Slots.Should().ContainSingle(slot => slot.SlotKey == "SF-A");
+        stages.Verify(
+            repository => repository.GetDrawsReadOnlyAsync(
+                It.IsAny<IReadOnlyCollection<StageId>>(),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
         unitOfWork.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
         stages.Verify(
             repository => repository.GetByIdReadOnlyAsync(

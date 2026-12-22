@@ -127,7 +127,7 @@ public sealed class UseCaseExecutorCompletionTests
             .Setup(repository => repository.GetByIdReadOnlyAsync(competition.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(competition);
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

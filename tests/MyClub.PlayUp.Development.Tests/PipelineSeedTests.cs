@@ -115,7 +115,7 @@ public sealed class PipelineSeedTests
         var quarter = store.AllStages.Single(stage => stage.Id == competition.StageIds[0]);
         var semi = store.AllStages.Single(stage => stage.Id == competition.StageIds[1]);
         quarter.Regulation.DrawRules.Should().NotBeNull();
-        quarter.Draws.Should().NotBeEmpty().And.OnlyContain(draw => draw.Status != DrawStatus.Cancelled);
+        store.DrawsByStage.For(quarter.Id).Draws.Should().NotBeEmpty().And.OnlyContain(draw => draw.Status != DrawStatus.Cancelled);
         quarter.CompositionEntries.Should().HaveCount(8);
         semi.Status.Should().Be(StageStatus.Draft);
         semi.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
@@ -252,7 +252,7 @@ public sealed class PipelineSeedTests
         generated.IsResolved.Should().BeTrue();
         generated.IsNoSolution.Should().BeFalse();
         generated.ResolutionState.Should().Be(DrawResolutionState.Resolved);
-        stage.GetDraw(drawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
+        store.DrawsByStage.For(stage.Id).GetDraw(drawId).Resolution.State.Should().Be(DrawResolutionState.Resolved);
     }
 
     [Fact]
@@ -288,7 +288,7 @@ public sealed class PipelineSeedTests
         ko.Status.Should().Be(StageStatus.Draft);
         ko.CompositionEntries.Should().HaveCount(4);
         ko.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        ko.Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
+        store.DrawsByStage.For(ko.Id).Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
     }
 
     [Fact]
@@ -299,7 +299,7 @@ public sealed class PipelineSeedTests
         var (_, _, quarter) = TwoStages(store);
         quarter.Status.Should().Be(StageStatus.Draft);
         quarter.CompositionEntries.Should().HaveCount(4);
-        quarter.Draws.Should().BeEmpty();
+        store.DrawsByStage.For(quarter.Id).Draws.Should().BeEmpty();
         var occupants = quarter.Slots.Where(slot => slot.EntryId is not null).Select(slot => slot.EntryId!.Value).ToArray();
         occupants.Should().HaveCount(4).And.OnlyHaveUniqueItems();
         occupants.Should().BeSubsetOf(quarter.CompositionEntries.Select(entry => entry.EntryId));
@@ -313,9 +313,9 @@ public sealed class PipelineSeedTests
         var (_, _, quarter) = TwoStages(store);
         quarter.CompositionEntries.Should().HaveCount(4);
         quarter.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        quarter.Draws.Should().ContainSingle(draw =>
+        store.DrawsByStage.For(quarter.Id).Draws.Should().ContainSingle(draw =>
             draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
-        quarter.Draws.Single().Inputs!.Entries.Should().HaveCount(2);
+        store.DrawsByStage.For(quarter.Id).Draws.Single().Inputs!.Entries.Should().HaveCount(2);
     }
 
     [Fact]
@@ -328,7 +328,7 @@ public sealed class PipelineSeedTests
         semi.Status.Should().Be(StageStatus.Draft);
         semi.CompositionEntries.Should().HaveCount(4);
         semi.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        semi.Draws.Should().BeEmpty();
+        store.DrawsByStage.For(semi.Id).Draws.Should().BeEmpty();
     }
 
     [Fact]
@@ -352,7 +352,7 @@ public sealed class PipelineSeedTests
         var (competition, groups, champ) = TwoStages(store);
         champ.Status.Should().Be(StageStatus.Ready);
         champ.CompositionEntries.Should().HaveCount(2);
-        var hub = StructureViewAssembler.Assemble(competition, [groups, champ], new Dictionary<StageId, StageStandingPenalties>()).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [groups, champ], store.DrawsByStage, new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == champ.Id.Value);
         hub.MatchCount.Should().Be(0);
         hub.Materialize!.CommandEnabled.Should().BeFalse();
@@ -368,7 +368,7 @@ public sealed class PipelineSeedTests
         var (competition, groups, champ) = TwoStages(store);
         competition.Status.Should().Be(CompetitionStatus.Ready);
         champ.CompositionEntries.Should().HaveCount(4);
-        var hub = StructureViewAssembler.Assemble(competition, [groups, champ], new Dictionary<StageId, StageStandingPenalties>()).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [groups, champ], store.DrawsByStage, new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == champ.Id.Value);
         hub.Materialize!.CommandEnabled.Should().BeTrue();
         hub.Materialize.DeterminedCount.Should().Be(6);
@@ -528,7 +528,7 @@ public sealed class PipelineSeedTests
         Stage.ResolveEffectiveDefault(tableau.Regulation).NumberOfLegs.Should().Be(TieFormat.TwoLegs);
         downstream.Regulation.ProgressionRules?.Paths.Should().BeNullOrEmpty();
 
-        var schematic = StageSchematicAssembler.Assemble(tableau, competition, [tableau, downstream], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(tableau, store.DrawsByStage.For(tableau.Id), competition, [tableau, downstream], new Dictionary<StageId, StageStandingPenalties>());
         schematic.FeedWires.Should().Contain(wire =>
             wire.SourcePairKey == "P1"
             && wire.TargetSlotKey.StartsWith("T2-", StringComparison.Ordinal)
@@ -549,7 +549,7 @@ public sealed class PipelineSeedTests
         knockout.Rounds.OrderBy(round => round.CupTreeRoundNumber).Select(round => round.Name)
             .Should().Equal("Quarts de finale", "Demi-finales", "Finale");
 
-        var hub = StructureViewAssembler.Assemble(competition, [groups, knockout], new Dictionary<StageId, StageStandingPenalties>()).Stages
+        var hub = StructureViewAssembler.Assemble(competition, [groups, knockout], store.DrawsByStage, new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(stage => stage.StageId == knockout.Id.Value);
         hub.ConfrontationSegments.Should().HaveCount(2);
         hub.ConfrontationSegments[0].Rounds.Select(round => round.Name).Should().Equal("Quarts de finale", "Demi-finales");
@@ -601,7 +601,7 @@ public sealed class PipelineSeedTests
 
         var c3 = single("RECETTE C3");
         c3.Stage.Status.Should().Be(StageStatus.Ready);
-        c3.Stage.Draws.Should().NotBeEmpty();
+        store.DrawsByStage.For(c3.Stage.Id).Draws.Should().NotBeEmpty();
         c3.Matches.Should().HaveCount(4);
         var c3Hub = hub(c3);
         c3Hub.Materialize!.MaterializedCount.Should().Be(c3Hub.Materialize.DeterminedCount);
@@ -620,10 +620,11 @@ public sealed class PipelineSeedTests
             return (competition, stage, [.. store.Matches.Where(match => match.StageId == stage.Id)]);
         }
 
-        static StructureStageHubSummaryDto hub((Competition Competition, Stage Stage, Match[] Matches) seeded) =>
+        StructureStageHubSummaryDto hub((Competition Competition, Stage Stage, Match[] Matches) seeded) =>
             StructureViewAssembler.Assemble(
                     seeded.Competition,
                     [seeded.Stage],
+                    store.DrawsByStage,
                     new Dictionary<StageId, StageStandingPenalties>(),
                     matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
                     {
@@ -759,7 +760,7 @@ public sealed class PipelineSeedTests
         store.AllSchedules.SelectMany(schedule => schedule.Placements).Should().NotBeEmpty();
         if (templateId == "coupe-de-france")
         {
-            store.AllStages.Should().OnlyContain(stage => stage.Draws.Count == 1, "every round is drawn onto its places");
+            store.AllStages.Should().OnlyContain(stage => store.DrawsByStage.For(stage.Id).Draws.Count == 1, "every round is drawn onto its places");
         }
 
         // Coupe de France: every phase is drawn onto its places. Euro / World Cup: the round of 16 is drawn,
@@ -769,7 +770,7 @@ public sealed class PipelineSeedTests
         foreach (var (knockout, index) in knockouts.Select((knockout, index) => (knockout, index)))
         {
             var expected = templateId == "coupe-de-france" || index == 0 ? FeedKind.Draw : FeedKind.Progression;
-            StageSchematicAssembler.Assemble(knockout, competition, [.. store.AllStages], new Dictionary<StageId, StageStandingPenalties>()).Cases
+            StageSchematicAssembler.Assemble(knockout, store.DrawsByStage.For(knockout.Id), competition, [.. store.AllStages], new Dictionary<StageId, StageStandingPenalties>()).Cases
                 .Should().OnlyContain(c => c.FeedOrigin != null && c.FeedOrigin.Kind == expected, knockout.Name.Value);
         }
     }
@@ -784,14 +785,14 @@ public sealed class PipelineSeedTests
         var semi = store.AllStages.Single(stage => stage.Name.Value == "Demi-finales");
         semi.Status.Should().Be(StageStatus.Draft);
         var final = store.AllStages.Single(stage => stage.Name.Value == "Finale");
-        StructureViewAssembler.Assemble(competition, [.. store.AllStages], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single(stage => stage.StageId == final.Id.Value)
+        StructureViewAssembler.Assemble(competition, [.. store.AllStages], store.DrawsByStage, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single(stage => stage.StageId == final.Id.Value)
             .StructureIssues.Should().NotContain(CompetitionFlowAnalyzer.ConfrontationUndecidable);
 
         // Same witnesses as the PostgreSQL recette test: the semi carries the diagnostic and its prepare gate refuses,
         // in the Domain-level step and through the product.
         CompetitionFlowAnalyzer.AnalyzeExecution([semi]).Should()
             .Contain(diagnostic => diagnostic.Code == CompetitionFlowAnalyzer.ConfrontationUndecidable);
-        var semiAlone = () => PrepareStage.Execute(semi, [.. store.AllStages], new ControlledClock(Epoch));
+        var semiAlone = () => PrepareStage.Execute(semi, new Dictionary<StageId, StageDraws>(), [.. store.AllStages], new ControlledClock(Epoch));
         semiAlone.Should().Throw<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
         var prepare = () => useCases.PrepareStageAsync(semi.Id);
         await prepare.Should().ThrowAsync<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
@@ -822,7 +823,7 @@ public sealed class PipelineSeedTests
         {
             Stage[] stages = [.. competition.StageIds.Select(id => store.AllStages.Single(stage => stage.Id == id))];
             Match[] matches = [.. store.Matches.Where(match => competition.StageIds.Contains(match.StageId))];
-            ResolutionVisualRecetteChecks.Check(competition, stages, matches);
+            ResolutionVisualRecetteChecks.Check(competition, stages, store.DrawsByStage, matches);
         }
     }
 
@@ -833,7 +834,7 @@ public sealed class PipelineSeedTests
 
         var competition = store.Competitions.Single();
         Stage[] stages = [.. competition.StageIds.Select(id => store.AllStages.Single(stage => stage.Id == id))];
-        FreshnessActionsRecetteChecks.Check(competition, stages, [.. store.Matches]);
+        FreshnessActionsRecetteChecks.Check(competition, stages, store.DrawsByStage, [.. store.Matches]);
     }
 
     [Fact]
@@ -846,7 +847,7 @@ public sealed class PipelineSeedTests
         {
             Stage[] stages = [.. competition.StageIds.Select(id => store.AllStages.Single(stage => stage.Id == id))];
             Match[] matches = [.. store.Matches.Where(match => competition.StageIds.Contains(match.StageId))];
-            CascadeReplaceRecetteChecks.Check(competition, stages, matches);
+            CascadeReplaceRecetteChecks.Check(competition, stages, store.DrawsByStage, matches);
         }
     }
 

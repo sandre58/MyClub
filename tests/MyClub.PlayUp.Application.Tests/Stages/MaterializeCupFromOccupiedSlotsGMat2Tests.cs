@@ -37,6 +37,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["FINAL"],
             [],
             _clock,
@@ -69,6 +70,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P2"],
             [],
             _clock,
@@ -97,6 +99,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -116,11 +119,12 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
                 new PlacementAwardPath("FINAL", ProgressionOutcome.Loser, 2)
             ],
             true);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["FINAL"],
             [],
             _clock,
@@ -168,6 +172,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,

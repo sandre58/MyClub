@@ -82,11 +82,12 @@ public sealed class SwissRoundOneSlotFeedTests
         var orphan = SlotIntent(group, swiss, "S9");
         source.ReplaceQualificationRules(Rules(orphan, group), _clock);
 
-        var resave = () => ReplaceStageQualificationRules.Execute(source, [orphan], _clock, [source, swiss]);
+        var resave = () => ReplaceStageQualificationRules.Execute(source, source.DrawsOf(), [orphan], _clock, [source, swiss]);
         resave.Should().NotThrow();
 
         var missing = () => ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [SlotIntent(group, swiss, "S10")],
             _clock,
             [source, swiss]);
@@ -103,6 +104,7 @@ public sealed class SwissRoundOneSlotFeedTests
 
         var act = () => ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [SlotIntent(group, swiss, "S1")],
             _clock,
             [source, swiss]);
@@ -123,6 +125,7 @@ public sealed class SwissRoundOneSlotFeedTests
 
         var act = () => ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [SlotIntent(group, swiss, "S1", form.IntentId)],
             _clock,
             [source, swiss]);
@@ -145,6 +148,7 @@ public sealed class SwissRoundOneSlotFeedTests
 
         var cupAct = () => ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [SlotIntent(group, cup, "NOPE")],
             _clock,
             stages);
@@ -159,7 +163,7 @@ public sealed class SwissRoundOneSlotFeedTests
             1,
             groups.Id.Value,
             DestinationGroupIds: [destinationGroup.Id.Value]);
-        var groupsAct = () => ReplaceStageQualificationRules.Execute(source, [groupIntent], _clock, stages);
+        var groupsAct = () => ReplaceStageQualificationRules.Execute(source, source.DrawsOf(), [groupIntent], _clock, stages);
         groupsAct.Should().NotThrow();
         groupsAct.Should().NotThrow();
     }
@@ -175,6 +179,7 @@ public sealed class SwissRoundOneSlotFeedTests
         other.SeedEntryRoundBracketPairs();
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [SlotIntent(group, swiss, "S1")],
             _clock,
             [source, swiss, other]);
@@ -190,7 +195,7 @@ public sealed class SwissRoundOneSlotFeedTests
             _clock,
             [source, swiss, other]);
 
-        var multiple = () => PrepareStage.Execute(swiss, [source, swiss, other], _clock);
+        var multiple = () => PrepareStage.Execute(swiss, new[] { source, swiss, other }.DrawsByStage(), [source, swiss, other], _clock);
         multiple.Should().Throw<ApplicationFailureException>().Which.Code.Should()
             .Be(ApplicationErrorCodes.SlotFeedsInvalid);
 
@@ -198,6 +203,7 @@ public sealed class SwissRoundOneSlotFeedTests
         wide.Source.SetGroupCapacity(wide.Group.Id, 5, 0);
         ReplaceStageQualificationRules.Execute(
             wide.Source,
+            wide.Source.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -210,7 +216,7 @@ public sealed class SwissRoundOneSlotFeedTests
             ],
             _clock,
             [wide.Source, wide.Swiss]);
-        var volume = () => PrepareStage.Execute(wide.Swiss, [wide.Source, wide.Swiss], _clock);
+        var volume = () => PrepareStage.Execute(wide.Swiss, new[] { wide.Source, wide.Swiss }.DrawsByStage(), [wide.Source, wide.Swiss], _clock);
         volume.Should().Throw<ApplicationFailureException>().Which.Code.Should()
             .Be(ApplicationErrorCodes.OverCapacityEdge);
         CompetitionFlowAnalyzer.IsPrepareGateIssue(CompetitionFlowAnalyzer.OverCapacityEdge).Should().BeFalse();
@@ -228,6 +234,7 @@ public sealed class SwissRoundOneSlotFeedTests
         source.AddGroup("B", _clock);
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -248,6 +255,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var same = GroupsIntoSwiss(4);
         ReplaceStageQualificationRules.Execute(
             same.Source,
+            same.Source.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -319,7 +327,7 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.AddResolvedPopulationEntry(entry, _clock, ResolutionProvenance.Tirage(draw, "S1", entry));
         swiss.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Tirage(draw, "S1", entry));
 
-        var occupants = ResolutionFreshnessDetector.Inspect(competition, [swiss], null, new Dictionary<StageId, StageStandingPenalties>());
+        var occupants = ResolutionFreshnessDetector.Inspect(competition, [swiss], new[] { swiss }.DrawsByStage(), null, new Dictionary<StageId, StageStandingPenalties>());
         occupants.Should().Contain(row =>
             row.Target == StructureResolutionOccupantTarget.Slot && row.SlotKey == "S1" && row.EntryId == entry.Value);
 
@@ -383,11 +391,12 @@ public sealed class SwissRoundOneSlotFeedTests
         var stages = new[] { source, stage };
         stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, stages), _clock);
         stage.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(stage, stages), _clock);
-        PrepareStage.Execute(stage, stages, _clock);
+        PrepareStage.Execute(stage, stages.DrawsByStage(), stages, _clock);
 
         var partial = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -401,6 +410,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P2"],
             [],
             _clock,
@@ -470,7 +480,7 @@ public sealed class SwissRoundOneSlotFeedTests
 
         stage.Prepare(_clock);
         competition.Prepare(_clock);
-        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
         foreach (var match in roundOne)
@@ -554,6 +564,7 @@ public sealed class SwissRoundOneSlotFeedTests
             swiss.Id,
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
+            new[] { league, swiss }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -570,6 +581,7 @@ public sealed class SwissRoundOneSlotFeedTests
             swiss.Id,
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
+            new[] { league, swiss }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -593,6 +605,7 @@ public sealed class SwissRoundOneSlotFeedTests
             swiss.Id,
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
+            new[] { league, swiss }.DrawsByStage(),
             matches,
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -609,10 +622,11 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Tirage(DrawId.New(), "S1", entries[0]));
         swiss.AddResolvedPopulationEntry(entries[2], _clock, ResolutionProvenance.NonVerifiee());
         swiss.AssignEntryToSlot("S2", entries[2], CompetitionInboundFeeds.For(swiss, [league, swiss]), _clock);
-        PrepareStage.Execute(swiss, [league, swiss], _clock);
+        PrepareStage.Execute(swiss, new[] { league, swiss }.DrawsByStage(), [league, swiss], _clock);
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             swiss,
+            swiss.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -625,6 +639,7 @@ public sealed class SwissRoundOneSlotFeedTests
             swiss.Id,
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Population, entries[0].Value, null, null),
             [league, swiss],
+            new[] { league, swiss }.DrawsByStage(),
             [.. matches, .. created.CreatedMatches],
             _clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -656,7 +671,7 @@ public sealed class SwissRoundOneSlotFeedTests
             ]),
             _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(swiss, competition, [source, swiss], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(swiss, swiss.DrawsOf(), competition, [source, swiss], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.ExpectedFormParticipants.Should().NotBeNull();
         schematic.ExpectedFormParticipants!.Pending.Should().NotBeEmpty();
@@ -684,7 +699,7 @@ public sealed class SwissRoundOneSlotFeedTests
         }
 
         directOnly.Prepare(_clock);
-        SwissCaseRoundOne.Materialize(competition, directOnly, _clock, [directOnly]);
+        SwissCaseRoundOne.Materialize(competition, directOnly, directOnly.DrawsOf(), _clock, [directOnly]);
         var clearEntry = typeof(Slot).GetMethod("ClearEntry", BindingFlags.Instance | BindingFlags.NonPublic);
         clearEntry!.Invoke(directOnly.FindSlot("S1"), null);
 
@@ -705,7 +720,7 @@ public sealed class SwissRoundOneSlotFeedTests
         }
 
         running.Prepare(_clock);
-        var roundOne = SwissCaseRoundOne.Materialize(competition, running, _clock, [running]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, running, running.DrawsOf(), _clock, [running]);
         var extra = competition.AddEntry(TeamId.New(), "Extra", _clock).Id;
         running.AddResolvedPopulationEntry(extra, _clock, ResolutionProvenance.NonVerifiee());
         running.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));

@@ -35,7 +35,7 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("QF1-B");
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
 
         overview.Id.Should().Be(stage.Id.Value);
         overview.CompetitionId.Should().Be(competition.Id.Value);
@@ -66,7 +66,7 @@ public sealed class StageOverviewAssemblerTests
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("FINAL", "F-A", "F-B")]);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
 
         overview.Rounds[0].Fixtures.Should().BeEmpty();
         overview.BracketPairs.Should().ContainSingle(p =>
@@ -89,7 +89,7 @@ public sealed class StageOverviewAssemblerTests
             new BracketPair("P2", "P2-A", "P2-B")
         ]);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
 
         overview.BracketPairs.Select(pair => pair.PairKey).Should().Equal("P2", "P10");
     }
@@ -117,7 +117,7 @@ public sealed class StageOverviewAssemblerTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
 
         overview.Slots.Single(slot => slot.SlotKey == "SF1-A").EntryId.Should().Be(home.Id.Value);
         overview.Slots.Single(slot => slot.SlotKey == "SF1-A").DisplayName.Should().Be("Alpha");
@@ -154,7 +154,7 @@ public sealed class StageOverviewAssemblerTests
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry.Id, "A")]),
             _clock);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
 
         overview.Draws[0].SlotPlacements.Should().ContainSingle();
         overview.Draws[0].SlotPlacements[0].SlotKey.Should().Be("A");
@@ -189,12 +189,13 @@ public sealed class StageOverviewAssemblerTests
         MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
             [stage],
             new Dictionary<StageId, StageStandingPenalties>());
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
 
         overview.Slots.Single(slot => slot.SlotKey == "SF1-A").CoveredByCompleteFixture.Should().BeTrue();
         overview.Slots.Single(slot => slot.SlotKey == "SF1-B").CoveredByCompleteFixture.Should().BeTrue();
@@ -214,35 +215,39 @@ public sealed class StageOverviewAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        var before = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var before = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         var domainDraw = stage.GetDraw(draw.Id);
         before.Draws[0].IsObsoleteForConsumption.Should()
             .Be(DrawConsumptionConformance.IsObsoleteForConsumption(domainDraw, stage));
 
         stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
 
-        var after = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var after = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         after.Draws[0].IsObsoleteForConsumption.Should().BeTrue();
         after.Draws[0].IsObsoleteForConsumption.Should()
             .Be(DrawConsumptionConformance.IsObsoleteForConsumption(domainDraw, stage));
@@ -261,7 +266,8 @@ public sealed class StageOverviewAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var groupA = stage.Groups[0].Id;
         var groupB = stage.Groups[1].Id;
         stage.ReplaceAffectationAuthoring(
@@ -304,7 +310,7 @@ public sealed class StageOverviewAssemblerTests
             ]),
             _clock);
 
-        var origins = StageOverviewAssembler.Assemble(stage, competition, [stage])
+        var origins = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage])
             .Draws[0].GroupPlacements
             .ToDictionary(row => row.EntryId, row => row.Origin);
         origins[manual.Id.Value].Should().Be(DrawPlacementOrigin.Manual);

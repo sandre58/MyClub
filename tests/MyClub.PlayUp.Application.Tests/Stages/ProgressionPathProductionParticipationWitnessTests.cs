@@ -32,6 +32,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             path,
             source,
             destination,
+            destination.DrawsOf(),
             [source, destination],
             MaterializedParticipantSnapshots.FromMatches([]),
             summaries);
@@ -55,6 +56,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             path,
             source,
             destination,
+            destination.DrawsOf(),
             [source, destination],
             MaterializedParticipantSnapshots.FromMatches([downstream]),
             summaries);
@@ -76,6 +78,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             path,
             source,
             destination,
+            destination.DrawsOf(),
             [source, destination],
             MaterializedParticipantSnapshots.FromMatches([downstream]),
             summaries);
@@ -97,6 +100,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
             path,
             source,
             destination,
+            destination.DrawsOf(),
             [source, destination],
             MaterializedParticipantSnapshots.FromMatches([downstream]),
             new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>());
@@ -119,6 +123,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
                 path,
                 source,
                 destination,
+                destination.DrawsOf(),
                 [source, destination],
                 MaterializedParticipantSnapshots.FromMatches([downstream]),
                 summaries)
@@ -156,6 +161,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
                 path,
                 source,
                 destination,
+                destination.DrawsOf(),
                 [source, destination],
                 MaterializedParticipantSnapshots.FromMatches([downstream]),
                 summariesAwayWins)
@@ -175,6 +181,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
                 path,
                 source,
                 destination,
+                destination.DrawsOf(),
                 [source, destination],
                 MaterializedParticipantSnapshots.FromMatches([downstream]),
                 summaries)
@@ -197,6 +204,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
                 path,
                 source,
                 destination,
+                destination.DrawsOf(),
                 [source, destination],
                 MaterializedParticipantSnapshots.FromMatches([downstream]),
                 summaries)
@@ -220,6 +228,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
                 path,
                 source,
                 destination,
+                destination.DrawsOf(),
                 [source, destination],
                 MaterializedParticipantSnapshots.FromMatches([downstream]),
                 summaries)
@@ -249,6 +258,7 @@ public sealed class ProgressionPathProductionParticipationWitnessTests
                 path,
                 source,
                 destination,
+                destination.DrawsOf(),
                 [source, destination],
                 MaterializedParticipantSnapshots.FromMatches([downstream]),
                 summaries)

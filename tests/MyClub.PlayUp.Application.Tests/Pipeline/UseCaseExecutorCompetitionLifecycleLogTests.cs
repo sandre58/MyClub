@@ -123,7 +123,7 @@ public sealed class UseCaseExecutorCompetitionLifecycleLogTests
             stageMatches = [match];
         }
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

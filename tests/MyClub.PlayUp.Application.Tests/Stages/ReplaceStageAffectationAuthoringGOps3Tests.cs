@@ -33,6 +33,7 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
 
         ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             [ids[0], ids[1], ids[2]],
             _clock,
@@ -46,11 +47,12 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     public void ReplaceAffectationAuthoring_allows_replace_with_same_entries_when_group_draw_applied()
     {
         var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             ids,
             _clock,
@@ -67,10 +69,11 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
         stage.CancelDraw(drawId, _clock);
         stage.GetDraw(drawId).Status.Should().Be(DrawStatus.Cancelled);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeFalse();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             [ids[0], ids[1]],
             _clock,
@@ -84,11 +87,12 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     public void ReplaceAffectationAuthoring_refuses_shrink_when_group_draw_applied()
     {
         var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             [ids[0], ids[1], ids[2]],
             _clock,
@@ -105,13 +109,14 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
     {
         var (competition, stage, drawId, ids) = CreateGroupStageWithPublishedDraw(true);
         var replacement = AddEntry.Execute(competition, "Replacement", _clock).Id;
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         DrawAppliedState.IsApplied(stage.GetDraw(drawId), stage).Should().BeTrue();
 
         var proposed = new[] { ids[0], ids[1], ids[2], replacement };
 
         var act = () => ReplaceStageAffectationAuthoring.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             proposed,
             _clock,
@@ -136,30 +141,34 @@ public sealed class ReplaceStageAffectationAuthoringGOps3Tests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(g => g.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         if (applied)
         {
-            ApplyDraw.Execute(stage, draw.Id, _clock);
+            ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         }
 
         return (competition, stage, draw.Id, ids);

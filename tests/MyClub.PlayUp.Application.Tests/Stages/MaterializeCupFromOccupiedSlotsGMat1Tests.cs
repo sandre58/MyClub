@@ -65,6 +65,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -97,11 +98,12 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -136,6 +138,7 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P2"],
             [],
             _clock,
@@ -185,11 +188,12 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat1Tests
             _clock,
             [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage, downstream], _clock);
+        PrepareStage.Execute(stage, new[] { stage, downstream }.DrawsByStage(), [stage, downstream], _clock);
 
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,

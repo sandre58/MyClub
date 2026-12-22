@@ -6,6 +6,7 @@
 
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Stages;
@@ -53,7 +54,8 @@ public sealed partial class UseCaseExecutor
                     competitionStages = [primary, .. competitionStages];
                 }
 
-                result = ConfigureStructure.Execute(loaded, primary, intent, clock, competitionStages);
+                var drawsByStage = await stages.GetDrawsForUpdateAsync(loaded.StageIds, innerToken).ConfigureAwait(false);
+                result = ConfigureStructure.Execute(loaded, primary, intent, clock, competitionStages, drawsByStage);
                 if (result.StageCreated)
                 {
                     stages.Add(result.Stage);
@@ -174,7 +176,8 @@ public sealed partial class UseCaseExecutor
                     loaded.Regulation.EntryRules.MaximumTeams);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(loaded, innerToken)
                     .ConfigureAwait(false);
-                impact = RebuildStageStructure.Execute(loaded, stage, intent, clock, competitionStages);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                impact = RebuildStageStructure.Execute(loaded, stage, draws, intent, clock, competitionStages);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

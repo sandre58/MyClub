@@ -396,7 +396,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var ids = Enumerable.Range(0, entryCount)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, places), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         foreach (var index in members)
         {
@@ -419,7 +419,7 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"M{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[1].Id, ids[2]);
@@ -440,17 +440,19 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"D{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
+        var draws = new StageDraws(stage.Id);
         ReplaceStageDrawRules.Execute(
             stage,
+            draws,
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
-        _ = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        _ = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
 
-        await SaveAsync(factory, competition, stage);
+        await SaveAsync(factory, competition, stage, draws: draws);
         return new Seed(competition.Id, stage.Id, stage.Groups[0].Id, stage.Groups[1].Id, ids);
     }
 
@@ -472,7 +474,8 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         PlayUpWebApplicationFactory factory,
         Competition competition,
         Stage stage,
-        Match? match = null)
+        Match? match = null,
+        StageDraws? draws = null)
     {
         using var scope = factory.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<ICompetitionRepository>().Add(competition);
@@ -480,6 +483,11 @@ public sealed class GroupReplaceBatchEndpointTests(HostPostgresFixture fixture)
         if (match is not null)
         {
             scope.ServiceProvider.GetRequiredService<IMatchRepository>().Add(match);
+        }
+
+        if (draws is not null)
+        {
+            scope.ServiceProvider.GetRequiredService<IStageRepository>().AddDraws(draws);
         }
 
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();

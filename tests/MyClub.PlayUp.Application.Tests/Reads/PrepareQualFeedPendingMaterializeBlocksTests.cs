@@ -42,6 +42,7 @@ public sealed class PrepareQualFeedPendingMaterializeBlocksTests
 
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -56,10 +57,10 @@ public sealed class PrepareQualFeedPendingMaterializeBlocksTests
             [source]);
 
         champ.CompositionEntries.Should().HaveCount(2);
-        PrepareStage.Execute(champ, [source, champ], _clock);
+        PrepareStage.Execute(champ, new[] { source, champ }.DrawsByStage(), [source, champ], _clock);
         champ.Status.Should().Be(StageStatus.Ready);
 
-        var act = () => MaterializeMatches.Execute(competition, champ, [], _clock, [source, champ]);
+        var act = () => MaterializeMatches.Execute(competition, champ, champ.DrawsOf(), [], _clock, [source, champ]);
         act.Should().Throw<ApplicationFailureException>();
     }
 }

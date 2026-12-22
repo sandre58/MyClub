@@ -132,7 +132,8 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.CupTree(16, 2, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var replacement = new Regulation(
             new EntryRules(2, 16),
             SampleRegulations.Standard().MatchRules,
@@ -153,7 +154,8 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.CupTree(16, 2, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var replacement = new Regulation(
             new EntryRules(2, 32),
             SampleRegulations.Standard().MatchRules,
@@ -209,12 +211,12 @@ public sealed class StructureUseCaseTests
     public void StructureSkeleton_Clear_removes_fixtures_before_bracket_pairs()
     {
         var competition = CreateCompetition.Execute("Cup-Clear", _clock);
-        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
+        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         var stage = result.Stage;
         var pair = stage.BracketPairs.First(p => p.PairKey == "P1");
         stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
 
-        var impact = StructureSkeleton.Clear(competition, stage, _clock, [stage]);
+        var impact = StructureSkeleton.Clear(competition, stage, stage.DrawsOf(), _clock, [stage]);
 
         impact.ClearedRounds.Should().Be(1);
         stage.Rounds.Should().BeEmpty();
@@ -231,7 +233,8 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.Groups(2, 2, "Groups"),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
 
         var knockout = AddCompetitionStage.Execute(
             competition,
@@ -255,7 +258,7 @@ public sealed class StructureUseCaseTests
     public void ConfigureStructure_swiss_sets_settings_without_matchdays()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
+        var result = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, [], TestStageDraws.Empty);
 
         result.Stage.IsSwiss.Should().BeTrue();
         result.Stage.SwissSettings!.RoundCount.Should().Be(3);
@@ -273,8 +276,8 @@ public sealed class StructureUseCaseTests
         var competition = CreateCompetition.Execute("Swiss Ready", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(4, 2), _clock, []);
-        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(4, 2), _clock, [], TestStageDraws.Empty);
+        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Format.Kind.Should().Be(StructureFormatKind.Swiss);
         view.Structure.SwissRoundCount.Should().Be(4);
@@ -291,7 +294,7 @@ public sealed class StructureUseCaseTests
     public void StructureView_readiness_requires_participants_and_structure()
     {
         var competition = CreateCompetition.Execute("Ready", _clock);
-        var empty = StructureViewAssembler.Assemble(competition, [], new Dictionary<StageId, StageStandingPenalties>());
+        var empty = StructureViewAssembler.Assemble(competition, [], TestStageDraws.Empty, new Dictionary<StageId, StageStandingPenalties>());
         empty.Readiness.ReadyForNextSlice.Should().BeFalse();
         empty.Readiness.NextConstructionStepHint.Should().Be(StructureViewAssembler.NextStepNone);
         empty.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerInsufficientParticipants);
@@ -299,8 +302,8 @@ public sealed class StructureUseCaseTests
 
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
-        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
+        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Format.Kind.Should().Be(StructureFormatKind.Championship);
         view.Readiness.ReadyForNextSlice.Should().BeTrue();
@@ -321,12 +324,14 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         ReplaceStageDrawRules.Execute(
             configured.Stage,
+            configured.Stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Readiness.ReadyForDraw.Should().BeTrue();
         view.Readiness.ReadyForNextSlice.Should().BeTrue();
@@ -347,30 +352,34 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring([.. competition.Entries.Select(e => e.Id)], _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]);
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.Applied);
@@ -391,7 +400,7 @@ public sealed class StructureUseCaseTests
         AddDeclaredMember.Execute(competition, middle.Id, "Dupont", DeclaredMemberRole.Staff, _clock);
         AddDeclaredMember.Execute(competition, middle.Id, "Alain", DeclaredMemberRole.Staff, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [], TestStageDraws.Empty, new Dictionary<StageId, StageStandingPenalties>());
 
         view.Participants.Entries.Select(entry => entry.DisplayName)
             .Should()
@@ -409,13 +418,13 @@ public sealed class StructureUseCaseTests
         var cupCompetition = CreateCompetition.Execute("Cup N", _clock);
         AddEntry.Execute(cupCompetition, "A", _clock);
         AddEntry.Execute(cupCompetition, "B", _clock);
-        var cup = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(8), _clock, []);
-        var cupHub = StructureViewAssembler.Assemble(cupCompetition, [cup.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var cup = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(8), _clock, [], TestStageDraws.Empty);
+        var cupHub = StructureViewAssembler.Assemble(cupCompetition, [cup.Stage], new[] { cup.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         cupHub.CompositionCapacity.Should().Be(8);
 
         // Multi-round Coupe: 14 form units (QF+SF+F) ⇒ Places N = 8 entry places.
         var multiCompetition = CreateCompetition.Execute("Cup multi N", _clock);
-        var multi = ConfigureStructure.Execute(multiCompetition, null, StructureIntent.Cup(8), _clock, []);
+        var multi = ConfigureStructure.Execute(multiCompetition, null, StructureIntent.Cup(8), _clock, [], TestStageDraws.Empty);
         multi.Stage.AddRound("Demis", _clock);
         multi.Stage.AddRound("Finale", _clock);
         foreach (var key in new[] { "SF-1-A", "SF-1-B", "SF-2-A", "SF-2-B", "F-A", "F-B" })
@@ -425,7 +434,7 @@ public sealed class StructureUseCaseTests
 
         multi.Stage.Slots.Count.Should().Be(14);
         multi.Stage.Rounds.Count.Should().Be(3);
-        StructureViewAssembler.Assemble(multiCompetition, [multi.Stage], new Dictionary<StageId, StageStandingPenalties>())
+        StructureViewAssembler.Assemble(multiCompetition, [multi.Stage], new[] { multi.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single()
             .CompositionCapacity.Should()
             .Be(8);
@@ -435,15 +444,15 @@ public sealed class StructureUseCaseTests
         AddEntry.Execute(championshipCompetition, "B", _clock);
         AddEntry.Execute(championshipCompetition, "C", _clock);
         var championship =
-            ConfigureStructure.Execute(championshipCompetition, null, StructureIntent.Championship(), _clock, []);
+            ConfigureStructure.Execute(championshipCompetition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var championshipHub = StructureViewAssembler
-            .Assemble(championshipCompetition, [championship.Stage], new Dictionary<StageId, StageStandingPenalties>())
+            .Assemble(championshipCompetition, [championship.Stage], new[] { championship.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single();
         championshipHub.CompositionCapacity.Should().Be(3);
 
         AddEntry.Execute(championshipCompetition, "D", _clock);
         StructureViewAssembler
-            .Assemble(championshipCompetition, [championship.Stage], new Dictionary<StageId, StageStandingPenalties>())
+            .Assemble(championshipCompetition, [championship.Stage], new[] { championship.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single()
             .CompositionCapacity.Should()
             .Be(4);
@@ -451,8 +460,8 @@ public sealed class StructureUseCaseTests
         var swissCompetition = CreateCompetition.Execute("Swiss N", _clock);
         AddEntry.Execute(swissCompetition, "A", _clock);
         AddEntry.Execute(swissCompetition, "B", _clock);
-        var swiss = ConfigureStructure.Execute(swissCompetition, null, StructureIntent.Swiss(3, 2), _clock, []);
-        StructureViewAssembler.Assemble(swissCompetition, [swiss.Stage], new Dictionary<StageId, StageStandingPenalties>())
+        var swiss = ConfigureStructure.Execute(swissCompetition, null, StructureIntent.Swiss(3, 2), _clock, [], TestStageDraws.Empty);
+        StructureViewAssembler.Assemble(swissCompetition, [swiss.Stage], new[] { swiss.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single()
             .CompositionCapacity.Should()
             .Be(2);
@@ -467,15 +476,16 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.Groups(2, 4),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         groups.Stage.UniformGroupCapacity.Should().Be(4);
-        var groupsHub = StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var groupsHub = StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage], new[] { groups.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         groupsHub.CompositionCapacity.Should().Be(8);
         groupsHub.GroupCapacities.Should().Equal(4, 4);
 
         groups.Stage.ReplaceDrawRules(null, _clock);
         groups.Stage.UniformGroupCapacity.Should().Be(4);
-        StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage], new Dictionary<StageId, StageStandingPenalties>())
+        StructureViewAssembler.Assemble(groupsCompetition, [groups.Stage], new[] { groups.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single()
             .CompositionCapacity.Should()
             .Be(8);
@@ -494,13 +504,15 @@ public sealed class StructureUseCaseTests
             null,
             StructureIntent.Groups(2, 4),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         ReplaceStageDrawRules.Execute(
             groups.Stage,
+            groups.Stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [groups.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [groups.Stage], new[] { groups.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.GroupCapacities.Should().Equal(4, 4);
         hub.NumberOfPots.Should().Be(2);
@@ -511,9 +523,9 @@ public sealed class StructureUseCaseTests
     public void StructureView_includes_rename_when_stage_is_Draft_C18()
     {
         var competition = CreateCompetition.Execute("C18 Draft", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
 
-        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Draft);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);
@@ -523,12 +535,12 @@ public sealed class StructureUseCaseTests
     public void StructureView_includes_rename_when_stage_is_Suspended_C18()
     {
         var competition = CreateCompetition.Execute("C18 Suspended", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock, []);
         configured.Stage.Suspend(_clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Suspended);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);
@@ -538,12 +550,12 @@ public sealed class StructureUseCaseTests
     public void StructureView_omits_rename_when_stage_is_Completed_C18()
     {
         var competition = CreateCompetition.Execute("C18 Completed", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock, []);
         configured.Stage.Complete(_clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Completed);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionRenameStage);
@@ -553,11 +565,12 @@ public sealed class StructureUseCaseTests
     public void StructureView_includes_rename_when_competition_Completed_but_stage_still_Running_C18_R2()
     {
         var competition = CreateCompetition.Execute("C18 R2", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
         ReplaceStageAffectationAuthoring.Execute(
             configured.Stage,
+            configured.Stage.DrawsOf(),
             competition,
             [e1, e2],
             _clock,
@@ -568,7 +581,7 @@ public sealed class StructureUseCaseTests
         StartCompetition.Execute(competition, _clock);
         competition.Complete(CompletionMode.Administrative, _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         competition.Status.Should().Be(CompetitionStatus.Completed);
         hub.Status.Should().Be(StageStatus.Running);
@@ -579,11 +592,11 @@ public sealed class StructureUseCaseTests
     public void StructureView_exposes_rename_and_standing_when_stage_is_Running_classifying()
     {
         var competition = CreateCompetition.Execute("RenameActions", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock, []);
 
-        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceStandingRules);
@@ -595,18 +608,19 @@ public sealed class StructureUseCaseTests
     public void StructureView_exposes_operational_actions_when_stage_is_Ready_without_production()
     {
         var competition = CreateCompetition.Execute("ReadyOps", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var e1 = AddEntry.Execute(competition, "A", _clock).Id;
         var e2 = AddEntry.Execute(competition, "B", _clock).Id;
         ReplaceStageAffectationAuthoring.Execute(
             configured.Stage,
+            configured.Stage.DrawsOf(),
             competition,
             [e1, e2],
             _clock,
             [configured.Stage]);
         configured.Stage.Prepare(_clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Ready);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);

@@ -28,6 +28,7 @@ public static class CascadeReplace
         StageId originStageId,
         CascadeReplaceTarget target,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -41,6 +42,7 @@ public static class CascadeReplace
             originStageId,
             target,
             scratchStages,
+            drawsByStage,
             scratchMatches,
             clock,
             penaltiesByStage);
@@ -56,6 +58,7 @@ public static class CascadeReplace
         StageId originStageId,
         CascadeReplaceTarget target,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -67,6 +70,7 @@ public static class CascadeReplace
             originStageId,
             target,
             stages,
+            drawsByStage,
             matches,
             clock,
             penaltiesByStage);
@@ -78,18 +82,19 @@ public static class CascadeReplace
         StageId originStageId,
         CascadeReplaceTarget target,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var order = Order(competition, originStageId, target, stages, matches, penaltiesByStage);
+        var order = Order(competition, originStageId, target, stages, drawsByStage, matches, penaltiesByStage);
         var played = new List<CascadePlayedMatch>();
         var replacements = new List<CascadeReplacement>();
         var touchedStages = new HashSet<Guid>();
         foreach (var node in order)
         {
             var playedBefore = played.Count;
-            Apply(node, competition, stages, matches, clock, played, replacements, penaltiesByStage);
+            Apply(node, competition, stages, drawsByStage, matches, clock, played, replacements, penaltiesByStage);
             touchedStages.Add(node.StageId);
             var stage = stages.First(candidate => candidate.Id.Value == node.StageId);
             var newlyInvalidated = played
@@ -107,6 +112,7 @@ public static class CascadeReplace
                 competition,
                 touchedStages,
                 stages,
+                drawsByStage,
                 matches,
                 clock,
                 penaltiesByStage);
@@ -197,10 +203,11 @@ public static class CascadeReplace
         StageId originStageId,
         CascadeReplaceTarget target,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
+        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var selected = assessments.FirstOrDefault(assessment => IsTarget(assessment, originStageId, target));
         if (selected is null)
         {
@@ -273,13 +280,14 @@ public static class CascadeReplace
         ResolutionNode node,
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         IClock clock,
         List<CascadePlayedMatch> played,
         List<CascadeReplacement> replacements,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
+        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, drawsByStage, Summaries(matches), penaltiesByStage);
         var members = assessments
             .Where(assessment =>
                 assessment.StageId == node.StageId

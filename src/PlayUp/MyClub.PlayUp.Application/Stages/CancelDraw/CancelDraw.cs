@@ -14,7 +14,7 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Application use case: cancel a draw on an already-loaded Stage.
 /// </summary>
 /// <remarks>
-/// Domain owns cancel invariants (<see cref="Stage.CancelDraw"/>). Persistence: caller loads
+/// Domain owns cancel invariants (<see cref="StageDrawService.CancelDraw"/>). Persistence: caller loads
 /// the Stage, invokes this use case, then calls <c>IUnitOfWork.SaveChangesAsync</c> once.
 /// Already-Cancelled is a Domain no-op (no event).
 /// </remarks>
@@ -24,15 +24,16 @@ public static class CancelDraw
     /// Cancels the draw identified by <paramref name="drawId" /> on <paramref name="stage" />.
     /// </summary>
     /// <param name="stage">Stage that owns the draw.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="drawId">Draw identity.</param>
     /// <param name="clock">Clock for domain events.</param>
-    public static void Execute(Stage stage, DrawId drawId, IClock clock)
+    public static void Execute(Stage stage, StageDraws draws, DrawId drawId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var draw = stage.GetDraw(drawId);
-        var cancel = DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, null), draw).Cancel;
+        var draw = draws.GetDraw(drawId);
+        var cancel = DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, draws, null), draw).Cancel;
         if (cancel.State == StageDrawActionState.Blocked)
         {
             DrawActionFailure.Throw(
@@ -40,6 +41,6 @@ public static class CancelDraw
                 $"Cannot cancel draw '{draw.Id}' ({cancel.BlockCode}).");
         }
 
-        stage.CancelDraw(drawId, clock);
+        StageDrawService.CancelDraw(stage, draws, drawId, clock);
     }
 }

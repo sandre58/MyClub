@@ -64,7 +64,7 @@ public sealed class UseCaseExecutorGroupDrawLockTests
     public async Task Missing_stage_is_reported_without_taking_the_lockAsync()
     {
         var stageId = StageId.New();
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -129,8 +129,8 @@ public sealed class UseCaseExecutorGroupDrawLockTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, []).Stage;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
         return (competition, stage);
     }
@@ -142,7 +142,7 @@ public sealed class UseCaseExecutorGroupDrawLockTests
         public Harness(Competition competition, Stage stage)
         {
             Competition = competition;
-            Stages = new Mock<IStageRepository>(MockBehavior.Strict);
+            Stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
             Competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
             UnitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
             Stages

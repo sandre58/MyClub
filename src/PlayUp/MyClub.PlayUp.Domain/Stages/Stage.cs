@@ -24,7 +24,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private readonly List<BracketPair> _bracketPairs = [];
     private readonly List<CompositionEntry> _compositionEntries = [];
     private readonly List<DirectAssignment> _directAssignments = [];
-    private readonly List<Draw> _draws = [];
     private readonly List<FormPathResolution> _formPathResolutions = [];
     private readonly List<GroupResolutionProvenance> _groupResolutionProvenances = [];
     private readonly List<Group> _groups = [];
@@ -185,11 +184,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     public IReadOnlyList<GroupResolutionProvenance> GroupResolutionProvenances =>
         _groupResolutionProvenances.AsReadOnly();
-
-    /// <summary>
-    /// Gets the draws owned by this stage.
-    /// </summary>
-    public IReadOnlyList<Draw> Draws => _draws.AsReadOnly();
 
     /// <summary>
     /// Gets recorded Swiss byes (pairing events — no Fixture/Match).
@@ -617,21 +611,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     }
 
     /// <summary>
-    /// Gets a draw by identity.
-    /// </summary>
-    /// <param name="drawId">The draw identity.</param>
-    /// <returns>The draw.</returns>
-    public Draw GetDraw(DrawId drawId) =>
-        _draws.FirstOrDefault(d => d.Id.Equals(drawId))
-        ?? throw new DomainException($"Draw '{drawId}' was not found.", StageErrorCodes.DrawNotFound);
-
-    /// <summary>
-    /// Finds a draw by identity, if any.
-    /// </summary>
-    public Draw? FindDraw(DrawId drawId) =>
-        _draws.FirstOrDefault(d => d.Id.Equals(drawId));
-
-    /// <summary>
     /// Determines whether a round is present.
     /// </summary>
     /// <param name="roundId">The round identity.</param>
@@ -1014,7 +993,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             StageErrorCodes.DisplayNameLocked);
     }
 
-    private void EnsureStructureMutable()
+    internal void EnsureStructureMutable()
     {
         if (Capabilities.CanEditStructure)
         {
@@ -1026,7 +1005,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             StageErrorCodes.StructureLocked);
     }
 
-    private void EnsureOperationalExitRulesMutable()
+    internal void EnsureOperationalExitRulesMutable()
     {
         if (Capabilities.CanEditOperationalAuthoring)
         {

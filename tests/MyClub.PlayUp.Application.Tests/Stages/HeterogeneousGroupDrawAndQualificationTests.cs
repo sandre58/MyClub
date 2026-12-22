@@ -32,14 +32,16 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
     {
         var (competition, stage, ids) = OpenDrawable(capacities, pots);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         var generated = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -63,6 +65,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         associationMap[ids[6]] = shared;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             new DrawRules(
                 DrawMode.Random,
@@ -70,14 +73,16 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                 constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)]),
             _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         var generated = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -110,6 +115,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         associationMap[ids[9]] = shared;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             new DrawRules(
                 DrawMode.Random,
@@ -117,14 +123,16 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                 constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)]),
             _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         var generated = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -149,6 +157,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         stage.AssignEntryToGroup(stage.Groups[2].Id, ids[0]);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             new DrawRules(
                 DrawMode.Random,
@@ -156,14 +165,16 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
                 constraints: [DrawConstraint.MaxSameAssociationPerGroup(1)]),
             _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         var generated = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -182,14 +193,16 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[2].Id, ids[1]);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -214,6 +227,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         destination.ReplaceAffectationAuthoring(ids, _clock);
         ReplaceStageDrawRules.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
             _clock);
@@ -247,6 +261,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [
                 Intent(1, QualificationIntentSourceKind.SingleGroup, 1, 5, dest.Id, large.Id)
             ],
@@ -256,6 +271,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         var singleTooHigh = () => ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [Intent(1, QualificationIntentSourceKind.SingleGroup, 1, 4, dest.Id, small.Id)],
             _clock,
             [source, dest]);
@@ -264,6 +280,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         var eachTooHigh = () => ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [Intent(1, QualificationIntentSourceKind.EachGroup, 1, 4, dest.Id)],
             _clock,
             [source, dest]);
@@ -271,6 +288,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         ReplaceStageQualificationRules.Execute(
             source,
+            source.DrawsOf(),
             [Intent(1, QualificationIntentSourceKind.EachGroup, 1, 3, dest.Id)],
             _clock,
             [source, dest]);
@@ -281,12 +299,14 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         ReplaceStageQualificationRules.Execute(
             acrossSource,
+            acrossSource.DrawsOf(),
             [AcrossIntent(1, 4, 1, 2, acrossDest.Id)],
             _clock,
             [acrossSource, acrossDest]);
 
         var acrossTooFew = () => ReplaceStageQualificationRules.Execute(
             acrossSource,
+            acrossSource.DrawsOf(),
             [AcrossIntent(1, 4, 1, 3, acrossDest.Id)],
             _clock,
             [acrossSource, acrossDest]);
@@ -295,6 +315,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
 
         var acrossTooHigh = () => ReplaceStageQualificationRules.Execute(
             acrossSource,
+            acrossSource.DrawsOf(),
             [AcrossIntent(1, 6, 1, 1, acrossDest.Id)],
             _clock,
             [acrossSource, acrossDest]);
@@ -369,7 +390,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
         applied.Should().HaveCount(3);
         dest.CompositionEntries.Should().HaveCount(3);
         applied.Select(row => row.EntryId).Should().BeEquivalentTo(derived.Rows.Select(row => row.EntryId));
-        StructureViewAssembler.Assemble(scenario.Competition, [scenario.Stage, dest], new Dictionary<StageId, StageStandingPenalties>())
+        StructureViewAssembler.Assemble(scenario.Competition, [scenario.Stage, dest], new[] { scenario.Stage, dest }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(item => item.StageId == scenario.Stage.Id.Value)
             .HasHeterogeneousGroupCapacities.Should().BeTrue();
     }
@@ -467,10 +488,12 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             null,
             StructureIntent.Groups(capacities),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(pots)),
             _clock);

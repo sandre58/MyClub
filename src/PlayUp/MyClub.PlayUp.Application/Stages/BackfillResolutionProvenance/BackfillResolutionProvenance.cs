@@ -25,12 +25,14 @@ public static class BackfillResolutionProvenance
     /// </summary>
     /// <param name="competition">Owning competition (active entries for standings).</param>
     /// <param name="competitionStages">All competition stages, already loaded for update.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <param name="matchesByStage">Optional matches per stage for Qual/Prog replay.</param>
     /// <returns>Aggregate counters for the run.</returns>
     public static BackfillResolutionProvenanceReport Execute(
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage = null)
     {
@@ -44,6 +46,7 @@ public static class BackfillResolutionProvenance
             BackfillOccupiedSlots(
                 competition,
                 stage,
+                drawsByStage.For(stage.Id),
                 competitionStages,
                 matchesByStage,
                 tracker,
@@ -93,12 +96,13 @@ public static class BackfillResolutionProvenance
     private static void BackfillOccupiedSlots(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
         Tracker tracker,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         foreach (var slot in stage.Slots.ToArray())
         {
             if (slot.EntryId is not { } occupant)
@@ -117,6 +121,7 @@ public static class BackfillResolutionProvenance
             var provenance = ResolveSlotProvenance(
                 competition,
                 stage,
+                draws,
                 slot.SlotKey,
                 occupant,
                 resolution,
@@ -131,6 +136,7 @@ public static class BackfillResolutionProvenance
     private static ResolutionProvenance ResolveSlotProvenance(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,
         SlotFeedResolution resolution,
@@ -143,6 +149,7 @@ public static class BackfillResolutionProvenance
             FeedResolutionStatus.Unique => ResolveUniqueFeedProvenance(
                 competition,
                 stage,
+                draws,
                 slotKey,
                 occupant,
                 resolution.Source!,
@@ -159,6 +166,7 @@ public static class BackfillResolutionProvenance
     private static ResolutionProvenance ResolveUniqueFeedProvenance(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,
         UniqueFeedSource source,
@@ -169,7 +177,7 @@ public static class BackfillResolutionProvenance
         source.Kind switch
         {
             FeedKind.Direct => ResolveDirectFeedProvenance(slotKey, occupant, source.Direct!.ConfiguredEntryId),
-            FeedKind.Draw => ResolveDrawFeedProvenance(stage, slotKey, occupant, source.Draw!.DrawId),
+            FeedKind.Draw => ResolveDrawFeedProvenance(stage, draws, slotKey, occupant, source.Draw!.DrawId),
             FeedKind.Qualification => ResolveQualificationSlotProvenance(
                 competition,
                 slotKey,
@@ -198,11 +206,12 @@ public static class BackfillResolutionProvenance
 
     private static ResolutionProvenance ResolveDrawFeedProvenance(
         Stage stage,
+        StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,
         DrawId drawId)
     {
-        var draw = stage.GetDraw(drawId);
+        var draw = draws.GetDraw(drawId);
         if (draw.Status != DrawStatus.Published
             || draw.Resolution.State != DrawResolutionState.Resolved
             || draw.Kind != DrawResolutionKind.Slot)

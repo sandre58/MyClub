@@ -85,8 +85,8 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
         {
             case "Start":
                 {
-                    StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-                    var materialized = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
+                    StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+                    var materialized = MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]);
                     stageMatches = materialized.CreatedMatches;
                     stage.Status.Should().Be(StageStatus.Ready);
                     break;
@@ -94,7 +94,7 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
 
             case "Complete":
                 {
-                    PrepareStage.Execute(stage, [stage], _clock);
+                    PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
                     StartStage.Execute(stage, _clock, []);
                     var home = competition.Entries[0].Id;
                     var away = competition.Entries[1].Id;
@@ -106,7 +106,7 @@ public sealed class UseCaseExecutorStageLifecycleLogTests
                 }
         }
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

@@ -25,7 +25,8 @@ public sealed class ReplaceCupShapeTests
             null,
             StructureIntent.CupTree(8, 3, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
 
         ReplaceCupShape.Execute(competition, stage, 4, true, _clock, [stage]);
 

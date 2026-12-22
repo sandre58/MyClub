@@ -27,7 +27,7 @@ public sealed class StructurePresentedAttentionCollectorCupBracketTests
             .WithStructure(StructureIntent.Groups(2, 4));
 
         var knockout = situation.AddRegulationStyleInvalidKnockoutFinal("Phase finale");
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -49,7 +49,7 @@ public sealed class StructurePresentedAttentionCollectorCupBracketTests
 
         var cupA = situation.AddRegulationStyleInvalidKnockoutFinal("Cup A");
         var cupB = situation.AddRegulationStyleInvalidKnockoutFinal("Cup B");
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 

@@ -73,17 +73,19 @@ public static class CompetitionFlowAnalyzer
     /// </summary>
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <returns>Factual flow analysis.</returns>
     public static CompetitionFlowAnalysis Analyze(
         Competition competition,
-        IReadOnlyList<Stage> stages)
+        IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
 
         return new CompetitionFlowAnalysis(
-            AnalyzeFeeds(stages),
-            AnalyzeTopology(stages, competition.StageIds.Count > 0 ? competition.StageIds[0] : null),
+            AnalyzeFeeds(stages, drawsByStage),
+            AnalyzeTopology(stages, drawsByStage, competition.StageIds.Count > 0 ? competition.StageIds[0] : null),
             AnalyzeCapacity(
                 stages,
                 competition.Entries.Count(entry => entry.Status == EntryStatus.Active)),
@@ -95,9 +97,10 @@ public static class CompetitionFlowAnalyzer
     /// Analyzes inbound WhoFeeds for all Cup slots across stages.
     /// </summary>
     /// <param name="stages">Competition stages.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <returns>At most one diagnostic per slot (non-Unique only).</returns>
     [SuppressMessage("ReSharper", "LoopCanBeConvertedToQuery", Justification = "False positive")]
-    public static IReadOnlyList<CompetitionFlowDiagnostic> AnalyzeFeeds(IReadOnlyList<Stage> stages)
+    public static IReadOnlyList<CompetitionFlowDiagnostic> AnalyzeFeeds(IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage)
     {
         ArgumentNullException.ThrowIfNull(stages);
 
@@ -111,7 +114,7 @@ public static class CompetitionFlowAnalyzer
 
             try
             {
-                var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, stages);
+                var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, drawsByStage.For(stage.Id), stages);
                 foreach (var resolution in SlotFeedResolver.ResolveAll(snapshot))
                 {
                     if (!stage.IsPlaceableSlot(resolution.SlotKey))
@@ -156,10 +159,12 @@ public static class CompetitionFlowAnalyzer
     /// Analyzes Qual/Prog topology (cycles, non-root unfed, routing nondeterminism).
     /// </summary>
     /// <param name="stages">Competition stages.</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="entryStageId">First competition stage when known (NonRootUnfed baseline).</param>
     /// <returns>Topology diagnostics.</returns>
     public static IReadOnlyList<CompetitionFlowDiagnostic> AnalyzeTopology(
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         StageId? entryStageId = null)
     {
         ArgumentNullException.ThrowIfNull(stages);
@@ -167,7 +172,7 @@ public static class CompetitionFlowAnalyzer
         var diagnostics = new List<CompetitionFlowDiagnostic>();
         AppendCycles(stages, diagnostics);
         AppendNonRootUnfed(stages, entryStageId, diagnostics);
-        AppendRoutingNondeterminism(stages, diagnostics);
+        AppendRoutingNondeterminism(stages, drawsByStage, diagnostics);
         return diagnostics;
     }
 
@@ -544,9 +549,10 @@ public static class CompetitionFlowAnalyzer
 
     private static void AppendRoutingNondeterminism(
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         List<CompetitionFlowDiagnostic> diagnostics)
     {
-        var slotFeedCodes = AnalyzeFeeds(stages)
+        var slotFeedCodes = AnalyzeFeeds(stages, drawsByStage)
             .Where(d => d.StageId is not null && d.SlotKey is not null)
             .Select(d => (StageId: d.StageId!.Value, SlotKey: d.SlotKey!))
             .ToHashSet();

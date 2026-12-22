@@ -32,10 +32,11 @@ public sealed class StructureCompositionEntryPotsTests
         stage.ReplaceAffectationAuthoring(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.CompositionEntryPots.Should().NotBeNull();
         hub.CompositionEntryPots!.Select(row => row.EntryId).Should().Equal(ids.Select(id => id.Value));
@@ -54,6 +55,7 @@ public sealed class StructureCompositionEntryPotsTests
             _clock);
         ReplaceStageDrawRules.Execute(
             cupStage,
+            cupStage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
 
@@ -74,14 +76,15 @@ public sealed class StructureCompositionEntryPotsTests
             _clock);
         ReplaceStageDrawRules.Execute(
             indivisibleStage,
+            indivisibleStage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
 
-        StructureViewAssembler.Assemble(cup.Competition, cup.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
+        StructureViewAssembler.Assemble(cup.Competition, cup.Stages, cup.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
             .CompositionEntryPots.Should().BeNull();
-        StructureViewAssembler.Assemble(plain.Competition, plain.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
+        StructureViewAssembler.Assemble(plain.Competition, plain.Stages, plain.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
             .CompositionEntryPots.Should().BeNull();
-        StructureViewAssembler.Assemble(indivisible.Competition, indivisible.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
+        StructureViewAssembler.Assemble(indivisible.Competition, indivisible.Stages, indivisible.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single()
             .CompositionEntryPots.Should().BeNull();
     }
 }

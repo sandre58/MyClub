@@ -60,7 +60,8 @@ public sealed partial class UseCaseExecutor
 
                 // Prefer the tracked instance from the competition list (same identity as StageIds load).
                 var target = competitionStages.First(candidate => candidate.Id.Equals(stageId));
-                PrepareStage.Execute(target, competitionStages, clock);
+                var drawsByStage = await stages.GetDrawsForUpdateAsync(competition.StageIds, innerToken).ConfigureAwait(false);
+                PrepareStage.Execute(target, drawsByStage, competitionStages, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -101,7 +102,8 @@ public sealed partial class UseCaseExecutor
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
-                StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, competitionStages, penaltiesByStage);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                StageStartReadinessGuard.EnsureReadyToStart(stage, draws, competition, summaries, competitionStages, penaltiesByStage);
 
                 StartStage.Execute(
                     stage,
@@ -508,8 +510,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var mutated = AssignEntryToSlot.Execute(
                     stage,
+                    draws,
                     slotKey.Value,
                     entryId,
                     expectedEntryId,
@@ -547,7 +551,8 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var mutated = ClearSlotAssignment.Execute(stage, slotKey.Value, expectedEntryId, clock, stageMatches);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var mutated = ClearSlotAssignment.Execute(stage, draws, slotKey.Value, expectedEntryId, clock, stageMatches);
                 if (mutated)
                 {
                     await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -580,8 +585,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 AssignEntryToGroup.Execute(
                     stage,
+                    draws,
                     competition,
                     groupId,
                     entryId,
@@ -609,7 +616,8 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
 
                 // Clear does not load sibling phases. Reserved inbound feeds apply to assign only.
-                ClearEntryFromGroup.Execute(stage, competition, groupId, entryId);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                ClearEntryFromGroup.Execute(stage, draws, competition, groupId, entryId);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -633,8 +641,10 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 ReplaceEntryInGroup.Execute(
                     stage,
+                    draws,
                     competition,
                     groupId,
                     currentEntryId,
@@ -668,8 +678,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 AssignEntriesToGroup.Execute(
                     stage,
+                    draws,
                     competition,
                     groupId,
                     entryIds,
@@ -705,8 +717,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var mutated = SetGroupEntries.Execute(
                     stage,
+                    draws,
                     competition,
                     groupId,
                     entryIds,
@@ -812,8 +826,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 SetGroupCapacity.Execute(
                     stage,
+                    draws,
                     competition,
                     groupId,
                     capacity,
@@ -842,8 +858,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 ReplaceStageAffectationAuthoring.Execute(
                     stage,
+                    draws,
                     competition,
                     entryIds,
                     clock,
@@ -871,9 +889,11 @@ public sealed partial class UseCaseExecutor
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var materialized = MaterializeMatches.Execute(
                     competition,
                     stage,
+                    draws,
                     existing,
                     clock,
                     competitionStages);
@@ -916,9 +936,11 @@ public sealed partial class UseCaseExecutor
                             .ListSummaryRowsByStageIdsReadOnlyAsync(competition.StageIds, innerToken)
                             .ConfigureAwait(false);
                 var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var materialized = MaterializeCupFromOccupiedSlots.Execute(
                     competition,
                     stage,
+                    draws,
                     pairKeys,
                     existing,
                     clock,

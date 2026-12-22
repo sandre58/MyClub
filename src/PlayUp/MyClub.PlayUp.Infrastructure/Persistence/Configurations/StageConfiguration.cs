@@ -16,7 +16,7 @@ using MyClub.PlayUp.Infrastructure.Persistence.Converters;
 namespace MyClub.PlayUp.Infrastructure.Persistence.Configurations;
 
 /// <summary>
-/// EF Core mapping for the Stage aggregate structure including runtime Draws/Penalties (placements live in the schedule aggregate).
+/// EF Core mapping for the Stage aggregate structure; draws, penalties and placements live in their own aggregates.
 /// </summary>
 internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
 {
@@ -134,14 +134,6 @@ internal sealed class StageConfiguration : IEntityTypeConfiguration<Stage>
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(stage => stage.Slots)
             .HasField("_slots")
-            .UsePropertyAccessMode(PropertyAccessMode.Field);
-
-        builder.HasMany(stage => stage.Draws)
-            .WithOne()
-            .HasForeignKey("stage_id")
-            .OnDelete(DeleteBehavior.Cascade);
-        builder.Navigation(stage => stage.Draws)
-            .HasField("_draws")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.OwnsMany(stage => stage.DirectAssignments, ConfigureDirectAssignments);

@@ -21,7 +21,6 @@ public sealed record CompetitionReadBundleSpec(
     public static CompetitionReadBundleSpec Attention { get; } = new(
         new StageReadCapabilities(
             StageLoadProfile.Structure,
-            true,
             true),
         MatchLoadProfile.AttentionSlice);
 
@@ -36,13 +35,12 @@ public sealed record CompetitionReadBundleSpec(
         MatchLoadProfile.SummaryRow);
 
     /// <summary>
-    /// Gets structure hub — topology + slots + draws; no match aggregates
+    /// Gets structure hub — topology + slots; no match aggregates
     /// (sheet member refs + summary rows loaded beside this spec).
     /// </summary>
     public static CompetitionReadBundleSpec Structure { get; } = new(
         new StageReadCapabilities(
             StageLoadProfile.Structure,
-            true,
             true),
         MatchLoadProfile.None);
 }

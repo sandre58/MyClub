@@ -10,11 +10,9 @@ namespace MyClub.PlayUp.Application.Abstractions;
 /// Composes stage graph depth for a read use case (base profile + optional collections).
 /// </summary>
 /// <param name="Profile">Base graph: Summary, Structure, or Full.</param>
-/// <param name="IncludeDraws">Include draw aggregates when profile is not Full.</param>
 /// <param name="IncludeSlots">Include slot assignments when profile is not Full.</param>
 public sealed record StageReadCapabilities(
     StageLoadProfile Profile,
-    bool IncludeDraws = false,
     bool IncludeSlots = false)
 {
     /// <summary>Maps profile-only loads to capabilities.</summary>

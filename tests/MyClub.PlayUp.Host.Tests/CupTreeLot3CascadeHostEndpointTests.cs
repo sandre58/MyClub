@@ -389,7 +389,8 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
             ],
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [cup, peer]),
-            [cup, peer]);
+            [cup, peer],
+            new Dictionary<StageId, StageDraws>());
 
         var competition = situation.Competition;
         var entries = competition.Entries.Take(24).ToArray();
@@ -401,11 +402,12 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
         var competitionStages = new List<Stage> { cup, peer };
         var playedMatches = new List<Match>();
-        PrepareStage.Execute(cup, competitionStages, _clock);
+        PrepareStage.Execute(cup, new Dictionary<StageId, StageDraws>(), competitionStages, _clock);
         playedMatches.AddRange(
             MaterializeCupFromOccupiedSlots.Execute(
                 competition,
                 cup,
+                new StageDraws(cup.Id),
                 null,
                 [],
                 _clock,
@@ -427,6 +429,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
                         MaterializeCupFromOccupiedSlots.Execute(
                             competition,
                             cup,
+                            new StageDraws(cup.Id),
                             [pairKey],
                             playedMatches,
                             _clock,

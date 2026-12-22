@@ -29,7 +29,7 @@ public sealed class StructureDematerializeAssemblerTests
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         var summaries = materialized.CreatedMatches.Select(Summary).ToArray();
 
         var dematerialize = StructureDematerializeAssembler.Assemble(situation.Competition, stage, summaries);
@@ -60,7 +60,7 @@ public sealed class StructureDematerializeAssemblerTests
             .WithTeams("A", "B")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         materialized.CreatedMatches[0].Finish(
             new MatchResult(ResultType.Played, new Score(1, 0)),
             _clock);
@@ -87,6 +87,7 @@ public sealed class StructureDematerializeAssemblerTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,
@@ -109,7 +110,7 @@ public sealed class StructureDematerializeAssemblerTests
             .WithTeams("A", "B", "C")
             .WithStructure(StructureIntent.Championship());
         var stage = situation.PreparePrimaryStageForMaterialization();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, situation.Stages);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, stage.DrawsOf(), [], _clock, situation.Stages);
         var summariesByStage = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {
             [stage.Id] = [.. materialized.CreatedMatches.Select(Summary)]
@@ -118,6 +119,7 @@ public sealed class StructureDematerializeAssemblerTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summariesByStage);
 

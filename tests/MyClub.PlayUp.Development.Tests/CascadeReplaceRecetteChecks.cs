@@ -31,25 +31,26 @@ internal static class CascadeReplaceRecetteChecks
     /// <summary>Runs the check that matches the competition's name.</summary>
     /// <param name="competition">Seeded competition.</param>
     /// <param name="stages">Its stages, loaded for update.</param>
+    /// <param name="drawsByStage">Draws of those stages.</param>
     /// <param name="matches">Its matches, loaded for update.</param>
-    public static void Check(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyList<Match> matches)
+    public static void Check(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage, IReadOnlyList<Match> matches)
     {
         switch (competition.Name.Value)
         {
             case CascadeReplaceRecetteNames.Simple:
-                Simple(competition, stages, matches);
+                Simple(competition, stages, drawsByStage, matches);
                 break;
             case CascadeReplaceRecetteNames.Played:
-                Played(competition, stages, matches);
+                Played(competition, stages, drawsByStage, matches);
                 break;
             case CascadeReplaceRecetteNames.Transitive:
-                Transitive(competition, stages, matches);
+                Transitive(competition, stages, drawsByStage, matches);
                 break;
             case CascadeReplaceRecetteNames.Completed:
-                Refused(competition, stages, matches, ApplicationErrorCodes.CascadeReplaceCompleted);
+                Refused(competition, stages, drawsByStage, matches, ApplicationErrorCodes.CascadeReplaceCompleted);
                 break;
             case CascadeReplaceRecetteNames.Direct:
-                Refused(competition, stages, matches, ApplicationErrorCodes.CascadeReplaceDirectAssignment);
+                Refused(competition, stages, drawsByStage, matches, ApplicationErrorCodes.CascadeReplaceDirectAssignment);
                 break;
             default:
                 throw new InvalidOperationException($"Unexpected competition '{competition.Name.Value}'.");
@@ -63,14 +64,14 @@ internal static class CascadeReplaceRecetteChecks
             FirstPlace,
             null);
 
-    private static void Simple(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyList<Match> matches)
+    private static void Simple(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage, IReadOnlyList<Match> matches)
     {
         var cup = stages.Single(stage => stage.Name.Value == "Finale");
         var final = matches.Single(match => match.StageId.Equals(cup.Id));
         final.Status.Should().Be(MatchStatus.Scheduled);
         var before = cup.FindSlot(FirstPlace)!.EntryId!.Value;
 
-        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, matches, Clock, new Dictionary<StageId, StageStandingPenalties>());
+        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, drawsByStage, matches, Clock, new Dictionary<StageId, StageStandingPenalties>());
 
         result.PlayedMatches.Should().BeEmpty();
         final.Status.Should().Be(MatchStatus.Scheduled);
@@ -78,14 +79,14 @@ internal static class CascadeReplaceRecetteChecks
         cup.FindSlot(FirstPlace)!.EntryId.Should().NotBe(before);
     }
 
-    private static void Played(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyList<Match> matches)
+    private static void Played(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage, IReadOnlyList<Match> matches)
     {
         var cup = stages.Single(stage => stage.Name.Value == "Finale");
         var final = matches.Single(match => match.StageId.Equals(cup.Id));
         final.Status.Should().Be(MatchStatus.Finished);
         final.RecordedGoals.Should().NotBeEmpty();
 
-        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, matches, Clock, new Dictionary<StageId, StageStandingPenalties>());
+        var result = CascadeReplace.Execute(competition, cup.Id, FirstPlaceTarget(cup), stages, drawsByStage, matches, Clock, new Dictionary<StageId, StageStandingPenalties>());
 
         result.PlayedMatches.Should().ContainSingle().Which.MatchId.Should().Be(final.Id.Value);
         final.Status.Should().Be(MatchStatus.Scheduled);
@@ -94,11 +95,11 @@ internal static class CascadeReplaceRecetteChecks
         final.DeclaredParticipations.Should().BeEmpty();
     }
 
-    private static void Transitive(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyList<Match> matches)
+    private static void Transitive(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage, IReadOnlyList<Match> matches)
     {
         var middle = stages.Single(stage => stage.Name.Value == "Milieu");
         var final = stages.Single(stage => stage.Name.Value == "Finale");
-        var stale = Inspect(competition, stages, matches).Single(row =>
+        var stale = Inspect(competition, stages, drawsByStage, matches).Single(row =>
             row.StageId == middle.Id.Value
             && row is { Target: StructureResolutionOccupantTarget.Group, State: StructureResolutionFreshness.Perime });
         var group = middle.Groups.Single(candidate => candidate.Id.Value == stale.GroupId);
@@ -111,6 +112,7 @@ internal static class CascadeReplaceRecetteChecks
             middle.Id,
             new CascadeReplaceTarget(StructureResolutionOccupantTarget.Group, stale.EntryId, null, stale.GroupId),
             stages,
+            drawsByStage,
             matches,
             Clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -123,16 +125,18 @@ internal static class CascadeReplaceRecetteChecks
     private static void Refused(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches,
         string code)
     {
-        var occupant = Inspect(competition, stages, matches).Single(row =>
+        var occupant = Inspect(competition, stages, drawsByStage, matches).Single(row =>
             row is { Target: StructureResolutionOccupantTarget.Slot, SlotKey: FirstPlace });
         var act = () => CascadeReplace.Execute(
             competition,
             new StageId(occupant.StageId),
             new CascadeReplaceTarget(occupant.Target, occupant.EntryId, occupant.SlotKey, occupant.GroupId),
             stages,
+            drawsByStage,
             matches,
             Clock,
             new Dictionary<StageId, StageStandingPenalties>());
@@ -142,10 +146,12 @@ internal static class CascadeReplaceRecetteChecks
     private static IReadOnlyList<ResolutionOccupantAssessment> Inspect(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches) =>
         ResolutionFreshnessDetector.Inspect(
             competition,
             stages,
+            drawsByStage,
             matches
                 .GroupBy(match => match.StageId)
                 .ToDictionary(

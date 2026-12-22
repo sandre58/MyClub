@@ -56,7 +56,7 @@ public sealed class TestCompetitionContractTests
 
         var drawId = situation.CreateResolvedSlotDraw(stage, pool, ["S1", "S2"]);
 
-        var draw = stage.GetDraw(drawId);
+        var draw = situation.DrawsByStage[stage.Id].GetDraw(drawId);
         draw.Status.Should().Be(DrawStatus.Draft);
         draw.Kind.Should().Be(DrawResolutionKind.Slot);
         draw.Resolution.State.Should().Be(DrawResolutionState.Resolved);

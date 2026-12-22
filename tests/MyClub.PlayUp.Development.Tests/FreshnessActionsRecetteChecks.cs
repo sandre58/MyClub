@@ -26,8 +26,9 @@ internal static class FreshnessActionsRecetteChecks
     /// <summary>Checks the occupants' freshness and the attention rows.</summary>
     /// <param name="competition">Seeded competition.</param>
     /// <param name="stages">Its stages.</param>
+    /// <param name="drawsByStage">Draws of those stages.</param>
     /// <param name="matches">Its matches.</param>
-    public static void Check(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyList<Match> matches)
+    public static void Check(Competition competition, IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageDraws> drawsByStage, IReadOnlyList<Match> matches)
     {
         stages.Should().OnlyContain(stage => stage.Status != StageStatus.Completed);
         var summaries = matches.GroupBy(match => match.StageId).ToDictionary(
@@ -42,7 +43,7 @@ internal static class FreshnessActionsRecetteChecks
                     match.Result,
                     match.HasObservedLive))
             ]);
-        var byStage = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>());
+        var byStage = ResolutionFreshnessDetector.Evaluate(competition, stages, drawsByStage, summaries, new Dictionary<StageId, StageStandingPenalties>());
 
         var tableau = first("Tableau");
         tableau.State.Should().Be(StructureResolutionFreshness.Perime);
@@ -61,6 +62,7 @@ internal static class FreshnessActionsRecetteChecks
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             stages,
+            drawsByStage,
             matches.GroupBy(match => match.StageId)
                 .ToDictionary(group => group.Key, group => (IReadOnlyList<Match>)[.. group]),
             new Dictionary<StageId, StageStandingPenalties>());

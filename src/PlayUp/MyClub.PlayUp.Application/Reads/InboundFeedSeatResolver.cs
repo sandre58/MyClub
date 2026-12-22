@@ -92,6 +92,7 @@ internal static class InboundFeedSeatResolver
     /// </summary>
     internal static bool IsInboundSeatPlaced(
         Stage destination,
+        StageDraws draws,
         Stage sourceStage,
         QualificationPath? qualPath,
         ProgressionPath? progPath,
@@ -106,6 +107,7 @@ internal static class InboundFeedSeatResolver
                 entryId.Value)
             : IsInboundPathPlacedWithoutResolvedEntry(
                 destination,
+                draws,
                 sourceStage,
                 qualPath,
                 progPath,
@@ -123,6 +125,7 @@ internal static class InboundFeedSeatResolver
 
     private static bool IsInboundPathPlacedWithoutResolvedEntry(
         Stage destination,
+        StageDraws draws,
         Stage sourceStage,
         QualificationPath? qualPath,
         ProgressionPath? progPath,
@@ -135,6 +138,7 @@ internal static class InboundFeedSeatResolver
             {
                 return SlotFeedMatchesQualification(
                     destination,
+                    draws,
                     competitionStages,
                     sourceStage.Id,
                     qualPath);
@@ -154,6 +158,7 @@ internal static class InboundFeedSeatResolver
         {
             return SlotFeedMatchesProgression(
                 destination,
+                draws,
                 competitionStages,
                 sourceStage.Id,
                 progPath);
@@ -167,6 +172,7 @@ internal static class InboundFeedSeatResolver
 
     private static bool SlotFeedMatchesQualification(
         Stage destination,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         StageId sourceStageId,
         QualificationPath path)
@@ -177,7 +183,7 @@ internal static class InboundFeedSeatResolver
             return false;
         }
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(destination, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(destination, draws, competitionStages);
         var resolution = SlotFeedResolver.Resolve(snapshot, slotKey);
         if (resolution.Status != FeedResolutionStatus.Unique || resolution.Source is null)
         {
@@ -196,6 +202,7 @@ internal static class InboundFeedSeatResolver
 
     internal static bool SlotFeedMatchesProgression(
         Stage destination,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         StageId sourceStageId,
         ProgressionPath path)
@@ -206,7 +213,7 @@ internal static class InboundFeedSeatResolver
             return false;
         }
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(destination, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(destination, draws, competitionStages);
         var resolution = SlotFeedResolver.Resolve(snapshot, slotKey);
         if (resolution.Status != FeedResolutionStatus.Unique || resolution.Source is null)
         {

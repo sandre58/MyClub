@@ -48,7 +48,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     {
         var (competition, source, destination) = CreateExplicitSemiFinalCompetition(false);
 
-        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, [source, destination], new Dictionary<StageId, StageStandingPenalties>())
+        CupCanonicalEntryRoundStartGate.BlocksStart(competition, destination, destination.DrawsOf(), [source, destination], new Dictionary<StageId, StageStandingPenalties>())
             .Should()
             .BeFalse();
     }
@@ -58,7 +58,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     {
         var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), true);
         AttachScheduledMatch(destination);
-        PrepareStage.Execute(destination, [destination], _clock);
+        PrepareStage.Execute(destination, new[] { destination }.DrawsByStage(), [destination], _clock);
 
         StructureOperationalExitEditGuard.DenialCode(destination, true)
             .Should()
@@ -70,7 +70,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     {
         var destination = CreateExplicitSemiFinalStage(CompetitionId.New(), false);
         AttachScheduledMatch(destination);
-        PrepareStage.Execute(destination, [destination], _clock);
+        PrepareStage.Execute(destination, new[] { destination }.DrawsByStage(), [destination], _clock);
 
         CupCanonicalEntryRoundStartGate.BlocksStart(destination, [destination]).Should().BeTrue();
         StructureOperationalExitEditGuard.DenialCode(destination, true)
@@ -82,7 +82,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     public void Operational_exit_guard_allows_edits_when_attached_matches_on_canonical_incomplete_entry()
     {
         var competition = CreateCompetition.Execute("Cup-canonical-edit", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         var entries = Enumerable.Range(0, 2)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
@@ -92,7 +92,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(competition.Id, stage.Id, entries[0], entries[1], _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         CupCanonicalEntryRoundStartGate.BlocksStart(stage, [stage]).Should().BeTrue();
         StructureOperationalExitEditGuard.DenialCode(stage, true).Should().BeNull();
@@ -105,9 +105,9 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
             false,
             false);
         AttachScheduledMatch(destination);
-        PrepareStage.Execute(destination, [source, destination], _clock);
+        PrepareStage.Execute(destination, new[] { source, destination }.DrawsByStage(), [source, destination], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [source, destination], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [source, destination], new[] { source, destination }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Should().ContainSingle(stage => stage.StageId == destination.Id.Value).Subject;
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionRenameStage);
@@ -118,14 +118,15 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
     public void TryGetDisabledReasonCode_prioritizes_incomplete_entry_round_before_unmaterialized()
     {
         var competition = CreateCompetition.Execute("Cup-priority", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         _ = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock))
             .ToArray();
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         StageStartReadinessGuard.TryGetDisabledReasonCode(
                 stage,
+                stage.DrawsOf(),
                 competition,
                 [],
                 [stage],

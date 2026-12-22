@@ -43,11 +43,12 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
         quarter.ReplaceAffectationAuthoring([a, b], _clock);
         quarter.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
-        PrepareStage.Execute(quarter, [quarter], _clock);
+        PrepareStage.Execute(quarter, new[] { quarter }.DrawsByStage(), [quarter], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             quarter,
+            quarter.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -62,6 +63,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
             [quarter],
+            new[] { quarter }.DrawsByStage(),
             attached);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -84,6 +86,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             [],
             new Dictionary<StageId, IReadOnlyList<Match>> { [final.Id] = [] });
 
@@ -114,6 +117,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             []);
 
         var ex = act.Should().Throw<ApplicationFailureException>().Which;
@@ -137,6 +141,7 @@ public sealed class ReplaceStageProgressionRulesGOpsTests
             _clock,
             CompetitionInboundFeeds.CompetitionOwning(_clock, stages),
             stages,
+            stages.DrawsByStage(),
             []);
 
         act.Should().Throw<ApplicationFailureException>()
