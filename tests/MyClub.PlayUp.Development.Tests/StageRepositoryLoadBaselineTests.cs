@@ -37,7 +37,7 @@ public sealed class StageRepositoryLoadBaselineTests(
             stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Summary));
         var structureSql = await MeasureAsync(stages =>
             stages.GetByIdReadOnlyAsync(stageId, StageLoadProfile.Structure));
-        var structureDrawsSlotsSql = await MeasureAsync(async stages =>
+        var structureSlotsSql = await MeasureAsync(async stages =>
             _ = await stages.GetByIdsReadOnlyAsync(
                 [stageId],
                 new StageReadCapabilities(
@@ -54,7 +54,7 @@ public sealed class StageRepositoryLoadBaselineTests(
             {
                 ["GetByIdReadOnly(Summary)"] = summarySql,
                 ["GetByIdReadOnly(Structure) — includes + hydration"] = structureSql,
-                ["GetByIdsReadOnly(Structure + Draws + Slots)"] = structureDrawsSlotsSql,
+                ["GetByIdsReadOnly(Structure + Slots)"] = structureSlotsSql,
                 ["GetByIdReadOnly(Full)"] = fullReadSql,
                 ["GetByIdForUpdate(Full)"] = fullUpdateSql,
                 ["Structure hydration surplus over Summary"] = structureSql - summarySql
@@ -64,11 +64,11 @@ public sealed class StageRepositoryLoadBaselineTests(
         structureSql.Should().BeLessThanOrEqualTo(
             15,
             "Structure includes plus hydration (+1 SQL for group resolution provenance include)");
-        structureDrawsSlotsSql.Should().BeGreaterThanOrEqualTo(structureSql);
-        structureDrawsSlotsSql.Should().Be(
+        structureSlotsSql.Should().BeGreaterThanOrEqualTo(structureSql);
+        structureSlotsSql.Should().Be(
             fullReadSql,
-            "Full no longer adds penalties or match placements on Stage; Structure+Draws+Slots is the same graph depth");
-        structureDrawsSlotsSql.Should().BeLessThanOrEqualTo(16, "Structure + Draws + Slots on one cup stage");
+            "Full no longer adds penalties or match placements on Stage; Structure+Slots is the same graph depth");
+        structureSlotsSql.Should().BeLessThanOrEqualTo(16, "Structure + Slots on one cup stage");
         fullUpdateSql.Should().BeInRange(fullReadSql - 2, fullReadSql + 2);
     }
 

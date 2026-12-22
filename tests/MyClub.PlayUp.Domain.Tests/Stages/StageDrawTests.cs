@@ -20,6 +20,74 @@ public sealed class StageDrawTests
     private readonly CompetitionId _competitionId = CompetitionId.New();
 
     [Fact]
+    public void EnsureSameStage_rejects_draws_from_another_stage()
+    {
+        var stage = CreateStage();
+        var otherStage = CreateStage();
+        var draws = new StageDraws(otherStage.Id);
+        var draw = StageDrawService.CreateDraw(otherStage, draws, DrawResolutionKind.Slot, _clock);
+
+        var act = () => StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([EntryId.New()]));
+
+        act.Should().Throw<ArgumentException>()
+            .WithParameterName("draws")
+            .WithMessage($"*{otherStage.Id}*")
+            .WithMessage($"*{stage.Id}*");
+    }
+
+    [Fact]
+    public void ApplySlotPlacement_on_non_published_draw_is_rejected()
+    {
+        var stage = CreateStage();
+        stage.AddSlot("A");
+        var entry = EntryId.New();
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
+            draw.Id,
+            DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, "A")]),
+            _clock);
+
+        var act = () => StageDrawService.ApplySlotPlacement(
+            stage,
+            draws,
+            draw.Id,
+            new SlotAssignmentInstruction(stage.Id, "A", entry),
+            _clock,
+            []);
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawInvalidTransition);
+    }
+
+    [Fact]
+    public void ApplyGroupPlacement_on_non_published_draw_is_rejected()
+    {
+        var stage = CreateStage();
+        var group = stage.AddGroup("A", _clock);
+        var entry = EntryId.New();
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Group, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForGroup([entry]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
+            draw.Id,
+            DrawResolution.ResolvedGroups([new GroupDrawPlacement(entry, group.Id)]),
+            _clock);
+
+        var act = () => StageDrawService.ApplyGroupPlacement(
+            stage,
+            draws,
+            draw.Id,
+            new GroupDrawPlacement(entry, group.Id));
+
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DrawInvalidTransition);
+    }
+
+    [Fact]
     public void CreateDraw_rejects_second_non_cancelled_draw()
     {
         var stage = CreateStage();
