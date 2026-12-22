@@ -1111,6 +1111,21 @@ public sealed partial class UseCaseExecutor
                 placementLimitViolations);
         }
 
+        var (existingAssignments, existingConflicts) = ScheduleExistingPlacements.Partition(
+            stage.MatchPlacements,
+            targets.ToHashSet(),
+            resourceIds.Select(id => new ResourceId(id)).ToHashSet(),
+            horizonStart,
+            horizonEnd,
+            TimeSpan.FromMinutes(matchDurationMinutes));
+        if (existingConflicts.Count > 0)
+        {
+            throw new ApplicationFailureException(
+                "GenerateSchedule is blocked by existing placements of the stage.",
+                ApplicationErrorCodes.ScheduleBlockedByExistingPlacement,
+                existingConflicts);
+        }
+
         var duration = new SchedulingDuration(matchDurationMinutes);
         var horizon = new Horizon(horizonStart, horizonEnd);
         var window = new TimeWindow(horizonStart, horizonEnd);
@@ -1157,7 +1172,8 @@ public sealed partial class UseCaseExecutor
             matchContexts,
             resources,
             searchBudget: ScheduleGenerationLimits.SearchBudget,
-            cancellationToken: cancellationToken);
+            cancellationToken: cancellationToken,
+            existingAssignments: existingAssignments);
 
         return ToScheduleProposal(result);
     }
