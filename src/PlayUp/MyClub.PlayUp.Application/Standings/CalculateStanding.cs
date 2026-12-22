@@ -41,6 +41,7 @@ public static class CalculateStanding
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(penalties);
 
         var snapshots = StandingMatchAssembler.Assemble(matches);
         return StandingCalculator.Calculate(participants, snapshots, rules, filter, penalties);
@@ -59,6 +60,7 @@ public static class CalculateStanding
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(penalties);
 
         var snapshots = StandingMatchAssembler.Assemble(matches);
         return StandingCalculator.Calculate(participants, snapshots, rules, filter, penalties);
@@ -77,6 +79,7 @@ public static class CalculateStanding
         ArgumentNullException.ThrowIfNull(participants);
         ArgumentNullException.ThrowIfNull(matches);
         ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(penalties);
 
         var snapshots = StandingMatchAssembler.Assemble(matches);
         return StandingCalculator.Calculate(participants, snapshots, rules, filter, penalties);

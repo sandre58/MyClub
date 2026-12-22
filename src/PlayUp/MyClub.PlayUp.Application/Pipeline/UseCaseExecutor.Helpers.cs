@@ -439,24 +439,6 @@ public sealed partial class UseCaseExecutor
             .ConfigureAwait(false);
     }
 
-    private async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> LoadStandingPenaltiesForUpdateAsync(
-        IReadOnlyList<StageId> stageIds,
-        CancellationToken cancellationToken)
-    {
-        var result = new Dictionary<StageId, StageStandingPenalties>();
-        foreach (var stageId in stageIds)
-        {
-            var penalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId, cancellationToken)
-                .ConfigureAwait(false);
-            if (penalties is not null)
-            {
-                result[stageId] = penalties;
-            }
-        }
-
-        return result;
-    }
-
     private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
         StageId stageId,
         CancellationToken cancellationToken)
