@@ -10,12 +10,14 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 
 namespace MyClub.PlayUp.Application.Tests.Architecture;
 
 /// <summary>
-/// Semantically scans all <c>src/</c> C# for calls to confrontation tie
-/// <see cref="MyClub.PlayUp.Domain.Matches.MatchResult"/> factories.
+/// Semantically scans all <c>src/</c> C# for calls to confrontation-tie
+/// <see cref="MyClub.PlayUp.Domain.Matches.MatchResult"/> and
+/// <see cref="ConfrontationTiePenaltyShootoutFactory"/> factories.
 /// </summary>
 /// <remarks>
 /// Reflection (<c>GetMethod</c> / <c>Invoke</c> / <c>Activator</c>) bypasses this guard; that limitation is accepted
@@ -23,16 +25,17 @@ namespace MyClub.PlayUp.Application.Tests.Architecture;
 /// </remarks>
 internal static class MatchResultStaticFactoryScanner
 {
-    private const string CreateMethod = "CreateConfrontationTiePenaltyShootout";
+    private const string MatchResultShootoutFactoryMethod = "CreateConfrontationTieShootout";
     private const string RehydrateMethod = "Rehydrate";
+    private const string ConfrontationTieCreateMethod = "Create";
 
-    private static readonly Dictionary<string, HashSet<string>> AllowedPathsByMethod = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, HashSet<string>> AllowedPathsByTrackedSymbol = new(StringComparer.Ordinal)
     {
-        [CreateMethod] =
+        [MatchResultShootoutFactoryMethod] =
         [
             with(StringComparer.OrdinalIgnoreCase),
             "src/PlayUp/MyClub.PlayUp.Domain/Matches/MatchResult.cs",
-            "src/PlayUp/MyClub.PlayUp.Application/Matches/ConfrontationTiePenaltyShootoutEligibility.cs"
+            "src/PlayUp/MyClub.PlayUp.Domain/Stages/Outcome/ConfrontationTiePenaltyShootoutFactory.cs"
         ],
         [RehydrateMethod] =
         [
@@ -40,12 +43,27 @@ internal static class MatchResultStaticFactoryScanner
             "src/PlayUp/MyClub.PlayUp.Domain/Matches/MatchResult.cs",
             "src/PlayUp/MyClub.PlayUp.Infrastructure/Persistence/Converters/MatchResultJson.cs",
             "src/PlayUp/MyClub.PlayUp.Infrastructure/Persistence/Converters/MatchResultJsonConverter.cs"
+        ],
+        [$"{nameof(ConfrontationTiePenaltyShootoutFactory)}.{ConfrontationTieCreateMethod}"] =
+        [
+            with(StringComparer.OrdinalIgnoreCase),
+            "src/PlayUp/MyClub.PlayUp.Domain/Stages/Outcome/ConfrontationTiePenaltyShootoutFactory.cs",
+            "src/PlayUp/MyClub.PlayUp.Application/Matches/ConfrontationTiePenaltyShootoutEligibility.cs"
         ]
     };
 
     public static IReadOnlyList<string> DiscoverPublicMatchResultStaticFactoryNames() =>
     [
         .. typeof(MatchResult)
+            .GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .Where(method => method.ReturnType == typeof(MatchResult))
+            .Select(method => method.Name)
+            .OrderBy(name => name, StringComparer.Ordinal)
+    ];
+
+    public static IReadOnlyList<string> DiscoverPublicConfrontationTieFactoryMethodNames() =>
+    [
+        .. typeof(ConfrontationTiePenaltyShootoutFactory)
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
             .Where(method => method.ReturnType == typeof(MatchResult))
             .Select(method => method.Name)
@@ -130,20 +148,20 @@ internal static class MatchResultStaticFactoryScanner
                 continue;
             }
 
-            var methodName = symbol.Name;
-            if (!AllowedPathsByMethod.TryGetValue(methodName, out var value))
+            var trackedKey = GetTrackedKey(symbol);
+            if (trackedKey is null)
             {
                 continue;
             }
 
-            if (value.Contains(relativePath))
+            if (!AllowedPathsByTrackedSymbol.TryGetValue(trackedKey, out var value) || value.Contains(relativePath))
             {
                 continue;
             }
 
             var line = node.SyntaxTree.GetLineSpan(node.Span).StartLinePosition.Line + 1;
             var kind = node.Kind().ToString();
-            var message = $"{relativePath}:{line} MatchResult.{methodName} ({kind})";
+            var message = $"{relativePath}:{line} {symbol.ContainingType.Name}.{symbol.Name} ({kind})";
             if (!reported.Add(message))
             {
                 continue;
@@ -151,6 +169,25 @@ internal static class MatchResultStaticFactoryScanner
 
             yield return message;
         }
+    }
+
+    private static string? GetTrackedKey(IMethodSymbol symbol)
+    {
+        if (symbol.ContainingType.Name == nameof(MatchResult)
+            && symbol.ContainingNamespace?.ToDisplayString() == "MyClub.PlayUp.Domain.Matches"
+            && symbol.Name is MatchResultShootoutFactoryMethod or RehydrateMethod)
+        {
+            return symbol.Name;
+        }
+
+        if (symbol.ContainingType.Name == nameof(ConfrontationTiePenaltyShootoutFactory)
+            && symbol.ContainingNamespace?.ToDisplayString() == "MyClub.PlayUp.Domain.Stages"
+            && symbol.Name == ConfrontationTieCreateMethod)
+        {
+            return $"{nameof(ConfrontationTiePenaltyShootoutFactory)}.{ConfrontationTieCreateMethod}";
+        }
+
+        return null;
     }
 
     private static IMethodSymbol? ResolveMethodSymbol(SemanticModel model, SyntaxNode node) =>
@@ -163,21 +200,25 @@ internal static class MatchResultStaticFactoryScanner
         };
 
     private static IMethodSymbol? ResolveFromSymbolInfo(SymbolInfo info) =>
-        info.Symbol is IMethodSymbol direct && IsTrackedFactory(direct)
+        info.Symbol is IMethodSymbol direct && GetTrackedKey(direct) is not null
             ? direct
-            : info.CandidateSymbols.OfType<IMethodSymbol>().FirstOrDefault(IsTrackedFactory);
-
-    private static bool IsTrackedFactory(IMethodSymbol symbol) =>
-        symbol.ContainingType.Name == "MatchResult"
-        && symbol.ContainingNamespace?.ToDisplayString() == "MyClub.PlayUp.Domain.Matches"
-        && symbol.Name is CreateMethod or RehydrateMethod;
+            : info.CandidateSymbols.OfType<IMethodSymbol>().FirstOrDefault(s => GetTrackedKey(s) is not null);
 
     private static bool IsMethodDefinitionSite(SemanticModel model, SyntaxNode node)
     {
         var methodDecl = node.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault();
-        return methodDecl?.Identifier.Text is CreateMethod or RehydrateMethod &&
-               model.GetDeclaredSymbol(methodDecl) is { } methodSymbol && IsTrackedFactory(methodSymbol) &&
-               methodDecl.DescendantNodesAndSelf().Contains(node);
+        if (methodDecl is null)
+        {
+            return false;
+        }
+
+        if (model.GetDeclaredSymbol(methodDecl) is not IMethodSymbol methodSymbol
+            || GetTrackedKey(methodSymbol) is null)
+        {
+            return false;
+        }
+
+        return methodDecl.DescendantNodesAndSelf().Contains(node);
     }
 
     private static ImmutableArray<MetadataReference> BuildMetadataReferences(string repoRoot)
@@ -212,8 +253,15 @@ internal static class MatchResultStaticFactoryScanner
         }
 
         var srcRoot = Path.Combine(repoRoot, "src");
-        if (!Directory.Exists(srcRoot)) return [.. references];
-        references.AddRange(from assemblyPath in Directory.EnumerateFiles(srcRoot, "*.dll", SearchOption.AllDirectories) where assemblyPath.Contains("/bin/", StringComparison.Ordinal) && assemblyPath.Contains("/Release/", StringComparison.Ordinal) select MetadataReference.CreateFromFile(assemblyPath));
+        if (!Directory.Exists(srcRoot))
+        {
+            return [.. references];
+        }
+
+        references.AddRange(
+            from assemblyPath in Directory.EnumerateFiles(srcRoot, "*.dll", SearchOption.AllDirectories)
+            where assemblyPath.Contains("/bin/", StringComparison.Ordinal) && assemblyPath.Contains("/Release/", StringComparison.Ordinal)
+            select MetadataReference.CreateFromFile(assemblyPath));
 
         return [.. references];
     }

@@ -142,19 +142,9 @@ internal static class ConfrontationTiePenaltyShootoutEligibility
                              "Confrontation tie penalty shootout requires resolved return-leg entries.",
                              MatchErrorCodes.InvalidResult);
 
-        return MatchResult.CreateConfrontationTiePenaltyShootout(
+        return ConfrontationTiePenaltyShootoutFactory.Create(
             tieFormat,
-            firstHome,
-            firstAway,
-            firstLeg.Status,
-            firstResult.Score,
-            firstResult.ExtraTimePlayed,
-            returnHome,
-            returnAway,
-            shape.Score,
-            shape.ExtraTimePlayed,
-            shootout,
-            firstLeg.Id,
-            match.Id);
+            new FirstLegPlayResult(firstHome, firstAway, firstLeg.Status, firstResult.Score),
+            new ReturnLegShootoutCandidate(returnHome, returnAway, shape.Score, shape.ExtraTimePlayed, shootout));
     }
 }
