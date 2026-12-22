@@ -222,9 +222,7 @@ internal static class StageConfrontationMaterializationState
             .GroupBy(row => row.StageId)
             .ToDictionary(group => group.Key, group => (IReadOnlyList<MatchSummaryRow>)[.. group]);
 
-        var pairs = stage.CupShape is not null
-            ? CupTreeRoundPairs.EntryRoundPairs(stage)
-            : stage.BracketPairs;
+        var pairs = CupBracketPairSelection.EntryRoundOrAllPairs(stage);
         return pairs.Count(pair => CupBracketPairMaterialization.IsEligibleForMaterialization(
             stage,
             draws,

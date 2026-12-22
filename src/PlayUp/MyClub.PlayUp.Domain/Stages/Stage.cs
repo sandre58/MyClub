@@ -307,7 +307,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Creates a new stage in Draft with explicit regulation and defaults binding.
     /// </summary>
-    public static Stage Create(
+    private static Stage Create(
         CompetitionId competitionId,
         StageName name,
         StageRegulation regulation,

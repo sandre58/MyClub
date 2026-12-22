@@ -320,7 +320,10 @@ public static class PrepareStage
             ApplicationErrorCodes.DanglingFeedTarget);
     }
 
-    private static bool IsFormPlacementEligible(Stage destination) =>
+    /// <summary>
+    /// Returns whether a stage can receive a form destination: Championship or Swiss.
+    /// </summary>
+    internal static bool IsFormPlacementEligible(Stage destination) =>
         destination.IsSwiss
         || (destination.Matchdays.Count > 0 && destination.Groups.Count == 0);
 
