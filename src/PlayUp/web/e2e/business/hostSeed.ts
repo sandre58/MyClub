@@ -2208,7 +2208,9 @@ export async function ensureHeterogeneousGroupsHostFixture(
   }
 
   const entryIds = view.participants.entries.map((row) => row.entryId);
-  await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, { entryIds });
+  await sendOk(request, 'PUT', `/stages/${stageId}/manual-entries`, {
+    entryIds,
+  });
 
   structure = await request.get(
     `${playUpApiBase()}/competitions/${competitionId}/structure`,

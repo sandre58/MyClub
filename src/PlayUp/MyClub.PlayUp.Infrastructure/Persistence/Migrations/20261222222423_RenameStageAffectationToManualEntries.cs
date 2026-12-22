@@ -18,10 +18,11 @@ public partial class _20261222222423_RenameStageAffectationToManualEntries : Mig
             name: "stage_affectation_entries",
             newName: "stage_manual_entries");
 
-        migrationBuilder.RenameIndex(
-            name: "PK_stage_affectation_entries",
-            table: "stage_manual_entries",
-            newName: "PK_stage_manual_entries");
+        migrationBuilder.Sql(
+            """
+            ALTER TABLE stage_manual_entries
+            RENAME CONSTRAINT "PK_stage_affectation_entries" TO "PK_stage_manual_entries";
+            """);
 
         migrationBuilder.AddForeignKey(
             name: "FK_stage_manual_entries_stages_stage_id",
@@ -39,10 +40,11 @@ public partial class _20261222222423_RenameStageAffectationToManualEntries : Mig
             name: "FK_stage_manual_entries_stages_stage_id",
             table: "stage_manual_entries");
 
-        migrationBuilder.RenameIndex(
-            name: "PK_stage_manual_entries",
-            table: "stage_manual_entries",
-            newName: "PK_stage_affectation_entries");
+        migrationBuilder.Sql(
+            """
+            ALTER TABLE stage_manual_entries
+            RENAME CONSTRAINT "PK_stage_manual_entries" TO "PK_stage_affectation_entries";
+            """);
 
         migrationBuilder.RenameTable(
             name: "stage_manual_entries",

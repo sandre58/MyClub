@@ -442,7 +442,9 @@
     margin-top: 0;
   }
 
-  .structure-phase-composition__grid--shared-population-gauge:not(.structure-phase-composition__grid--with-manual-entries)
+  .structure-phase-composition__grid--shared-population-gauge:not(
+      .structure-phase-composition__grid--with-manual-entries
+    )
     .structure-phase-composition__population-gauge--span-sources {
     grid-column: 1 / -1;
   }

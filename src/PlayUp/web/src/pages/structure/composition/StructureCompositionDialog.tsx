@@ -276,8 +276,7 @@ export function StructureCompositionDialog({
   const withdrawnTip = t('composition.withdrawnFromCompetitionTip');
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      replaceStageManualEntries(stage.stageId, [...selected]),
+    mutationFn: () => replaceStageManualEntries(stage.stageId, [...selected]),
     onSuccess: () => {
       notify.success(t('composition.toastUpdated'));
       onClose();

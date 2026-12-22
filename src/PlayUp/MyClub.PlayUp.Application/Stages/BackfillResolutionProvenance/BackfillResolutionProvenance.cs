@@ -70,7 +70,7 @@ public static class BackfillResolutionProvenance
         return new BackfillResolutionProvenanceReport(
             competition.Id,
             tracker.BackfilledExact,
-            tracker.NonVerifiee,
+            tracker.Unverified,
             tracker.Indeterminate,
             tracker.SkippedAlreadyPresent,
             tracker.Categories);
@@ -645,7 +645,7 @@ public static class BackfillResolutionProvenance
 
         public int BackfilledExact { get; private set; }
 
-        public int NonVerifiee { get; private set; }
+        public int Unverified { get; private set; }
 
         public int Indeterminate { get; private set; }
 
@@ -738,10 +738,10 @@ public static class BackfillResolutionProvenance
                     break;
                 case ResolutionProvenanceKind.Unverified:
                     _nonVerifieeCategory++;
-                    NonVerifiee++;
+                    Unverified++;
                     break;
                 default:
-                    NonVerifiee++;
+                    Unverified++;
                     break;
             }
         }

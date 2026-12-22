@@ -122,7 +122,9 @@ export function replaceStageManualEntries(
   stageId: string,
   entryIds: string[],
 ): Promise<void> {
-  return sendNoContent('PUT', `/stages/${stageId}/manual-entries`, { entryIds });
+  return sendNoContent('PUT', `/stages/${stageId}/manual-entries`, {
+    entryIds,
+  });
 }
 
 /** PUT /stages/{id}/slots/{slotKey}/assignment → 204 — manual Cup placement */

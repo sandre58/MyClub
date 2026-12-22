@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Infrastructure.Persistence;
 public static class ManualEntriesHistoricalBackfill
 {
     /// <summary>
-    /// Returns whether a stage should receive Composition → Affectation copy during historical migration.
+    /// Returns whether a stage should receive Composition → ManualEntries copy during historical migration.
     /// True when no other stage lists <paramref name="stageId" /> as a Qual/Prog <c>DestinationStageId</c>.
     /// </summary>
     public static bool ShouldCopyCompositionToManualEntries(

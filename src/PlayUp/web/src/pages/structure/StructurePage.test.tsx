@@ -1921,10 +1921,7 @@ describe('StructurePage Structure hub', () => {
         },
         stages: [
           championshipStage({
-            actions: [
-              'ReplaceQualificationRules',
-              'ReplaceManualEntries',
-            ],
+            actions: ['ReplaceQualificationRules', 'ReplaceManualEntries'],
           }),
         ],
       }),

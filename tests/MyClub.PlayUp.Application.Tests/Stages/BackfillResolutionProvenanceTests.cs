@@ -58,7 +58,7 @@ public sealed class BackfillResolutionProvenanceTests
 
         var report = RunBackfill(competition, [league, terminal], matches);
 
-        report.NonVerifiee.Should().BeGreaterThan(0);
+        report.Unverified.Should().BeGreaterThan(0);
         terminal.FindSlot("Champ")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Unverified);
     }
 
@@ -102,7 +102,7 @@ public sealed class BackfillResolutionProvenanceTests
 
         var report = RunBackfill(competition, [source, terminal]);
 
-        report.NonVerifiee.Should().BeGreaterThan(0);
+        report.Unverified.Should().BeGreaterThan(0);
         terminal.FindSlot("SF1-A")!.ResolutionProvenance!.Kind.Should().Be(ResolutionProvenanceKind.Unverified);
     }
 
