@@ -180,6 +180,13 @@ public static class ApplicationErrorCodes
     public const string ScheduleRequestDuplicateId = "Application.ScheduleRequestDuplicateId";
 
     /// <summary>
+    /// Gets the code when a GenerateSchedule request is blocked by current Stage placements that are not
+    /// targets: placed on a resource outside the request, or overlapping the horizon without being fully
+    /// inside it. Mapped to HTTP 400, with one reason per blocking placement.
+    /// </summary>
+    public const string ScheduleBlockedByExistingPlacement = "Application.ScheduleBlockedByExistingPlacement";
+
+    /// <summary>
     /// Gets the code when ApplySchedule cannot run because the result is not Success
     /// (NoSolution, InvalidRequest, or SearchLimitReached). Distinct from Domain placement invariants.
     /// </summary>

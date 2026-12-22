@@ -176,6 +176,96 @@ public sealed class ScheduleGenerationEndpointTests(HostPostgresFixture fixture)
         GetProblemReasons(problem).Should().HaveCount(2);
     }
 
+    [IntegrationFact]
+    public async Task Regeneration_on_other_resources_after_apply_succeeds_for_the_same_matchesAsync()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+        var firstResource = Guid.CreateVersion7();
+        var secondResource = Guid.CreateVersion7();
+
+        var proposal = await GenerateAsync(client, stageId, [firstResource], null);
+        proposal.Outcome.Should().Be(SchedulingOutcome.Success);
+        await ApplyAsync(client, stageId, proposal);
+
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [secondResource],
+                MatchDurationMinutes: 90));
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var regenerated = await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
+        regenerated.Outcome.Should().Be(SchedulingOutcome.Success);
+        regenerated.Assignments.Should().HaveCount(6);
+    }
+
+    [IntegrationFact]
+    public async Task Regeneration_for_some_matches_is_blocked_by_placements_of_the_others_with_400Async()
+    {
+        await using var factory = new PlayUpWebApplicationFactory(fixture.ConnectionString);
+        using var client = factory.CreateClient();
+        var stageId = await SeedChampionshipWithSixMatchesAsync(factory, client);
+        var firstResource = Guid.CreateVersion7();
+
+        var proposal = await GenerateAsync(client, stageId, [firstResource], null);
+        proposal.Outcome.Should().Be(SchedulingOutcome.Success);
+        await ApplyAsync(client, stageId, proposal);
+
+        var someTargets = proposal.Assignments.Take(2).Select(a => a.MatchId).ToArray();
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: [Guid.CreateVersion7()],
+                MatchDurationMinutes: 90,
+                TargetMatchIds: someTargets));
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(HostJson.Options);
+        problem.Should().NotBeNull();
+        GetProblemCode(problem).Should().Be(ApplicationErrorCodes.ScheduleBlockedByExistingPlacement);
+        GetProblemReasons(problem).Should().HaveCount(4);
+    }
+
+    private static async Task<ScheduleProposalDto> GenerateAsync(
+        HttpClient client,
+        Guid stageId,
+        IReadOnlyList<Guid> resourceIds,
+        IReadOnlyList<Guid>? targetMatchIds)
+    {
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/generate",
+            new GenerateScheduleRequest(
+                HorizonStart,
+                HorizonStart.AddDays(7),
+                GranularityMinutes: 5,
+                TimeZoneId: "Europe/Paris",
+                ResourceIds: resourceIds,
+                MatchDurationMinutes: 90,
+                TargetMatchIds: targetMatchIds));
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        return await ReadScheduleProposalAsync(response, "\"outcome\":\"Success\"");
+    }
+
+    private static async Task ApplyAsync(HttpClient client, Guid stageId, ScheduleProposalDto proposal)
+    {
+        using var response = await client.PostAsJsonAsync(
+            $"/stages/{stageId}/schedule/apply",
+            new ApplyScheduleRequest(
+                proposal.Assignments,
+                proposal.Assignments.Select(a => a.MatchId).ToArray()));
+        response.IsSuccessStatusCode.Should().BeTrue();
+    }
+
     private static async Task<Guid> SeedChampionshipWithSixMatchesAsync(PlayUpWebApplicationFactory factory, HttpClient client)
     {
         using var createResponse = await client.PostAsJsonAsync(

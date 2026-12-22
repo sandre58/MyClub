@@ -1280,6 +1280,8 @@ Proposes placements without saving them. **Clients should treat `outcome` as the
 
 Repeated ids are rejected before any load as **400** `Application.ScheduleRequestDuplicateId` (a `ProblemDetails` error, not a 200 `InvalidRequest`). This covers a repeated id in `resourceIds`, and a repeated id in a non-empty `targetMatchIds`. `extensions.reasons` lists one entry per repeated id. The check runs before the stage lookup, so a request with duplicates and an unknown stage returns **400**, not **404**.
 
+Current stage placements are taken into account as follows: placements of the target matches are ignored (apply replaces them); placements that do not overlap the horizon are ignored; a placement that overlaps the horizon is kept as a fixed occupation only when it lies fully inside the horizon and on a requested resource. Any other overlapping placement blocks the request with **400** `Application.ScheduleBlockedByExistingPlacement`, with one `reasons` entry per blocking placement, so that a proposal never double-books a resource already used by the stage. The `Scheduling.FixedOutsideHorizon` and `Scheduling.ExistingAssignmentResourceUnknown` codes are therefore not produced by this endpoint.
+
 The `Scheduling.DuplicateTargetMatch` and `Scheduling.DuplicateResourceContext` codes below are no longer produced by this endpoint for those inputs. They remain as domain codes for callers of the domain generator.
 
 | Code | Meaning | Subjects |
