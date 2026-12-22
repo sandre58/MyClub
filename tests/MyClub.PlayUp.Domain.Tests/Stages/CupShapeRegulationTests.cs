@@ -165,7 +165,7 @@ public sealed class CupShapeRegulationTests
         var entry = EntryId.New();
         stage.ReplaceAffectationAuthoring([entry], _clock);
 
-        var act = () => stage.AssignEntryToSlot("T2-S1", entry, [stage]);
+        var act = () => stage.AssignEntryToSlot("T2-S1", entry, CompetitionStructureFixture.For(stage, [stage]));
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);

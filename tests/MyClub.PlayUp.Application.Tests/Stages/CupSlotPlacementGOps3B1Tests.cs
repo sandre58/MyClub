@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -51,6 +52,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             protectedSlot,
             other,
             placement.EntryId,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
             [stage],
             _clock);
 
@@ -64,7 +66,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var placement = draw.Resolution.SlotResults.First(r => r.SlotKey == protectedSlot);
 
-        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId, [stage], _clock)
+        AssignEntryToSlot.Execute(stage, protectedSlot, placement.EntryId, placement.EntryId, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock)
             .Should().BeFalse();
 
         stage.FindSlot(protectedSlot)!.EntryId.Should().Be(placement.EntryId);
@@ -81,6 +83,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             protectedSlot,
             entryIds[0],
             stage.FindSlot(protectedSlot)!.EntryId,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
             [stage],
             _clock);
 
@@ -110,7 +113,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         var appliedEntries = draw.Resolution.SlotResults.Select(r => r.EntryId).ToHashSet();
         var freeEntry = entryIds.First(id => !appliedEntries.Contains(id));
-        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, null, [stage], _clock);
+        AssignEntryToSlot.Execute(stage, outsideSlot, freeEntry, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock);
 
         stage.FindSlot(outsideSlot)!.EntryId.Should().Be(freeEntry);
     }
@@ -145,6 +148,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
             paddedKey,
             placement.EntryId,
             placement.EntryId,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
             [stage],
             _clock);
 
@@ -178,7 +182,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, [stage], _clock, [match]);
+        var act = () => AssignEntryToSlot.Execute(stage, "S1", entryC.Id, entryA.Id, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);

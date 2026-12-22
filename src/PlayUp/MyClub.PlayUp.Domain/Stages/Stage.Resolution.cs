@@ -44,14 +44,13 @@ public sealed partial class Stage
     /// local qualification, fixture slots, or a bracket pair.
     /// </summary>
     /// <param name="slotKey">The slot key to remove.</param>
-    /// <param name="competitionStages">Sibling stages whose outbound progression may reference this slot.</param>
-    public void RemoveSlot(SlotKey slotKey, IReadOnlyList<Stage> competitionStages)
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
+    public void RemoveSlot(SlotKey slotKey, InboundFeeds inboundFeeds)
     {
-        ArgumentNullException.ThrowIfNull(competitionStages);
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
         EnsureStructureMutable();
 
         var key = SlotKey.Create(slotKey).Value;
-        EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
 
@@ -65,7 +64,7 @@ public sealed partial class Stage
         if (IsSlotFedByLocalProgression(key)
             || IsSlotReferencedByFixture(key)
             || IsSlotReferencedByBracketPair(key)
-            || IsSlotReferencedByInboundProgression(key, competitionStages))
+            || inboundFeeds.IsFedByProgression(key))
         {
             throw new DomainException(
                 $"Slot '{key}' is still referenced.",
@@ -73,7 +72,6 @@ public sealed partial class Stage
         }
 
         _slots.Remove(slot);
-        _inboundProgressionSourceStageIds.Remove(key);
         InvalidateLookupCaches();
     }
 
@@ -101,7 +99,6 @@ public sealed partial class Stage
         ArgumentNullException.ThrowIfNull(competitionStages);
 
         var key = SlotKey.Create(slotKey).Value;
-        EnsureInboundProgressionContextComplete(key, competitionStages);
         var slot = FindSlot(key)
                    ?? throw StageErrors.SlotNotFound(key);
 
@@ -123,7 +120,6 @@ public sealed partial class Stage
         }
 
         _slots.Remove(slot);
-        _inboundProgressionSourceStageIds.Remove(key);
         InvalidateLookupCaches();
     }
 
@@ -480,21 +476,21 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="slotKey">Target slot key.</param>
     /// <param name="entryId">Entry identity.</param>
-    /// <param name="competitionStages">Sibling stages for inbound progression feed checks.</param>
+    /// <param name="inboundFeeds">Verified inbound feeds targeting this stage.</param>
     /// <param name="materializedParticipants">
     /// Participant snapshots of matches attached on this stage (empty when none). Required for Cup opponent coherence.
     /// </param>
     public void AssignEntryToSlot(
         SlotKey slotKey,
         EntryId entryId,
-        IReadOnlyList<Stage> competitionStages,
+        InboundFeeds inboundFeeds,
         IReadOnlyList<MatchParticipantSnapshot>? materializedParticipants = null)
     {
-        ArgumentNullException.ThrowIfNull(competitionStages);
+        EnsureInboundFeedsBoundToThisStage(inboundFeeds);
         EnsureOperationalExitRulesMutable();
 
         var key = SlotKey.Create(slotKey).Value;
-        EnsureCanAssignEntryToSlot(key, entryId, competitionStages);
+        EnsureCanAssignEntryToSlot(key, entryId, inboundFeeds);
 
         var slot = FindSlot(key)!;
         var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);
@@ -523,9 +519,8 @@ public sealed partial class Stage
     private void EnsureCanAssignEntryToSlot(
         string key,
         EntryId entryId,
-        IReadOnlyList<Stage> competitionStages)
+        InboundFeeds inboundFeeds)
     {
-        EnsureInboundProgressionContextComplete(key, competitionStages);
         _ = FindSlot(key)
             ?? throw StageErrors.SlotNotFound(key);
         EnsurePlaceableSlotTarget(key);
@@ -537,14 +532,14 @@ public sealed partial class Stage
                 StageErrorCodes.EntryNotInPopulation);
         }
 
-        if (IsSlotFedByLocalProgression(key) || IsSlotReferencedByInboundProgression(key, competitionStages))
+        if (IsSlotFedByLocalProgression(key) || inboundFeeds.IsFedByProgression(key))
         {
             throw new DomainException(
                 $"Slot '{key}' already has a declarative progression feed.",
                 StageErrorCodes.SlotFeedConflict);
         }
 
-        if (IsSwiss && IsSlotFedByInboundQualification(key, competitionStages))
+        if (inboundFeeds.IsFedByQualification(key))
         {
             throw new DomainException(
                 $"Slot '{key}' already has a declarative qualification feed.",

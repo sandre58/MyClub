@@ -17,6 +17,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -398,7 +399,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var libre = AddEntry.Execute(competition, "Libre", _clock).Id;
         terminal.AddResolvedPopulationEntry(libre, _clock);
 
-        terminal.AssignEntryToSlot("Champ", libre, [terminal]);
+        terminal.AssignEntryToSlot("Champ", libre, CompetitionInboundFeeds.For(terminal, [terminal]));
 
         terminal.FindSlot("Champ")!.EntryId.Should().Be(libre);
     }
@@ -574,7 +575,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var provenance = Provenance(league, path);
         terminal.AddSlot("Fixe");
         terminal.AddResolvedPopulationEntry(entries[0], _clock, provenance);
-        terminal.AssignEntryToSlot("Fixe", entries[0], [terminal]);
+        terminal.AssignEntryToSlot("Fixe", entries[0], CompetitionInboundFeeds.For(terminal, [terminal]));
         Complete(league);
         return (ReleaseDefinitiveResolutions.Plan(
             competition, league.Id, null, [league, terminal], [match], _clock), terminal);

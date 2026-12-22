@@ -15,16 +15,16 @@ const place = {
 const completed = [{ stageId: 'source', status: 'Completed' }];
 
 describe('manual placement format', () => {
-  it('keeps a completed Cup source editable when the format is omitted', () => {
+  it('opens a completed qualification feed on Cup and when the format is omitted', () => {
     expect(resolveManualPlaceMode(place, completed)).toBe('editable');
     expect(resolveManualPlaceMode(place, completed, 'Cup')).toBe('editable');
   });
 
-  it('requires the format object to seal a Swiss qualification feed', () => {
+  it('opens a Swiss qualification feed when the source is completed', () => {
     expect(
       resolveManualPlaceModeForFormat(place, completed, {
         formatKind: 'Swiss',
       }),
-    ).toBe('qualProg');
+    ).toBe('editable');
   });
 });

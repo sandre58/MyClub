@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -59,8 +60,8 @@ public sealed class ReplaceStageAffectationAuthoringGOpsTests
         var a = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         var b = competition.AddEntry(TeamId.New(), "B", _clock).Id;
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, [stage]);
-        stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
         PrepareStage.Execute(stage, [stage], _clock);
 
         var materialize = MaterializeCupFromOccupiedSlots.Execute(

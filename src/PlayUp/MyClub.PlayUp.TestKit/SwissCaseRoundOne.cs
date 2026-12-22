@@ -40,9 +40,10 @@ public static class SwissCaseRoundOne
             .OrderBy(slot => int.Parse(slot.SlotKey[1..], CultureInfo.InvariantCulture))
             .ToArray();
         var count = Math.Min(entries.Length, slots.Length);
+        var inboundFeeds = CompetitionInboundFeeds.For(stage, competitionStages);
         for (var index = 0; index < count; index++)
         {
-            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], competitionStages);
+            stage.AssignEntryToSlot(slots[index].SlotKey, entries[index], inboundFeeds);
         }
     }
 

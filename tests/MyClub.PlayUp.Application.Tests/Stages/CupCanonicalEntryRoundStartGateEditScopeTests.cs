@@ -14,6 +14,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -176,10 +177,10 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         var first = EntryId.New();
         var second = EntryId.New();
         destination.ReplaceAffectationAuthoring([first, second], _clock);
-        destination.AssignEntryToSlot("SF1-A", first, [destination]);
+        destination.AssignEntryToSlot("SF1-A", first, CompetitionInboundFeeds.For(destination, [destination]));
         if (bothSlotsFilled)
         {
-            destination.AssignEntryToSlot("SF1-B", second, [destination]);
+            destination.AssignEntryToSlot("SF1-B", second, CompetitionInboundFeeds.For(destination, [destination]));
         }
 
         return destination;

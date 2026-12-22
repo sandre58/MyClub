@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 using DomainMatch = MyClub.PlayUp.Domain.Matches.Match;
 
@@ -151,8 +152,8 @@ public sealed class UseCaseExecutorNonFinalLegEtTabTests
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
         stage.AddResolvedPopulationEntry(home, _clock);
         stage.AddResolvedPopulationEntry(away, _clock);
-        stage.AssignEntryToSlot("A", home, [stage]);
-        stage.AssignEntryToSlot("B", away, [stage]);
+        stage.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(stage, [stage]));
         var first = DomainMatch.Create(competition.Id, stage.Id, home, away, _clock);
         var second = DomainMatch.Create(competition.Id, stage.Id, away, home, _clock);
         stage.AttachMatch(fixture.Id, first.Id, 1, _clock);

@@ -111,7 +111,7 @@ public sealed class CrossPhaseGuardPersistenceTests : IAsyncLifetime
         reloaded.Should().HaveCount(2);
 
         var act = () => reloaded.First(stage => stage.Id == downstreamId)
-            .RemoveSlot("SF1-A", reloaded);
+            .RemoveSlot("SF1-A", CompetitionStructureFixture.For(reloaded.First(stage => stage.Id == downstreamId), reloaded));
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.SlotReferenced);

@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -229,7 +230,7 @@ public sealed class NeedsAttentionAssemblerTests
         var (competition, league, terminal, entries, matches) = LeagueFeed(2);
         ApplyOverall(league, terminal, entries, matches, 1, "Champ");
         terminal.AddResolvedPopulationEntry(entries[1], _clock);
-        terminal.AssignEntryToSlot("Champ", entries[1], [terminal]);
+        terminal.AssignEntryToSlot("Champ", entries[1], CompetitionInboundFeeds.For(terminal, [terminal]));
 
         var attention = NeedsAttentionAssembler.Assemble(
             competition,

@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -48,7 +49,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(4);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0], [stage]);
+        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);
@@ -100,7 +101,7 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(4);
         var manualKey = stage.Slots[0].SlotKey;
         var previousKey = stage.Slots[1].SlotKey;
-        stage.AssignEntryToSlot(manualKey, entries[0], [stage]);
+        stage.AssignEntryToSlot(manualKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
         stage.ApplyResolvedEntry(previousKey, entries[1], _clock);
 
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
@@ -143,7 +144,7 @@ public sealed class PartialSlotDrawTests
     {
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
-        stage.AssignEntryToSlot(occupiedKey, entries[0], [stage]);
+        stage.AssignEntryToSlot(occupiedKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
         var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, [stage], DrawResolutionKind.Slot);
         ConfigureDrawInputs.Execute(stage, draw.Id, inputs, [stage], DrawInputsIntent.Partial);

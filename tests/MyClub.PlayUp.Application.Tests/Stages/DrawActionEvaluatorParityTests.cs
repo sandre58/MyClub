@@ -12,6 +12,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -38,7 +39,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
-        stage.AssignEntryToSlot("S1", kept, [stage]);
+        stage.AssignEntryToSlot("S1", kept, CompetitionInboundFeeds.For(stage, [stage]));
         var release = Evaluate(stage, draw).Release;
         release.State.Should().Be(StageDrawActionState.Available);
         release.ReleasableCount.Should().Be(1);

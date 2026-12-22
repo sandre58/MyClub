@@ -16,6 +16,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -81,7 +82,7 @@ public sealed class StageDrawDisplayGoldenTests
     private object BuildPartialCupProjection()
     {
         var (competition, stage, entries) = Cup(2);
-        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], [stage]);
+        stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]));
         var draw = ResolvePartial(stage);
         var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
         var active = overview.Draws.Single(item => item.Id == draw.Id.Value);

@@ -99,7 +99,7 @@ public sealed class SwissRoundOneSlotFeedTests
         var (source, group, swiss) = GroupsIntoSwiss(4);
         var entry = EntryId.New();
         swiss.ReplaceAffectationAuthoring([entry], _clock);
-        swiss.AssignEntryToSlot("S1", entry, [swiss]);
+        swiss.AssignEntryToSlot("S1", entry, CompetitionInboundFeeds.For(swiss, [swiss]));
 
         var act = () => ReplaceStageQualificationRules.Execute(
             source,
@@ -300,7 +300,7 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.CompositionEntries.Select(entry => entry.EntryId).Should().Equal(second);
 
         ApplyQualification.Execute(source, null, standings, [source, swiss], _clock);
-        swiss.AssignEntryToSlot("S1", first, [source, swiss]);
+        swiss.AssignEntryToSlot("S1", first, CompetitionInboundFeeds.For(swiss, [source, swiss]));
         var blocked = () => ApplyQualification.Execute(source, null, flipped, [source, swiss], _clock);
         blocked.Should().Throw<ApplicationFailureException>().Which.Code.Should()
             .Be(ApplicationErrorCodes.SwissFormPathOccupiesSlot);
@@ -345,7 +345,7 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.AssignEntryToSlot($"S{i + 1}", entries[i], [stage]);
+            stage.AssignEntryToSlot($"S{i + 1}", entries[i], CompetitionInboundFeeds.For(stage, [stage]));
         }
 
         var match = () => SwissRoundOneRoster.EnsureCompositionMatchesSlotOccupants(stage);
@@ -380,8 +380,8 @@ public sealed class SwissRoundOneSlotFeedTests
             ]),
             _clock);
         var stages = new[] { source, stage };
-        stage.AssignEntryToSlot("S1", entries[0], stages);
-        stage.AssignEntryToSlot("S2", entries[1], stages);
+        stage.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(stage, stages));
+        stage.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(stage, stages));
         PrepareStage.Execute(stage, stages, _clock);
 
         var partial = MaterializeCupFromOccupiedSlots.Execute(
@@ -394,8 +394,8 @@ public sealed class SwissRoundOneSlotFeedTests
             planEntireRound: true);
         partial.CreatedMatches.Should().HaveCount(1);
 
-        stage.AssignEntryToSlot("S3", entries[2], stages);
-        stage.AssignEntryToSlot("S4", entries[3], stages);
+        stage.AssignEntryToSlot("S3", entries[2], CompetitionInboundFeeds.For(stage, stages));
+        stage.AssignEntryToSlot("S4", entries[3], CompetitionInboundFeeds.For(stage, stages));
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
@@ -418,7 +418,7 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.AssignEntryToSlot($"S{i + 1}", entries[i], [stage]);
+            stage.AssignEntryToSlot($"S{i + 1}", entries[i], CompetitionInboundFeeds.For(stage, [stage]));
         }
 
         stage.Prepare(_clock);
@@ -462,7 +462,7 @@ public sealed class SwissRoundOneSlotFeedTests
 
         for (var i = 0; i < 4; i++)
         {
-            stage.AssignEntryToSlot($"S{i + 1}", entries[i], [stage]);
+            stage.AssignEntryToSlot($"S{i + 1}", entries[i], CompetitionInboundFeeds.For(stage, [stage]));
         }
 
         stage.Prepare(_clock);
@@ -494,7 +494,7 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.ReplaceAffectationAuthoring([.. entries.Take(3)], _clock);
         for (var i = 0; i < 3; i++)
         {
-            stage.AssignEntryToSlot($"S{i + 1}", entries[i], [stage]);
+            stage.AssignEntryToSlot($"S{i + 1}", entries[i], CompetitionInboundFeeds.For(stage, [stage]));
         }
 
         stage.AddResolvedPopulationEntry(entries[3], _clock);
@@ -559,7 +559,7 @@ public sealed class SwissRoundOneSlotFeedTests
         swiss.CompositionEntries.Select(entry => entry.EntryId).Should().Equal(entries[1]);
 
         QualifiedSwiss(out competition, out league, out swiss, out entries, out matches);
-        swiss.AssignEntryToSlot("S1", entries[0], [league, swiss]);
+        swiss.AssignEntryToSlot("S1", entries[0], CompetitionInboundFeeds.For(swiss, [league, swiss]));
         Promote(matches, entries);
         CascadeReplace.Execute(
             competition,
@@ -580,7 +580,7 @@ public sealed class SwissRoundOneSlotFeedTests
         QualifiedSwiss(out var competition, out var league, out var swiss, out var entries, out var matches);
         swiss.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Tirage(DrawId.New(), "S1", entries[0]));
         swiss.AddResolvedPopulationEntry(entries[1], _clock);
-        swiss.AssignEntryToSlot("S2", entries[1], [league, swiss]);
+        swiss.AssignEntryToSlot("S2", entries[1], CompetitionInboundFeeds.For(swiss, [league, swiss]));
         Promote(matches, entries);
 
         var act = () => CascadeReplace.Execute(
@@ -602,7 +602,7 @@ public sealed class SwissRoundOneSlotFeedTests
         QualifiedSwiss(out var competition, out var league, out var swiss, out var entries, out var matches);
         swiss.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Tirage(DrawId.New(), "S1", entries[0]));
         swiss.AddResolvedPopulationEntry(entries[2], _clock);
-        swiss.AssignEntryToSlot("S2", entries[2], [league, swiss]);
+        swiss.AssignEntryToSlot("S2", entries[2], CompetitionInboundFeeds.For(swiss, [league, swiss]));
         PrepareStage.Execute(swiss, [league, swiss], _clock);
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -672,7 +672,7 @@ public sealed class SwissRoundOneSlotFeedTests
         directOnly.ReplaceAffectationAuthoring(directEntries, _clock);
         for (var index = 0; index < directEntries.Length; index++)
         {
-            directOnly.AssignEntryToSlot($"S{index + 1}", directEntries[index], [directOnly]);
+            directOnly.AssignEntryToSlot($"S{index + 1}", directEntries[index], CompetitionInboundFeeds.For(directOnly, [directOnly]));
         }
 
         directOnly.Prepare(_clock);

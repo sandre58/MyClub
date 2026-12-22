@@ -18,6 +18,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -616,8 +617,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
         stage.AddResolvedPopulationEntry(home.Id, _clock);
         stage.AddResolvedPopulationEntry(away.Id, _clock);
-        stage.AssignEntryToSlot("A", home.Id, [stage]);
-        stage.AssignEntryToSlot("B", away.Id, [stage]);
+        stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]));
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         var second = Match.Create(competition.Id, stage.Id, away.Id, home.Id, _clock);
         stage.AttachMatch(addFixture.Id, first.Id, legIndex: 1, _clock);
@@ -662,8 +663,8 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var addFixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "A", "B", "P1");
         stage.AddResolvedPopulationEntry(home.Id, _clock);
         stage.AddResolvedPopulationEntry(away.Id, _clock);
-        stage.AssignEntryToSlot("A", home.Id, [stage]);
-        stage.AssignEntryToSlot("B", away.Id, [stage]);
+        stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]));
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         var second = Match.Create(competition.Id, stage.Id, away.Id, home.Id, _clock);
         stage.AttachMatch(addFixture.Id, first.Id, legIndex: 1, _clock);

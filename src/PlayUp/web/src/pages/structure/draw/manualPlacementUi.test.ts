@@ -44,18 +44,19 @@ describe('resolveManualPlaceMode', () => {
     ).toBe('editable');
   });
 
-  it('blocks Qual/Prog feeds', () => {
+  it('blocks progression feeds and active qualification feeds', () => {
     expect(
       resolveManualPlaceMode(
         cupCase('S1', {
-          feedOrigin: { kind: 'Qualification', sourceStageId: 'g' },
+          feedOrigin: { kind: 'Progression', sourceStageId: 'g' },
         }),
+        [{ stageId: 'g', status: 'Completed' }],
       ),
     ).toBe('qualProg');
     expect(
       resolveManualPlaceMode(
         cupCase('S1', {
-          feedOrigin: { kind: 'Progression', sourceStageId: 'g' },
+          feedOrigin: { kind: 'Qualification', sourceStageId: 'g' },
         }),
       ),
     ).toBe('qualProg');
@@ -72,7 +73,7 @@ describe('resolveManualPlaceMode', () => {
     ).toBe('draw');
   });
 
-  it('opens a completed or deleted qualification source', () => {
+  it('opens a completed or deleted qualification source and keeps running sources sealed', () => {
     const place = cupCase('S4', {
       feedOrigin: { kind: 'Qualification', sourceStageId: 'league' },
     });

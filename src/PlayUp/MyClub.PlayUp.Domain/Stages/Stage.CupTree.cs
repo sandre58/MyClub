@@ -5,6 +5,7 @@
 // -----------------------------------------------------------------------
 
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 
 namespace MyClub.PlayUp.Domain.Stages;
@@ -332,7 +333,6 @@ public sealed partial class Stage
 
         foreach (var slotKey in slotKeys)
         {
-            EnsureInboundProgressionContextComplete(slotKey, competitionStages);
             if (IsSlotFedByLocalProgression(slotKey) || IsSlotReferencedByFixture(slotKey))
             {
                 throw new DomainException(
@@ -426,9 +426,10 @@ public sealed partial class Stage
             return;
         }
 
+        var inboundFeeds = CompetitionStructure.ComputeInboundFeeds(competitionStages, Id);
         foreach (var assignment in preservedAssignments)
         {
-            EnsureCanAssignEntryToSlot(assignment.SlotKey, assignment.EntryId, competitionStages);
+            EnsureCanAssignEntryToSlot(assignment.SlotKey, assignment.EntryId, inboundFeeds);
         }
 
         var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);

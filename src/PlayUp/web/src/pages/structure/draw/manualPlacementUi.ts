@@ -17,8 +17,8 @@ export type ManualPlacementStage = {
 };
 
 /**
- * A qualification or progression path may be overwritten only when its source
- * is definitive: completed, or absent from the loaded phase list (deleted).
+ * A qualification path may be overwritten only when its source is definitive:
+ * completed, or absent from the loaded phase list (deleted).
  * Omitting the list keeps the path reserved, including for a partial read.
  */
 export function sourceAllowsManualOverwrite(
@@ -38,7 +38,7 @@ export function sourceAllowsManualOverwrite(
 export function resolveManualPlaceMode(
   place: SchematicCase,
   stages?: readonly ManualPlacementStage[],
-  formatKind?: string | null,
+  _formatKind?: string | null,
 ): ManualPlaceMode {
   if (place.formPosition.kind !== 'CupSlot' || !place.formPosition.slotKey) {
     return 'unavailable';
@@ -48,10 +48,10 @@ export function resolveManualPlaceMode(
   }
 
   const feed = place.feedOrigin?.kind as SchematicFeedKind | undefined;
-  if (feed === 'Qualification' || feed === 'Progression') {
-    if (formatKind === 'Swiss') {
-      return 'qualProg';
-    }
+  if (feed === 'Progression') {
+    return 'qualProg';
+  }
+  if (feed === 'Qualification') {
     return sourceAllowsManualOverwrite(place.feedOrigin?.sourceStageId, stages)
       ? 'editable'
       : 'qualProg';

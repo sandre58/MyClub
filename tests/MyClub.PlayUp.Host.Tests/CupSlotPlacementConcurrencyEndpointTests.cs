@@ -20,6 +20,7 @@ using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.Infrastructure.Persistence;
+using MyClub.PlayUp.TestKit;
 using Npgsql;
 using Xunit;
 
@@ -475,7 +476,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
         {
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, entryId, [stage]);
+                stage.AssignEntryToSlot(slot.SlotKey, entryId, CompetitionInboundFeeds.For(stage, [stage]));
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {
@@ -501,7 +502,7 @@ public sealed class CupSlotPlacementConcurrencyEndpointTests(HostPostgresFixture
 
             try
             {
-                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), [stage]);
+                stage.AssignEntryToSlot(slot.SlotKey, new EntryId(entries[keys.Count]), CompetitionInboundFeeds.For(stage, [stage]));
             }
             catch (DomainException exception) when (exception.Code == StageErrorCodes.SlotFeedConflict)
             {

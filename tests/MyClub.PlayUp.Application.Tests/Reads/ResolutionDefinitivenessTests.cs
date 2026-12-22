@@ -15,6 +15,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -591,8 +592,8 @@ public sealed class ResolutionDefinitivenessTests
         competition.AddStage(source.Id, Clock);
         source.AddResolvedPopulationEntry(home, Clock);
         source.AddResolvedPopulationEntry(away, Clock);
-        source.AssignEntryToSlot("A", home, [source]);
-        source.AssignEntryToSlot("B", away, [source]);
+        source.AssignEntryToSlot("A", home, CompetitionInboundFeeds.For(source, [source]));
+        source.AssignEntryToSlot("B", away, CompetitionInboundFeeds.For(source, [source]));
         var fixture = source.AddFixture(source.Rounds[0].Id, Clock, "A", "B", "P1");
         var match = Match.Create(competition.Id, source.Id, home, away, Clock);
         if (attach)

@@ -851,9 +851,9 @@ public sealed class CupTreeLot2ApplicationTests
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         stage.ReplaceAffectationAuthoring([entry], _clock);
-        stage.AssignEntryToSlot("S1", entry, [stage]);
+        stage.AssignEntryToSlot("S1", entry, CompetitionInboundFeeds.For(stage, [stage]));
 
-        var act = () => stage.AssignEntryToSlot("S2", entry, [stage]);
+        var act = () => stage.AssignEntryToSlot("S2", entry, CompetitionInboundFeeds.For(stage, [stage]));
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
     }
 

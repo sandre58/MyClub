@@ -86,8 +86,8 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
         var (stage, deferredMatch, slotA, slotB, entryA, entryB) = SeedDeferredSemiFinalPair();
         var matches = new List<Match> { deferredMatch };
 
-        AssignEntryToSlot.Execute(stage, slotA, entryA, null, [stage], _clock, matches);
-        AssignEntryToSlot.Execute(stage, slotB, entryB, null, [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, slotA, entryA, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
+        AssignEntryToSlot.Execute(stage, slotB, entryB, null, CompetitionInboundFeeds.CompetitionOwning(_clock, stage), [stage], _clock, matches);
 
         stage.FindSlot(slotA)!.EntryId.Should().Be(entryA);
         stage.FindSlot(slotB)!.EntryId.Should().Be(entryB);
@@ -156,6 +156,7 @@ public sealed class CupEmptyEntrySlotsApplicationFactsTests
             occupiedSlot,
             entries[2],
             currentEntry,
+            CompetitionInboundFeeds.CompetitionOwning(_clock, stage),
             [stage],
             _clock);
         actAssign.Should().Throw<ApplicationFailureException>()

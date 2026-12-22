@@ -19,6 +19,7 @@ using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -588,8 +589,8 @@ public sealed class CupTwoLegTabRetourPr1EndpointTests(HostPostgresFixture fixtu
         var fixture = stage.AddFixture(stage.Rounds[0].Id, Clock, "A", "B", "P1");
         stage.AddResolvedPopulationEntry(home.Id, Clock);
         stage.AddResolvedPopulationEntry(away.Id, Clock);
-        stage.AssignEntryToSlot("A", home.Id, [stage]);
-        stage.AssignEntryToSlot("B", away.Id, [stage]);
+        stage.AssignEntryToSlot("A", home.Id, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("B", away.Id, CompetitionInboundFeeds.For(stage, [stage]));
         var first = Match.Create(competition.Id, stage.Id, home.Id, away.Id, Clock);
         var second = Match.Create(competition.Id, stage.Id, away.Id, home.Id, Clock);
         stage.AttachMatch(fixture.Id, first.Id, legIndex: 1, Clock);

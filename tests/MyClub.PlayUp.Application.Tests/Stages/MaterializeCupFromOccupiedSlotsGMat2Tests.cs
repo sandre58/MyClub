@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -145,8 +146,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("KO-A", a, [stage]);
-        stage.AssignEntryToSlot("KO-B", b, [stage]);
+        stage.AssignEntryToSlot("KO-A", a, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(stage, [stage]));
         stage.ReplaceProgressionRules(
             new ProgressionRules(
             [
@@ -200,8 +201,8 @@ public sealed class MaterializeCupFromOccupiedSlotsGMat2Tests
         var a = EntryId.New();
         var b = EntryId.New();
         stage.ReplaceAffectationAuthoring([a, b], _clock);
-        stage.AssignEntryToSlot("F-A", a, [stage]);
-        stage.AssignEntryToSlot("F-B", b, [stage]);
+        stage.AssignEntryToSlot("F-A", a, CompetitionInboundFeeds.For(stage, [stage]));
+        stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]));
         return (competition, stage);
     }
 

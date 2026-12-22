@@ -13,6 +13,7 @@ using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Matches;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -184,8 +185,8 @@ public sealed class PipelineCompositionTests
         var pool = qf.CompositionEntries.Select(e => e.EntryId).ToArray();
         pool.Should().HaveCount(2);
         qf.FindSlot("QF1-A")!.EntryId.Should().BeNull();
-        qf.AssignEntryToSlot("QF1-A", pool[0], [qf]);
-        qf.AssignEntryToSlot("QF1-B", pool[1], [qf]);
+        qf.AssignEntryToSlot("QF1-A", pool[0], CompetitionInboundFeeds.For(qf, [qf]));
+        qf.AssignEntryToSlot("QF1-B", pool[1], CompetitionInboundFeeds.For(qf, [qf]));
 
         var home = pool[0];
         var away = pool[1];

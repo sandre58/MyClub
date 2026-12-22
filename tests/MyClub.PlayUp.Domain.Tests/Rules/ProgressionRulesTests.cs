@@ -129,7 +129,7 @@ public sealed class ProgressionRulesTests
         stage.AddSlot("SF1-A");
         stage.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         stage.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        stage.AssignEntryToSlot("SF1-A", Admit(stage, EntryId.New()), [stage]);
+        stage.AssignEntryToSlot("SF1-A", Admit(stage, EntryId.New()), CompetitionStructureFixture.For(stage, [stage]));
         var rules = new ProgressionRules(
         [
             new ProgressionPath("P1",
@@ -154,7 +154,7 @@ public sealed class ProgressionRulesTests
         downstream.AddSlot("SF1-A");
         source.ReplaceBracketPairs([new BracketPair("P1", "KO-A", "KO-B")]);
         source.AddFixture(round.Id, _clock, "KO-A", "KO-B", "P1");
-        downstream.AssignEntryToSlot("SF1-A", Admit(downstream, EntryId.New()), [downstream]);
+        downstream.AssignEntryToSlot("SF1-A", Admit(downstream, EntryId.New()), CompetitionStructureFixture.For(downstream, [downstream]));
 
         var rules = new ProgressionRules(
         [

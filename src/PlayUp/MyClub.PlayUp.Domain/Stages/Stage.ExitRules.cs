@@ -116,7 +116,6 @@ public sealed partial class Stage
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
         EnsureProgressionRulesReplacementAllowed(progressionRules, competitionStages);
-        SyncCrossPhaseProgressionRegistrations(progressionRules, competitionStages);
 
         Regulation = Regulation.WithProgressionRules(progressionRules);
         Raise(new StageRegulationReplaced(Id, clock));

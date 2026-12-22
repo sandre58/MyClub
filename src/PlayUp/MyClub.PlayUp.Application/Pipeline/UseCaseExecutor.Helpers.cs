@@ -471,7 +471,6 @@ public sealed partial class UseCaseExecutor
                 ApplicationErrorCodes.StageNotFound);
         }
 
-        Stage.SyncInboundProgressionRegistries(loaded);
         return [.. loaded];
     }
 

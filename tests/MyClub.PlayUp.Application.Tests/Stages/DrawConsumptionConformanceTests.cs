@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
+using MyClub.PlayUp.TestKit;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Stages;
@@ -102,7 +103,7 @@ public sealed class DrawConsumptionConformanceTests
             _clock);
         PublishDraw.Execute(stage, draw.Id, _clock);
 
-        stage.RemoveSlot("SF1-A", [stage]);
+        stage.RemoveSlot("SF1-A", CompetitionInboundFeeds.For(stage, [stage]));
 
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
     }

@@ -13,23 +13,8 @@ function swissCase(
 }
 
 describe('Swiss manual placement sealing', () => {
-  it('never opens a fed Swiss case, even when the source is completed or missing', () => {
-    const qualification = swissCase('S1', 'Qualification');
+  it('seals progression even when the source is completed', () => {
     const progression = swissCase('S2', 'Progression');
-    expect(
-      resolveManualPlaceMode(
-        qualification,
-        [{ stageId: 'source', status: 'Completed' }],
-        'Swiss',
-      ),
-    ).toBe('qualProg');
-    expect(
-      resolveManualPlaceMode(
-        qualification,
-        [{ stageId: 'other', status: 'Running' }],
-        'Swiss',
-      ),
-    ).toBe('qualProg');
     expect(
       resolveManualPlaceMode(
         progression,
@@ -39,7 +24,32 @@ describe('Swiss manual placement sealing', () => {
     ).toBe('qualProg');
   });
 
-  it('keeps the Cup exception for a completed or missing source', () => {
+  it('opens a qualification feed when the source is completed or missing', () => {
+    const qualification = swissCase('S1', 'Qualification');
+    expect(
+      resolveManualPlaceMode(
+        qualification,
+        [{ stageId: 'source', status: 'Completed' }],
+        'Swiss',
+      ),
+    ).toBe('editable');
+    expect(
+      resolveManualPlaceMode(
+        qualification,
+        [{ stageId: 'other', status: 'Running' }],
+        'Swiss',
+      ),
+    ).toBe('editable');
+    expect(
+      resolveManualPlaceMode(
+        qualification,
+        [{ stageId: 'source', status: 'Running' }],
+        'Swiss',
+      ),
+    ).toBe('qualProg');
+  });
+
+  it('matches Cup qualification sealing when the format is omitted', () => {
     const place = swissCase('S4', 'Qualification');
     expect(
       resolveManualPlaceMode(place, [
