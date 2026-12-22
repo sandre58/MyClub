@@ -23,22 +23,7 @@ public static class ResolutionPathIdentifier
     {
         ArgumentNullException.ThrowIfNull(path);
         var sb = new StringBuilder(160);
-        sb.Append("Q|");
-        sb.Append(sourceStageId.Value.ToString("N"));
-        sb.Append('|');
-        Append(sb, path.Source.Scope?.ToString());
-        sb.Append('|');
-        Append(sb, path.Source.GroupId?.Value.ToString("N"));
-        sb.Append('|');
-        Append(sb, path.Source.AcrossGroupsPosition);
-        sb.Append('|');
-        Append(sb, path.Selection.Mode.ToString());
-        sb.Append('|');
-        Append(sb, path.Selection.Value);
-        sb.Append('|');
-        Append(sb, path.Selection.EndValue);
-        sb.Append('|');
-        Append(sb, path.Condition?.MinimumPoints);
+        ResolutionPathPrefixBuilder.AppendQualificationPrefix(sb, sourceStageId, path);
         sb.Append('|');
         Append(sb, path.Destination.StageId.Value.ToString("N"));
         sb.Append('|');
@@ -53,12 +38,7 @@ public static class ResolutionPathIdentifier
     {
         ArgumentNullException.ThrowIfNull(path);
         var sb = new StringBuilder(128);
-        sb.Append("P|");
-        sb.Append(sourceStageId.Value.ToString("N"));
-        sb.Append('|');
-        sb.Append(path.SourcePairKey);
-        sb.Append('|');
-        sb.Append(path.Outcome);
+        ResolutionPathPrefixBuilder.AppendProgressionPrefix(sb, sourceStageId, path);
         sb.Append('|');
         Append(sb, path.Destination.StageId.Value.ToString("N"));
         sb.Append('|');

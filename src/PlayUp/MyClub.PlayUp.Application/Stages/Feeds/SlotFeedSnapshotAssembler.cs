@@ -69,13 +69,12 @@ public static class SlotFeedSnapshotAssembler
         }
 
         var slotKeys = target.Slots.Select(s => s.SlotKey).ToArray();
+        var feeds = new List<SlotFeed>();
 
-        var directs = target.DirectAssignments
-            .Select(a => new DirectFeedSource(a.SlotKey, a.EntryId))
-            .ToArray();
-
-        var qualifications = new List<QualificationFeedSource>();
-        var progressions = new List<ProgressionFeedSource>();
+        foreach (var assignment in target.DirectAssignments)
+        {
+            feeds.Add(new SlotFeed(SlotKey.Create(assignment.SlotKey), new DirectFeedSource(assignment.EntryId)));
+        }
 
         foreach (var stage in competitionStages)
         {
@@ -92,11 +91,10 @@ public static class SlotFeedSnapshotAssembler
                     }
 
                     EnsureSlotExists(target, path.Destination.SlotKey!, stage.Id, "Qualification");
-                    qualifications.Add(
-                        new QualificationFeedSource(
-                            stage.Id,
-                            path.Order,
-                            path.Destination.SlotKey!));
+                    feeds.Add(
+                        new SlotFeed(
+                            SlotKey.Create(path.Destination.SlotKey!),
+                            new QualificationFeedSource(stage.Id, path.Order)));
                 }
             }
 
@@ -121,31 +119,27 @@ public static class SlotFeedSnapshotAssembler
                 }
 
                 EnsureSlotExists(target, path.Destination.SlotKey!, stage.Id, "Progression");
-                progressions.Add(
-                    new ProgressionFeedSource(
-                        stage.Id,
-                        path.SourcePairKey,
-                        path.Outcome,
-                        path.Destination.SlotKey!));
+                feeds.Add(
+                    new SlotFeed(
+                        SlotKey.Create(path.Destination.SlotKey!),
+                        new ProgressionFeedSource(stage.Id, path.SourcePairKey, path.Outcome)));
             }
         }
 
-        return new SlotFeedSnapshot(
-            target.Id,
-            slotKeys,
-            directs,
-            qualifications,
-            progressions,
-            BuildDrawTargets(targetDraws, excludePublishedDrawId));
+        foreach (var drawFeed in BuildDrawFeeds(targetDraws, excludePublishedDrawId))
+        {
+            feeds.Add(drawFeed);
+        }
+
+        return new SlotFeedSnapshot(target.Id, slotKeys, feeds);
     }
 
     /// <summary>
     /// Draw → SlotResolution (Published) → DrawFeedSource → WhoFeeds.
     /// Draft / Cancelled / NoSolution draws do not contribute feeds (Prepare before Publish → Missing).
     /// </summary>
-    private static DrawFeedSource[] BuildDrawTargets(StageDraws draws, DrawId? excludePublishedDrawId)
+    private static IEnumerable<SlotFeed> BuildDrawFeeds(StageDraws draws, DrawId? excludePublishedDrawId)
     {
-        var targets = new List<DrawFeedSource>();
         foreach (var draw in draws.Draws)
         {
             if (excludePublishedDrawId is not null && draw.Id.Equals(excludePublishedDrawId))
@@ -160,11 +154,11 @@ public static class SlotFeedSnapshotAssembler
                 continue;
             }
 
-            targets.AddRange(
-                draw.Resolution.SlotResults.Select(placement => new DrawFeedSource(placement.SlotKey, draw.Id)));
+            foreach (var placement in draw.Resolution.SlotResults)
+            {
+                yield return new SlotFeed(SlotKey.Create(placement.SlotKey), new DrawFeedSource(draw.Id));
+            }
         }
-
-        return [.. targets];
     }
 
     private static void EnsureSlotExists(

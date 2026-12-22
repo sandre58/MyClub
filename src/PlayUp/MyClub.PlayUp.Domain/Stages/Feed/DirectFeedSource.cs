@@ -11,23 +11,16 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// <summary>
 /// Snapshot entry for a direct assignment feed (configuration — not <see cref="Slot.EntryId"/>).
 /// </summary>
-public sealed record DirectFeedSource
+public sealed record DirectFeedSource : FeedSource
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="DirectFeedSource"/> class.
     /// </summary>
-    /// <param name="slotKey">Target slot key.</param>
     /// <param name="configuredEntryId"><see cref="DirectAssignment.EntryId"/>.</param>
-    public DirectFeedSource(string slotKey, EntryId configuredEntryId)
-    {
-        SlotKey = global::MyClub.PlayUp.Domain.Stages.SlotKey.Create(slotKey).Value;
-        ConfiguredEntryId = configuredEntryId;
-    }
+    public DirectFeedSource(EntryId configuredEntryId) => ConfiguredEntryId = configuredEntryId;
 
-    /// <summary>
-    /// Gets the target slot key.
-    /// </summary>
-    public string SlotKey { get; }
+    /// <inheritdoc />
+    public override FeedKind Kind => FeedKind.Direct;
 
     /// <summary>
     /// Gets the configured entry from the direct assignment.

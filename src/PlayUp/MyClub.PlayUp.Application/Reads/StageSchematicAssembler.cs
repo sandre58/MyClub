@@ -919,23 +919,22 @@ public static class StageSchematicAssembler
             return null;
         }
 
-        var source = resolution.Source;
-        return source.Kind switch
+        return resolution.Source switch
         {
-            FeedKind.Direct => new SchematicFeedOriginDto(
+            DirectFeedSource direct => new SchematicFeedOriginDto(
                 FeedKind.Direct,
-                ConfiguredEntryId: source.Direct!.ConfiguredEntryId.Value,
+                ConfiguredEntryId: direct.ConfiguredEntryId.Value,
                 SlotKey: slotKey.Value),
-            FeedKind.Draw => new SchematicFeedOriginDto(
+            DrawFeedSource draw => new SchematicFeedOriginDto(
                 FeedKind.Draw,
-                DrawId: source.Draw!.DrawId.Value,
+                DrawId: draw.DrawId.Value,
                 SlotKey: slotKey.Value),
-            FeedKind.Progression => MapProgressionFeedRef(
-                source.Progression!,
+            ProgressionFeedSource progression => MapProgressionFeedSource(
+                progression,
                 slotKey,
                 competitionStages),
-            FeedKind.Qualification => MapQualificationOrigin(
-                source.Qualification!,
+            QualificationFeedSource qualification => MapQualificationFeedSource(
+                qualification,
                 slotKey,
                 competitionStages),
             _ => null
@@ -962,8 +961,8 @@ public static class StageSchematicAssembler
             DestinationGroupId: destinationGroupId);
     }
 
-    private static SchematicFeedOriginDto MapProgressionFeedRef(
-        ProgressionFeedRef progression,
+    private static SchematicFeedOriginDto MapProgressionFeedSource(
+        ProgressionFeedSource progression,
         SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {
@@ -992,8 +991,8 @@ public static class StageSchematicAssembler
         IReadOnlyList<Stage> competitionStages) =>
         competitionStages.FirstOrDefault(s => s.Id.Equals(stageId))?.Name.Value;
 
-    private static SchematicFeedOriginDto MapQualificationOrigin(
-        QualificationFeedRef qualification,
+    private static SchematicFeedOriginDto MapQualificationFeedSource(
+        QualificationFeedSource qualification,
         SlotKey slotKey,
         IReadOnlyList<Stage> competitionStages)
     {

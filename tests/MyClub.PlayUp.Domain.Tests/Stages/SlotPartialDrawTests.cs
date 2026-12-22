@@ -82,10 +82,7 @@ public sealed class SlotPartialDrawTests
         var snapshot = new SlotFeedSnapshot(
             stage.Id,
             ["S1", "S2"],
-            [],
-            [new QualificationFeedSource(StageId.New(), 1, "S1")],
-            [],
-            []);
+            [new SlotFeed(SlotKey.Create("S1"), new QualificationFeedSource(StageId.New(), 1))]);
 
         var scope = SlotPartialDraw.Compose(stage, snapshot);
 
@@ -102,10 +99,7 @@ public sealed class SlotPartialDrawTests
         var snapshot = new SlotFeedSnapshot(
             stage.Id,
             ["S1", "S2"],
-            [new DirectFeedSource("S1", entries[0])],
-            [],
-            [],
-            []);
+            [new SlotFeed(SlotKey.Create("S1"), new DirectFeedSource(entries[0]))]);
 
         var scope = SlotPartialDraw.Compose(stage, snapshot);
         var occupancy = SlotPartialDraw.Classify(stage, snapshot)
@@ -166,9 +160,6 @@ public sealed class SlotPartialDrawTests
         new(
             stage.Id,
             [.. stage.Slots.Select(slot => slot.SlotKey)],
-            [],
-            [],
-            [],
             []);
 
     [Theory]

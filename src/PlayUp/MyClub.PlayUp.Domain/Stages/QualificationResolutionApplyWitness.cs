@@ -73,7 +73,7 @@ public sealed class QualificationResolutionApplyWitness
             return false;
         }
 
-        var prefix = $"Q|{source.Id.Value:N}|";
+        var prefix = ResolutionPathPrefixBuilder.BuildQualificationSourcePrefix(source.Id);
         foreach (var stage in competitionStages)
         {
             if (stage.Slots.Any(slot => IsQualificationFromSource(slot.ResolutionProvenance, prefix)))

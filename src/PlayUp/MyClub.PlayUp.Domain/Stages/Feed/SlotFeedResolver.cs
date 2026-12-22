@@ -42,26 +42,13 @@ public static class SlotFeedResolver
                 StageErrorCodes.FeedSnapshotInvalid);
         }
 
-        var directs = snapshot.DirectAssignments
-            .Where(d => string.Equals(d.SlotKey, key, StringComparison.Ordinal))
-            .ToArray();
-        var qualifications = snapshot.InboundQualification
-            .Where(q => string.Equals(q.DestinationSlotKey, key, StringComparison.Ordinal))
-            .ToArray();
-        var progressions = snapshot.InboundProgression
-            .Where(p => string.Equals(p.DestinationSlotKey, key, StringComparison.Ordinal))
-            .ToArray();
-        var draws = snapshot.DrawTargets
-            .Where(d => string.Equals(d.SlotKey, key, StringComparison.Ordinal))
+        var feedsForSlot = snapshot.Feeds
+            .Where(feed => string.Equals(feed.SlotKey.Value, key, StringComparison.Ordinal))
             .ToArray();
 
-        var counts = new Dictionary<FeedKind, int>
-        {
-            [FeedKind.Direct] = directs.Length,
-            [FeedKind.Qualification] = qualifications.Length,
-            [FeedKind.Progression] = progressions.Length,
-            [FeedKind.Draw] = draws.Length
-        };
+        var counts = feedsForSlot
+            .GroupBy(feed => feed.Source.Kind)
+            .ToDictionary(group => group.Key, group => group.Count());
 
         var contributing = counts
             .Where(pair => pair.Value > 0)
@@ -85,23 +72,6 @@ public static class SlotFeedResolver
             return SlotFeedResolution.Multiple(key, contributing);
         }
 
-        var kind = contributing[0];
-        var source = kind switch
-        {
-            FeedKind.Direct => UniqueFeedSource.ForDirect(directs[0].ConfiguredEntryId),
-            FeedKind.Qualification => UniqueFeedSource.ForQualification(
-                qualifications[0].SourceStageId,
-                qualifications[0].PathOrder),
-            FeedKind.Progression => UniqueFeedSource.ForProgression(
-                progressions[0].SourceStageId,
-                progressions[0].SourcePairKey,
-                progressions[0].Outcome),
-            FeedKind.Draw => UniqueFeedSource.ForDraw(draws[0].DrawId),
-            _ => throw new DomainException(
-                "Unknown feed kind.",
-                StageErrorCodes.FeedSnapshotInvalid)
-        };
-
-        return SlotFeedResolution.Unique(key, source);
+        return SlotFeedResolution.Unique(key, feedsForSlot[0].Source);
     }
 }

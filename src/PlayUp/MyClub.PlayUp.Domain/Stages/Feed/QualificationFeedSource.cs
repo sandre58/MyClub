@@ -11,15 +11,14 @@ namespace MyClub.PlayUp.Domain.Stages;
 /// <summary>
 /// Snapshot entry for an inbound qualification path targeting a slot.
 /// </summary>
-public sealed record QualificationFeedSource
+public sealed record QualificationFeedSource : FeedSource
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="QualificationFeedSource"/> class.
     /// </summary>
     /// <param name="sourceStageId">Stage that owns the qualification rules.</param>
     /// <param name="pathOrder"><see cref="Rules.QualificationPath.Order"/>.</param>
-    /// <param name="destinationSlotKey">Target slot key on the destination stage.</param>
-    public QualificationFeedSource(StageId sourceStageId, int pathOrder, string destinationSlotKey)
+    public QualificationFeedSource(StageId sourceStageId, int pathOrder)
     {
         if (pathOrder < 1)
         {
@@ -30,8 +29,10 @@ public sealed record QualificationFeedSource
 
         SourceStageId = sourceStageId;
         PathOrder = pathOrder;
-        DestinationSlotKey = SlotKey.Create(destinationSlotKey).Value;
     }
+
+    /// <inheritdoc />
+    public override FeedKind Kind => FeedKind.Qualification;
 
     /// <summary>
     /// Gets the source stage identity.
@@ -42,9 +43,4 @@ public sealed record QualificationFeedSource
     /// Gets the qualification path order.
     /// </summary>
     public int PathOrder { get; }
-
-    /// <summary>
-    /// Gets the destination slot key.
-    /// </summary>
-    public string DestinationSlotKey { get; }
 }

@@ -56,6 +56,6 @@ public sealed class SwissRebuildInboundFeedTests
 
         source.Regulation.ProgressionRules.Should().BeNull();
         var snapshot = SlotFeedSnapshotAssembler.Assemble(swiss, swiss.DrawsOf(), [source, swiss]);
-        snapshot.InboundProgression.Should().BeEmpty();
+        snapshot.Feeds.Should().NotContain(feed => feed.Source is ProgressionFeedSource);
     }
 }

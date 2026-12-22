@@ -17,19 +17,23 @@ public sealed class SlotFeedResolverTests
     private readonly StageId _source = StageId.New();
     private readonly StageId _target = StageId.New();
 
+    private static SlotFeed Feed(string slotKey, FeedSource source) =>
+        new(SlotKey.Create(slotKey), source);
+
     [Fact]
     public void Direct_assignment_resolves_unique_direct()
     {
         var entryId = EntryId.New();
         var snapshot = Snapshot(
             ["SF1-A"],
-            [new DirectFeedSource("SF1-A", entryId)]);
+            Feed("SF1-A", new DirectFeedSource(entryId)));
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
         result.Status.Should().Be(FeedResolutionStatus.Unique);
+        result.Source.Should().BeOfType<DirectFeedSource>()
+            .Which.ConfiguredEntryId.Should().Be(entryId);
         result.Source!.Kind.Should().Be(FeedKind.Direct);
-        result.Source.Direct!.ConfiguredEntryId.Should().Be(entryId);
         result.ContributingKinds.Should().Equal(FeedKind.Direct);
     }
 
@@ -51,10 +55,8 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            [new DirectFeedSource("SF1-A", EntryId.New())],
-            [
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "SF1-A")
-            ]);
+            Feed("SF1-A", new DirectFeedSource(EntryId.New())),
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner)));
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
@@ -68,17 +70,15 @@ public sealed class SlotFeedResolverTests
         FixtureId.New();
         var snapshot = Snapshot(
             ["SF1-A"],
-            progressions:
-            [
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "SF1-A")
-            ]);
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner)));
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
         result.Status.Should().Be(FeedResolutionStatus.Unique);
-        result.Source!.Progression!.Outcome.Should().Be(ProgressionOutcome.Winner);
-        result.Source.Progression.SourcePairKey.Should().Be("P1");
-        result.Source.Progression.SourceStageId.Should().Be(_source);
+        var progression = result.Source.Should().BeOfType<ProgressionFeedSource>().Subject;
+        progression.Outcome.Should().Be(ProgressionOutcome.Winner);
+        progression.SourcePairKey.Should().Be("P1");
+        progression.SourceStageId.Should().Be(_source);
     }
 
     [Fact]
@@ -86,16 +86,14 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["Consolante"],
-            progressions:
-            [
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Loser, "Consolante")
-            ]);
+            Feed("Consolante", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Loser)));
 
         var result = SlotFeedResolver.Resolve(snapshot, "Consolante");
 
         result.Status.Should().Be(FeedResolutionStatus.Unique);
         result.Source!.Kind.Should().Be(FeedKind.Progression);
-        result.Source.Progression!.Outcome.Should().Be(ProgressionOutcome.Loser);
+        result.Source.Should().BeOfType<ProgressionFeedSource>()
+            .Which.Outcome.Should().Be(ProgressionOutcome.Loser);
     }
 
     [Fact]
@@ -103,11 +101,8 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            progressions:
-            [
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "SF1-A"),
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Loser, "SF1-A")
-            ]);
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner)),
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Loser)));
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
@@ -119,11 +114,8 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            progressions:
-            [
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "SF1-A")
-            ],
-            draws: [new DrawFeedSource("SF1-A", DrawId.New())]);
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner)),
+            Feed("SF1-A", new DrawFeedSource(DrawId.New())));
 
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.MultipleFeeds);
     }
@@ -133,8 +125,8 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            [new DirectFeedSource("SF1-A", EntryId.New())],
-            draws: [new DrawFeedSource("SF1-A", DrawId.New())]);
+            Feed("SF1-A", new DirectFeedSource(EntryId.New())),
+            Feed("SF1-A", new DrawFeedSource(DrawId.New())));
 
         SlotFeedResolver.Resolve(snapshot, "SF1-A").Status.Should().Be(FeedResolutionStatus.MultipleFeeds);
     }
@@ -144,12 +136,9 @@ public sealed class SlotFeedResolverTests
     {
         var snapshot = Snapshot(
             ["SF1-A"],
-            progressions:
-            [
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "SF1-A"),
-                new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Loser, "SF1-A")
-            ],
-            draws: [new DrawFeedSource("SF1-A", DrawId.New())]);
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner)),
+            Feed("SF1-A", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Loser)),
+            Feed("SF1-A", new DrawFeedSource(DrawId.New())));
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
@@ -172,13 +161,14 @@ public sealed class SlotFeedResolverTests
     public void Unique_draw_resolves_with_draw_id()
     {
         var drawId = DrawId.New();
-        var snapshot = Snapshot(["SF1-A"], draws: [new DrawFeedSource("SF1-A", drawId)]);
+        var snapshot = Snapshot(["SF1-A"], Feed("SF1-A", new DrawFeedSource(drawId)));
 
         var result = SlotFeedResolver.Resolve(snapshot, "SF1-A");
 
         result.Status.Should().Be(FeedResolutionStatus.Unique);
         result.Source!.Kind.Should().Be(FeedKind.Draw);
-        result.Source.Draw!.DrawId.Should().Be(drawId);
+        result.Source.Should().BeOfType<DrawFeedSource>()
+            .Which.DrawId.Should().Be(drawId);
     }
 
     [Fact]
@@ -187,24 +177,11 @@ public sealed class SlotFeedResolverTests
         var act = () => new SlotFeedSnapshot(
             _target,
             ["SF1-A"],
-            [],
-            [],
-            [new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner, "Missing")],
-            []);
+            [Feed("Missing", new ProgressionFeedSource(_source, "P1", ProgressionOutcome.Winner))]);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.FeedSnapshotInvalid);
     }
 
-    private SlotFeedSnapshot Snapshot(
-        string[] slotKeys,
-        IReadOnlyList<DirectFeedSource>? directs = null,
-        IReadOnlyList<ProgressionFeedSource>? progressions = null,
-        IReadOnlyList<DrawFeedSource>? draws = null) =>
-        new(
-            _target,
-            slotKeys,
-            directs ?? [],
-            [],
-            progressions ?? [],
-            draws ?? []);
+    private SlotFeedSnapshot Snapshot(string[] slotKeys, params SlotFeed[] feeds) =>
+        new(_target, slotKeys, feeds);
 }

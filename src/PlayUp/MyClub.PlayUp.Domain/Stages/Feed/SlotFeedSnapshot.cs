@@ -19,16 +19,10 @@ public sealed record SlotFeedSnapshot
     public SlotFeedSnapshot(
         StageId targetStageId,
         IReadOnlyList<string> slotKeys,
-        IReadOnlyList<DirectFeedSource> directAssignments,
-        IReadOnlyList<QualificationFeedSource> inboundQualification,
-        IReadOnlyList<ProgressionFeedSource> inboundProgression,
-        IReadOnlyList<DrawFeedSource> drawTargets)
+        IReadOnlyList<SlotFeed> feeds)
     {
         ArgumentNullException.ThrowIfNull(slotKeys);
-        ArgumentNullException.ThrowIfNull(directAssignments);
-        ArgumentNullException.ThrowIfNull(inboundQualification);
-        ArgumentNullException.ThrowIfNull(inboundProgression);
-        ArgumentNullException.ThrowIfNull(drawTargets);
+        ArgumentNullException.ThrowIfNull(feeds);
 
         var normalizedKeys = slotKeys.Select(k => SlotKey.Create(k).Value).ToArray();
         if (normalizedKeys.Distinct(StringComparer.Ordinal).Count() != normalizedKeys.Length)
@@ -40,52 +34,19 @@ public sealed record SlotFeedSnapshot
 
         var keySet = normalizedKeys.ToHashSet(StringComparer.Ordinal);
 
-        foreach (var direct in directAssignments)
+        foreach (var feed in feeds)
         {
-            if (!keySet.Contains(direct.SlotKey))
+            if (!keySet.Contains(feed.SlotKey.Value))
             {
                 throw new DomainException(
-                    $"Direct feed targets unknown slot '{direct.SlotKey}'.",
-                    StageErrorCodes.FeedSnapshotInvalid);
-            }
-        }
-
-        foreach (var qualification in inboundQualification)
-        {
-            if (!keySet.Contains(qualification.DestinationSlotKey))
-            {
-                throw new DomainException(
-                    $"Qualification feed targets unknown slot '{qualification.DestinationSlotKey}'.",
-                    StageErrorCodes.FeedSnapshotInvalid);
-            }
-        }
-
-        foreach (var progression in inboundProgression)
-        {
-            if (!keySet.Contains(progression.DestinationSlotKey))
-            {
-                throw new DomainException(
-                    $"Progression feed targets unknown slot '{progression.DestinationSlotKey}'.",
-                    StageErrorCodes.FeedSnapshotInvalid);
-            }
-        }
-
-        foreach (var draw in drawTargets)
-        {
-            if (!keySet.Contains(draw.SlotKey))
-            {
-                throw new DomainException(
-                    $"Draw feed targets unknown slot '{draw.SlotKey}'.",
+                    $"Feed targets unknown slot '{feed.SlotKey.Value}'.",
                     StageErrorCodes.FeedSnapshotInvalid);
             }
         }
 
         TargetStageId = targetStageId;
         SlotKeys = normalizedKeys;
-        DirectAssignments = [.. directAssignments];
-        InboundQualification = [.. inboundQualification];
-        InboundProgression = [.. inboundProgression];
-        DrawTargets = [.. drawTargets];
+        Feeds = [.. feeds];
     }
 
     /// <summary>
@@ -99,22 +60,7 @@ public sealed record SlotFeedSnapshot
     public IReadOnlyList<string> SlotKeys { get; }
 
     /// <summary>
-    /// Gets direct assignment feeds.
+    /// Gets all configuration feeds targeting slots on this snapshot.
     /// </summary>
-    public IReadOnlyList<DirectFeedSource> DirectAssignments { get; }
-
-    /// <summary>
-    /// Gets inbound qualification feeds.
-    /// </summary>
-    public IReadOnlyList<QualificationFeedSource> InboundQualification { get; }
-
-    /// <summary>
-    /// Gets inbound progression feeds (self and cross-stage).
-    /// </summary>
-    public IReadOnlyList<ProgressionFeedSource> InboundProgression { get; }
-
-    /// <summary>
-    /// Gets draw feed targets (Published Slot resolutions contributing to WhoFeeds).
-    /// </summary>
-    public IReadOnlyList<DrawFeedSource> DrawTargets { get; }
+    public IReadOnlyList<SlotFeed> Feeds { get; }
 }

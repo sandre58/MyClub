@@ -169,27 +169,28 @@ public static class BackfillResolutionProvenance
         StageDraws draws,
         SlotKey slotKey,
         EntryId occupant,
-        UniqueFeedSource source,
+        FeedSource source,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
         Tracker tracker,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
-        source.Kind switch
+        source switch
         {
-            FeedKind.Direct => ResolveDirectFeedProvenance(slotKey, occupant, source.Direct!.ConfiguredEntryId),
-            FeedKind.Draw => ResolveDrawFeedProvenance(stage, draws, slotKey, occupant, source.Draw!.DrawId),
-            FeedKind.Qualification => ResolveQualificationSlotProvenance(
+            DirectFeedSource direct => ResolveDirectFeedProvenance(slotKey, occupant, direct.ConfiguredEntryId),
+            DrawFeedSource draw => ResolveDrawFeedProvenance(stage, draws, slotKey, occupant, draw.DrawId),
+            QualificationFeedSource qualification => ResolveQualificationSlotProvenance(
                 competition,
                 slotKey,
                 occupant,
-                source.Qualification!,
+                qualification,
                 competitionStages,
                 matchesByStage,
                 tracker,
                 penaltiesByStage),
-            FeedKind.Progression => ResolveProgressionSlotProvenance(slotKey,
+            ProgressionFeedSource progression => ResolveProgressionSlotProvenance(
+                slotKey,
                 occupant,
-                source.Progression!,
+                progression,
                 competitionStages,
                 matchesByStage,
                 tracker),
@@ -231,7 +232,7 @@ public static class BackfillResolutionProvenance
         Competition competition,
         SlotKey slotKey,
         EntryId occupant,
-        QualificationFeedRef feed,
+        QualificationFeedSource feed,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
         Tracker tracker,
@@ -246,7 +247,7 @@ public static class BackfillResolutionProvenance
 
     private static ResolutionProvenance ResolveProgressionSlotProvenance(SlotKey slotKey,
         EntryId occupant,
-        ProgressionFeedRef feed,
+        ProgressionFeedSource feed,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>>? matchesByStage,
         Tracker tracker)
