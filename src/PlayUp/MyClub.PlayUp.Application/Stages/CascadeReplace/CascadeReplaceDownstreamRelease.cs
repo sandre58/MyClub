@@ -28,14 +28,15 @@ internal static class CascadeReplaceDownstreamRelease
         IReadOnlyCollection<Guid> stageIds,
         IReadOnlyList<Stage> stages,
         IReadOnlyList<Match> matches,
-        IClock clock)
+        IClock clock,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (stageIds.Count == 0)
         {
             return;
         }
 
-        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches));
+        var assessments = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
         var touched = stageIds.ToHashSet();
         foreach (var assessment in assessments)
         {

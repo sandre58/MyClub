@@ -33,7 +33,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("A");
         stage.AddSlot("B");
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Cup);
         schematic.Cases.Should().HaveCount(2);
@@ -57,7 +57,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("S4");
         stage.SeedEntryRoundBracketPairs();
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Connections.Should().HaveCount(2);
         schematic.Connections.Should().OnlyContain(c => c.FixtureId == null && c.MatchNumber == 0);
@@ -81,7 +81,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AssignEntryToSlot("SF1-A", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var placed = schematic.Cases.Single(c => c.FormPosition.SlotKey == "SF1-A");
         placed.Entry!.EntryId.Should().Be(alpha.Id.Value);
         placed.Entry.DisplayName.Should().Be("Alpha");
@@ -114,7 +114,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("SF-2-A");
         stage.AddSlot("SF-2-B");
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Connections.Should().BeEmpty();
         schematic.Cases.Should().OnlyContain(c =>
@@ -139,7 +139,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddFixture(stage.Rounds[0].Id, _clock, "SF1-A", "SF1-B", "P1");
         stage.AddFixture(stage.Rounds[0].Id, _clock, "SF2-A", "SF2-B", "P2");
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var sf1A = schematic.Cases.Single(c => c.FormPosition.SlotKey == "SF1-A");
         sf1A.FormPosition.RoundName.Should().Be("Demi-finale");
         sf1A.FormPosition.PairOrdinal.Should().Be(1);
@@ -168,7 +168,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AssignEntryToGroup(groupA.Id, e2.Id);
         stage.AssignEntryToGroup(groupA.Id, e3.Id);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Groups);
         schematic.Cases.Should().HaveCount(8);
@@ -218,7 +218,7 @@ public sealed class StageSchematicAssemblerTests
             QualificationRules.FromIntents([intent], [g1.Id, g2.Id]),
             _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(dest, competition, [source, dest]);
+        var schematic = StageSchematicAssembler.Assemble(dest, competition, [source, dest], new Dictionary<StageId, StageStandingPenalties>());
 
         var destACases = schematic.Cases.Where(c => c.FormPosition.GroupId == destA.Id.Value).ToArray();
         destACases.Should().HaveCount(4);
@@ -250,7 +250,7 @@ public sealed class StageSchematicAssemblerTests
             ],
             _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Championship);
         schematic.Cases.Should().HaveCount(4);
@@ -275,8 +275,8 @@ public sealed class StageSchematicAssemblerTests
             .Should()
             .Be(expected);
 
-        var schematic = StageSchematicAssembler.Assemble(league, situation.Competition, stages);
-        var hub = StructureViewAssembler.Assemble(situation.Competition, stages)
+        var schematic = StageSchematicAssembler.Assemble(league, situation.Competition, stages, new Dictionary<StageId, StageStandingPenalties>());
+        var hub = StructureViewAssembler.Assemble(situation.Competition, stages, new Dictionary<StageId, StageStandingPenalties>())
             .Stages.Single(stage => stage.StageId == league.Id.Value);
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Championship);
@@ -310,6 +310,7 @@ public sealed class StageSchematicAssemblerTests
             league,
             situation.Competition,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             championshipSwissExpectedOccupancy: 0);
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Championship);
@@ -352,8 +353,8 @@ public sealed class StageSchematicAssemblerTests
             _clock,
             [source, target]);
 
-        var schematic = StageSchematicAssembler.Assemble(target, competition, [source, target]);
-        var sourceSchematic = StageSchematicAssembler.Assemble(source, competition, [source, target]);
+        var schematic = StageSchematicAssembler.Assemble(target, competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
+        var sourceSchematic = StageSchematicAssembler.Assemble(source, competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Cases.Should().OnlyContain(c => c.FeedOrigin == null);
         source.Regulation.ProgressionRules!.Paths.Should().HaveCount(2);
@@ -370,7 +371,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AddSlot("A");
         stage.AddFixture(stage.Rounds[0].Id, _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Connections.Should().BeEmpty();
     }
@@ -390,7 +391,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         var row = new MatchSummaryRow(matchId, stage.Id, MatchStatus.Finished, alpha.Id, beta.Id, null);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], [row]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>(), [row]);
 
         // I3 — Places-first: fixture sides must not replace existing SlotKeys.
         schematic.Cases.Should().HaveCount(2);
@@ -429,7 +430,7 @@ public sealed class StageSchematicAssemblerTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Cases.Should().HaveCount(2);
         schematic.Cases.Single(c => c.FormPosition.SlotKey == "S1").Assignment!.DisplayName
@@ -462,7 +463,7 @@ public sealed class StageSchematicAssemblerTests
             _clock);
         stage.PublishDraw(draw.Id, _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Cases.Should().HaveCount(2);
         schematic.Cases.Should().OnlyContain(c =>
@@ -492,7 +493,7 @@ public sealed class StageSchematicAssemblerTests
             ]),
             _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(target, competition, [source, target]);
+        var schematic = StageSchematicAssembler.Assemble(target, competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Cup);
         schematic.Cases.Should().ContainSingle();
@@ -513,7 +514,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AssignEntryToSlot("S1", competition.Entries[0].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", competition.Entries[1].Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.FormatKind.Should().Be(StructureFormatKind.Swiss);
         schematic.SwissRoundCount.Should().Be(5);
@@ -535,7 +536,7 @@ public sealed class StageSchematicAssemblerTests
         stage.AssignEntryToSlot("S1", alpha.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", beta.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Cases.Single(c => c.FormPosition.SlotKey == "S1").FeedOrigin.Should().NotBeNull();
         schematic.Cases.Single(c => c.FormPosition.SlotKey == "S1").FeedOrigin!.Kind.Should().Be(FeedKind.Direct);
@@ -566,7 +567,7 @@ public sealed class StageSchematicAssemblerTests
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, draw.Id, _clock);
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         foreach (var schematicCase in schematic.Cases)
         {
@@ -586,7 +587,7 @@ public sealed class StageSchematicAssemblerTests
         var stage = Stage.Create(competition.Id, new StageName("Suisse"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(1, 21));
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.Connections.Select(connection => connection.PairKey).Should().Equal(
             Enumerable.Range(1, 10).Select(index => $"P{index}"));
@@ -631,8 +632,8 @@ public sealed class StageSchematicAssemblerTests
             [source, target]);
 
         var allStages = new[] { source, target };
-        var reference = StageSchematicAssembler.Assemble(target, competition, allStages);
-        var peerStructureOnly = StageSchematicAssembler.Assemble(target, competition, allStages);
+        var reference = StageSchematicAssembler.Assemble(target, competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
+        var peerStructureOnly = StageSchematicAssembler.Assemble(target, competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
 
         peerStructureOnly.Should().BeEquivalentTo(reference);
     }
@@ -698,6 +699,7 @@ public sealed class StageSchematicAssemblerTests
             destination,
             competition,
             [source, destination],
+            new Dictionary<StageId, StageStandingPenalties>(),
             [],
             summaries);
 
@@ -707,6 +709,7 @@ public sealed class StageSchematicAssemblerTests
                 competition,
                 destination,
                 [source, destination],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 summaries)
             .Should()
             .Be(1);

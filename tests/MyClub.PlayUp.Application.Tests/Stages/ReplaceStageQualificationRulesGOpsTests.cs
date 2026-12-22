@@ -50,7 +50,8 @@ public sealed class ReplaceStageQualificationRulesGOpsTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         materialize.CreatedMatches.Should().NotBeEmpty();
         var attached = materialize.CreatedMatches.ToList();
 

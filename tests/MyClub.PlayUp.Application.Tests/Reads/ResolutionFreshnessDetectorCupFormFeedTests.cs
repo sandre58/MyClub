@@ -31,7 +31,7 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
             competition, stage, "P1", _clock, matches, [stage], 1, 0);
 
         var slot = ResolutionFreshnessDetector
-            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches))
+            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches), new Dictionary<StageId, StageStandingPenalties>())
             .Single(assessment => assessment.SlotKey == "T2-S1");
 
         slot.SourcePathId.Should().StartWith("C|");
@@ -54,7 +54,7 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
         match.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 2)), _clock);
 
         var slot = ResolutionFreshnessDetector
-            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches))
+            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches), new Dictionary<StageId, StageStandingPenalties>())
             .Single(assessment => assessment.SlotKey == "T2-S1");
 
         slot.State.Should().Be(StructureResolutionFreshness.Perime);
@@ -83,7 +83,7 @@ public sealed class ResolutionFreshnessDetectorCupFormFeedTests
         quarter.InvalidateFinishedResult(_clock);
 
         var slot = ResolutionFreshnessDetector
-            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches))
+            .Inspect(competition, [stage], CupTreeLot3TestScaffold.Summaries(matches), new Dictionary<StageId, StageStandingPenalties>())
             .Single(assessment => assessment.SlotKey == "T2-S2");
 
         slot.SourcePathId.Should().StartWith("C|");

@@ -51,6 +51,7 @@ public static class StageSchematicAssembler
     /// <param name="stage">Target stage (full structure).</param>
     /// <param name="competition">Owning competition (entry presentation).</param>
     /// <param name="competitionStages">All competition stages (inbound WhoFeeds).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <param name="matchRows">Stage match rows (pairing-draw cup sides); empty when unavailable.</param>
     /// <param name="matchSummariesByStage">Upstream fixture rows for Qual/Prog seat projection on cup slots.</param>
     /// <param name="championshipSwissExpectedOccupancy">
@@ -67,6 +68,7 @@ public static class StageSchematicAssembler
         Stage stage,
         Competition competition,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyList<MatchSummaryRow>? matchRows = null,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null,
         int? championshipSwissExpectedOccupancy = null,
@@ -86,7 +88,8 @@ public static class StageSchematicAssembler
                 competitionStages,
                 entries,
                 matchRows ?? [],
-                matchSummariesByStage),
+                matchSummariesByStage,
+                penaltiesByStage),
             StructureFormatKind.Groups => AssembleGroups(
                 stage,
                 competitionStages,
@@ -126,7 +129,8 @@ public static class StageSchematicAssembler
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<EntryId, CompetitionEntry> entries,
         IReadOnlyList<MatchSummaryRow> matchRows,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         _ = matchRows;
         var feedBySlot = ResolveFeedsTolerant(stage, competitionStages);
@@ -148,7 +152,8 @@ public static class StageSchematicAssembler
                                      stage,
                                      slot.SlotKey,
                                      competitionStages,
-                                     matchSummariesByStage);
+                                     matchSummariesByStage,
+                                     penaltiesByStage);
                 return new SchematicCaseDto(
                     new SchematicFormPositionDto(
                         FormKindCupSlot,

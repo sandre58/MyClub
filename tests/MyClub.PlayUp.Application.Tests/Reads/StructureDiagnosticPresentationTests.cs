@@ -111,7 +111,7 @@ public sealed class StructureDiagnosticPresentationTests
         poules.SetPlacesPerGroup(4);
         poules.AddMatchday(1, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [poules]);
+        var view = StructureViewAssembler.Assemble(competition, [poules], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.Status.Should().Be(StageStatus.Draft);
         return (view, hub);

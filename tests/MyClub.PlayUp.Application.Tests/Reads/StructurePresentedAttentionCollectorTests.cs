@@ -40,7 +40,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         poules.SetPlacesPerGroup(4);
         poules.AddMatchday(1, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [poules]);
+        var view = StructureViewAssembler.Assemble(competition, [poules], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.CompositionCapacity.Should().Be(8);
 
@@ -95,7 +95,7 @@ public sealed class StructurePresentedAttentionCollectorTests
             _clock);
         groups.CreateDraw(DrawResolutionKind.Group, _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups]);
+        var view = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.InProgress);
 
@@ -132,7 +132,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         target.AddSlot("SF1-A");
         target.AddSlot("SF1-B");
 
-        var view = StructureViewAssembler.Assemble(competition, [source, target]);
+        var view = StructureViewAssembler.Assemble(competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
         var koHub = view.Stages.Single(s => s.Name == "KO");
 
         var presented = StructurePresentedAttentionCollector.ProjectPresentedStageIssueCodes(
@@ -167,7 +167,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         target.AddSlot("QF2-A");
         target.AddSlot("QF2-B");
 
-        var view = StructureViewAssembler.Assemble(competition, [source, target]);
+        var view = StructureViewAssembler.Assemble(competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
         var qfHub = view.Stages.Single(s => s.Name == "Quarts");
 
         var items = new List<NeedsAttentionItemDto>();
@@ -209,7 +209,8 @@ public sealed class StructurePresentedAttentionCollectorTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [groups],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == CompetitionFlowAnalyzer.SlotFeedMissing);
@@ -235,7 +236,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         root.AddMatchday(1, _clock);
         leaf.AddRound("F", _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [root, leaf]);
+        var view = StructureViewAssembler.Assemble(competition, [root, leaf], new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -271,7 +272,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         target.AddSlot("SF1-A");
         target.AddSlot("SF1-B");
 
-        var view = StructureViewAssembler.Assemble(competition, [source, target]);
+        var view = StructureViewAssembler.Assemble(competition, [source, target], new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -311,7 +312,8 @@ public sealed class StructurePresentedAttentionCollectorTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, target],
-            new Dictionary<StageId, IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().Contain(item =>
             item.Source == CompetitionFlowAnalyzer.SlotFeedMissing);
@@ -340,7 +342,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         stage.AssignEntryToGroup(stage.Groups[1].Id, entries[3].Id);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -357,7 +359,7 @@ public sealed class StructurePresentedAttentionCollectorTests
             .WithStructure(StructureIntent.Championship())
             .PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -383,8 +385,9 @@ public sealed class StructurePresentedAttentionCollectorTests
             ["P1"],
             [],
             _clock,
-            [stage]);
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var items = new List<NeedsAttentionItemDto>();
         StructurePresentedAttentionCollector.Collect(view, items);
 
@@ -405,7 +408,7 @@ public sealed class StructurePresentedAttentionCollectorTests
         stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
         situation.PreparePrimaryStage();
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionStartStage);
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();
@@ -440,7 +443,8 @@ public sealed class StructurePresentedAttentionCollectorTests
         var attention = NeedsAttentionAssembler.Assemble(
             situation.Competition,
             [stage],
-            matchesByStage);
+            matchesByStage,
+            new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == StructureStageLifecycleAssembler.DisabledUnmaterializedConfrontations);

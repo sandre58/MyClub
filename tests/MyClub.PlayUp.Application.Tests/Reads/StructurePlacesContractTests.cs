@@ -9,7 +9,9 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -29,7 +31,7 @@ public sealed class StructurePlacesContractTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Championship("League"));
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.IsRootComposition.Should().BeTrue();
         hub.CompositionCapacity.Should().Be(4);
@@ -42,7 +44,7 @@ public sealed class StructurePlacesContractTests
             .WithTeams("A", "B", "C", "D", "E", "F", "G", "H")
             .WithStructure(StructureIntent.Swiss(3, 8, "Swiss"));
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.IsRootComposition.Should().BeTrue();
         hub.CompositionCapacity.Should().Be(8);
@@ -80,7 +82,7 @@ public sealed class StructurePlacesContractTests
             _clock,
             [groups]);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var champHub = view.Stages.Single(h => h.StageId == league.Id.Value);
 
         champHub.IsRootComposition.Should().BeFalse();
@@ -89,7 +91,8 @@ public sealed class StructurePlacesContractTests
         var schematic = StageSchematicAssembler.Assemble(
             league,
             situation.Competition,
-            situation.Stages);
+            situation.Stages,
+            new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().HaveCount(champHub.CompositionCapacity!.Value);
         schematic.Cases.Should().NotHaveCount(situation.Competition.Entries.Count);
     }

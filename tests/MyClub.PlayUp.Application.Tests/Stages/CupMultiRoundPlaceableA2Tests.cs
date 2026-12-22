@@ -58,7 +58,7 @@ public sealed class CupMultiRoundPlaceableA2Tests
         PrepareStage.Execute(stage, [stage], _clock);
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1", "P2", "P3", "P4"], [], _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1", "P2", "P3", "P4"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition,
             stage,
@@ -85,7 +85,7 @@ public sealed class CupMultiRoundPlaceableA2Tests
             competition, stage, "P2", _clock, _matches, [stage], 2, 0);
         CupTreeLot3TestScaffold.Track(
             _matches,
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage]));
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["T2-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         CupTreeLot3TestScaffold.PlayAndApplyIntraPhase(
             competition, stage, "T2-P1", _clock, _matches, [stage], 1, 0);
 
@@ -105,7 +105,7 @@ public sealed class CupMultiRoundPlaceableA2Tests
         var stages = new List<Stage> { stage };
         var matches = _matches.ToList();
 
-        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock);
+        CascadeReplace.Execute(competition, stage.Id, target, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         var quarterMatch = CupTreeLot3TestScaffold.MatchForFixture(stage, matches, fixture);
         var p2Fixture = stage.FindFixtureByBracketPairKey("P2")!;

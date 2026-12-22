@@ -68,6 +68,21 @@ public sealed class StageRuntimeSchemaPersistenceTests(PostgresFixture fixture)
         placementFk.Should().ContainSingle();
         placementFk[0].DeleteType.Should().Be('r'); // restrict
 
+        var stageScheduleFk = await context.Database
+            .SqlQueryRaw<FkRow>(
+                """
+                SELECT c.confdeltype AS "DeleteType"
+                FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relname = 'stage_schedules'
+                  AND c.contype = 'f'
+                  AND c.conname = 'FK_stage_schedules_stages_stage_id'
+                """)
+            .ToListAsync();
+
+        stageScheduleFk.Should().ContainSingle();
+        stageScheduleFk[0].DeleteType.Should().Be('c'); // cascade
+
         var stagePlacementFk = await context.Database
             .SqlQueryRaw<FkRow>(
                 """
@@ -76,12 +91,42 @@ public sealed class StageRuntimeSchemaPersistenceTests(PostgresFixture fixture)
                 JOIN pg_class t ON t.oid = c.conrelid
                 WHERE t.relname = 'match_placements'
                   AND c.contype = 'f'
-                  AND c.conname = 'FK_match_placements_stages_stage_id'
+                  AND c.conname = 'FK_match_placements_stage_schedules_stage_id'
                 """)
             .ToListAsync();
 
         stagePlacementFk.Should().ContainSingle();
         stagePlacementFk[0].DeleteType.Should().Be('c'); // cascade
+
+        var stageStandingPenaltiesFk = await context.Database
+            .SqlQueryRaw<FkRow>(
+                """
+                SELECT c.confdeltype AS "DeleteType"
+                FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relname = 'stage_standing_penalties'
+                  AND c.contype = 'f'
+                  AND c.conname = 'FK_stage_standing_penalties_stages_stage_id'
+                """)
+            .ToListAsync();
+
+        stageStandingPenaltiesFk.Should().ContainSingle();
+        stageStandingPenaltiesFk[0].DeleteType.Should().Be('c'); // cascade
+
+        var penaltyStageFk = await context.Database
+            .SqlQueryRaw<FkRow>(
+                """
+                SELECT c.confdeltype AS "DeleteType"
+                FROM pg_constraint c
+                JOIN pg_class t ON t.oid = c.conrelid
+                WHERE t.relname = 'penalties'
+                  AND c.contype = 'f'
+                  AND c.conname = 'FK_penalties_stage_standing_penalties_stage_id'
+                """)
+            .ToListAsync();
+
+        penaltyStageFk.Should().ContainSingle();
+        penaltyStageFk[0].DeleteType.Should().Be('c'); // cascade
     }
 
     [IntegrationFact]

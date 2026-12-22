@@ -14,6 +14,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Pipeline;
@@ -31,6 +32,9 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
             .Setup(repository => repository.Add(It.IsAny<Competition>()))
             .Callback<Competition>(competition => added = competition);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         unitOfWork
@@ -67,6 +71,9 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
             .Setup(repository => repository.ListAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync([first, second]);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -96,6 +103,9 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
                 repository.GetByIdReadOnlyAsync(It.IsAny<CompetitionId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Competition?)null);
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 

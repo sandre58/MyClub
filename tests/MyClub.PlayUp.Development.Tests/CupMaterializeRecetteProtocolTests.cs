@@ -53,6 +53,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         result.AlreadyComplete.Should().BeFalse();
         result.CreatedMatches.Should().HaveCount(eligible.Length);
@@ -82,6 +83,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             matchList,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         second.CreatedMatches.Should().BeEmpty();
         second.AlreadyComplete.Should().BeTrue();
@@ -147,7 +149,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             hub.Materialize.CommandEnabled.Should().BeFalse();
             hub.Materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.DrawObsoleteForConsumption);
 
-            var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
+            var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
             act.Should().Throw<ApplicationFailureException>()
                 .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
             return Task.CompletedTask;
@@ -172,7 +174,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var semi = allStages[1];
 
         semi.Slots.Should().OnlyContain(slot => slot.EntryId != null);
-        var schematic = StageSchematicAssembler.Assemble(semi, competition, allStages);
+        var schematic = StageSchematicAssembler.Assemble(semi, competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
         foreach (var c in schematic.Cases)
         {
             c.FeedOrigin.Should().NotBeNull();
@@ -202,6 +204,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         result.CreatedMatches.Should().HaveCount(1);
         result.AlreadyComplete.Should().BeFalse();
@@ -228,7 +231,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 diagnostic => diagnostic.Code == CompetitionFlowAnalyzer.ConfrontationUndecidable,
                 "EXEC-001 Dev seed: the semi has no shootout to decide its ties");
 
-        var view = StructureViewAssembler.Assemble(competition, allStages);
+        var view = StructureViewAssembler.Assemble(competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
         view.Stages.Single(s => s.StageId == final.Id.Value).StructureIssues
             .Should()
             .NotContain(
@@ -270,7 +273,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.Prepare(_clock);
 
-        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock, [stage]);
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
     }
@@ -294,6 +297,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var view = StructureViewAssembler.Assemble(
             competition,
             stages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
         return view.Stages.Single(s => s.StageId == stage.Id.Value);
     }

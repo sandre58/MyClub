@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -28,7 +29,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     public void Draw_create_launch_on_four_two_one_tree_matches_team_count(int teamCount, string? expectedBlock)
     {
         var (competition, stage) = CupTreeWithTeams(teamCount);
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         if (expectedBlock is null)
         {
@@ -109,7 +110,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         hub.SlotCount.Should().Be(8);
         hub.TeamCount.Should().Be(8);
@@ -127,7 +128,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
         stage.ApplyResolvedEntry("T2-S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry("PF-S1", entries[1], _clock, ResolutionProvenance.NonVerifiee());
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().Contain(place =>
             place.FormPosition.SlotKey == "T2-S1"
             && place.Placeable == false

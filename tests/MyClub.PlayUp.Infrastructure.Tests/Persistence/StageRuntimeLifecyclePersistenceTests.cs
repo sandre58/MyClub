@@ -136,9 +136,11 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var competition = Competition.Create(new CompetitionName("League"), SampleRegulations.Standard(), _clock);
             competitions.Add(competition);
             var stage = Stage.Create(competition.Id, new StageName("Groups"), SampleRegulations.Standard(), _clock);
-            stage.AddPenalty(entryId, 2, _clock, "Admin");
+            var penalties = new StageStandingPenalties(stage.Id);
+            penalties.AddPenalty(stage.Capabilities, entryId, 2, _clock, "Admin");
             stageId = stage.Id;
             stages.Add(stage);
+            stages.AddStandingPenalties(penalties);
             await unitOfWork.SaveChangesAsync();
         }
 
@@ -147,16 +149,20 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
             var loaded = await stages.GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            loaded.Penalties.Should().ContainSingle();
-            loaded.RemovePenalty(loaded.Penalties[0].Id, _clock);
+            var loadedPenalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
+            loadedPenalties.Should().NotBeNull();
+            loadedPenalties!.Penalties.Should().ContainSingle();
+            loadedPenalties.RemovePenalty(loaded.Capabilities, loadedPenalties.Penalties[0].Id, _clock);
             await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         }
 
         using (var scope = fixture.CreateScope())
         {
-            var reloaded = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId);
+            var stages = scope.ServiceProvider.GetRequiredService<IStageRepository>();
+            var reloaded = await stages.GetByIdForUpdateAsync(stageId);
             reloaded.Should().NotBeNull();
-            reloaded.Penalties.Should().BeEmpty();
+            var reloadedPenalties = await stages.FindStandingPenaltiesForUpdateAsync(stageId);
+            (reloadedPenalties?.Penalties ?? Array.Empty<Penalty>()).Should().BeEmpty();
         }
     }
 
@@ -183,7 +189,9 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var match = Match.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
             matchId = match.Id;
             stage.AttachMatch(addFixture.Id, match.Id, legIndex: 1, _clock);
-            stage.ApplyMatchPlacements([new MatchPlacement(match.Id, start, resourceId)], [match.Id]);
+            var schedule = new StageSchedule(stage.Id);
+            schedule.ApplyMatchPlacements([new MatchPlacement(match.Id, start, resourceId)], [match.Id], stage.AttachedMatchIds);
+            stages.AddSchedule(schedule);
             stageId = stage.Id;
             stages.Add(stage);
             matches.Add(match);
@@ -194,7 +202,10 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
         {
             var loaded = await scope.ServiceProvider.GetRequiredService<IStageRepository>().GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            loaded.MatchPlacements.Should().ContainSingle()
+            var loadedSchedule = await scope.ServiceProvider.GetRequiredService<IStageRepository>()
+                .FindScheduleForUpdateAsync(stageId);
+            loadedSchedule.Should().NotBeNull();
+            loadedSchedule!.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));
         }
     }
@@ -219,9 +230,12 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             var match = Match.Create(competition.Id, stage.Id, EntryId.New(), EntryId.New(), _clock);
             matchId = match.Id;
             stage.AttachMatch(addFixture.Id, match.Id, 1, _clock);
-            stage.ApplyMatchPlacements(
+            var schedule = new StageSchedule(stage.Id);
+            schedule.ApplyMatchPlacements(
                 [new MatchPlacement(match.Id, DateTimeOffset.UtcNow, ResourceId.New())],
-                [match.Id]);
+                [match.Id],
+                stage.AttachedMatchIds);
+            stages.AddSchedule(schedule);
             stages.Add(stage);
             matches.Add(match);
             await unitOfWork.SaveChangesAsync();
@@ -261,9 +275,11 @@ public sealed class StageRuntimeLifecyclePersistenceTests(PostgresFixture fixtur
             competitions.Add(competition);
             var stage = Stage.Create(competition.Id, new StageName("Groups"), SampleRegulations.Standard(), _clock);
             stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-            stage.AddPenalty(EntryId.New(), 1, _clock);
+            var penalties = new StageStandingPenalties(stage.Id);
+            penalties.AddPenalty(stage.Capabilities, EntryId.New(), 1, _clock);
             stageId = stage.Id;
             stages.Add(stage);
+            stages.AddStandingPenalties(penalties);
             await unitOfWork.SaveChangesAsync();
         }
 

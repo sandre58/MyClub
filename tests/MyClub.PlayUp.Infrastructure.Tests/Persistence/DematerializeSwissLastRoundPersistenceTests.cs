@@ -74,6 +74,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
                 existingMatches: [],
                 _clock,
                 [stage],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true).CreatedMatches;
             competition.Start(_clock);
             stage.Start(_clock, []);
@@ -94,7 +95,8 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
                 stage,
                 round1Matches,
                 _clock,
-                [stage]);
+                [stage],
+                new Dictionary<StageId, StageStandingPenalties>());
             foreach (var match in round2.CreatedMatches)
             {
                 matches.Add(match);
@@ -118,6 +120,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             var result = DematerializeSwissLastRound.Execute(
                 competition!,
                 stage!,
+                null,
                 stageMatches,
                 matches,
                 _clock);

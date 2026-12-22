@@ -488,10 +488,6 @@ public sealed partial class Stage
     {
         EnsureSwissProgressiveMutable();
 
-        var fixture = GetFixture(fixtureId);
-        var matchIds = fixture.MatchIds.ToArray();
-        ClearMatchPlacements(matchIds);
-
         if (!_matchdays.Any(matchday => matchday.RemoveFixture(fixtureId)))
         {
             throw new DomainException(

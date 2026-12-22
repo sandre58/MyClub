@@ -30,7 +30,14 @@ public sealed class DeleteEntryTests
         var competition = CreateCompetition.Execute("Cup", _clock);
         var entry = AddEntry.Execute(competition, "Alpha", _clock);
 
-        DeleteEntry.Execute(competition, entry.Id, [], [], _matches, _clock);
+        DeleteEntry.Execute(
+            competition,
+            entry.Id,
+            [],
+            [],
+            new Dictionary<StageId, StageSchedule>(),
+            _matches,
+            _clock);
 
         competition.Entries.Should().BeEmpty();
         _matches.Removed.Should().BeEmpty();
@@ -44,7 +51,14 @@ public sealed class DeleteEntryTests
         var away = AddEntry.Execute(competition, "Beta", _clock);
         var match = Match.Create(competition.Id, StageId.New(), home.Id, away.Id, _clock);
 
-        DeleteEntry.Execute(competition, home.Id, [], [match], _matches, _clock);
+        DeleteEntry.Execute(
+            competition,
+            home.Id,
+            [],
+            [match],
+            new Dictionary<StageId, StageSchedule>(),
+            _matches,
+            _clock);
 
         competition.Entries.Should().ContainSingle(e => e.Id == away.Id);
         _matches.Removed.Should().ContainSingle().Which.Id.Should().Be(match.Id);
@@ -58,7 +72,14 @@ public sealed class DeleteEntryTests
         var away = AddEntry.Execute(competition, "Beta", _clock);
         var match = Match.Create(competition.Id, StageId.New(), home.Id, away.Id, _clock);
 
-        DeleteEntries.Execute(competition, [home.Id, away.Id], [], [match], _matches, _clock);
+        DeleteEntries.Execute(
+            competition,
+            [home.Id, away.Id],
+            [],
+            [match],
+            new Dictionary<StageId, StageSchedule>(),
+            _matches,
+            _clock);
 
         competition.Entries.Should().BeEmpty();
         _matches.Removed.Should().ContainSingle().Which.Id.Should().Be(match.Id);
@@ -90,7 +111,8 @@ public sealed class DeleteEntryTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         competition.Prepare(_clock);
 
         competition.Status.Should().Be(CompetitionStatus.Ready);
@@ -107,6 +129,7 @@ public sealed class DeleteEntryTests
             home.Id,
             [stage],
             materialized.CreatedMatches,
+            new Dictionary<StageId, StageSchedule>(),
             _matches,
             _clock);
 
@@ -136,6 +159,7 @@ public sealed class DeleteEntryTests
             home,
             [stage],
             matches,
+            new Dictionary<StageId, StageSchedule>(),
             _matches,
             _clock);
 
@@ -163,6 +187,7 @@ public sealed class DeleteEntryTests
             bye.EntryId,
             [stage],
             matches,
+            new Dictionary<StageId, StageSchedule>(),
             _matches,
             _clock);
 
@@ -201,6 +226,7 @@ public sealed class DeleteEntryTests
             home.Id,
             [stage],
             [match],
+            new Dictionary<StageId, StageSchedule>(),
             _matches,
             _clock);
 
@@ -216,7 +242,14 @@ public sealed class DeleteEntryTests
     {
         var competition = CreateCompetition.Execute("Cup", _clock);
 
-        var act = () => DeleteEntries.Execute(competition, [], [], [], _matches, _clock);
+        var act = () => DeleteEntries.Execute(
+            competition,
+            [],
+            [],
+            [],
+            new Dictionary<StageId, StageSchedule>(),
+            _matches,
+            _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.EmptyEntryLot);

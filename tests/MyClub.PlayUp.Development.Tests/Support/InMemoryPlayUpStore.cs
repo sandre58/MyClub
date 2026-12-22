@@ -25,6 +25,8 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     private readonly Dictionary<MatchId, Match> _matches = [];
     private readonly bool _reverseListOrder;
     private readonly Dictionary<StageId, Stage> _stages = [];
+    private readonly Dictionary<StageId, StageSchedule> _schedules = [];
+    private readonly Dictionary<StageId, StageStandingPenalties> _standingPenalties = [];
     private bool _stageOrMatchTracked;
 
     /// <summary>Initializes a new instance of the <see cref="InMemoryPlayUpStore"/> class.</summary>
@@ -37,6 +39,8 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public IReadOnlyCollection<Competition> Competitions => _competitions.Values;
 
     public IReadOnlyCollection<Stage> AllStages => _stages.Values;
+
+    public IReadOnlyCollection<StageSchedule> AllSchedules => _schedules.Values;
 
     public IReadOnlyCollection<Match> Matches => _matches.Values;
 
@@ -116,6 +120,39 @@ internal sealed class InMemoryPlayUpStore : ICompetitionRepository, IStageReposi
     public void Remove(Match match) => _matches.Remove(match.Id);
 
     // IStageRepository
+    public Task<StageSchedule?> FindScheduleForUpdateAsync(StageId stageId, CancellationToken cancellationToken = default) =>
+        Track(_schedules.GetValueOrDefault(stageId));
+
+    public Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        _stageOrMatchTracked = true;
+        return Task.FromResult<IReadOnlyDictionary<StageId, StageSchedule>>(
+            stageIds.Distinct().Where(_schedules.ContainsKey).ToDictionary(id => id, id => _schedules[id]));
+    }
+
+    public Task<IReadOnlyDictionary<StageId, StageSchedule>> GetSchedulesReadOnlyAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyDictionary<StageId, StageSchedule>>(
+            stageIds.Distinct().Where(_schedules.ContainsKey).ToDictionary(id => id, id => _schedules[id]));
+
+    public void AddSchedule(StageSchedule schedule) => _schedules[schedule.Id] = schedule;
+
+    public Task<StageStandingPenalties?> FindStandingPenaltiesForUpdateAsync(
+        StageId stageId,
+        CancellationToken cancellationToken = default) =>
+        Track(_standingPenalties.GetValueOrDefault(stageId));
+
+    public Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> GetStandingPenaltiesReadOnlyAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyDictionary<StageId, StageStandingPenalties>>(
+            stageIds.Distinct().Where(_standingPenalties.ContainsKey).ToDictionary(id => id, id => _standingPenalties[id]));
+
+    public void AddStandingPenalties(StageStandingPenalties penalties) => _standingPenalties[penalties.Id] = penalties;
+
     public Task<Stage?> GetByIdForUpdateAsync(StageId id, CancellationToken cancellationToken = default) =>
         Track(_stages.GetValueOrDefault(id));
 

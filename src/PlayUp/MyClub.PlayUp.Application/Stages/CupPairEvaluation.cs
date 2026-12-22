@@ -47,7 +47,8 @@ internal static class CupPairEvaluation
         var pair = input.Pair;
         var context = new CupBracketPairMaterialization.ResolutionContext(
             input.CompetitionStages,
-            input.MatchSummariesByStage);
+            input.MatchSummariesByStage,
+            input.PenaltiesByStage);
 
         var determinedForDisplay = CupBracketPairMaterialization.IsPairDetermined(
             input.Stage,
@@ -292,7 +293,8 @@ internal static class CupPairEvaluation
             path!,
             input.Stage,
             sourceStage!,
-            input.MatchSummariesByStage);
+            input.MatchSummariesByStage,
+            input.PenaltiesByStage);
         if (occupant is null)
         {
             return new SlotSideEvaluation(CupOccupationChannel.Qualification, true, null, null);
@@ -430,7 +432,8 @@ internal readonly record struct CupPairEvaluationInput(
     BracketPair Pair,
     IReadOnlyList<Stage> CompetitionStages,
     IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? MatchSummariesByStage,
-    bool PhaseMutable);
+    bool PhaseMutable,
+    IReadOnlyDictionary<StageId, StageStandingPenalties> PenaltiesByStage);
 
 internal readonly record struct CupPairEvaluationResult(
     bool DeterminedForDisplay,

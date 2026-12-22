@@ -9,6 +9,8 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -30,7 +32,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         hub.SwissGenerateNextRound.Should().NotBeNull();
@@ -59,7 +61,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         swiss.Prepare(_clock);
         competition.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [league.Stage, swiss]);
+        var view = StructureViewAssembler.Assemble(competition, [league.Stage, swiss], new Dictionary<StageId, StageStandingPenalties>());
         var swissHub = view.Stages.Should().Contain(stage => stage.StageId == swiss.Id.Value).Subject;
 
         swissHub.SwissGenerateNextRound.Should().NotBeNull();
@@ -76,7 +78,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
-        var view = StructureViewAssembler.Assemble(competition, [configured.Stage]);
+        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
 
         view.Stages.Should().ContainSingle().Which.SwissGenerateNextRound.Should().BeNull();
     }

@@ -714,10 +714,12 @@ public sealed class MatchLifecycleEndpointTests(HostPostgresFixture fixture)
         var kickoff = new DateTimeOffset(2026, 9, 12, 18, 30, 0, TimeSpan.Zero);
         var resourceId = ResourceId.New();
         stage.Prepare(_clock);
-        stage.ApplyMatchPlacements([new MatchPlacement(match.Id, kickoff, resourceId)], [match.Id]);
+        var schedule = new StageSchedule(stage.Id);
+        schedule.ApplyMatchPlacements([new MatchPlacement(match.Id, kickoff, resourceId)], [match.Id], stage.AttachedMatchIds);
         stage.Start(_clock, []);
 
         stages.Add(stage);
+        stages.AddSchedule(schedule);
         matches.Add(match);
         await unitOfWork.SaveChangesAsync();
         return (stage.Id, match.Id, kickoff, resourceId);

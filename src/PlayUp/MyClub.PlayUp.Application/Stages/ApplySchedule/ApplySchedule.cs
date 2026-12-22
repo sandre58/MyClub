@@ -24,17 +24,27 @@ public static class ApplySchedule
     /// Applies a <see cref="SchedulingResult"/> Success onto an already-loaded Stage.
     /// </summary>
     /// <param name="stage">Stage that owns match attachments and placements.</param>
+    /// <param name="schedule">Stage schedule that receives the applied placements.</param>
     /// <param name="result">Generation outcome; must be Success.</param>
     /// <param name="targets">Match identities authorized for write/replace.</param>
     /// <exception cref="ApplicationFailureException">Thrown when <paramref name="result" /> is not Success.</exception>
     public static void Execute(
         Stage stage,
+        StageSchedule schedule,
         SchedulingResult result,
         IReadOnlyList<MatchId> targets)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(schedule);
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(targets);
+
+        if (!schedule.Id.Equals(stage.Id))
+        {
+            throw new ArgumentException(
+                "The schedule belongs to a different stage.",
+                nameof(schedule));
+        }
 
         if (!result.IsSuccess)
         {
@@ -47,6 +57,6 @@ public static class ApplySchedule
             .Select(a => new MatchPlacement(a.MatchId, a.Start, a.ResourceId))
             .ToArray();
 
-        stage.ApplyMatchPlacements(placements, targets);
+        schedule.ApplyMatchPlacements(placements, targets, stage.AttachedMatchIds);
     }
 }

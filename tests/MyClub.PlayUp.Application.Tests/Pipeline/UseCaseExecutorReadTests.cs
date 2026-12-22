@@ -27,7 +27,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetCompetitionDetailAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         competitions
@@ -56,7 +56,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetStageOverviewAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
@@ -86,7 +86,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetMatchDetailAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         matches
@@ -129,7 +129,7 @@ public sealed class UseCaseExecutorReadTests
             match.Result);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -166,7 +166,7 @@ public sealed class UseCaseExecutorReadTests
     public async Task GetStageSchematicAsync_when_missing_throws_and_does_not_saveAsync()
     {
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
@@ -206,7 +206,7 @@ public sealed class UseCaseExecutorReadTests
         competition.AddStage(target.Id, _clock);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -223,8 +223,7 @@ public sealed class UseCaseExecutorReadTests
                 It.Is<StageReadCapabilities>(capabilities =>
                     capabilities.Profile == StageLoadProfile.Structure
                     && capabilities.IncludeDraws
-                    && capabilities.IncludeSlots
-                    && !capabilities.IncludePenalties),
+                    && capabilities.IncludeSlots),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
         matches
@@ -277,7 +276,7 @@ public sealed class UseCaseExecutorReadTests
         competition.AddStage(target.Id, _clock);
 
         var competitions = new Mock<ICompetitionRepository>(MockBehavior.Strict);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = WithoutStageSchedules(new Mock<IStageRepository>(MockBehavior.Strict));
         var matches = new Mock<IMatchRepository>(MockBehavior.Strict);
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
 
@@ -294,8 +293,7 @@ public sealed class UseCaseExecutorReadTests
                 It.Is<StageReadCapabilities>(capabilities =>
                     capabilities.Profile == StageLoadProfile.Structure
                     && capabilities.IncludeDraws
-                    && capabilities.IncludeSlots
-                    && !capabilities.IncludePenalties),
+                    && capabilities.IncludeSlots),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync([source, target]);
 
@@ -322,5 +320,21 @@ public sealed class UseCaseExecutorReadTests
                 It.IsAny<StageLoadProfile>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    private static Mock<IStageRepository> WithoutStageSchedules(Mock<IStageRepository> stages)
+    {
+        stages
+            .Setup(repository => repository.FindScheduleForUpdateAsync(It.IsAny<StageId>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((StageSchedule?)null);
+        stages
+            .Setup(repository => repository.GetSchedulesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageSchedule>());
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
+        stages
+            .Setup(repository => repository.AddSchedule(It.IsAny<StageSchedule>()));
+        return stages;
     }
 }

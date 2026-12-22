@@ -127,6 +127,7 @@ public sealed class CupEntryRoundSlotMatchSyncIntegrationFactsTests(DevelopmentP
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var deferred = materialized.CreatedMatches.First(match => !match.ParticipantsResolved);
         var deferredSlots = DeferredPairSlots(stage, deferred);

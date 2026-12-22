@@ -19,23 +19,37 @@ internal static class CupCanonicalEntryRoundStartGate
 {
     internal const string DisabledReasonCode = "IncompleteEntryRound";
 
+    /// <summary>
+    /// Stage-only start gate used when competition context is unavailable (operational edit guards).
+    /// </summary>
     internal static bool BlocksStart(
         Stage stage,
-        IReadOnlyList<Stage> competitionStages,
-        Competition? competition = null)
+        IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competitionStages);
 
-        if (competition is null)
-        {
-            return TryGetCanonicalEntryRoundProgress(stage, out var canonical, out var placementIncomplete) && canonical > 0 ? placementIncomplete > 0 : (stage.IsSwiss && CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null) || (StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup && stage.Status == StageStatus.Ready && HasUndeterminedBracketPairs(stage));
-        }
+        return TryGetCanonicalEntryRoundProgress(stage, out var canonical, out var placementIncomplete) && canonical > 0 ? placementIncomplete > 0 : (stage.IsSwiss && CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null) || (StructureSkeleton.InferFormat(stage) == StructureFormatKind.Cup && stage.Status == StageStatus.Ready && HasUndeterminedBracketPairs(stage));
+    }
+
+    /// <summary>
+    /// Start gate with competition context: placement gauges count standing penalties.
+    /// </summary>
+    internal static bool BlocksStart(
+        Competition competition,
+        Stage stage,
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
+    {
+        ArgumentNullException.ThrowIfNull(competition);
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(competitionStages);
 
         if (CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundDisplayProgress(
                 competition,
                 stage,
                 competitionStages,
+                penaltiesByStage,
                 out var canonicalPairCount,
                 out var incompleteCanonicalPairs)
             && canonicalPairCount > 0)
@@ -54,7 +68,8 @@ internal static class CupCanonicalEntryRoundStartGate
         var explicitMeasure = CupEntryRoundPairPlacementGauge.TryMeasure(
             competition,
             stage,
-            competitionStages);
+            competitionStages,
+            penaltiesByStage);
         return explicitMeasure is { Capacity: > 0 } && explicitMeasure.Value.Filled < explicitMeasure.Value.Capacity;
     }
 
@@ -74,12 +89,14 @@ internal static class CupCanonicalEntryRoundStartGate
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         out int canonicalPairCount,
         out int placementIncompletePairCount) =>
         CupEntryRoundPairPlacementGauge.TryGetCanonicalEntryRoundProgress(
             competition,
             stage,
             competitionStages,
+            penaltiesByStage,
             out canonicalPairCount,
             out placementIncompletePairCount);
 

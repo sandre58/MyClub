@@ -30,11 +30,12 @@ public static class ReleaseResolution
         ResolutionReleaseTarget target,
         IReadOnlyList<Stage> stages,
         IReadOnlyList<Match> matches,
-        IClock clock)
+        IClock clock,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
         var token = CascadeReplaceVersion.Compute(stages, matches);
-        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches));
+        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
         var origin = Find(before, stageId, target);
         var stage = stages.Single(candidate => candidate.Id.Equals(stageId));
         RefuseUnlessReleasable(stage, origin, matches);
@@ -46,7 +47,8 @@ public static class ReleaseResolution
         var after = ResolutionFreshnessDetector.Inspect(
             competition,
             scratchStages,
-            Summaries(scratchMatches));
+            Summaries(scratchMatches),
+            penaltiesByStage);
         return Result(token, applied.Releases, applied.Detached, Diff(competition, stages, before, after, origin));
     }
 
@@ -59,16 +61,17 @@ public static class ReleaseResolution
         ResolutionReleaseTarget target,
         IReadOnlyList<Stage> stages,
         IReadOnlyList<Match> matches,
-        IClock clock)
+        IClock clock,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         Require(competition, target, stages, matches, clock);
         var token = CascadeReplaceVersion.Compute(stages, matches);
-        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches));
+        var before = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
         var origin = Find(before, stageId, target);
         var stage = stages.Single(candidate => candidate.Id.Equals(stageId));
         RefuseUnlessReleasable(stage, origin, matches);
         var applied = Apply(competition, stage, matches, origin, clock);
-        var after = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches));
+        var after = ResolutionFreshnessDetector.Inspect(competition, stages, Summaries(matches), penaltiesByStage);
         return Result(token, applied.Releases, applied.Detached, Diff(competition, stages, before, after, origin));
     }
 

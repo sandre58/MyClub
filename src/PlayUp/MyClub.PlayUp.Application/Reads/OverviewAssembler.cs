@@ -262,11 +262,15 @@ public static class OverviewAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Stages in competition order.</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
+    /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Overview projection DTO.</returns>
     public static OverviewViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -275,7 +279,7 @@ public static class OverviewAssembler
         var summaryByStage = matchesByStage.ToDictionary(
             pair => pair.Key,
             pair => StageStartReadinessGuard.ToSummaryRows(pair.Value));
-        return Assemble(competition, stages, summaryByStage);
+        return Assemble(competition, stages, summaryByStage, schedulesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -284,20 +288,24 @@ public static class OverviewAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Stages in competition order.</param>
     /// <param name="matchesByStage">Summary rows keyed by stage.</param>
+    /// <param name="schedulesByStage">Calendar schedules keyed by stage identity (placements source).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Overview projection DTO.</returns>
     public static OverviewViewDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
         ArgumentNullException.ThrowIfNull(matchesByStage);
 
-        var structureView = StructureViewAssembler.Assemble(competition, stages);
-        var attention = NeedsAttentionAssembler.Assemble(competition, stages, matchesByStage);
+        var structureView = StructureViewAssembler.Assemble(competition, stages, penaltiesByStage);
+        var attention = NeedsAttentionAssembler.Assemble(competition, stages, matchesByStage, penaltiesByStage);
         var completion = competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(competition, stages, matchesByStage)
+            ? CompletionAnalyzer.Analyze(competition, stages, matchesByStage, penaltiesByStage)
             : null;
 
         var fixtureToMatch = BuildFixtureToMatchMap(stages);
@@ -316,6 +324,7 @@ public static class OverviewAssembler
                 competition,
                 stages,
                 matchesByStage,
+                schedulesByStage,
                 matchCounts.Total,
                 structureView.Format.PrimaryStageId)
             : null;
@@ -323,14 +332,17 @@ public static class OverviewAssembler
             competition,
             stages,
             matchesByStage,
+            schedulesByStage,
             matchCounts,
-            structureView.Format.Kind);
+            structureView.Format.Kind,
+            penaltiesByStage);
         var competitionOutcome = BuildCompetitionOutcome(
             competition,
             stages,
             matchesByStage,
-            structureView.Format.Kind);
-        var dimensions = BuildDimensions(competition, structureView, stages, matchCounts, matchesByStage);
+            structureView.Format.Kind,
+            penaltiesByStage);
+        var dimensions = BuildDimensions(competition, structureView, stages, matchCounts, matchesByStage, penaltiesByStage);
         var actions = BuildActions(
             competition,
             stages,
@@ -338,7 +350,8 @@ public static class OverviewAssembler
             structureView,
             attention,
             completion,
-            fixtureToMatch);
+            fixtureToMatch,
+            penaltiesByStage);
         var progression = ResolveNaturalProgression(competition, actions);
         var closure = new OverviewClosureHintDto(
             completion?.CanCompleteNormally ?? false,
@@ -350,7 +363,7 @@ public static class OverviewAssembler
             competition.Name.Value,
             competition.Status,
             competition.CompletionMode,
-            BuildPeriod(stages),
+            BuildPeriod(stages, schedulesByStage),
             cycleReading,
             preparationFocus,
             calendarSummary,
@@ -387,6 +400,7 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         int matchTotal,
         Guid? primaryStageId)
     {
@@ -420,13 +434,14 @@ public static class OverviewAssembler
             units.Length,
             matchTotal,
             preview,
-            ResolveCalendarNextMatch(stage, units, names));
+            ResolveCalendarNextMatch(stage, units, names, schedulesByStage));
     }
 
     private static OverviewCalendarNextMatchDto? ResolveCalendarNextMatch(
         Stage stage,
         IReadOnlyList<SportUnitSlice> units,
-        IReadOnlyDictionary<EntryId, string> names)
+        IReadOnlyDictionary<EntryId, string> names,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         var candidates = new List<(OverviewCalendarNextMatchDto Dto, DateTimeOffset? Start)>();
         foreach (var unit in units)
@@ -439,7 +454,7 @@ public static class OverviewAssembler
                 }
 
                 DateTimeOffset? scheduledAt = null;
-                if (stage.TryGetMatchPlacement(match.Id, out var placement))
+                if (FindPlacement(schedulesByStage, stage.Id, match.Id) is { } placement)
                 {
                     scheduledAt = placement.Start;
                 }
@@ -464,18 +479,31 @@ public static class OverviewAssembler
             .FirstOrDefault();
     }
 
+    private static IReadOnlyList<MatchPlacement> SchedulePlacements(
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        StageId stageId) =>
+        schedulesByStage.TryGetValue(stageId, out var schedule) ? schedule.Placements : [];
+
+    private static MatchPlacement? FindPlacement(
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
+        StageId stageId,
+        MatchId matchId) =>
+        schedulesByStage.TryGetValue(stageId, out var schedule) && schedule.TryGetMatchPlacement(matchId, out var placement)
+            ? placement
+            : null;
+
     /// <summary>
     /// Derives operational calendar bounds from match placements (min/max start).
     /// Null when no placement exists — not declared competition season dates.
     /// </summary>
-    private static OverviewCompetitionPeriodDto? BuildPeriod(IReadOnlyList<Stage> stages)
+    private static OverviewCompetitionPeriodDto? BuildPeriod(IReadOnlyList<Stage> stages, IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         DateTimeOffset? earliest = null;
         DateTimeOffset? latest = null;
 
         foreach (var stage in stages)
         {
-            foreach (var placement in stage.MatchPlacements)
+            foreach (var placement in SchedulePlacements(schedulesByStage, stage.Id))
             {
                 var start = placement.Start;
                 if (earliest is null || start < earliest)
@@ -508,7 +536,8 @@ public static class OverviewAssembler
         StructureViewDto structureView,
         IReadOnlyList<Stage> stages,
         OverviewMatchCountsDto matchCounts,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var inConstruction = competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready;
         var running = competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended;
@@ -561,7 +590,8 @@ public static class OverviewAssembler
                     stages,
                     matchesByStage,
                     regulationProminence,
-                    inConstruction),
+                    inConstruction,
+                    penaltiesByStage),
                 new OverviewDimensionDto(
                     matchesProminence,
                     new Dictionary<string, string>
@@ -600,7 +630,8 @@ public static class OverviewAssembler
                 stages,
                 matchesByStage,
                 regulationProminence,
-                inConstruction),
+                inConstruction,
+                penaltiesByStage),
             new OverviewDimensionDto(
                 matchesProminence,
                 new Dictionary<string, string>
@@ -626,15 +657,16 @@ public static class OverviewAssembler
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         string prominence,
-        bool inConstruction)
+        bool inConstruction,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var stageSummary = BuildStageRegulationSummary(structureView, stages);
         var mutable = competition.Status is CompetitionStatus.Draft or CompetitionStatus.Ready;
         var readiness = inConstruction
             ? BuildRegulationTransitionReadiness(structureView)
             : [];
-        AppendFromSlotsTransitionReadiness(competition, stages, matchesByStage, readiness);
-        AppendSwissGenerateNextRoundReadiness(competition, structureView, stages, matchesByStage, readiness);
+        AppendFromSlotsTransitionReadiness(competition, stages, matchesByStage, readiness, penaltiesByStage);
+        AppendSwissGenerateNextRoundReadiness(competition, structureView, stages, matchesByStage, readiness, penaltiesByStage);
 
         return new OverviewRegulationDimensionDto(
             prominence,
@@ -710,7 +742,8 @@ public static class OverviewAssembler
         StructureViewDto structureView,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        List<OverviewTransitionReadinessDto> readiness)
+        List<OverviewTransitionReadinessDto> readiness,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived)
         {
@@ -733,7 +766,8 @@ public static class OverviewAssembler
                     primary,
                     stages,
                     matchesByStage,
-                    readiness);
+                    readiness,
+                    penaltiesByStage);
             }
 
             return;
@@ -746,7 +780,8 @@ public static class OverviewAssembler
                 stage,
                 stages,
                 matchesByStage,
-                readiness);
+                readiness,
+                penaltiesByStage);
         }
     }
 
@@ -755,12 +790,13 @@ public static class OverviewAssembler
         Stage stage,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        List<OverviewTransitionReadinessDto> readiness)
+        List<OverviewTransitionReadinessDto> readiness,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var loaded = matchesByStage.TryGetValue(stage.Id, out var matches)
             ? matches
             : [];
-        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, loaded, stages);
+        var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, loaded, stages, penaltiesByStage);
         readiness.Add(
             new OverviewTransitionReadinessDto(
                 TransitionGenerateNextRound,
@@ -778,7 +814,8 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        List<OverviewTransitionReadinessDto> readiness)
+        List<OverviewTransitionReadinessDto> readiness,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (competition.Status is not (CompetitionStatus.Draft or CompetitionStatus.Ready or CompetitionStatus.Running))
         {
@@ -786,8 +823,8 @@ public static class OverviewAssembler
         }
 
         if (!stages.Any(stage =>
-                TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out _)
-                || TryDescribeCupTreeFromSlotsOpportunity(competition, stage, stages, matchesByStage)))
+                TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, penaltiesByStage, out _)
+                || TryDescribeCupTreeFromSlotsOpportunity(competition, stage, stages, matchesByStage, penaltiesByStage)))
         {
             return;
         }
@@ -803,8 +840,10 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         OverviewMatchCountsDto matchCounts,
-        StructureFormatKind? formatKind)
+        StructureFormatKind? formatKind,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var names = EntryDisplayNames.ToMap(competition);
         var stageFocus = stages
@@ -834,7 +873,7 @@ public static class OverviewAssembler
             .ThenBy(bye => bye.EntryId)
             .ToArray();
 
-        var (recentUnit, nextUnit) = BuildTemporalSportUnits(competition, stages, matchesByStage, names);
+        var (recentUnit, nextUnit) = BuildTemporalSportUnits(competition, stages, matchesByStage, schedulesByStage, names);
 
         return new OverviewOperationalFocusDto(
             stageFocus,
@@ -843,7 +882,7 @@ public static class OverviewAssembler
             swissByes,
             recentUnit,
             nextUnit,
-            BuildStandingCompact(competition, stages, matchesByStage),
+            BuildStandingCompact(competition, stages, matchesByStage, penaltiesByStage),
             BuildReferenceStageGameRules(competition, stages, formatKind));
     }
 
@@ -919,6 +958,7 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IReadOnlyDictionary<EntryId, string>? names = null)
     {
         var reference = ResolveReferenceStage(competition, stages);
@@ -951,8 +991,8 @@ public static class OverviewAssembler
                 slice.Order > recentSlice.Order && slice.Matches.Count > 0);
 
         return (
-            recentSlice is null ? null : ProjectSportUnit(reference, recentSlice, names),
-            nextSlice is null ? null : ProjectSportUnit(reference, nextSlice, names));
+            recentSlice is null ? null : ProjectSportUnit(reference, recentSlice, names, schedulesByStage),
+            nextSlice is null ? null : ProjectSportUnit(reference, nextSlice, names, schedulesByStage));
     }
 
     private static List<SportUnitSlice> EnumerateSportUnits(
@@ -1013,13 +1053,14 @@ public static class OverviewAssembler
     private static OverviewSportUnitDto ProjectSportUnit(
         Stage stage,
         SportUnitSlice slice,
-        IReadOnlyDictionary<EntryId, string> names)
+        IReadOnlyDictionary<EntryId, string> names,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage)
     {
         var lines = slice.Matches
             .Select(match =>
             {
                 DateTimeOffset? scheduledAt = null;
-                if (stage.TryGetMatchPlacement(match.Id, out var placement))
+                if (FindPlacement(schedulesByStage, stage.Id, match.Id) is { } placement)
                 {
                     scheduledAt = placement.Start;
                 }
@@ -1067,7 +1108,8 @@ public static class OverviewAssembler
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
-        StructureFormatKind? formatKind)
+        StructureFormatKind? formatKind,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (competition.Status is not (CompetitionStatus.Completed or CompetitionStatus.Archived))
         {
@@ -1091,7 +1133,7 @@ public static class OverviewAssembler
 
         // Championship RR (and Swiss Overall): final Standing is the competition result → Podium.
         if (formatKind is not (StructureFormatKind.Championship or StructureFormatKind.Swiss)) return null;
-        var standing = ProjectStandingOutcomePlaces(competition, stages, matchesByStage);
+        var standing = ProjectStandingOutcomePlaces(competition, stages, matchesByStage, penaltiesByStage);
         return standing is null ? null : TryCreateOutcome(standing, true);
 
         // Groups-only / Cup without PlacementAwardRules → no inventable competition outcome.
@@ -1155,7 +1197,8 @@ public static class OverviewAssembler
     private static IReadOnlyList<FinalPlacementDto>? ProjectStandingOutcomePlaces(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var reference = ResolveReferenceStage(competition, stages);
         if (reference is null)
@@ -1164,7 +1207,7 @@ public static class OverviewAssembler
         }
 
         var matches = matchesByStage.TryGetValue(reference.Id, out var list) ? list : [];
-        var section = ConsultationAssembler.ProjectStandingsForStage(competition, reference, matches);
+        var section = ConsultationAssembler.ProjectStandingsForStage(competition, reference, matches, penaltiesByStage);
         if (!section.Applicable)
         {
             return null;
@@ -1180,7 +1223,8 @@ public static class OverviewAssembler
     private static OverviewStandingCompactDto? BuildStandingCompact(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         // Operational In-progress / Completed — not useful during construction.
         if (competition.Status is not (
@@ -1199,7 +1243,7 @@ public static class OverviewAssembler
         }
 
         var matches = matchesByStage.TryGetValue(reference.Id, out var list) ? list : [];
-        var section = ConsultationAssembler.ProjectStandingsForStage(competition, reference, matches);
+        var section = ConsultationAssembler.ProjectStandingsForStage(competition, reference, matches, penaltiesByStage);
         return !section.Applicable || section.Tables.Count == 0
             ? null
             : new OverviewStandingCompactDto(
@@ -1482,7 +1526,8 @@ public static class OverviewAssembler
         StructureViewDto structureView,
         NeedsAttentionDto attention,
         CompletionAnalysis? completion,
-        Dictionary<Guid, Guid> fixtureToMatch)
+        Dictionary<Guid, Guid> fixtureToMatch,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var competitionOpen = competition.Status is not (CompetitionStatus.Completed or CompetitionStatus.Archived);
 
@@ -1603,7 +1648,7 @@ public static class OverviewAssembler
             var loaded = matchesByStage.TryGetValue(stage.Id, out var matches)
                 ? matches
                 : [];
-            var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, loaded, stages);
+            var evaluation = SwissNextRoundPlanning.Evaluate(competition, stage, loaded, stages, penaltiesByStage);
             if (!evaluation.Ready)
             {
                 continue;
@@ -1635,7 +1680,8 @@ public static class OverviewAssembler
                     competition,
                     stage,
                     stages,
-                    matchesByStage);
+                    matchesByStage,
+                    penaltiesByStage);
                 foreach (var (roundKey, eligibleCount) in eligibleByRound)
                 {
                     if (eligibleCount <= 0)
@@ -1659,7 +1705,7 @@ public static class OverviewAssembler
                 continue;
             }
 
-            if (!TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, out var occupiedSlotCount))
+            if (!TryDescribeFromSlotsOpportunity(competition, stage, stages, matchesByStage, penaltiesByStage, out var occupiedSlotCount))
             {
                 continue;
             }
@@ -1869,7 +1915,8 @@ public static class OverviewAssembler
         Competition competition,
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (stage.CupShape is null
             || !StructureMaterializeAssembler.IsCupMaterializeCommandEnabled(competition, stage))
@@ -1881,7 +1928,8 @@ public static class OverviewAssembler
             competition,
             stage,
             competitionStages,
-            matchesByStage);
+            matchesByStage,
+            penaltiesByStage);
         return eligibleByRound.Values.Any(count => count > 0);
     }
 
@@ -1894,6 +1942,7 @@ public static class OverviewAssembler
         Stage stage,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         out int occupiedSlotCount)
     {
         occupiedSlotCount = 0;
@@ -1916,6 +1965,7 @@ public static class OverviewAssembler
         return MaterializeCupFromOccupiedSlots.CountEligiblePairs(
             stage,
             competitionStages,
+            penaltiesByStage,
             competition,
             matchesByStage) > 0;
     }

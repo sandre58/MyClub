@@ -9,6 +9,7 @@ using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
 using MyClub.PlayUp.Domain.Rules;
 using MyClub.PlayUp.Domain.Stages;
@@ -29,7 +30,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
         var (competition, stage) = GroupsWithDrawRules(true);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().BeNull();
@@ -45,7 +46,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     {
         var (competition, stage) = GroupsWithDrawRules(true);
         CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.InProgress);
     }
@@ -55,7 +56,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
     {
         var (competition, stage) = GroupsWithDrawRules(false);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
@@ -78,7 +79,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
@@ -92,7 +93,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
         var (competition, stage) = GroupsWithDrawRules(true);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawExecutionBadge.Should().BeNull();
         hub.Materialize!.CommandEnabled.Should().BeTrue();
         (hub.ResolutionOccupants ?? []).Should()
@@ -111,7 +112,7 @@ public sealed class GroupsFullGridDrawNotRequiredTests
         CancelDraw.Execute(stage, draw.Id, _clock);
         StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasDrawRules.Should().BeTrue();
         hub.DrawExecutionBadge.Should().BeNull();
         hub.Materialize!.CommandEnabled.Should().BeTrue();

@@ -96,7 +96,8 @@ public sealed partial class Stage
     /// </summary>
     /// <param name="fixtureId">The fixture identity.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void RemoveFixture(FixtureId fixtureId, IClock clock)
+    /// <returns>Match identities attached to the removed fixture; the caller clears their placements.</returns>
+    public IReadOnlyList<MatchId> RemoveFixture(FixtureId fixtureId, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureMatchProductionRemoveAllowed();
@@ -106,16 +107,15 @@ public sealed partial class Stage
 
         if (_rounds.Any(round => round.RemoveFixture(fixtureId)))
         {
-            ClearMatchPlacements(matchIds);
             InvalidateLookupCaches();
             Raise(new StageFixtureRemoved(Id, fixtureId, clock));
-            return;
+            return matchIds;
         }
 
-        if (!_matchdays.Any(matchday => matchday.RemoveFixture(fixtureId))) return;
-        ClearMatchPlacements(matchIds);
+        if (!_matchdays.Any(matchday => matchday.RemoveFixture(fixtureId))) return [];
         InvalidateLookupCaches();
         Raise(new StageFixtureRemoved(Id, fixtureId, clock));
+        return matchIds;
     }
 
     /// <summary>
@@ -172,7 +172,6 @@ public sealed partial class Stage
         }
 
         fixture.DetachMatch(matchId);
-        ClearMatchPlacement(matchId);
         InvalidateLookupCaches();
         Raise(new StageMatchDetached(Id, fixtureId, matchId, clock));
     }
@@ -189,140 +188,5 @@ public sealed partial class Stage
 
         EnsureSlotKeysExist(slotAKey, slotBKey);
         EnsureFixtureBracketPairBinding(slotAKey, slotBKey, bracketPairKey);
-    }
-
-    /// <summary>
-    /// Materializes calendar placements from a successful schedule resolution.
-    /// Prefights all invariants, then upserts <paramref name="targets" /> atomically.
-    /// Placements outside <paramref name="targets" /> (Fixed) are left unchanged;
-    /// if present in <paramref name="placements" /> they must match the current Stage state.
-    /// Idempotent when the same target placements are reapplied.
-    /// Does not re-run scheduling constraints (authority remains <c>ScheduleGenerator</c>).
-    /// </summary>
-    /// <param name="placements">Assignments from a Success schedule (typically Fixed ∪ Targets).</param>
-    /// <param name="targets">Match identities authorized for write/replace.</param>
-    public void ApplyMatchPlacements(
-        IReadOnlyList<MatchPlacement> placements,
-        IReadOnlyList<MatchId> targets)
-    {
-        ArgumentNullException.ThrowIfNull(placements);
-        ArgumentNullException.ThrowIfNull(targets);
-
-        if (targets.Distinct().Count() != targets.Count)
-        {
-            throw new DomainException(
-                "Target match identities cannot contain duplicates.",
-                StageErrorCodes.MatchPlacementInvalid);
-        }
-
-        if (placements.Select(p => p.MatchId).Distinct().Count() != placements.Count)
-        {
-            throw new DomainException(
-                "Schedule placements must have unique match identities.",
-                StageErrorCodes.MatchPlacementInvalid);
-        }
-
-        var byMatchId = placements.ToDictionary(p => p.MatchId);
-        var targetSet = targets.ToHashSet();
-
-        foreach (var targetId in targets)
-        {
-            if (!byMatchId.ContainsKey(targetId))
-            {
-                throw new DomainException(
-                    $"Target match '{targetId}' is missing from the schedule placements.",
-                    StageErrorCodes.MatchPlacementInvalid);
-            }
-
-            if (!HasMatch(targetId))
-            {
-                throw new DomainException(
-                    $"Match '{targetId}' is not attached to this stage.",
-                    StageErrorCodes.MatchPlacementInvalid);
-            }
-        }
-
-        foreach (var placement in placements)
-        {
-            if (targetSet.Contains(placement.MatchId))
-            {
-                continue;
-            }
-
-            // Fixed claim inside the schedule payload.
-            if (!HasMatch(placement.MatchId))
-            {
-                throw new DomainException(
-                    $"Fixed match '{placement.MatchId}' is not attached to this stage.",
-                    StageErrorCodes.MatchPlacementInvalid);
-            }
-
-            var current = FindMatchPlacement(placement.MatchId);
-            if (current is null
-                || current.Start != placement.Start
-                || !current.ResourceId.Equals(placement.ResourceId))
-            {
-                throw new DomainException(
-                    $"Fixed placement for match '{placement.MatchId}' diverges from the stage.",
-                    StageErrorCodes.MatchPlacementInvalid);
-            }
-        }
-
-        foreach (var targetId in targets)
-        {
-            UpsertMatchPlacement(byMatchId[targetId]);
-        }
-    }
-
-    /// <summary>
-    /// Tries to get the materialized placement for a match.
-    /// </summary>
-    public bool TryGetMatchPlacement(MatchId matchId, out MatchPlacement placement)
-    {
-        var found = FindMatchPlacement(matchId);
-        if (found is null)
-        {
-            placement = null!;
-            return false;
-        }
-
-        placement = found;
-        return true;
-    }
-
-    private MatchPlacement? FindMatchPlacement(MatchId matchId) =>
-        MatchPlacementByMatchId.TryGetValue(matchId, out var placement) ? placement : null;
-
-    private void UpsertMatchPlacement(MatchPlacement placement)
-    {
-        var index = _matchPlacements.FindIndex(p => p.MatchId.Equals(placement.MatchId));
-        if (index < 0)
-        {
-            _matchPlacements.Add(placement);
-        }
-        else
-        {
-            _matchPlacements[index] = placement;
-        }
-
-        InvalidateLookupCaches();
-    }
-
-    private void ClearMatchPlacement(MatchId matchId)
-    {
-        var index = _matchPlacements.FindIndex(p => p.MatchId.Equals(matchId));
-        if (index >= 0)
-        {
-            _matchPlacements.RemoveAt(index);
-            InvalidateLookupCaches();
-        }
-    }
-
-    private void ClearMatchPlacements(IEnumerable<MatchId> matchIds)
-    {
-        foreach (var matchId in matchIds)
-        {
-            ClearMatchPlacement(matchId);
-        }
     }
 }

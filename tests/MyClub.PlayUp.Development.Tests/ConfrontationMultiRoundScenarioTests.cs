@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Development.Tests;
@@ -54,7 +55,7 @@ public sealed class ConfrontationMultiRoundScenarioTests(DevelopmentPostgresFixt
             .Should()
             .Equal("Quarts de finale", "Demi-finales", "Finale");
 
-        var view = StructureViewAssembler.Assemble(competition, loaded);
+        var view = StructureViewAssembler.Assemble(competition, loaded, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.Name == "Tableau");
         hub.Status.Should().Be(StageStatus.Draft);
         hub.HasDrawRules.Should().BeFalse();
@@ -64,7 +65,7 @@ public sealed class ConfrontationMultiRoundScenarioTests(DevelopmentPostgresFixt
         hub.CupTreeRounds!.Should().HaveCount(3);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceDrawRules);
 
-        var schematic = StageSchematicAssembler.Assemble(tableau, competition, loaded);
+        var schematic = StageSchematicAssembler.Assemble(tableau, competition, loaded, new Dictionary<StageId, StageStandingPenalties>());
         schematic.FeedWires.Should().NotBeNullOrEmpty();
         schematic.FeedWires!.Should().Contain(wire =>
             wire.SourcePairKey == "P1"

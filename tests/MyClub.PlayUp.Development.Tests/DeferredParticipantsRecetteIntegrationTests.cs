@@ -64,7 +64,8 @@ public sealed class DeferredParticipantsRecetteIntegrationTests(DevelopmentPostg
         var standing = CalculateStanding.Execute(
             [groupMatch.HomeEntryId!.Value, groupMatch.AwayEntryId!.Value],
             allMatches,
-            competition.Regulation.StandingRules);
+            competition.Regulation.StandingRules,
+            []);
         standing.Rows.Should().OnlyContain(row => row.Played == 1);
         deferred.Status.Should().Be(MatchStatus.Scheduled);
         return;

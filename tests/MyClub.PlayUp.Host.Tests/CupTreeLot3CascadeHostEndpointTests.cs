@@ -410,6 +410,7 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
                 [],
                 _clock,
                 competitionStages,
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true).CreatedMatches);
 
         for (var round = 1; round <= 3; round++)
@@ -429,7 +430,8 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
                             [pairKey],
                             playedMatches,
                             _clock,
-                            competitionStages).CreatedMatches);
+                            competitionStages,
+                            new Dictionary<StageId, StageStandingPenalties>()).CreatedMatches);
                     bracketPairKey = cup.FindFixtureByBracketPairKey(pairKey)!;
                 }
 

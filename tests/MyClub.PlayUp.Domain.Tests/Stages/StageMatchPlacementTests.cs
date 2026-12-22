@@ -36,14 +36,15 @@ public sealed class StageMatchPlacementTests
     public void Apply_attached_match_adds_placement()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
         var placement = new MatchPlacement(matchId, _t0, resourceId);
 
-        stage.ApplyMatchPlacements([placement], [matchId]);
+        schedule.ApplyMatchPlacements([placement], [matchId], stage.AttachedMatchIds);
 
-        stage.MatchPlacements.Should().ContainSingle()
+        schedule.Placements.Should().ContainSingle()
             .Which.Should().Be(placement);
-        stage.TryGetMatchPlacement(matchId, out var found).Should().BeTrue();
+        schedule.TryGetMatchPlacement(matchId, out var found).Should().BeTrue();
         found.Should().Be(placement);
     }
 
@@ -51,32 +52,36 @@ public sealed class StageMatchPlacementTests
     public void Apply_unattached_match_is_rejected_without_mutation()
     {
         var (stage, attachedId) = CreateStageWithAttachedMatch();
+        var schedule = new StageSchedule(stage.Id);
         var orphanId = MatchId.New();
         var resourceId = ResourceId.New();
-        stage.ApplyMatchPlacements(
+        schedule.ApplyMatchPlacements(
             [new MatchPlacement(attachedId, _t0, resourceId)],
-            [attachedId]);
+            [attachedId],
+            stage.AttachedMatchIds);
 
-        var act = () => stage.ApplyMatchPlacements(
+        var act = () => schedule.ApplyMatchPlacements(
             [new MatchPlacement(orphanId, _t1, resourceId)],
-            [orphanId]);
+            [orphanId],
+            stage.AttachedMatchIds);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MatchPlacementInvalid);
-        stage.MatchPlacements.Should().ContainSingle().Which.MatchId.Should().Be(attachedId);
+        schedule.Placements.Should().ContainSingle().Which.MatchId.Should().Be(attachedId);
     }
 
     [Fact]
     public void Apply_target_replaces_existing_placement()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(matchId, _t0, r1)], [matchId]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(matchId, _t0, r1)], [matchId], stage.AttachedMatchIds);
 
-        stage.ApplyMatchPlacements([new MatchPlacement(matchId, _t1, r2)], [matchId]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(matchId, _t1, r2)], [matchId], stage.AttachedMatchIds);
 
-        stage.MatchPlacements.Should().ContainSingle()
+        schedule.Placements.Should().ContainSingle()
             .Which.Should().Be(new MatchPlacement(matchId, _t1, r2));
     }
 
@@ -84,28 +89,31 @@ public sealed class StageMatchPlacementTests
     public void Apply_duplicate_match_in_placements_is_rejected()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
         var placements = new[]
         {
             new MatchPlacement(matchId, _t0, resourceId), new MatchPlacement(matchId, _t1, resourceId)
         };
 
-        var act = () => stage.ApplyMatchPlacements(placements, [matchId]);
+        var act = () => schedule.ApplyMatchPlacements(placements, [matchId], stage.AttachedMatchIds);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MatchPlacementInvalid);
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
     }
 
     [Fact]
     public void Apply_duplicate_targets_is_rejected()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
 
-        var act = () => stage.ApplyMatchPlacements(
+        var act = () => schedule.ApplyMatchPlacements(
             [new MatchPlacement(matchId, _t0, resourceId)],
-            [matchId, matchId]);
+            [matchId, matchId],
+            stage.AttachedMatchIds);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MatchPlacementInvalid);
@@ -115,22 +123,25 @@ public sealed class StageMatchPlacementTests
     public void Apply_fixed_identical_is_accepted()
     {
         var (stage, m1, m2) = CreateStageWithTwoAttachedMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
-        stage.ApplyMatchPlacements(
+        schedule.ApplyMatchPlacements(
             [new MatchPlacement(m1, _t0, r1), new MatchPlacement(m2, _t1, r2)],
-            [m1, m2]);
+            [m1, m2],
+            stage.AttachedMatchIds);
 
-        stage.ApplyMatchPlacements(
+        schedule.ApplyMatchPlacements(
             [
                 new MatchPlacement(m1, _t0, r1),
                 new MatchPlacement(m2, _t1.AddHours(1), r2)
             ],
-            [m2]);
+            [m2],
+            stage.AttachedMatchIds);
 
-        stage.TryGetMatchPlacement(m1, out var fixedPlacement).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m1, out var fixedPlacement).Should().BeTrue();
         fixedPlacement.Should().Be(new MatchPlacement(m1, _t0, r1));
-        stage.TryGetMatchPlacement(m2, out var updated).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m2, out var updated).Should().BeTrue();
         updated.Start.Should().Be(_t1.AddHours(1));
     }
 
@@ -138,22 +149,25 @@ public sealed class StageMatchPlacementTests
     public void Apply_fixed_divergent_is_rejected_without_mutation()
     {
         var (stage, m1, m2) = CreateStageWithTwoAttachedMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
-        stage.ApplyMatchPlacements(
+        schedule.ApplyMatchPlacements(
             [new MatchPlacement(m1, _t0, r1), new MatchPlacement(m2, _t1, r2)],
-            [m1, m2]);
+            [m1, m2],
+            stage.AttachedMatchIds);
 
-        var act = () => stage.ApplyMatchPlacements(
+        var act = () => schedule.ApplyMatchPlacements(
             [
                 new MatchPlacement(m1, _t0.AddMinutes(30), r1),
                 new MatchPlacement(m2, _t1.AddHours(1), r2)
             ],
-            [m2]);
+            [m2],
+            stage.AttachedMatchIds);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MatchPlacementInvalid);
-        stage.TryGetMatchPlacement(m2, out var m2Placement).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m2, out var m2Placement).Should().BeTrue();
         m2Placement.Should().Be(new MatchPlacement(m2, _t1, r2));
     }
 
@@ -161,95 +175,108 @@ public sealed class StageMatchPlacementTests
     public void Apply_target_missing_from_schedule_is_rejected()
     {
         var (stage, m1, m2) = CreateStageWithTwoAttachedMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(m1, _t0, r1)], [m1]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(m1, _t0, r1)], [m1], stage.AttachedMatchIds);
 
-        var act = () => stage.ApplyMatchPlacements(
+        var act = () => schedule.ApplyMatchPlacements(
             [new MatchPlacement(m1, _t0, r1)],
-            [m2]);
+            [m2],
+            stage.AttachedMatchIds);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MatchPlacementInvalid);
-        stage.MatchPlacements.Should().ContainSingle().Which.MatchId.Should().Be(m1);
+        schedule.Placements.Should().ContainSingle().Which.MatchId.Should().Be(m1);
     }
 
     [Fact]
     public void Apply_atomicity_rejects_second_invalid_without_mutating_first()
     {
         var (stage, m1, m2) = CreateStageWithTwoAttachedMatches();
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(m1, _t0, resourceId)], [m1]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(m1, _t0, resourceId)], [m1], stage.AttachedMatchIds);
         var orphan = MatchId.New();
 
-        var act = () => stage.ApplyMatchPlacements(
+        var act = () => schedule.ApplyMatchPlacements(
             [
                 new MatchPlacement(m1, _t1, resourceId),
                 new MatchPlacement(orphan, _t1, resourceId)
             ],
-            [m1, orphan]);
+            [m1, orphan],
+            stage.AttachedMatchIds);
 
         act.Should().Throw<DomainException>();
-        stage.TryGetMatchPlacement(m1, out var m1Placement).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m1, out var m1Placement).Should().BeTrue();
         m1Placement.Should().Be(new MatchPlacement(m1, _t0, resourceId));
-        stage.TryGetMatchPlacement(m2, out _).Should().BeFalse();
+        schedule.TryGetMatchPlacement(m2, out _).Should().BeFalse();
     }
 
     [Fact]
     public void Apply_idempotent_rewrites_same_values()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
         var placement = new MatchPlacement(matchId, _t0, resourceId);
 
-        stage.ApplyMatchPlacements([placement], [matchId]);
-        stage.ApplyMatchPlacements([placement], [matchId]);
+        schedule.ApplyMatchPlacements([placement], [matchId], stage.AttachedMatchIds);
+        schedule.ApplyMatchPlacements([placement], [matchId], stage.AttachedMatchIds);
 
-        stage.MatchPlacements.Should().ContainSingle().Which.Should().Be(placement);
+        schedule.Placements.Should().ContainSingle().Which.Should().Be(placement);
     }
 
     [Fact]
     public void Apply_preserves_placements_outside_targets()
     {
         var (stage, m1, m2) = CreateStageWithTwoAttachedMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
-        stage.ApplyMatchPlacements(
+        schedule.ApplyMatchPlacements(
             [new MatchPlacement(m1, _t0, r1), new MatchPlacement(m2, _t1, r2)],
-            [m1, m2]);
+            [m1, m2],
+            stage.AttachedMatchIds);
 
-        stage.ApplyMatchPlacements(
+        schedule.ApplyMatchPlacements(
             [new MatchPlacement(m2, _t1.AddHours(2), r2)],
-            [m2]);
+            [m2],
+            stage.AttachedMatchIds);
 
-        stage.TryGetMatchPlacement(m1, out var kept).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m1, out var kept).Should().BeTrue();
         kept.Should().Be(new MatchPlacement(m1, _t0, r1));
-        stage.TryGetMatchPlacement(m2, out var updated).Should().BeTrue();
+        schedule.TryGetMatchPlacement(m2, out var updated).Should().BeTrue();
         updated.Start.Should().Be(_t1.AddHours(2));
     }
 
     [Fact]
-    public void DetachMatch_clears_placement()
+    public void DetachMatch_then_ClearMatchPlacements_removes_placement()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch(out var fixtureId);
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(matchId, _t0, resourceId)], [matchId]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(matchId, _t0, resourceId)], [matchId], stage.AttachedMatchIds);
 
         stage.DetachMatch(fixtureId, matchId, _clock);
+        schedule.ClearMatchPlacements([matchId]);
 
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
         stage.HasMatch(matchId).Should().BeFalse();
     }
 
     [Fact]
-    public void RemoveFixture_clears_placements()
+    public void RemoveFixture_returns_match_ids_for_placement_cleanup()
     {
         var (stage, matchId) = CreateStageWithAttachedMatch(out var fixtureId);
+        var schedule = new StageSchedule(stage.Id);
         var resourceId = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(matchId, _t0, resourceId)], [matchId]);
+        schedule.ApplyMatchPlacements([new MatchPlacement(matchId, _t0, resourceId)], [matchId], stage.AttachedMatchIds);
 
-        stage.RemoveFixture(fixtureId, _clock);
+        var removed = stage.RemoveFixture(fixtureId, _clock);
+        schedule.ClearMatchPlacements(removed);
 
-        stage.MatchPlacements.Should().BeEmpty();
+        removed.Should().ContainSingle().Which.Should().Be(matchId);
+        schedule.Placements.Should().BeEmpty();
         stage.HasMatch(matchId).Should().BeFalse();
         stage.HasFixture(fixtureId).Should().BeFalse();
     }

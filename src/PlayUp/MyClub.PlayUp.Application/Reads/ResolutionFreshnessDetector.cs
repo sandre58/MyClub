@@ -51,11 +51,13 @@ public static class ResolutionFreshnessDetector
     /// <param name="competition">Owning competition (active entries for overall standings).</param>
     /// <param name="stages">Competition stages, including destinations that store provenance.</param>
     /// <param name="matchSummariesByStage">Match rows already loaded for the Structure overview.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Occupants keyed by destination stage id.</returns>
     public static IReadOnlyDictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>> Evaluate(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -64,7 +66,7 @@ public static class ResolutionFreshnessDetector
             competition,
             stages,
             matchSummariesByStage,
-            Analyze(competition, stages, matchSummariesByStage));
+            Analyze(competition, stages, matchSummariesByStage, penaltiesByStage));
     }
 
     /// <summary>
@@ -73,17 +75,19 @@ public static class ResolutionFreshnessDetector
     public static IReadOnlyList<ResolutionOccupantAssessment> Inspect(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
-        return [.. Analyze(competition, stages, matchSummariesByStage).Select(occupant => occupant.ToAssessment())];
+        return [.. Analyze(competition, stages, matchSummariesByStage, penaltiesByStage).Select(occupant => occupant.ToAssessment())];
     }
 
     private static List<WorkingOccupant> Analyze(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var summaries = matchSummariesByStage ?? new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>();
         var occupants = Collect(stages);
@@ -93,7 +97,7 @@ public static class ResolutionFreshnessDetector
         }
 
         var byId = stages.ToDictionary(stage => stage.Id.Value);
-        var standings = new StandingCache(competition, summaries);
+        var standings = new StandingCache(competition, summaries, penaltiesByStage);
         var names = competition.Entries.ToDictionary(entry => entry.Id.Value, entry => entry.DisplayName);
         var outcomes = new OutcomeCache(summaries, names);
         foreach (var occupant in occupants)
@@ -1030,7 +1034,8 @@ public static class ResolutionFreshnessDetector
     /// </summary>
     private sealed class StandingCache(
         Competition competition,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> summaries)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> summaries,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         private readonly Dictionary<(Guid StageId, int Position), Standing?> _across = [];
 
@@ -1066,7 +1071,7 @@ public static class ResolutionFreshnessDetector
             try
             {
                 var rows = summaries.TryGetValue(source.Id, out var found) ? found : [];
-                var built = QualificationStandingFactory.Build(competition, source, rows);
+                var built = QualificationStandingFactory.Build(competition, source, rows, penaltiesByStage);
                 _built[source.Id.Value] = built;
                 return built;
             }
@@ -1105,7 +1110,7 @@ public static class ResolutionFreshnessDetector
                     position,
                     rows,
                     rules,
-                    CalculateStanding.ToStandingPenalties(source.Penalties));
+                    CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id));
                 _across[key] = derived;
                 return derived;
             }

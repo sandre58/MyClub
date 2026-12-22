@@ -30,7 +30,8 @@ public static class SwissNextRoundPlanning
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> existingMatches,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(existingMatches);
         return EvaluateCore(
@@ -38,7 +39,7 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPlan(stage, existingMatches, participants).Pairing);
+            participants => TryBuildPlan(stage, existingMatches, participants, penaltiesByStage).Pairing);
     }
 
     /// <summary>
@@ -48,7 +49,8 @@ public static class SwissNextRoundPlanning
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(existingMatches);
         return EvaluateCore(
@@ -56,7 +58,7 @@ public static class SwissNextRoundPlanning
             stage,
             competitionStages,
             previous => IsPreviousRoundFinished(stage, previous, existingMatches),
-            participants => TryBuildPlan(stage, existingMatches, participants).Pairing);
+            participants => TryBuildPlan(stage, existingMatches, participants, penaltiesByStage).Pairing);
     }
 
     private static SwissGenerateNextRoundEvaluation EvaluateCore(
@@ -144,14 +146,15 @@ public static class SwissNextRoundPlanning
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        IReadOnlyList<EntryId> participants)
+        IReadOnlyList<EntryId> participants,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(existingMatches);
         ArgumentNullException.ThrowIfNull(participants);
 
-        return TryBuildPlan(stage, existingMatches, participants);
+        return TryBuildPlan(stage, existingMatches, participants, penaltiesByStage);
     }
 
     /// <summary>
@@ -161,8 +164,9 @@ public static class SwissNextRoundPlanning
         Competition competition,
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        IReadOnlyList<EntryId> participants) =>
-        BuildPlan(competition, stage, existingMatches, participants).Pairing;
+        IReadOnlyList<EntryId> participants,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+        BuildPlan(competition, stage, existingMatches, participants, penaltiesByStage).Pairing;
 
     /// <summary>
     /// Computes a deterministic fingerprint from round index and pairing content.
@@ -276,7 +280,8 @@ public static class SwissNextRoundPlanning
     private static SwissNextRoundPlan TryBuildPlan(
         Stage stage,
         IReadOnlyList<Match> existingMatches,
-        IReadOnlyList<EntryId> participants)
+        IReadOnlyList<EntryId> participants,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var attached = IndexAttachedMatches(stage, existingMatches);
         var standingRules = stage.Regulation.StandingRules
@@ -287,7 +292,7 @@ public static class SwissNextRoundPlanning
             participants,
             attached.Values,
             standingRules,
-            penalties: CalculateStanding.ToStandingPenalties(stage.Penalties));
+            penalties: CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id));
 
         var swissStandings = standing.Rows
             .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))
@@ -308,7 +313,8 @@ public static class SwissNextRoundPlanning
     private static SwissNextRoundPlan TryBuildPlan(
         Stage stage,
         IReadOnlyList<MatchSummaryRow> existingMatches,
-        IReadOnlyList<EntryId> participants)
+        IReadOnlyList<EntryId> participants,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var attached = IndexAttachedSummaryRows(stage, existingMatches);
         var standingRules = stage.Regulation.StandingRules
@@ -319,7 +325,7 @@ public static class SwissNextRoundPlanning
             participants,
             attached.Values,
             standingRules,
-            penalties: CalculateStanding.ToStandingPenalties(stage.Penalties));
+            penalties: CalculateStanding.ToStandingPenalties(penaltiesByStage, stage.Id));
 
         var swissStandings = standing.Rows
             .Select(row => new SwissParticipantStanding(row.EntryId, row.Points, row.Position))

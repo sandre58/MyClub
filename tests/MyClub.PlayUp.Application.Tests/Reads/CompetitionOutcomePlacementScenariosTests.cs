@@ -54,7 +54,9 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         var view = OverviewAssembler.Assemble(
             scenario.Competition,
             [scenario.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches },
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().NotBeNull();
         view.CompetitionOutcome.Places.Should().HaveCount(12);
@@ -105,7 +107,9 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         var view = OverviewAssembler.Assemble(
             scenario.Competition,
             [scenario.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches },
+            new Dictionary<StageId, StageSchedule>(),
+            new Dictionary<StageId, StageStandingPenalties>());
 
         view.CompetitionOutcome.Should().NotBeNull();
         view.CompetitionOutcome!.Places.Should().HaveCount(16);
@@ -143,7 +147,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
 
         var matchesByStage = new Dictionary<StageId, IReadOnlyList<Match>> { [scenario.Stage.Id] = scenario.Matches };
 
-        var partial = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage);
+        var partial = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         partial.CompetitionOutcome.Should().NotBeNull();
         partial.CompetitionOutcome!.Places.Select(p => p.Rank).Should().Equal(1, 2);
         partial.CompetitionOutcome.Places.Should().NotContain(p => p.Rank >= 3);
@@ -151,7 +155,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         FinishAttachedMatch(scenario, 1, true);
         matchesByStage[scenario.Stage.Id] = scenario.Matches;
 
-        var afterBronze = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage);
+        var afterBronze = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         afterBronze.CompetitionOutcome!.Places.Select(p => p.Rank).Should().Equal(1, 2, 3, 4);
         afterBronze.CompetitionOutcome.Places.Should().NotContain(p => p.Rank >= 5);
 
@@ -159,7 +163,7 @@ public sealed class CompetitionOutcomePlacementScenariosTests
         FinishAttachedMatch(scenario, 3, true);
         matchesByStage[scenario.Stage.Id] = scenario.Matches;
 
-        var full = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage);
+        var full = OverviewAssembler.Assemble(scenario.Competition, [scenario.Stage], matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         full.CompetitionOutcome!.Places.Select(p => p.Rank).Should().Equal(1, 2, 3, 4, 5, 6, 7, 8);
     }
 

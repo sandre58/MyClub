@@ -192,7 +192,8 @@ public sealed class StageOverviewAssemblerTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
 
         overview.Slots.Single(slot => slot.SlotKey == "SF1-A").CoveredByCompleteFixture.Should().BeTrue();

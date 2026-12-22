@@ -25,13 +25,15 @@ public sealed class GenerateScheduleTests
     public void Execute_success_builds_existing_from_stage_placements_and_does_not_mutate()
     {
         var (stage, m1, m2) = CreateStageWithTwoMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
-        stage.ApplyMatchPlacements([new MatchPlacement(m1, _h0, r1)], [m1]);
-        var placementsBefore = stage.MatchPlacements.ToArray();
+        schedule.ApplyMatchPlacements([new MatchPlacement(m1, _h0, r1)], [m1], stage.AttachedMatchIds);
+        var placementsBefore = schedule.Placements.ToArray();
 
         var result = GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [m2],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
@@ -43,18 +45,20 @@ public sealed class GenerateScheduleTests
         result.Schedule!.Assignments.Should()
             .Contain(a => a.MatchId.Equals(m1) && a.Start == _h0 && a.ResourceId.Equals(r1));
         result.Schedule.Assignments.Should().Contain(a => a.MatchId.Equals(m2));
-        stage.MatchPlacements.Should().BeEquivalentTo(placementsBefore);
+        schedule.Placements.Should().BeEquivalentTo(placementsBefore);
     }
 
     [Fact]
     public void Execute_propagates_no_solution()
     {
         var (stage, matchId) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resource = ResourceId.New();
 
         // Empty availability → no candidates → NoSolution.
         var result = GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [matchId],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
@@ -63,17 +67,19 @@ public sealed class GenerateScheduleTests
             [new ResourceSchedulingContext(resource, [])]);
 
         result.IsNoSolution.Should().BeTrue();
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
     }
 
     [Fact]
     public void Execute_propagates_invalid_request()
     {
         var (stage, matchId) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
         var resource = ResourceId.New();
 
         var result = GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [matchId],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
@@ -82,18 +88,20 @@ public sealed class GenerateScheduleTests
             [ResourceContext(resource)]);
 
         result.IsInvalidRequest.Should().BeTrue();
-        stage.MatchPlacements.Should().BeEmpty();
+        schedule.Placements.Should().BeEmpty();
     }
 
     [Fact]
     public void Execute_unattached_target_throws_application_failure()
     {
         var (stage, _) = CreateStageWithOneMatch();
+        var schedule = new StageSchedule(stage.Id);
         var orphan = MatchId.New();
         var resource = ResourceId.New();
 
         var act = () => GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [orphan],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),
@@ -109,11 +117,13 @@ public sealed class GenerateScheduleTests
     public void Execute_transmits_targets_in_request_order_via_success_schedule()
     {
         var (stage, m1, m2) = CreateStageWithTwoMatches();
+        var schedule = new StageSchedule(stage.Id);
         var r1 = ResourceId.New();
         var r2 = ResourceId.New();
 
         var result = GenerateSchedule.Execute(
             stage,
+            schedule.Placements,
             [m2, m1],
             new Horizon(_h0, _h1),
             new TimeGranularity(60),

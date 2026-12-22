@@ -21,11 +21,13 @@ public static class MatchReadAssembler
     /// Assembles match summaries for a stage, ordered by round/fixture/leg then MatchId.
     /// </summary>
     /// <param name="stage">Stage that owns the fixtures.</param>
+    /// <param name="schedule">Calendar schedule of the stage, or <see langword="null"/> when it has none.</param>
     /// <param name="competition">Competition for display names.</param>
     /// <param name="matches">Matches loaded for the stage.</param>
     /// <returns>Ordered match summaries.</returns>
     public static IReadOnlyList<MatchSummaryDto> AssembleSummaries(
         Stage stage,
+        StageSchedule? schedule,
         Competition competition,
         IReadOnlyList<Match> matches)
     {
@@ -44,7 +46,7 @@ public static class MatchReadAssembler
                 .ThenBy(match => match.Id.Value)
                 .Select(match =>
                 {
-                    ResolveCalendarPlacement(stage, match.Id, out var scheduledAt, out var resourceId);
+                    ResolveCalendarPlacement(schedule, match.Id, out var scheduledAt, out var resourceId);
                     placement.TryGetValue(match.Id, out var info);
                     origins.TryGetValue(match.Id, out var origin);
 
@@ -70,11 +72,13 @@ public static class MatchReadAssembler
     /// Assembles match summaries from projected rows (list endpoint).
     /// </summary>
     /// <param name="stage">Stage that owns the fixtures.</param>
+    /// <param name="schedule">Calendar schedule of the stage, or <see langword="null"/> when it has none.</param>
     /// <param name="competition">Competition for display names.</param>
     /// <param name="rows">Projected match rows.</param>
     /// <returns>Ordered match summaries.</returns>
     public static IReadOnlyList<MatchSummaryDto> AssembleSummaries(
         Stage stage,
+        StageSchedule? schedule,
         Competition competition,
         IReadOnlyList<MatchSummaryRow> rows)
     {
@@ -93,7 +97,7 @@ public static class MatchReadAssembler
                 .ThenBy(row => row.Id.Value)
                 .Select(row =>
                 {
-                    ResolveCalendarPlacement(stage, row.Id, out var scheduledAt, out var resourceId);
+                    ResolveCalendarPlacement(schedule, row.Id, out var scheduledAt, out var resourceId);
                     placement.TryGetValue(row.Id, out var info);
                     origins.TryGetValue(row.Id, out var origin);
 
@@ -121,12 +125,14 @@ public static class MatchReadAssembler
     /// <param name="match">Loaded match.</param>
     /// <param name="competition">Competition for display names.</param>
     /// <param name="stage">Owning stage when loaded; otherwise <see langword="null" />.</param>
+    /// <param name="schedule">Calendar schedule of the stage, or <see langword="null"/> when it has none.</param>
     /// <param name="fixtureMatches">Sibling matches for the same fixture when loaded by the read pipeline.</param>
     /// <returns>The assembled detail.</returns>
     public static MatchDetailDto AssembleDetail(
         Match match,
         Competition competition,
         Stage? stage,
+        StageSchedule? schedule,
         IReadOnlyList<Match>? fixtureMatches = null)
     {
         ArgumentNullException.ThrowIfNull(match);
@@ -154,7 +160,7 @@ public static class MatchReadAssembler
                 confrontation);
         }
 
-        ResolveCalendarPlacement(stage, match.Id, out scheduledAt, out resourceId);
+        ResolveCalendarPlacement(schedule, match.Id, out scheduledAt, out resourceId);
         var attachment = FindAttachment(stage, match.Id);
         if (attachment is not { } found)
         {
@@ -216,12 +222,12 @@ public static class MatchReadAssembler
     }
 
     private static void ResolveCalendarPlacement(
-        Stage stage,
+        StageSchedule? schedule,
         MatchId matchId,
         out DateTimeOffset? scheduledAt,
         out Guid? resourceId)
     {
-        if (stage.TryGetMatchPlacement(matchId, out var placement))
+        if (schedule is not null && schedule.TryGetMatchPlacement(matchId, out var placement))
         {
             scheduledAt = placement.Start;
             resourceId = placement.ResourceId.Value;

@@ -78,7 +78,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         StructureViewAssembler.GetDrawExecutionBadge(stage, true)
             .Should().Be(StructureDrawExecutionBadge.ToLaunch);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
         hub.DrawCreateLaunch.BlockReasonCode.Should().BeNull();
     }
@@ -93,7 +93,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         scope.UnplacedEntries.Should().ContainSingle(entry =>
             entry.Equals(stage.CompositionEntries[1].EntryId));
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
     }
 
@@ -104,7 +104,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, stage.CompositionEntries[1].EntryId, _clock, ResolutionProvenance.NonVerifiee());
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(StructureDrawCreateLaunchGate.BlockNoFreeSlot);
@@ -153,7 +153,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         metrics.PlaceCount.Should().Be(4);
 
         // Launch is refused here. Generate is not called, so this is not a later 409 DrawNoFreeSlot.
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(StructureDrawCreateLaunchGate.BlockNoFreeSlot);
     }
@@ -164,7 +164,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         var (competition, stage) = CupWithPopulation(4, 2);
         stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, stage.CompositionEntries[0].EntryId, _clock, ResolutionProvenance.NonVerifiee());
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(StructureDrawCreateLaunchGate.BlockNotEnoughTeams);
@@ -175,7 +175,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     {
         var (competition, stage) = CupWithPopulation(2, 3);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(StructureDrawCreateLaunchGate.BlockTooManyTeams);
@@ -197,7 +197,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
         hub.DrawCreateLaunch.BlockReasonCode.Should().BeNull();
@@ -215,7 +215,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
     public void Groups_gate_reason_matches_the_server_code(string cause)
     {
         var (competition, stage, stages, intent) = BuildGroupsCause(cause);
-        var hub = StructureViewAssembler.Assemble(competition, stages).Stages
+        var hub = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>()).Stages
             .Single(item => item.StageId == stage.Id.Value);
         var badge = cause == "active-draw"
             ? StructureDrawExecutionBadge.ToLaunch
@@ -292,7 +292,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             DrawResolutionKind.Slot);
         facts.BlockingPlaceCount.Should().Be(0);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.CompositionEntryCount.Should().Be(4);
         hub.CompositionCapacity.Should().Be(4);
         hub.DrawExecutionBadge.Should().Be(StructureDrawExecutionBadge.ToLaunch);
@@ -315,7 +315,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.NumberOfPots.Should().Be(2);
         hub.GroupCount.Should().Be(2);
         hub.CompositionEntryCount.Should().Be(4);
@@ -335,7 +335,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Championship("League"));
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasDrawRules.Should().BeFalse();
         hub.DrawExecutionBadge.Should().BeNull();
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
@@ -357,7 +357,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.DrawCreateLaunch.Allowed.Should().BeFalse();
         hub.DrawCreateLaunch.BlockReasonCode.Should().Be(StructureDrawCreateLaunchGate.BlockGroupShapeInvalid);
@@ -448,7 +448,7 @@ public sealed class StructureDrawCreateLaunchGateContractTests
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage]).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.FormatKind.Should().Be(StructureFormatKind.Swiss);
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
         hub.DrawCreateLaunch.BlockReasonCode.Should().BeNull();

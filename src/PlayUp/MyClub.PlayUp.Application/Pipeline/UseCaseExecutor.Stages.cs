@@ -100,7 +100,8 @@ public sealed partial class UseCaseExecutor
                 var summaries = StageStartReadinessGuard.ToSummaryRows(stageMatches);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
-                StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, competitionStages);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
+                StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, competitionStages, penaltiesByStage);
 
                 StartStage.Execute(
                     stage,
@@ -373,12 +374,14 @@ public sealed partial class UseCaseExecutor
                 }
 
                 var canonicalSource = competitionStages.First(candidate => candidate.Id.Equals(sourceStageId));
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var stageMatches =
                     await matches.ListByStageForUpdateAsync(sourceStageId, innerToken).ConfigureAwait(false);
                 var (overall, groupStandings) = QualificationStandingFactory.Build(
                     competition,
                     canonicalSource,
-                    stageMatches);
+                    stageMatches,
+                    penaltiesByStage);
 
                 var destinationStageIds = competitionStages
                     .Select(stage => stage.Id)
@@ -396,6 +399,7 @@ public sealed partial class UseCaseExecutor
                     groupStandings,
                     stageMatches,
                     competitionStages,
+                    penaltiesByStage,
                     clock,
                     destinationMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
@@ -911,6 +915,7 @@ public sealed partial class UseCaseExecutor
                         : await matches
                             .ListSummaryRowsByStageIdsReadOnlyAsync(competition.StageIds, innerToken)
                             .ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 var materialized = MaterializeCupFromOccupiedSlots.Execute(
                     competition,
                     stage,
@@ -918,6 +923,7 @@ public sealed partial class UseCaseExecutor
                     existing,
                     clock,
                     competitionStages,
+                    penaltiesByStage,
                     matchSummariesByStage,
                     planEntireRound);
                 foreach (var created in materialized.CreatedMatches)
@@ -947,6 +953,7 @@ public sealed partial class UseCaseExecutor
                 var stage = await RequireStageAsync(stageId, innerToken).ConfigureAwait(false);
                 var competition = await RequireCompetitionAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
+                var schedule = await stages.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var format = StructureSkeleton.InferFormat(stage)
                              ?? throw new ApplicationFailureException(
@@ -956,15 +963,16 @@ public sealed partial class UseCaseExecutor
                 result = format switch
                 {
                     StructureFormatKind.Championship or StructureFormatKind.Groups => new DematerializePhaseResult(
-                        DematerializeChampionshipOrGroups.Execute(competition, stage, existing, matches, clock)
+                        DematerializeChampionshipOrGroups.Execute(competition, stage, schedule, existing, matches, clock)
                             .RemovedMatchCount,
                         null),
                     StructureFormatKind.Cup => new DematerializePhaseResult(
-                        DematerializeCup.Execute(competition, stage, existing, matches, clock).RemovedMatchCount,
+                        DematerializeCup.Execute(competition, stage, schedule, existing, matches, clock).RemovedMatchCount,
                         null),
                     StructureFormatKind.Swiss => DematerializeSwissLastRound.Execute(
                             competition,
                             stage,
+                            schedule,
                             existing,
                             matches,
                             clock) switch
@@ -1001,12 +1009,14 @@ public sealed partial class UseCaseExecutor
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 result = GenerateNextRound.Execute(
                     competition,
                     stage,
                     existing,
                     clock,
                     competitionStages,
+                    penaltiesByStage,
                     previewFingerprint);
                 foreach (var created in result.CreatedMatches)
                 {
@@ -1037,11 +1047,13 @@ public sealed partial class UseCaseExecutor
                 var existing = await matches.ListByStageForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var competitionStages =
                     await LoadCompetitionStagesForUpdateAsync(competition, innerToken).ConfigureAwait(false);
+                var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, innerToken).ConfigureAwait(false);
                 preview = SwissNextRoundPreviewAssembler.AssemblePreview(
                     competition,
                     stage,
                     existing,
-                    competitionStages);
+                    competitionStages,
+                    penaltiesByStage);
             },
             cancellationToken).ConfigureAwait(false);
         return preview ?? throw new InvalidOperationException("Swiss next round preview did not run.");
@@ -1110,8 +1122,9 @@ public sealed partial class UseCaseExecutor
                 placementLimitViolations);
         }
 
+        var existingPlacements = await LoadStagePlacementsReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
         var (existingAssignments, existingConflicts) = ScheduleExistingPlacements.Partition(
-            stage.MatchPlacements,
+            existingPlacements,
             targets.ToHashSet(),
             resourceIds.Select(id => new ResourceId(id)).ToHashSet(),
             horizonStart,
@@ -1129,7 +1142,7 @@ public sealed partial class UseCaseExecutor
         var horizon = new Horizon(horizonStart, horizonEnd);
         var window = new TimeWindow(horizonStart, horizonEnd);
         var matchContexts = loadedMatches
-            .Where(match => targets.Contains(match.Id) || stage.MatchPlacements.Any(p => p.MatchId.Equals(match.Id)))
+            .Where(match => targets.Contains(match.Id) || existingPlacements.Any(p => p.MatchId.Equals(match.Id)))
             .Select(match => new MatchSchedulingContext(
                 match.Id,
                 duration,
@@ -1164,6 +1177,7 @@ public sealed partial class UseCaseExecutor
 
         var result = GenerateSchedule.Execute(
             stage,
+            existingPlacements,
             targets,
             horizon,
             new TimeGranularity(granularityMinutes),
@@ -1206,7 +1220,14 @@ public sealed partial class UseCaseExecutor
                 ]);
                 var result = SchedulingResult.Success(schedule);
                 var targets = targetMatchIds.Select(id => new MatchId(id)).ToArray();
-                ApplySchedule.Execute(stage, result, targets);
+                var stageSchedule = await stages.FindScheduleForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                if (stageSchedule is null)
+                {
+                    stageSchedule = new StageSchedule(stageId);
+                    stages.AddSchedule(stageSchedule);
+                }
+
+                ApplySchedule.Execute(stage, stageSchedule, result, targets);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

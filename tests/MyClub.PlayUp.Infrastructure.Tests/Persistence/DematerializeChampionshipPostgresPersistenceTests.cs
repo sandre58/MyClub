@@ -85,6 +85,7 @@ public sealed class DematerializeChampionshipPostgresPersistenceTests(PostgresFi
             var result = DematerializeChampionshipOrGroups.Execute(
                 competition,
                 stage,
+                null,
                 stageMatches,
                 matches,
                 _clock);

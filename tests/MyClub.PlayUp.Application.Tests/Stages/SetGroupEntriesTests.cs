@@ -143,17 +143,17 @@ public sealed class SetGroupEntriesTests
             StructureIntent.Groups(2, 2),
             _clock,
             []).Stage;
-        var draft = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
+        var draft = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         draft.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
 
         var ids = Entries(competition, 4);
         groups.ReplaceAffectationAuthoring(ids, _clock);
         groups.Prepare(_clock);
-        var ready = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
+        var ready = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         ready.Actions.Should().Contain(StructureViewAssembler.ActionSetGroupEntries);
 
         groups.Start(_clock, []);
-        var running = StructureViewAssembler.Assemble(competition, [groups]).Stages.Single();
+        var running = StructureViewAssembler.Assemble(competition, [groups], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         running.Actions.Should().NotContain(StructureViewAssembler.ActionSetGroupEntries);
     }
 

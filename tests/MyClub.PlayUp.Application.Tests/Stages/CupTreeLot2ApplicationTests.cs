@@ -37,7 +37,7 @@ public sealed class CupTreeLot2ApplicationTests
         var round2 = RequireRound(stage, 2);
         PrepareStage.Execute(stage, [stage], _clock);
 
-        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]));
+        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         var p1Fixture = stage.FindFixtureByBracketPairKey("P1")!;
         round1.Fixtures.Should().Contain(p1Fixture);
         round2.Fixtures.Should().BeEmpty();
@@ -58,7 +58,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["T2-P1"],
             _matches,
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         materializedRound2.CreatedMatches.Should().ContainSingle();
         round1.Fixtures.Should().HaveCount(round1FixtureCount);
@@ -116,7 +117,8 @@ public sealed class CupTreeLot2ApplicationTests
                 ["PF-P1"],
                 _matches,
                 _clock,
-                [stage])
+                [stage],
+                new Dictionary<StageId, StageStandingPenalties>())
             .CreatedMatches.Should()
             .ContainSingle();
     }
@@ -140,7 +142,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["P1"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         created.CreatedMatches.Should().HaveCount(2);
         CupConfrontationMaterializer.ExpectedLegsForRound(stage, round1).Should().Be(TieFormat.TwoLegs);
 
@@ -156,7 +159,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["T2-P1"],
             _matches,
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         finalMaterialized.CreatedMatches.Should().ContainSingle();
         CupConfrontationMaterializer.ExpectedLegsForRound(stage, finaleRound).Should().Be(TieFormat.SingleLeg);
     }
@@ -184,7 +188,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["PF-P1"],
             _matches,
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         created.CreatedMatches.Should().ContainSingle();
         CupConfrontationMaterializer.ExpectedLegsForRound(stage, thirdPlaceRound).Should().Be(TieFormat.SingleLeg);
     }
@@ -360,13 +365,14 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         Track(materialized);
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
         RequireRound(stage, 2).Fixtures.Should().BeEmpty();
         RequireRound(stage, 3).Fixtures.Should().BeEmpty();
 
-        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
+        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage], new Dictionary<StageId, StageStandingPenalties>());
         StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
     }
@@ -385,13 +391,14 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         Track(materialized);
         stage.FindFixtureByBracketPairKey("PF-P1").Should()
             .BeNull("third place waits until semi-finals are materialized");
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
 
-        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
+        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage], new Dictionary<StageId, StageStandingPenalties>());
         StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
     }
@@ -410,6 +417,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         var round1FixtureCount = RequireRound(stage, 1).Fixtures.Count;
         RequireRound(stage, 2).Fixtures.Should().BeEmpty();
@@ -433,6 +441,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
 
         materialized.CreatedMatches.Should().HaveCount(4);
@@ -502,6 +511,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -526,6 +536,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -545,6 +556,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -558,6 +570,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -577,6 +590,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         Track(MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -585,6 +599,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         var matchCount = _matches.Count;
         StartCupStage(stage);
@@ -596,6 +611,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         firstRepeat.CreatedMatches.Should().BeEmpty();
         firstRepeat.AlreadyComplete.Should().BeTrue();
@@ -607,6 +623,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         secondRepeat.CreatedMatches.Should().BeEmpty();
         secondRepeat.AlreadyComplete.Should().BeTrue();
@@ -627,6 +644,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         StartCupStage(stage);
 
@@ -637,6 +655,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         Track(MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -645,6 +664,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
 
         stage.FindFixtureByBracketPairKey("PF-P1").Should().BeNull();
@@ -655,7 +675,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["PF-P1"],
             _matches,
             _clock,
-            [stage]));
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>()));
 
         pf.CreatedMatches.Should().ContainSingle();
         stage.FindFixtureByBracketPairKey("PF-P1").Should().NotBeNull();
@@ -677,6 +698,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
 
         StartCupStage(stage);
@@ -697,6 +719,7 @@ public sealed class CupTreeLot2ApplicationTests
             _matches,
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         act.Should().Throw<ApplicationFailureException>()
@@ -722,6 +745,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         stage.FindFixtureByBracketPairKey("PF-P1").Should().BeNull();
 
@@ -744,7 +768,8 @@ public sealed class CupTreeLot2ApplicationTests
                     [pairKey],
                     _matches,
                     _clock,
-                    [stage]));
+                    [stage],
+                    new Dictionary<StageId, StageStandingPenalties>()));
                 PlayAndApplyIntraPhase(competition, stage, pairKey, 2, 0);
             }
         }
@@ -752,13 +777,13 @@ public sealed class CupTreeLot2ApplicationTests
         foreach (var pairKey in stage.BracketPairs.Where(pair => !pair.IsThirdPlace && pair.RoundNumber == semiRound)
                      .Select(pair => pair.PairKey))
         {
-            Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], _matches, _clock, [stage]));
+            Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
             PlayAndApplyIntraPhase(competition, stage, pairKey, 2, 0);
         }
 
         stage.FindSlot("PF-S1")!.EntryId.Should().NotBeNull();
         stage.FindSlot("PF-S2")!.EntryId.Should().NotBeNull();
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["PF-P1"], _matches, _clock, [stage])
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["PF-P1"], _matches, _clock, [stage], new Dictionary<StageId, StageStandingPenalties>())
             .CreatedMatches.Should()
             .ContainSingle();
     }
@@ -776,11 +801,12 @@ public sealed class CupTreeLot2ApplicationTests
             ["P1", "P2"],
             [],
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
         Track(materialized);
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StartBlockedIncompleteEntryRound);
@@ -836,7 +862,7 @@ public sealed class CupTreeLot2ApplicationTests
         FillEntryRoundSlots(competition, stage, 4);
         PrepareStage.Execute(stage, [stage], _clock);
 
-        var first = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
+        var first = MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         Track(first);
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -844,7 +870,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["P1"],
             _matches,
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
@@ -883,6 +910,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
 
         result.CreatedMatches.Should().HaveCount(4);
@@ -903,6 +931,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
         var round2Matches = Track(MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -910,7 +939,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["T2-P1"],
             _matches,
             _clock,
-            [stage]));
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>()));
 
         round2Matches.CreatedMatches.Should().ContainSingle();
         round2Matches.CreatedMatches[0].HomeEntryId.Should().BeNull();
@@ -934,6 +964,7 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
 
         foreach (var pairKey in stage.BracketPairs.Where(p => p.RoundNumber == 1).Select(p => p.PairKey))
@@ -975,13 +1006,14 @@ public sealed class CupTreeLot2ApplicationTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true));
 
         PlayAndApplyIntraPhase(competition, stage, "P1", 1, 0);
         stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
 
         var summaries = StageStartReadinessGuard.ToSummaryRows(_matches);
-        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
+        StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage], new Dictionary<StageId, StageStandingPenalties>());
         StartCupStage(stage);
         stage.Status.Should().Be(StageStatus.Running);
     }
@@ -1004,7 +1036,7 @@ public sealed class CupTreeLot2ApplicationTests
         FillEntryRoundSlots(competition, stage, 4);
         PrepareStage.Execute(stage, [stage], _clock);
 
-        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]));
+        Track(MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>()));
         PlayAndApplyIntraPhase(competition, stage, "P1", 1, 0);
 
         var act = () => MaterializeCupFromOccupiedSlots.Execute(
@@ -1013,7 +1045,8 @@ public sealed class CupTreeLot2ApplicationTests
             ["T2-P1"],
             _matches,
             _clock,
-            [stage]);
+            [stage],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
@@ -1091,7 +1124,8 @@ public sealed class CupTreeLot2ApplicationTests
                 [pairKey],
                 _matches,
                 _clock,
-                [stage]));
+                [stage],
+                new Dictionary<StageId, StageStandingPenalties>()));
             legMatches = materialized.CreatedMatches;
         }
         else

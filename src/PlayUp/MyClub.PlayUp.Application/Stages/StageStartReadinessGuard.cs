@@ -42,7 +42,8 @@ internal static class StageStartReadinessGuard
         Stage stage,
         Competition competition,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -56,7 +57,7 @@ internal static class StageStartReadinessGuard
 
         EnsureCupEntryRoundReadyForStart(stage, matchSummaries);
 
-        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
+        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages, penaltiesByStage))
         {
             throw new ApplicationFailureException(
                 "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
@@ -65,12 +66,12 @@ internal static class StageStartReadinessGuard
 
         StructureDrawConsumptionGate.EnsureNoObsoleteDrawsOnStage(stage);
 
-        if (TryGetProductionStartGap(competition, stage, matchSummaries, competitionStages) is { } productionGap)
+        if (TryGetProductionStartGap(competition, stage, matchSummaries, competitionStages, penaltiesByStage) is { } productionGap)
         {
             ThrowStartBlockedForProductionGap(productionGap);
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, competitionStages))
+        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, competitionStages, penaltiesByStage))
         {
             throw new ApplicationFailureException(
                 "Start is blocked because canonical Cup entry-round pairs are not all placement-complete.",
@@ -99,7 +100,8 @@ internal static class StageStartReadinessGuard
         Stage stage,
         Competition competition,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
@@ -109,7 +111,7 @@ internal static class StageStartReadinessGuard
             return entryRoundBlocked;
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages))
+        if (CupEntryRoundPairPlacementGauge.HasIncompleteStartedPairPlacement(competition, stage, competitionStages, penaltiesByStage))
         {
             return DisabledIncompleteEntryRound;
         }
@@ -119,12 +121,12 @@ internal static class StageStartReadinessGuard
             return DisabledDrawObsoleteForConsumption;
         }
 
-        if (TryGetProductionStartGap(competition, stage, matchSummaries, competitionStages) is { } productionGap)
+        if (TryGetProductionStartGap(competition, stage, matchSummaries, competitionStages, penaltiesByStage) is { } productionGap)
         {
             return productionGap;
         }
 
-        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, competitionStages))
+        if (CupEntryRoundPairPlacementGauge.HasRemainingCanonicalEntryRoundPairs(competition, stage, competitionStages, penaltiesByStage))
         {
             return DisabledIncompleteEntryRound;
         }
@@ -187,7 +189,8 @@ internal static class StageStartReadinessGuard
         Competition competition,
         Stage stage,
         IReadOnlyList<MatchSummaryRow> matchSummaries,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competitionStages);
         if (stage.Status is not StageStatus.Ready)
@@ -198,7 +201,7 @@ internal static class StageStartReadinessGuard
         var format = StructureSkeleton.InferFormat(stage);
         if (format != StructureFormatKind.Swiss)
         {
-            return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized( competition, stage, matchSummaries, competitionStages) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete( competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
+            return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, matchSummaries, competitionStages, penaltiesByStage) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete( competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
         }
 
         if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)
@@ -206,7 +209,7 @@ internal static class StageStartReadinessGuard
             return DisabledIncompleteEntryRound;
         }
 
-        return StageConfrontationMaterializationState.CountEligibleUnmaterialized( competition, stage, matchSummaries, competitionStages) > 0 ? DisabledUnmaterializedConfrontations : !SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages) ? ApplicationErrorCodes.SwissCompositionSlotMismatch : null;
+        return StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, matchSummaries, competitionStages, penaltiesByStage) > 0 ? DisabledUnmaterializedConfrontations : !SwissRoundOneRoster.CompositionMatchesSlotOccupants(stage, competitionStages) ? ApplicationErrorCodes.SwissCompositionSlotMismatch : null;
     }
 
     private static bool BracketPairPlacementStarted(Stage stage, BracketPair pair)

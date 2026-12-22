@@ -26,7 +26,7 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
     public void Qual_form_champ_ready_partial_presents_awaiting_qual_not_phase_roster_incomplete()
     {
         var (competition, champ, stages) = BuildQualFormChampReadyPartial();
-        var view = StructureViewAssembler.Assemble(competition, stages);
+        var view = StructureViewAssembler.Assemble(competition, stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == champ.Id.Value);
 
         hub.PhaseRosterPresentation.Should()
@@ -81,10 +81,10 @@ public sealed class StructurePresentedPhaseRosterDiagnosticsTests
         groups.ReplaceQualificationRules(
             QualificationRules.FromIntents([intent], [groupA.Id, groupB.Id]),
             _clock);
-        ApplyQualification.Execute(groups, null, standings, [groups, champ], _clock);
+        ApplyQualification.Execute(groups, null, standings, [groups, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         PrepareStage.Execute(champ, [groups, champ], _clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [groups, champ]);
+        var view = StructureViewAssembler.Assemble(competition, [groups, champ], new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(stage => stage.StageId == champ.Id.Value);
 
         hub.PhaseRosterPresentation.Should().Be(PhaseRosterPresentationKind.Complete);

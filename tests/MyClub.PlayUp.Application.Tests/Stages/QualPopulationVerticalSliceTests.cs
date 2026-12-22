@@ -54,9 +54,9 @@ public sealed class QualPopulationVerticalSliceTests
             Finish(Match.Create(competitionId, groups.Id, b1, b2, _clock), 3, 1)
         };
         var standingA = CalculateStanding.Execute(
-            groupA.EntryIds, matches, groups.Regulation.StandingRules.OrThrow());
+            groupA.EntryIds, matches, groups.Regulation.StandingRules.OrThrow(), []);
         var standingB = CalculateStanding.Execute(
-            groupB.EntryIds, matches, groups.Regulation.StandingRules.OrThrow());
+            groupB.EntryIds, matches, groups.Regulation.StandingRules.OrThrow(), []);
 
         groups.ReplaceQualificationRules(
             new QualificationRules(
@@ -89,6 +89,7 @@ public sealed class QualPopulationVerticalSliceTests
             null,
             new Dictionary<GroupId, Standing> { [groupA.Id] = standingA, [groupB.Id] = standingB },
             [groups, phaseB],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
 
         phaseB.CompositionEntries.Select(e => e.EntryId)

@@ -63,12 +63,14 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var bundle = await LoadAttentionReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
         var attention = NeedsAttentionAssembler.Assemble(
             bundle.Competition,
             bundle.Stages,
-            bundle.MatchesByStage);
+            bundle.MatchesByStage,
+            penaltiesByStage);
         var analysis = bundle.Competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.MatchesByStage)
+            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.MatchesByStage, penaltiesByStage)
             : null;
 
         return WorkspaceSummaryAssembler.Assemble(bundle.Competition, attention.Count, analysis);
@@ -85,7 +87,8 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var bundle = await LoadAttentionReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
-        return NeedsAttentionAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
+        return NeedsAttentionAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -102,7 +105,11 @@ public sealed partial class UseCaseExecutor
             competitionId,
             CompetitionReadBundleSpec.Overview,
             cancellationToken).ConfigureAwait(false);
-        return OverviewAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage);
+        var schedulesByStage = await stages
+            .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
+            .ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
+        return OverviewAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -116,7 +123,11 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken = default)
     {
         var bundle = await LoadConsultationReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
-        return ConsultationAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage);
+        var schedulesByStage = await stages
+            .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
+            .ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
+        return ConsultationAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -158,11 +169,16 @@ public sealed partial class UseCaseExecutor
             .ListSummaryRowsByStageIdsReadOnlyAsync(competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
 
+        var schedulesByStage = await stages
+            .GetSchedulesReadOnlyAsync(competition.StageIds, cancellationToken)
+            .ConfigureAwait(false);
+
         var hubStages = new List<MatchHubStageMatchesDto>(structureStages.Count);
         foreach (var stage in structureStages)
         {
             var rows = rowsByStage.TryGetValue(stage.Id, out var list) ? list : [];
-            var summaries = MatchReadAssembler.AssembleSummaries(stage, competition, rows);
+            var schedule = schedulesByStage.TryGetValue(stage.Id, out var stageSchedule) ? stageSchedule : null;
+            var summaries = MatchReadAssembler.AssembleSummaries(stage, schedule, competition, rows);
             hubStages.Add(new MatchHubStageMatchesDto(
                 stage.Id.Value,
                 stage.Name.Value,
@@ -344,10 +360,12 @@ public sealed partial class UseCaseExecutor
                 .ConfigureAwait(false);
 
         matchSummariesByStage.TryGetValue(stageId, out var matchRows);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return StageSchematicAssembler.Assemble(
             stage,
             competition,
             competitionStages,
+            penaltiesByStage,
             matchRows ?? [],
             matchSummariesByStage);
     }
@@ -377,7 +395,8 @@ public sealed partial class UseCaseExecutor
 
         var matchRows = await matches.ListSummaryRowsByStageReadOnlyAsync(stageId, cancellationToken)
             .ConfigureAwait(false);
-        return MatchReadAssembler.AssembleSummaries(stage, competition, matchRows);
+        var schedule = await LoadStageScheduleReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
+        return MatchReadAssembler.AssembleSummaries(stage, schedule, competition, matchRows);
     }
 
     /// <summary>
@@ -404,15 +423,16 @@ public sealed partial class UseCaseExecutor
 
         var stage = await stages.GetByIdReadOnlyAsync(match.StageId, StageLoadProfile.Structure, cancellationToken)
             .ConfigureAwait(false);
+        var schedule = await LoadStageScheduleReadOnlyAsync(match.StageId, cancellationToken).ConfigureAwait(false);
 
         IReadOnlyList<Match>? fixtureMatches = null;
-        if (stage is null) return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+        if (stage is null) return MatchReadAssembler.AssembleDetail(match, competition, stage, schedule, fixtureMatches);
         var fixtureId = stage.FindFixtureIdContainingMatch(match.Id);
         if (fixtureId is not { } fid)
-            return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+            return MatchReadAssembler.AssembleDetail(match, competition, stage, schedule, fixtureMatches);
         var fixture = stage.FindFixture(fid);
         if (fixture is null)
-            return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+            return MatchReadAssembler.AssembleDetail(match, competition, stage, schedule, fixtureMatches);
         var loaded = new List<Match> { match };
         foreach (var attachment in fixture.Attachments)
         {
@@ -431,6 +451,6 @@ public sealed partial class UseCaseExecutor
 
         fixtureMatches = loaded;
 
-        return MatchReadAssembler.AssembleDetail(match, competition, stage, fixtureMatches);
+        return MatchReadAssembler.AssembleDetail(match, competition, stage, schedule, fixtureMatches);
     }
 }

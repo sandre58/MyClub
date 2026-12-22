@@ -46,7 +46,7 @@ public sealed class ManualGroupSeatProjectionTests
     {
         var cupCompetition = CreateCompetition.Execute("Cup", _clock);
         var cup = ConfigureStructure.Execute(cupCompetition, null, StructureIntent.Cup(4), _clock, []).Stage;
-        var cupSchematic = StageSchematicAssembler.Assemble(cup, cupCompetition, [cup]);
+        var cupSchematic = StageSchematicAssembler.Assemble(cup, cupCompetition, [cup], new Dictionary<StageId, StageStandingPenalties>());
         cupSchematic.Cases.Should().NotBeEmpty();
         cupSchematic.Cases.Should().OnlyContain(item =>
             item.SeatMode == null
@@ -62,7 +62,7 @@ public sealed class ManualGroupSeatProjectionTests
         roster.ReplaceAffectationAuthoring(
             [.. rosterCompetition.Entries.Select(entry => entry.Id)],
             _clock);
-        var rosterSchematic = StageSchematicAssembler.Assemble(roster, rosterCompetition, [roster]);
+        var rosterSchematic = StageSchematicAssembler.Assemble(roster, rosterCompetition, [roster], new Dictionary<StageId, StageStandingPenalties>());
         rosterSchematic.Cases.Should().NotBeEmpty();
         rosterSchematic.Cases.Should().OnlyContain(item =>
             item.FormPosition.Kind == StageSchematicAssembler.FormKindRosterPlace
@@ -376,6 +376,7 @@ public sealed class ManualGroupSeatProjectionTests
             stage,
             competition,
             competitionStages,
+            new Dictionary<StageId, StageStandingPenalties>(),
             rows);
         return [.. schematic.Cases.Where(item => item.FormPosition.GroupId == groupId.Value)];
     }

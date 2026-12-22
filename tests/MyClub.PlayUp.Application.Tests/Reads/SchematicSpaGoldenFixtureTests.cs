@@ -11,6 +11,8 @@ using FluentAssertions;
 using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Application.Tests.Stages;
+using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Application.Tests.Reads;
@@ -32,7 +34,7 @@ public sealed class SchematicSpaGoldenFixtureTests
     public void Assembled_8_4_draft_matches_host_fixture_feed_wires_and_connections()
     {
         var (competition, stage) = CupTreeLot3TestScaffold.ConfigureCupTree(_clock, 8, 4, true);
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage]);
+        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         schematic.CupShape.Should().NotBeNull();
         schematic.FeedWires.Should().NotBeNullOrEmpty();

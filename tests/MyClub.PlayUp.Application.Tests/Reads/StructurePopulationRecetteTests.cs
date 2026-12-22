@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Reads;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -34,7 +35,7 @@ public sealed class StructurePopulationRecetteTests
     public void Running_root_championship_8places_8composition_1withdrawn_U1_satisfied()
     {
         var situation = BuildRunningRootEightCompositionOneWithdrawn();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Running);
@@ -69,7 +70,7 @@ public sealed class StructurePopulationRecetteTests
     public void Ready_root_8places_7affectation_seats_PhaseRosterIncomplete()
     {
         var situation = BuildReadyRootEightPlacesSevenAffectationSeats();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Ready);
@@ -119,7 +120,7 @@ public sealed class StructurePopulationRecetteTests
     public void Running_root_U1_deficit_despite_full_composition()
     {
         var situation = BuildRunningRootU1DeficitFullComposition();
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages);
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
         hub.AffectationEntryCount.Should().Be(7);

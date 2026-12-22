@@ -376,7 +376,11 @@ public sealed class StageLifecycleCapabilityMatrixTests
             caps.CanRenameDisplayName ? null : StageErrorCodes.DisplayNameLocked);
         Expect(
             "penalties",
-            () => Build(topology, status).Stage.AddPenalty(EntryId.New(), 1, _clock),
+            () =>
+            {
+                var built = Build(topology, status);
+                new StageStandingPenalties(built.Stage.Id).AddPenalty(built.Stage.Capabilities, EntryId.New(), 1, _clock);
+            },
             caps.CanEditPenalties ? null : StageErrorCodes.PenaltiesLocked);
         Expect(
             "resolution",

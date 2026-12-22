@@ -59,6 +59,7 @@ public sealed class DematerializeCupPostgresPersistenceTests(PostgresFixture fix
                 [],
                 _clock,
                 [stage],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true);
             materialized.CreatedMatches.Should().ContainSingle();
             foreach (var match in materialized.CreatedMatches)
@@ -86,6 +87,7 @@ public sealed class DematerializeCupPostgresPersistenceTests(PostgresFixture fix
             var result = DematerializeCup.Execute(
                 competition,
                 stage,
+                null,
                 stageMatches,
                 matches,
                 _clock);

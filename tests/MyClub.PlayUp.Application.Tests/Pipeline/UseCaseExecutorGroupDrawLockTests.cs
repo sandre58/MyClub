@@ -65,6 +65,9 @@ public sealed class UseCaseExecutorGroupDrawLockTests
     {
         var stageId = StageId.New();
         var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        stages
+            .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
         var unitOfWork = new Mock<IUnitOfWork>(MockBehavior.Strict);
         stages
             .Setup(repository => repository.GetCompetitionIdReadOnlyAsync(stageId, It.IsAny<CancellationToken>()))

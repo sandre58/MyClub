@@ -49,7 +49,7 @@ public sealed class DrawConsumptionMatStartTests
 
         stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
 
-        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage]);
+        var act = () => StageStartReadinessGuard.EnsureReadyToStart(stage, competition, summaries, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -63,7 +63,7 @@ public sealed class DrawConsumptionMatStartTests
         stage.ReplaceAffectationAuthoring([ids[0], ids[1], ids[2]], _clock);
         DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(drawId), stage).Should().BeTrue();
 
-        var view = StructureViewAssembler.Assemble(competition, [stage]);
+        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var materialize = view.Stages.Single().Materialize;
 
         materialize.Should().NotBeNull();
@@ -100,7 +100,7 @@ public sealed class DrawConsumptionMatStartTests
         PrepareStage.Execute(stage, [stage], _clock);
         stage.ReplaceAffectationAuthoring([ids[0]], _clock);
 
-        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage]);
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
@@ -118,6 +118,7 @@ public sealed class DrawConsumptionMatStartTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = summaries });
         var hub = view.Stages.Single();
 

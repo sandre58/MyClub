@@ -12,12 +12,10 @@ namespace MyClub.PlayUp.Application.Abstractions;
 /// <param name="Profile">Base graph: Summary, Structure, or Full.</param>
 /// <param name="IncludeDraws">Include draw aggregates when profile is not Full.</param>
 /// <param name="IncludeSlots">Include slot assignments when profile is not Full.</param>
-/// <param name="IncludePenalties">Include standing penalties when profile is not Full.</param>
 public sealed record StageReadCapabilities(
     StageLoadProfile Profile,
     bool IncludeDraws = false,
-    bool IncludeSlots = false,
-    bool IncludePenalties = false)
+    bool IncludeSlots = false)
 {
     /// <summary>Maps profile-only loads to capabilities.</summary>
     public static StageReadCapabilities FromProfile(StageLoadProfile profile) =>

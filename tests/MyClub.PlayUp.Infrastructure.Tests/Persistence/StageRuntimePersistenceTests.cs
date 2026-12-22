@@ -115,12 +115,14 @@ public sealed class StageRuntimePersistenceTests
         await using (var context = PlayUpInMemory.CreateContext(databaseName))
         {
             var stage = Stage.Create(CompetitionId.New(), new StageName("League"), SampleRegulations.Standard(), _clock);
-            var kept = stage.AddPenalty(entryId, 3, _clock, "Fair play");
-            var removed = stage.AddPenalty(EntryId.New(), 1, _clock);
-            stage.RemovePenalty(removed.Id, _clock);
+            var penalties = new StageStandingPenalties(stage.Id);
+            var kept = penalties.AddPenalty(stage.Capabilities, entryId, 3, _clock, "Fair play");
+            var removed = penalties.AddPenalty(stage.Capabilities, EntryId.New(), 1, _clock);
+            penalties.RemovePenalty(stage.Capabilities, removed.Id, _clock);
             stageId = stage.Id;
             keptId = kept.Id;
             new StageRepository(context).Add(stage);
+            new StageRepository(context).AddStandingPenalties(penalties);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -128,7 +130,9 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            var penalty = loaded.Penalties.Should().ContainSingle().Subject;
+            var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(stageId);
+            loadedPenalties.Should().NotBeNull();
+            var penalty = loadedPenalties!.Penalties.Should().ContainSingle().Subject;
             penalty.Id.Should().Be(keptId);
             penalty.EntryId.Should().Be(entryId);
             penalty.PointsDeducted.Should().Be(3);
@@ -209,11 +213,14 @@ public sealed class StageRuntimePersistenceTests
             var round = stage.AddRound("Final", _clock);
             var fixture = stage.AddFixture(round.Id, _clock);
             stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
-            stage.ApplyMatchPlacements(
+            var schedule = new StageSchedule(stage.Id);
+            schedule.ApplyMatchPlacements(
                 [new MatchPlacement(matchId, start, resourceId)],
-                [matchId]);
+                [matchId],
+                stage.AttachedMatchIds);
             stageId = stage.Id;
             new StageRepository(context).Add(stage);
+            new StageRepository(context).AddSchedule(schedule);
             await ((IUnitOfWork)context).SaveChangesAsync();
         }
 
@@ -221,7 +228,9 @@ public sealed class StageRuntimePersistenceTests
         {
             var loaded = await new StageRepository(context).GetByIdForUpdateAsync(stageId);
             loaded.Should().NotBeNull();
-            loaded.MatchPlacements.Should().ContainSingle()
+            var loadedSchedule = await new StageRepository(context).FindScheduleForUpdateAsync(stageId);
+            loadedSchedule.Should().NotBeNull();
+            loadedSchedule!.Placements.Should().ContainSingle()
                 .Which.Should().Be(new MatchPlacement(matchId, start, resourceId));
         }
     }

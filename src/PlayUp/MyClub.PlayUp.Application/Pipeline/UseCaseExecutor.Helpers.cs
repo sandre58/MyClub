@@ -122,9 +122,11 @@ public sealed partial class UseCaseExecutor
         CancellationToken cancellationToken)
     {
         var bundle = await LoadStructureReadBundleAsync(competition, cancellationToken).ConfigureAwait(false);
+        var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
         return StructureViewAssembler.Assemble(
             bundle.Competition,
             bundle.Stages,
+            penaltiesByStage,
             bundle.SheetMemberRefs,
             bundle.MatchSummariesByStage);
     }
@@ -422,6 +424,35 @@ public sealed partial class UseCaseExecutor
             competitionStagesReadOnly,
             sheetMemberRefs,
             matchSummariesByStage);
+    }
+
+    private Task<IReadOnlyDictionary<StageId, StageSchedule>> LoadSchedulesForUpdateAsync(
+        IReadOnlyList<StageId> stageIds,
+        CancellationToken cancellationToken) =>
+        stages.GetSchedulesForUpdateAsync(stageIds, cancellationToken);
+
+    private async Task<IReadOnlyDictionary<StageId, StageStandingPenalties>> LoadStandingPenaltiesAsync(
+        Competition competition,
+        CancellationToken cancellationToken)
+    {
+        return await stages.GetStandingPenaltiesReadOnlyAsync(competition.StageIds, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    private async Task<StageSchedule?> LoadStageScheduleReadOnlyAsync(
+        StageId stageId,
+        CancellationToken cancellationToken)
+    {
+        var schedules = await stages.GetSchedulesReadOnlyAsync([stageId], cancellationToken).ConfigureAwait(false);
+        return schedules.TryGetValue(stageId, out var schedule) ? schedule : null;
+    }
+
+    private async Task<IReadOnlyList<MatchPlacement>> LoadStagePlacementsReadOnlyAsync(
+        StageId stageId,
+        CancellationToken cancellationToken)
+    {
+        var schedule = await LoadStageScheduleReadOnlyAsync(stageId, cancellationToken).ConfigureAwait(false);
+        return schedule?.Placements ?? [];
     }
 
     private async Task<CompetitionReadBundle> LoadCompetitionReadBundleAsync(

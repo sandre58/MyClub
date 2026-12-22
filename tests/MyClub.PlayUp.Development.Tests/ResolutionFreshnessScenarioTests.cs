@@ -64,6 +64,7 @@ public sealed class ResolutionFreshnessScenarioTests(DevelopmentPostgresFixture 
         var view = StructureViewAssembler.Assemble(
             competition,
             loaded,
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var occupants = view.Stages.SelectMany(stage => stage.ResolutionOccupants ?? []).ToArray();
         occupants.Should().NotBeEmpty();

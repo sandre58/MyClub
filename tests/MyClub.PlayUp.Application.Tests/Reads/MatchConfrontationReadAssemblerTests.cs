@@ -27,7 +27,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         var (stage, _, leg1, _, competition) = CreateTwoLegMatches(false);
         Finish(leg1, 2, 0);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, [leg1]);
+        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, null, [leg1]);
 
         detail.Confrontation.Should().BeNull();
     }
@@ -44,7 +44,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage, [match]);
+        var detail = MatchReadAssembler.AssembleDetail(match, competition, stage, null, [match]);
         detail.Confrontation.Should().BeNull();
     }
 
@@ -55,8 +55,8 @@ public sealed class MatchConfrontationReadAssemblerTests
         leg1.Start(_clock);
         leg1.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);
 
-        var detailLeg1 = MatchReadAssembler.AssembleDetail(leg1, competition, stage, [leg1, leg2]);
-        var detailLeg2 = MatchReadAssembler.AssembleDetail(leg2, competition, stage, [leg1, leg2]);
+        var detailLeg1 = MatchReadAssembler.AssembleDetail(leg1, competition, stage, null, [leg1, leg2]);
+        var detailLeg2 = MatchReadAssembler.AssembleDetail(leg2, competition, stage, null, [leg1, leg2]);
 
         detailLeg1.Confrontation.Should().NotBeNull();
         detailLeg2.Confrontation.Should().NotBeNull();
@@ -74,7 +74,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         Finish(leg1, 2, 0);
         Finish(leg2, 1, 2);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, [leg1, leg2]);
+        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, null, [leg1, leg2]);
         detail.Confrontation!.Aggregate!.FirstEntryGoals.Should().Be(4);
         detail.Confrontation.Aggregate.SecondEntryGoals.Should().Be(1);
         detail.Confrontation.Aggregate.Tie.Should().BeNull();
@@ -88,7 +88,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         Finish(leg1, 1, 0);
         Finish(leg2, 2, 1);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, [leg1, leg2]);
+        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, null, [leg1, leg2]);
         detail.Confrontation!.Aggregate!.FirstEntryGoals.Should().Be(detail.Confrontation.Aggregate.SecondEntryGoals);
         detail.Confrontation.Aggregate.Tie!.AwayGoalsRuleActive.Should().BeTrue();
         detail.Confrontation.Aggregate.Tie.AwayGoalsFavorsEntryId.Should().Be(entryA.Value);
@@ -108,7 +108,7 @@ public sealed class MatchConfrontationReadAssemblerTests
                 new PenaltyShootoutScore(5, 4)),
             _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, [leg1, leg2]);
+        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, null, [leg1, leg2]);
         var tie = detail.Confrontation!.Aggregate!.Tie;
         tie.Should().NotBeNull();
         tie.LevelAtAggregate.Should().BeTrue();
@@ -125,7 +125,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         leg1.Start(_clock);
         leg1.Finish(new MatchResult(ResultType.Forfeit, new Score(3, 0)), _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, [leg1, leg2]);
+        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, null, [leg1, leg2]);
         detail.Confrontation!.Legs[0].ResultType.Should().Be(ResultType.Forfeit);
         detail.Confrontation.Legs[0].Score.Should().Be(new MatchScoreDto(3, 0));
     }
@@ -138,7 +138,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         stage.DetachMatch(fixture.Id, leg2.Id, _clock);
         stage.AttachMatch(fixture.Id, unknownLeg.Id, 2, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, [leg1, unknownLeg]);
+        var detail = MatchReadAssembler.AssembleDetail(leg1, competition, stage, null, [leg1, unknownLeg]);
         detail.Confrontation.Should().NotBeNull();
         detail.Confrontation!.Aggregate.Should().BeNull();
     }
@@ -151,7 +151,7 @@ public sealed class MatchConfrontationReadAssemblerTests
         leg2.Start(_clock);
         SetRunningScore.Execute(leg2, 9, 9, _clock);
 
-        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, [leg1, leg2]);
+        var detail = MatchReadAssembler.AssembleDetail(leg2, competition, stage, null, [leg1, leg2]);
         detail.Confrontation!.Aggregate!.FirstEntryGoals.Should().Be(1);
         detail.Confrontation.Aggregate.SecondEntryGoals.Should().Be(0);
         detail.Confrontation.Legs[1].Score.Should().BeNull();

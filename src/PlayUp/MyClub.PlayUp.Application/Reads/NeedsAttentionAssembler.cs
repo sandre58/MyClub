@@ -74,12 +74,14 @@ public static class NeedsAttentionAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical).</param>
     /// <param name="matchesByStage">Full matches keyed by stage (Overview path).</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Needs Attention DTO.</returns>
     public static NeedsAttentionDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage) =>
-        Assemble(competition, stages, MatchAttentionSlice.FromMatchesByStage(matchesByStage));
+        IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+        Assemble(competition, stages, MatchAttentionSlice.FromMatchesByStage(matchesByStage), penaltiesByStage);
 
     /// <summary>
     /// Builds Needs Attention from projected match summary rows.
@@ -87,12 +89,14 @@ public static class NeedsAttentionAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical).</param>
     /// <param name="matchesByStage">Summary rows keyed by stage id.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Needs Attention DTO.</returns>
     public static NeedsAttentionDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage) =>
-        Assemble(competition, stages, MatchAttentionSlice.FromSummaryRows(matchesByStage));
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
+        Assemble(competition, stages, MatchAttentionSlice.FromSummaryRows(matchesByStage), penaltiesByStage);
 
     /// <summary>
     /// Builds Needs Attention from projected match slices.
@@ -100,11 +104,13 @@ public static class NeedsAttentionAssembler
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical).</param>
     /// <param name="matchesByStage">Attention slices keyed by stage id.</param>
+    /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Needs Attention DTO.</returns>
     public static NeedsAttentionDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
-        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage)
+        IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         ArgumentNullException.ThrowIfNull(competition);
         ArgumentNullException.ThrowIfNull(stages);
@@ -117,7 +123,8 @@ public static class NeedsAttentionAssembler
         var resolutionByStage = ResolutionFreshnessDetector.Evaluate(
             competition,
             stages,
-            matchSummariesByStage);
+            matchSummariesByStage,
+            penaltiesByStage);
         var perimeSlotKeys = ResolutionPerimeSlotAttention.Build(resolutionByStage);
         foreach (var stage in stages)
         {
@@ -130,7 +137,8 @@ public static class NeedsAttentionAssembler
                 matches,
                 items,
                 perimeSlotKeys,
-                coalescedQualificationSlots);
+                coalescedQualificationSlots,
+                penaltiesByStage);
             CollectProgressionAttentions(stage, stages, matches, items);
             CupTreeReadSupport.CollectCupFormFeedAttentions(stage, matches, items);
         }
@@ -139,6 +147,7 @@ public static class NeedsAttentionAssembler
         var structureView = StructureViewAssembler.Assemble(
             competition,
             stages,
+            penaltiesByStage,
             matchSummariesByStage: matchSummariesByStage,
             resolutionByStage: resolutionByStage);
         StructurePresentedAttentionCollector.Collect(structureView, items, coalescedQualificationSlots);
@@ -196,7 +205,8 @@ public static class NeedsAttentionAssembler
         IReadOnlyList<MatchAttentionSlice> matches,
         List<NeedsAttentionItemDto> items,
         HashSet<ResolutionPerimeSlotAttentionKey> perimeSlotKeys,
-        List<NeedsAttentionItemDto> coalescedQualificationSlots)
+        List<NeedsAttentionItemDto> coalescedQualificationSlots,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var paths = source.Regulation.QualificationRules?.Paths;
         if (paths is null || paths.Count == 0)
@@ -208,8 +218,8 @@ public static class NeedsAttentionAssembler
         Dictionary<GroupId, Standing> groups;
         try
         {
-            overall = BuildOverall(source, matches);
-            groups = BuildGroups(source, matches);
+            overall = BuildOverall(source, matches, penaltiesByStage);
+            groups = BuildGroups(source, matches, penaltiesByStage);
         }
         catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
         {
@@ -221,7 +231,7 @@ public static class NeedsAttentionAssembler
             Standing standing;
             try
             {
-                standing = ResolveStanding(source, path, overall, groups, matches);
+                standing = ResolveStanding(source, path, overall, groups, matches, penaltiesByStage);
             }
             catch (Exception exception) when (exception is DomainException or ApplicationFailureException)
             {
@@ -472,7 +482,7 @@ public static class NeedsAttentionAssembler
         return true;
     }
 
-    private static Standing BuildOverall(Stage source, IReadOnlyList<MatchAttentionSlice> matches)
+    private static Standing BuildOverall(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var participants = matches
             .Where(match => match is { Status: MatchStatus.Finished, Result: not null })
@@ -483,11 +493,11 @@ public static class NeedsAttentionAssembler
             participants,
             matches,
             RequireStandingRules(source),
-            MatchFilter.All,
-            CalculateStanding.ToStandingPenalties(source.Penalties));
+            CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
+            MatchFilter.All);
     }
 
-    private static Dictionary<GroupId, Standing> BuildGroups(Stage source, IReadOnlyList<MatchAttentionSlice> matches)
+    private static Dictionary<GroupId, Standing> BuildGroups(Stage source, IReadOnlyList<MatchAttentionSlice> matches, IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var result = new Dictionary<GroupId, Standing>();
         var rules = RequireStandingRules(source);
@@ -497,8 +507,8 @@ public static class NeedsAttentionAssembler
                 group.EntryIds,
                 matches,
                 rules,
-                MatchFilter.All,
-                CalculateStanding.ToStandingPenalties(source.Penalties));
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, source.Id),
+                MatchFilter.All);
         }
 
         return result;
@@ -515,7 +525,8 @@ public static class NeedsAttentionAssembler
         QualificationPath path,
         Standing? overallStanding,
         Dictionary<GroupId, Standing> groupStandings,
-        IReadOnlyList<MatchAttentionSlice> matches)
+        IReadOnlyList<MatchAttentionSlice> matches,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         if (path.Source.Scope == RankingScope.AcrossGroups)
         {
@@ -527,7 +538,7 @@ public static class NeedsAttentionAssembler
                 position,
                 matches,
                 RequireStandingRules(sourceStage),
-                CalculateStanding.ToStandingPenalties(sourceStage.Penalties));
+                CalculateStanding.ToStandingPenalties(penaltiesByStage, sourceStage.Id));
         }
 
         if (path.Source.GroupId is null && path.Source.Scope != RankingScope.Group)

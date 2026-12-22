@@ -240,6 +240,7 @@ public sealed class StageTieFormatReadyEndpointTests(HostPostgresFixture fixture
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         foreach (var match in materialized.CreatedMatches)
         {

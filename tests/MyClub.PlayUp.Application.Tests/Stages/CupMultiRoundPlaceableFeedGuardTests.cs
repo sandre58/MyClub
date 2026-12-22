@@ -63,7 +63,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             ]),
             _clock);
 
-        var act = () => ApplyQualification.Execute(groups, standing, [groups, cup], _clock);
+        var act = () => ApplyQualification.Execute(groups, standing, [groups, cup], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);
@@ -85,7 +85,7 @@ public sealed class CupMultiRoundPlaceableFeedGuardTests
             ]),
             _clock);
 
-        var act = () => ApplyQualification.Execute(groups, standing, [groups, cup], _clock);
+        var act = () => ApplyQualification.Execute(groups, standing, [groups, cup], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.CupBeyondEntryRoundSlot);

@@ -53,7 +53,7 @@ public sealed class ResolutionFreshnessDetectorTests
             pair => pair.Stage.Id,
             pair => StageStartReadinessGuard.ToSummaryRows(pair.Matches));
         return new Dictionary<Guid, IReadOnlyList<StructureResolutionOccupantDto>>(
-            ResolutionFreshnessDetector.Evaluate(competition, stages, summaries));
+            ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>()));
     }
 
     private static IReadOnlyList<(Guid EntryId, string? Path, string? Fingerprint)> Snapshot(Stage stage) =>
@@ -173,7 +173,7 @@ public sealed class ResolutionFreshnessDetectorTests
 
         SetScore(matches, entries[2], entries[3], 0, 1);
 
-        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, league.Regulation.StandingRules!, []);
         standing.EntryAt(1)!.Value.Should().Be(entries[0]);
         Evaluate(competition, [league, terminal], (league, matches))
             .Where(occupant => occupant.ProvenanceKind == ResolutionProvenanceKind.Qualification)
@@ -279,7 +279,8 @@ public sealed class ResolutionFreshnessDetectorTests
         NeedsAttentionAssembler.Assemble(
                 competition,
                 [league, terminal],
-                new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches })
+                new Dictionary<StageId, IReadOnlyList<Match>> { [league.Id] = matches },
+                new Dictionary<StageId, StageStandingPenalties>())
             .Items.Should().NotContain(item =>
                 item.Source == NeedsAttentionAssembler.SourceResolutionPerime
                 || item.Source == NeedsAttentionAssembler.SourceResolutionIndetermine);
@@ -340,7 +341,8 @@ public sealed class ResolutionFreshnessDetectorTests
         var standing = CalculateStanding.Execute(
             [entries[0], entries[1]],
             groupMatches,
-            groups.Regulation.StandingRules!);
+            groups.Regulation.StandingRules!,
+            []);
 
         var cup = Stage.Create(competition.Id, new StageName("Cup"), SampleRegulations.Standard(), _clock);
         cup.AddRound("QF", new TieFormat(TieFormat.SingleLeg, false), _clock);
@@ -367,6 +369,7 @@ public sealed class ResolutionFreshnessDetectorTests
             null,
             new Dictionary<GroupId, Standing> { [group.Id] = standing },
             [groups, cup, ranking],
+            new Dictionary<StageId, StageStandingPenalties>(),
             _clock);
         var qualifier = cup.FindSlot("QF-A")!.EntryId!.Value;
 
@@ -465,7 +468,8 @@ public sealed class ResolutionFreshnessDetectorTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source, destination],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = [match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [source.Id] = [match] },
+            new Dictionary<StageId, StageStandingPenalties>());
         attention.Items.Should().Contain(item =>
             item.Source == NeedsAttentionAssembler.SourceResolutionIndetermine
             && item.Severity == NeedsAttentionAssembler.SeverityWarning
@@ -475,6 +479,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [source, destination],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
                 [source.Id] = StageStartReadinessGuard.ToSummaryRows([match])
@@ -636,6 +641,7 @@ public sealed class ResolutionFreshnessDetectorTests
         var view = StructureViewAssembler.Assemble(
             competition,
             [league, terminal],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
             {
                 [league.Id] = StageStartReadinessGuard.ToSummaryRows(matches)
@@ -762,11 +768,12 @@ public sealed class ResolutionFreshnessDetectorTests
             {
                 [league.Id] = StageStartReadinessGuard.ToSummaryRows(matches),
                 [terminal.Id] = []
-            });
+            },
+            new Dictionary<StageId, StageStandingPenalties>());
         loaded.SelectMany(pair => pair.Value).Should().Contain(occupant =>
             occupant.SlotKey == "Champ" && occupant.Releasable);
 
-        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], null)
+        ResolutionFreshnessDetector.Evaluate(competition, [league, terminal], null, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Should().Contain(occupant => occupant.SlotKey == "Champ" && !occupant.Releasable);
     }
@@ -866,11 +873,11 @@ public sealed class ResolutionFreshnessDetectorTests
         int position,
         string? slot)
     {
-        var standing = CalculateStanding.Execute(entries, matches, source.Regulation.StandingRules!);
+        var standing = CalculateStanding.Execute(entries, matches, source.Regulation.StandingRules!, []);
         source.ReplaceQualificationRules(
             new QualificationRules([OverallPath(position, destination.Id, slot)]),
             _clock);
-        ApplyQualification.Execute(source, standing, [source, destination], _clock);
+        ApplyQualification.Execute(source, standing, [source, destination], new Dictionary<StageId, StageStandingPenalties>(), _clock);
     }
 
     private EntryId[] AddTeams(Competition competition, int count)

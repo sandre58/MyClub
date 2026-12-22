@@ -29,9 +29,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private readonly List<GroupResolutionProvenance> _groupResolutionProvenances = [];
     private readonly List<Group> _groups = [];
 
-    private readonly List<MatchPlacement> _matchPlacements = [];
     private readonly List<Matchday> _matchdays = [];
-    private readonly List<Penalty> _penalties = [];
     private readonly List<Round> _rounds = [];
     private readonly List<Slot> _slots = [];
     private readonly List<SwissBye> _swissByeHistory = [];
@@ -192,17 +190,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// Gets the draws owned by this stage.
     /// </summary>
     public IReadOnlyList<Draw> Draws => _draws.AsReadOnly();
-
-    /// <summary>
-    /// Gets the standing penalties owned by this stage.
-    /// Applicable solely by presence in this collection (no Active/Revoked status).
-    /// </summary>
-    public IReadOnlyList<Penalty> Penalties => _penalties.AsReadOnly();
-
-    /// <summary>
-    /// Gets materialized calendar placements (one per attached <see cref="MatchId"/>).
-    /// </summary>
-    public IReadOnlyList<MatchPlacement> MatchPlacements => _matchPlacements.AsReadOnly();
 
     /// <summary>
     /// Gets recorded Swiss byes (pairing events — no Fixture/Match).

@@ -19,7 +19,8 @@ public static class GenerateSchedule
     /// <summary>
     /// Generates a schedule proposal for the given targets.
     /// </summary>
-    /// <param name="stage">Stage owning attachments and current placements (Existing).</param>
+    /// <param name="stage">Stage owning attachments.</param>
+    /// <param name="existingPlacements">Current calendar placements of the stage (from its schedule).</param>
     /// <param name="targetMatchIds">Match identities to schedule (exploration order).</param>
     /// <param name="horizon">Scheduling horizon.</param>
     /// <param name="timeGranularity">Start grid step.</param>
@@ -36,6 +37,7 @@ public static class GenerateSchedule
     /// <returns>Domain <see cref="SchedulingResult"/> (Success / NoSolution / InvalidRequest / SearchLimitReached).</returns>
     public static SchedulingResult Execute(
         Stage stage,
+        IReadOnlyList<MatchPlacement> existingPlacements,
         IReadOnlyList<MatchId> targetMatchIds,
         Horizon horizon,
         TimeGranularity timeGranularity,
@@ -70,7 +72,7 @@ public static class GenerateSchedule
         var existing = new Schedule(
             existingAssignments ??
             [
-                .. stage.MatchPlacements.Select(p => new ScheduleAssignment(p.MatchId, p.ResourceId, p.Start))
+                .. existingPlacements.Select(p => new ScheduleAssignment(p.MatchId, p.ResourceId, p.Start))
             ]);
 
         var request = new SchedulingRequest(

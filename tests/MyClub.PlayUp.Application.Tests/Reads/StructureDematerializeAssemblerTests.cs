@@ -91,6 +91,7 @@ public sealed class StructureDematerializeAssemblerTests
             [],
             _clock,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             planEntireRound: true);
         var summaries = materialized.CreatedMatches.Select(Summary).ToArray();
 
@@ -117,6 +118,7 @@ public sealed class StructureDematerializeAssemblerTests
         var view = StructureViewAssembler.Assemble(
             situation.Competition,
             [stage],
+            new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summariesByStage);
 
         view.Stages[0].Dematerialize.Should().NotBeNull();

@@ -58,6 +58,7 @@ public sealed class DematerializeCupPersistenceTests
                 [],
                 _clock,
                 [stage],
+                new Dictionary<StageId, StageStandingPenalties>(),
                 planEntireRound: true);
             materialized.CreatedMatches.Should().ContainSingle();
             foreach (var match in materialized.CreatedMatches)
@@ -85,6 +86,7 @@ public sealed class DematerializeCupPersistenceTests
             var result = DematerializeCup.Execute(
                 competition,
                 stage,
+                null,
                 stageMatches,
                 matches,
                 _clock);

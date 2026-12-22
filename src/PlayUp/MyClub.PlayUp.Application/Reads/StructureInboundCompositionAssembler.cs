@@ -24,6 +24,7 @@ public static class StructureInboundCompositionAssembler
         Competition competition,
         Stage destination,
         IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage = null)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -45,6 +46,7 @@ public static class StructureInboundCompositionAssembler
             destination,
             competition,
             competitionStages,
+            penaltiesByStage,
             destinationMatchRows,
             matchSummariesByStage);
         var entriesById = competition.Entries.ToDictionary(entry => entry.Id);
@@ -69,7 +71,8 @@ public static class StructureInboundCompositionAssembler
                         entriesById,
                         matchSummariesByStage,
                         schematic,
-                        competitionStages));
+                        competitionStages,
+                        penaltiesByStage));
             }
 
             if (source.Regulation.ProgressionRules is not { } progression)
@@ -91,7 +94,8 @@ public static class StructureInboundCompositionAssembler
                     entriesById,
                     matchSummariesByStage,
                     schematic,
-                    competitionStages));
+                    competitionStages,
+                    penaltiesByStage));
         }
 
         rules.Sort(static (a, b) => string.CompareOrdinal(a.FeedKey, b.FeedKey));
@@ -114,7 +118,8 @@ public static class StructureInboundCompositionAssembler
         IReadOnlyDictionary<EntryId, CompetitionEntry> entriesById,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         StageSchematicDto schematic,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         var seats = new List<StructureInboundFeedSeatDto>(volume);
         var usedSchematicCases = new HashSet<string>(StringComparer.Ordinal);
@@ -129,7 +134,8 @@ public static class StructureInboundCompositionAssembler
                 matchSummariesByStage,
                 schematic,
                 usedSchematicCases,
-                competitionStages));
+                competitionStages,
+                penaltiesByStage));
         }
 
         var qualificationPath = qualPath is not null
@@ -156,7 +162,8 @@ public static class StructureInboundCompositionAssembler
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         StageSchematicDto schematic,
         HashSet<string> usedSchematicCases,
-        IReadOnlyList<Stage> competitionStages)
+        IReadOnlyList<Stage> competitionStages,
+        IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
         EntryId? entryId = null;
 
@@ -166,7 +173,8 @@ public static class StructureInboundCompositionAssembler
                 qualPath,
                 destination,
                 sourceStage,
-                matchSummariesByStage);
+                matchSummariesByStage,
+                penaltiesByStage);
         }
         else if (progPath is not null)
         {

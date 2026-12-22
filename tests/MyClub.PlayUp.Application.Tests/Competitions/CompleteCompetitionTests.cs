@@ -27,7 +27,8 @@ public sealed class CompleteCompetitionTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         CompleteCompetition.Execute(ctx.Competition, CompletionMode.Normal, analysis, _clock);
 
@@ -42,7 +43,8 @@ public sealed class CompleteCompetitionTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         var act = () => CompleteCompetition.Execute(ctx.Competition, CompletionMode.Normal, analysis, _clock);
 
@@ -62,7 +64,8 @@ public sealed class CompleteCompetitionTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
 
         CompleteCompetition.Execute(ctx.Competition, mode, analysis, _clock);
 
@@ -78,7 +81,8 @@ public sealed class CompleteCompetitionTests
         var analysis = CompletionAnalyzer.Analyze(
             ctx.Competition,
             [ctx.Stage],
-            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] });
+            new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
+            new Dictionary<StageId, StageStandingPenalties>());
         CompleteCompetition.Execute(ctx.Competition, CompletionMode.Normal, analysis, _clock);
 
         var act = () => CompleteCompetition.Execute(ctx.Competition, CompletionMode.Normal, analysis, _clock);

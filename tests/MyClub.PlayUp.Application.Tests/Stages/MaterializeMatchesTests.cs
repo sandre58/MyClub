@@ -11,6 +11,7 @@ using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Application.Tests.Common;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Matches;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.TestKit;
 using Xunit;
 
@@ -47,7 +48,7 @@ public sealed class MaterializeMatchesTests
                 situation.Stages)
             .Should().Be(0);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, [stage]);
+        var view = StructureViewAssembler.Assemble(situation.Competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         view.Readiness.ReadyForMatchOperation.Should().BeTrue();
         view.Readiness.AttachedMatchCount.Should().Be(6);
         view.Readiness.ReadyForSchedule.Should().BeTrue();
@@ -220,7 +221,7 @@ public sealed class MaterializeMatchesTests
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
         configured.Stage.Rounds[0].Fixtures.Should().BeEmpty();
 
-        var view = StructureViewAssembler.Assemble(competition, [configured.Stage]);
+        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
         view.Readiness.ReadyForMaterialization.Should().BeFalse();
         view.Readiness.ReadyForDraw.Should().BeTrue();
     }

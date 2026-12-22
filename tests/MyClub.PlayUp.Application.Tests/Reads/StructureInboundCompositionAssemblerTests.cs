@@ -49,7 +49,8 @@ public sealed class StructureInboundCompositionAssemblerTests
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             final,
-            [source, final]);
+            [source, final],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         inbound.Should().NotBeNull();
         inbound.Rules.Should().ContainSingle();
@@ -78,14 +79,15 @@ public sealed class StructureInboundCompositionAssemblerTests
         competition.AddStage(champ.Id, _clock);
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         PrepareStage.Execute(champ, [source, champ], _clock);
         StartStage.Execute(champ, _clock, []);
 
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             champ,
-            [source, champ]);
+            [source, champ],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         inbound.Should().NotBeNull();
         inbound.ConfiguredVolume.Should().Be(2);
@@ -126,13 +128,14 @@ public sealed class StructureInboundCompositionAssemblerTests
             QualificationRules.FromIntents([intent], [groupA.Id, groupB.Id]),
             _clock);
 
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         PrepareStage.Execute(champ, [source, champ], _clock);
 
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             champ,
-            [source, champ]);
+            [source, champ],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         inbound.Should().NotBeNull();
         inbound.ConfiguredVolume.Should().Be(2);
@@ -159,7 +162,7 @@ public sealed class StructureInboundCompositionAssemblerTests
         competition.AddStage(champ.Id, _clock);
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
-        ApplyQualification.Execute(source, null, standings, [source, champ], _clock);
+        ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         PrepareStage.Execute(champ, [source, champ], _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
@@ -168,7 +171,8 @@ public sealed class StructureInboundCompositionAssemblerTests
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             champ,
-            [source, champ]);
+            [source, champ],
+            new Dictionary<StageId, StageStandingPenalties>());
 
         inbound.Should().NotBeNull();
         inbound.ResolvedCount.Should().Be(2);

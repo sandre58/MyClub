@@ -253,7 +253,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
         quarter.AssignEntryToSlot("KO-B", b, CompetitionInboundFeeds.For(quarter, [quarter]), _clock);
         PrepareStage.Execute(quarter, [quarter], _clock);
 
-        var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock, [quarter]);
+        var materialize = MaterializeCupFromOccupiedSlots.Execute(competition, quarter, ["P1"], [], _clock, [quarter], new Dictionary<StageId, StageStandingPenalties>());
         var attached = materialize.CreatedMatches.ToList();
 
         var act = () => ReplaceStageProgressionRules.Execute(
@@ -263,8 +263,7 @@ public sealed class ReplaceStageProgressionRulesGOps3ImpactTests
             CompetitionInboundFeeds.CompetitionOwning(_clock, [quarter]),
             [quarter],
             attached,
-            new Dictionary<StageId,
-            IReadOnlyList<Match>>());
+            new Dictionary<StageId, IReadOnlyList<Match>>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);

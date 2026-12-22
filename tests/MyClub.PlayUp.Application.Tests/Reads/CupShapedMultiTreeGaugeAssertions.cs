@@ -54,6 +54,7 @@ internal static class CupShapedMultiTreeGaugeAssertions
                 competition,
                 [stage],
                 stage.Status is not StageStatus.Completed,
+                new Dictionary<StageId, StageStandingPenalties>(),
                 null)
             .Should()
             .Be(materialize.CreatableRoundRemainingMatchSlots);

@@ -25,6 +25,7 @@ public static class DeleteEntries
         IReadOnlyList<EntryId> entryIds,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyList<Match> competitionMatches,
+        IReadOnlyDictionary<StageId, StageSchedule> schedulesByStage,
         IMatchRepository matchRepository,
         IClock clock)
     {
@@ -49,6 +50,7 @@ public static class DeleteEntries
                 entryId,
                 competitionStages,
                 remainingMatches,
+                schedulesByStage,
                 matchRepository,
                 clock);
             remainingMatches.RemoveAll(match => match.Involves(entryId));
