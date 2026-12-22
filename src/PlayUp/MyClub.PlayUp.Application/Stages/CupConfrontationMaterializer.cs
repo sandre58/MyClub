@@ -50,12 +50,12 @@ internal static class CupConfrontationMaterializer
     {
         var created = new List<Match>(expectedLegs);
         var leg1 = Match.Create(stage.CompetitionId, stage.Id, home, away, clock);
-        stage.AttachMatchForMatchProduction(fixtureId, leg1.Id, 1, clock);
+        stage.AttachMatch(fixtureId, leg1.Id, 1, clock);
         created.Add(leg1);
 
         if (expectedLegs != TieFormat.TwoLegs) return created;
         var leg2 = Match.Create(stage.CompetitionId, stage.Id, away, home, clock);
-        stage.AttachMatchForMatchProduction(fixtureId, leg2.Id, 2, clock);
+        stage.AttachMatch(fixtureId, leg2.Id, 2, clock);
         created.Add(leg2);
 
         return created;

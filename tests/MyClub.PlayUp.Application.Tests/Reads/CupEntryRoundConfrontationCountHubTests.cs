@@ -61,7 +61,7 @@ public sealed class CupEntryRoundConfrontationCountHubTests
         }
 
         var pair = stage.BracketPairs[0];
-        var fixture = stage.AddFixtureForMatchProduction(
+        var fixture = stage.AddFixture(
             stage.Rounds[0].Id,
             _clock,
             pair.SlotAKey,

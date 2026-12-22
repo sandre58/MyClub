@@ -12,7 +12,7 @@ namespace MyClub.PlayUp.Application.Stages;
 
 /// <summary>
 /// Application guard for heavy structure edits.
-/// The stage must be <see cref="StageStatus.Draft"/>.
+/// The stage must allow structure edits (<see cref="StageCapabilities.CanEditStructure"/>).
 /// While the competition is <see cref="CompetitionStatus.Running"/> or <see cref="CompetitionStatus.Suspended"/>,
 /// a Draft phase keeps operational authoring and denies form rebuild and structural adds.
 /// </summary>
@@ -23,7 +23,7 @@ internal static class StageStructureEditGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
 
-        if (stage.Status is not StageStatus.Draft)
+        if (!stage.Capabilities.CanEditStructure)
         {
             throw new ApplicationFailureException(
                 $"Structure cannot be modified while stage status is '{stage.Status}'.",
@@ -43,7 +43,7 @@ internal static class StageStructureEditGuard
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(competition);
 
-        if (stage.Status is not StageStatus.Draft)
+        if (!stage.Capabilities.CanEditStructure)
         {
             return;
         }

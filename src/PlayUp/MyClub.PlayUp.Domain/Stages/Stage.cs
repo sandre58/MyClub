@@ -1182,9 +1182,16 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Adds fixtures/matchdays and attaches matches during materialization.
     /// Registered cup trees may add while <see cref="StageStatus.Running"/>; removals stay Ready/Draft only.
+    /// Swiss status refusal uses <see cref="StageErrorCodes.SwissRoundLocked"/>.
     /// </summary>
     private void EnsureMatchProductionAddAllowed()
     {
+        if (IsSwiss)
+        {
+            EnsureSwissProgressiveMutable();
+            return;
+        }
+
         if (Capabilities.CanProduceMatches)
         {
             return;
@@ -1204,7 +1211,19 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
         throw new DomainException(
             $"Match production cannot be modified when status is '{Status}'.",
-            StageErrorCodes.StructureLocked);
+            IsSwiss ? StageErrorCodes.SwissRoundLocked : StageErrorCodes.StructureLocked);
+    }
+
+    private void EnsureSwissRoundCountAllows(int number)
+    {
+        if (SwissSettings is not { } settings || number <= settings.RoundCount)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Swiss stage already reached RoundCount {settings.RoundCount}.",
+            StageErrorCodes.SwissSettingsInvalid);
     }
 
     private void EnsureCanAddRound()

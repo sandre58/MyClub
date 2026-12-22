@@ -16,8 +16,8 @@ namespace MyClub.PlayUp.Application.Stages;
 /// Application use case: generate the next Swiss round (pairings + Matchday materialization).
 /// </summary>
 /// <remarks>
-/// Allowed while Stage is Running without globally unlocking <c>StructureLocked</c>
-/// (Domain Swiss progressive APIs only). Competition may be Running.
+/// Allowed while Stage is Running without globally unlocking structure
+/// (<see cref="StageCapabilities.CanProduceMatches"/>). Competition may be Running.
 /// Round 1 is refused: create it from the phase cases.
 /// </remarks>
 public static class GenerateNextRound
@@ -158,18 +158,21 @@ public static class GenerateNextRound
             return BuildAlreadyCompleteResult(stage, existingRound, participants.Count, existingMatches);
         }
 
-        var matchday = stage.AddSwissRoundMatchday(clock);
+        var nextNumber = stage.Matchdays.Count == 0
+            ? 1
+            : stage.Matchdays.Max(matchday => matchday.Number) + 1;
+        var matchday = stage.AddMatchday(nextNumber, clock);
         var created = new List<Match>(pairingPreview.Pairings.Count);
         foreach (var pair in pairingPreview.Pairings)
         {
-            var fixture = stage.AddSwissRoundFixture(matchday.Id, clock);
+            var fixture = stage.AddFixture(matchday.Id, clock);
             var match = Match.Create(
                 competition.Id,
                 stage.Id,
                 pair.HomeEntryId,
                 pair.AwayEntryId,
                 clock);
-            stage.AttachSwissRoundMatch(fixture.Id, match.Id, 1, clock);
+            stage.AttachMatch(fixture.Id, match.Id, 1, clock);
             created.Add(match);
         }
 

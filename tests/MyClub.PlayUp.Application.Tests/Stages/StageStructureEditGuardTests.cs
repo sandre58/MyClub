@@ -29,5 +29,6 @@ public sealed class StageStructureEditGuardTests
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
         stage.Status.Should().Be(StageStatus.Ready);
+        stage.AddMatchday(2, _clock).Number.Should().Be(2);
     }
 }

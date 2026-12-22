@@ -144,7 +144,7 @@ public static class MaterializeCupFromOccupiedSlots
             var expectedLegs = CupConfrontationMaterializer.ExpectedLegsForRound(stage, round);
 
             var fixture = stage.FindFixtureByBracketPairKey(pair.PairKey)
-                          ?? stage.AddFixtureForMatchProduction(
+                          ?? stage.AddFixture(
                               round.Id,
                               clock,
                               pair.SlotAKey,
@@ -282,7 +282,7 @@ public static class MaterializeCupFromOccupiedSlots
         }
 
         var matchday = stage.Matchdays.FirstOrDefault(item => item.Number == 1)
-                       ?? stage.AddSwissRoundMatchday(clock);
+                       ?? stage.AddMatchday(1, clock);
         var created = new List<Match>(targets.Count);
         foreach (var pair in targets)
         {
@@ -294,14 +294,14 @@ public static class MaterializeCupFromOccupiedSlots
                        ?? throw new ApplicationFailureException(
                            $"Bracket pair '{pair.PairKey}' is not eligible for materialization.",
                            ApplicationErrorCodes.SwissPairIncomplete);
-            var fixture = stage.AddFixtureForMatchProduction(
+            var fixture = stage.AddFixture(
                 matchday.Id,
                 clock,
                 pair.SlotAKey,
                 pair.SlotBKey,
                 pair.PairKey);
             var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-            stage.AttachSwissRoundMatch(fixture.Id, match.Id, 1, clock);
+            stage.AttachMatch(fixture.Id, match.Id, 1, clock);
             created.Add(match);
         }
 

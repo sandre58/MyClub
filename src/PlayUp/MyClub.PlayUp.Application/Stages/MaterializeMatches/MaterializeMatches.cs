@@ -286,9 +286,9 @@ public static class MaterializeMatches
                         continue;
                     }
 
-                    var fixture = stage.AddFixtureForMatchProduction(matchday.Id, clock);
+                    var fixture = stage.AddFixture(matchday.Id, clock);
                     var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-                    stage.AttachMatchForMatchProduction(fixture.Id, match.Id, 1, clock);
+                    stage.AttachMatch(fixture.Id, match.Id, 1, clock);
                     created.Add(match);
                     existingByPair[key] = match;
                 }
@@ -338,9 +338,9 @@ public static class MaterializeMatches
                     continue;
                 }
 
-                var fixture = stage.AddFixtureForMatchProduction(matchday.Id, clock);
+                var fixture = stage.AddFixture(matchday.Id, clock);
                 var match = Match.Create(competition.Id, stage.Id, home, away, clock);
-                stage.AttachMatchForMatchProduction(fixture.Id, match.Id, 1, clock);
+                stage.AttachMatch(fixture.Id, match.Id, 1, clock);
                 created.Add(match);
                 existingByPair[key] = match;
             }
@@ -481,7 +481,7 @@ public static class MaterializeMatches
             : stage.Matchdays.Max(matchday => matchday.Number) + 1;
         while (stage.Matchdays.Count < requiredCount)
         {
-            stage.AddMatchdayForMatchProduction(nextNumber++, clock);
+            stage.AddMatchday(nextNumber++, clock);
         }
     }
 

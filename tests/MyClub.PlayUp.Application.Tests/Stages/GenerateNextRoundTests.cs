@@ -145,15 +145,16 @@ public sealed class GenerateNextRoundTests
     }
 
     [Fact]
-    public void Domain_AddMatchday_blocked_while_running_but_swiss_progressive_apis_used_by_uc()
+    public void Domain_AddMatchday_allowed_while_swiss_running_and_used_by_uc()
     {
         var (competition, stage, round1) = CreateRunningWithRoundOne(4, 3);
         FinishAll(round1);
         GenerateNextRound.Execute(competition, stage, round1, _clock, [stage]);
-        var blocked = () => stage.AddMatchday(3, _clock);
-        blocked.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        stage.AddMatchday(3, _clock).Number.Should().Be(3);
         stage.Status.Should().Be(StageStatus.Running);
         stage.IsSwiss.Should().BeTrue();
+        stage.Capabilities.CanProduceMatches.Should().BeTrue();
+        stage.Capabilities.CanEditStructure.Should().BeFalse();
     }
 
     private (Competition Competition, Stage Stage) CreateReadySwiss(int participantCount, int roundCount)

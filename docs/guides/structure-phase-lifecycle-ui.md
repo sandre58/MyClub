@@ -472,7 +472,7 @@ Then implement copy / stepper / fallback in one focused PR (no unrelated band po
 
 | V2 rule | Current behaviour | Status | Primary locations |
 | :------ | :---------------- | :----- | :---------------- |
-| Structure mutable **Draft only** | **Incrément 1 (2026-10-12):** `EnsureStructureMutable` allows **Draft only**; `DemoteToDraftIfReady` removed. Application `StageStructureEditGuard` on structure use cases. Match **production** spine (materialize/dematerialize) uses `*ForMatchProduction` APIs in **Draft/Ready**. | **ALIGNED** | `Stage.cs`, `StageStructureEditGuard.cs` |
+| Structure mutable **Draft only** | **Incrément 1 (2026-10-12):** `EnsureStructureMutable` allows **Draft only**; `DemoteToDraftIfReady` removed. Application `StageStructureEditGuard` on structure use cases. Match **production** spine (materialize/dematerialize) uses `Stage.AddMatchday` / `AddFixture` / `AttachMatch` / `DetachMatch` in **Draft/Ready**. | **ALIGNED** | `Stage.cs`, `StageStructureEditGuard.cs` |
 | Materialize **Ready only** (not Draft) | **Incrément 2 (2026-10-12):** `StageMaterializeGuard` + read assembler mirror **Ready** only. | **ALIGNED** | `StageMaterializeGuard.cs`, `MaterializeMatches.cs`, `StructureMaterializeAssembler.cs` |
 | Faits sportifs **Running/Suspended only** | `StagePhaseExploitationGuard` via `RequireMatchForOperationAsync` (all match commands incl. Start/Finish). Overview match actions still match-centric (UI follow-up). | **ALIGNED** (executor) | `StagePhaseExploitationGuard.cs`, `UseCaseExecutor.Helpers.cs`, `UseCaseExecutor.Matches.cs` |
 | Planification in **Ready** | **Incrément 2:** `EnsureScheduleExploitation` on `GenerateScheduleAsync` / `ApplyScheduleAsync`. | **ALIGNED** | `UseCaseExecutor.Stages.cs` |

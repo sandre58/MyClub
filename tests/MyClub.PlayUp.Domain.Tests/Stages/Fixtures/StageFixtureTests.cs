@@ -191,59 +191,71 @@ public sealed class StageFixtureTests
     }
 
     [Fact]
-    public void AddFixture_in_Ready_is_rejected()
+    public void AddFixture_in_Ready_is_allowed()
     {
         var stage = CreateCupWithRound(out var round);
         stage.Prepare(_clock);
 
-        var act = () => stage.AddFixture(round.Id, _clock);
+        var fixture = stage.AddFixture(round.Id, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        fixture.Should().NotBeNull();
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
     [Fact]
-    public void RemoveFixture_in_Ready_is_rejected()
+    public void RemoveFixture_in_Ready_is_allowed()
     {
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         stage.Prepare(_clock);
 
-        var act = () => stage.RemoveFixture(fixture.Id, _clock);
+        stage.RemoveFixture(fixture.Id, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.Status.Should().Be(StageStatus.Ready);
+        round.Fixtures.Should().BeEmpty();
     }
 
     [Fact]
-    public void AttachMatch_in_Ready_is_rejected()
+    public void AttachMatch_in_Ready_is_allowed()
     {
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         stage.Prepare(_clock);
+        var matchId = MatchId.New();
 
-        var act = () => stage.AttachMatch(fixture.Id, MatchId.New(), 1, _clock);
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
 
-        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
+        fixture.MatchIds.Should().Contain(matchId);
         stage.Status.Should().Be(StageStatus.Ready);
     }
 
-    [Theory]
-    [InlineData(StageStatus.Ready)]
-    [InlineData(StageStatus.Running)]
-    [InlineData(StageStatus.Suspended)]
-    [InlineData(StageStatus.Completed)]
-    public void Fixture_mutations_are_rejected_when_structure_locked(StageStatus locked)
+    [Fact]
+    public void DetachMatch_in_Ready_is_allowed()
     {
         var stage = CreateCupWithRound(out var round);
         var fixture = stage.AddFixture(round.Id, _clock);
         var matchId = MatchId.New();
         stage.AttachMatch(fixture.Id, matchId, 1, _clock);
         stage.Prepare(_clock);
-        if (locked is not StageStatus.Ready)
-        {
-            stage.Start(_clock, []);
-        }
+
+        stage.DetachMatch(fixture.Id, matchId, _clock);
+
+        fixture.MatchIds.Should().BeEmpty();
+        stage.Status.Should().Be(StageStatus.Ready);
+    }
+
+    [Theory]
+    [InlineData(StageStatus.Running)]
+    [InlineData(StageStatus.Suspended)]
+    [InlineData(StageStatus.Completed)]
+    public void Fixture_mutations_are_rejected_when_match_production_locked(StageStatus locked)
+    {
+        var stage = CreateCupWithRound(out var round);
+        var fixture = stage.AddFixture(round.Id, _clock);
+        var matchId = MatchId.New();
+        stage.AttachMatch(fixture.Id, matchId, 1, _clock);
+        stage.Prepare(_clock);
+        stage.Start(_clock, []);
 
         switch (locked)
         {
@@ -253,9 +265,6 @@ public sealed class StageFixtureTests
             case StageStatus.Completed:
                 stage.Complete(_clock);
                 break;
-            case StageStatus.Draft:
-            case StageStatus.Ready:
-            case StageStatus.Running:
             default:
                 break;
         }

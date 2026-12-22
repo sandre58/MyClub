@@ -240,10 +240,13 @@ public sealed class StageLifecycleCapabilityMatrixTests
         var fixturesBefore = add.Stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
             .Concat(add.Stage.Rounds.SelectMany(round => round.Fixtures))
             .Count();
+        var productionRefusal = topology == Topology.Swiss
+            ? StageErrorCodes.SwissRoundLocked
+            : StageErrorCodes.StructureLocked;
         Expect(
             "match-production-add",
             () => AddProductionFixture(add),
-            caps.CanProduceMatches ? null : StageErrorCodes.StructureLocked);
+            caps.CanProduceMatches ? null : productionRefusal);
         var fixturesAfter = add.Stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
             .Concat(add.Stage.Rounds.SelectMany(round => round.Fixtures))
             .Count();
@@ -255,12 +258,52 @@ public sealed class StageLifecycleCapabilityMatrixTests
             .Count();
         Expect(
             "match-production-remove",
-            () => remove.Stage.RemoveFixtureForMatchProduction(remove.FixtureId, _clock),
-            caps.CanRemoveMatchProduction ? null : StageErrorCodes.StructureLocked);
+            () => remove.Stage.RemoveFixture(remove.FixtureId, _clock),
+            caps.CanRemoveMatchProduction ? null : productionRefusal);
         var removeAfter = remove.Stage.Matchdays.SelectMany(matchday => matchday.Fixtures)
             .Concat(remove.Stage.Rounds.SelectMany(round => round.Fixtures))
             .Count();
         removeAfter.Should().Be(caps.CanRemoveMatchProduction ? removeBefore - 1 : removeBefore);
+
+        var attach = Build(topology, status);
+        Expect(
+            "match-production-attach",
+            () => attach.Stage.AttachMatch(attach.FixtureId, MatchId.New(), 1, _clock),
+            caps.CanProduceMatches ? null : productionRefusal);
+
+        var detach = Build(topology, status);
+        var attachedMatchId = MatchId.New();
+        if (caps.CanProduceMatches)
+        {
+            detach.Stage.AttachMatch(detach.FixtureId, attachedMatchId, 1, _clock);
+        }
+
+        Expect(
+            "match-production-detach",
+            () => detach.Stage.DetachMatch(detach.FixtureId, attachedMatchId, _clock),
+            caps.CanRemoveMatchProduction ? null : productionRefusal);
+
+        if (topology is Topology.ChampionshipOrGroups or Topology.Swiss)
+        {
+            var addMatchday = Build(topology, status);
+            var nextNumber = addMatchday.Stage.Matchdays.Max(matchday => matchday.Number) + 1;
+            var roundCount = addMatchday.Stage.SwissSettings?.RoundCount ?? int.MaxValue;
+            string? addMatchdayRefusal = !caps.CanProduceMatches
+                ? productionRefusal
+                : nextNumber <= roundCount
+                    ? null
+                    : StageErrorCodes.SwissSettingsInvalid;
+            Expect(
+                "match-production-add-matchday",
+                () => addMatchday.Stage.AddMatchday(nextNumber, _clock),
+                addMatchdayRefusal);
+
+            var removeMatchday = Build(topology, status);
+            Expect(
+                "match-production-remove-matchday",
+                () => removeMatchday.Stage.RemoveMatchday(removeMatchday.MatchdayId!.Value, _clock),
+                caps.CanRemoveMatchProduction ? null : productionRefusal);
+        }
 
         if (topology != Topology.Swiss)
         {
@@ -269,9 +312,12 @@ public sealed class StageLifecycleCapabilityMatrixTests
 
         var swissAdd = Build(topology, status);
         var matchdaysBefore = swissAdd.Stage.Matchdays.Count;
+        var nextSwissRound = matchdaysBefore == 0
+            ? 1
+            : swissAdd.Stage.Matchdays.Max(matchday => matchday.Number) + 1;
         Expect(
             "swiss-round-add",
-            () => swissAdd.Stage.AddSwissRoundMatchday(_clock),
+            () => swissAdd.Stage.AddMatchday(nextSwissRound, _clock),
             caps.CanMaterializeSwissRound ? null : StageErrorCodes.SwissRoundLocked);
         swissAdd.Stage.Matchdays.Should().HaveCount(
             caps.CanMaterializeSwissRound ? matchdaysBefore + 1 : matchdaysBefore);
@@ -383,7 +429,7 @@ public sealed class StageLifecycleCapabilityMatrixTests
 
         Expect(
             "swiss-production-on-other-topology",
-            () => Build(topology, status).Stage.AddSwissRoundMatchday(_clock),
+            () => Build(topology, status).Stage.RemoveSwissRoundMaterialization(1, _clock),
             StageErrorCodes.SwissSettingsInvalid);
         Expect(
             "swiss-install-on-other-topology",
@@ -444,14 +490,14 @@ public sealed class StageLifecycleCapabilityMatrixTests
     {
         if (specimen.RoundId is not { } roundId)
         {
-            specimen.Stage.AddFixtureForMatchProduction(specimen.MatchdayId!.Value, _clock);
+            specimen.Stage.AddFixture(specimen.MatchdayId!.Value, _clock);
             return;
         }
 
         var pair = specimen.Stage.BracketPairs.First(item =>
             specimen.Stage.FindFixtureByBracketPairKey(item.PairKey) is null
             && (specimen.Stage.CupShape is null || item.RoundNumber == 1));
-        specimen.Stage.AddFixtureForMatchProduction(
+        specimen.Stage.AddFixture(
             roundId,
             _clock,
             pair.SlotAKey,
@@ -554,8 +600,8 @@ public sealed class StageLifecycleCapabilityMatrixTests
     {
         var stage = Stage.Create(CompetitionId.New(), new StageName("Swiss"), SampleRegulations.Standard(), _clock);
         stage.SetSwissSettings(new SwissSettings(3));
-        var matchday = stage.AddSwissRoundMatchday(_clock);
-        var fixture = stage.AddSwissRoundFixture(matchday.Id, _clock);
+        var matchday = stage.AddMatchday(1, _clock);
+        var fixture = stage.AddFixture(matchday.Id, _clock);
         return new Specimen(stage, fixture.Id, matchday.Id, null, null);
     }
 
