@@ -143,11 +143,11 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
     private static void DeleteFixturesWithoutParent(DbContext context)
     {
         foreach (var entry in from entry in context.ChangeTracker.Entries<Fixture>().ToList()
-                 where entry.State is not (EntityState.Deleted or EntityState.Detached)
-                 let roundId = entry.Property<RoundId?>("round_id").CurrentValue
-                 let matchdayId = entry.Property<MatchdayId?>("matchday_id").CurrentValue
-                 where roundId is null && matchdayId is null
-                 select entry)
+                              where entry.State is not (EntityState.Deleted or EntityState.Detached)
+                              let roundId = entry.Property<RoundId?>("round_id").CurrentValue
+                              let matchdayId = entry.Property<MatchdayId?>("matchday_id").CurrentValue
+                              where roundId is null && matchdayId is null
+                              select entry)
         {
             context.Remove(entry.Entity);
         }
@@ -272,7 +272,9 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             {
                 context.Add(new FixtureAttachmentRef
                 {
-                    FixtureId = fixture.Id, LegIndex = attachment.LegIndex, MatchId = attachment.MatchId
+                    FixtureId = fixture.Id,
+                    LegIndex = attachment.LegIndex,
+                    MatchId = attachment.MatchId
                 });
             }
             else if (!row.MatchId.Equals(attachment.MatchId))

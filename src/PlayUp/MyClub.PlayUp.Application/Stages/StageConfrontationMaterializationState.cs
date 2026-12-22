@@ -187,11 +187,11 @@ internal static class StageConfrontationMaterializationState
         return determined == 0
             ? 0
             : (from @group in stage.Groups
-                where @group.EntryIds.Count >= 2
-                select MaterializeMatches.BuildRoundRobinRounds([.. @group.EntryIds], stage.MatchGenerationFormat)
-                    .SelectMany(round => round)
+               where @group.EntryIds.Count >= 2
+               select MaterializeMatches.BuildRoundRobinRounds([.. @group.EntryIds], stage.MatchGenerationFormat)
+                   .SelectMany(round => round)
                 into pairs
-                select pairs.Count(pair => !covered.Contains(pair))).Sum();
+               select pairs.Count(pair => !covered.Contains(pair))).Sum();
     }
 
     private static int CountGroupsDeterminedConfrontations(Stage stage) =>

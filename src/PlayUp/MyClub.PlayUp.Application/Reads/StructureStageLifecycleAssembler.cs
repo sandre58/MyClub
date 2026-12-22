@@ -106,7 +106,7 @@ public static class StructureStageLifecycleAssembler
     private static StructureStageLifecycleTransitionDto ResolveTransition(
         StructureStageLifecycleInput input,
         StructureStageLifecycleMatchProgressDto? matchProgress) =>
-        input.Competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived ? BlockedTransition( ResolveTransitionCode(input.Stage.Status), DisabledCompetitionClosed, input, DisabledCompetitionClosed) : input.Stage.Status == StageStatus.Draft ? ResolvePrepareTransition(input) : IsInProgressCompetition(input.Competition) && input.Stage.Status == StageStatus.Ready && IsConstructionFrozenWhileCompetitionRunning(input) ? BlockedTransition( OverviewAssembler.ActionStartStage, DisabledConstructionFrozen, input, DisabledConstructionFrozen) : input.Stage.Status switch { StageStatus.Ready => ResolveStartTransition(input), StageStatus.Running or StageStatus.Suspended => ResolveCompleteTransition(input, matchProgress), StageStatus.Completed or StageStatus.Draft => new StructureStageLifecycleTransitionDto(null, false), _ => new StructureStageLifecycleTransitionDto(null, false) };
+        input.Competition.Status is CompetitionStatus.Completed or CompetitionStatus.Archived ? BlockedTransition(ResolveTransitionCode(input.Stage.Status), DisabledCompetitionClosed, input, DisabledCompetitionClosed) : input.Stage.Status == StageStatus.Draft ? ResolvePrepareTransition(input) : IsInProgressCompetition(input.Competition) && input.Stage.Status == StageStatus.Ready && IsConstructionFrozenWhileCompetitionRunning(input) ? BlockedTransition(OverviewAssembler.ActionStartStage, DisabledConstructionFrozen, input, DisabledConstructionFrozen) : input.Stage.Status switch { StageStatus.Ready => ResolveStartTransition(input), StageStatus.Running or StageStatus.Suspended => ResolveCompleteTransition(input, matchProgress), StageStatus.Completed or StageStatus.Draft => new StructureStageLifecycleTransitionDto(null, false), _ => new StructureStageLifecycleTransitionDto(null, false) };
 
     /// <summary>
     /// True when no other phase is Running, Suspended, or Completed.
@@ -193,7 +193,7 @@ public static class StructureStageLifecycleAssembler
     {
         const string code = OverviewAssembler.ActionStartStage;
 
-        return StageStartReadinessGuard.TryGetDisabledReasonCode( input.Stage, input.DrawsByStage.For(input.Stage.Id), input.Competition, input.MatchSummaries, input.CompetitionStages, input.PenaltiesByStage) is { } disabledReason ? BlockedTransition(code, disabledReason, input, disabledReason) : new StructureStageLifecycleTransitionDto(code, true);
+        return StageStartReadinessGuard.TryGetDisabledReasonCode(input.Stage, input.DrawsByStage.For(input.Stage.Id), input.Competition, input.MatchSummaries, input.CompetitionStages, input.PenaltiesByStage) is { } disabledReason ? BlockedTransition(code, disabledReason, input, disabledReason) : new StructureStageLifecycleTransitionDto(code, true);
     }
 
     private static StructureStageLifecycleTransitionDto ResolveCompleteTransition(

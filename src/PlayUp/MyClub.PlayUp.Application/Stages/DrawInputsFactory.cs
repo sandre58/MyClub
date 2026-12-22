@@ -133,8 +133,8 @@ public static class DrawInputsFactory
         foreach (var group in stage.Groups)
         {
             fixedPlacements.AddRange(from entryId in @group.EntryIds
-                where pool.Contains(entryId)
-                select new GroupDrawPlacement(entryId, @group.Id));
+                                     where pool.Contains(entryId)
+                                     select new GroupDrawPlacement(entryId, @group.Id));
         }
 
         return fixedPlacements;

@@ -14,7 +14,7 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Tests;
 
 /// <summary>
-/// Keeps one <see cref="StageDraws"/> per stage instance, so a whole scenario reads and writes the same draws.
+/// Keeps one <see cref="StageDraws"/> per stage identity, so a whole scenario reads and writes the same draws.
 /// </summary>
 internal static class TestStageDraws
 {

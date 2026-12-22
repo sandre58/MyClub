@@ -623,7 +623,7 @@ internal static class StructureMatchProductionPresentationAssembler
     private static StructureMatchProductionDematerializeActionDto ResolveDematerializeAction(Input input)
     {
         var dematerialize = input.Dematerialize;
-        return !IsDematerializePresentationVisible(input) ? new StructureMatchProductionDematerializeActionDto(false, false, null, null) : dematerialize is null ? new StructureMatchProductionDematerializeActionDto(true, false, null, null) : new StructureMatchProductionDematerializeActionDto( true, dematerialize.Enabled, dematerialize.DisabledReason, dematerialize.Scope);
+        return !IsDematerializePresentationVisible(input) ? new StructureMatchProductionDematerializeActionDto(false, false, null, null) : dematerialize is null ? new StructureMatchProductionDematerializeActionDto(true, false, null, null) : new StructureMatchProductionDematerializeActionDto(true, dematerialize.Enabled, dematerialize.DisabledReason, dematerialize.Scope);
     }
 
     private static MaterializePresentationKind ClassifyMaterializePresentation(

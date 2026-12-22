@@ -59,23 +59,23 @@ public static class StructureInboundCompositionAssembler
             if (source.Regulation.QualificationRules is { } qualification)
             {
                 rules.AddRange(from path in qualification.Paths
-                    where path.Destination.StageId.Equals(destination.Id)
-                    let feedKey = $"q-{source.Id.Value}-{path.Order}"
-                    let volume = StructurePopulationVolume.QualificationPathVolume(path)
-                    select BuildRule(
-                        feedKey,
-                        source.Id.Value,
-                        volume,
-                        path,
-                        null,
-                        destination,
-                        draws,
-                        source,
-                        entriesById,
-                        matchSummariesByStage,
-                        schematic,
-                        competitionStages,
-                        penaltiesByStage));
+                               where path.Destination.StageId.Equals(destination.Id)
+                               let feedKey = $"q-{source.Id.Value}-{path.Order}"
+                               let volume = StructurePopulationVolume.QualificationPathVolume(path)
+                               select BuildRule(
+                                   feedKey,
+                                   source.Id.Value,
+                                   volume,
+                                   path,
+                                   null,
+                                   destination,
+                                   draws,
+                                   source,
+                                   entriesById,
+                                   matchSummariesByStage,
+                                   schematic,
+                                   competitionStages,
+                                   penaltiesByStage));
             }
 
             if (source.Regulation.ProgressionRules is not { } progression)
@@ -84,22 +84,22 @@ public static class StructureInboundCompositionAssembler
             }
 
             rules.AddRange(from path in progression.Paths
-                where path.Destination.StageId.Equals(destination.Id)
-                let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}"
-                select BuildRule(
-                    feedKey,
-                    source.Id.Value,
-                    1,
-                    null,
-                    path,
-                    destination,
-                    draws,
-                    source,
-                    entriesById,
-                    matchSummariesByStage,
-                    schematic,
-                    competitionStages,
-                    penaltiesByStage));
+                           where path.Destination.StageId.Equals(destination.Id)
+                           let feedKey = $"p-{source.Id.Value}-{path.SourcePairKey}-{path.Outcome}"
+                           select BuildRule(
+                               feedKey,
+                               source.Id.Value,
+                               1,
+                               null,
+                               path,
+                               destination,
+                               draws,
+                               source,
+                               entriesById,
+                               matchSummariesByStage,
+                               schematic,
+                               competitionStages,
+                               penaltiesByStage));
         }
 
         rules.Sort(static (a, b) => string.CompareOrdinal(a.FeedKey, b.FeedKey));

@@ -204,7 +204,7 @@ internal static class StageStartReadinessGuard
         var format = StructureSkeleton.InferFormat(stage);
         if (format != StructureFormatKind.Swiss)
         {
-            return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, draws, matchSummaries, competitionStages, penaltiesByStage) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete( competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
+            return (format == StructureFormatKind.Groups && GroupsPlacementReadiness.BlocksProduction(stage)) || StageConfrontationMaterializationState.CountEligibleUnmaterialized(competition, stage, draws, matchSummaries, competitionStages, penaltiesByStage) > 0 || CupReadyEntryRoundMatchProductionIncomplete(stage) ? DisabledUnmaterializedConfrontations : format switch { StructureFormatKind.Championship when !ChampionshipSwissPhasePlaces.IsRosterComplete(competition, stage, competitionStages) => DisabledPhaseRosterIncomplete, _ => null };
         }
 
         if (CupEntryRoundStartRules.FirstEmptySwissCase(stage) is not null)

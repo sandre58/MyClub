@@ -82,7 +82,7 @@ internal static class CupEntryRoundResolvedTeamGauge
 
         var slotKey = place.FormPosition.SlotKey;
         return (!string.IsNullOrEmpty(slotKey) && stage.FindSlot(slotKey)?.EntryId is not null) || (place.FeedOrigin is
-                { Kind: FeedKind.Direct, ConfiguredEntryId: { } directId }
+        { Kind: FeedKind.Direct, ConfiguredEntryId: { } directId }
             && directId != Guid.Empty);
     }
 
