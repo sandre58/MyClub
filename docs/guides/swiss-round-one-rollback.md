@@ -35,7 +35,7 @@ Draw rows with kind `2` are deleted by Up. Down does not put them back. That kin
 
 ## Phases without a team count
 
-The column is added by the migration and is not backfilled. A Swiss phase that has a round count and no team count, whether it predates the column or went through Down then Up, has no cases: rebuild its structure to set the team count.
+The column is added by the migration and is not backfilled. A Swiss phase that has a round count and no team count, whether it predates the column or went through Down then Up, has no cases. A structure rebuild sets the team count, but it is refused when the competition is Running, Suspended, Completed or Archived, or when the phase has attached matches. Such a phase has no in-product remedy.
 
 Read-only check for such phases:
 
