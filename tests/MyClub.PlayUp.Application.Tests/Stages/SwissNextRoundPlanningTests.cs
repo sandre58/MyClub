@@ -87,7 +87,7 @@ public sealed class SwissNextRoundPlanningTests
     {
         var (competition, stage) = CreateReadySwiss(4, 3);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         stage.Status.Should().Be(StageStatus.Ready);
 
         var evaluation = SwissNextRoundPlanning.Evaluate(
@@ -371,7 +371,7 @@ public sealed class SwissNextRoundPlanningTests
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
         return (competition, stage, roundOne);

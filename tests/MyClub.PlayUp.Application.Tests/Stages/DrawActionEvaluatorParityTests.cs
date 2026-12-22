@@ -37,14 +37,14 @@ public sealed class DrawActionEvaluatorParityTests
         stage.ReplaceAffectationAuthoring([kept, released], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(kept, "S1"), new SlotDrawPlacement(released, "S2")]);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
         stage.AssignEntryToSlot("S1", kept, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var release = Evaluate(stage, draw).Release;
         release.State.Should().Be(StageDrawActionState.Available);
         release.ReleasableCount.Should().Be(1);
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         result.ReleasedCount.Should().Be(release.ReleasableCount);
         stage.FindSlot("S1")!.EntryId.Should().Be(kept);
         stage.FindSlot("S2")!.EntryId.Should().BeNull();
@@ -63,7 +63,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.ReplaceAffectationAuthoring([home, away], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(home, "S1"), new SlotDrawPlacement(away, "S2")]);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(_competitionId, stage.Id, home, away, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
@@ -71,9 +71,9 @@ public sealed class DrawActionEvaluatorParityTests
         var redo = Evaluate(stage, draw, [match]).Redo;
         redo.State.Should().Be(StageDrawActionState.Blocked);
         redo.BlockCode.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
-        CancelDraw.Execute(stage, draw.Id, _clock);
+        CancelDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         AssertBlocked(
-            () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]),
+            () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]),
             StageErrorCodes.MaterializedOpponentConflict);
         stage.FindSlot("S1")!.EntryId.Should().Be(home);
     }
@@ -83,7 +83,7 @@ public sealed class DrawActionEvaluatorParityTests
     {
         var (stage, draw, match) = GroupWithAttachedMatch(StageStatus.Ready);
         AssertBlocked(
-            () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]),
+            () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]),
             ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches);
         Evaluate(stage, draw, [match]).Release.BlockCode
             .Should().Be(ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches);
@@ -94,7 +94,7 @@ public sealed class DrawActionEvaluatorParityTests
     {
         var (stage, draw, match) = GroupWithAttachedMatch(StageStatus.Draft);
         AssertBlocked(
-            () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]),
+            () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]),
             StageErrorCodes.MaterializedOpponentConflict);
         Evaluate(stage, draw, [match]).Release.State.Should().Be(StageDrawActionState.Blocked);
     }
@@ -108,20 +108,20 @@ public sealed class DrawActionEvaluatorParityTests
         stage.ReplaceAffectationAuthoring([entry], _clock);
         var cancelled = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(cancelled.Id, _clock);
-        ApplyDraw.Execute(stage, cancelled.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock);
         stage.CancelDraw(cancelled.Id, _clock);
         var active = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(active.Id, _clock);
-        ApplyDraw.Execute(stage, active.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), active.Id, _clock);
 
         var release = Evaluate(stage, cancelled).Release;
         release.BlockCode.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
         release.ReleasableCount.Should().Be(0);
         release.State.Should().Be(StageDrawActionState.Blocked);
-        DrawActionEvaluator.ReleaseCandidateDrawId(DrawActionEvaluator.ForCommand(stage, null), stage)
+        DrawActionEvaluator.ReleaseCandidateDrawId(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null))
             .Should().BeNull();
         AssertBlocked(
-            () => ReleaseDrawAlignedPlacements.Execute(stage, cancelled.Id, _clock),
+            () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock),
             ApplicationErrorCodes.DrawReleaseFailure);
     }
 
@@ -134,20 +134,20 @@ public sealed class DrawActionEvaluatorParityTests
         stage.ReplaceAffectationAuthoring([entry], _clock);
         var cancelled = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(cancelled.Id, _clock);
-        ApplyDraw.Execute(stage, cancelled.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock);
         stage.CancelDraw(cancelled.Id, _clock);
         var active = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(active.Id, _clock);
-        ApplyDraw.Execute(stage, active.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), active.Id, _clock);
 
         var release = Evaluate(stage, cancelled).Release;
         release.BlockCode.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
         release.ReleasableCount.Should().Be(0);
         release.State.Should().Be(StageDrawActionState.Blocked);
-        DrawActionEvaluator.ReleaseCandidateDrawId(DrawActionEvaluator.ForCommand(stage, null), stage)
+        DrawActionEvaluator.ReleaseCandidateDrawId(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null))
             .Should().BeNull();
         AssertBlocked(
-            () => ReleaseDrawAlignedPlacements.Execute(stage, cancelled.Id, _clock),
+            () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock),
             ApplicationErrorCodes.DrawReleaseFailure);
     }
 
@@ -166,7 +166,7 @@ public sealed class DrawActionEvaluatorParityTests
         DrawConsumptionConformance.IsObsoleteForConsumption(draw, stage).Should().BeTrue();
         Evaluate(stage, draw).Apply.BlockCode.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
         AssertBlocked(
-            () => ApplyDraw.Execute(stage, draw.Id, _clock),
+            () => ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock),
             ApplicationErrorCodes.DrawObsoleteForConsumption);
         group.EntryIds.Should().BeEmpty();
     }
@@ -182,7 +182,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.PublishDraw(draw.Id, _clock);
 
         Evaluate(stage, draw).Apply.State.Should().Be(StageDrawActionState.Available);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.FindSlot("S1")!.EntryId.Should().Be(entry);
     }
 
@@ -198,7 +198,7 @@ public sealed class DrawActionEvaluatorParityTests
             stage.ReplaceAffectationAuthoring([entry], _clock);
             var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
             stage.PublishDraw(draw.Id, _clock);
-            ApplyDraw.Execute(stage, draw.Id, _clock);
+            ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
             stage.CancelDraw(draw.Id, _clock);
             stage.Prepare(_clock);
             stage.Start(_clock, []);
@@ -209,7 +209,7 @@ public sealed class DrawActionEvaluatorParityTests
 
             Evaluate(stage, draw).Release.BlockCode.Should().Be(StageErrorCodes.StructureLocked);
             AssertBlocked(
-                () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock),
+                () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock),
                 StageErrorCodes.StructureLocked);
         }
     }
@@ -226,7 +226,7 @@ public sealed class DrawActionEvaluatorParityTests
 
         Evaluate(stage, draw).Release.BlockCode.Should().Be(ApplicationErrorCodes.DrawReleaseRequiresCancelled);
         AssertBlocked(
-            () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock),
+            () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock),
             ApplicationErrorCodes.DrawReleaseRequiresCancelled);
     }
 
@@ -242,15 +242,15 @@ public sealed class DrawActionEvaluatorParityTests
         stage.ReplaceAffectationAuthoring([olderEntry, newerEntry], _clock);
         var older = ResolveSlotDraw(stage, [new SlotDrawPlacement(olderEntry, "S1")]);
         stage.PublishDraw(older.Id, _clock);
-        ApplyDraw.Execute(stage, older.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), older.Id, _clock);
         stage.CancelDraw(older.Id, _clock);
         stage.ClearResolvedEntry("S1", _clock);
         var newer = ResolveSlotDraw(stage, [new SlotDrawPlacement(newerEntry, "S2")]);
         stage.PublishDraw(newer.Id, _clock);
-        ApplyDraw.Execute(stage, newer.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), newer.Id, _clock);
         stage.CancelDraw(newer.Id, _clock);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         overview.ReleaseCandidateDrawId.Should().Be(newer.Id.Value);
         var newerDraw = overview.Draws.Single(draw => draw.Id == newer.Id.Value);
         newerDraw.Actions.Should().NotBeNull();
@@ -260,7 +260,7 @@ public sealed class DrawActionEvaluatorParityTests
     }
 
     private static DrawActionsAssessment Evaluate(Stage stage, Draw draw, IReadOnlyList<Match>? matches = null) =>
-        DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, matches), draw);
+        DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), matches), draw);
 
     private static void AssertBlocked(Action act, string code)
     {
@@ -306,7 +306,7 @@ public sealed class DrawActionEvaluatorParityTests
         stage.ReplaceAffectationAuthoring([entry, other], _clock);
         var draw = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
         stage.AssignEntryToGroup(group.Id, other);
         var fixture = stage.AddFixture(matchday.Id, _clock);

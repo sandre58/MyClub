@@ -31,7 +31,7 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
         competitions
             .Setup(repository => repository.Add(It.IsAny<Competition>()))
             .Callback<Competition>(competition => added = competition);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -70,7 +70,7 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
         competitions
             .Setup(repository => repository.ListAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync([first, second]);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -102,7 +102,7 @@ public sealed class UseCaseExecutorCompetitionBootstrapTests
             .Setup(repository =>
                 repository.GetByIdReadOnlyAsync(It.IsAny<CompetitionId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Competition?)null);
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());

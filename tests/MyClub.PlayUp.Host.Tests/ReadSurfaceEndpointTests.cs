@@ -345,9 +345,12 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         stage.AddSlot("SF1-A");
         stage.AddSlot("S1");
         stage.AddSlot("S2");
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([home.Id, away.Id]));
-        stage.RecordDrawResolution(
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([home.Id, away.Id]));
+        StageDrawService.RecordDrawResolution(
+            stage,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots(
             [
@@ -359,6 +362,7 @@ public sealed class ReadSurfaceEndpointTests(HostPostgresFixture fixture)
         competition.AddStage(stage.Id, _clock);
         competitions.Add(competition);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new ReadSeed(competition.Id, stage.Id, addFixture.Id, home.Id, away.Id);

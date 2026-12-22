@@ -19,6 +19,7 @@ internal static class CupEntryRoundPairPlacementGauge
     internal static (int Filled, int Capacity)? TryMeasure(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -32,7 +33,7 @@ internal static class CupEntryRoundPairPlacementGauge
             return null;
         }
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, competitionStages, penaltiesByStage);
+        var schematic = StageSchematicAssembler.Assemble(stage, draws, competition, competitionStages, penaltiesByStage);
         var filled = pairs.Count(pair => IsPairPlacementComplete(schematic, pair));
         return filled == 0 && pairs.All(pair => !PairPlacementStarted(schematic, pair)) ? null : (filled, pairs.Count);
     }
@@ -43,6 +44,7 @@ internal static class CupEntryRoundPairPlacementGauge
     internal static bool TryGetCanonicalEntryRoundDisplayProgress(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         out int canonicalPairCount,
@@ -60,7 +62,7 @@ internal static class CupEntryRoundPairPlacementGauge
             return false;
         }
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, competitionStages, penaltiesByStage);
+        var schematic = StageSchematicAssembler.Assemble(stage, draws, competition, competitionStages, penaltiesByStage);
         canonicalPairCount = pairs.Count;
         placementIncompletePairCount = pairs.Count(pair => !IsPairPlacementComplete(schematic, pair));
         return true;
@@ -69,11 +71,13 @@ internal static class CupEntryRoundPairPlacementGauge
     internal static bool HasIncompleteStartedPairPlacement(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
         TryGetCanonicalEntryRoundDisplayProgress(
             competition,
             stage,
+            draws,
             competitionStages,
             penaltiesByStage,
             out _,
@@ -83,6 +87,7 @@ internal static class CupEntryRoundPairPlacementGauge
     internal static bool HasRemainingCanonicalEntryRoundPairs(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -96,7 +101,7 @@ internal static class CupEntryRoundPairPlacementGauge
             return false;
         }
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, competitionStages, penaltiesByStage);
+        var schematic = StageSchematicAssembler.Assemble(stage, draws, competition, competitionStages, penaltiesByStage);
         var startedPairs = pairs.Where(pair => PairPlacementStarted(schematic, pair)).ToArray();
         return startedPairs.Length != 0 && startedPairs.All(pair => IsPairPlacementComplete(schematic, pair)) &&
                pairs.Count > startedPairs.Length;
@@ -108,6 +113,7 @@ internal static class CupEntryRoundPairPlacementGauge
     internal static bool TryGetCanonicalEntryRoundProgress(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage,
         out int canonicalPairCount,
@@ -125,7 +131,7 @@ internal static class CupEntryRoundPairPlacementGauge
             return false;
         }
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, competitionStages, penaltiesByStage);
+        var schematic = StageSchematicAssembler.Assemble(stage, draws, competition, competitionStages, penaltiesByStage);
         var startedPairs = pairs.Where(pair => PairPlacementStarted(schematic, pair)).ToArray();
         if (startedPairs.Length == 0)
         {

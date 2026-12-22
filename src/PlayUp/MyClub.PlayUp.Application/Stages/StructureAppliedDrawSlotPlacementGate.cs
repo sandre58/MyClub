@@ -18,10 +18,10 @@ internal static class StructureAppliedDrawSlotPlacementGate
     private const string BlockMessage =
         "Slot assignment is protected by the applied draw on this stage.";
 
-    internal static void EnsureAssignAllowed(Stage stage, SlotKey slotKey, EntryId proposedEntryId)
+    internal static void EnsureAssignAllowed(Stage stage, StageDraws draws, SlotKey slotKey, EntryId proposedEntryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        if (!TryGetProtectedEntry(stage, slotKey, out var protectedEntry))
+        if (!TryGetProtectedEntry(stage, draws, slotKey, out var protectedEntry))
         {
             return;
         }
@@ -32,11 +32,11 @@ internal static class StructureAppliedDrawSlotPlacementGate
         }
     }
 
-    internal static void EnsureClearAllowed(Stage stage, SlotKey slotKey)
+    internal static void EnsureClearAllowed(Stage stage, StageDraws draws, SlotKey slotKey)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
-        if (TryGetProtectedEntry(stage, slotKey, out _))
+        if (TryGetProtectedEntry(stage, draws, slotKey, out _))
         {
             ThrowProtected();
         }
@@ -59,6 +59,7 @@ internal static class StructureAppliedDrawSlotPlacementGate
     /// </remarks>
     private static bool TryGetProtectedEntry(
         Stage stage,
+        StageDraws draws,
         SlotKey slotKey,
         out EntryId? protectedEntry)
     {
@@ -72,7 +73,7 @@ internal static class StructureAppliedDrawSlotPlacementGate
         var canonicalKey = slot.SlotKey;
         EntryId? sole = null;
 
-        foreach (var draw in stage.Draws)
+        foreach (var draw in draws.Draws)
         {
             if (draw.Status == DrawStatus.Cancelled)
             {

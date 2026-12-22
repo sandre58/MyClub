@@ -35,6 +35,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -69,6 +70,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -113,6 +115,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [early, late] },
             new Dictionary<StageId, StageSchedule> { [stage.Id] = schedule },
             new Dictionary<StageId, StageStandingPenalties>());
@@ -131,6 +134,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -148,6 +152,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -168,6 +173,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -195,6 +201,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -219,6 +226,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -242,6 +250,7 @@ public sealed class OverviewAssemblerTests
         var completed = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -256,6 +265,7 @@ public sealed class OverviewAssemblerTests
         var archived = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -275,11 +285,13 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -312,11 +324,13 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -336,7 +350,7 @@ public sealed class OverviewAssemblerTests
             || item.Source == StructureViewAssembler.BlockerOverExtraction);
 
         // Readiness still reports construction gap (Structure surface SoT).
-        var structureView = StructureViewAssembler.Assemble(competition, [], new Dictionary<StageId, StageStandingPenalties>());
+        var structureView = StructureViewAssembler.Assemble(competition, [], TestStageDraws.Empty, new Dictionary<StageId, StageStandingPenalties>());
         structureView.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerMissingStage);
     }
 
@@ -349,15 +363,17 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
-        var structureView = StructureViewAssembler.Assemble(competition, [], new Dictionary<StageId, StageStandingPenalties>());
+        var structureView = StructureViewAssembler.Assemble(competition, [], TestStageDraws.Empty, new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Select(item => item.Source).Should().Equal(
             NeedsAttentionAssembler.SourceInsufficientParticipants);
@@ -394,15 +410,17 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [source],
+            new[] { source }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
         var view = OverviewAssembler.Assemble(
             competition,
             [source],
+            new[] { source }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
-        var structureView = StructureViewAssembler.Assemble(competition, [source], new Dictionary<StageId, StageStandingPenalties>());
+        var structureView = StructureViewAssembler.Assemble(competition, [source], new[] { source }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         attention.Items.Should().NotContain(item =>
             item.Source == StructureViewAssembler.BlockerStructureGraphInvalid
@@ -428,6 +446,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -449,6 +468,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -466,6 +486,7 @@ public sealed class OverviewAssemblerTests
         var attention = NeedsAttentionAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageStandingPenalties>());
         view.AttentionSummary.Count.Should().Be(attention.Count);
@@ -497,6 +518,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -514,6 +536,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
+            new[] { ctx.Stage, ctx.Downstream }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -542,6 +565,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             ctx.Competition,
             [ctx.Stage, ctx.Downstream],
+            new[] { ctx.Stage, ctx.Downstream }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [ctx.Stage.Id] = [ctx.Match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -568,6 +592,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -596,6 +621,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -636,6 +662,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -664,6 +691,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -695,6 +723,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [scheduled, live, finished] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -730,6 +759,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [scheduled] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -749,6 +779,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -777,11 +808,12 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Champ reg", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -812,15 +844,18 @@ public sealed class OverviewAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         ReplaceStageDrawRules.Execute(
             configured.Stage,
+            configured.Stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -849,6 +884,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -879,6 +915,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [],
+            TestStageDraws.Empty,
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -895,7 +932,7 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Cup-D2-SF", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var qf = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var qf = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         var sf = Stage.Create(competition.Id, new StageName("Semi-Finals"), SampleRegulations.Standard(), _clock);
         sf.AddRound("SF", new TieFormat(TieFormat.SingleLeg, false), _clock);
         sf.AddSlot("SF1-A");
@@ -908,6 +945,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [qf, sf],
+            new[] { qf, sf }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -941,7 +979,7 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
+        var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
         stage.ReplaceAffectationAuthoring(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
@@ -949,10 +987,11 @@ public sealed class OverviewAssemblerTests
             stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -964,6 +1003,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -983,13 +1023,13 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
 
-        var structureView = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
+        var structureView = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         structureView.Readiness.ReadyForDraw.Should().BeTrue();
         structureView.Readiness.ReadyForMaterialization.Should().BeFalse();
 
-        var act = () => MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
+        var act = () => MaterializeMatches.Execute(competition, configured.Stage, configured.Stage.DrawsOf(), [], _clock, [configured.Stage]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
         configured.Stage.Rounds[0].Fixtures.Should().BeEmpty();
@@ -997,6 +1037,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1013,7 +1054,8 @@ public sealed class OverviewAssemblerTests
             null,
             StructureIntent.CupTree(8, 4, false),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         var stage = configured.Stage;
         const int entryCount = 16;
         var entries = new List<EntryId>(entryCount);
@@ -1028,10 +1070,11 @@ public sealed class OverviewAssemblerTests
             stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
         }
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var entryRoundMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -1043,6 +1086,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1075,6 +1119,7 @@ public sealed class OverviewAssemblerTests
         var sfMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             sf,
+            sf.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -1085,6 +1130,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [sf],
+            new[] { sf }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1114,6 +1160,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [sf],
+            new[] { sf }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1136,11 +1183,12 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, [], TestStageDraws.Empty);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1171,13 +1219,13 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(2, 3), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(2, 3), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
         foreach (var match in round1)
@@ -1189,6 +1237,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1 },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1202,6 +1251,7 @@ public sealed class OverviewAssemblerTests
         var awaiting = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1231,6 +1281,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1361,6 +1412,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1423,6 +1475,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1478,6 +1531,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1541,6 +1595,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [finalMatch] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1609,6 +1664,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [finalMatch, bronzeMatch] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1637,6 +1693,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1672,6 +1729,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1704,6 +1762,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1740,6 +1799,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [m1] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1780,6 +1840,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [m1] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1883,6 +1944,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage, downstream],
+            new[] { stage, downstream }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [match] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1930,6 +1992,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -1985,6 +2048,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2022,6 +2086,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = [scheduled] },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2042,7 +2107,7 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, 4, "Swiss"), _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
             competition,
@@ -2052,7 +2117,7 @@ public sealed class OverviewAssemblerTests
         swiss.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(swiss, [league.Stage, swiss], _clock);
-        var round1 = SwissCaseRoundOne.Materialize(competition, swiss, _clock, [league.Stage, swiss]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, swiss, swiss.DrawsOf(), _clock, [league.Stage, swiss]);
         foreach (var match in round1)
         {
             match.Start(_clock);
@@ -2065,6 +2130,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [league.Stage, swiss],
+            new[] { league.Stage, swiss }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [swiss.Id] = round1 },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2083,13 +2149,13 @@ public sealed class OverviewAssemblerTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         competition.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var round1 = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var round1 = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         competition.Start(_clock);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(round1));
         foreach (var match in round1)
@@ -2101,6 +2167,7 @@ public sealed class OverviewAssemblerTests
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = round1 },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2119,18 +2186,20 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             configured.Stage,
+            new[] { configured.Stage }.DrawsByStage(),
             [configured.Stage],
             _clock);
-        var materialize = MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
+        var materialize = MaterializeMatches.Execute(competition, configured.Stage, configured.Stage.DrawsOf(), [], _clock, [configured.Stage]);
         competition.Prepare(_clock);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [configured.Stage.Id] = materialize.CreatedMatches },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2158,17 +2227,19 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Champ-Create", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             stage,
+            new[] { stage }.DrawsByStage(),
             [stage],
             _clock);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2193,9 +2264,11 @@ public sealed class OverviewAssemblerTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []);
+            [],
+            TestStageDraws.Empty);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
 
@@ -2206,11 +2279,12 @@ public sealed class OverviewAssemblerTests
         stage.AssignEntryToGroup(stage.Groups[1].Id, e3.Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, e4.Id);
 
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
-        var first = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
+        var first = MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]);
         var view = OverviewAssembler.Assemble(
             competition,
             [stage],
+            new[] { stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = first.CreatedMatches },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2230,17 +2304,19 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             competition,
             configured.Stage,
+            new[] { configured.Stage }.DrawsByStage(),
             [configured.Stage],
             _clock);
-        var materialize = MaterializeMatches.Execute(competition, configured.Stage, [], _clock, [configured.Stage]);
+        var materialize = MaterializeMatches.Execute(competition, configured.Stage, configured.Stage.DrawsOf(), [], _clock, [configured.Stage]);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>> { [configured.Stage.Id] = materialize.CreatedMatches },
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2258,12 +2334,13 @@ public sealed class OverviewAssemblerTests
         var competition = CreateCompetition.Execute("Champ-Ready-Empty", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         competition.Prepare(_clock);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -2281,12 +2358,13 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         competition.Prepare(_clock);
 
         var view = OverviewAssembler.Assemble(
             competition,
             [configured.Stage],
+            new[] { configured.Stage }.DrawsByStage(),
             new Dictionary<StageId, IReadOnlyList<Match>>(),
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());

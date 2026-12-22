@@ -31,23 +31,26 @@ public static class ApplyDraw
     /// <summary>
     /// Applies a published resolved Draw onto already-loaded Stage.
     /// </summary>
-    /// <param name="stage">Stage that owns the Draw.</param>
+    /// <param name="stage">Stage receiving the draw.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="drawId">Draw identity.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="stageMatches">Matches attached on the stage (opponent coherence); empty when none.</param>
     /// <returns>Slot instructions (Group returns empty instructions).</returns>
     public static ApplyDrawResult Execute(
         Stage stage,
+        StageDraws draws,
         DrawId drawId,
         IClock clock,
         IReadOnlyList<Match>? stageMatches = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(draws);
         ArgumentNullException.ThrowIfNull(clock);
 
-        var draw = stage.GetDraw(drawId);
+        var draw = draws.GetDraw(drawId);
         var apply = DrawActionEvaluator.Evaluate(
-            DrawActionEvaluator.ForCommand(stage, stageMatches),
+            DrawActionEvaluator.ForCommand(stage, draws, stageMatches),
             draw).Apply;
         if (apply.State == StageDrawActionState.Blocked)
         {
@@ -62,10 +65,10 @@ public static class ApplyDraw
         return draw.Kind switch
         {
             DrawResolutionKind.Slot => new ApplyDrawResult(
-                ApplySlot(stage, draw, clock, snapshots, stageMatches),
+                ApplySlot(stage, draws, draw, clock, snapshots, stageMatches),
                 []),
             DrawResolutionKind.Group => new ApplyDrawResult(
-                ApplyGroup(stage, draw, stageMatches),
+                ApplyGroup(stage, draws, draw, stageMatches),
                 []),
             _ => throw new ApplicationFailureException(
                 $"ApplyDraw does not support draw kind '{draw.Kind}'.",
@@ -106,6 +109,7 @@ public static class ApplyDraw
 
     private static IReadOnlyList<SlotAssignmentInstruction> ApplySlot(
         Stage stage,
+        StageDraws draws,
         Draw draw,
         IClock clock,
         IReadOnlyList<MatchParticipantSnapshot> snapshots,
@@ -173,12 +177,7 @@ public static class ApplyDraw
 
         foreach (var instruction in pending)
         {
-            stage.ApplyResolvedEntry(
-                instruction.SlotKey,
-                instruction.EntryId,
-                clock,
-                ResolutionProvenance.Tirage(draw.Id, instruction.SlotKey, instruction.EntryId),
-                snapshots);
+            StageDrawService.ApplySlotPlacement(stage, draws, draw.Id, instruction, clock, snapshots);
             if (stageMatches is not null)
             {
                 DeferredMatchParticipantFill.FillSlot(
@@ -195,6 +194,7 @@ public static class ApplyDraw
 
     private static IReadOnlyList<SlotAssignmentInstruction> ApplyGroup(
         Stage stage,
+        StageDraws draws,
         Draw draw,
         IReadOnlyList<Match>? stageMatches)
     {
@@ -232,7 +232,7 @@ public static class ApplyDraw
                     $"Group draw apply cannot move entry '{placement.EntryId}' from group '{owningGroup.Id}' to '{placement.GroupId}'. The resolution is obsolete for consumption.");
             }
 
-            stage.AssignEntryToGroup(placement.GroupId, placement.EntryId);
+            StageDrawService.ApplyGroupPlacement(stage, draws, draw.Id, placement);
         }
 
         return [];

@@ -61,6 +61,7 @@ public static class StructureDrawCreateLaunchGate
     public static StructureDrawCreateLaunchDto Evaluate(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         StructureStageHubSummaryDto hub,
         StructureDrawExecutionBadge? badge,
@@ -82,7 +83,7 @@ public static class StructureDrawCreateLaunchGate
             return Deny(BlockBadgeNotToLaunch);
         }
 
-        if (stage.Draws.Any(draw => draw.Status != DrawStatus.Cancelled))
+        if (draws.Draws.Any(draw => draw.Status != DrawStatus.Cancelled))
         {
             return Deny(BlockActiveDrawPresent);
         }
@@ -128,7 +129,7 @@ public static class StructureDrawCreateLaunchGate
         }
         else
         {
-            var scope = SlotPartialDrawPlanner.Compose(stage, competitionStages);
+            var scope = SlotPartialDrawPlanner.Compose(stage, draws, competitionStages);
             if (!scope.IsDrawable)
             {
                 return Deny(scope.Refusal switch
@@ -144,7 +145,7 @@ public static class StructureDrawCreateLaunchGate
             }
         }
 
-        return StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage)
+        return StructureDrawConsumptionGate.StageHasObsoleteDrawForConsumption(stage, draws)
             ? Deny(BlockDrawObsoleteForConsumption)
             : !TryAllowOperationalDrawEdit(stage)
                 ? Deny(BlockOperationalExitEdit)

@@ -144,7 +144,7 @@ public sealed class MechanismBoundaryTests
             _clock);
         DrawTestPoolSync.EnsureEffectivePool(knockout, pool, _clock);
         knockout.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(knockout, draw.Id, _clock);
+        ApplyDraw.Execute(knockout, knockout.DrawsOf(), draw.Id, _clock);
 
         qualified.CompositionEntries.Select(e => e.EntryId).Should().BeEquivalentTo(pool);
         qualified.Draws.Should().BeEmpty();

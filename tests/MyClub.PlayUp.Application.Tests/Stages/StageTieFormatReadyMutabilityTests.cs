@@ -306,6 +306,7 @@ public sealed class StageTieFormatReadyMutabilityTests
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
             stage,
+            stage.DrawsOf(),
             [],
             [],
             _clock,

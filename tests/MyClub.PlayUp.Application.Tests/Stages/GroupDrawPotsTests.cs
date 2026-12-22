@@ -81,12 +81,13 @@ public sealed class GroupDrawPotsTests
         GroupDrawPots.TryRead(withoutRules).Should().BeNull();
 
         var withoutPots = GroupsStage(8);
-        ReplaceStageDrawRules.Execute(withoutPots, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(withoutPots, withoutPots.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         GroupDrawPots.TryRead(withoutPots).Should().BeNull();
 
         var empty = GroupsStage(0);
         ReplaceStageDrawRules.Execute(
             empty,
+            empty.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         GroupDrawPots.TryRead(empty).Should().BeNull();
@@ -94,6 +95,7 @@ public sealed class GroupDrawPotsTests
         var mismatch = GroupsStage(8);
         ReplaceStageDrawRules.Execute(
             mismatch,
+            mismatch.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
         GroupDrawPots.TryRead(mismatch).Should().BeNull();
@@ -105,6 +107,7 @@ public sealed class GroupDrawPotsTests
         var stage = GroupsStage(4);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         var ids = stage.CompositionEntries.Select(entry => entry.EntryId).ToArray();
@@ -120,7 +123,7 @@ public sealed class GroupDrawPotsTests
     public void CreateDefault_group_without_pot_rules_keeps_the_factory_message()
     {
         var stage = GroupsStage(4);
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
         var act = () => DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group);
 
@@ -143,7 +146,8 @@ public sealed class GroupDrawPotsTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         if (compositionCount > 0)
         {
             stage.ReplaceAffectationAuthoring([.. ids.Take(compositionCount)], _clock);

@@ -26,6 +26,7 @@ public static class SetGroupEntries
     /// </summary>
     public static bool Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         GroupId groupId,
         IReadOnlyList<EntryId> entryIds,
@@ -87,7 +88,7 @@ public static class SetGroupEntries
                 continue;
             }
 
-            var refusal = ManualGroupSeatRules.EvaluateClear(stage, groupId, entryId);
+            var refusal = ManualGroupSeatRules.EvaluateClear(stage, draws, groupId, entryId);
             if (refusal is not null)
             {
                 ManualGroupSeatRules.ThrowClear(stage, groupId, entryId, refusal);
@@ -113,6 +114,7 @@ public static class SetGroupEntries
 
             var refusal = ManualGroupSeatRules.EvaluateAssign(
                 stage,
+                draws,
                 competitionStages,
                 group,
                 entryId,

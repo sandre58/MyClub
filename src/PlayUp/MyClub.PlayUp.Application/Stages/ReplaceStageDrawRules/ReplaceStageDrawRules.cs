@@ -20,14 +20,20 @@ public static class ReplaceStageDrawRules
     /// Replaces stage draw rules and denies the edit when the competition is Running or Suspended.
     /// </summary>
     /// <param name="stage">Target stage.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competition">Owning competition.</param>
     /// <param name="drawRules">Replacement rules, or <see langword="null" /> to clear.</param>
     /// <param name="clock">Clock for domain events.</param>
-    public static void Execute(Stage stage, Competition competition, DrawRules? drawRules, IClock clock)
+    public static void Execute(
+        Stage stage,
+        StageDraws draws,
+        Competition competition,
+        DrawRules? drawRules,
+        IClock clock)
     {
         ArgumentNullException.ThrowIfNull(competition);
         StageStructureEditGuard.EnsureDraftHeavyStructureAllowed(stage, competition);
-        Execute(stage, drawRules, clock);
+        Execute(stage, draws, drawRules, clock);
     }
 
     /// <summary>
@@ -38,7 +44,7 @@ public static class ReplaceStageDrawRules
     /// Not a product entry: callers must already have passed
     /// <see cref="StageStructureEditGuard.EnsureDraftHeavyStructureAllowed"/>.
     /// </summary>
-    internal static void Execute(Stage stage, DrawRules? drawRules, IClock clock)
+    internal static void Execute(Stage stage, StageDraws draws, DrawRules? drawRules, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(clock);
@@ -71,6 +77,6 @@ public static class ReplaceStageDrawRules
             }
         }
 
-        stage.ReplaceDrawRules(drawRules, clock);
+        StageDrawService.ReplaceDrawRules(stage, draws, drawRules, clock);
     }
 }

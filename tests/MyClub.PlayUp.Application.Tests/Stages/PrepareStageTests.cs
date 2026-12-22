@@ -30,7 +30,7 @@ public sealed class PrepareStageTests
             _clock);
         stage.AddRound("QF", _clock);
 
-        var resolutions = PrepareStage.Execute(stage, [stage], _clock);
+        var resolutions = PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         resolutions.Should().BeEmpty();
         stage.Status.Should().Be(StageStatus.Ready);
@@ -50,7 +50,7 @@ public sealed class PrepareStageTests
         target.AssignEntryToSlot("SF1-A", a, CompetitionInboundFeeds.For(target, [target]), _clock);
         target.AssignEntryToSlot("SF1-B", b, CompetitionInboundFeeds.For(target, [target]), _clock);
 
-        var resolutions = PrepareStage.Execute(target, [target], _clock);
+        var resolutions = PrepareStage.Execute(target, new[] { target }.DrawsByStage(), [target], _clock);
 
         resolutions.Should().HaveCount(2);
         resolutions.Should().OnlyContain(r => r.Status == FeedResolutionStatus.Unique);
@@ -68,7 +68,7 @@ public sealed class PrepareStageTests
         stage.AddRound("QF", _clock);
         stage.AddSlot("SF1-A");
 
-        var resolutions = PrepareStage.Execute(stage, [stage], _clock);
+        var resolutions = PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         resolutions.Should().ContainSingle(r => r.Status == FeedResolutionStatus.Missing);
         stage.Status.Should().Be(StageStatus.Ready);
@@ -93,7 +93,7 @@ public sealed class PrepareStageTests
             _clock);
         target.PublishDraw(draw.Id, _clock);
 
-        var act = () => PrepareStage.Execute(target, [target], _clock);
+        var act = () => PrepareStage.Execute(target, new[] { target }.DrawsByStage(), [target], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.SlotFeedsInvalid);
@@ -134,7 +134,7 @@ public sealed class PrepareStageTests
             _clock,
             [stage, downstream]);
 
-        var act = () => PrepareStage.Execute(stage, [stage, downstream], _clock);
+        var act = () => PrepareStage.Execute(stage, new[] { stage, downstream }.DrawsByStage(), [stage, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ConfrontationUndecidable);
@@ -180,7 +180,7 @@ public sealed class PrepareStageTests
             _clock,
             [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage, downstream], _clock);
+        PrepareStage.Execute(stage, new[] { stage, downstream }.DrawsByStage(), [stage, downstream], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
         round.TieFormat!.CanAlwaysDecideDraw().Should().BeTrue();
@@ -217,7 +217,7 @@ public sealed class PrepareStageTests
             ]),
             _clock);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -243,7 +243,7 @@ public sealed class PrepareStageTests
 
         CompetitionFlowAnalyzer.AnalyzeExecution([stage]).Should().BeEmpty();
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -287,7 +287,7 @@ public sealed class PrepareStageTests
             _clock,
             [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage, downstream], _clock);
+        PrepareStage.Execute(stage, new[] { stage, downstream }.DrawsByStage(), [stage, downstream], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -303,7 +303,7 @@ public sealed class PrepareStageTests
         var round = stage.AddRound("QuarterFinal", null, _clock);
         stage.AddFixture(round.Id, _clock);
 
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
         round.TieFormat.Should().BeNull();
@@ -452,7 +452,7 @@ public sealed class PrepareStageTests
             _clock,
             [final]);
 
-        var act = () => PrepareStage.Execute(final, [groupStage, semi, final], _clock);
+        var act = () => PrepareStage.Execute(final, new[] { groupStage, semi, final }.DrawsByStage(), [groupStage, semi, final], _clock);
 
         var ex = act.Should().Throw<ApplicationFailureException>().Which;
         ex.Code.Should().Be(ApplicationErrorCodes.StageNotInCompetition);
@@ -481,7 +481,7 @@ public sealed class PrepareStageTests
             ]),
             _clock);
 
-        var act = () => PrepareStage.Execute(groups, [groups, semi], _clock);
+        var act = () => PrepareStage.Execute(groups, new[] { groups, semi }.DrawsByStage(), [groups, semi], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StageNotInCompetition);
@@ -523,7 +523,7 @@ public sealed class PrepareStageTests
             _clock,
             [source, semi]);
 
-        PrepareStage.Execute(source, [source, semi], _clock);
+        PrepareStage.Execute(source, new[] { source, semi }.DrawsByStage(), [source, semi], _clock);
 
         source.Status.Should().Be(StageStatus.Ready);
     }
@@ -550,7 +550,7 @@ public sealed class PrepareStageTests
             ]),
             _clock);
 
-        PrepareStage.Execute(groups, [groups, semi], _clock);
+        PrepareStage.Execute(groups, new[] { groups, semi }.DrawsByStage(), [groups, semi], _clock);
 
         groups.Status.Should().Be(StageStatus.Ready);
     }
@@ -609,7 +609,7 @@ public sealed class PrepareStageTests
             _clock,
             [source, downstream]);
 
-        var act = () => PrepareStage.Execute(source, [source, downstream], _clock);
+        var act = () => PrepareStage.Execute(source, new[] { source, downstream }.DrawsByStage(), [source, downstream], _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DanglingFeedTarget);

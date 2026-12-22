@@ -85,9 +85,9 @@ public sealed class MaterializeMatchesRMatM4BTests
             || other.Regulation.ProgressionRules?.Paths.Any(p => p.Destination.StageId.Equals(s.Id)) == true);
         qualTargetsS.Should().BeFalse("batch on S must not depend on extraction from T");
 
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, s, stages, _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, s, stages.DrawsByStage(), stages, _clock);
 
-        var result = MaterializeMatches.Execute(competition, s, [], _clock, stages);
+        var result = MaterializeMatches.Execute(competition, s, s.DrawsOf(), [], _clock, stages);
 
         result.CreatedMatches.Should().HaveCount(6);
         t.Matchdays.Sum(md => md.Fixtures.Count).Should().Be(0);
@@ -116,6 +116,7 @@ public sealed class MaterializeMatchesRMatM4BTests
 
         ReplaceStageQualificationRules.Execute(
             t,
+            t.DrawsOf(),
             [
                 new QualificationIntentSpec(
                     Guid.NewGuid(),
@@ -129,9 +130,9 @@ public sealed class MaterializeMatchesRMatM4BTests
             _clock,
             [t]);
 
-        PrepareStage.Execute(s, [t, s], _clock);
+        PrepareStage.Execute(s, new[] { t, s }.DrawsByStage(), [t, s], _clock);
 
-        var act = () => MaterializeMatches.Execute(competition, s, [], _clock, [t, s]);
+        var act = () => MaterializeMatches.Execute(competition, s, s.DrawsOf(), [], _clock, [t, s]);
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
     }

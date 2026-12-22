@@ -42,6 +42,11 @@ internal static class HostTestPersist
             stages.Add(situation.PrimaryStage);
         }
 
+        foreach (var draws in situation.DrawsByStage.Values)
+        {
+            stages.AddDraws(draws);
+        }
+
         foreach (var match in situation.Matches)
         {
             matches.Add(match);

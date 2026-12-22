@@ -52,9 +52,12 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             stage.AddSlot("S1");
             stage.AddSlot("S2");
             stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-            var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-            stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entryA, entryB]));
-            stage.RecordDrawResolution(
+            var draws = new StageDraws(stage.Id);
+            var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+            StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));
+            StageDrawService.RecordDrawResolution(
+                stage,
+                draws,
                 draw.Id,
                 DrawResolution.ResolvedSlots(
                 [
@@ -62,10 +65,11 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
                     new SlotDrawPlacement(entryB, "S2")
                 ]),
                 _clock);
-            stage.PublishDraw(draw.Id, _clock);
+            StageDrawService.PublishDraw(stage, draws, draw.Id, _clock);
             stageId = stage.Id;
             drawId = draw.Id;
             stages.Add(stage);
+            stages.AddDraws(draws);
             await unitOfWork.SaveChangesAsync();
         }
 
@@ -77,7 +81,10 @@ public sealed class MultiArApplicationPersistenceTests(PostgresFixture fixture)
             var stage = await stages.GetByIdForUpdateAsync(stageId);
             stage.Should().NotBeNull();
 
-            var result = ApplyDraw.Execute(stage, drawId, _clock);
+            var draws = await stages.FindDrawsForUpdateAsync(stageId);
+            draws.Should().NotBeNull();
+
+            var result = ApplyDraw.Execute(stage, draws, drawId, _clock);
 
             result.SlotInstructions.Should().HaveCount(2);
             result.CreatedMatches.Should().BeEmpty();

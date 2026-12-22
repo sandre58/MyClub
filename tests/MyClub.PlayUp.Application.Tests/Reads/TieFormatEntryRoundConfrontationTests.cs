@@ -44,7 +44,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
         var effectiveBefore = stage.ResolveEffectiveTieFormatForKey(pairKey);
         effectiveBefore.CanAlwaysDecideDraw().Should().BeFalse();
 
-        var actPrepare = () => PrepareStage.Execute(stage, [stage], _clock);
+        var actPrepare = () => PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         actPrepare.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ConfrontationUndecidable);
 
@@ -52,7 +52,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
         afterPrepare.Should().BeEquivalentTo(before);
 
         var actMaterialize = () =>
-            MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+            MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), [pairKey], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         actMaterialize.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.StructureNotMutable);
 
@@ -77,7 +77,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
         before.Should().BeEmpty();
         stage.ResolveEffectiveTieFormatForKey(pairKey).CanAlwaysDecideDraw().Should().BeTrue();
 
-        MaterializeCupFromOccupiedSlots.Execute(competition, stage, [pairKey], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        MaterializeCupFromOccupiedSlots.Execute(competition, stage, stage.DrawsOf(), [pairKey], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
 
         ExecutionDiagnosticsForPair(stage, pairKey).Should().BeEmpty();
         stage.ResolveEffectiveTieFormatForKey(pairKey).NumberOfLegs.Should().Be(TieFormat.SingleLeg);
@@ -117,7 +117,7 @@ public sealed class TieFormatEntryRoundConfrontationTests
             _clock);
         if (prepare)
         {
-            PrepareStage.Execute(stage, [stage], _clock);
+            PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         }
 
         return (competition, stage, pairKey);

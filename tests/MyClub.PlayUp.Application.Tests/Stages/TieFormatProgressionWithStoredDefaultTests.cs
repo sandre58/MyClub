@@ -62,7 +62,7 @@ public sealed class TieFormatProgressionWithStoredDefaultTests
             _clock,
             [stage, downstream]);
 
-        PrepareStage.Execute(stage, [stage, downstream], _clock);
+        PrepareStage.Execute(stage, new[] { stage, downstream }.DrawsByStage(), [stage, downstream], _clock);
 
         var results = ApplyProgressionOutcome.Execute(stage, fixture.Id, [match], [stage, downstream], _clock);
         results.Should().ContainSingle();

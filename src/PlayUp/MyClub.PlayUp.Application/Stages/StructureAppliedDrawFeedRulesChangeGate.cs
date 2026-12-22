@@ -17,7 +17,7 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class StructureAppliedDrawFeedRulesChangeGate
 {
-    internal static void EnsureQualificationReplaceAllowed(Stage stage, QualificationRules? afterRules)
+    internal static void EnsureQualificationReplaceAllowed(Stage stage, StageDraws draws, QualificationRules? afterRules)
     {
         ArgumentNullException.ThrowIfNull(stage);
 
@@ -26,12 +26,12 @@ internal static class StructureAppliedDrawFeedRulesChangeGate
             return;
         }
 
-        EnsureNoAppliedDraw(stage, "Qualification rules");
+        EnsureNoAppliedDraw(stage, draws, "Qualification rules");
     }
 
-    private static void EnsureNoAppliedDraw(Stage stage, string surface)
+    private static void EnsureNoAppliedDraw(Stage stage, StageDraws draws, string surface)
     {
-        if (!stage.Draws.Any(draw =>
+        if (!draws.Draws.Any(draw =>
                 draw.Status != DrawStatus.Cancelled && DrawAppliedState.IsApplied(draw, stage)))
         {
             return;

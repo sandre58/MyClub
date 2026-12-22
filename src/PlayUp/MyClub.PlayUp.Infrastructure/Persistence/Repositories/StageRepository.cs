@@ -224,12 +224,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
 
         query = ApplyProfile(query, capabilities.Profile);
 
-        if (capabilities.IncludeDraws)
-        {
-            query = query.Include(candidate =>
-                candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")));
-        }
-
         if (capabilities.IncludeSlots)
         {
             query = query.Include(candidate => candidate.Slots.OrderBy(slot => slot.SlotKey));
@@ -263,7 +257,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .Include(candidate => candidate.AffectationAuthoring)
                 .Include(candidate => candidate.CompositionEntries)
                 .Include(candidate => candidate.FormPathResolutions)
-                .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
                 .Include(candidate => candidate.SwissByeHistory),
             _ => throw new ArgumentOutOfRangeException(nameof(profile), profile, null)
         };
@@ -403,14 +396,6 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                     .ToList();
                 StageOrderedCollectionsAccessor.ReorderSlots(stage, slots);
             }
-
-            if (StageOrderedCollectionsAccessor.GetDraws(stage).Count > 0)
-            {
-                var draws = StageOrderedCollectionsAccessor.GetDraws(stage)
-                    .OrderBy(draw => context.Entry(draw).Property<int>("SortOrder").CurrentValue)
-                    .ToList();
-                StageOrderedCollectionsAccessor.ReorderDraws(stage, draws);
-            }
         }
     }
 
@@ -523,6 +508,95 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
     {
         ArgumentNullException.ThrowIfNull(schedule);
         context.Set<StageSchedule>().Add(schedule);
+    }
+
+    /// <inheritdoc />
+    public async Task<StageDraws?> FindDrawsForUpdateAsync(
+        StageId stageId,
+        CancellationToken cancellationToken = default)
+    {
+        var tracked = context.Set<StageDraws>().Local.FirstOrDefault(candidate => candidate.Id.Equals(stageId));
+        if (tracked is not null)
+        {
+            return tracked;
+        }
+
+        return await context.Set<StageDraws>()
+            .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+            .SingleOrDefaultAsync(candidate => candidate.Id == stageId, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsForUpdateAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (stageIds.Count == 0)
+        {
+            return new Dictionary<StageId, StageDraws>();
+        }
+
+        var ids = stageIds.Distinct().ToArray();
+        var result = new Dictionary<StageId, StageDraws>(ids.Length);
+        var missing = new List<StageId>(ids.Length);
+
+        foreach (var id in ids)
+        {
+            var tracked = context.Set<StageDraws>().Local.FirstOrDefault(candidate => candidate.Id.Equals(id));
+            if (tracked is not null)
+            {
+                result[id] = tracked;
+            }
+            else
+            {
+                missing.Add(id);
+            }
+        }
+
+        if (missing.Count > 0)
+        {
+            var rows = await context.Set<StageDraws>()
+                .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+                .Where(candidate => missing.Contains(candidate.Id))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (var row in rows)
+            {
+                result[row.Id] = row;
+            }
+        }
+
+        return result;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<StageId, StageDraws>> GetDrawsReadOnlyAsync(
+        IReadOnlyCollection<StageId> stageIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (stageIds.Count == 0)
+        {
+            return new Dictionary<StageId, StageDraws>();
+        }
+
+        var ids = stageIds.Distinct().ToArray();
+        var rows = await context.Set<StageDraws>()
+            .AsNoTracking()
+            .Include(candidate => candidate.Draws.OrderBy(draw => EF.Property<int>(draw, "SortOrder")))
+            .Where(candidate => ids.Contains(candidate.Id))
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return rows.ToDictionary(row => row.Id);
+    }
+
+    /// <inheritdoc />
+    public void AddDraws(StageDraws draws)
+    {
+        ArgumentNullException.ThrowIfNull(draws);
+        context.Set<StageDraws>().Add(draws);
     }
 
     /// <inheritdoc />

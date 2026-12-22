@@ -76,7 +76,7 @@ public sealed class QualificationDrawOrchestrationTests
         DrawTestPoolSync.EnsureEffectivePool(knockout, pool, _clock);
         knockout.PublishDraw(draw.Id, _clock);
 
-        var result = ApplyDraw.Execute(knockout, draw.Id, _clock);
+        var result = ApplyDraw.Execute(knockout, knockout.DrawsOf(), draw.Id, _clock);
 
         result.SlotInstructions.Should().HaveCount(4);
         knockout.FindSlot("SF1-A")!.EntryId.Should().Be(pool[0]);

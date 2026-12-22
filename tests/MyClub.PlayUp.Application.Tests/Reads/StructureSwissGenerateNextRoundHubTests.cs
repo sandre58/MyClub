@@ -27,12 +27,12 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         AddEntry.Execute(competition, "B", _clock);
         AddEntry.Execute(competition, "C", _clock);
         AddEntry.Execute(competition, "D", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Should().ContainSingle().Subject;
 
         hub.SwissGenerateNextRound.Should().NotBeNull();
@@ -51,7 +51,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
             AddEntry.Execute(competition, $"T{i}", _clock);
         }
 
-        var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var league = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var swiss = AddCompetitionStage.Execute(competition, StructureIntent.Swiss(3, 4, "Swiss"), _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
             competition,
@@ -61,7 +61,7 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         swiss.Prepare(_clock);
         competition.Prepare(_clock);
 
-        var view = StructureViewAssembler.Assemble(competition, [league.Stage, swiss], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(competition, [league.Stage, swiss], new[] { league.Stage, swiss }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var swissHub = view.Stages.Should().Contain(stage => stage.StageId == swiss.Id.Value).Subject;
 
         swissHub.SwissGenerateNextRound.Should().NotBeNull();
@@ -77,8 +77,8 @@ public sealed class StructureSwissGenerateNextRoundHubTests
         var competition = CreateCompetition.Execute("League", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
-        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new Dictionary<StageId, StageStandingPenalties>());
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
+        var view = StructureViewAssembler.Assemble(competition, [configured.Stage], new[] { configured.Stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Stages.Should().ContainSingle().Which.SwissGenerateNextRound.Should().BeNull();
     }

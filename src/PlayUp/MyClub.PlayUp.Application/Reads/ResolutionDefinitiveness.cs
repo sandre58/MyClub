@@ -32,6 +32,7 @@ public static class ResolutionDefinitiveness
     /// Phase that stores the occupant. Required to judge
     /// <see cref="ResolutionDefinitivenessVerdict.Releasable"/>.
     /// </param>
+    /// <param name="draws">Draws of <paramref name="destination" />; <see langword="null" /> only when there is no destination.</param>
     /// <param name="destinationMatches">
     /// Matches of <paramref name="destination" />. <see langword="null" /> means they were not loaded,
     /// and the place is not releasable.
@@ -43,6 +44,7 @@ public static class ResolutionDefinitiveness
         QualificationPath? qualificationPath,
         ResolutionOccupantAssessment occupant,
         Stage? destination,
+        StageDraws? draws,
         IReadOnlyList<ResolutionReleaseMatch>? destinationMatches)
     {
         ArgumentNullException.ThrowIfNull(competition);
@@ -54,8 +56,10 @@ public static class ResolutionDefinitiveness
             return new ResolutionDefinitivenessVerdict(definitive, false);
         }
 
+        ArgumentNullException.ThrowIfNull(draws);
         var refusal = ResolutionReleaseRules.Refusal(
             destination,
+            draws,
             new ResolutionReleaseSubject(
                 occupant.Target,
                 occupant.EntryId,

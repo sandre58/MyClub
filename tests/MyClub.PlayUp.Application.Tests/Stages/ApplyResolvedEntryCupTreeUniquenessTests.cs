@@ -26,7 +26,8 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
             null,
             StructureIntent.CupTree(4, 2, false),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var entries = Enumerable.Range(0, 4)
             .Select(_ => competition.AddEntry(TeamId.New(), "T", _clock).Id)
             .ToArray();
@@ -44,7 +45,7 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
     public void ApplyResolvedEntry_refuses_a_second_slot_when_no_cup_tree_shape()
     {
         var competition = CreateCompetition.Execute("Mono", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
         stage.ReplaceAffectationAuthoring([entry], _clock);
         stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.NonVerifiee());

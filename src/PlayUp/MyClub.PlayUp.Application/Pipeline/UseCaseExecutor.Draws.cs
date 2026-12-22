@@ -39,7 +39,8 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
-                PublishDraw.Execute(stage, drawId, clock);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                PublishDraw.Execute(stage, draws, drawId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -76,7 +77,8 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
-                PublishDraw.Execute(stage, drawId, clock);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                PublishDraw.Execute(stage, draws, drawId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -113,7 +115,8 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
-                CancelDraw.Execute(stage, drawId, clock);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                CancelDraw.Execute(stage, draws, drawId, clock);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 competitionId = stage.CompetitionId.Value;
             },
@@ -146,9 +149,10 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var result = ReleaseDrawAlignedPlacements.Execute(stage, drawId, clock, stageMatches);
+                var result = ReleaseDrawAlignedPlacements.Execute(stage, draws, drawId, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 LogDrawAlignedPlacementsReleased(
                     logger,
@@ -187,9 +191,10 @@ public sealed partial class UseCaseExecutor
                 await EnsureCompetitionAllowsLifecycleMutationAsync(stage.CompetitionId, innerToken)
                     .ConfigureAwait(false);
 
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var result = ApplyDraw.Execute(stage, drawId, clock, stageMatches);
+                var result = ApplyDraw.Execute(stage, draws, drawId, clock, stageMatches);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 LogDrawApplied(
                     logger,
@@ -228,9 +233,10 @@ public sealed partial class UseCaseExecutor
                     .ConfigureAwait(false);
                 var stageMatches = await matches.ListByStageForUpdateAsync(stageId, innerToken)
                     .ConfigureAwait(false);
-                var result = RedoDraw.Execute(stage, drawId, clock, competitionStages, stageMatches, randomSource);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var result = RedoDraw.Execute(stage, draws, drawId, clock, competitionStages, stageMatches, randomSource);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-                var newDraw = stage.GetDraw(result.DrawId);
+                var newDraw = draws.GetDraw(result.DrawId);
                 LogDrawRedone(logger, stageId.Value, drawId.Value, newDraw.Id.Value, stage.CompetitionId.Value);
                 dto = new DrawGenerationDto(
                     newDraw.Id.Value,
@@ -269,12 +275,20 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
+                var existingDraws = await stages.FindDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var draws = existingDraws ?? new StageDraws(stageId);
                 var draw = CreateDraw.Execute(
                     stage,
+                    draws,
                     kind,
                     clock,
                     competitionStages,
                     intent: intent);
+                if (existingDraws is null)
+                {
+                    stages.AddDraws(draws);
+                }
+
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
                 dto = ToDrawSummary(stage.Id, draw);
             },
@@ -310,13 +324,14 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
-                var draw = stage.GetDraw(drawId);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var draw = draws.GetDraw(drawId);
                 var inputs = intent == DrawInputsIntent.Partial
-                    ? DrawInputsFactory.CreatePartial(stage, competitionStages, draw.Kind)
+                    ? DrawInputsFactory.CreatePartial(stage, draws, competitionStages, draw.Kind)
                     : DrawInputsFactory.CreateDefault(stage, draw.Kind, intent);
-                ConfigureDrawInputs.Execute(stage, drawId, inputs, competitionStages, intent);
+                ConfigureDrawInputs.Execute(stage, draws, drawId, inputs, competitionStages, intent);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-                dto = ToDrawSummary(stage.Id, stage.GetDraw(drawId));
+                dto = ToDrawSummary(stage.Id, draws.GetDraw(drawId));
             },
             cancellationToken).ConfigureAwait(false);
         return dto ?? throw new InvalidOperationException("Draw input configuration did not run.");
@@ -341,7 +356,8 @@ public sealed partial class UseCaseExecutor
                 EnsureCompetitionAllowsLifecycleMutation(competition);
                 var competitionStages = await LoadCompetitionStagesForUpdateAsync(competition, innerToken)
                     .ConfigureAwait(false);
-                var draw = stage.GetDraw(drawId);
+                var draws = await LoadDrawsForUpdateAsync(stageId, innerToken).ConfigureAwait(false);
+                var draw = draws.GetDraw(drawId);
                 var slotTargets = draw.Kind == DrawResolutionKind.Slot
                     ? stage.PlaceableSlotKeys
                     : null;
@@ -350,6 +366,7 @@ public sealed partial class UseCaseExecutor
                     : null;
                 var result = GenerateDrawResolution.Execute(
                     stage,
+                    draws,
                     drawId,
                     clock,
                     competitionStages,
@@ -357,7 +374,7 @@ public sealed partial class UseCaseExecutor
                     groupTargets,
                     randomSource: randomSource);
                 await unitOfWork.SaveChangesAsync(innerToken).ConfigureAwait(false);
-                var updated = stage.GetDraw(drawId);
+                var updated = draws.GetDraw(drawId);
                 dto = new DrawGenerationDto(
                     updated.Id.Value,
                     result.IsResolved,

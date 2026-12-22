@@ -31,7 +31,7 @@ public sealed class StructureViewAssemblerDrawRulesTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Cup(4));
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Draft);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceDrawRules);
@@ -49,7 +49,7 @@ public sealed class StructureViewAssemblerDrawRulesTests
         stage.Status.Should().Be(StageStatus.Ready);
         stage.Regulation.DrawRules.Should().BeNull();
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);
         hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceAffectationAuthoring);
@@ -62,17 +62,18 @@ public sealed class StructureViewAssemblerDrawRulesTests
             .WithTeams("A", "B", "C", "D")
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             situation.Competition,
             stage,
+            situation.Stages.DrawsByStage(),
             situation.Stages,
             _clock);
 
         stage.Status.Should().Be(StageStatus.Ready);
         stage.Regulation.DrawRules.Should().NotBeNull();
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);
     }
@@ -85,7 +86,7 @@ public sealed class StructureViewAssemblerDrawRulesTests
             .WithStructure(StructureIntent.Groups(2, 2))
             .PreparePrimaryStage();
 
-        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Ready);
         hub.Actions.Should().NotContain(StructureViewAssembler.ActionReplaceDrawRules);

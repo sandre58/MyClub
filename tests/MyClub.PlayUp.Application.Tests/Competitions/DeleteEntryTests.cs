@@ -104,10 +104,11 @@ public sealed class DeleteEntryTests
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
         stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             ["P1"],
             [],
             _clock,
@@ -206,7 +207,7 @@ public sealed class DeleteEntryTests
         var competition = CreateCompetition.Execute("Ready delete", _clock);
         var home = AddEntry.Execute(competition, "Alpha", _clock);
         var away = AddEntry.Execute(competition, "Beta", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
         stage.Prepare(_clock);
@@ -269,7 +270,7 @@ public sealed class DeleteEntryTests
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(competition, stage, [stage], _clock);
         stage.Prepare(_clock);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var created = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         competition.Prepare(_clock);
         return (competition, stage, created);
     }

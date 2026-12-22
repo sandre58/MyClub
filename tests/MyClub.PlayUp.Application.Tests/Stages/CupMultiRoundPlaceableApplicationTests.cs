@@ -29,7 +29,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     public void Draw_create_launch_on_four_two_one_tree_matches_team_count(int teamCount, string? expectedBlock)
     {
         var (competition, stage) = CupTreeWithTeams(teamCount);
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
 
         if (expectedBlock is null)
         {
@@ -49,11 +49,12 @@ public sealed class CupMultiRoundPlaceableApplicationTests
         var (competition, stage) = CupTreeWithTeams(8);
         var facts = StageDrawBracketLaunchClassifier.ClassifyForDrawKind(
             stage,
+            stage.DrawsOf(),
             [stage],
             DrawResolutionKind.Slot);
         facts.EntryPlaceCount.Should().Be(8);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         overview.SlotDrawDisplayMetrics!.PlaceCount.Should().Be(8);
         overview.SlotDrawDisplayMetrics.VacantSlotKeyCount.Should().Be(8);
     }
@@ -62,14 +63,16 @@ public sealed class CupMultiRoundPlaceableApplicationTests
     public void Generate_and_redo_draw_target_only_entry_round_on_four_two_one_tree()
     {
         var (_, stage) = CupTreeWithTeams(8);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot),
             [stage]);
         var generated = GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
@@ -79,10 +82,10 @@ public sealed class CupMultiRoundPlaceableApplicationTests
         generated.Resolution.SlotResults.Select(placement => placement.SlotKey)
             .Should().OnlyContain(key => stage.IsPlaceableSlot(key));
 
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        var redo = RedoDraw.Execute(stage, draw.Id, _clock, [stage]);
+        var redo = RedoDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [stage]);
         redo.IsResolved.Should().BeTrue();
         stage.GetDraw(redo.DrawId).Resolution.SlotResults.Should().HaveCount(8);
     }
@@ -105,12 +108,12 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             .WithTeams(8)
             .WithStructure(StructureIntent.CupTree(4, 3, false));
         var stage = situation.RequirePrimaryStage();
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(s => s.StageId == stage.Id.Value);
         hub.SlotCount.Should().Be(8);
         hub.TeamCount.Should().Be(8);
@@ -128,7 +131,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
         stage.ApplyResolvedEntry("T2-S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
         stage.ApplyResolvedEntry("PF-S1", entries[1], _clock, ResolutionProvenance.NonVerifiee());
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().Contain(place =>
             place.FormPosition.SlotKey == "T2-S1"
             && place.Placeable == false
@@ -138,13 +141,13 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             && place.Placeable == false
             && place.Entry!.EntryId != Guid.Empty);
 
-        var overview = StageOverviewAssembler.Assemble(stage, competition, [stage]);
+        var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
         overview.Slots.Should().Contain(slot =>
             slot.SlotKey == "T2-S1" && slot.Placeable == false && slot.EntryId == entries[0].Value);
         overview.Slots.Should().Contain(slot =>
             slot.SlotKey == "PF-S1" && slot.Placeable == false && slot.EntryId == entries[1].Value);
 
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, [stage]);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, stage.DrawsOf(), [stage]);
         var scope = SlotPartialDraw.Compose(stage, snapshot);
         scope.Refusal.Should().Be(SlotPartialDrawRefusal.None);
         scope.VacantSlotKeys.Should().HaveCount(8);
@@ -157,7 +160,7 @@ public sealed class CupMultiRoundPlaceableApplicationTests
             .WithTeams(teamCount)
             .WithStructure(StructureIntent.CupTree(4, 3, thirdPlace));
         var stage = situation.RequirePrimaryStage();
-        ReplaceStageDrawRules.Execute(stage, new DrawRules(DrawMode.Random), _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
         stage.ReplaceAffectationAuthoring(
             [.. situation.Competition.Entries.Select(entry => entry.Id)],
             _clock);

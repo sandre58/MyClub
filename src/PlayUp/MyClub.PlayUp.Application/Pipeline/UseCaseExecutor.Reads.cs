@@ -19,9 +19,8 @@ namespace MyClub.PlayUp.Application.Pipeline;
 /// </content>
 public sealed partial class UseCaseExecutor
 {
-    private static readonly StageReadCapabilities StructureDrawsAndSlotsCapabilities = new(
+    private static readonly StageReadCapabilities StructureAndSlotsCapabilities = new(
         StageLoadProfile.Structure,
-        true,
         true);
 
     /// <summary>
@@ -67,10 +66,11 @@ public sealed partial class UseCaseExecutor
         var attention = NeedsAttentionAssembler.Assemble(
             bundle.Competition,
             bundle.Stages,
+            bundle.DrawsByStage,
             bundle.MatchesByStage,
             penaltiesByStage);
         var analysis = bundle.Competition.Status is CompetitionStatus.Running or CompetitionStatus.Suspended
-            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.MatchesByStage, penaltiesByStage)
+            ? CompletionAnalyzer.Analyze(bundle.Competition, bundle.Stages, bundle.DrawsByStage, bundle.MatchesByStage, penaltiesByStage)
             : null;
 
         return WorkspaceSummaryAssembler.Assemble(bundle.Competition, attention.Count, analysis);
@@ -88,7 +88,7 @@ public sealed partial class UseCaseExecutor
     {
         var bundle = await LoadAttentionReadBundleAsync(competitionId, cancellationToken).ConfigureAwait(false);
         var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
-        return NeedsAttentionAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, penaltiesByStage);
+        return NeedsAttentionAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.DrawsByStage, bundle.MatchesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -109,7 +109,7 @@ public sealed partial class UseCaseExecutor
             .GetSchedulesReadOnlyAsync(bundle.Competition.StageIds, cancellationToken)
             .ConfigureAwait(false);
         var penaltiesByStage = await LoadStandingPenaltiesAsync(bundle.Competition, cancellationToken).ConfigureAwait(false);
-        return OverviewAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.MatchesByStage, schedulesByStage, penaltiesByStage);
+        return OverviewAssembler.Assemble(bundle.Competition, bundle.Stages, bundle.DrawsByStage, bundle.MatchesByStage, schedulesByStage, penaltiesByStage);
     }
 
     /// <summary>
@@ -240,7 +240,7 @@ public sealed partial class UseCaseExecutor
 
         var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
         var loaded = await stages
-            .GetByIdsReadOnlyAsync(batchIds, StructureDrawsAndSlotsCapabilities, cancellationToken)
+            .GetByIdsReadOnlyAsync(batchIds, StructureAndSlotsCapabilities, cancellationToken)
             .ConfigureAwait(false);
 
         var byId = loaded.ToDictionary(candidate => candidate.Id);
@@ -268,11 +268,13 @@ public sealed partial class UseCaseExecutor
             competitionStages = [.. competition.StageIds.Select(id => byId[id])];
         }
 
+        var draws = (await stages.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
         var snapshots = Array.Empty<MatchParticipantSnapshot>();
-        if (!DrawActionEvaluator.NeedsGroupDraftParticipantRows(stage))
+        if (!DrawActionEvaluator.NeedsGroupDraftParticipantRows(stage, draws))
         {
             return StageOverviewAssembler.Assemble(
                 stage,
+                draws,
                 competition,
                 competitionStages,
                 snapshots,
@@ -285,6 +287,7 @@ public sealed partial class UseCaseExecutor
 
         return StageOverviewAssembler.Assemble(
             stage,
+            draws,
             competition,
             competitionStages,
             snapshots,
@@ -325,7 +328,7 @@ public sealed partial class UseCaseExecutor
 
         var batchIds = CompetitionStageBatch(stageId, competition.StageIds);
         var loaded = await stages
-            .GetByIdsReadOnlyAsync(batchIds, StructureDrawsAndSlotsCapabilities, cancellationToken)
+            .GetByIdsReadOnlyAsync(batchIds, StructureAndSlotsCapabilities, cancellationToken)
             .ConfigureAwait(false);
 
         var byId = loaded.ToDictionary(candidate => candidate.Id);
@@ -361,8 +364,10 @@ public sealed partial class UseCaseExecutor
 
         matchSummariesByStage.TryGetValue(stageId, out var matchRows);
         var penaltiesByStage = await LoadStandingPenaltiesAsync(competition, cancellationToken).ConfigureAwait(false);
+        var stageDraws = (await stages.GetDrawsReadOnlyAsync([stage.Id], cancellationToken).ConfigureAwait(false)).For(stage.Id);
         return StageSchematicAssembler.Assemble(
             stage,
+            stageDraws,
             competition,
             competitionStages,
             penaltiesByStage,

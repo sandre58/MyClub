@@ -55,6 +55,7 @@ internal static class CupTreeReadSupport
     internal static StructureCupTreeRoundReadDto[] AssembleCupTreeRounds(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -79,7 +80,7 @@ internal static class CupTreeReadSupport
                 .ToArray();
             var pendingProgressionFixtures = new List<Guid>();
             var scope = new CupCreatableRoundRead.Scope(cupTreeRoundNumber, pairsInRound);
-            var eligible = (from pair in pairsInRound let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, pair, competitionStages, matchSummariesByStage, mutable, penaltiesByStage)) where evaluation.EligibleForMaterialize && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) select pair).Count();
+            var eligible = (from pair in pairsInRound let evaluation = CupPairEvaluation.Evaluate(new CupPairEvaluationInput(competition, stage, draws, pair, competitionStages, matchSummariesByStage, mutable, penaltiesByStage)) where evaluation.EligibleForMaterialize && CupTreeMaterializationPrerequisites.AllowsMaterializingPair(stage, pair, pairContext) select pair).Count();
 
             CollectPendingFormProgressionFixtureIds(
                 stage,
@@ -305,6 +306,7 @@ internal static class CupTreeReadSupport
     internal static IReadOnlyDictionary<string, int> MaterializeEligibleCountByCupRound(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>>? matchSummariesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
@@ -326,6 +328,7 @@ internal static class CupTreeReadSupport
                 new CupPairEvaluationInput(
                     competition,
                     stage,
+                    draws,
                     pair,
                     competitionStages,
                     matchSummariesByStage,

@@ -73,42 +73,48 @@ public static class NeedsAttentionAssembler
     /// </summary>
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical).</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="matchesByStage">Full matches keyed by stage (Overview path).</param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Needs Attention DTO.</returns>
     public static NeedsAttentionDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<Match>> matchesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
-        Assemble(competition, stages, MatchAttentionSlice.FromMatchesByStage(matchesByStage), penaltiesByStage);
+        Assemble(competition, stages, drawsByStage, MatchAttentionSlice.FromMatchesByStage(matchesByStage), penaltiesByStage);
 
     /// <summary>
     /// Builds Needs Attention from projected match summary rows.
     /// </summary>
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical).</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="matchesByStage">Summary rows keyed by stage id.</param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Needs Attention DTO.</returns>
     public static NeedsAttentionDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage) =>
-        Assemble(competition, stages, MatchAttentionSlice.FromSummaryRows(matchesByStage), penaltiesByStage);
+        Assemble(competition, stages, drawsByStage, MatchAttentionSlice.FromSummaryRows(matchesByStage), penaltiesByStage);
 
     /// <summary>
     /// Builds Needs Attention from projected match slices.
     /// </summary>
     /// <param name="competition">Loaded competition.</param>
     /// <param name="stages">Competition stages (canonical).</param>
+    /// <param name="drawsByStage">Draws keyed by stage.</param>
     /// <param name="matchesByStage">Attention slices keyed by stage id.</param>
     /// <param name="penaltiesByStage">Standing penalties keyed by stage id (stages without penalties are absent).</param>
     /// <returns>Needs Attention DTO.</returns>
     public static NeedsAttentionDto Assemble(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchAttentionSlice>> matchesByStage,
         IReadOnlyDictionary<StageId, StageStandingPenalties> penaltiesByStage)
     {
@@ -123,12 +129,13 @@ public static class NeedsAttentionAssembler
         var resolutionByStage = ResolutionFreshnessDetector.Evaluate(
             competition,
             stages,
+            drawsByStage,
             matchSummariesByStage,
             penaltiesByStage);
         var perimeSlotKeys = ResolutionPerimeSlotAttention.Build(resolutionByStage);
         foreach (var stage in stages)
         {
-            CollectDrawNoSolutions(stage, items);
+            CollectDrawNoSolutions(stage, drawsByStage.For(stage.Id), items);
             var matches = matchesByStage.TryGetValue(stage.Id, out var list) ? list : [];
             CollectQualificationAttentions(
                 competition,
@@ -147,6 +154,7 @@ public static class NeedsAttentionAssembler
         var structureView = StructureViewAssembler.Assemble(
             competition,
             stages,
+            drawsByStage,
             penaltiesByStage,
             matchSummariesByStage: matchSummariesByStage,
             resolutionByStage: resolutionByStage);
@@ -186,9 +194,9 @@ public static class NeedsAttentionAssembler
                 }));
     }
 
-    private static void CollectDrawNoSolutions(Stage stage, List<NeedsAttentionItemDto> items) =>
+    private static void CollectDrawNoSolutions(Stage stage, StageDraws draws, List<NeedsAttentionItemDto> items) =>
         items.AddRange(
-            from draw in stage.Draws
+            from draw in draws.Draws
             where draw.Status != DrawStatus.Cancelled
             where draw.Resolution.State == DrawResolutionState.NoSolution
             select new NeedsAttentionItemDto(

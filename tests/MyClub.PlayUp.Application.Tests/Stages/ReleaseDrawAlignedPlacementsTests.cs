@@ -29,7 +29,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.CancelDraw(draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(1);
         result.SkippedCount.Should().Be(0);
@@ -49,7 +49,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.ApplyResolvedEntry("S1", entryB, _clock, ResolutionProvenance.NonVerifiee());
         stage.ClearDomainEvents();
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(0);
         result.SkippedCount.Should().Be(1);
@@ -70,7 +70,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var directs = stage.DirectAssignments.ToArray();
         stage.ClearDomainEvents();
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(0);
         result.SkippedCount.Should().Be(1);
@@ -93,11 +93,11 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(entry, group.Id)]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(1);
         result.SkippedCount.Should().Be(0);
@@ -118,7 +118,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(entry, group.Id)]),
             _clock);
         stage.PublishDraw(cancelled.Id, _clock);
-        ApplyDraw.Execute(stage, cancelled.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock);
         stage.CancelDraw(cancelled.Id, _clock);
 
         var active = stage.CreateDraw(DrawResolutionKind.Group, _clock);
@@ -128,17 +128,17 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(entry, group.Id)]),
             _clock);
         stage.PublishDraw(active.Id, _clock);
-        ApplyDraw.Execute(stage, active.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), active.Id, _clock);
         stage.ClearDomainEvents();
 
-        var release = DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, null), cancelled).Release;
+        var release = DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null), cancelled).Release;
         release.ReleasableCount.Should().Be(0);
         release.State.Should().Be(StageDrawActionState.Blocked);
         release.BlockCode.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
-        DrawActionEvaluator.ReleaseCandidateDrawId(DrawActionEvaluator.ForCommand(stage, null), stage)
+        DrawActionEvaluator.ReleaseCandidateDrawId(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null))
             .Should().BeNull();
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, cancelled.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), cancelled.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
@@ -155,7 +155,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([EntryId.New()]));
         stage.ClearDomainEvents();
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawReleaseRequiresCancelled);
@@ -172,7 +172,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.CancelDraw(draw.Id, _clock);
         stage.ClearDomainEvents();
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawReleaseFailure);
@@ -189,7 +189,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
@@ -207,7 +207,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.Start(_clock, []);
         stage.Suspend(_clock);
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         stage.FindSlot("S1")!.EntryId.Should().NotBeNull();
@@ -221,7 +221,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var (draw, group, _) = PublishApplyCancelGroup(stage, true);
         stage.Prepare(_clock);
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(1);
         result.SkippedCount.Should().Be(0);
@@ -256,11 +256,11 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             ]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
 
         var release = DrawActionEvaluator.Evaluate(
-            DrawActionEvaluator.ForCommand(stage, null),
+            DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null),
             draw).Release;
         release.ReleasableCount.Should().Be(2);
         release.DrawnTargetCount.Should().Be(2);
@@ -290,12 +290,12 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             ]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
-        DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, null), draw).Release.ReleasableCount
+        DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null), draw).Release.ReleasableCount
             .Should().Be(1);
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(1);
         result.SkippedCount.Should().Be(1);
@@ -321,7 +321,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(drawn, away.Id)]),
             _clock);
 
-        DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, null), draw).Release.ReleasableCount
+        DrawActionEvaluator.Evaluate(DrawActionEvaluator.ForCommand(stage, stage.DrawsOf(), null), draw).Release.ReleasableCount
             .Should().Be(0);
     }
 
@@ -339,7 +339,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
         stage.Prepare(_clock);
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawReleaseBlockedByAttachedMatches);
@@ -359,7 +359,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         var match = Match.Create(_competitionId, stage.Id, entry, other, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock, [match]);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock, [match]);
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
@@ -375,7 +375,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 
-        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var act = () => ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.StructureLocked);
         group.EntryIds.Should().Contain(entry);
@@ -391,7 +391,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
         stage.CancelDraw(draw.Id, _clock);
         stage.Prepare(_clock);
 
-        var result = ReleaseDrawAlignedPlacements.Execute(stage, draw.Id, _clock);
+        var result = ReleaseDrawAlignedPlacements.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
         result.ReleasedCount.Should().Be(1);
         result.SkippedCount.Should().Be(0);
@@ -414,7 +414,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entry, slotKey)]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return (draw, entry);
     }
 
@@ -435,7 +435,7 @@ public sealed class ReleaseDrawAlignedPlacementsTests
             DrawResolution.ResolvedGroups([new GroupDrawPlacement(entry, group.Id)]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
         return (draw, group, entry);
     }

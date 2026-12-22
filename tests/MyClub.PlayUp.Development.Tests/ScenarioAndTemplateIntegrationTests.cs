@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Pipeline;
 using MyClub.PlayUp.Application.Reads;
+using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Development.Runtime;
 using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Competitions;
@@ -478,7 +479,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         ko.Status.Should().Be(StageStatus.Draft);
         ko.CompositionEntries.Should().HaveCount(4);
         ko.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        ko.Draws.Should().Contain(draw =>
+        var drawsByStage = await scope.LoadDrawsAsync([ko]);
+        drawsByStage.For(ko.Id).Draws.Should().Contain(draw =>
             draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
 
         var cupSfSummary = list.Single(c => c.Name.Value.Contains("SF (running)", StringComparison.Ordinal));
@@ -518,7 +520,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         autoQf.Status.Should().Be(StageStatus.Draft);
         autoQf.CompositionEntries.Should().HaveCount(4);
         autoQf.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        autoQf.Draws.Should().BeEmpty();
+        var autoDraws = await scope.LoadDrawsAsync([autoQf]);
+        autoDraws.For(autoQf.Id).Draws.Should().BeEmpty();
         var autoOccupants = autoQf.Slots
             .SelectMany(slot => slot.EntryId is { } entryId ? new[] { entryId } : [])
             .ToArray();
@@ -532,9 +535,10 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         hybridQf.Should().NotBeNull();
         hybridQf.CompositionEntries.Should().HaveCount(4);
         hybridQf.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        hybridQf.Draws.Should().ContainSingle(draw =>
+        var hybridDraws = await scope.LoadDrawsAsync([hybridQf]);
+        hybridDraws.For(hybridQf.Id).Draws.Should().ContainSingle(draw =>
             draw.Kind == DrawResolutionKind.Slot && draw.Status == DrawStatus.Published);
-        hybridQf.Draws.Single().Inputs!.Entries.Should().HaveCount(2);
+        hybridDraws.For(hybridQf.Id).Draws.Single().Inputs!.Entries.Should().HaveCount(2);
         hybridQf.Slots
             .SelectMany(slot => slot.EntryId is { } entryId ? new[] { entryId } : [])
             .Should().BeSubsetOf(hybridQf.CompositionEntries.Select(entry => entry.EntryId));
@@ -547,7 +551,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         progSf.Status.Should().Be(StageStatus.Draft);
         progSf.CompositionEntries.Should().HaveCount(4);
         progSf.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
-        progSf.Draws.Should().BeEmpty();
+        var progDraws = await scope.LoadDrawsAsync([progSf]);
+        progDraws.For(progSf.Id).Draws.Should().BeEmpty();
         progSf.Slots
             .SelectMany(slot => slot.EntryId is { } entryId ? new[] { entryId } : [])
             .Should().BeSubsetOf(progSf.CompositionEntries.Select(entry => entry.EntryId));
@@ -647,7 +652,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         champ.Status.Should().Be(StageStatus.Ready);
         champ.CompositionEntries.Should().HaveCount(2);
 
-        var view = StructureViewAssembler.Assemble(competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
+        var view = StructureViewAssembler.Assemble(competition, allStages, drawsByStage, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
         hub.MatchdayCount.Should().Be(0);
         hub.MatchCount.Should().Be(0);
@@ -677,7 +683,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         champ.CompositionEntries.Should().HaveCount(4);
 
-        var view = StructureViewAssembler.Assemble(competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
+        var view = StructureViewAssembler.Assemble(competition, allStages, drawsByStage, new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
         hub.Materialize!.CommandEnabled.Should().BeTrue();
         hub.Materialize.DeterminedCount.Should().Be(6);
@@ -714,9 +721,11 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
                 match.Result,
                 match.HasObservedLive))
             .ToList();
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
         var view = StructureViewAssembler.Assemble(
             competition,
             allStages,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [champ.Id] = matchRows });
         var hub = view.Stages.Single(s => s.StageId == champ.Id.Value);
@@ -812,15 +821,16 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         quarter.Regulation.DrawRules.Should().NotBeNull(
             "QF seed must engage DrawRules when a Slot Draw is applied");
         quarter.CompositionEntries.Should().HaveCount(8);
-        quarter.Draws.Should().NotBeEmpty();
-        quarter.Draws.Should().OnlyContain(draw => draw.Status != DrawStatus.Cancelled);
+        var drawsByStage = await scope.LoadDrawsAsync([quarter, semi]);
+        drawsByStage.For(quarter.Id).Draws.Should().NotBeEmpty();
+        drawsByStage.For(quarter.Id).Draws.Should().OnlyContain(draw => draw.Status != DrawStatus.Cancelled);
         semi.Status.Should().Be(StageStatus.Draft);
         semi.Slots.Count(slot => slot.EntryId is not null).Should().Be(4);
         semi.Rounds[0].Fixtures.Should().BeEmpty();
         quarter.Regulation.ProgressionRules!.Paths.Should().OnlyContain(path =>
             path.Destination.TargetsSlot && path.Destination.StageId.Equals(semi.Id));
 
-        var schematic = StageSchematicAssembler.Assemble(semi, competition, [quarter, semi], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(semi, drawsByStage.For(semi.Id), competition, [quarter, semi], new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().HaveCount(4);
         schematic.Cases.Should().OnlyContain(c =>
             c.FeedOrigin != null
@@ -838,6 +848,7 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         var overview = OverviewAssembler.Assemble(
             competition,
             [quarter, semi],
+            drawsByStage,
             matchesByStage,
             new Dictionary<StageId, StageSchedule>(),
             new Dictionary<StageId, StageStandingPenalties>());
@@ -873,11 +884,12 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         roundOf32.Regulation.ProgressionRules.Should().NotBeNull();
         roundOf32.Regulation.ProgressionRules.Intents.Should().ContainSingle();
         roundOf32.Regulation.ProgressionRules.Intents[0].TargetsPopulation.Should().BeTrue();
-        roundOf32.Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot);
+        var drawsByStage = await scope.LoadDrawsAsync(loaded);
+        drawsByStage.For(roundOf32.Id).Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot);
 
         var roundOf16 = loaded[1];
         roundOf16.Regulation.DrawRules.Should().NotBeNull();
-        roundOf16.Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot);
+        drawsByStage.For(roundOf16.Id).Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot);
 
         var final = loaded[^1];
         final.Status.Should().Be(StageStatus.Completed);
@@ -902,12 +914,12 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         // Downstream Places filled via Slot Draw after Winner→Population (WhoFeeds = Draw).
         foreach (var knockout in loaded.Skip(1))
         {
-            StageSchematicAssembler.Assemble(knockout, competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
+            StageSchematicAssembler.Assemble(knockout, drawsByStage.For(knockout.Id), competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
                 .Should().OnlyContain(c =>
                     c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
         }
 
-        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
+        var overview = OverviewAssembler.Assemble(competition, loaded, drawsByStage, matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         overview.CompetitionOutcome.Should().NotBeNull();
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         overview.CompetitionOutcome.Places.Should().HaveCount(2);
@@ -954,7 +966,8 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
 
         var roundOf16 = loaded[1];
         roundOf16.Regulation.DrawRules.Should().NotBeNull();
-        roundOf16.Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot);
+        var drawsByStage = await scope.LoadDrawsAsync(loaded);
+        drawsByStage.For(roundOf16.Id).Draws.Should().Contain(draw => draw.Kind == DrawResolutionKind.Slot);
         roundOf16.Slots.Should().OnlyContain(slot => slot.EntryId != null);
 
         var final = loaded[^1];
@@ -970,18 +983,18 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
                 .ListByStageForUpdateAsync(stage.Id);
         }
 
-        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
+        var overview = OverviewAssembler.Assemble(competition, loaded, drawsByStage, matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         overview.CompetitionOutcome.Should().NotBeNull();
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationWinner);
         overview.CompetitionOutcome.Places.Should().HaveCount(2);
 
         // R16 = Qual→Population→Draw; QF+ = Prog Auto Place (WhoFeeds = Progression).
-        StageSchematicAssembler.Assemble(roundOf16, competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
+        StageSchematicAssembler.Assemble(roundOf16, drawsByStage.For(roundOf16.Id), competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
             .Should().OnlyContain(c =>
                 c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
         foreach (var knockout in loaded.Skip(2))
         {
-            StageSchematicAssembler.Assemble(knockout, competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
+            StageSchematicAssembler.Assemble(knockout, drawsByStage.For(knockout.Id), competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
                 .Should().OnlyContain(c =>
                     c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Progression);
         }
@@ -1037,18 +1050,20 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
         matchesByStage[final.Id].Should().OnlyContain(m => m.Status == MatchStatus.Finished);
         matchesByStage[bronze.Id].Should().OnlyContain(m => m.Status == MatchStatus.Finished);
 
+        var drawsByStage = await scope.LoadDrawsAsync(loaded);
+
         // R16 = Qual→Population→Draw; QF+ = Prog Auto Place (WhoFeeds = Progression).
-        StageSchematicAssembler.Assemble(roundOf16, competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
+        StageSchematicAssembler.Assemble(roundOf16, drawsByStage.For(roundOf16.Id), competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
             .Should().OnlyContain(c =>
                 c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Draw);
         foreach (var knockout in new[] { quarter, semi, final, bronze })
         {
-            StageSchematicAssembler.Assemble(knockout, competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
+            StageSchematicAssembler.Assemble(knockout, drawsByStage.For(knockout.Id), competition, loaded, new Dictionary<StageId, StageStandingPenalties>()).Cases
                 .Should().OnlyContain(c =>
                     c.FeedOrigin != null && c.FeedOrigin.Kind == FeedKind.Progression);
         }
 
-        var overview = OverviewAssembler.Assemble(competition, loaded, matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
+        var overview = OverviewAssembler.Assemble(competition, loaded, drawsByStage, matchesByStage, new Dictionary<StageId, StageSchedule>(), new Dictionary<StageId, StageStandingPenalties>());
         overview.CompetitionOutcome.Should().NotBeNull();
         overview.CompetitionOutcome.Presentation.Should().Be(OverviewAssembler.OutcomePresentationPodium);
         overview.CompetitionOutcome.Places.Should().HaveCount(4);
@@ -1073,9 +1088,11 @@ public sealed class ScenarioAndTemplateIntegrationTests(DevelopmentPostgresFixtu
             matches.Should().HaveCount(4);
             matches.Should().OnlyContain(match => match.Status == MatchStatus.Scheduled);
 
+            var drawsByStage = await scope.LoadDrawsAsync([stage]);
             var overview = OverviewAssembler.Assemble(
                 competition,
                 [stage],
+                drawsByStage,
                 new Dictionary<StageId, IReadOnlyList<Match>> { [stage.Id] = matches },
                 new Dictionary<StageId, StageSchedule>(),
                 new Dictionary<StageId, StageStandingPenalties>());

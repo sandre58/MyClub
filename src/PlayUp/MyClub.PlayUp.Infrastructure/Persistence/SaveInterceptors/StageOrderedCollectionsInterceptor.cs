@@ -78,6 +78,13 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetPenalties(penalties));
         }
 
+        foreach (var draws in context.ChangeTracker.Entries<StageDraws>()
+                     .Where(entry => entry.State is not (EntityState.Deleted or EntityState.Detached))
+                     .Select(entry => entry.Entity))
+        {
+            SyncSortOrder(context, StageOrderedCollectionsAccessor.GetDraws(draws));
+        }
+
         foreach (var stage in stages)
         {
             var teamCount = context.Entry(stage).Property<int?>("SwissTeamCount");
@@ -86,7 +93,6 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetGroups(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetRounds(stage));
             SyncSortOrder(context, StageOrderedCollectionsAccessor.GetMatchdays(stage));
-            SyncSortOrder(context, StageOrderedCollectionsAccessor.GetDraws(stage));
 
             // One query per stage for each row set, not one per group or fixture: a stage with dozens of
             // fixtures otherwise costs dozens of SELECTs on every SaveChanges that tracks it.
@@ -137,11 +143,11 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
     private static void DeleteFixturesWithoutParent(DbContext context)
     {
         foreach (var entry in from entry in context.ChangeTracker.Entries<Fixture>().ToList()
-                 where entry.State is not (EntityState.Deleted or EntityState.Detached)
-                 let roundId = entry.Property<RoundId?>("round_id").CurrentValue
-                 let matchdayId = entry.Property<MatchdayId?>("matchday_id").CurrentValue
-                 where roundId is null && matchdayId is null
-                 select entry)
+                              where entry.State is not (EntityState.Deleted or EntityState.Detached)
+                              let roundId = entry.Property<RoundId?>("round_id").CurrentValue
+                              let matchdayId = entry.Property<MatchdayId?>("matchday_id").CurrentValue
+                              where roundId is null && matchdayId is null
+                              select entry)
         {
             context.Remove(entry.Entity);
         }
@@ -266,7 +272,9 @@ internal sealed class StageOrderedCollectionsInterceptor : SaveChangesIntercepto
             {
                 context.Add(new FixtureAttachmentRef
                 {
-                    FixtureId = fixture.Id, LegIndex = attachment.LegIndex, MatchId = attachment.MatchId
+                    FixtureId = fixture.Id,
+                    LegIndex = attachment.LegIndex,
+                    MatchId = attachment.MatchId
                 });
             }
             else if (!row.MatchId.Equals(attachment.MatchId))

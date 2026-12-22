@@ -16,23 +16,23 @@ namespace MyClub.PlayUp.Application.Stages;
 /// </summary>
 internal static class StructureAppliedDrawGroupPlacementGate
 {
-    internal static bool AssignWouldBreakAppliedDraw(Stage stage, GroupId groupId, EntryId proposedEntryId)
+    internal static bool AssignWouldBreakAppliedDraw(Stage stage, StageDraws draws, GroupId groupId, EntryId proposedEntryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return AppliedDraws(stage).Any(draw =>
+        return AppliedDraws(stage, draws).Any(draw =>
             AppliedGroupDrawScope.DrawnPlacements(draw).Any(placement =>
                 placement.EntryId.Equals(proposedEntryId) && !placement.GroupId.Equals(groupId)));
     }
 
-    internal static bool ClearWouldBreakAppliedDraw(Stage stage, GroupId groupId, EntryId entryId)
+    internal static bool ClearWouldBreakAppliedDraw(Stage stage, StageDraws draws, GroupId groupId, EntryId entryId)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return AppliedDraws(stage).Any(draw =>
+        return AppliedDraws(stage, draws).Any(draw =>
             AppliedGroupDrawScope.DrawnPlacements(draw).Any(placement =>
                 placement.GroupId.Equals(groupId) && placement.EntryId.Equals(entryId)));
     }
 
-    private static IEnumerable<Draw> AppliedDraws(Stage stage) =>
-        stage.Draws.Where(draw =>
+    private static IEnumerable<Draw> AppliedDraws(Stage stage, StageDraws draws) =>
+        draws.Draws.Where(draw =>
             draw.Kind == DrawResolutionKind.Group && DrawAppliedState.IsApplied(draw, stage));
 }

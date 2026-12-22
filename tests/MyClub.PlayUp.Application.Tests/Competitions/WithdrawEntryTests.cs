@@ -65,6 +65,7 @@ public sealed class WithdrawEntryTests
         stage.FindSlot(slotKey)!.EntryId.Should().Be(entry);
         StageStartReadinessGuard.EnsureReadyToStart(
             stage,
+            stage.DrawsOf(),
             competition,
             StageStartReadinessGuard.ToSummaryRows(matches),
             [stage],
@@ -84,14 +85,16 @@ public sealed class WithdrawEntryTests
             null,
             StructureIntent.Cup(2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
         stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,
@@ -107,6 +110,7 @@ public sealed class WithdrawEntryTests
         stage.FindSlot("S1")!.EntryId.Should().Be(home.Id);
         StageStartReadinessGuard.EnsureReadyToStart(
             stage,
+            stage.DrawsOf(),
             competition,
             StageStartReadinessGuard.ToSummaryRows(created.CreatedMatches),
             [stage],
@@ -153,6 +157,7 @@ public sealed class WithdrawEntryTests
         var created = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            stage.DrawsOf(),
             null,
             [],
             _clock,

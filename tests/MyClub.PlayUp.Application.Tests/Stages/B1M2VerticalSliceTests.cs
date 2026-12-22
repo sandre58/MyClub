@@ -84,7 +84,7 @@ public sealed class B1M2VerticalSliceTests
             ]),
             _clock);
         phaseB.PublishDraw(draw.Id, _clock);
-        ApplyDraw.Execute(phaseB, draw.Id, _clock);
+        ApplyDraw.Execute(phaseB, phaseB.DrawsOf(), draw.Id, _clock);
 
         phaseB.FindSlot("T2-A")!.EntryId.Should().Be(home);
         phaseB.FindSlot("T2-B")!.EntryId.Should().Be(home2);

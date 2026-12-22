@@ -21,6 +21,7 @@ public static class RebuildStageStructure
     /// </summary>
     /// <param name="competition">Owning competition.</param>
     /// <param name="stage">Target stage (must belong to the competition).</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="intent">Same-kind skeleton intent.</param>
     /// <param name="clock">Clock for domain events.</param>
     /// <param name="competitionStages">All competition stages (cross-phase progression context).</param>
@@ -28,6 +29,7 @@ public static class RebuildStageStructure
     public static StructureRebuildImpact Execute(
         Competition competition,
         Stage stage,
+        StageDraws draws,
         StructureIntent intent,
         IClock clock,
         IReadOnlyList<Stage> competitionStages)
@@ -78,10 +80,11 @@ public static class RebuildStageStructure
             stage.Rename(new StageName(intent.StageName));
         }
 
-        var impact = StructureSkeleton.Clear(competition, stage, clock, competitionStages);
+        var impact = StructureSkeleton.Clear(competition, stage, draws, clock, competitionStages);
         StructureSkeleton.Apply(
             competition,
             stage,
+            draws,
             intent,
             competition.Regulation.EntryRules,
             competition.Regulation.StandingRules,

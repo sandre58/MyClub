@@ -24,7 +24,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_rejects_duplicate_resource_ids_before_stage_or_match_loadAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -57,7 +57,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_rejects_duplicate_target_ids_before_stage_or_match_loadAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -90,7 +90,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_reports_duplicates_before_placement_limitsAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -116,7 +116,7 @@ public sealed class UseCaseExecutorGenerateScheduleDuplicatesTests
     [Fact]
     public async Task GenerateScheduleAsync_ignores_null_target_list_when_checking_duplicatesAsync()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());

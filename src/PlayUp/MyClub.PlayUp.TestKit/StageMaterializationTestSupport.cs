@@ -22,7 +22,8 @@ public static class StageMaterializationTestSupport
     public static void EnsureReadyForMaterialize(
         Competition competition,
         Stage stage,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Stage> competitionStages,
         IClock clock) =>
-        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, competitionStages, clock);
+        StageLifecycleTestSupport.EnsureReadyForMaterialize(competition, stage, drawsByStage, competitionStages, clock);
 }

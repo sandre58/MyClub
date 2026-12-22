@@ -34,13 +34,14 @@ public sealed class HeterogeneousGroupCapacityTests
             null,
             StructureIntent.Groups(capacities),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
 
         stage.Groups.Select(group => group.Capacity).Should().Equal(capacities);
         stage.UniformGroupCapacity.Should().BeNull();
         stage.TotalGroupCapacity.Should().Be(capacities.Sum());
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.GroupCapacities.Should().Equal(capacities);
         hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         hub.CompositionCapacity.Should().Be(capacities.Sum());
@@ -56,10 +57,11 @@ public sealed class HeterogeneousGroupCapacityTests
             null,
             StructureIntent.Groups(2, 4),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
 
         stage.Groups.Should().OnlyContain(group => group.Capacity == 4);
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.GroupCapacities.Should().Equal(4, 4);
         hub.HasHeterogeneousGroupCapacities.Should().BeFalse();
         hub.CompositionCapacity.Should().Be(8);
@@ -92,16 +94,17 @@ public sealed class HeterogeneousGroupCapacityTests
             null,
             StructureIntent.Groups([4, 5]),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
 
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         schematic.Cases.Should().HaveCount(9);
         schematic.Cases.Count(item => item.FormPosition.GroupId == stage.Groups[0].Id.Value).Should().Be(4);
         schematic.Cases.Count(item => item.FormPosition.GroupId == stage.Groups[1].Id.Value).Should().Be(5);
         schematic.Cases.Should()
             .OnlyContain(item => item.FormPosition.Capacity == 4 || item.FormPosition.Capacity == 5);
 
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.Materialize!.ProspectiveConfrontationCount.Should().Be(16);
     }
 
@@ -110,14 +113,14 @@ public sealed class HeterogeneousGroupCapacityTests
     {
         var (competition, stage, ids) = SeedComposition([3, 4], 4);
         var small = stage.Groups[0];
-        AssignEntryToGroup.Execute(stage, competition, small.Id, ids[0], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, small.Id, ids[1], [stage]);
-        AssignEntryToGroup.Execute(stage, competition, small.Id, ids[2], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, small.Id, ids[0], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, small.Id, ids[1], [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, small.Id, ids[2], [stage]);
 
-        var overflow = () => AssignEntryToGroup.Execute(stage, competition, small.Id, ids[3], [stage]);
+        var overflow = () => AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, small.Id, ids[3], [stage]);
         overflow.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.GroupFull);
 
-        var seats = StageSchematicAssembler.Assemble(stage, competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Cases
+        var seats = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Cases
             .Where(item => item.FormPosition.GroupId == small.Id.Value)
             .ToArray();
         seats.Should().HaveCount(3);
@@ -130,7 +133,7 @@ public sealed class HeterogeneousGroupCapacityTests
         var (competition, stage) = FilledGroups([3, 4], [3, 3]);
         stage.Prepare(_clock);
 
-        var act = () => MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
+        var act = () => MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]);
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.MaterializationFailure);
@@ -140,9 +143,9 @@ public sealed class HeterogeneousGroupCapacityTests
     public void Materialize_keeps_round_robin_max_rounds_for_groups_of_four_and_five()
     {
         var (competition, stage) = FilledGroups([4, 5], [4, 5]);
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new[] { stage }.DrawsByStage(), [stage], _clock);
 
-        var single = MaterializeMatches.Execute(competition, stage, [], _clock, [stage]);
+        var single = MaterializeMatches.Execute(competition, stage, stage.DrawsOf(), [], _clock, [stage]);
         single.CreatedMatches.Should().HaveCount(16);
         stage.Matchdays.Should().HaveCount(5);
 
@@ -153,9 +156,10 @@ public sealed class HeterogeneousGroupCapacityTests
         StageMaterializationTestSupport.EnsureReadyForMaterialize(
             doubleCompetition,
             doubleStage,
+            new[] { doubleStage }.DrawsByStage(),
             [doubleStage],
             _clock);
-        var doubled = MaterializeMatches.Execute(doubleCompetition, doubleStage, [], _clock, [doubleStage]);
+        var doubled = MaterializeMatches.Execute(doubleCompetition, doubleStage, doubleStage.DrawsOf(), [], _clock, [doubleStage]);
         doubled.CreatedMatches.Should().HaveCount(32);
         doubleStage.Matchdays.Should().HaveCount(10);
     }
@@ -242,10 +246,12 @@ public sealed class HeterogeneousGroupCapacityTests
             null,
             StructureIntent.Groups([4, 3]),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(3)),
             _clock);
@@ -268,10 +274,12 @@ public sealed class HeterogeneousGroupCapacityTests
             null,
             StructureIntent.Groups([4, 3]),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
             _clock);
@@ -281,7 +289,7 @@ public sealed class HeterogeneousGroupCapacityTests
         decision.IsAllowed.Should().BeTrue();
         decision.Pots.Should().NotBeNull();
         GroupDrawPots.PotSizes([4, 3]).Should().Equal(2, 2, 2, 1);
-        var hub = StructureViewAssembler.Assemble(competition, [stage], new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
+        var hub = StructureViewAssembler.Assemble(competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
         hub.HasHeterogeneousGroupCapacities.Should().BeTrue();
         hub.DrawCreateLaunch.Allowed.Should().BeTrue();
     }
@@ -296,11 +304,13 @@ public sealed class HeterogeneousGroupCapacityTests
                 null,
                 StructureIntent.Groups([3, 4]),
                 _clock,
-                [])
+                [],
+                TestStageDraws.Empty)
             .Stage;
 
         var act = () => SetGroupCapacity.Execute(
             stage,
+            stage.DrawsOf(),
             other,
             stage.Groups[0].Id,
             5,
@@ -335,6 +345,7 @@ public sealed class HeterogeneousGroupCapacityTests
 
         var act = () => SetGroupCapacity.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             destination.Groups[0].Id,
             2,
@@ -378,7 +389,8 @@ public sealed class HeterogeneousGroupCapacityTests
             null,
             StructureIntent.Groups(capacities, matchGenerationFormat: format),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         return (competition, stage, ids);
     }

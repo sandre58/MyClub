@@ -39,7 +39,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var matches = new List<Match> { match, cancelled };
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         terminal.FindSlot("A")!.EntryId.Should().Be(entries[0]);
         Primary(planned).Should().ContainSingle(row => row.SlotKey == "A" && row.EntryName == "Nord");
@@ -49,7 +49,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             .Contain(row => row.SideEffect && row.Target == StructureResolutionOccupantTarget.Population);
 
         ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         terminal.FindSlot("A")!.EntryId.Should().BeNull();
         terminal.FindSlot("B")!.EntryId.Should().Be(entries[1]);
@@ -76,7 +76,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var matches = new List<Match> { match, mismatched };
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         Primary(planned).Should().ContainSingle(row => row.SlotKey == "Keep");
         planned.Exclusions.Should().ContainSingle(row =>
@@ -103,7 +103,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var matches = new List<Match> { match };
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         var primary = Primary(planned);
         primary.Should().HaveCount(2);
@@ -116,7 +116,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         terminal.FindSlot("Lien")!.EntryId.Should().Be(entries[0]);
 
         ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         terminal.FindSlot("Lien")!.EntryId.Should().BeNull();
         group.EntryIds.Should().BeEmpty();
@@ -151,11 +151,11 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         match.CorrectMatchResult(new MatchResult(ResultType.Played, new Score(0, 3)), _clock);
 
         var act = () => ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseConflict);
@@ -177,7 +177,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             _clock);
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         match.CorrectMatchResult(
             new MatchResult(
                 ResultType.Played,
@@ -187,7 +187,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             _clock);
 
         var act = () => ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseConflict);
@@ -201,7 +201,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         var token = planned.VersionToken;
         competition.WithdrawEntry(entries[0], _clock);
         competition.WithdrawEntry(entries[1], _clock);
@@ -209,7 +209,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         CascadeReplaceVersion
             .Compute(stages, matches).Should().Be(token);
         var act = () => ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, token, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, token, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseNotDefinitive);
@@ -225,11 +225,11 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         var firstOnly = Places(planned).Take(1).ToArray();
 
         var act = () => ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, firstOnly, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, firstOnly, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBatchChanged);
@@ -261,12 +261,12 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         Primary(planned).Should().ContainSingle(row => row.SlotKey == "Vide");
 
         competition.Complete(CompletionMode.Normal, _clock);
         var act = () => ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ResolutionReleaseBatchChanged);
@@ -313,12 +313,12 @@ public sealed class ReleaseDefinitiveResolutionsTests
             ]
         };
 
-        var occupants = ResolutionFreshnessDetector.Evaluate(competition, stages, summaries, new Dictionary<StageId, StageStandingPenalties>())
+        var occupants = ResolutionFreshnessDetector.Evaluate(competition, stages, stages.DrawsByStage(), summaries, new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
             .Where(occupant => occupant.Target == StructureResolutionOccupantTarget.Slot)
             .ToArray();
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         occupants.Should().Contain(occupant => occupant.SlotKey == "A" && occupant.Definitive && occupant.Releasable);
         occupants.Should().Contain(occupant => occupant.SlotKey == "B" && occupant.Definitive && !occupant.Releasable);
@@ -327,7 +327,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             .Select(row => row.SlotKey).Should().Equal("B");
 
         ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         terminal.FindSlot("A")!.EntryId.Should().BeNull();
         terminal.FindSlot("B")!.EntryId.Should().Be(entries[1]);
     }
@@ -358,7 +358,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var matches = new List<Match> { match };
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, null, terminal.Id, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, null, terminal.Id, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         Primary(planned).Select(row => row.SlotKey).Should().Equal("Champ");
         planned.Releases.Should()
@@ -366,7 +366,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         planned.Exclusions.Should()
             .NotContain(row => row.Code == ApplicationErrorCodes.ResolutionReleaseOccupantNotFound);
         ReleaseDefinitiveResolutions.Execute(
-            competition, null, terminal.Id, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, null, terminal.Id, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         terminal.FindSlot("Champ")!.EntryId.Should().BeNull();
     }
 
@@ -378,7 +378,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         Complete(league);
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, null, terminal.Id, [league, terminal], [match], _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, null, terminal.Id, [league, terminal], new[] { league, terminal }.DrawsByStage(), [match], _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         planned.Releases.Should().BeEmpty();
         planned.Exclusions.Should().BeEmpty();
@@ -393,9 +393,9 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var stages = new List<Stage> { league, terminal };
         var matches = new List<Match> { match };
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         var libre = AddEntry.Execute(competition, "Libre", _clock).Id;
         terminal.AddResolvedPopulationEntry(libre, _clock, ResolutionProvenance.NonVerifiee());
 
@@ -454,9 +454,9 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var watch = Stopwatch.StartNew();
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
         watch.Stop();
 
         Primary(planned).Should().HaveCount(16);
@@ -488,9 +488,9 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var watch = Stopwatch.StartNew();
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, [league, terminal], [match], _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, [league, terminal], new[] { league, terminal }.DrawsByStage(), [match], _clock, new Dictionary<StageId, StageStandingPenalties>());
         ReleaseDefinitiveResolutions.Execute(
-            competition, league.Id, null, planned.VersionToken, Places(planned), [league, terminal], [match], _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, null, planned.VersionToken, Places(planned), [league, terminal], new[] { league, terminal }.DrawsByStage(), [match], _clock, new Dictionary<StageId, StageStandingPenalties>());
         watch.Stop();
 
         Primary(planned).Should().HaveCount(4);
@@ -509,7 +509,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         var matches = new List<Match> { match };
 
         var planned = ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, first.Id, stages, matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
+            competition, league.Id, first.Id, stages, stages.DrawsByStage(), matches, _clock, new Dictionary<StageId, StageStandingPenalties>());
 
         Primary(planned).Should().ContainSingle(row => row.SlotKey == "Pres" && row.StageName == "Terminal");
         planned.Exclusions.Should().BeEmpty();
@@ -549,7 +549,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
             _clock);
         terminal.PublishDraw(draw.Id, _clock);
         return (ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, [league, terminal], [match], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);
+            competition, league.Id, null, [league, terminal], new[] { league, terminal }.DrawsByStage(), [match], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);
     }
 
     private (DefinitiveResolutionReleaseResult Plan, Stage Terminal) RunningWorld()
@@ -564,7 +564,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         terminal.Start(_clock, []);
         Complete(league);
         return (ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, [league, terminal], [match, attached], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);
+            competition, league.Id, null, [league, terminal], new[] { league, terminal }.DrawsByStage(), [match, attached], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);
     }
 
     private (DefinitiveResolutionReleaseResult Plan, Stage Terminal) ReferencedWorld()
@@ -578,7 +578,7 @@ public sealed class ReleaseDefinitiveResolutionsTests
         terminal.AssignEntryToSlot("Fixe", entries[0], CompetitionInboundFeeds.For(terminal, [terminal]), _clock);
         Complete(league);
         return (ReleaseDefinitiveResolutions.Plan(
-            competition, league.Id, null, [league, terminal], [match], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);
+            competition, league.Id, null, [league, terminal], new[] { league, terminal }.DrawsByStage(), [match], _clock, new Dictionary<StageId, StageStandingPenalties>()), terminal);
     }
 
     private (Competition Competition, Stage League, Stage Terminal, EntryId[] Entries, Match Match) OpenSelection()

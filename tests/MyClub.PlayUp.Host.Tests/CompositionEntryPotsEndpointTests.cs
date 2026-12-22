@@ -11,7 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
+using MyClub.PlayUp.Domain.Common;
 using MyClub.PlayUp.Domain.Rules;
+using MyClub.PlayUp.Domain.Stages;
 using Xunit;
 
 namespace MyClub.PlayUp.Host.Tests;
@@ -63,12 +65,14 @@ public sealed class CompositionEntryPotsEndpointTests(HostPostgresFixture fixtur
             null,
             StructureIntent.Groups(2, 4),
             _clock,
-            []).Stage;
+            [],
+            new Dictionary<StageId, StageDraws>()).Stage;
         stage.ReplaceAffectationAuthoring(ids, _clock);
         if (pots)
         {
             ReplaceStageDrawRules.Execute(
                 stage,
+                new StageDraws(stage.Id),
                 competition,
                 new DrawRules(DrawMode.Random, potRules: new PotRules(4)),
                 _clock);

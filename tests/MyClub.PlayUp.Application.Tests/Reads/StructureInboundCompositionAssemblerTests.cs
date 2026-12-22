@@ -49,6 +49,7 @@ public sealed class StructureInboundCompositionAssemblerTests
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             final,
+            final.DrawsOf(),
             [source, final],
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -80,12 +81,13 @@ public sealed class StructureInboundCompositionAssemblerTests
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
         ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
-        PrepareStage.Execute(champ, [source, champ], _clock);
+        PrepareStage.Execute(champ, new[] { source, champ }.DrawsByStage(), [source, champ], _clock);
         StartStage.Execute(champ, _clock, []);
 
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             champ,
+            champ.DrawsOf(),
             [source, champ],
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -129,11 +131,12 @@ public sealed class StructureInboundCompositionAssemblerTests
             _clock);
 
         ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
-        PrepareStage.Execute(champ, [source, champ], _clock);
+        PrepareStage.Execute(champ, new[] { source, champ }.DrawsByStage(), [source, champ], _clock);
 
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             champ,
+            champ.DrawsOf(),
             [source, champ],
             new Dictionary<StageId, StageStandingPenalties>());
 
@@ -163,7 +166,7 @@ public sealed class StructureInboundCompositionAssemblerTests
         ReplaceEachGroupTop1Form(source, groupA.Id, groupB.Id, champ.Id);
 
         ApplyQualification.Execute(source, null, standings, [source, champ], new Dictionary<StageId, StageStandingPenalties>(), _clock);
-        PrepareStage.Execute(champ, [source, champ], _clock);
+        PrepareStage.Execute(champ, new[] { source, champ }.DrawsByStage(), [source, champ], _clock);
         competition.Prepare(_clock);
         competition.Start(_clock);
         WithdrawEntry.Execute(competition, tops[0], [source, champ], [], _clock);
@@ -171,6 +174,7 @@ public sealed class StructureInboundCompositionAssemblerTests
         var inbound = StructureInboundCompositionAssembler.Assemble(
             competition,
             champ,
+            champ.DrawsOf(),
             [source, champ],
             new Dictionary<StageId, StageStandingPenalties>());
 

@@ -155,7 +155,7 @@ public sealed class UseCaseExecutorPrepareStartCompetitionTests
                 .ReturnsAsync((Competition?)null);
         }
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

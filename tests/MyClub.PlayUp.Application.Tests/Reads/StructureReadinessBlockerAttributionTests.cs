@@ -26,7 +26,7 @@ public sealed class StructureReadinessBlockerAttributionTests
             .WithTeams("A", "B", "C", "D", "E", "F", "G", "H");
         var cup = situation.AddRegulationStyleInvalidKnockoutFinal("Phase finale");
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var cupStageId = cup.Id.Value;
 
         view.Readiness.Blockers.Should().Equal(StructureViewAssembler.BlockerCupBracketInvalid);
@@ -47,7 +47,7 @@ public sealed class StructureReadinessBlockerAttributionTests
         var groupsStageId = situation.RequirePrimaryStage().Id.Value;
         var knockout = situation.AddRegulationStyleInvalidKnockoutFinal("Phase finale");
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Readiness.Blockers.Should().Contain(StructureViewAssembler.BlockerCupBracketInvalid);
         view.Readiness.BlockerDetails
@@ -68,7 +68,7 @@ public sealed class StructureReadinessBlockerAttributionTests
         var cupA = situation.AddRegulationStyleInvalidKnockoutFinal("Cup A").Id.Value;
         var cupB = situation.AddRegulationStyleInvalidKnockoutFinal("Cup B").Id.Value;
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
 
         view.Readiness.Blockers.Should().Equal(StructureViewAssembler.BlockerCupBracketInvalid);
         view.Readiness.BlockerDetails
@@ -81,7 +81,7 @@ public sealed class StructureReadinessBlockerAttributionTests
     public void BlockerDetails_covers_every_legacy_blocker_code()
     {
         var situation = TestCompetition.Create("Empty", _clock);
-        var view = StructureViewAssembler.Assemble(situation.Competition, [], new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, [], TestStageDraws.Empty, new Dictionary<StageId, StageStandingPenalties>());
 
         view.Readiness.Blockers.Should().NotBeEmpty();
         var detailCodes = StructureViewAssembler.DeriveLegacyBlockerCodes(view.Readiness.BlockerDetails);
@@ -99,7 +99,7 @@ public sealed class StructureReadinessBlockerAttributionTests
             .WithTeams("A", "B", "C", "D", "E", "F", "G", "H");
         var cup = situation.AddRegulationStyleInvalidKnockoutFinal("Phase finale");
 
-        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, new Dictionary<StageId, StageStandingPenalties>());
+        var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single(s => s.StageId == cup.Id.Value);
         hub.Lifecycle!.Transition.Code.Should().Be(OverviewAssembler.ActionPrepareStage);
         hub.Lifecycle.Transition.Enabled.Should().BeFalse();

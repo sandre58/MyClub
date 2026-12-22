@@ -87,7 +87,7 @@ public sealed class GenerateNextRoundTests
         var (competition, stage) = CreateReadySwiss(3, 2);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
 
-        var created = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var created = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
 
         created.Should().ContainSingle();
         stage.SwissByeHistory.Should().ContainSingle()
@@ -120,7 +120,7 @@ public sealed class GenerateNextRoundTests
         var competition = CreateCompetition.Execute("Champ", _clock);
         AddEntry.Execute(competition, "A", _clock);
         AddEntry.Execute(competition, "B", _clock);
-        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, []);
+        var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         configured.Stage.Prepare(_clock);
         configured.Stage.Start(_clock, []);
         competition.Prepare(_clock);
@@ -180,7 +180,7 @@ public sealed class GenerateNextRoundTests
     {
         var (competition, stage) = CreateReadySwiss(participantCount, roundCount);
         SwissCaseRoundOne.PlaceComposition(stage, [stage], _clock);
-        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, _clock, [stage]);
+        var roundOne = SwissCaseRoundOne.Materialize(competition, stage, stage.DrawsOf(), _clock, [stage]);
         stage.Start(_clock, MaterializedParticipantSnapshots.FromMatches(roundOne));
         competition.Start(_clock);
         return (competition, stage, roundOne);

@@ -22,6 +22,7 @@ public static class SetGroupCapacity
     /// </summary>
     public static void Execute(
         Stage stage,
+        StageDraws draws,
         Competition competition,
         GroupId groupId,
         int capacity,
@@ -48,7 +49,7 @@ public static class SetGroupCapacity
 
         var pending = GroupPendingFeeds.CountUnresolved(stage, competitionStages, groupId);
         var snapshots = MaterializedParticipantSnapshots.FromMatches(stageMatches ?? []);
-        var appliedDrawExists = stage.Draws.Any(draw => DrawAppliedState.IsApplied(draw, stage));
+        var appliedDrawExists = draws.Draws.Any(draw => DrawAppliedState.IsApplied(draw, stage));
         stage.SetGroupCapacity(groupId, capacity, pending, snapshots, appliedDrawExists);
     }
 }

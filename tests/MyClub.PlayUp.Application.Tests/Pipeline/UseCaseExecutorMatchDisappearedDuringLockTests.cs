@@ -36,7 +36,7 @@ public sealed class UseCaseExecutorMatchDisappearedDuringLockTests
             _clock);
         var matchId = match.Id;
 
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
 
         stages
 

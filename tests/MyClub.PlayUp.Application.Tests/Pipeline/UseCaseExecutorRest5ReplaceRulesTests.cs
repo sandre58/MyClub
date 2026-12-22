@@ -39,7 +39,8 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, competition, stage);
 
@@ -65,7 +66,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     public async Task ReplaceStageSwissSettingsAsync_saves_once_under_stage_competition_lockAsync()
     {
         var competition = CreateCompetition.Execute("Swiss", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Swiss(3, 4), _clock, [], TestStageDraws.Empty).Stage;
         var (stages, matches, competitions, unitOfWork) = CreateRepositories();
         SetupStageWriteEnvelope(stages, matches, competitions, unitOfWork, competition, stage);
 
@@ -462,7 +463,7 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
         Mock<ICompetitionRepository> Competitions,
         Mock<IUnitOfWork> UnitOfWork) CreateRepositories()
     {
-        var stages = new Mock<IStageRepository>(MockBehavior.Strict);
+        var stages = new Mock<IStageRepository>(MockBehavior.Strict).WithDraws();
         stages
             .Setup(repository => repository.GetStandingPenaltiesReadOnlyAsync(It.IsAny<IReadOnlyCollection<StageId>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<StageId, StageStandingPenalties>());
@@ -494,14 +495,14 @@ public sealed class UseCaseExecutorRest5ReplaceRulesTests
     private StageScenario CreateDraftCupStage()
     {
         var competition = CreateCompetition.Execute("Cup replace", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         return new StageScenario(competition, stage);
     }
 
     private StageScenario CreateDraftChampionship()
     {
         var competition = CreateCompetition.Execute("Champ replace", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, [])
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Championship("Main"), _clock, [], TestStageDraws.Empty)
             .Stage;
         return new StageScenario(competition, stage);
     }

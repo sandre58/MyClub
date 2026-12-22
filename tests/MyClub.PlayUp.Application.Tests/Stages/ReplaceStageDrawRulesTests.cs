@@ -28,7 +28,8 @@ public sealed class ReplaceStageDrawRulesTests
             null,
             StructureIntent.Groups(2, 4),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
 
         var constrained = new DrawRules(
             DrawMode.Random,
@@ -38,10 +39,11 @@ public sealed class ReplaceStageDrawRulesTests
                 new DrawConstraint(DrawConstraintType.SameAssociationAvoidance),
                 DrawConstraint.MaxSameAssociationPerGroup(2)
             ]);
-        ReplaceStageDrawRules.Execute(stage, constrained, _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), constrained, _clock);
 
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, new SeedingRules(1), new PotRules(2)),
             _clock);
 
@@ -59,10 +61,11 @@ public sealed class ReplaceStageDrawRulesTests
     public void Replace_with_explicit_constraints_replaces_constraint_list()
     {
         var competition = CreateCompetition.Execute("ExplicitConstraints", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
 
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(
                 DrawMode.Random,
                 constraints: [new DrawConstraint(DrawConstraintType.SameTeamAvoidance)]),
@@ -70,6 +73,7 @@ public sealed class ReplaceStageDrawRulesTests
 
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(
                 DrawMode.Random,
                 constraints: [new DrawConstraint(DrawConstraintType.SameGroupAvoidance)]),
@@ -84,15 +88,17 @@ public sealed class ReplaceStageDrawRulesTests
     public void Replace_without_seeds_preserves_existing_seeding_rules()
     {
         var competition = CreateCompetition.Execute("PreserveSeeds", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
 
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, new SeedingRules(4)),
             _clock);
 
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
 
@@ -106,16 +112,17 @@ public sealed class ReplaceStageDrawRulesTests
     public void Clear_removes_draw_rules_including_constraints()
     {
         var competition = CreateCompetition.Execute("ClearConstraints", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
 
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(
                 DrawMode.Random,
                 constraints: [new DrawConstraint(DrawConstraintType.SameTeamAvoidance)]),
             _clock);
 
-        ReplaceStageDrawRules.Execute(stage, null, _clock);
+        ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), null, _clock);
 
         stage.Regulation.DrawRules.Should().BeNull();
     }
@@ -124,12 +131,13 @@ public sealed class ReplaceStageDrawRulesTests
     public void Replace_rejected_when_stage_is_Ready()
     {
         var competition = CreateCompetition.Execute("ReadyDrawRules", _clock);
-        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
-        PrepareStage.Execute(stage, [stage], _clock);
+        var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
+        PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
         stage.Status.Should().Be(StageStatus.Ready);
 
         var act = () => ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random),
             _clock);
 

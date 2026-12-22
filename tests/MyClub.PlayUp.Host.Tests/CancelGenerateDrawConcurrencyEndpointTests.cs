@@ -59,7 +59,8 @@ public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixtu
                 var stage = await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
-                stage!.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
+                var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+                stageDraws.GetDraw(seed.DrawId).Status.Should().Be(DrawStatus.Cancelled);
             }
         }
     }
@@ -93,7 +94,8 @@ public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixtu
                 var stage = await scope.ServiceProvider
                     .GetRequiredService<IStageRepository>()
                     .GetByIdForUpdateAsync(seed.StageId);
-                var draw = stage!.GetDraw(seed.DrawId);
+                var stageDraws = await factory.LoadDrawsAsync(seed.StageId);
+                var draw = stageDraws.GetDraw(seed.DrawId);
                 draw.Status.Should().Be(DrawStatus.Cancelled);
                 draw.Resolution.State.Should().BeOneOf(DrawResolutionState.Resolved, DrawResolutionState.NoSolution);
             }
@@ -116,11 +118,13 @@ public sealed class CancelGenerateDrawConcurrencyEndpointTests(HostPostgresFixtu
         var entryA = EntryId.New();
         var entryB = EntryId.New();
         stage.ReplaceAffectationAuthoring([entryA, entryB], _clock);
-        var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
-        stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entryA, entryB]));
+        var draws = new StageDraws(stage.Id);
+        var draw = StageDrawService.CreateDraw(stage, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(stage, draws, draw.Id, DrawInputs.ForSlot([entryA, entryB]));
 
         competition.AddStage(stage.Id, _clock);
         stages.Add(stage);
+        stages.AddDraws(draws);
         await unitOfWork.SaveChangesAsync();
 
         return new DrawConcurrencySeed(competition.Id, stage.Id, draw.Id);

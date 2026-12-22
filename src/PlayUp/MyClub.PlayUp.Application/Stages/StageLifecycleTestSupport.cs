@@ -23,6 +23,7 @@ public static class StageLifecycleTestSupport
     public static void EnsureReadyForMaterialize(
         Competition competition,
         Stage stage,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Stage> competitionStages,
         IClock clock)
     {
@@ -38,7 +39,7 @@ public static class StageLifecycleTestSupport
             return;
         }
 
-        PrepareStage.Execute(stage, competitionStages, clock);
+        PrepareStage.Execute(stage, drawsByStage, competitionStages, clock);
     }
 
     private static void FillCompositionForPrepare(

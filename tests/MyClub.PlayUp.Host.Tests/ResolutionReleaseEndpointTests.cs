@@ -220,14 +220,17 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
     private async Task<Seed> SeedDrawAsync(PlayUpWebApplicationFactory factory)
     {
         var (competition, league, terminal, entries, match) = Build(position: 9);
-        var draw = terminal.CreateDraw(DrawResolutionKind.Slot, _clock);
-        terminal.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
-        terminal.RecordDrawResolution(
+        var draws = new StageDraws(terminal.Id);
+        var draw = StageDrawService.CreateDraw(terminal, draws, DrawResolutionKind.Slot, _clock);
+        StageDrawService.ConfigureDrawInputs(terminal, draws, draw.Id, DrawInputs.ForSlot([entries[0]]));
+        StageDrawService.RecordDrawResolution(
+            terminal,
+            draws,
             draw.Id,
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(entries[0], "Champ")]),
             _clock);
-        terminal.PublishDraw(draw.Id, _clock);
-        await PersistAsync(factory, competition, [league, terminal], [match]);
+        StageDrawService.PublishDraw(terminal, draws, draw.Id, _clock);
+        await PersistAsync(factory, competition, [league, terminal], [match], draws: draws);
         return SlotSeed(competition, terminal, entries[0], match);
     }
 
@@ -420,11 +423,13 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         return (competition, league, terminal, entries, match);
     }
 
-    private static async Task PersistAsync(PlayUpWebApplicationFactory factory,
+    private static async Task PersistAsync(
+        PlayUpWebApplicationFactory factory,
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyList<Match> matches,
-        IReadOnlyList<StageStandingPenalties>? penalties = null)
+        IReadOnlyList<StageStandingPenalties>? penalties = null,
+        StageDraws? draws = null)
     {
         using var scope = factory.Services.CreateScope();
         var competitions = scope.ServiceProvider.GetRequiredService<ICompetitionRepository>();
@@ -445,6 +450,11 @@ public sealed class ResolutionReleaseEndpointTests(HostPostgresFixture fixture)
         foreach (var match in matches)
         {
             matchRepository.Add(match);
+        }
+
+        if (draws is not null)
+        {
+            stageRepository.AddDraws(draws);
         }
 
         await unitOfWork.SaveChangesAsync();

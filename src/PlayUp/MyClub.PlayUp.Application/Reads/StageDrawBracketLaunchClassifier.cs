@@ -21,6 +21,7 @@ public static class StageDrawBracketLaunchClassifier
     /// </summary>
     public static StageDrawBracketLaunchFactsDto? TryClassify(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages)
     {
         ArgumentNullException.ThrowIfNull(stage);
@@ -29,7 +30,7 @@ public static class StageDrawBracketLaunchClassifier
         return stage.Regulation.DrawRules is null
             ? null
             : stage.Slots.Count > 0
-                ? ClassifySlots(stage, competitionStages)
+                ? ClassifySlots(stage, draws, competitionStages)
                 : stage.Groups.Count > 0
                     ? ClassifyGroups(stage)
                     : null;
@@ -39,12 +40,14 @@ public static class StageDrawBracketLaunchClassifier
     /// Classifies for a specific draw resolution kind (Rerun guard).
     /// </summary>
     /// <param name="stage">Stage whose places are classified.</param>
+    /// <param name="draws">Draws of the stage.</param>
     /// <param name="competitionStages">Competition stages used for inbound feed resolution.</param>
     /// <param name="kind">Draw resolution kind.</param>
     /// <param name="slotKeysTreatedAsVacant">Normalized slot keys treated as vacant before feed resolution.</param>
     /// <param name="groupEntriesTreatedAsRemoved">Pool entries omitted from group occupancy.</param>
     public static StageDrawBracketLaunchFactsDto ClassifyForDrawKind(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         DrawResolutionKind kind,
         IReadOnlySet<string>? slotKeysTreatedAsVacant = null,
@@ -55,7 +58,7 @@ public static class StageDrawBracketLaunchClassifier
 
         return kind switch
         {
-            DrawResolutionKind.Slot => ClassifySlots(stage, competitionStages, slotKeysTreatedAsVacant),
+            DrawResolutionKind.Slot => ClassifySlots(stage, draws, competitionStages, slotKeysTreatedAsVacant),
             DrawResolutionKind.Group => ClassifyGroups(stage, groupEntriesTreatedAsRemoved),
             _ => throw new ApplicationFailureException(
                 $"Draw bracket launch classification does not support kind '{kind}'.",
@@ -65,10 +68,11 @@ public static class StageDrawBracketLaunchClassifier
 
     private static StageDrawBracketLaunchFactsDto ClassifySlots(
         Stage stage,
+        StageDraws draws,
         IReadOnlyList<Stage> competitionStages,
         IReadOnlySet<string>? slotKeysTreatedAsVacant = null)
     {
-        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, competitionStages);
+        var snapshot = SlotFeedSnapshotAssembler.Assemble(stage, draws, competitionStages);
         var facts = SlotPartialDraw.Classify(stage, snapshot);
 
         var occupiedByEntry = 0;

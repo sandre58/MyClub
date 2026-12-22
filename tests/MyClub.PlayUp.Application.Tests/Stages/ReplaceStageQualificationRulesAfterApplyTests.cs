@@ -45,7 +45,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var (competition, league, terminal, entries, matches) = LeagueFeed();
         ApplyPosition(league, terminal, entries, matches, 1);
         var stored = terminal.FindSlot("Champ")!.EntryId!.Value;
-        PrepareStage.Execute(league, [league, terminal], _clock);
+        PrepareStage.Execute(league, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         league.Start(_clock, []);
         league.Status.Should().Be(StageStatus.Running);
 
@@ -58,6 +58,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         ResolutionFreshnessDetector.Evaluate(
                 competition,
                 [league, terminal],
+                new[] { league, terminal }.DrawsByStage(),
                 Summaries(league, matches),
                 new Dictionary<StageId, StageStandingPenalties>())
             .SelectMany(pair => pair.Value)
@@ -73,7 +74,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     {
         var (_, league, terminal, _, matches) = LeagueFeed();
         ReplacePosition(league, terminal, [league, terminal], [], 1);
-        PrepareStage.Execute(league, [league, terminal], _clock);
+        PrepareStage.Execute(league, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         league.Start(_clock, []);
 
         var act = () => ReplacePosition(league, terminal, [league, terminal], matches, 2);
@@ -87,7 +88,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     {
         var (_, league, terminal, entries, matches) = LeagueFeed();
         ApplyPosition(league, terminal, entries, matches, 1);
-        PrepareStage.Execute(league, [league, terminal], _clock);
+        PrepareStage.Execute(league, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         league.Start(_clock, []);
         league.Suspend(_clock);
         league.Status.Should().Be(StageStatus.Suspended);
@@ -104,7 +105,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     {
         var (_, league, terminal, _, matches) = LeagueFeed();
         ReplacePosition(league, terminal, [league, terminal], [], 1);
-        PrepareStage.Execute(league, [league, terminal], _clock);
+        PrepareStage.Execute(league, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         league.Start(_clock, []);
         league.Suspend(_clock);
 
@@ -119,7 +120,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
     {
         var (_, league, terminal, entries, matches) = LeagueFeed();
         ApplyPosition(league, terminal, entries, matches, 1);
-        PrepareStage.Execute(league, [league, terminal], _clock);
+        PrepareStage.Execute(league, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         league.Start(_clock, []);
         CompleteStage.Execute(league, matches, _clock);
 
@@ -151,13 +152,14 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
             _clock);
         ApplyQualification.Execute(league, standing, [league, terminal], new Dictionary<StageId, StageStandingPenalties>(), _clock);
         terminal.CompositionEntries.Should().HaveCount(2);
-        PrepareStage.Execute(league, [league, terminal], _clock);
-        PrepareStage.Execute(terminal, [league, terminal], _clock);
+        PrepareStage.Execute(league, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
+        PrepareStage.Execute(terminal, new[] { league, terminal }.DrawsByStage(), [league, terminal], _clock);
         league.Start(_clock, []);
         terminal.Status.Should().Be(StageStatus.Ready);
 
         var act = () => ReplaceStageQualificationRules.Execute(
             league,
+            league.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 1, 1, terminal.Id.Value)
             ],
@@ -177,11 +179,12 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         var ids = Enumerable.Range(0, 4)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        var downstream = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [])
+        var downstream = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty)
             .Stage;
         var stage = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
@@ -199,25 +202,28 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
             _clock);
         ApplyQualification.Execute(stage, standing, [stage, downstream], new Dictionary<StageId, StageStandingPenalties>(), _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
-        PrepareStage.Execute(stage, [stage, downstream], _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        PrepareStage.Execute(stage, new[] { stage, downstream }.DrawsByStage(), [stage, downstream], _clock);
         stage.Start(_clock, []);
 
         var act = () => ReplaceStageQualificationRules.Execute(
             stage,
+            stage.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, 2, 2, downstream.Id.Value)
             ],
@@ -271,6 +277,7 @@ public sealed class ReplaceStageQualificationRulesAfterApplyTests
         int position) =>
         ReplaceStageQualificationRules.Execute(
             league,
+            league.DrawsOf(),
             [
                 new QualificationIntentSpec(Guid.NewGuid(), 1, QualificationIntentSourceKind.Overall, position, position, terminal.Id.Value, DestinationSlotKeys: ["Champ"])
             ],

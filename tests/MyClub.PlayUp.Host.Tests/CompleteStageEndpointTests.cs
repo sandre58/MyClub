@@ -173,7 +173,7 @@ public sealed class CompleteStageEndpointTests(HostPostgresFixture fixture)
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new Dictionary<StageId, StageDraws>(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
@@ -200,7 +200,7 @@ public sealed class CompleteStageEndpointTests(HostPostgresFixture fixture)
         var stage = Stage.Create(competition.Id, new StageName("MD"), SampleRegulations.Standard(), _clock);
         stage.AddMatchday(1, _clock);
         competition.AddStage(stage.Id, _clock);
-        PrepareStage.Execute(stage, [stage], _clock);
+        PrepareStage.Execute(stage, new Dictionary<StageId, StageDraws>(), [stage], _clock);
         StartStage.Execute(stage, _clock, []);
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         stages.Add(stage);

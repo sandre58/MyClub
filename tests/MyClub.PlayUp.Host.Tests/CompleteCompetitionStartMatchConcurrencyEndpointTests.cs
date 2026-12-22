@@ -12,6 +12,7 @@ using MyClub.PlayUp.Application.Abstractions;
 using MyClub.PlayUp.Application.Competitions;
 using MyClub.PlayUp.Application.Stages;
 using MyClub.PlayUp.Domain.Common;
+using MyClub.PlayUp.Domain.Stages;
 using MyClub.PlayUp.Host.Contracts;
 using MyClub.PlayUp.TestKit;
 using Xunit;
@@ -117,7 +118,7 @@ public sealed class CompleteCompetitionStartMatchConcurrencyEndpointTests(HostPo
             .WithStructure(StructureIntent.Championship(stageName: "League"))
             .PreparePrimaryStage();
         var stage = situation.RequirePrimaryStage();
-        var materialized = MaterializeMatches.Execute(situation.Competition, stage, [], _clock, [stage]);
+        var materialized = MaterializeMatches.Execute(situation.Competition, stage, new StageDraws(stage.Id), [], _clock, [stage]);
         foreach (var match in materialized.CreatedMatches)
         {
             situation.TrackMatch(match);

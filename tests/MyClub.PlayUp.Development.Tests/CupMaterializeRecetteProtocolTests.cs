@@ -40,7 +40,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         hub.Status.Should().Be(StageStatus.Draft);
         EnsureRecetteCupReady(competition, stage);
 
-        var hubReady = AssembleHub(competition, [stage], matches);
+        var hubReady = AssembleHub(competition, [stage], scope.DrawsByStage, matches);
         var eligible = hubReady.Materialize!.Confrontations.Where(row => row.Eligible).ToArray();
         var row = eligible.Should().ContainSingle(candidate => candidate.Determined).Subject;
         eligible.Should().HaveCountGreaterThan(1);
@@ -49,6 +49,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            scope.DrawsByStage.For(stage.Id),
             null,
             matches,
             _clock,
@@ -72,13 +73,14 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         EnsureRecetteCupReady(competition, stage);
         var matchList = await scope.ReloadMatchesAsync();
 
-        var hub = AssembleHub(competition, [stage], matchList);
+        var hub = AssembleHub(competition, [stage], scope.DrawsByStage, matchList);
         hub.Materialize!.MaterializedCount.Should().Be(hub.Materialize.DeterminedCount);
         hub.Materialize.CommandEnabled.Should().BeFalse();
 
         var second = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            scope.DrawsByStage.For(stage.Id),
             null,
             matchList,
             _clock,
@@ -95,7 +97,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         await using var scope = await OpenRecetteCupScopeAsync("RECETTE C1");
         var (competition, stage, _, matches) = scope;
         EnsureRecetteCupReady(competition, stage);
-        var hubReady = AssembleHub(competition, [stage], matches);
+        var hubReady = AssembleHub(competition, [stage], scope.DrawsByStage, matches);
 
         var undetermined = hubReady.Materialize!.Confrontations
             .Where(row => !row.Determined)
@@ -118,17 +120,20 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         try
         {
             var competition = CreateCompetition.Execute("recette-r6-cup", _clock);
-            var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, []).Stage;
+            var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], new Dictionary<StageId, StageDraws>()).Stage;
             stage.AddSlot("SF1-A");
             stage.AddSlot("SF1-B");
-            ReplaceStageDrawRules.Execute(stage, competition, new DrawRules(DrawMode.Random), _clock);
+            var draws = new StageDraws(stage.Id);
+            ReplaceStageDrawRules.Execute(stage, draws, competition, new DrawRules(DrawMode.Random), _clock);
             var ids = Enumerable.Range(0, 2)
                 .Select(i => AddEntry.Execute(competition, $"T{i}", _clock).Id)
                 .ToArray();
             stage.ReplaceAffectationAuthoring(ids, _clock);
-            var draw = CreateDraw.Execute(stage, DrawResolutionKind.Slot, _clock, [stage]);
-            ConfigureDrawInputs.Execute(stage, draw.Id, DrawInputs.ForSlot(ids), [stage]);
-            stage.RecordDrawResolution(
+            var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Slot, _clock, [stage]);
+            ConfigureDrawInputs.Execute(stage, draws, draw.Id, DrawInputs.ForSlot(ids), [stage]);
+            StageDrawService.RecordDrawResolution(
+                stage,
+                draws,
                 draw.Id,
                 DrawResolution.ResolvedSlots(
                 [
@@ -136,20 +141,20 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                     new SlotDrawPlacement(ids[1], "SF1-B")
                 ]),
                 _clock);
-            PublishDraw.Execute(stage, draw.Id, _clock);
+            PublishDraw.Execute(stage, draws, draw.Id, _clock);
             stage.SeedEntryRoundBracketPairs();
             stage.ApplyResolvedEntry("SF1-A", ids[0], _clock, ResolutionProvenance.NonVerifiee());
             stage.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-            PrepareStage.Execute(stage, [stage], _clock);
+            PrepareStage.Execute(stage, new Dictionary<StageId, StageDraws> { [stage.Id] = draws }, [stage], _clock);
             stage.ReplaceAffectationAuthoring([ids[0]], _clock);
-            DrawConsumptionConformance.IsObsoleteForConsumption(stage.GetDraw(draw.Id), stage).Should().BeTrue();
+            DrawConsumptionConformance.IsObsoleteForConsumption(draws.GetDraw(draw.Id), stage).Should().BeTrue();
 
-            var hub = AssembleHub(competition, [stage], []);
+            var hub = AssembleHub(competition, [stage], new Dictionary<StageId, StageDraws> { [stage.Id] = draws }, []);
             hub.Materialize.Should().NotBeNull();
             hub.Materialize.CommandEnabled.Should().BeFalse();
             hub.Materialize.DisabledReason.Should().Be(StructureMaterializeDisabledReasons.DrawObsoleteForConsumption);
 
-            var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+            var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, draws, ["P1"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
             act.Should().Throw<ApplicationFailureException>()
                 .Which.Code.Should().Be(ApplicationErrorCodes.DrawObsoleteForConsumption);
             return Task.CompletedTask;
@@ -174,7 +179,8 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var semi = allStages[1];
 
         semi.Slots.Should().OnlyContain(slot => slot.EntryId != null);
-        var schematic = StageSchematicAssembler.Assemble(semi, competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
+        var schematic = StageSchematicAssembler.Assemble(semi, drawsByStage.For(semi.Id), competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
         foreach (var c in schematic.Cases)
         {
             c.FeedOrigin.Should().NotBeNull();
@@ -200,6 +206,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var result = MaterializeCupFromOccupiedSlots.Execute(
             competition,
             stage,
+            new StageDraws(stage.Id),
             null,
             [],
             _clock,
@@ -231,14 +238,15 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
                 diagnostic => diagnostic.Code == CompetitionFlowAnalyzer.ConfrontationUndecidable,
                 "EXEC-001 Dev seed: the semi has no shootout to decide its ties");
 
-        var view = StructureViewAssembler.Assemble(competition, allStages, new Dictionary<StageId, StageStandingPenalties>());
+        var drawsByStage = await scope.LoadDrawsAsync(allStages);
+        var view = StructureViewAssembler.Assemble(competition, allStages, drawsByStage, new Dictionary<StageId, StageStandingPenalties>());
         view.Stages.Single(s => s.StageId == final.Id.Value).StructureIssues
             .Should()
             .NotContain(
                 CompetitionFlowAnalyzer.ConfrontationUndecidable,
                 "finale hub: progression-fed places, not undecidable at structure read");
 
-        var prepareSemi = () => PrepareStage.Execute(semi, allStages, _clock);
+        var prepareSemi = () => PrepareStage.Execute(semi, new Dictionary<StageId, StageDraws>(), allStages, _clock);
         prepareSemi.Should().Throw<ApplicationFailureException>().WithMessage("*ConfrontationUndecidable*");
         semi.Status.Should().Be(StageStatus.Draft);
     }
@@ -273,7 +281,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         stage.AssignEntryToSlot("F-B", b, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.Prepare(_clock);
 
-        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, ["FINAL"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
+        var act = () => MaterializeCupFromOccupiedSlots.Execute(competition, stage, new StageDraws(stage.Id), ["FINAL"], [], _clock, [stage], new Dictionary<StageId, StageStandingPenalties>());
         act.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.AttributionUnreachable);
     }
@@ -281,6 +289,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
     private static StructureStageHubSummaryDto AssembleHub(
         Competition competition,
         IReadOnlyList<Stage> stages,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         IReadOnlyList<Match> matches)
     {
         var stage = stages[0];
@@ -297,6 +306,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var view = StructureViewAssembler.Assemble(
             competition,
             stages,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>> { [stage.Id] = rows });
         return view.Stages.Single(s => s.StageId == stage.Id.Value);
@@ -317,7 +327,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
 
     private void EnsureRecetteCupReady(Competition competition, Stage stage)
     {
-        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, [stage], _clock);
+        StageMaterializationTestSupport.EnsureReadyForMaterialize(competition, stage, new Dictionary<StageId, StageDraws>(), [stage], _clock);
         PrepareCompetition.Execute(competition, _clock);
         stage.Status.Should().Be(StageStatus.Ready);
     }
@@ -338,14 +348,16 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
         var competition = (await competitions.GetByIdForUpdateAsync(summary.Id))!;
         var stage = (await stages.GetByIdsForUpdateAsync(competition.StageIds)).Single();
         var matchList = await matches.ListByStageForUpdateAsync(stage.Id);
-        var hub = AssembleHub(competition, [stage], matchList);
-        return new RecetteCupScope(scope, competition, stage, hub, matchList, matches);
+        var drawsByStage = await scope.LoadDrawsAsync([stage]);
+        var hub = AssembleHub(competition, [stage], drawsByStage, matchList);
+        return new RecetteCupScope(scope, competition, stage, drawsByStage, hub, matchList, matches);
     }
 
     private sealed class RecetteCupScope(
         IServiceScope scope,
         Competition competition,
         Stage stage,
+        IReadOnlyDictionary<StageId, StageDraws> drawsByStage,
         StructureStageHubSummaryDto hub,
         IReadOnlyList<Match> matches,
         IMatchRepository matchRepository)
@@ -355,6 +367,7 @@ public sealed class CupMaterializeRecetteProtocolTests(DevelopmentPostgresFixtur
 
         public Competition Competition { get; } = competition;
         public Stage Stage { get; } = stage;
+        public IReadOnlyDictionary<StageId, StageDraws> DrawsByStage { get; } = drawsByStage;
         public StructureStageHubSummaryDto Hub { get; } = hub;
         public IReadOnlyList<Match> Matches { get; } = matches;
 

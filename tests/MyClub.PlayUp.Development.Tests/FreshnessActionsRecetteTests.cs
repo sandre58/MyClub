@@ -38,6 +38,6 @@ public sealed class FreshnessActionsRecetteTests(DevelopmentPostgresFixture fixt
             matches.AddRange(await matchesRepo.ListByStageForUpdateAsync(stageId));
         }
 
-        FreshnessActionsRecetteChecks.Check(competition, stages, matches);
+        FreshnessActionsRecetteChecks.Check(competition, stages, await scope.LoadDrawsAsync(stages), matches);
     }
 }

@@ -54,6 +54,7 @@ public sealed class ManualGroupPlacementGuardTests
 
         AssignEntryToGroup.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             destination.Groups[0].Id,
             entryId,
@@ -95,6 +96,7 @@ public sealed class ManualGroupPlacementGuardTests
         var stages = new[] { source, destination };
         var reserved = () => AssignEntryToGroup.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             destination.Groups[0].Id,
             manualId,
@@ -132,18 +134,18 @@ public sealed class ManualGroupPlacementGuardTests
     public void Assign_and_clear_are_refused_while_a_group_draw_is_in_progress_and_allowed_after_cancel()
     {
         var (competition, stage, placed, other) = GroupStageWithDrawRules();
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, placed, [stage]);
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
-        var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, other, [stage]);
-        var clear = () => ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, placed);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
+        var assign = () => AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, other, [stage]);
+        var clear = () => ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed);
         assign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         clear.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
 
-        CancelDraw.Execute(stage, draw.Id, _clock);
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, other, [stage]);
-        ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, placed);
+        CancelDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, other, [stage]);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed);
         stage.Groups[1].EntryIds.Should().Contain(other);
         stage.Groups[0].EntryIds.Should().NotContain(placed);
     }
@@ -152,47 +154,51 @@ public sealed class ManualGroupPlacementGuardTests
     public void Assign_and_clear_are_refused_for_a_no_solution_draft_and_follow_draw_protection_after_apply()
     {
         var (competition, stage, placed, other) = GroupStageWithDrawRules();
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, placed, [stage]);
-        var orphan = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed, [stage]);
+        var orphan = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         stage.MarkDrawNoSolution(orphan.Id, _clock);
         stage.GetDraw(orphan.Id).Status.Should().Be(DrawStatus.Draft);
 
         var duringOrphan = () => AssignEntryToGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             stage.Groups[1].Id,
             other,
             [stage]);
         duringOrphan.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
-        CancelDraw.Execute(stage, orphan.Id, _clock);
+        CancelDraw.Execute(stage, stage.DrawsOf(), orphan.Id, _clock);
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
 
-        var beforeApply = () => ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, placed);
+        var beforeApply = () => ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed);
         beforeApply.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
 
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         var applied = stage.GetDraw(draw.Id);
         var fixedIds = applied.Inputs!.FixedGroups.Select(row => row.EntryId).ToHashSet();
         var drawn = applied.Resolution.GroupResults.First(result => !fixedIds.Contains(result.EntryId));
-        AssignEntryToGroup.Execute(stage, competition, stage.Groups[0].Id, placed, [stage]);
-        ClearEntryFromGroup.Execute(stage, competition, stage.Groups[0].Id, placed);
+        AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed, [stage]);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[0].Id, placed);
         var clearDrawn = () => ClearEntryFromGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             drawn.GroupId,
             drawn.EntryId);
@@ -205,7 +211,7 @@ public sealed class ManualGroupPlacementGuardTests
     {
         var (competition, stage) = DrawnGroups(4, 8, true);
         var pinned = stage.Draws.Single(draw => draw.Status == DrawStatus.Published).Inputs!.FixedGroups[0];
-        ClearEntryFromGroup.Execute(stage, competition, pinned.GroupId, pinned.EntryId);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, pinned.GroupId, pinned.EntryId);
         var extra = AddEntry.Execute(competition, "Extra", _clock).Id;
         stage.ReplaceAffectationAuthoring(
             [.. stage.CompositionEntries.Select(entry => entry.EntryId), extra],
@@ -213,12 +219,13 @@ public sealed class ManualGroupPlacementGuardTests
 
         AssignEntryToGroup.Execute(
             stage,
+            stage.DrawsOf(),
             competition,
             pinned.GroupId,
             extra,
             [stage]);
         stage.GetGroup(pinned.GroupId).EntryIds.Should().Contain(extra);
-        ClearEntryFromGroup.Execute(stage, competition, pinned.GroupId, extra);
+        ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, pinned.GroupId, extra);
         stage.GetGroup(pinned.GroupId).EntryIds.Should().NotContain(extra);
     }
 
@@ -275,6 +282,7 @@ public sealed class ManualGroupPlacementGuardTests
         seat.SeatMode.Should().Be(GroupSeatModes.Editable);
         AssignEntryToGroup.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             destination.Groups[0].Id,
             manualId,
@@ -315,6 +323,7 @@ public sealed class ManualGroupPlacementGuardTests
         before.SeatMode.Should().Be(GroupSeatModes.Reserved);
         var blocked = () => AssignEntryToGroup.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             destination.Groups[0].Id,
             ids[2],
@@ -334,6 +343,7 @@ public sealed class ManualGroupPlacementGuardTests
         after.SeatMode.Should().Be(GroupSeatModes.Editable);
         AssignEntryToGroup.Execute(
             destination,
+            destination.DrawsOf(),
             competition,
             destination.Groups[0].Id,
             ids[2],
@@ -354,9 +364,9 @@ public sealed class ManualGroupPlacementGuardTests
 
         var seat = Project(stage, competition, [stage], stage.Groups[0].Id, 1);
         seat.SeatMode.Should().Be(GroupSeatModes.DrawPending);
-        var assign = () => AssignEntryToGroup.Execute(stage, competition, stage.Groups[1].Id, remaining[0], [stage]);
+        var assign = () => AssignEntryToGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, remaining[0], [stage]);
         var clear = () =>
-            ClearEntryFromGroup.Execute(stage, competition, stage.Groups[1].Id, stage.Groups[1].EntryIds[0]);
+            ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, stage.Groups[1].Id, stage.Groups[1].EntryIds[0]);
         assign.Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.ManualGroupPlacementBlockedByActiveDraw);
         clear.Should().Throw<ApplicationFailureException>()
@@ -377,9 +387,11 @@ public sealed class ManualGroupPlacementGuardTests
             null,
             StructureIntent.Groups(2, places),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(places)),
             _clock);
         stage.ReplaceAffectationAuthoring(ids, _clock);
@@ -388,20 +400,22 @@ public sealed class ManualGroupPlacementGuardTests
             stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         }
 
-        var draw = CreateDraw.Execute(stage, DrawResolutionKind.Group, _clock, [stage]);
+        var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Group),
             [stage]);
         GenerateDrawResolution.Execute(
             stage,
+            stage.DrawsOf(),
             draw.Id,
             _clock,
             [stage],
             groupTargets: [.. stage.Groups.Select(group => group.Id)]).IsResolved.Should().BeTrue();
-        PublishDraw.Execute(stage, draw.Id, _clock);
-        ApplyDraw.Execute(stage, draw.Id, _clock);
+        PublishDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
+        ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
         return (competition, stage);
     }
 
@@ -413,7 +427,7 @@ public sealed class ManualGroupPlacementGuardTests
         int index)
     {
         _ = _clock;
-        var schematic = StageSchematicAssembler.Assemble(stage, competition, stages, new Dictionary<StageId, StageStandingPenalties>());
+        var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, stages, new Dictionary<StageId, StageStandingPenalties>());
         return schematic.Cases.Single(item =>
             item.FormPosition.GroupId == groupId.Value && item.FormPosition.Index == index);
     }
@@ -431,9 +445,11 @@ public sealed class ManualGroupPlacementGuardTests
             null,
             StructureIntent.Groups(2, 2),
             _clock,
-            []).Stage;
+            [],
+            TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(
             stage,
+            stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
         stage.ReplaceAffectationAuthoring([placed, other, rest[0], rest[1]], _clock);

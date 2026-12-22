@@ -61,9 +61,11 @@ public sealed class ResolutionFreshnessScenarioTests(DevelopmentPostgresFixture 
             ];
         }
 
+        var drawsByStage = await scope.LoadDrawsAsync(loaded);
         var view = StructureViewAssembler.Assemble(
             competition,
             loaded,
+            drawsByStage,
             new Dictionary<StageId, StageStandingPenalties>(),
             matchSummariesByStage: summaries);
         var occupants = view.Stages.SelectMany(stage => stage.ResolutionOccupants ?? []).ToArray();
