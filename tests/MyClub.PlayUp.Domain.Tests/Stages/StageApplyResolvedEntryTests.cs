@@ -69,23 +69,19 @@ public sealed class StageApplyResolvedEntryTests
     }
 
     [Fact]
-    public void ApplyResolvedEntry_move_emits_an_event_for_the_emptied_slot()
+    public void ApplyResolvedEntry_refuses_a_second_slot_on_a_one_round_cup()
     {
         var stage = CreateCupWithSlots("A", "B");
         var entryId = EntryId.New();
         stage.ApplyResolvedEntry("A", entryId, _clock);
         stage.ClearDomainEvents();
 
-        stage.ApplyResolvedEntry("B", entryId, _clock);
+        var act = () => stage.ApplyResolvedEntry("B", entryId, _clock);
 
-        stage.FindSlot("A")!.EntryId.Should().BeNull();
-        stage.FindSlot("B")!.EntryId.Should().Be(entryId);
-        var events = stage.DomainEvents.OfType<StageSlotOccupantChanged>().ToArray();
-        events.Should().HaveCount(2);
-        events.Should().ContainSingle(changed =>
-            changed.SlotKey == "A" && changed.PreviousEntryId == entryId && changed.EntryId == null);
-        events.Should().ContainSingle(changed =>
-            changed.SlotKey == "B" && changed.PreviousEntryId == null && changed.EntryId == entryId);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
+        stage.FindSlot("A")!.EntryId.Should().Be(entryId);
+        stage.FindSlot("B")!.EntryId.Should().BeNull();
+        stage.DomainEvents.Should().BeEmpty();
     }
 
     [Fact]

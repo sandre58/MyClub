@@ -141,7 +141,7 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
     }
 
     [IntegrationFact]
-    public async Task ApplyResolvedEntry_move_within_one_SaveChanges_succeeds_after_UpAsync()
+    public async Task ApplyResolvedEntry_refuses_a_second_slot_after_UpAsync()
     {
         await MigrateToAsync(LatestSlotsUniquenessMigration).ConfigureAwait(false);
 
@@ -164,12 +164,12 @@ public sealed class AddSlotsStageEntryDeferrableUniqueMigrationTests : IAsyncLif
 
         var stageId = stage.Id;
         var reloaded = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
-        reloaded!.ApplyResolvedEntry("B", entryId, _clock);
-        await unitOfWork.SaveChangesAsync().ConfigureAwait(false);
+        var act = () => reloaded!.ApplyResolvedEntry("B", entryId, _clock);
+        act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
 
         var verify = await stages.GetByIdForUpdateAsync(stageId).ConfigureAwait(false);
-        verify!.FindSlot("A")!.EntryId.Should().BeNull();
-        verify.FindSlot("B")!.EntryId.Should().Be(entryId);
+        verify!.FindSlot("A")!.EntryId.Should().Be(entryId);
+        verify.FindSlot("B")!.EntryId.Should().BeNull();
     }
 
     [IntegrationFact]

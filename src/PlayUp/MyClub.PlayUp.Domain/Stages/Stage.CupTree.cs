@@ -387,7 +387,7 @@ public sealed partial class Stage
 
         foreach (var assignment in preservedAssignments)
         {
-            EnsureCanAssignEntryToSlot(assignment.SlotKey, assignment.EntryId, inboundFeeds);
+            EvaluateSlotAssignOccupancy(assignment.SlotKey, assignment.EntryId, inboundFeeds)?.Throw();
         }
 
         var proposed = MaterializedOpponentCoherence.CopySlotOccupants(this);

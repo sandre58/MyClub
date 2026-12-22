@@ -154,12 +154,11 @@ public sealed class MaterializeCupFromOccupiedSlotsTests
     }
 
     [Fact]
-    public void Execute_materializes_the_side_left_vacant_when_apply_moves_a_duplicate_entry()
+    public void Execute_materializes_the_side_left_vacant_when_only_one_slot_is_occupied()
     {
         var competition = CreateCompetition.Execute("Cup-C2-Same", _clock);
         var stage = CreateSemiStage(competition.Id);
         var same = EntryId.New();
-        stage.ApplyResolvedEntry("SF1-A", same, _clock);
         stage.ApplyResolvedEntry("SF1-B", same, _clock);
         stage.FindSlot("SF1-A")!.EntryId.Should().BeNull();
         stage.FindSlot("SF1-B")!.EntryId.Should().Be(same);
