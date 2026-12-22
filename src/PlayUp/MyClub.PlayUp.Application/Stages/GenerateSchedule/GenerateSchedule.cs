@@ -46,7 +46,8 @@ public static class GenerateSchedule
         IReadOnlyList<SameStart>? sameStarts = null,
         IReadOnlyList<MinimumSeparation>? minimumSeparations = null,
         SearchBudget? searchBudget = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IReadOnlyList<ScheduleAssignment>? existingAssignments = null)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(targetMatchIds);
@@ -66,9 +67,10 @@ public static class GenerateSchedule
         }
 
         var existing = new Schedule(
-        [
-            .. stage.MatchPlacements.Select(p => new ScheduleAssignment(p.MatchId, p.ResourceId, p.Start))
-        ]);
+            existingAssignments ??
+            [
+                .. stage.MatchPlacements.Select(p => new ScheduleAssignment(p.MatchId, p.ResourceId, p.Start))
+            ]);
 
         var request = new SchedulingRequest(
             horizon,
