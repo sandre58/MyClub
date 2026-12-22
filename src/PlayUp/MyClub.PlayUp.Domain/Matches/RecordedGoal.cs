@@ -23,7 +23,7 @@ public sealed class RecordedGoal : Entity<GoalId>
         MemberId? assisterMemberId)
         : base(id)
     {
-        EnsureDefinedSide(creditedSide);
+        creditedSide.EnsureDefined();
         ScorerMemberId = scorerMemberId;
         CreditedSide = creditedSide;
         AssisterMemberId = assisterMemberId;
@@ -46,19 +46,9 @@ public sealed class RecordedGoal : Entity<GoalId>
 
     internal void Correct(MemberId scorerMemberId, Side creditedSide, MemberId? assisterMemberId)
     {
-        EnsureDefinedSide(creditedSide);
+        creditedSide.EnsureDefined();
         ScorerMemberId = scorerMemberId;
         CreditedSide = creditedSide;
         AssisterMemberId = assisterMemberId;
-    }
-
-    private static void EnsureDefinedSide(Side side)
-    {
-        if (!Enum.IsDefined(side))
-        {
-            throw new DomainException(
-                $"Unknown match side '{side}'.",
-                MatchErrorCodes.InvalidSide);
-        }
     }
 }

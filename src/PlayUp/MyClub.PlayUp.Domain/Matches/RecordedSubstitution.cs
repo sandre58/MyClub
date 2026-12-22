@@ -23,7 +23,7 @@ public sealed class RecordedSubstitution : Entity<SubstitutionId>
         MemberId inMemberId)
         : base(id)
     {
-        EnsureDefinedSide(side);
+        side.EnsureDefined();
         Side = side;
         OutMemberId = outMemberId;
         InMemberId = inMemberId;
@@ -46,19 +46,9 @@ public sealed class RecordedSubstitution : Entity<SubstitutionId>
 
     internal void Correct(Side side, MemberId outMemberId, MemberId inMemberId)
     {
-        EnsureDefinedSide(side);
+        side.EnsureDefined();
         Side = side;
         OutMemberId = outMemberId;
         InMemberId = inMemberId;
-    }
-
-    private static void EnsureDefinedSide(Side side)
-    {
-        if (!Enum.IsDefined(side))
-        {
-            throw new DomainException(
-                $"Unknown match side '{side}'.",
-                MatchErrorCodes.InvalidSide);
-        }
     }
 }

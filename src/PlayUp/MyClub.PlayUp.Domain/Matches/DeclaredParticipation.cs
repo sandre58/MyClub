@@ -19,7 +19,7 @@ public sealed class DeclaredParticipation : Entity<MemberId>
     internal DeclaredParticipation(MemberId id, Side side, CompositionStatus compositionStatus, int? jerseyNumber)
         : base(id)
     {
-        EnsureDefinedSide(side);
+        side.EnsureDefined();
         EnsureDefinedCompositionStatus(compositionStatus);
         EnsureJerseyNumberValid(jerseyNumber);
         Side = side;
@@ -49,16 +49,6 @@ public sealed class DeclaredParticipation : Entity<MemberId>
             throw new DomainException(
                 $"Jersey number '{jerseyNumber}' must not be negative.",
                 MatchErrorCodes.InvalidJerseyNumber);
-        }
-    }
-
-    private static void EnsureDefinedSide(Side side)
-    {
-        if (!Enum.IsDefined(side))
-        {
-            throw new DomainException(
-                $"Unknown match side '{side}'.",
-                MatchErrorCodes.InvalidSide);
         }
     }
 

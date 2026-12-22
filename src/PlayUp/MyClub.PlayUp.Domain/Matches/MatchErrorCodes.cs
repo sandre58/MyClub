@@ -22,7 +22,7 @@ public static class MatchErrorCodes
     public const string SameParticipant = "Match.SameParticipant";
 
     /// <summary>
-    /// Gets the code when start, finish, or result correction is attempted while a side is still unknown.
+    /// Gets the code when start or finish is attempted while a side is still unknown.
     /// </summary>
     public const string ParticipantsUnresolved = "Match.ParticipantsUnresolved";
 

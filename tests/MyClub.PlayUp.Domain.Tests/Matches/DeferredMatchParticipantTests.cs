@@ -78,7 +78,7 @@ public sealed class DeferredMatchParticipantTests
     }
 
     [Fact]
-    public void Start_finish_and_correct_refuse_while_a_side_is_null()
+    public void Start_and_finish_refuse_while_a_side_is_null_correct_refuses_when_not_finished()
     {
         var match = Match.Create(_competitionId, _stageId, null, EntryId.New(), _clock);
         var result = new MatchResult(ResultType.Played, new Score(1, 0));
@@ -88,7 +88,7 @@ public sealed class DeferredMatchParticipantTests
         var correct = () => match.CorrectMatchResult(result, _clock);
         start.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.ParticipantsUnresolved);
         finish.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.ParticipantsUnresolved);
-        correct.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.ParticipantsUnresolved);
+        correct.Should().Throw<DomainException>().Which.Code.Should().Be(MatchErrorCodes.InvalidTransition);
     }
 
     [Fact]
