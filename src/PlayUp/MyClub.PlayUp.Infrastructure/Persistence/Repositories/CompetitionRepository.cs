@@ -61,7 +61,8 @@ internal sealed class CompetitionRepository(PlayUpDbContext context) : ICompetit
         bool trackChanges,
         CancellationToken cancellationToken)
     {
-        var query = context.Set<Competition>().AsQueryable();
+        // Split query: a single join would repeat the competition and entry columns on every declared member row.
+        var query = context.Set<Competition>().AsSplitQuery();
         if (!trackChanges)
         {
             query = query.AsNoTracking();
