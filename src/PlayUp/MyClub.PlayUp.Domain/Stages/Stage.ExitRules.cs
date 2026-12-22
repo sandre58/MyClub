@@ -48,7 +48,7 @@ public sealed partial class Stage
     public void ReplaceQualificationRulesAfterAppliedResolution(QualificationRules? qualificationRules, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (Status is StageStatus.Completed)
+        if (!Capabilities.CanEditQualificationAfterApply)
         {
             throw new DomainException(
                 $"Operational structure authoring cannot be modified when status is '{Status}'.",

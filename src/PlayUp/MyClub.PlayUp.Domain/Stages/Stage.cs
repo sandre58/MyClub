@@ -81,6 +81,13 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public StageStatus Status { get; private set; }
 
     /// <summary>
+    /// Gets the lifecycle capabilities for the current status and topology.
+    /// Pure query; does not throw.
+    /// </summary>
+    public StageCapabilities Capabilities =>
+        StageCapabilities.For(Status, CupShape is not null || IsSwiss, IsSwiss);
+
+    /// <summary>
     /// Gets how Championship / Groups matches are generated for this stage.
     /// </summary>
     /// <remarks>
@@ -747,7 +754,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// <summary>
     /// Whether the display name may be renamed (not when the phase is completed).
     /// </summary>
-    public bool CanRenameDisplayName() => Status is not StageStatus.Completed;
+    public bool CanRenameDisplayName() => Capabilities.CanRenameDisplayName;
 
     /// <summary>
     /// Renames the stage. No-op when the normalized name is unchanged.
@@ -801,19 +808,12 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void Prepare(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStatus(StageStatus.Draft, "Stage can only be prepared from Draft.");
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Prepare);
 
         if (!HasStructure && !IsSwiss)
         {
             throw new DomainException(
                 "Stage requires structure before Prepare.",
-                StageErrorCodes.NotReady);
-        }
-
-        if (IsSwiss && SwissSettings is null)
-        {
-            throw new DomainException(
-                "Swiss stage requires SwissSettings before Prepare.",
                 StageErrorCodes.NotReady);
         }
 
@@ -832,7 +832,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
         EnsureLocalSlotConfigurationForPrepare();
 
-        Status = StageStatus.Ready;
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Prepare);
         Raise(new StagePrepared(Id, clock));
     }
 
@@ -845,10 +845,10 @@ public sealed partial class Stage : AggregateRoot<StageId>
     {
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(materializedParticipants);
-        EnsureStatus(StageStatus.Ready, "Stage can only be started from Ready.");
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Start);
         CupEntryRoundStartGate.EnsureEntryRoundReady(this, materializedParticipants);
         EnsureInitialRoundPlayableWhenPositional();
-        Status = StageStatus.Running;
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Start);
         Raise(new StageStarted(Id, clock));
     }
 
@@ -859,8 +859,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void Suspend(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStatus(StageStatus.Running, "Stage can only be suspended from Running.");
-        Status = StageStatus.Suspended;
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Suspend);
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Suspend);
         Raise(new StageSuspended(Id, clock));
     }
 
@@ -871,8 +871,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void Resume(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStatus(StageStatus.Suspended, "Stage can only be resumed from Suspended.");
-        Status = StageStatus.Running;
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Resume);
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Resume);
         Raise(new StageResumed(Id, clock));
     }
 
@@ -883,14 +883,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void Complete(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (Status is not (StageStatus.Running or StageStatus.Suspended))
-        {
-            throw new DomainException(
-                $"Stage cannot be completed from '{Status}'.",
-                StageErrorCodes.CompletionNotAllowed);
-        }
-
-        Status = StageStatus.Completed;
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.Complete);
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.Complete);
         Raise(new StageCompleted(Id, clock));
     }
 
@@ -901,8 +895,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void RevertToDraft(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        EnsureStatus(StageStatus.Ready, "Stage can only revert to Draft from Ready.");
-        Status = StageStatus.Draft;
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.RevertToDraft);
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.RevertToDraft);
         Raise(new StageRevertedToDraft(Id, clock));
     }
 
@@ -913,14 +907,8 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public void RevertToReady(IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
-        if (Status is not (StageStatus.Running or StageStatus.Suspended))
-        {
-            throw new DomainException(
-                $"Stage cannot revert to Ready from '{Status}'.",
-                StageErrorCodes.RevertToReadyNotAllowed);
-        }
-
-        Status = StageStatus.Ready;
+        StageLifecycleTransitions.EnsureAllowed(Status, StageTransition.RevertToReady);
+        Status = StageLifecycleTransitions.TargetStatus(StageTransition.RevertToReady);
         Raise(new StageRevertedToReady(Id, clock));
     }
 
@@ -1013,17 +1001,16 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
     private void EnsureStandingRulesMutable()
     {
-        switch (Status)
+        if (Capabilities.CanEditStandingRules)
         {
-            case StageStatus.Ready:
-                throw new DomainException(
-                    "Standing rules cannot be replaced while the stage is ready.",
-                    StageErrorCodes.StandingRulesLocked);
-            case StageStatus.Completed:
-                throw new DomainException(
-                    $"Standing rules cannot be modified when status is '{Status}'.",
-                    StageErrorCodes.StandingRulesLocked);
+            return;
         }
+
+        throw new DomainException(
+            Status is StageStatus.Ready
+                ? "Standing rules cannot be replaced while the stage is ready."
+                : $"Standing rules cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StandingRulesLocked);
     }
 
     /// <summary>
@@ -1049,47 +1036,50 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
     private void EnsureResolutionMutable()
     {
-        if (Status is StageStatus.Completed)
+        if (Capabilities.CanEditResolution)
         {
-            throw new DomainException(
-                $"Slot occupant cannot be resolved when status is '{Status}'.",
-                StageErrorCodes.ResolutionLocked);
+            return;
         }
+
+        throw new DomainException(
+            $"Slot occupant cannot be resolved when status is '{Status}'.",
+            StageErrorCodes.ResolutionLocked);
     }
 
     private void EnsureDisplayNameMutable()
     {
-        if (!CanRenameDisplayName())
+        if (Capabilities.CanRenameDisplayName)
         {
-            throw new DomainException(
-                $"Display name cannot be renamed when status is '{Status}'.",
-                StageErrorCodes.DisplayNameLocked);
+            return;
         }
+
+        throw new DomainException(
+            $"Display name cannot be renamed when status is '{Status}'.",
+            StageErrorCodes.DisplayNameLocked);
     }
 
     private void EnsureStructureMutable()
     {
-        if (Status is not StageStatus.Draft)
+        if (Capabilities.CanEditStructure)
         {
-            throw new DomainException(
-                $"Structure cannot be modified when status is '{Status}'.",
-                StageErrorCodes.StructureLocked);
+            return;
         }
-    }
 
-    private string? FindOperationalExitRulesRefusal() =>
-        Status is not (StageStatus.Draft or StageStatus.Ready)
-            ? StageErrorCodes.StructureLocked
-            : null;
+        throw new DomainException(
+            $"Structure cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
+    }
 
     private void EnsureOperationalExitRulesMutable()
     {
-        if (FindOperationalExitRulesRefusal() is not null)
+        if (Capabilities.CanEditOperationalAuthoring)
         {
-            throw new DomainException(
-                $"Operational structure authoring cannot be modified when status is '{Status}'.",
-                StageErrorCodes.StructureLocked);
+            return;
         }
+
+        throw new DomainException(
+            $"Operational structure authoring cannot be modified when status is '{Status}'.",
+            StageErrorCodes.StructureLocked);
     }
 
     private bool StageHasAttachedMatch() =>
@@ -1195,12 +1185,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     /// </summary>
     private void EnsureMatchProductionAddAllowed()
     {
-        if (Status is StageStatus.Draft or StageStatus.Ready)
-        {
-            return;
-        }
-
-        if (CupShape is not null && Status is StageStatus.Running)
+        if (Capabilities.CanProduceMatches)
         {
             return;
         }
@@ -1212,7 +1197,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
     private void EnsureMatchProductionRemoveAllowed()
     {
-        if (Status is StageStatus.Draft or StageStatus.Ready)
+        if (Capabilities.CanRemoveMatchProduction)
         {
             return;
         }
@@ -1274,14 +1259,6 @@ public sealed partial class Stage : AggregateRoot<StageId>
             throw new DomainException(
                 "Match generation format cannot be set when knockout rounds are present.",
                 StageErrorCodes.MatchGenerationFormatNotApplicable);
-        }
-    }
-
-    private void EnsureStatus(StageStatus expected, string message)
-    {
-        if (Status != expected)
-        {
-            throw new DomainException(message, StageErrorCodes.InvalidTransition);
         }
     }
 

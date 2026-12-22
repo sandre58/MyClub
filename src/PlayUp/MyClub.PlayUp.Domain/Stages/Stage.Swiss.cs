@@ -84,12 +84,41 @@ public sealed partial class Stage
 
     /// <summary>
     /// Stores N and builds cases S1–SN and pairs P1–Pk on a stage that is already Swiss.
-    /// Does not require Draft: existing phases are filled in place. A different stored N is refused.
+    /// Draft or Ready. A different stored N is refused.
     /// </summary>
     /// <param name="teamCount">Team count N.</param>
     /// <param name="occupants">Case key to entry. Omitted keys stay empty. Null leaves every occupant untouched.</param>
     /// <param name="fixtureLinks">Fixtures to bind to pair keys. Null leaves fixture keys untouched.</param>
     public void InstallSwissEntryRound(
+        int teamCount,
+        IReadOnlyDictionary<string, EntryId>? occupants,
+        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
+    {
+        if (SwissSettings is null)
+        {
+            throw new DomainException(
+                "Swiss entry round requires Swiss settings.",
+                StageErrorCodes.SwissSettingsInvalid);
+        }
+
+        EnsureOperationalExitRulesMutable();
+        InstallSwissEntryRoundCore(teamCount, occupants, fixtureLinks);
+    }
+
+    /// <summary>
+    /// Fills the entry round on a Swiss phase that already exists, in any status.
+    /// Startup repair only. Organizer edits use <see cref="InstallSwissEntryRound"/>.
+    /// </summary>
+    /// <param name="teamCount">Team count N.</param>
+    /// <param name="occupants">Case key to entry. Omitted keys stay empty. Null leaves every occupant untouched.</param>
+    /// <param name="fixtureLinks">Fixtures to bind to pair keys. Null leaves fixture keys untouched.</param>
+    internal void InstallSwissEntryRoundForExistingPhase(
+        int teamCount,
+        IReadOnlyDictionary<string, EntryId>? occupants,
+        IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks) =>
+        InstallSwissEntryRoundCore(teamCount, occupants, fixtureLinks);
+
+    private void InstallSwissEntryRoundCore(
         int teamCount,
         IReadOnlyDictionary<string, EntryId>? occupants,
         IReadOnlyList<SwissEntryRoundFixtureLink>? fixtureLinks)
@@ -306,7 +335,8 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Clears Swiss Kind settings and bye history (Structure reconfigure). Draft/Ready only.
+    /// Clears Swiss Kind settings and bye history during structure reconfigure.
+    /// Draft only (<see cref="StageCapabilities.CanEditStructure"/>).
     /// </summary>
     public void ClearSwissConfiguration()
     {
@@ -513,12 +543,21 @@ public sealed partial class Stage
 
     private void EnsureSwissByeMutable()
     {
-        if (Status is StageStatus.Completed)
+        if (Capabilities.CanRecordSwissBye)
         {
-            throw new DomainException(
-                $"Swiss bye cannot be recorded when status is '{Status}'.",
-                StageErrorCodes.SwissByeLocked);
+            return;
         }
+
+        // A non-Swiss stage that is not completed reports SwissByeInvalid from the caller.
+        // Completed refuses with SwissByeLocked whether or not the stage is Swiss.
+        if (!IsSwiss && Status is not StageStatus.Completed)
+        {
+            return;
+        }
+
+        throw new DomainException(
+            $"Swiss bye cannot be recorded when status is '{Status}'.",
+            StageErrorCodes.SwissByeLocked);
     }
 
     private void RemoveSwissRoundFixture(FixtureId fixtureId, IClock clock)
@@ -551,7 +590,7 @@ public sealed partial class Stage
     }
 
     /// <summary>
-    /// Swiss progressive round materialization: Draft/Ready/Running, not Suspended/Completed.
+    /// Swiss progressive round materialization: Draft, Ready, or Running.
     /// Does not call <see cref="EnsureStructureMutable"/> (StructureLocked stays for non-Swiss ops).
     /// </summary>
     private void EnsureSwissProgressiveMutable()
@@ -563,11 +602,13 @@ public sealed partial class Stage
                 StageErrorCodes.SwissSettingsInvalid);
         }
 
-        if (Status is StageStatus.Suspended or StageStatus.Completed)
+        if (Capabilities.CanMaterializeSwissRound)
         {
-            throw new DomainException(
-                $"Swiss round cannot be materialized when status is '{Status}'.",
-                StageErrorCodes.SwissRoundLocked);
+            return;
         }
+
+        throw new DomainException(
+            $"Swiss round cannot be materialized when status is '{Status}'.",
+            StageErrorCodes.SwissRoundLocked);
     }
 }

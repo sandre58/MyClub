@@ -57,11 +57,13 @@ public sealed partial class Stage
 
     private void EnsurePenaltiesMutable()
     {
-        if (Status is StageStatus.Completed)
+        if (Capabilities.CanEditPenalties)
         {
-            throw new DomainException(
-                $"Penalties cannot be modified when status is '{Status}'.",
-                StageErrorCodes.PenaltiesLocked);
+            return;
         }
+
+        throw new DomainException(
+            $"Penalties cannot be modified when status is '{Status}'.",
+            StageErrorCodes.PenaltiesLocked);
     }
 }
