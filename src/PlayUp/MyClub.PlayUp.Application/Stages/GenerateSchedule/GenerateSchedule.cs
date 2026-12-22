@@ -31,6 +31,7 @@ public static class GenerateSchedule
     /// <param name="sameStarts">Optional same-start constraints.</param>
     /// <param name="minimumSeparations">Optional minimum-separation constraints.</param>
     /// <param name="searchBudget">Optional search budget; <see langword="null"/> leaves the search unbounded.</param>
+    /// <param name="existingAssignments">Assignments treated as fixed; <see langword="null"/> uses the Stage placements.</param>
     /// <param name="cancellationToken">Stops the search with <see cref="OperationCanceledException"/>.</param>
     /// <returns>Domain <see cref="SchedulingResult"/> (Success / NoSolution / InvalidRequest / SearchLimitReached).</returns>
     public static SchedulingResult Execute(
@@ -46,8 +47,8 @@ public static class GenerateSchedule
         IReadOnlyList<SameStart>? sameStarts = null,
         IReadOnlyList<MinimumSeparation>? minimumSeparations = null,
         SearchBudget? searchBudget = null,
-        CancellationToken cancellationToken = default,
-        IReadOnlyList<ScheduleAssignment>? existingAssignments = null)
+        IReadOnlyList<ScheduleAssignment>? existingAssignments = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(stage);
         ArgumentNullException.ThrowIfNull(targetMatchIds);
