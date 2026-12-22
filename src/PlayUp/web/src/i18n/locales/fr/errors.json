@@ -224,7 +224,7 @@
     "ExtraTimePolicyInvalid": "La règle des prolongations est invalide.",
     "MatchDurationInvalid": "Les paramètres de durée de match sont invalides.",
     "PenaltyShootoutPolicyInvalid": "La règle des tirs au but est invalide.",
-    "PlacementAwardRulesInvalid": "Les règles d’attribution de place sont invalides.",
+    "FinalRankingRulesInvalid": "Les règles d’attribution de place sont invalides.",
     "ProgressionRulesInvalid": "Les règles de progression sont invalides.",
     "ProgressionSameStageDestination": "Une progression ne peut pas viser la même phase.",
     "ProgressionThirdPlaceExitForbidden": "Une sortie de progression depuis la petite finale est interdite.",
@@ -336,7 +336,7 @@
     "NotReady": "La phase n’est pas prête.",
     "PenaltyInvalid": "La pénalité de classement est invalide.",
     "PenaltyNotFound": "Pénalité de classement introuvable.",
-    "PlacementAwardApplyFixtureMismatch": "L’attribution de place ne correspond pas à cette confrontation.",
+    "FinalRankingApplyFixtureMismatch": "L’attribution de place ne correspond pas à cette confrontation.",
     "PlacesPerGroupNotApplicable": "Les places par groupe ne s’appliquent pas à ce type de phase.",
     "ProgressionApplyFixtureMismatch": "Le chemin de progression ne correspond pas à cette confrontation.",
     "RoundNotFound": "Tour introuvable.",
@@ -371,7 +371,7 @@
     "SwissRoundLocked": "Le tour suisse ne peut pas être modifiée dans le statut actuel de la phase."
   },
   "Standing": {
-    "MatchFilterInvalid": "Le filtre de matchs du classement est invalide.",
+    "StandingVenueFilterInvalid": "Le filtre de matchs du classement est invalide.",
     "ParticipantsInvalid": "La liste des participants du classement est invalide.",
     "PenaltyInvalid": "La pénalité de classement est invalide.",
     "RulesRequired": "Des règles de classement sont nécessaires pour calculer le classement.",

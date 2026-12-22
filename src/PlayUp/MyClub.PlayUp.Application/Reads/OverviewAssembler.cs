@@ -47,7 +47,7 @@ public static class OverviewAssembler
     /// <summary>Result presentation: hero winner (Cup KO without Top-3).</summary>
     public const string OutcomePresentationWinner = "Winner";
 
-    /// <summary>Result presentation: Top-3 podium (Championship / Swiss / PlacementAwards 1–3).</summary>
+    /// <summary>Result presentation: Top-3 podium (Championship / Swiss / FinalRankings 1–3).</summary>
     public const string OutcomePresentationPodium = "Podium";
 
     /// <summary>Max matchdays in calendar overview preview.</summary>
@@ -1137,7 +1137,7 @@ public static class OverviewAssembler
         var names = EntryDisplayNames.ToMap(competition);
 
         // Explicit placement awards (Cup / classification / consolation) when rules exist and fixtures are decided.
-        var awardPlaces = ProjectPlacementAwardPlaces(stages, matchesByStage, names);
+        var awardPlaces = ProjectFinalRankingPlaces(stages, matchesByStage, names);
         if (awardPlaces.Count > 0)
         {
             return TryCreateOutcome(awardPlaces, false);
@@ -1148,7 +1148,7 @@ public static class OverviewAssembler
         var standing = ProjectStandingOutcomePlaces(competition, stages, matchesByStage, penaltiesByStage);
         return standing is null ? null : TryCreateOutcome(standing, true);
 
-        // Groups-only / Cup without PlacementAwardRules → no inventable competition outcome.
+        // Groups-only / Cup without FinalRankingRules → no inventable competition outcome.
     }
 
     /// <summary>
@@ -1156,7 +1156,7 @@ public static class OverviewAssembler
     /// Returns null when neither mode applies — SPA silence (no fake champion).
     /// </summary>
     internal static string? ResolveOutcomePresentation(
-        IReadOnlyList<FinalPlacementDto> places,
+        IReadOnlyList<FinalRankingDto> places,
         bool fromStanding)
     {
         if (places.Count == 0)
@@ -1182,31 +1182,31 @@ public static class OverviewAssembler
     }
 
     private static CompetitionOutcomeDto? TryCreateOutcome(
-        IReadOnlyList<FinalPlacementDto> places,
+        IReadOnlyList<FinalRankingDto> places,
         bool fromStanding)
     {
         var presentation = ResolveOutcomePresentation(places, fromStanding);
         return presentation is null ? null : new CompetitionOutcomeDto(places, presentation);
     }
 
-    private static IReadOnlyList<FinalPlacementDto> ProjectPlacementAwardPlaces(
+    private static IReadOnlyList<FinalRankingDto> ProjectFinalRankingPlaces(
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
         IReadOnlyDictionary<EntryId, string> names)
     {
-        var instructions = ResolvePlacementAwards.Execute(stages, matchesByStage);
+        var instructions = ResolveFinalRankings.Execute(stages, matchesByStage);
         return
         [
             .. instructions.Select(instruction =>
             {
                 var displayName = EntryDisplayNames.Resolve(names, instruction.EntryId) ??
                                   instruction.EntryId.Value.ToString();
-                return new FinalPlacementDto(instruction.Rank, instruction.EntryId.Value, displayName);
+                return new FinalRankingDto(instruction.Rank, instruction.EntryId.Value, displayName);
             })
         ];
     }
 
-    private static IReadOnlyList<FinalPlacementDto>? ProjectStandingOutcomePlaces(
+    private static IReadOnlyList<FinalRankingDto>? ProjectStandingOutcomePlaces(
         Competition competition,
         IReadOnlyList<Stage> stages,
         IReadOnlyDictionary<StageId, IReadOnlyList<MatchSummaryRow>> matchesByStage,
@@ -1229,7 +1229,7 @@ public static class OverviewAssembler
             string.Equals(table.Scope, ConsultationAssembler.ScopeOverall, StringComparison.Ordinal));
         return overall is null || overall.Rows.Count == 0
             ? null
-            : [.. overall.Rows.Select(row => new FinalPlacementDto(row.Position, row.EntryId, row.DisplayName))];
+            : [.. overall.Rows.Select(row => new FinalRankingDto(row.Position, row.EntryId, row.DisplayName))];
     }
 
     private static OverviewStandingCompactDto? BuildStandingCompact(

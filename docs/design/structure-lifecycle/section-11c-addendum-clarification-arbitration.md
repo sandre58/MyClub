@@ -282,7 +282,7 @@ Reference: [`ReplaceStageAffectationAuthoringGOps3Tests`](../../../tests/MyClub.
 |--|--|
 | **Effect** | **Slot occupancy** + `DirectAssignment`; Cup **F1** coherence vs materialized participants |
 | **R2 target** | **Allow under condition:** no **D2** production on stage; coherent with materialized pairs; does not silently fix draw/group mismatch — independent manual edits **preserved** per future **C**, not auto-wiped |
-| **Code** | `EnsureOperationalExitRulesMutable` (Draft/Ready); app guard + `MaterializedOpponentCoherence.EnsureCupPairsCoherent` ([`AssignEntryToSlot`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs)); **D2** via guard when matches passed |
+| **Code** | `EnsureOperationalExitRulesMutable` (Draft/Ready); app guard + `MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent` ([`AssignEntryToSlot`](../../../src/PlayUp/MyClub.PlayUp.Domain/Stages/Stage.cs)); **D2** via guard when matches passed |
 | **Impact** | Group draw Applied: placement model is **group** membership (Apply path), not Cup slots — format-specific UX; **C** may flag inconsistency with Applied resolution without global invalidate |
 
 #### 4.11.4 `CancelDraw` after Applied (order 4)

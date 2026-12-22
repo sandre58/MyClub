@@ -303,7 +303,7 @@ internal static class DrawActionEvaluator
             var index = context.ReleaseIndex;
             if (draw.Kind == DrawResolutionKind.Slot)
             {
-                var proposed = MaterializedOpponentCoherence.CopySlotOccupants(context.Stage);
+                var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(context.Stage);
                 var changed = false;
                 foreach (var placement in DrawReleaseReleasability.DrawnSlotPlacements(draw))
                 {
@@ -327,7 +327,7 @@ internal static class DrawActionEvaluator
                     return null;
                 }
 
-                MaterializedOpponentCoherence.EnsureCupPairsCoherent(
+                MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(
                     context.Stage,
                     proposed,
                     context.Snapshots);
@@ -346,7 +346,7 @@ internal static class DrawActionEvaluator
                     continue;
                 }
 
-                MaterializedOpponentCoherence.EnsureEntryNotBoundToAttachedMatch(
+                MaterializedOpponentCoherenceValidator.EnsureEntryNotBoundToAttachedMatch(
                     context.Stage,
                     placement.EntryId,
                     context.Snapshots);

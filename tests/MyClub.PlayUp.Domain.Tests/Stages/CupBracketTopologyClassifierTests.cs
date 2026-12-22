@@ -81,7 +81,7 @@ public sealed class CupBracketTopologyClassifierTests
         var stage = CreateMonoRoundShell();
         AddCanonicalSlots(stage, 16);
 
-        var added = CupCanonicalBracketPairEnsurer.EnsureMissing(stage);
+        var added = CupCanonicalBracketPairRepairer.EnsureMissing(stage);
 
         added.Should().Be(8);
         stage.BracketPairs.Should().HaveCount(8);
@@ -101,8 +101,8 @@ public sealed class CupBracketTopologyClassifierTests
             new BracketPair("P2", "S3", "S4")
         ]);
 
-        CupCanonicalBracketPairEnsurer.EnsureMissing(stage).Should().Be(2);
-        CupCanonicalBracketPairEnsurer.EnsureMissing(stage).Should().Be(0);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage).Should().Be(2);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage).Should().Be(0);
         stage.BracketPairs.Should().HaveCount(4);
     }
 
@@ -116,7 +116,7 @@ public sealed class CupBracketTopologyClassifierTests
         stage.AddSlot("F-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
 
-        CupCanonicalBracketPairEnsurer.EnsureMissing(stage).Should().Be(0);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage).Should().Be(0);
         stage.BracketPairs.Should().HaveCount(1);
     }
 
@@ -133,7 +133,7 @@ public sealed class CupBracketTopologyClassifierTests
             new BracketPair("P2", "S3", "S4")
         ]);
 
-        CupCanonicalBracketPairEnsurer.EnsureMissing(stage).Should().Be(2);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage).Should().Be(2);
         stage.FindBracketPair("P1").Should().NotBeNull();
         stage.FindBracketPair("P3")!.SlotAKey.Should().Be("S5");
         stage.FindFixtureByBracketPairKey("P1").Should().NotBeNull();

@@ -42,7 +42,7 @@ public sealed partial class Match
 
         var participation = new DeclaredParticipation(memberId, side, compositionStatus, jerseyNumber);
         _declaredParticipations.Add(participation);
-        Raise(new MatchDeclaredParticipationAdded(
+        Raise(new MatchParticipationAdded(
             Id, memberId, side, compositionStatus, jerseyNumber, clock));
         return participation;
     }
@@ -82,7 +82,7 @@ public sealed partial class Match
         }
 
         _declaredParticipations.Remove(participation);
-        Raise(new MatchDeclaredParticipationRemoved(Id, memberId, clock));
+        Raise(new MatchParticipationRemoved(Id, memberId, clock));
     }
 
     /// <summary>
@@ -106,7 +106,7 @@ public sealed partial class Match
         EnsureSubstitutionSequenceValid(_recordedSubstitutions, (memberId, compositionStatus));
 
         participation.ChangeCompositionStatus(compositionStatus);
-        Raise(new MatchDeclaredParticipationCompositionStatusChanged(
+        Raise(new MatchParticipationStatusChanged(
             Id, memberId, compositionStatus, clock));
     }
 
@@ -122,7 +122,7 @@ public sealed partial class Match
         EnsureJerseyNumberValid(jerseyNumber);
         EnsureJerseyAvailable(participation.Side, jerseyNumber, memberId);
         participation.SetJerseyNumber(jerseyNumber);
-        Raise(new MatchDeclaredParticipationJerseyNumberChanged(Id, memberId, jerseyNumber, clock));
+        Raise(new MatchParticipationJerseyNumberChanged(Id, memberId, jerseyNumber, clock));
     }
 
     /// <summary>

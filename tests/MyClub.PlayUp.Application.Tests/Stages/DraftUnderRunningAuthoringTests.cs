@@ -82,7 +82,7 @@ public sealed class DraftUnderRunningAuthoringTests
         hub.Actions.Should().BeEquivalentTo(
             StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceProgressionRules,
-            StructureViewAssembler.ActionReplacePlacementAwardRules,
+            StructureViewAssembler.ActionReplaceFinalRankingRules,
             StructureViewAssembler.ActionReplaceManualEntries,
             StructureViewAssembler.ActionAssignEntryToSlot,
             StructureViewAssembler.ActionClearSlotAssignment);
@@ -220,7 +220,7 @@ public sealed class DraftUnderRunningAuthoringTests
         hub.Actions.Should().BeEquivalentTo(
             StructureViewAssembler.ActionRenameStage,
             StructureViewAssembler.ActionReplaceProgressionRules,
-            StructureViewAssembler.ActionReplacePlacementAwardRules,
+            StructureViewAssembler.ActionReplaceFinalRankingRules,
             StructureViewAssembler.ActionReplaceManualEntries,
             StructureViewAssembler.ActionAssignEntryToSlot,
             StructureViewAssembler.ActionClearSlotAssignment);

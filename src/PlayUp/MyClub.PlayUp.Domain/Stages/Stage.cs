@@ -1039,7 +1039,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
 
         try
         {
-            MaterializedOpponentCoherence.EnsureEntryNotBoundToAttachedMatch(
+            MaterializedOpponentCoherenceValidator.EnsureEntryNotBoundToAttachedMatch(
                 this,
                 entryId,
                 materializedParticipants);
@@ -1092,7 +1092,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             return;
         }
 
-        MaterializedOpponentCoherence.EnsureEntryNotBoundToAttachedMatch(
+        MaterializedOpponentCoherenceValidator.EnsureEntryNotBoundToAttachedMatch(
             this,
             entryId,
             materializedParticipants);

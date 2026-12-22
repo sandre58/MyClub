@@ -43,7 +43,7 @@ export function FluxRuleRow({
   );
 }
 
-export function PlacementAwardRow({
+export function FinalRankingRow({
   rank,
   medal,
   badge,

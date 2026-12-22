@@ -139,28 +139,28 @@ public sealed partial class Stage
     /// Each path fixture must belong to this stage.
     /// Distinct from <see cref="ReplaceProgressionRules"/> — awards final ranks, does not feed slots.
     /// </summary>
-    /// <param name="placementAwardRules">The new placement award rules, or <see langword="null" />.</param>
+    /// <param name="finalRankingRules">The new placement award rules, or <see langword="null" />.</param>
     /// <param name="clock">The clock used for domain events.</param>
-    public void ReplacePlacementAwardRules(PlacementAwardRules? placementAwardRules, IClock clock)
+    public void ReplaceFinalRankingRules(FinalRankingRules? finalRankingRules, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         EnsureOperationalExitRulesMutable();
-        ApplyPlacementAwardRulesReplacement(placementAwardRules, clock);
+        ApplyFinalRankingRulesReplacement(finalRankingRules, clock);
     }
 
-    private void ApplyPlacementAwardRulesReplacement(PlacementAwardRules? placementAwardRules, IClock clock)
+    private void ApplyFinalRankingRulesReplacement(FinalRankingRules? finalRankingRules, IClock clock)
     {
-        if (placementAwardRules is not null)
+        if (finalRankingRules is not null)
         {
-            foreach (var path in placementAwardRules.Paths)
+            foreach (var path in finalRankingRules.Paths)
             {
                 EnsureStructuralConfrontationSource(
                     path.SourcePairKey,
-                    RulesErrorCodes.PlacementAwardRulesInvalid);
+                    RulesErrorCodes.FinalRankingRulesInvalid);
             }
         }
 
-        Regulation = Regulation.WithPlacementAwardRules(placementAwardRules);
+        Regulation = Regulation.WithFinalRankingRules(finalRankingRules);
         Raise(new StageRegulationReplaced(Id, clock));
     }
 }

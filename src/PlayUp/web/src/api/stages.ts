@@ -6,7 +6,7 @@ import type {
   BindStageRegulationRequest,
   RebuildStageStructureRequest,
   RebuildStageStructureResponse,
-  ReplacePlacementAwardRulesRequest,
+  ReplaceStageFinalRankingRulesRequest,
   ReplaceProgressionRulesRequest,
   ReplaceQualificationRulesRequest,
   ReplaceRoundTieFormatRequest,
@@ -73,14 +73,14 @@ export function replaceStageProgressionRules(
   return sendNoContent('PUT', `/stages/${stageId}/progression-rules`, request);
 }
 
-/** PUT /stages/{id}/placement-award-rules → 204 */
-export function replaceStagePlacementAwardRules(
+/** PUT /stages/{id}/final-ranking-rules → 204 */
+export function replaceStageFinalRankingRules(
   stageId: string,
-  request: ReplacePlacementAwardRulesRequest,
+  request: ReplaceStageFinalRankingRulesRequest,
 ): Promise<void> {
   return sendNoContent(
     'PUT',
-    `/stages/${stageId}/placement-award-rules`,
+    `/stages/${stageId}/final-ranking-rules`,
     request,
   );
 }

@@ -101,7 +101,7 @@ public static class RulesErrorCodes
     /// <summary>
     /// Gets the code when placement award rules are invalid.
     /// </summary>
-    public const string PlacementAwardRulesInvalid = "Rules.PlacementAwardRulesInvalid";
+    public const string FinalRankingRulesInvalid = "Rules.FinalRankingRulesInvalid";
 
     /// <summary>
     /// Gets the code when disciplinary rules (AllowedTypes) are invalid.

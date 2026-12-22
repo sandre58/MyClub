@@ -24,11 +24,11 @@ internal static class CupCanonicalBracketTopologyGate
                     $"Stage '{stage.Id}' has canonical slot naming but an invalid cup entry bracket shape.",
                     ApplicationErrorCodes.CupCanonicalTopologyInvalid);
             case CupBracketTopologyKind.CanonicalIncomplete:
-                CupCanonicalBracketPairEnsurer.EnsureMissing(stage);
+                CupCanonicalBracketPairRepairer.EnsureMissing(stage);
                 break;
         }
     }
 
     internal static void EnsureBeforeMaterialize(Stage stage) =>
-        CupCanonicalBracketPairEnsurer.EnsureMissing(stage);
+        CupCanonicalBracketPairRepairer.EnsureMissing(stage);
 }

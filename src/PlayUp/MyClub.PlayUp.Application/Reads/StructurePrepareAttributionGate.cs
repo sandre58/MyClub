@@ -9,7 +9,7 @@ using MyClub.PlayUp.Domain.Stages;
 namespace MyClub.PlayUp.Application.Reads;
 
 /// <summary>
-/// Prepare gate: structural PlacementAward inconsistency on non-classifying (Cup/KO) phases only.
+/// Prepare gate: structural FinalRanking inconsistency on non-classifying (Cup/KO) phases only.
 /// </summary>
 /// <remarks>
 /// Policy uses <see cref="CompetitionFlowAnalyzer.AuthoredAwardUnreachable"/> only — not other RESULT codes.

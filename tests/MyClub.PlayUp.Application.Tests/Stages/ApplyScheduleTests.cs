@@ -106,8 +106,8 @@ public sealed class ApplyScheduleTests
             new MatchSchedulingContext(
                 matchId,
                 new SchedulingDuration(90),
-                home: MatchParticipantRef.Known(EntryId.New()),
-                away: MatchParticipantRef.Known(EntryId.New()))
+                home: ScheduledParticipantRef.Known(EntryId.New()),
+                away: ScheduledParticipantRef.Known(EntryId.New()))
         };
         var resources = new[] { new ResourceSchedulingContext(resource, [new TimeWindow(_t0, _t0.AddHours(8))]) };
 

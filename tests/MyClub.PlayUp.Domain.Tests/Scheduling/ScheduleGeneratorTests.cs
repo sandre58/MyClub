@@ -262,7 +262,7 @@ public sealed class ScheduleGeneratorTests
         var matchId = MatchId.New();
         var resource = ResourceId.New();
         var request = Request(
-            [Match(matchId, home: MatchParticipantRef.MissingExpected())],
+            [Match(matchId, home: ScheduledParticipantRef.MissingExpected())],
             [Resource(resource)],
             [matchId]);
 
@@ -574,8 +574,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, allowedResourceIds: [r1], home: MatchParticipantRef.Known(entry)),
-                Match(b, allowedResourceIds: [r2], home: MatchParticipantRef.Known(entry))
+                Match(a, allowedResourceIds: [r1], home: ScheduledParticipantRef.Known(entry)),
+                Match(b, allowedResourceIds: [r2], home: ScheduledParticipantRef.Known(entry))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -597,8 +597,8 @@ public sealed class ScheduleGeneratorTests
         var b = MatchId.New();
         var request = Request(
             [
-                Match(a, home: MatchParticipantRef.Known(entry)),
-                Match(b, away: MatchParticipantRef.Known(entry))
+                Match(a, home: ScheduledParticipantRef.Known(entry)),
+                Match(b, away: ScheduledParticipantRef.Known(entry))
             ],
             [Resource(ResourceId.New()), Resource(ResourceId.New())],
             [a, b],
@@ -619,8 +619,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, allowedResourceIds: [r1], home: MatchParticipantRef.Known(entry)),
-                Match(b, allowedResourceIds: [r2], away: MatchParticipantRef.Known(entry))
+                Match(a, allowedResourceIds: [r1], home: ScheduledParticipantRef.Known(entry)),
+                Match(b, allowedResourceIds: [r2], away: ScheduledParticipantRef.Known(entry))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -647,8 +647,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(fixedMatch, home: MatchParticipantRef.Known(entry)),
-                Match(target, allowedResourceIds: [r2], away: MatchParticipantRef.Known(entry))
+                Match(fixedMatch, home: ScheduledParticipantRef.Known(entry)),
+                Match(target, allowedResourceIds: [r2], away: ScheduledParticipantRef.Known(entry))
             ],
             [Resource(r1), Resource(r2)],
             [target],
@@ -672,8 +672,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(fixedA, home: MatchParticipantRef.Known(entry)),
-                Match(fixedB, away: MatchParticipantRef.Known(entry)),
+                Match(fixedA, home: ScheduledParticipantRef.Known(entry)),
+                Match(fixedB, away: ScheduledParticipantRef.Known(entry)),
                 Match(target)
             ],
             [Resource(r1), Resource(r2)],
@@ -697,9 +697,9 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, home: MatchParticipantRef.Known(home), away: MatchParticipantRef.Known(away)),
-                Match(b, home: MatchParticipantRef.Known(away), away: MatchParticipantRef.Known(home)),
-                Match(c, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.Known(EntryId.New()))
+                Match(a, home: ScheduledParticipantRef.Known(home), away: ScheduledParticipantRef.Known(away)),
+                Match(b, home: ScheduledParticipantRef.Known(away), away: ScheduledParticipantRef.Known(home)),
+                Match(c, home: ScheduledParticipantRef.Known(EntryId.New()), away: ScheduledParticipantRef.Known(EntryId.New()))
             ],
             [Resource(r1), Resource(r2)],
             [a, b, c],
@@ -721,8 +721,8 @@ public sealed class ScheduleGeneratorTests
         var c = MatchId.New();
         var request = Request(
             [
-                Match(a, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.UnknownStructural()),
-                Match(b, home: MatchParticipantRef.Known(EntryId.New()), away: MatchParticipantRef.UnknownStructural()),
+                Match(a, home: ScheduledParticipantRef.Known(EntryId.New()), away: ScheduledParticipantRef.UnknownStructural()),
+                Match(b, home: ScheduledParticipantRef.Known(EntryId.New()), away: ScheduledParticipantRef.UnknownStructural()),
                 Match(c)
             ],
             [Resource(ResourceId.New()), Resource(ResourceId.New()), Resource(ResourceId.New())],
@@ -744,8 +744,8 @@ public sealed class ScheduleGeneratorTests
         var r2 = ResourceId.New();
         var request = Request(
             [
-                Match(a, home: MatchParticipantRef.Known(entry)),
-                Match(b, home: MatchParticipantRef.Known(entry))
+                Match(a, home: ScheduledParticipantRef.Known(entry)),
+                Match(b, home: ScheduledParticipantRef.Known(entry))
             ],
             [Resource(r1), Resource(r2)],
             [a, b],
@@ -769,7 +769,7 @@ public sealed class ScheduleGeneratorTests
         var matchId = MatchId.New();
         var resource = ResourceId.New();
         var request = Request(
-            [Match(matchId, home: MatchParticipantRef.UnknownStructural())],
+            [Match(matchId, home: ScheduledParticipantRef.UnknownStructural())],
             [Resource(resource)],
             [matchId]);
 

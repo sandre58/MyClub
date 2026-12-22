@@ -31,7 +31,7 @@ public sealed class AddSlotsPerRoundEntryUniqueMigrationTests : IAsyncLifetime
 
     private const string PerRoundMigration = "20261130181000_SlotsPerRoundEntryUnique";
 
-    private const string CurrentEfModelMigration = "20261222222423_RenameStageAffectationToManualEntries";
+    private const string CurrentEfModelMigration = "20261222231001_RenameStageRegulationPlacementAwardRulesToFinalRankingRules";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
         .Build();

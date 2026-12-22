@@ -82,10 +82,10 @@ public sealed class SwissRoundOneSlotFeedTests
         var (stage, home, away, _, snapshots) = MaterializeOddSwiss();
         stage.Prepare(_clock);
         stage.Start(_clock, snapshots);
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
         proposed["S1"] = EntryId.New();
 
-        var act = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, proposed, []);
+        var act = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(stage, proposed, []);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
         stage.FindSlot("S1")!.EntryId.Should().Be(home);
@@ -165,10 +165,10 @@ public sealed class SwissRoundOneSlotFeedTests
     {
         var (stage, _, _, exempt, snapshots) = MaterializeOddSwiss();
         stage.RecordSwissBye(1, exempt);
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
         proposed["S3"] = EntryId.New();
 
-        var act = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, proposed, snapshots);
+        var act = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(stage, proposed, snapshots);
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.MaterializedOpponentConflict);
     }
@@ -180,10 +180,10 @@ public sealed class SwissRoundOneSlotFeedTests
         stage.RecordSwissBye(1, exempt);
         stage.Prepare(_clock);
         stage.Start(_clock, snapshots);
-        var proposed = MaterializedOpponentCoherence.CopySlotOccupants(stage);
+        var proposed = MaterializedOpponentCoherenceValidator.CopySlotOccupants(stage);
         proposed["S3"] = EntryId.New();
 
-        var act = () => MaterializedOpponentCoherence.EnsureCupPairsCoherent(stage, proposed, snapshots);
+        var act = () => MaterializedOpponentCoherenceValidator.EnsureCupPairsCoherent(stage, proposed, snapshots);
 
         act.Should().Throw<DomainException>()
             .Which.Should().Match<DomainException>(ex =>

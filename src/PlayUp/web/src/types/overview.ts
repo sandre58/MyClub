@@ -62,12 +62,12 @@ export interface OverviewView {
 
 /** Read projection — competition final placements (not Domain). */
 export interface CompetitionOutcome {
-  places: FinalPlacement[];
+  places: FinalRanking[];
   /** Host UX: Winner = hero; Podium = Top-3 presentation staging. */
   presentation: 'Winner' | 'Podium';
 }
 
-export interface FinalPlacement {
+export interface FinalRanking {
   rank: number;
   entryId: string;
   displayName: string;

@@ -306,7 +306,7 @@ public sealed class MatchLifecycleTests
 
         // Assert
         match.Status.Should().Be(MatchStatus.Scheduled);
-        match.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<MatchResumed>();
+        match.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<MatchPostponementLifted>();
     }
 
     [Fact]

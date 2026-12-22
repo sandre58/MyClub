@@ -224,7 +224,7 @@
     "ExtraTimePolicyInvalid": "The extra-time rule is invalid.",
     "MatchDurationInvalid": "The match duration settings are invalid.",
     "PenaltyShootoutPolicyInvalid": "The penalty shootout rule is invalid.",
-    "PlacementAwardRulesInvalid": "The placement award rules are invalid.",
+    "FinalRankingRulesInvalid": "The placement award rules are invalid.",
     "ProgressionRulesInvalid": "The progression rules are invalid.",
     "ProgressionSameStageDestination": "Progression cannot target the same phase.",
     "ProgressionThirdPlaceExitForbidden": "Progression cannot leave from the third-place confrontation.",
@@ -336,7 +336,7 @@
     "NotReady": "The stage is not ready.",
     "PenaltyInvalid": "The standings penalty is invalid.",
     "PenaltyNotFound": "Standings penalty not found.",
-    "PlacementAwardApplyFixtureMismatch": "The placement award does not match this confrontation.",
+    "FinalRankingApplyFixtureMismatch": "The placement award does not match this confrontation.",
     "PlacesPerGroupNotApplicable": "Places per group do not apply to this phase type.",
     "ProgressionApplyFixtureMismatch": "The progression path does not match this confrontation.",
     "RoundNotFound": "Round not found.",
@@ -371,7 +371,7 @@
     "SwissRoundLocked": "The Swiss round cannot be changed in the current stage status."
   },
   "Standing": {
-    "MatchFilterInvalid": "The standings match filter is invalid.",
+    "StandingVenueFilterInvalid": "The standings match filter is invalid.",
     "ParticipantsInvalid": "The standings participant list is invalid.",
     "PenaltyInvalid": "The standings penalty is invalid.",
     "RulesRequired": "Ranking rules are required to compute standings.",

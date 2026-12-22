@@ -33,8 +33,8 @@ public sealed class MatchSchedulingContext
         IReadOnlyList<TimeWindow>? allowedStartWindows = null,
         IReadOnlyList<ResourceId>? allowedResourceIds = null,
         DateTimeOffset? imposedStart = null,
-        MatchParticipantRef? home = null,
-        MatchParticipantRef? away = null)
+        ScheduledParticipantRef? home = null,
+        ScheduledParticipantRef? away = null)
     {
         ArgumentNullException.ThrowIfNull(duration);
 
@@ -51,8 +51,8 @@ public sealed class MatchSchedulingContext
         AllowedStartWindows = allowedStartWindows;
         AllowedResourceIds = allowedResourceIds;
         ImposedStart = imposedStart;
-        Home = home ?? MatchParticipantRef.UnknownStructural();
-        Away = away ?? MatchParticipantRef.UnknownStructural();
+        Home = home ?? ScheduledParticipantRef.UnknownStructural();
+        Away = away ?? ScheduledParticipantRef.UnknownStructural();
     }
 
     /// <summary>
@@ -83,10 +83,10 @@ public sealed class MatchSchedulingContext
     /// <summary>
     /// Gets the home participant reference.
     /// </summary>
-    public MatchParticipantRef Home { get; }
+    public ScheduledParticipantRef Home { get; }
 
     /// <summary>
     /// Gets the away participant reference.
     /// </summary>
-    public MatchParticipantRef Away { get; }
+    public ScheduledParticipantRef Away { get; }
 }

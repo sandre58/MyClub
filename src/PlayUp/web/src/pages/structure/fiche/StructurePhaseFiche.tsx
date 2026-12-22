@@ -52,7 +52,7 @@ import {
   QualificationRulesDialog,
   ProgressionRulesDialog,
 } from '../schematic/StructureGraphDialogs';
-import { StructurePlacementAwardDialog } from '../intents/StructurePlacementAwardDialog';
+import { StructureFinalRankingDialog } from '../intents/StructureFinalRankingDialog';
 import { StructureManualPlacementDialog } from '../draw/StructureManualPlacementDialog';
 import { StructureGroupPlacementDialog } from '../draw/StructureGroupPlacementDialog';
 import {
@@ -793,7 +793,7 @@ export function StructurePhaseFiche({
     createBlockedReason !== 'emptyPool' &&
     createBlockedReason !== 'emptyPoolUpstream';
   const canEditProg = actions.includes('ReplaceProgressionRules');
-  const canEditPlacement = actions.includes('ReplacePlacementAwardRules');
+  const canEditPlacement = actions.includes('ReplaceFinalRankingRules');
   const canEditTie =
     actions.includes('ReplaceDefaultTieFormat') ||
     actions.includes('ReplaceRoundTieFormat');
@@ -867,9 +867,9 @@ export function StructurePhaseFiche({
     showActivateDrawCta ||
     canManualPlace ||
     tracksOperationalPlaces;
-  const placementAwards = stage.placementAwards ?? [];
+  const finalRankings = stage.finalRankings ?? [];
   const hasExits = outboundGroups.length > 0;
-  const hasAttribution = placementAwards.length > 0;
+  const hasAttribution = finalRankings.length > 0;
   /** Inter-Stage only — no Sorties create without a downstream peer. */
   const canAddExit = data.stages.length >= 2;
   const canCreateExit = canAddExit && (canEditQualif || canEditProg);
@@ -923,7 +923,7 @@ export function StructurePhaseFiche({
     sections.includes('confrontation') || confrontationIssues.length > 0;
 
   const showSortiesRail = hasExits || canCreateExit || exitsIssues.length > 0;
-  /** Attribution = KO/Cup only (gated by ReplacePlacementAwardRules), or RESULT diagnostics. */
+  /** Attribution = KO/Cup only (gated by ReplaceFinalRankingRules), or RESULT diagnostics. */
   const showAttributionRail =
     canEditPlacement || attributionOwnedIssues.length > 0;
   const showOutRail = showSortiesRail || showAttributionRail;
@@ -1671,7 +1671,7 @@ export function StructurePhaseFiche({
               attributionEditControl={attributionEditControl}
               attributionBanners={railIssueBanner(attributionBanners)}
               hasAttribution={hasAttribution}
-              placementAwards={placementAwards}
+              finalRankings={finalRankings}
             />
 
             <StructurePhaseRegulationStrip
@@ -1734,7 +1734,7 @@ export function StructurePhaseFiche({
                   : null
               }
             />
-            <StructurePlacementAwardDialog
+            <StructureFinalRankingDialog
               data={data}
               stage={stage}
               open={edit === 'placement'}

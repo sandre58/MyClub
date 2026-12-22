@@ -230,9 +230,9 @@ public sealed record StructureReadinessDto(
 /// <param name="HasTieExtraTime">Extra-time rule on the effective TieFormat (confrontation).</param>
 /// <param name="HasTiePenaltyShootout">Penalty-shootout rule on the effective TieFormat.</param>
 /// <param name="RankingCriteria">Stage StandingRules ranking criteria when HasStandingRules.</param>
-/// <param name="HasPlacementAwardRules">PlacementAwardRules present.</param>
-/// <param name="PlacementAwardCount">Placement award path count.</param>
-/// <param name="PlacementAwards">Placement paths (rank + outcome), ordered by rank.</param>
+/// <param name="HasFinalRankingRules">FinalRankingRules present.</param>
+/// <param name="FinalRankingCount">Placement award path count.</param>
+/// <param name="FinalRankings">Placement paths (rank + outcome), ordered by rank.</param>
 /// <param name="FormatKind">Inferred structure format for this stage.</param>
 /// <param name="SwissRoundCount">Planned Swiss rounds when FormatKind is Swiss.</param>
 /// <param name="ForfeitWinnerGoals">Administrative forfeit goals for the winning side.</param>
@@ -351,9 +351,9 @@ public sealed record StructureStageHubSummaryDto(
     bool HasTieExtraTime = false,
     bool HasTiePenaltyShootout = false,
     IReadOnlyList<RankingCriterion>? RankingCriteria = null,
-    bool HasPlacementAwardRules = false,
-    int PlacementAwardCount = 0,
-    IReadOnlyList<StructurePlacementAwardDto>? PlacementAwards = null,
+    bool HasFinalRankingRules = false,
+    int FinalRankingCount = 0,
+    IReadOnlyList<StructureFinalRankingDto>? FinalRankings = null,
     StructureFormatKind? FormatKind = null,
     int? SwissRoundCount = null,
     int? ForfeitWinnerGoals = null,
@@ -718,7 +718,7 @@ public sealed record StructureStageDefaultsBindingDto(
 /// <param name="SourceLabel">Human display label (includes PairKey).</param>
 /// <param name="BoundFixtureId">Optional execution fixture when the PairKey is materialized (read overlay only).</param>
 /// <param name="MatchNumberInContainer">Secondary Match #n within round or matchday when known.</param>
-public sealed record StructurePlacementAwardDto(
+public sealed record StructureFinalRankingDto(
     int Rank,
     ProgressionOutcome Outcome,
     string SourcePairKey,

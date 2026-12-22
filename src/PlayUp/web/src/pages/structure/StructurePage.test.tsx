@@ -1854,13 +1854,13 @@ describe('StructurePage Structure hub', () => {
             actions: [
               'RenameStage',
               'ReplaceProgressionRules',
-              'ReplacePlacementAwardRules',
+              'ReplaceFinalRankingRules',
               'RemoveStage',
             ],
             hasProgressionRules: false,
             progressionPathCount: 0,
-            hasPlacementAwardRules: false,
-            placementAwardCount: 0,
+            hasFinalRankingRules: false,
+            finalRankingCount: 0,
           }),
           cupStage({
             stageId: avalStageId,
@@ -1954,7 +1954,7 @@ describe('StructurePage Structure hub', () => {
           cupStage({
             stageId,
             name: 'Finale',
-            actions: ['ReplaceProgressionRules', 'ReplacePlacementAwardRules'],
+            actions: ['ReplaceProgressionRules', 'ReplaceFinalRankingRules'],
             manualEntryPreviewNames: ['Alpha', 'Beta'],
             progressionIntents: [
               {
@@ -1969,7 +1969,7 @@ describe('StructurePage Structure hub', () => {
             ],
             hasProgressionRules: true,
             progressionPathCount: 1,
-            placementAwards: [
+            finalRankings: [
               {
                 rank: 1,
                 outcome: 'Winner',
@@ -1983,8 +1983,8 @@ describe('StructurePage Structure hub', () => {
                 sourceLabel: 'Finale · #1',
               },
             ],
-            hasPlacementAwardRules: true,
-            placementAwardCount: 2,
+            hasFinalRankingRules: true,
+            finalRankingCount: 2,
           }),
           cupStage({
             stageId: avalStageId,

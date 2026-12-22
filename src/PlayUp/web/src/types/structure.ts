@@ -232,10 +232,10 @@ export interface StructureStageHubSummary {
   rankingCriteria?: RankingCriterion[];
   /** Stage StandingRules head-to-head mode when hasStandingRules. */
   headToHeadMode?: HeadToHeadMode | null;
-  hasPlacementAwardRules?: boolean;
-  placementAwardCount?: number;
+  hasFinalRankingRules?: boolean;
+  finalRankingCount?: number;
   /** Placement paths (rank + outcome), ordered by rank. */
-  placementAwards?: StructurePlacementAward[];
+  finalRankings?: StructureFinalRanking[];
   /** Inferred structure format for schematic / badge context. */
   formatKind?: StructureFormatKind | null;
   /** Planned Swiss rounds when formatKind is Swiss. */
@@ -674,9 +674,9 @@ export type ReplaceQualificationRulesRequest =
 export type ReplaceProgressionRulesRequest =
   { intents: StructureProgressionIntent[] } | { clear: true };
 
-/** PUT /stages/{id}/placement-award-rules — non-empty paths, or an explicit clear. */
-export type ReplacePlacementAwardRulesRequest =
-  { paths: StructurePlacementAward[] } | { clear: true };
+/** PUT /stages/{id}/final-ranking-rules — non-empty paths, or an explicit clear. */
+export type ReplaceStageFinalRankingRulesRequest =
+  { paths: StructureFinalRanking[] } | { clear: true };
 
 /** PUT /stages/{id}/match-rules */
 export interface ReplaceStageMatchRulesRequest {
@@ -900,7 +900,7 @@ export interface StructureStageDefaultsBinding {
   rankingCriteria: StructureHeritablePartBinding | null;
 }
 
-export interface StructurePlacementAward {
+export interface StructureFinalRanking {
   rank: number;
   outcome: ProgressionOutcome;
   /** Structural source key (Cup = BracketPair.PairKey). */
