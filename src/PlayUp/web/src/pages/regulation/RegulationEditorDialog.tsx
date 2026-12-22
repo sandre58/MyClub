@@ -647,9 +647,11 @@ export function RegulationEditorDialog({
                 <Field
                   label={t('headToHeadMode.heading')}
                   message={
-                    headToHeadEnabled
-                      ? t('headToHeadMode.hint')
-                      : t('headToHeadMode.disabledHint')
+                    !headToHeadEnabled
+                      ? t('headToHeadMode.disabledHint')
+                      : headToHeadMode === 'Recursive'
+                        ? t('headToHeadMode.hint')
+                        : t('headToHeadMode.singlePassHint')
                   }
                   messageTone="hint"
                 >

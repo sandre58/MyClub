@@ -849,9 +849,11 @@ export function StandingRulesDialog({
               <Field
                 label={tReg('headToHeadMode.heading')}
                 message={
-                  headToHeadEnabled
-                    ? tReg('headToHeadMode.hint')
-                    : tReg('headToHeadMode.disabledHint')
+                  !headToHeadEnabled
+                    ? tReg('headToHeadMode.disabledHint')
+                    : headToHeadMode === 'Recursive'
+                      ? tReg('headToHeadMode.hint')
+                      : tReg('headToHeadMode.singlePassHint')
                 }
                 messageTone="hint"
               >
