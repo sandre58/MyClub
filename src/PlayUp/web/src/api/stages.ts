@@ -117,12 +117,14 @@ export function replaceStageDrawRules(
   return sendNoContent('PUT', `/stages/${stageId}/draw-rules`, request);
 }
 
-/** PUT /stages/{id}/affectation → 204 — replace Affectation authoring set */
-export function replaceStageAffectationAuthoring(
+/** PUT /stages/{id}/manual-entries → 204 — replace manual entries set */
+export function replaceStageManualEntries(
   stageId: string,
   entryIds: string[],
 ): Promise<void> {
-  return sendNoContent('PUT', `/stages/${stageId}/affectation`, { entryIds });
+  return sendNoContent('PUT', `/stages/${stageId}/manual-entries`, {
+    entryIds,
+  });
 }
 
 /** PUT /stages/{id}/slots/{slotKey}/assignment → 204 — manual Cup placement */

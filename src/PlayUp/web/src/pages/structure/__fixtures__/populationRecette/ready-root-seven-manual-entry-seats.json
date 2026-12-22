@@ -1,7 +1,7 @@
 {
   "stageId": "01a15833-75ea-7473-a6f2-53b15c874558",
   "stageStatus": "Ready",
-  "affectationEntryCount": 7,
+  "manualEntryCount": 7,
   "compositionEntryCount": 7,
   "compositionCapacity": 8,
   "compositionIneligibleCount": 0,

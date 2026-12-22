@@ -55,7 +55,7 @@ public sealed class DrawInputsFactoryTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var fixedGroup = stage.Groups[0];
         stage.AssignEntryToGroup(fixedGroup.Id, ids[0]);
@@ -89,7 +89,7 @@ public sealed class DrawInputsFactoryTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var fixedGroup = stage.Groups[0];
         stage.AssignEntryToGroup(fixedGroup.Id, ids[0]);
@@ -112,7 +112,7 @@ public sealed class DrawInputsFactoryTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Groups(2, 2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random, potRules: new PotRules(2)), _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.WriteGroupResolutionProvenance(
             stage.Groups[0].Id,
@@ -132,10 +132,10 @@ public sealed class DrawInputsFactoryTests
         var a = AddEntry.Execute(competition, "A", _clock).Id;
         var b = AddEntry.Execute(competition, "B", _clock).Id;
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([a, b], _clock);
+        stage.ReplaceManualEntries([a, b], _clock);
 
         var slotKey = stage.Slots[0].SlotKey;
-        stage.ApplyResolvedEntry(slotKey, a, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(slotKey, a, _clock, ResolutionProvenance.Unverified());
 
         var inputs = DrawInputsFactory.CreateDefault(stage, DrawResolutionKind.Slot);
 

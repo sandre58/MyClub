@@ -57,7 +57,7 @@ public sealed class DrawReleaseLastAuthorTests
         stage.AddSlot("S2");
         var e1 = EntryId.New();
         var e2 = EntryId.New();
-        stage.ReplaceAffectationAuthoring([e1, e2], _clock);
+        stage.ReplaceManualEntries([e1, e2], _clock);
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d1.Id, _clock);
@@ -84,7 +84,7 @@ public sealed class DrawReleaseLastAuthorTests
         var e1 = EntryId.New();
         var e2 = EntryId.New();
         var e3 = EntryId.New();
-        stage.ReplaceAffectationAuthoring([e1, e2, e3], _clock);
+        stage.ReplaceManualEntries([e1, e2, e3], _clock);
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d1.Id, _clock);
@@ -93,7 +93,7 @@ public sealed class DrawReleaseLastAuthorTests
 
         var d2 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e3, "S2")]);
         stage.PublishDraw(d2.Id, _clock);
-        stage.ApplyResolvedEntry("S2", e3, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", e3, _clock, ResolutionProvenance.Unverified());
 
         Evaluate(stage, d1).Release.ReleasableCount.Should().Be(0);
         stage.FindSlot("S1")!.EntryId.Should().Be(e1);
@@ -110,7 +110,7 @@ public sealed class DrawReleaseLastAuthorTests
         var e1 = EntryId.New();
         var e2 = EntryId.New();
         var other = EntryId.New();
-        stage.ReplaceAffectationAuthoring([e1, e2, other], _clock);
+        stage.ReplaceManualEntries([e1, e2, other], _clock);
 
         var d1 = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(d1.Id, DrawInputs.ForGroup([e1]));
@@ -155,7 +155,7 @@ public sealed class DrawReleaseLastAuthorTests
         stage.AddSlot("S2");
         var kept = EntryId.New();
         var released = EntryId.New();
-        stage.ReplaceAffectationAuthoring([kept, released], _clock);
+        stage.ReplaceManualEntries([kept, released], _clock);
         var draw = ResolveSlotDraw(
             stage,
             [new SlotDrawPlacement(kept, "S1"), new SlotDrawPlacement(released, "S2")]);
@@ -212,7 +212,7 @@ public sealed class DrawReleaseLastAuthorTests
                           ?? [EntryId.New(), EntryId.New(), EntryId.New()];
             if (sameAs is null)
             {
-                stage.ReplaceAffectationAuthoring(entries, _clock);
+                stage.ReplaceManualEntries(entries, _clock);
             }
 
             var placements = new[]
@@ -246,7 +246,7 @@ public sealed class DrawReleaseLastAuthorTests
             e3 = prior[2].EntryId;
         }
 
-        stage.ReplaceAffectationAuthoring([entry, e2, e3], _clock);
+        stage.ReplaceManualEntries([entry, e2, e3], _clock);
 
         var drawG = stage.CreateDraw(DrawResolutionKind.Group, _clock);
         stage.ConfigureDrawInputs(drawG.Id, DrawInputs.ForGroup([entry, e2, e3]));

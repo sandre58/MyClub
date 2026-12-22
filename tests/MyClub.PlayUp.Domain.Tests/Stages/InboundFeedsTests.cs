@@ -25,7 +25,7 @@ public sealed class InboundFeedsTests
         var other = CreateCup();
         other.AddSlot("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
 
         var act = () => stage.AssignEntryToSlot("S1", entry, CompetitionStructureFixture.For(other, [other]), _clock);
 
@@ -55,7 +55,7 @@ public sealed class InboundFeedsTests
     {
         var destination = swiss ? CreateSwiss() : CreateCupWithSlots();
         var entry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([entry], _clock);
+        destination.ReplaceManualEntries([entry], _clock);
         var source = FeedByQualification(destination, "S1");
 
         var act = () => destination.AssignEntryToSlot(
@@ -76,7 +76,7 @@ public sealed class InboundFeedsTests
     {
         var destination = swiss ? CreateSwiss() : CreateCupWithSlots();
         var entry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([entry], _clock);
+        destination.ReplaceManualEntries([entry], _clock);
         var source = FeedByQualification(destination, "S1");
         CompleteRunningSource(source, [destination, source]);
 
@@ -97,7 +97,7 @@ public sealed class InboundFeedsTests
     {
         var destination = swiss ? CreateSwiss() : CreateCupWithSlots();
         var entry = EntryId.New();
-        destination.ReplaceAffectationAuthoring([entry], _clock);
+        destination.ReplaceManualEntries([entry], _clock);
         var source = FeedByProgression(destination, "S1");
         CompleteRunningSource(source, [destination, source]);
 
@@ -203,7 +203,7 @@ public sealed class InboundFeedsTests
         {
             var entryA = EntryId.New();
             var entryB = EntryId.New();
-            source.ReplaceAffectationAuthoring([entryA, entryB], _clock);
+            source.ReplaceManualEntries([entryA, entryB], _clock);
             var feeds = CompetitionStructureFixture.For(source, competitionStages);
             source.AssignEntryToSlot("A", entryA, feeds, _clock);
             source.AssignEntryToSlot("B", entryB, feeds, _clock);

@@ -214,7 +214,7 @@ public static class CascadeReplace
             throw Fail("The resolution occupant was not found.", ApplicationErrorCodes.CascadeReplaceOccupantNotFound);
         }
 
-        if (selected.Kind == ResolutionProvenanceKind.Directe)
+        if (selected.Kind == ResolutionProvenanceKind.Direct)
         {
             throw Fail(
                 "A direct assignment is never replaced.",

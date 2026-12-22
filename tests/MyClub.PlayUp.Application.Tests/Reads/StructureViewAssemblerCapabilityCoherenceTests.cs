@@ -44,7 +44,7 @@ public sealed class StructureViewAssemblerCapabilityCoherenceTests
             .Should().Be(caps.CanEditStructure && constructing);
         actions.Contains(StructureViewAssembler.ActionReplaceMatchRules)
             .Should().Be(caps.CanEditStructure && constructing);
-        actions.Contains(StructureViewAssembler.ActionReplaceAffectationAuthoring)
+        actions.Contains(StructureViewAssembler.ActionReplaceManualEntries)
             .Should().Be(caps.CanEditOperationalAuthoring);
         actions.Contains(StructureViewAssembler.ActionRenameStage)
             .Should().Be(caps.CanRenameDisplayName);

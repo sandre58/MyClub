@@ -134,7 +134,7 @@ public sealed class CupUniformReadLot4Tests
     public void Overview_placeable_wire_matches_schematic_on_multi_round_tree()
     {
         var (competition, stage) = CreateMultiTreeCup(8);
-        stage.ApplyResolvedEntry("T2-S1", competition.Entries[0].Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("T2-S1", competition.Entries[0].Id, _clock, ResolutionProvenance.Unverified());
 
         var schematic = StageSchematicAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage], new Dictionary<StageId, StageStandingPenalties>());
         var overview = StageOverviewAssembler.Assemble(stage, stage.DrawsOf(), competition, [stage]);
@@ -465,7 +465,7 @@ public sealed class CupUniformReadLot4Tests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         var hub = StructureViewAssembler.Assemble(situation.Competition, [stage], new[] { stage }.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>()).Stages.Single();
@@ -481,8 +481,8 @@ public sealed class CupUniformReadLot4Tests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -609,10 +609,10 @@ public sealed class CupUniformReadLot4Tests
     private void SeedEntrySlots(Competition competition, Stage stage, int count)
     {
         var entries = competition.Entries.Take(count).Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < count; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
     }
 
@@ -641,7 +641,7 @@ public sealed class CupUniformReadLot4Tests
     {
         foreach (var slot in stage.Slots.OrderBy(slot => slot.SlotKey, StringComparer.Ordinal))
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
         }
     }
 

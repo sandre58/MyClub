@@ -50,7 +50,7 @@ public static class ResolutionReleaseRules
 {
     /// <summary>
     /// Returns the application error code of the first refusal, or null when the place can be released.
-    /// A direct assignment is stored as provenance <see cref="ResolutionProvenanceKind.Directe"/>,
+    /// A direct assignment is stored as provenance <see cref="ResolutionProvenanceKind.Direct"/>,
     /// so that case reports <see cref="ApplicationErrorCodes.ResolutionReleaseDirectAssignment"/>.
     /// </summary>
     /// <param name="stage">Phase that stores the occupant.</param>
@@ -70,7 +70,7 @@ public static class ResolutionReleaseRules
         if (subject.Kind is not (
             ResolutionProvenanceKind.Qualification or ResolutionProvenanceKind.Progression))
         {
-            return subject.Kind == ResolutionProvenanceKind.Directe || HoldsDirectAssignment(stage, subject)
+            return subject.Kind == ResolutionProvenanceKind.Direct || HoldsDirectAssignment(stage, subject)
                 ? ApplicationErrorCodes.ResolutionReleaseDirectAssignment
                 : ApplicationErrorCodes.ResolutionReleaseNotReleasable;
         }

@@ -269,10 +269,10 @@ public sealed record StructureReadinessDto(
 /// </param>
 /// <param name="CompositionPreviewNames">Display names for runtime composition (Draw / Live).</param>
 /// <param name="CompositionIneligibleCount">Runtime composition entries that are no longer Active (row chrome only).</param>
-/// <param name="AffectationEntryCount">Affectation authoring set size (Population tile).</param>
-/// <param name="AffectationEntryIds">Affectation authoring entry identities.</param>
-/// <param name="AffectationPreviewNames">Display names for Affectation authoring.</param>
-/// <param name="AffectationIneligibleCount">Affectation authoring entries that are no longer Active.</param>
+/// <param name="ManualEntryCount">Manual entries set size (Population tile).</param>
+/// <param name="ManualEntryIds">Manual entry identities.</param>
+/// <param name="ManualEntryPreviewNames">Display names for manual entries.</param>
+/// <param name="ManualEntryIneligibleCount">Manual entries that are no longer Active.</param>
 /// <param name="IsRootComposition">True when the phase has no inbound Qualif/Prog feeds.</param>
 /// <param name="GroupCapacities">Per-group declared capacities in group order. Null when the stage has no groups.</param>
 /// <param name="DefaultTieFormat">Stage regulation TieFormat (AddRound copy source); null when unset.</param>
@@ -376,10 +376,10 @@ public sealed record StructureStageHubSummaryDto(
     int? CompositionCapacity = null,
     IReadOnlyList<string>? CompositionPreviewNames = null,
     int CompositionIneligibleCount = 0,
-    int AffectationEntryCount = 0,
-    IReadOnlyList<Guid>? AffectationEntryIds = null,
-    IReadOnlyList<string>? AffectationPreviewNames = null,
-    int AffectationIneligibleCount = 0,
+    int ManualEntryCount = 0,
+    IReadOnlyList<Guid>? ManualEntryIds = null,
+    IReadOnlyList<string>? ManualEntryPreviewNames = null,
+    int ManualEntryIneligibleCount = 0,
     bool IsRootComposition = true,
     IReadOnlyList<int>? GroupCapacities = null,
     StructureTieFormatSummaryDto? DefaultTieFormat = null,

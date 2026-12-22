@@ -102,7 +102,7 @@ internal static class RedoAlignedRelease
         var kind = stage.FindSlot(slotKey.Value)?.ResolutionProvenanceKind;
         return kind is ResolutionProvenanceKind.Qualification
             or ResolutionProvenanceKind.Progression
-            or ResolutionProvenanceKind.Directe;
+            or ResolutionProvenanceKind.Direct;
     }
 
     private static bool GroupProvenanceBlocksRelease(Stage stage, GroupId groupId, EntryId entryId) =>
@@ -111,5 +111,5 @@ internal static class RedoAlignedRelease
             && row.EntryId.Equals(entryId)
             && row.Provenance.Kind is ResolutionProvenanceKind.Qualification
                 or ResolutionProvenanceKind.Progression
-                or ResolutionProvenanceKind.Directe);
+                or ResolutionProvenanceKind.Direct);
 }

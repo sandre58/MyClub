@@ -126,7 +126,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
     {
         var (stage, draw, protectedSlot, _) = SeedCupWithAppliedSlotDraw();
         var otherPlacement = draw.Resolution.SlotResults.First(r => r.SlotKey != protectedSlot);
-        stage.ApplyResolvedEntry(otherPlacement.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(otherPlacement.SlotKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
         DrawAppliedState.IsApplied(draw, stage).Should().BeFalse();
 
         var act = () => ClearSlotAssignment.Execute(
@@ -171,7 +171,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var entryA = competition.AddEntry(TeamId.New(), "Team A", _clock);
         var entryB = competition.AddEntry(TeamId.New(), "Team B", _clock);
         var entryC = competition.AddEntry(TeamId.New(), "Team C", _clock);
-        ReplaceStageAffectationAuthoring.Execute(
+        ReplaceStageManualEntries.Execute(
             stage,
             stage.DrawsOf(),
             competition,
@@ -181,8 +181,8 @@ public sealed class CupSlotPlacementGOps3B1Tests
 
         stage.SeedEntryRoundBracketPairs();
         var round = stage.AddRound("Tour", _clock);
-        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entryA.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entryB.Id, _clock, ResolutionProvenance.Unverified());
         var fixture = stage.AddFixture(round.Id, _clock, "S1", "S2", "P1");
         var match = Match.Create(competition.Id, stage.Id, entryA.Id, entryB.Id, _clock);
         stage.AttachMatch(fixture.Id, match.Id, 1, _clock);
@@ -206,7 +206,7 @@ public sealed class CupSlotPlacementGOps3B1Tests
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
         var entryIds = competition.Entries.Select(e => e.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entryIds, _clock);
+        stage.ReplaceManualEntries(entryIds, _clock);
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);

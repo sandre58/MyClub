@@ -59,7 +59,7 @@ public sealed class ManualGroupSeatProjectionTests
         AddEntry.Execute(rosterCompetition, "B", _clock);
         var roster = ConfigureStructure.Execute(rosterCompetition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty)
             .Stage;
-        roster.ReplaceAffectationAuthoring(
+        roster.ReplaceManualEntries(
             [.. rosterCompetition.Entries.Select(entry => entry.Id)],
             _clock);
         var rosterSchematic = StageSchematicAssembler.Assemble(roster, roster.DrawsOf(), rosterCompetition, [roster], new Dictionary<StageId, StageStandingPenalties>());
@@ -230,7 +230,7 @@ public sealed class ManualGroupSeatProjectionTests
             [],
             TestStageDraws.Empty).Stage;
         stage.SetPlacesPerGroup(5);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         foreach (var id in ids)
         {
             stage.AssignEntryToGroup(stage.Groups[0].Id, id);
@@ -278,7 +278,7 @@ public sealed class ManualGroupSeatProjectionTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([.. ids.Take(3)], _clock);
+        stage.ReplaceManualEntries([.. ids.Take(3)], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[1]);
         stage.AssignEntryToGroup(stage.Groups[0].Id, ids[2]);
@@ -405,7 +405,7 @@ public sealed class ManualGroupSeatProjectionTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         return (competition, stage, ids[0]);
     }
 
@@ -415,7 +415,7 @@ public sealed class ManualGroupSeatProjectionTests
         var entryId = AddEntry.Execute(competition, "Manual", _clock).Id;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
-        destination.ReplaceAffectationAuthoring([entryId], _clock);
+        destination.ReplaceManualEntries([entryId], _clock);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -452,7 +452,7 @@ public sealed class ManualGroupSeatProjectionTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(
             stage,

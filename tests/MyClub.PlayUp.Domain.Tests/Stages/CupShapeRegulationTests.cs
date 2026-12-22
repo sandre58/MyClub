@@ -45,7 +45,7 @@ public sealed class CupShapeRegulationTests
         CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         foreach (var slot in stage.Slots)
         {
-            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(slot.SlotKey, EntryId.New(), _clock, ResolutionProvenance.Unverified());
         }
 
         var round = stage.Rounds.Single(round => round.CupTreeRoundNumber == 1);
@@ -168,7 +168,7 @@ public sealed class CupShapeRegulationTests
         var stage = Stage.Create(CompetitionId.New(), new StageName("Cup"), SampleRegulations.Standard(), _clock);
         CompetitionStructureFixture.MaterializeCupTree(stage, CupShape.Create(4, 2, false), _clock, [stage]);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
 
         var act = () => stage.AssignEntryToSlot("T2-S1", entry, CompetitionStructureFixture.For(stage, [stage]), _clock);
 

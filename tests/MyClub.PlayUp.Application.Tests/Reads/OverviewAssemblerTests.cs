@@ -511,7 +511,7 @@ public sealed class OverviewAssemblerTests
             DrawResolution.ResolvedSlots([new SlotDrawPlacement(home.Id, "SF1-A")]),
             _clock);
         stage.PublishDraw(draw.Id, _clock);
-        stage.ApplyResolvedEntry("SF1-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("SF1-A", home.Id, _clock, ResolutionProvenance.Unverified());
 
         DrawAppliedState.IsApplied(stage.Draws.Single(), stage).Should().BeTrue();
 
@@ -560,7 +560,7 @@ public sealed class OverviewAssemblerTests
     public void Assemble_progression_conflict_is_blocking_and_actionable()
     {
         var ctx = CreateFinishedKnockoutWithProgression();
-        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        ctx.Downstream.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
 
         var view = OverviewAssembler.Assemble(
             ctx.Competition,
@@ -938,8 +938,8 @@ public sealed class OverviewAssemblerTests
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
-        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
         competition.AddStage(sf.Id, _clock);
 
         var view = OverviewAssembler.Assemble(
@@ -981,10 +981,10 @@ public sealed class OverviewAssemblerTests
         AddEntry.Execute(competition, "D", _clock);
         var (stage, _, _) = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty);
         var entries = competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < entries.Length; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
@@ -1064,10 +1064,10 @@ public sealed class OverviewAssemblerTests
             entries.Add(competition.AddEntry(TeamId.New(), $"Team {i + 1}", _clock).Id);
         }
 
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < entryCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
@@ -1113,8 +1113,8 @@ public sealed class OverviewAssemblerTests
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
-        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
         sf.Prepare(_clock);
         var sfMaterialized = MaterializeCupFromOccupiedSlots.Execute(
             competition,
@@ -1154,8 +1154,8 @@ public sealed class OverviewAssemblerTests
         sf.AddSlot("SF1-A");
         sf.AddSlot("SF1-B");
         sf.SeedEntryRoundBracketPairs();
-        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        sf.ApplyResolvedEntry("SF1-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        sf.ApplyResolvedEntry("SF1-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
 
         var view = OverviewAssembler.Assemble(
             competition,
@@ -1508,8 +1508,8 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        stage.ApplyResolvedEntry("F-A", alpha.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("F-B", bravo.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-A", alpha.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("F-B", bravo.Id, _clock, ResolutionProvenance.Unverified());
 
         var match = Match.Create(competition.Id, stage.Id, alpha.Id, bravo.Id, _clock);
         match.Start(_clock);
@@ -1568,10 +1568,10 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        stage.ApplyResolvedEntry("F-A", a.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("F-B", b.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("B-A", c.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("B-B", d.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-A", a.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("F-B", b.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("B-A", c.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("B-B", d.Id, _clock, ResolutionProvenance.Unverified());
 
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
@@ -1631,10 +1631,10 @@ public sealed class OverviewAssemblerTests
         competition.Prepare(_clock);
         competition.Start(_clock);
 
-        stage.ApplyResolvedEntry("F-A", a.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("F-B", b.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("B-A", c.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("B-B", d.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-A", a.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("F-B", b.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("B-A", c.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("B-B", d.Id, _clock, ResolutionProvenance.Unverified());
 
         var finalMatch = Match.Create(competition.Id, stage.Id, a.Id, b.Id, _clock);
         finalMatch.Start(_clock);
@@ -2273,7 +2273,7 @@ public sealed class OverviewAssemblerTests
             _clock);
 
         // Five teams in the pool; only four are assigned to groups (capacity 2×2) — one stays unplaced.
-        stage.ReplaceAffectationAuthoring([e1.Id, e2.Id, e3.Id, e4.Id, e5.Id], _clock);
+        stage.ReplaceManualEntries([e1.Id, e2.Id, e3.Id, e4.Id, e5.Id], _clock);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e1.Id);
         stage.AssignEntryToGroup(stage.Groups[0].Id, e2.Id);
         stage.AssignEntryToGroup(stage.Groups[1].Id, e3.Id);
@@ -2453,8 +2453,8 @@ public sealed class OverviewAssemblerTests
         competition.AddStage(downstream.Id, _clock);
 
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        stage.ApplyResolvedEntry("KO-A", home.Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("KO-B", away.Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("KO-A", home.Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("KO-B", away.Id, _clock, ResolutionProvenance.Unverified());
         var match = Match.Create(competition.Id, stage.Id, home.Id, away.Id, _clock);
         match.Start(_clock);
         match.Finish(new MatchResult(ResultType.Played, new Score(2, 1)), _clock);

@@ -394,10 +394,10 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
 
         var competition = situation.Competition;
         var entries = competition.Entries.Take(24).ToArray();
-        cup.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], _clock);
+        cup.ReplaceManualEntries([.. entries.Select(entry => entry.Id)], _clock);
         for (var i = 0; i < 24; i++)
         {
-            cup.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, _clock, ResolutionProvenance.NonVerifiee());
+            cup.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, _clock, ResolutionProvenance.Unverified());
         }
 
         var competitionStages = new List<Stage> { cup, peer };
@@ -508,10 +508,10 @@ public sealed class CupTreeLot3CascadeHostEndpointTests(HostPostgresFixture fixt
         var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var entries = competition.Entries.Take(slotCount).ToArray();
-        stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
+        stage.ReplaceManualEntries([.. entries.Select(entry => entry.Id)], clock);
         for (var i = 0; i < slotCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i].Id, clock, ResolutionProvenance.Unverified());
         }
 
         await unitOfWork.SaveChangesAsync();

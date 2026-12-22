@@ -14,7 +14,7 @@ export function structureDiagnosticContextFromStage(
     stageStatus: stage.status,
     isEntryBaselineStage: isEntryBaselineStage(data, stage.stageId),
     hasInboundQualProgFeed: stageHasInboundQualProgFeed(data, stage.stageId),
-    affectationEntryCount: stage.affectationEntryCount ?? 0,
+    manualEntryCount: stage.manualEntryCount ?? 0,
     compositionEntryCount: stage.compositionEntryCount,
     compositionCapacity: stage.compositionCapacity,
   };

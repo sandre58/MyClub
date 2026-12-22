@@ -86,8 +86,8 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         var entries = Enumerable.Range(0, 2)
             .Select(index => AddEntry.Execute(competition, $"T{index}", _clock).Id)
             .ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
         var pair = stage.BracketPairs[0];
         var fixture = stage.AddFixture(stage.Rounds[0].Id, _clock, pair.SlotAKey, pair.SlotBKey, pair.PairKey);
         var match = Match.Create(competition.Id, stage.Id, entries[0], entries[1], _clock);
@@ -179,7 +179,7 @@ public sealed class CupCanonicalEntryRoundStartGateEditScopeTests
         destination.AddFixture(destinationRound.Id, _clock, "SF1-A", "SF1-B", "P1");
         var first = EntryId.New();
         var second = EntryId.New();
-        destination.ReplaceAffectationAuthoring([first, second], _clock);
+        destination.ReplaceManualEntries([first, second], _clock);
         destination.AssignEntryToSlot("SF1-A", first, CompetitionInboundFeeds.For(destination, [destination]), _clock);
         if (bothSlotsFilled)
         {

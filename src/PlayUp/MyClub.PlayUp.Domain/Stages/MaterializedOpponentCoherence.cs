@@ -99,10 +99,10 @@ public static class MaterializedOpponentCoherence
             }
         }
 
-        EnsureSwissExemptCoherent(stage, current, slotOccupantsAfter);
+        EnsureSwissByeCoherent(stage, current, slotOccupantsAfter);
     }
 
-    private static void EnsureSwissExemptCoherent(
+    private static void EnsureSwissByeCoherent(
         Stage stage,
         Dictionary<string, EntryId?> current,
         IReadOnlyDictionary<string, EntryId?> slotOccupantsAfter)
@@ -127,13 +127,13 @@ public static class MaterializedOpponentCoherence
 
         throw Materialized(
             stage,
-            $"Swiss exempt case '{orphan}' is materialized; its occupant cannot change while round 1 exists.");
+            $"Swiss bye slot '{orphan}' is materialized; its occupant cannot change while round 1 exists.");
     }
 
     private static DomainException Materialized(Stage stage, string message) =>
         stage is { IsSwiss: true, Status: StageStatus.Running or StageStatus.Suspended }
             ? new DomainException(
-                "Upstream correction is impossible: round 1 has been played (correction impossible : tour 1 joué).",
+                "Upstream correction is impossible: round 1 has been played.",
                 StageErrorCodes.SwissRoundOnePlayed)
             : Conflict(message);
 

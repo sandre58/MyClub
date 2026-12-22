@@ -31,11 +31,11 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
         var entries = Enumerable.Range(0, 4)
             .Select(_ => competition.AddEntry(TeamId.New(), "T", _clock).Id)
             .ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries(entries, _clock);
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
 
-        var act = () => stage.ApplyResolvedEntry("S2", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        var act = () => stage.ApplyResolvedEntry("S2", entries[0], _clock, ResolutionProvenance.Unverified());
 
         act.Should().Throw<DomainException>()
             .Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
@@ -47,10 +47,10 @@ public sealed class ApplyResolvedEntryCupTreeUniquenessTests
         var competition = CreateCompetition.Execute("Mono", _clock);
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(4), _clock, [], TestStageDraws.Empty).Stage;
         var entry = competition.AddEntry(TeamId.New(), "A", _clock).Id;
-        stage.ReplaceAffectationAuthoring([entry], _clock);
-        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ReplaceManualEntries([entry], _clock);
+        stage.ApplyResolvedEntry("S1", entry, _clock, ResolutionProvenance.Unverified());
 
-        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock, ResolutionProvenance.NonVerifiee());
+        var act = () => stage.ApplyResolvedEntry("S2", entry, _clock, ResolutionProvenance.Unverified());
 
         act.Should().Throw<DomainException>().Which.Code.Should().Be(StageErrorCodes.DuplicateEntry);
         stage.FindSlot("S1")!.EntryId.Should().Be(entry);

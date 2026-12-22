@@ -584,7 +584,7 @@ internal static class StageEndpoints
             });
 
         app.MapPut(
-            "/stages/{stageId:guid}/affectation",
+            "/stages/{stageId:guid}/manual-entries",
             async (
                 Guid stageId,
                 EntryIdsRequest request,
@@ -596,7 +596,7 @@ internal static class StageEndpoints
                     .Select(id => new EntryId(id))
                     .ToArray();
                 await executor
-                    .ReplaceStageAffectationAuthoringAsync(new StageId(stageId), entryIds, cancellationToken)
+                    .ReplaceStageManualEntriesAsync(new StageId(stageId), entryIds, cancellationToken)
                     .ConfigureAwait(false);
                 return Results.NoContent();
             });

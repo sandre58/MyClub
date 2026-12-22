@@ -1493,7 +1493,7 @@ public sealed class CompetitionSeed
 
     /// <summary>
     /// Fills every empty first-round place of the current knockout stage by hand, with the active entries
-    /// not already on one of its places, in registration order (<c>ReplaceStageAffectationAuthoring</c>,
+    /// not already on one of its places, in registration order (<c>ReplaceStageManualEntries</c>,
     /// then <c>AssignEntryToSlot</c>).
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -1512,7 +1512,7 @@ public sealed class CompetitionSeed
             .Take(empty.Length)
         ];
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageAffectationAuthoringAsync(stage.Id, entries, cancellationToken)
+        await _useCases.ReplaceStageManualEntriesAsync(stage.Id, entries, cancellationToken)
             .ConfigureAwait(false);
         for (var index = 0; index < entries.Length; index++)
         {
@@ -1722,7 +1722,7 @@ public sealed class CompetitionSeed
     {
         var entryIds = (await ActiveEntryIdsAsync(cancellationToken).ConfigureAwait(false))[registrations];
         Tick(TimeSpan.FromMinutes(5));
-        await _useCases.ReplaceStageAffectationAuthoringAsync(RequireStage(), entryIds, cancellationToken)
+        await _useCases.ReplaceStageManualEntriesAsync(RequireStage(), entryIds, cancellationToken)
             .ConfigureAwait(false);
         return entryIds;
     }

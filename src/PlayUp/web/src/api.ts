@@ -51,7 +51,7 @@ export {
   replaceStageStandingRules,
   bindStageRegulation,
   replaceStageDrawRules,
-  replaceStageAffectationAuthoring,
+  replaceStageManualEntries,
   assignEntryToSlot,
   clearSlotAssignment,
   assignEntryToGroup,

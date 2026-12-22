@@ -366,7 +366,7 @@ public sealed class StageSlotsTests
     {
         var existing = stage.CompositionEntries.Select(e => e.EntryId).ToList();
         existing.Add(entryId);
-        stage.ReplaceAffectationAuthoring(existing, _clock);
+        stage.ReplaceManualEntries(existing, _clock);
         return entryId;
     }
 

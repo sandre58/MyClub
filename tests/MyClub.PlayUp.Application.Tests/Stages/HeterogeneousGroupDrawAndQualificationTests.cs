@@ -224,7 +224,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups([4, 4, 3]), _clock);
-        destination.ReplaceAffectationAuthoring(ids, _clock);
+        destination.ReplaceManualEntries(ids, _clock);
         ReplaceStageDrawRules.Execute(
             destination,
             destination.DrawsOf(),
@@ -490,7 +490,7 @@ public sealed class HeterogeneousGroupDrawAndQualificationTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         ReplaceStageDrawRules.Execute(
             stage,
             stage.DrawsOf(),

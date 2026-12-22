@@ -30,8 +30,8 @@ public sealed class DematerializeCupTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -96,8 +96,8 @@ public sealed class DematerializeCupTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -139,8 +139,8 @@ public sealed class DematerializeCupTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -178,8 +178,8 @@ public sealed class DematerializeCupTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         var materialized = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,

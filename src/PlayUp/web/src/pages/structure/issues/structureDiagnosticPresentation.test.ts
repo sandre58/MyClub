@@ -37,7 +37,7 @@ function stage(
     formatKind: 'Groups',
     groupCapacities: [4, 4, 4, 4],
     compositionCapacity: 8,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     ...partial,
   };
 }

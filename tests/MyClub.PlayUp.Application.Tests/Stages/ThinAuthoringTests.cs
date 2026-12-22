@@ -221,8 +221,8 @@ public sealed class ThinAuthoringTests
         AddStageSlot.Execute(stage, competition, "F-B");
         stage.ReplaceBracketPairs([new BracketPair("P1", "F-A", "F-B")]);
         var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "P1");
-        stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-A", EntryId.New(), _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("F-B", EntryId.New(), _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         stage.Start(_clock, []);
 

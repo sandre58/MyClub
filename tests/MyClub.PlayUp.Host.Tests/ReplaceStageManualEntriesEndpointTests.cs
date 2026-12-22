@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------
-// <copyright file="ReplaceStageAffectationAuthoringEndpointTests.cs" company="Stéphane ANDRE">
+// <copyright file="ReplaceStageManualEntriesEndpointTests.cs" company="Stéphane ANDRE">
 // Copyright (c) Stéphane ANDRE. All rights reserved.
 // </copyright>
 // -----------------------------------------------------------------------
@@ -23,7 +23,7 @@ namespace MyClub.PlayUp.Host.Tests;
 
 [Collection("host-postgres")]
 [Trait("Category", "Integration")]
-public sealed class ReplaceStageAffectationAuthoringEndpointTests(HostPostgresFixture fixture)
+public sealed class ReplaceStageManualEntriesEndpointTests(HostPostgresFixture fixture)
 {
     private readonly FakeClock _clock = new(new DateTimeOffset(2026, 10, 15, 16, 0, 0, TimeSpan.Zero));
 
@@ -50,7 +50,7 @@ public sealed class ReplaceStageAffectationAuthoringEndpointTests(HostPostgresFi
     }
 
     private static Uri AffectationUri(StageId stageId) =>
-        new($"/stages/{stageId.Value}/affectation", UriKind.Relative);
+        new($"/stages/{stageId.Value}/manual-entries", UriKind.Relative);
 
     private static string? GetCode(ProblemDetails problem) =>
         !problem.Extensions.TryGetValue("code", out var raw) || raw is null
@@ -83,7 +83,7 @@ public sealed class ReplaceStageAffectationAuthoringEndpointTests(HostPostgresFi
             competition,
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
 
         var draw = CreateDraw.Execute(stage, draws, DrawResolutionKind.Group, _clock, [stage]);
         ConfigureDrawInputs.Execute(

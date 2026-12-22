@@ -87,7 +87,7 @@ public sealed class WithdrawEntryTests
             _clock,
             [],
             TestStageDraws.Empty).Stage;
-        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.ReplaceManualEntries([home.Id, away.Id], _clock);
         stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);

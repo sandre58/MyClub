@@ -60,7 +60,7 @@ public sealed class StructureMaterializeAssemblerTests
         competition.AddStage(champ.Id, _clock);
         var e1 = competition.AddEntry(TeamId.New(), "E1", _clock).Id;
         var e2 = competition.AddEntry(TeamId.New(), "E2", _clock).Id;
-        champ.ReplaceAffectationAuthoring([e1, e2], _clock);
+        champ.ReplaceManualEntries([e1, e2], _clock);
 
         ReplaceStageQualificationRules.Execute(
             source,
@@ -232,8 +232,8 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
         situation.PreparePrimaryStage();
         MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -248,7 +248,7 @@ public sealed class StructureMaterializeAssemblerTests
         var hub = view.Stages[0];
 
         hub.Actions.Should().Contain(StructureViewAssembler.ActionAssignEntryToSlot);
-        hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceAffectationAuthoring);
+        hub.Actions.Should().Contain(StructureViewAssembler.ActionReplaceManualEntries);
     }
 
     [Fact]
@@ -259,8 +259,8 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
@@ -288,7 +288,7 @@ public sealed class StructureMaterializeAssemblerTests
         destination.ReplaceBracketPairs([new BracketPair("P1", "SF1-A", "SF1-B")]);
         destination.AddFixture(destinationRound.Id, _clock, "SF1-A", "SF1-B", "P1");
         var direct = EntryId.New();
-        destination.ReplaceAffectationAuthoring([direct], _clock);
+        destination.ReplaceManualEntries([direct], _clock);
         destination.AssignEntryToSlot("SF1-A", direct, CompetitionInboundFeeds.For(destination, [destination]), _clock);
         CompetitionInboundFeeds.ReplaceProgressionRules(
             source,
@@ -327,8 +327,8 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
@@ -384,8 +384,8 @@ public sealed class StructureMaterializeAssemblerTests
             .WithStructure(StructureIntent.Cup(2));
         var stage = situation.RequirePrimaryStage();
         var entries = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
         stage.Prepare(_clock);
         var result = MaterializeCupFromOccupiedSlots.Execute(
             situation.Competition,
@@ -428,10 +428,10 @@ public sealed class StructureMaterializeAssemblerTests
             entries.Add(competition.AddEntry(TeamId.New(), $"Team {i + 1}", _clock).Id);
         }
 
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         for (var i = 0; i < entryCount; i++)
         {
-            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry($"S{i + 1}", entries[i], _clock, ResolutionProvenance.Unverified());
         }
 
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
@@ -579,16 +579,16 @@ public sealed class StructureMaterializeAssemblerTests
         competition.AddStage(destination.Id, _clock);
 
         var fixtureP1 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        source.ApplyResolvedEntry("KO-A", menton.Id, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("KO-B", fillerA.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("KO-A", menton.Id, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("KO-B", fillerA.Id, _clock, ResolutionProvenance.Unverified());
         var matchP1 = Match.Create(competition.Id, source.Id, menton.Id, fillerA.Id, _clock);
         matchP1.Start(_clock);
         matchP1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         source.AttachMatch(fixtureP1.Id, matchP1.Id, 1, _clock);
 
         var fixtureP2 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-C", "KO-D", "P2");
-        source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("KO-D", fillerB.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("KO-D", fillerB.Id, _clock, ResolutionProvenance.Unverified());
         var matchP2 = Match.Create(competition.Id, source.Id, hyeres.Id, fillerB.Id, _clock);
         matchP2.Start(_clock);
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -667,16 +667,16 @@ public sealed class StructureMaterializeAssemblerTests
         competition.AddStage(destination.Id, _clock);
 
         var fixtureP1 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-A", "KO-B", "P1");
-        source.ApplyResolvedEntry("KO-A", menton.Id, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("KO-B", fillerA.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("KO-A", menton.Id, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("KO-B", fillerA.Id, _clock, ResolutionProvenance.Unverified());
         var matchP1 = Match.Create(competition.Id, source.Id, menton.Id, fillerA.Id, _clock);
         matchP1.Start(_clock);
         matchP1.Finish(new MatchResult(ResultType.Played, new Score(2, 0)), _clock);
         source.AttachMatch(fixtureP1.Id, matchP1.Id, 1, _clock);
 
         var fixtureP2 = source.AddFixture(source.Rounds[0].Id, _clock, "KO-C", "KO-D", "P2");
-        source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock, ResolutionProvenance.NonVerifiee());
-        source.ApplyResolvedEntry("KO-D", fillerB.Id, _clock, ResolutionProvenance.NonVerifiee());
+        source.ApplyResolvedEntry("KO-C", hyeres.Id, _clock, ResolutionProvenance.Unverified());
+        source.ApplyResolvedEntry("KO-D", fillerB.Id, _clock, ResolutionProvenance.Unverified());
         var matchP2 = Match.Create(competition.Id, source.Id, hyeres.Id, fillerB.Id, _clock);
         matchP2.Start(_clock);
         matchP2.Finish(new MatchResult(ResultType.Played, new Score(1, 0)), _clock);
@@ -698,10 +698,10 @@ public sealed class StructureMaterializeAssemblerTests
             _clock,
             [source, destination]);
         destination.Prepare(_clock);
-        destination.ApplyResolvedEntry("S1", hyeres.Id, _clock, ResolutionProvenance.NonVerifiee());
-        destination.ApplyResolvedEntry("S2", menton.Id, _clock, ResolutionProvenance.NonVerifiee());
-        destination.AddResolvedPopulationEntry(hyeres.Id, _clock, ResolutionProvenance.NonVerifiee());
-        destination.AddResolvedPopulationEntry(menton.Id, _clock, ResolutionProvenance.NonVerifiee());
+        destination.ApplyResolvedEntry("S1", hyeres.Id, _clock, ResolutionProvenance.Unverified());
+        destination.ApplyResolvedEntry("S2", menton.Id, _clock, ResolutionProvenance.Unverified());
+        destination.AddResolvedPopulationEntry(hyeres.Id, _clock, ResolutionProvenance.Unverified());
+        destination.AddResolvedPopulationEntry(menton.Id, _clock, ResolutionProvenance.Unverified());
 
         var summaries = new Dictionary<StageId, IReadOnlyList<MatchSummaryRow>>
         {

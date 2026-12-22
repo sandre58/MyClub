@@ -12,7 +12,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { replaceStageAffectationAuthoring } from '../../../api';
+import { replaceStageManualEntries } from '../../../api';
 import { clearToasts, getToastsSnapshot } from '@myclub/design-system';
 import type {
   EntryStatus,
@@ -25,7 +25,7 @@ vi.mock('../../../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../api')>();
   return {
     ...actual,
-    replaceStageAffectationAuthoring: vi.fn(),
+    replaceStageManualEntries: vi.fn(),
   };
 });
 
@@ -59,7 +59,7 @@ function stage(
     hasTieFormat: false,
     formatKind: 'Championship',
     compositionCapacity: 8,
-    affectationEntryIds: [],
+    manualEntryIds: [],
     isRootComposition: false,
     ...partial,
   };
@@ -80,20 +80,20 @@ function entries(): StructureEntry[] {
 function renderDialog({
   onClose = vi.fn(),
   entryList = entries(),
-  affectationEntryIds = [] as string[],
+  manualEntryIds = [] as string[],
   reservedFromFeeds = 0,
   compositionCapacity = 8,
 }: {
   onClose?: () => void;
   entryList?: StructureEntry[];
-  affectationEntryIds?: string[];
+  manualEntryIds?: string[];
   reservedFromFeeds?: number;
   compositionCapacity?: number;
 } = {}) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
-  const current = stage({ compositionCapacity, affectationEntryIds });
+  const current = stage({ compositionCapacity, manualEntryIds });
   render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -150,7 +150,7 @@ describe('StructureCompositionDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearToasts();
-    vi.mocked(replaceStageAffectationAuthoring).mockResolvedValue(undefined);
+    vi.mocked(replaceStageManualEntries).mockResolvedValue(undefined);
   });
 
   it('keeps the Équipes title and lede at size lg for a non-root phase', () => {
@@ -188,7 +188,7 @@ describe('StructureCompositionDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
     await waitFor(() => {
-      expect(replaceStageAffectationAuthoring).toHaveBeenCalledWith(stageId, [
+      expect(replaceStageManualEntries).toHaveBeenCalledWith(stageId, [
         entryId,
       ]);
     });
@@ -209,7 +209,7 @@ describe('StructureCompositionDialog', () => {
     renderDialog({
       compositionCapacity: 8,
       reservedFromFeeds: 3,
-      affectationEntryIds: [amiens],
+      manualEntryIds: [amiens],
       entryList: [entry(amiens, 'Amiens'), entry(bordeaux, 'Bordeaux')],
     });
 
@@ -286,7 +286,7 @@ describe('StructureCompositionDialog', () => {
 
     renderDialog({
       compositionCapacity: 4,
-      affectationEntryIds: [amiens, bordeaux, caen],
+      manualEntryIds: [amiens, bordeaux, caen],
       entryList: [
         entry(amiens, 'Amiens'),
         entry(bordeaux, 'Bordeaux'),
@@ -307,7 +307,7 @@ describe('StructureCompositionDialog', () => {
   it('tones a full affectation secondary and an over-cap set attention, never Complet or green', () => {
     renderDialog({
       compositionCapacity: 2,
-      affectationEntryIds: [amiens, bordeaux],
+      manualEntryIds: [amiens, bordeaux],
       entryList: [entry(amiens, 'Amiens'), entry(bordeaux, 'Bordeaux')],
     });
     expect(
@@ -327,7 +327,7 @@ describe('StructureCompositionDialog', () => {
 
     renderDialog({
       compositionCapacity: 2,
-      affectationEntryIds: [amiens, bordeaux, caen],
+      manualEntryIds: [amiens, bordeaux, caen],
       entryList: [
         entry(amiens, 'Amiens'),
         entry(bordeaux, 'Bordeaux'),
@@ -411,7 +411,7 @@ describe('StructureCompositionDialog', () => {
   it('uses ChoiceTiles with the check glyph, locks with a description, and chips withdrawn teams', () => {
     renderDialog({
       compositionCapacity: 1,
-      affectationEntryIds: [withdrawnId],
+      manualEntryIds: [withdrawnId],
       entryList: [
         entry(amiens, 'Amiens'),
         entry(withdrawnId, 'Ancien', 'Withdrawn'),
@@ -461,7 +461,7 @@ describe('StructureCompositionDialog', () => {
   it('scrolls only the team list and fills columns from 12rem', () => {
     renderDialog({
       entryList: [entry(amiens, 'Amiens'), entry(bordeaux, 'Bordeaux')],
-      affectationEntryIds: [amiens],
+      manualEntryIds: [amiens],
     });
 
     const list = screen.getByRole('list', { name: 'Équipes' });

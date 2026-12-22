@@ -105,7 +105,7 @@ public sealed class PartialSlotDrawTests
         var manualKey = stage.Slots[0].SlotKey;
         var previousKey = stage.Slots[1].SlotKey;
         stage.AssignEntryToSlot(manualKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
-        stage.ApplyResolvedEntry(previousKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(previousKey, entries[1], _clock, ResolutionProvenance.Unverified());
 
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         var inputs = DrawInputsFactory.CreatePartial(stage, stage.DrawsOf(), [stage], DrawResolutionKind.Slot);
@@ -178,8 +178,8 @@ public sealed class PartialSlotDrawTests
     public void Partial_refuses_no_free_slot_not_enough_teams_and_too_many_teams()
     {
         var full = Cup(2);
-        full.Stage.ApplyResolvedEntry(full.Stage.Slots[0].SlotKey, full.Entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        full.Stage.ApplyResolvedEntry(full.Stage.Slots[1].SlotKey, full.Entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        full.Stage.ApplyResolvedEntry(full.Stage.Slots[0].SlotKey, full.Entries[0], _clock, ResolutionProvenance.Unverified());
+        full.Stage.ApplyResolvedEntry(full.Stage.Slots[1].SlotKey, full.Entries[1], _clock, ResolutionProvenance.Unverified());
         ActPartial(full.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawNoFreeSlot);
         full.Stage.Slots.Should().OnlyContain(slot => slot.EntryId != null);
@@ -189,12 +189,12 @@ public sealed class PartialSlotDrawTests
             shortPool.Stage.Slots[0].SlotKey,
             shortPool.Entries[0],
             _clock,
-            ResolutionProvenance.NonVerifiee());
+            ResolutionProvenance.Unverified());
         ActPartial(shortPool.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawNotEnoughTeams);
 
         var extra = Cup(2, 3);
-        extra.Stage.ApplyResolvedEntry(extra.Stage.Slots[0].SlotKey, extra.Entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        extra.Stage.ApplyResolvedEntry(extra.Stage.Slots[0].SlotKey, extra.Entries[0], _clock, ResolutionProvenance.Unverified());
         ActPartial(extra.Stage).Should().Throw<ApplicationFailureException>()
             .Which.Code.Should().Be(ApplicationErrorCodes.DrawTooManyTeams);
         extra.Stage.FindSlot(extra.Stage.Slots[1].SlotKey)!.EntryId.Should().BeNull();
@@ -206,7 +206,7 @@ public sealed class PartialSlotDrawTests
         var (stage, entries) = Cup(2);
         var occupiedKey = stage.Slots[0].SlotKey;
         var freeKey = stage.Slots[1].SlotKey;
-        stage.ApplyResolvedEntry(occupiedKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(occupiedKey, entries[0], _clock, ResolutionProvenance.Unverified());
         var draw = CreateDraw.Execute(stage, stage.DrawsOf(), DrawResolutionKind.Slot, _clock, [stage]);
         stage.ConfigureDrawInputs(draw.Id, DrawInputs.ForSlot([entries[0]]));
         stage.RecordDrawResolution(
@@ -231,7 +231,7 @@ public sealed class PartialSlotDrawTests
         var away = AddEntry.Execute(competition, "B", _clock).Id;
         var cup = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(2), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(cup, cup.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        cup.ReplaceAffectationAuthoring([home, away], _clock);
+        cup.ReplaceManualEntries([home, away], _clock);
         var league = Stage.Create(competition.Id, new StageName("League"), SampleRegulations.Standard(), _clock);
         league.ReplaceQualificationRules(
             new QualificationRules(
@@ -265,9 +265,9 @@ public sealed class PartialSlotDrawTests
     public void Partial_redo_perimeter_after_releasing_both_slots_detects_too_many_unplaced_teams()
     {
         var (stage, entries) = Cup(2);
-        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.NonVerifiee());
-        stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry(stage.Slots[0].SlotKey, entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry(stage.Slots[1].SlotKey, entries[1], _clock, ResolutionProvenance.Unverified());
+        stage.AddResolvedPopulationEntry(EntryId.New(), _clock, ResolutionProvenance.Unverified());
 
         var aligned = new HashSet<string>(
             [stage.Slots[0].SlotKey, stage.Slots[1].SlotKey],
@@ -298,7 +298,7 @@ public sealed class PartialSlotDrawTests
         }
 
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         return stage;
     }
 
@@ -316,7 +316,7 @@ public sealed class PartialSlotDrawTests
 
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(slots), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         return (stage, entries);
     }
 }

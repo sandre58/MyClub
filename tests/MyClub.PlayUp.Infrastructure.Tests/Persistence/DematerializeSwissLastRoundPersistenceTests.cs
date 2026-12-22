@@ -53,7 +53,7 @@ public sealed class DematerializeSwissLastRoundPersistenceTests
             competition.AddStage(stage.Id, _clock);
             foreach (var entry in competition.Entries.Where(entry => entry.Status == EntryStatus.Active))
             {
-                stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+                stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
             }
 
             stage.Prepare(_clock);

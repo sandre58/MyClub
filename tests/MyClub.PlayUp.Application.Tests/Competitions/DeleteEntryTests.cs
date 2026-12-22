@@ -101,7 +101,7 @@ public sealed class DeleteEntryTests
         stage.AddSlot("S1");
         stage.AddSlot("S2");
         stage.SeedEntryRoundBracketPairs();
-        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.ReplaceManualEntries([home.Id, away.Id], _clock);
         stage.AssignEntryToSlot("S1", home.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot("S2", away.Id, CompetitionInboundFeeds.For(stage, [stage]), _clock);
         PrepareStage.Execute(stage, new[] { stage }.DrawsByStage(), [stage], _clock);
@@ -209,7 +209,7 @@ public sealed class DeleteEntryTests
         var away = AddEntry.Execute(competition, "Beta", _clock);
         var configured = ConfigureStructure.Execute(competition, null, StructureIntent.Championship(), _clock, [], TestStageDraws.Empty);
         var stage = configured.Stage;
-        stage.ReplaceAffectationAuthoring([home.Id, away.Id], _clock);
+        stage.ReplaceManualEntries([home.Id, away.Id], _clock);
         stage.Prepare(_clock);
         var matchday = stage.Matchdays[0];
         var fixture = stage.AddFixture(matchday.Id, _clock);

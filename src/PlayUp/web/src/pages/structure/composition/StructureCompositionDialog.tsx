@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useOpenEdge, useSyncWhen } from '@myclub/design-system';
 import { useTranslation } from 'react-i18next';
-import { replaceStageAffectationAuthoring } from '../../../api';
+import { replaceStageManualEntries } from '../../../api';
 import { Chip } from '@myclub/design-system';
 import { ConfirmDialog } from '@myclub/design-system';
 import { ChoiceTile } from '@myclub/design-system';
@@ -168,9 +168,9 @@ export function StructureCompositionDialog({
   useOpenEdge(open, { onClose: () => setSearch('') });
   useSyncWhen(
     open,
-    `${stage.stageId}:${(stage.affectationEntryIds ?? []).join(',')}`,
+    `${stage.stageId}:${(stage.manualEntryIds ?? []).join(',')}`,
     () => {
-      const initial = new Set(stage.affectationEntryIds ?? []);
+      const initial = new Set(stage.manualEntryIds ?? []);
       setSelected(initial);
       setBaseline(new Set(initial));
       resetDiscard();
@@ -276,8 +276,7 @@ export function StructureCompositionDialog({
   const withdrawnTip = t('composition.withdrawnFromCompetitionTip');
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      replaceStageAffectationAuthoring(stage.stageId, [...selected]),
+    mutationFn: () => replaceStageManualEntries(stage.stageId, [...selected]),
     onSuccess: () => {
       notify.success(t('composition.toastUpdated'));
       onClose();

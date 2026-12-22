@@ -20,7 +20,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
     private static readonly IReadOnlyDictionary<RoundId, TieFormat?> EmptyRoundTieEdits =
         new Dictionary<RoundId, TieFormat?>();
 
-    private readonly List<CompositionEntry> _affectationAuthoring = [];
+    private readonly List<CompositionEntry> _manualEntries = [];
     private readonly List<BracketPair> _bracketPairs = [];
     private readonly List<CompositionEntry> _compositionEntries = [];
     private readonly List<DirectAssignment> _directAssignments = [];
@@ -165,12 +165,12 @@ public sealed partial class Stage : AggregateRoot<StageId>
     public IReadOnlyList<DirectAssignment> DirectAssignments => _directAssignments.AsReadOnly();
 
     /// <summary>
-    /// Gets the Affectation authoring set (manual population producers). Not runtime membership.
+    /// Gets the manual entries set (manual population producers). Not runtime membership.
     /// </summary>
-    public IReadOnlyList<CompositionEntry> AffectationAuthoring => _affectationAuthoring.AsReadOnly();
+    public IReadOnlyList<CompositionEntry> ManualEntries => _manualEntries.AsReadOnly();
 
     /// <summary>
-    /// Gets the runtime population membership (Draw / Live pool). Union of Affectation authoring and Apply resolutions.
+    /// Gets the runtime population membership (draw / live pool). Union of manual entries and Apply resolutions.
     /// </summary>
     public IReadOnlyList<CompositionEntry> CompositionEntries => _compositionEntries.AsReadOnly();
 
@@ -759,7 +759,7 @@ public sealed partial class Stage : AggregateRoot<StageId>
             if (_matchdays.Count == 0)
             {
                 throw new DomainException(
-                    "Poule stage requires at least one matchday before Prepare.",
+                    "Group stage requires at least one matchday before Prepare.",
                     StageErrorCodes.MatchdayRequired);
             }
         }

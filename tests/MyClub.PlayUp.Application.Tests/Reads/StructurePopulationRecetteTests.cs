@@ -74,7 +74,7 @@ public sealed class StructurePopulationRecetteTests
         var hub = view.Stages.Single();
 
         hub.Status.Should().Be(StageStatus.Ready);
-        hub.AffectationEntryCount.Should().Be(7);
+        hub.ManualEntryCount.Should().Be(7);
         hub.CompositionEntryCount.Should().Be(7);
         hub.CompositionCapacity.Should().Be(8);
         hub.CompositionIneligibleCount.Should().Be(0);
@@ -107,7 +107,7 @@ public sealed class StructurePopulationRecetteTests
         AssertPresentationParity(view, hub);
 
         AssertCommittedFixture(
-            "ready-root-seven-affectation-seats.json",
+            "ready-root-seven-manual-entry-seats.json",
             Observe(
                 view,
                 hub,
@@ -123,7 +123,7 @@ public sealed class StructurePopulationRecetteTests
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
         var hub = view.Stages.Single();
 
-        hub.AffectationEntryCount.Should().Be(7);
+        hub.ManualEntryCount.Should().Be(7);
         hub.CompositionEntryCount.Should().Be(8);
         hub.CompositionCapacity.Should().Be(8);
 
@@ -215,7 +215,7 @@ public sealed class StructurePopulationRecetteTests
         return new PopulationRecetteObservationDto(
             hub.StageId,
             hub.Status.ToString(),
-            hub.AffectationEntryCount,
+            hub.ManualEntryCount,
             hub.CompositionEntryCount,
             hub.CompositionCapacity,
             hub.CompositionIneligibleCount,
@@ -281,7 +281,7 @@ public sealed class StructurePopulationRecetteTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         var ids = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         situation.PreparePrimaryStage();
         situation.PrepareCompetition();
         situation.StartCompetition();
@@ -299,7 +299,7 @@ public sealed class StructurePopulationRecetteTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         var ids = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring([.. ids.Take(7)], _clock);
+        stage.ReplaceManualEntries([.. ids.Take(7)], _clock);
         PrepareStage.Execute(stage, situation.Stages.DrawsByStage(), situation.Stages, _clock);
         return situation;
     }
@@ -311,7 +311,7 @@ public sealed class StructurePopulationRecetteTests
             .WithStructure(StructureIntent.Championship());
         var stage = situation.RequirePrimaryStage();
         var ids = situation.Competition.Entries.Select(entry => entry.Id).ToArray();
-        stage.ReplaceAffectationAuthoring([.. ids.Take(7)], _clock);
+        stage.ReplaceManualEntries([.. ids.Take(7)], _clock);
         ChampionshipSwissPhasePlaces.FillCompositionToPlacesCapacity(
             situation.Competition,
             stage,
@@ -327,7 +327,7 @@ public sealed class StructurePopulationRecetteTests
     private sealed record PopulationRecetteObservationDto(
         Guid StageId,
         string StageStatus,
-        int AffectationEntryCount,
+        int ManualEntryCount,
         int CompositionEntryCount,
         int? CompositionCapacity,
         int CompositionIneligibleCount,

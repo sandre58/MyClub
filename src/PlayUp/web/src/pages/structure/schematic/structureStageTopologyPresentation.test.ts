@@ -45,7 +45,7 @@ function stage(
     hasProgressionRules: false,
     progressionPathCount: 0,
     hasTieFormat: false,
-    affectationEntryCount: 0,
+    manualEntryCount: 0,
     compositionCapacity: 8,
     structureIssues: [],
     ...partial,
@@ -77,7 +77,7 @@ describe('stageWorstPresentedDiagnosticTone', () => {
   it('returns attention for Draft population shortfall', () => {
     const s = stage({
       stageId: 'a',
-      affectationEntryCount: 0,
+      manualEntryCount: 0,
       compositionCapacity: 8,
     });
     const data = view([s]);

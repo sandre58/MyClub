@@ -73,8 +73,8 @@ public sealed class ResolutionFreshnessScenarioTests(DevelopmentPostgresFixture 
         occupants.Where(occupant => occupant.ProvenanceKind is
                 ResolutionProvenanceKind.Qualification
                 or ResolutionProvenanceKind.Progression
-                or ResolutionProvenanceKind.Tirage
-                or ResolutionProvenanceKind.Directe)
+                or ResolutionProvenanceKind.Draw
+                or ResolutionProvenanceKind.Direct)
             .Should().OnlyContain(occupant => occupant.State == StructureResolutionFreshness.AJour);
     }
 }

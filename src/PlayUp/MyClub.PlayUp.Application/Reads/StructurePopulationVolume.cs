@@ -70,7 +70,7 @@ public static class StructurePopulationVolume
     /// <param name="stages">Competition stages.</param>
     /// <returns>Expected occupancy.</returns>
     public static int ExpectedOccupancy(Stage destination, IReadOnlyList<Stage> stages) =>
-        destination.AffectationAuthoring.Count + InboundConfiguredVolume(stages, destination.Id);
+        destination.ManualEntries.Count + InboundConfiguredVolume(stages, destination.Id);
 
     /// <summary>
     /// Structural places capacity of a stage when known; otherwise <see langword="null" />.
@@ -160,7 +160,7 @@ public static class StructurePopulationVolume
         ArgumentNullException.ThrowIfNull(view);
         ArgumentNullException.ThrowIfNull(destination);
 
-        return destination.AffectationEntryCount
+        return destination.ManualEntryCount
                + InboundConfiguredVolume(view, destination.StageId);
     }
 

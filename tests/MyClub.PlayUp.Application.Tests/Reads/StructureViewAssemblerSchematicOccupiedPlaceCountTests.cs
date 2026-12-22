@@ -38,7 +38,7 @@ public sealed class StructureViewAssemblerSchematicOccupiedPlaceCountTests
         groups.AddGroup("B", _clock);
         groups.SetPlacesPerGroup(4);
         groups.AddMatchday(1, _clock);
-        groups.ReplaceAffectationAuthoring(
+        groups.ReplaceManualEntries(
             [.. competition.Entries.Select(entry => entry.Id)],
             _clock);
 

@@ -342,7 +342,7 @@ public sealed class TestCompetition
 
         if (pool.Count > 0)
         {
-            stage.ReplaceAffectationAuthoring([.. pool], Clock);
+            stage.ReplaceManualEntries([.. pool], Clock);
         }
 
         if (!_draws.TryGetValue(stage.Id, out var draws))

@@ -39,7 +39,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var stage = CreateSlotStage("S1", "S2");
         var e1 = EntryId.New();
         var e2 = EntryId.New();
-        stage.ReplaceAffectationAuthoring([e1, e2], _clock);
+        stage.ReplaceManualEntries([e1, e2], _clock);
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d1.Id, _clock);
@@ -65,7 +65,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var e1 = EntryId.New();
         var e2 = EntryId.New();
         var e3 = EntryId.New();
-        stage.ReplaceAffectationAuthoring([e1, e2, e3], _clock);
+        stage.ReplaceManualEntries([e1, e2, e3], _clock);
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e2, "S2")]);
         stage.PublishDraw(d1.Id, _clock);
@@ -74,7 +74,7 @@ public sealed class DrawReleaseBriefCompletionTests
 
         var d2 = ResolveSlotDraw(stage, [new SlotDrawPlacement(e1, "S1"), new SlotDrawPlacement(e3, "S2")]);
         stage.PublishDraw(d2.Id, _clock);
-        stage.ApplyResolvedEntry("S2", e3, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", e3, _clock, ResolutionProvenance.Unverified());
 
         var release = Evaluate(stage, d1).Release;
         release.ReleasableCount.Should().Be(0);
@@ -92,7 +92,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var groupB = stage.AddGroup("B", _clock);
         var pinned = EntryId.New();
         var drawn = EntryId.New();
-        stage.ReplaceAffectationAuthoring([pinned, drawn], _clock);
+        stage.ReplaceManualEntries([pinned, drawn], _clock);
         stage.AssignEntryToGroup(groupA.Id, pinned);
 
         var d1 = ResolveGroupDraw(stage, drawn, groupB.Id);
@@ -123,7 +123,7 @@ public sealed class DrawReleaseBriefCompletionTests
     {
         var stage = CreateSlotStage("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -148,7 +148,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var stage = CreateStage();
         var group = stage.AddGroup("A", _clock);
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -176,7 +176,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var other = stage.AddGroup("B", _clock);
         var entry = EntryId.New();
         var replacement = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry, replacement], _clock);
+        stage.ReplaceManualEntries([entry, replacement], _clock);
         var draw = ResolveGroupDraw(stage, entry, group.Id);
         stage.PublishDraw(draw.Id, _clock);
         ApplyDraw.Execute(stage, stage.DrawsOf(), draw.Id, _clock);
@@ -200,7 +200,7 @@ public sealed class DrawReleaseBriefCompletionTests
     {
         var stage = CreateSlotStage("S1");
         var entry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([entry], _clock);
+        stage.ReplaceManualEntries([entry], _clock);
         var draw = ResolveSlotDraw(stage, [new SlotDrawPlacement(entry, "S1")]);
         stage.PublishDraw(draw.Id, _clock);
         stage.CancelDraw(draw.Id, _clock);
@@ -221,7 +221,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var stage = CreateSlotStage("S1");
         var firstEntry = EntryId.New();
         var secondEntry = EntryId.New();
-        stage.ReplaceAffectationAuthoring([firstEntry, secondEntry], _clock);
+        stage.ReplaceManualEntries([firstEntry, secondEntry], _clock);
 
         var d1 = ResolveSlotDraw(stage, [new SlotDrawPlacement(firstEntry, "S1")]);
         stage.PublishDraw(d1.Id, _clock);
@@ -230,7 +230,7 @@ public sealed class DrawReleaseBriefCompletionTests
 
         var d2 = ResolveSlotDraw(stage, [new SlotDrawPlacement(secondEntry, "S1")]);
         stage.PublishDraw(d2.Id, _clock);
-        stage.ApplyResolvedEntry("S1", secondEntry, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", secondEntry, _clock, ResolutionProvenance.Unverified());
         stage.CancelDraw(d2.Id, _clock);
 
         var index = DrawReleaseReleasability.BuildIndex(stage, stage.DrawsOf());
@@ -246,7 +246,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var e1 = EntryId.New();
         var e2 = EntryId.New();
         var e3 = EntryId.New();
-        stage.ReplaceAffectationAuthoring([e1, e2, e3], _clock);
+        stage.ReplaceManualEntries([e1, e2, e3], _clock);
 
         var draw = ResolveSlotDraw(
             stage,
@@ -277,7 +277,7 @@ public sealed class DrawReleaseBriefCompletionTests
         var round = stage.AddRound("Tour", _clock);
         var home = EntryId.New();
         var away = EntryId.New();
-        stage.ReplaceAffectationAuthoring([home, away], _clock);
+        stage.ReplaceManualEntries([home, away], _clock);
 
         var d1 = ResolveSlotDraw(
             stage,
@@ -315,7 +315,7 @@ public sealed class DrawReleaseBriefCompletionTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(16), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
@@ -360,7 +360,7 @@ public sealed class DrawReleaseBriefCompletionTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(16), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         var draw = stage.CreateDraw(DrawResolutionKind.Slot, _clock);
@@ -416,7 +416,7 @@ public sealed class DrawReleaseBriefCompletionTests
             .ToArray();
         var stage = ConfigureStructure.Execute(competition, null, StructureIntent.Cup(16), _clock, [], TestStageDraws.Empty).Stage;
         ReplaceStageDrawRules.Execute(stage, stage.DrawsOf(), new DrawRules(DrawMode.Random), _clock);
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         var slotKeys = stage.Slots.Select(slot => slot.SlotKey).Skip(2).Take(2).ToArray();
         stage.AssignEntryToSlot(stage.Slots[0].SlotKey, entries[0], CompetitionInboundFeeds.For(stage, [stage]), _clock);
         stage.AssignEntryToSlot(stage.Slots[1].SlotKey, entries[1], CompetitionInboundFeeds.For(stage, [stage]), _clock);

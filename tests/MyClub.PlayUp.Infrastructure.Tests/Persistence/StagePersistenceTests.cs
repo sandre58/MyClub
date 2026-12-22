@@ -271,7 +271,7 @@ public sealed class StagePersistenceTests
             stage.AttachMatch(fixture.Id, matchId, legIndex: 1, _clock);
 
             stage.AddSlot("W1");
-            stage.ReplaceAffectationAuthoring([entryA], _clock);
+            stage.ReplaceManualEntries([entryA], _clock);
             stage.AssignEntryToSlot("W1", entryA, CompetitionStructureFixture.For(stage, [stage]), _clock);
 
             stageId = stage.Id;
@@ -296,7 +296,7 @@ public sealed class StagePersistenceTests
             loaded.Slots[0].EntryId.Should().Be(entryA);
             loaded.DirectAssignments.Should().ContainSingle()
                 .Which.Should().Be(new DirectAssignment("W1", entryA));
-            loaded.AffectationAuthoring.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
+            loaded.ManualEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
             loaded.CompositionEntries.Should().ContainSingle().Which.EntryId.Should().Be(entryA);
             (await new StageRepository(context).FindDrawsForUpdateAsync(loaded.Id)).Should().BeNull();
             var loadedPenalties = await new StageRepository(context).FindStandingPenaltiesForUpdateAsync(loaded.Id);

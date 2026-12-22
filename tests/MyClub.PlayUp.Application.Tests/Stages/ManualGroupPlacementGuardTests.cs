@@ -35,7 +35,7 @@ public sealed class ManualGroupPlacementGuardTests
         var entryId = AddEntry.Execute(competition, "Manual", _clock).Id;
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
-        destination.ReplaceAffectationAuthoring([entryId], _clock);
+        destination.ReplaceManualEntries([entryId], _clock);
         source.ReplaceQualificationRules(
             new QualificationRules(
             [
@@ -72,7 +72,7 @@ public sealed class ManualGroupPlacementGuardTests
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
-        destination.ReplaceAffectationAuthoring([manualId], _clock);
+        destination.ReplaceManualEntries([manualId], _clock);
         source.AssignEntryToGroup(source.Groups[0].Id, sourceIds[0]);
         source.AssignEntryToGroup(source.Groups[0].Id, sourceIds[1]);
         source.AssignEntryToGroup(source.Groups[1].Id, sourceIds[2]);
@@ -213,7 +213,7 @@ public sealed class ManualGroupPlacementGuardTests
         var pinned = stage.Draws.Single(draw => draw.Status == DrawStatus.Published).Inputs!.FixedGroups[0];
         ClearEntryFromGroup.Execute(stage, stage.DrawsOf(), competition, pinned.GroupId, pinned.EntryId);
         var extra = AddEntry.Execute(competition, "Extra", _clock).Id;
-        stage.ReplaceAffectationAuthoring(
+        stage.ReplaceManualEntries(
             [.. stage.CompositionEntries.Select(entry => entry.EntryId), extra],
             _clock);
 
@@ -239,7 +239,7 @@ public sealed class ManualGroupPlacementGuardTests
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
-        destination.ReplaceAffectationAuthoring([manualId], _clock);
+        destination.ReplaceManualEntries([manualId], _clock);
         source.AssignEntryToGroup(source.Groups[0].Id, sourceIds[0]);
         source.AssignEntryToGroup(source.Groups[0].Id, sourceIds[1]);
         source.AssignEntryToGroup(source.Groups[1].Id, sourceIds[2]);
@@ -299,7 +299,7 @@ public sealed class ManualGroupPlacementGuardTests
             .ToArray();
         var source = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 2), _clock);
         var destination = AddCompetitionStage.Execute(competition, StructureIntent.Groups(2, 4), _clock);
-        destination.ReplaceAffectationAuthoring(ids, _clock);
+        destination.ReplaceManualEntries(ids, _clock);
         destination.AssignEntryToGroup(destination.Groups[0].Id, ids[0]);
         destination.AssignEntryToGroup(destination.Groups[0].Id, ids[1]);
         var firstPath = new QualificationPath(
@@ -360,7 +360,7 @@ public sealed class ManualGroupPlacementGuardTests
             .Select(entry => entry.EntryId)
             .Where(id => !id.Equals(pinned))
             .ToArray();
-        stage.ReplaceAffectationAuthoring(remaining, _clock);
+        stage.ReplaceManualEntries(remaining, _clock);
 
         var seat = Project(stage, competition, [stage], stage.Groups[0].Id, 1);
         seat.SeatMode.Should().Be(GroupSeatModes.DrawPending);
@@ -394,7 +394,7 @@ public sealed class ManualGroupPlacementGuardTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(places)),
             _clock);
-        stage.ReplaceAffectationAuthoring(ids, _clock);
+        stage.ReplaceManualEntries(ids, _clock);
         if (pinFirstEntry)
         {
             stage.AssignEntryToGroup(stage.Groups[0].Id, ids[0]);
@@ -452,7 +452,7 @@ public sealed class ManualGroupPlacementGuardTests
             stage.DrawsOf(),
             new DrawRules(DrawMode.Random, potRules: new PotRules(2)),
             _clock);
-        stage.ReplaceAffectationAuthoring([placed, other, rest[0], rest[1]], _clock);
+        stage.ReplaceManualEntries([placed, other, rest[0], rest[1]], _clock);
         return (competition, stage, placed, other);
     }
 

@@ -389,12 +389,12 @@ public sealed class CupTreeLot2HostEndpointTests(HostPostgresFixture fixture)
         var stage = (await stages.GetByIdForUpdateAsync(stageId))!;
         var competition = (await competitions.GetByIdForUpdateAsync(stage.CompetitionId))!;
         var entries = competition.Entries.Take(slotCount).ToArray();
-        stage.ReplaceAffectationAuthoring([.. entries.Select(entry => entry.Id)], clock);
+        stage.ReplaceManualEntries([.. entries.Select(entry => entry.Id)], clock);
         var occupants = new Dictionary<string, EntryId>(slotCount, StringComparer.Ordinal);
         for (var i = 0; i < slotCount; i++)
         {
             var key = $"S{i + 1}";
-            stage.ApplyResolvedEntry(key, entries[i].Id, clock, ResolutionProvenance.NonVerifiee());
+            stage.ApplyResolvedEntry(key, entries[i].Id, clock, ResolutionProvenance.Unverified());
             occupants[key] = entries[i].Id;
         }
 

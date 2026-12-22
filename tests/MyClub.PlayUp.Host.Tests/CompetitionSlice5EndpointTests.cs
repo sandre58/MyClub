@@ -273,7 +273,7 @@ public sealed class CompetitionSlice5EndpointTests(HostPostgresFixture fixture)
             ]),
             _clock,
             [stage, downstream]);
-        downstream.ApplyResolvedEntry("SF1-A", foreign.Id, _clock, ResolutionProvenance.NonVerifiee());
+        downstream.ApplyResolvedEntry("SF1-A", foreign.Id, _clock, ResolutionProvenance.Unverified());
 
         stages.Add(stage);
         stages.Add(downstream);

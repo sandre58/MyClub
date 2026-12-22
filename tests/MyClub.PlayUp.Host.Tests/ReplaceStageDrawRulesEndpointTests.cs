@@ -105,7 +105,7 @@ public sealed class ReplaceStageDrawRulesEndpointTests(HostPostgresFixture fixtu
     private static async Task SeedStageAffectationAsync(HttpClient client, Guid stageId, Guid[] entryIds)
     {
         using var affectation = await client.PutAsJsonAsync(
-            $"/stages/{stageId}/affectation",
+            $"/stages/{stageId}/manual-entries",
             new EntryIdsRequest(entryIds));
         affectation.EnsureSuccessStatusCode();
     }

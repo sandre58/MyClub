@@ -242,7 +242,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .ThenInclude(round => round.Fixtures)
                 .Include(candidate => candidate.Matchdays)
                 .ThenInclude(matchday => matchday.Fixtures)
-                .Include(candidate => candidate.AffectationAuthoring)
+                .Include(candidate => candidate.ManualEntries)
                 .Include(candidate => candidate.CompositionEntries)
                 .Include(candidate => candidate.FormPathResolutions)
                 .Include(candidate => candidate.GroupResolutionProvenances),
@@ -254,7 +254,7 @@ internal sealed class StageRepository(PlayUpDbContext context) : IStageRepositor
                 .ThenInclude(matchday => matchday.Fixtures)
                 .Include(candidate => candidate.Slots.OrderBy(slot => slot.SlotKey))
                 .Include(candidate => candidate.DirectAssignments)
-                .Include(candidate => candidate.AffectationAuthoring)
+                .Include(candidate => candidate.ManualEntries)
                 .Include(candidate => candidate.CompositionEntries)
                 .Include(candidate => candidate.FormPathResolutions)
                 .Include(candidate => candidate.SwissByeHistory),

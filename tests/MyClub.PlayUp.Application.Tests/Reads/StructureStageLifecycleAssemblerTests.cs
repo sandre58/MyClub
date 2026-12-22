@@ -64,7 +64,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         stage.ClearCompositionEntries(_clock);
         foreach (var entry in situation.Competition.Entries.Take(2))
         {
-            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         var view = StructureViewAssembler.Assemble(situation.Competition, situation.Stages, situation.Stages.DrawsByStage(), new Dictionary<StageId, StageStandingPenalties>());
@@ -150,8 +150,8 @@ public sealed class StructureStageLifecycleAssemblerTests
             .WithStructure(StructureIntent.Cup(4));
         var stage = situation.PrimaryStage!;
         var entries = situation.Competition.Entries.OrderBy(entry => entry.Id.Value).ToArray();
-        stage.ApplyResolvedEntry("S1", entries[0].Id, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entries[1].Id, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0].Id, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entries[1].Id, _clock, ResolutionProvenance.Unverified());
         situation.PreparePrimaryStage();
 
         stage.Status.Should().Be(StageStatus.Ready);
@@ -239,7 +239,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         competition.AddStage(stage.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         competition.Prepare(_clock);
@@ -290,7 +290,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         competition.AddStage(stage.Id, _clock);
         foreach (var entry in competition.Entries)
         {
-            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            stage.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         competition.Prepare(_clock);
@@ -389,7 +389,7 @@ public sealed class StructureStageLifecycleAssemblerTests
         var clean = situation.PrimaryStage!;
         foreach (var entry in situation.Competition.Entries)
         {
-            clean.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            clean.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         var slotKeys = new[] { "QF1-A", "QF1-B", "QF2-A", "QF2-B" };
@@ -464,7 +464,7 @@ public sealed class StructureStageLifecycleAssemblerTests
             ["SF1-A", "SF1-B", "SF2-A", "SF2-B"]);
         foreach (var entry in situation.Competition.Entries)
         {
-            semi.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.NonVerifiee());
+            semi.AddResolvedPopulationEntry(entry.Id, _clock, ResolutionProvenance.Unverified());
         }
 
         situation

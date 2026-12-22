@@ -51,7 +51,7 @@ function cupStage(
     hasTieFormat: true,
     formatKind: 'Cup',
     compositionCapacity: 2,
-    affectationEntryCount: 2,
+    manualEntryCount: 2,
     actions: ['ReplacePlacementAwardRules'],
     defaultsBinding: {
       matchDuration: { isBound: true },

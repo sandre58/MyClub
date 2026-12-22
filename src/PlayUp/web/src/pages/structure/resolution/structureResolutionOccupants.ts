@@ -219,11 +219,11 @@ export function lookupSchematicCaseResolutionOccupant(
   return lookupPopulationResolutionOccupant(index, entryId);
 }
 
-export function hasStaleTirageResolutionOccupant(
+export function hasStaleDrawResolutionOccupant(
   occupants: StructureResolutionOccupant[] | null | undefined,
 ): boolean {
   return (occupants ?? []).some(
     (occupant) =>
-      occupant.provenanceKind === 'Tirage' && occupant.state === 'Perime',
+      occupant.provenanceKind === 'Draw' && occupant.state === 'Perime',
   );
 }

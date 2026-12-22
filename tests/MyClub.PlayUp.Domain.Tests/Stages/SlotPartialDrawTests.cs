@@ -22,7 +22,7 @@ public sealed class SlotPartialDrawTests
         var stage = CreateCup(4);
         var entries = AddPopulation(stage, 4);
         stage.AssignEntryToSlot("S1", entries[0], CompetitionStructureFixture.For(stage, [stage]), _clock);
-        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
 
@@ -36,8 +36,8 @@ public sealed class SlotPartialDrawTests
     {
         var stage = CreateCup(2);
         var entries = AddPopulation(stage, 2);
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("S2", entries[1], _clock, ResolutionProvenance.Unverified());
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
 
@@ -51,7 +51,7 @@ public sealed class SlotPartialDrawTests
     {
         var stage = CreateCup(4);
         var entries = AddPopulation(stage, 2);
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
 
@@ -65,7 +65,7 @@ public sealed class SlotPartialDrawTests
     {
         var stage = CreateCup(2);
         var entries = AddPopulation(stage, 3);
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
 
@@ -119,7 +119,7 @@ public sealed class SlotPartialDrawTests
     {
         var stage = CreateCup(4);
         var entries = AddPopulation(stage, 4);
-        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("S1", entries[0], _clock, ResolutionProvenance.Unverified());
         stage.RemoveCompositionEntryIfPresent(entries[0], _clock);
 
         var scope = SlotPartialDraw.Compose(stage, EmptySnapshot(stage));
@@ -245,7 +245,7 @@ public sealed class SlotPartialDrawTests
     private EntryId[] AddPopulation(Stage stage, int count)
     {
         var entries = Enumerable.Range(0, count).Select(_ => EntryId.New()).ToArray();
-        stage.ReplaceAffectationAuthoring(entries, _clock);
+        stage.ReplaceManualEntries(entries, _clock);
         return entries;
     }
 

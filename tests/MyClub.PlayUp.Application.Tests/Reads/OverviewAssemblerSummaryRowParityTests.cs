@@ -138,8 +138,8 @@ public sealed class OverviewAssemblerSummaryRowParityTests
         competition.AddStage(stage.Id, _clock);
 
         var fixture = stage.AddFixture(round.Id, _clock, "F-A", "F-B", "F1");
-        stage.ApplyResolvedEntry("F-A", home, _clock, ResolutionProvenance.NonVerifiee());
-        stage.ApplyResolvedEntry("F-B", away, _clock, ResolutionProvenance.NonVerifiee());
+        stage.ApplyResolvedEntry("F-A", home, _clock, ResolutionProvenance.Unverified());
+        stage.ApplyResolvedEntry("F-B", away, _clock, ResolutionProvenance.Unverified());
         stage.ReplacePlacementAwardRules(
             new PlacementAwardRules(
             [
@@ -180,7 +180,7 @@ public sealed class OverviewAssemblerSummaryRowParityTests
         var matchday = stage.AddMatchday(1, _clock);
         var group = stage.AddGroup("A", _clock);
         competition.AddStage(stage.Id, _clock);
-        stage.ReplaceAffectationAuthoring([alpha, beta], _clock);
+        stage.ReplaceManualEntries([alpha, beta], _clock);
         stage.AssignEntryToGroup(group.Id, beta);
 
         var fixture = stage.AddFixture(matchday.Id, _clock);
